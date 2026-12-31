@@ -9,6 +9,7 @@ import { readPreview } from "../preview";
 import { readBytes } from "../source";
 import { notesOfJpeg } from "./jpeg-notes";
 import { eitherMarks, marksOfExif, marksOfXmp } from "./marks";
+import { xmpOfTiff } from "./tiff-notes";
 import { decodeXmp } from "./xmp";
 
 /**
@@ -107,12 +108,12 @@ export const readMarks = (
 ): Effect.Effect<Marks, MarksFailure> =>
   Effect.map(readNoted(source), ({ marks }) => marks);
 
-/** The marks in an `.xmp` file. */
+/** The marks in the TIFF beside a photo. */
 export const readSidecarMarks = (
   file: Blob,
-): Effect.Effect<Marks, UnreadablePhoto | XmpDamaged> =>
-  Effect.flatMap(readBytes(file), (bytes) =>
-    Effect.fromResult(
-      Result.flatMap(decodeXmp(new Uint8Array(bytes)), marksOfXmp),
-    ),
+): Effect.Effect<Marks, MarksFailure> =>
+  Effect.flatMap(xmpOfTiff(file), (packet) =>
+    packet
+      ? Effect.fromResult(Result.flatMap(decodeXmp(packet), marksOfXmp))
+      : Effect.succeed({}),
   );

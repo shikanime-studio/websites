@@ -5,8 +5,6 @@ import type {
   NotesDamaged,
   NotOpen,
   OutOfGpuMemory,
-  StepsDamaged,
-  StepsMissing,
   UnreadablePhoto,
   XmpDamaged,
 } from "@shikanime-studio/images";
@@ -23,15 +21,15 @@ import type { MessageKey } from "../i18n/messages";
 import type { PictureMissing } from "./backdrops/pictures";
 import type { DatabaseFailed } from "./database";
 import type { ConnectFailed } from "./drive/drives";
+import type { EditsTooNew, EditsUnreadable } from "./edits/written-edits";
 import type { ExportFailed } from "./export/export";
-import type { StepsTooNew } from "./export/layered-file";
+import type { PutBack } from "./photos/change-file";
 import type { PickFailed } from "./photos/fs";
 import type {
   NoneFound,
   NothingPicked,
   ProjectGone,
 } from "./projects/project-atoms";
-import type { PutBack } from "./ratings/write-files";
 import type { WatermarkMissing } from "./watermark/watermark";
 import { Cause, Match, Option } from "effect";
 
@@ -59,6 +57,8 @@ export type Failure =
   | NotesDamaged
   | XmpDamaged
   | PutBack
+  | EditsTooNew
+  | EditsUnreadable
   | NoGpu
   | OutOfGpuMemory
   | DrawFailed
@@ -66,9 +66,6 @@ export type Failure =
   | NotOpen
   | TooManyPixels
   | ExportFailed
-  | StepsMissing
-  | StepsDamaged
-  | StepsTooNew
   | PeopleError.ModelUnavailable
   | PeopleError.FindFailed
   | RpcClientError
@@ -93,6 +90,8 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   NameTaken: () => "failed.changed",
   NoGpu: () => "export.noGpu",
   NoneFound: () => "failed.noneFound",
+  EditsTooNew: () => "sync.EditsTooNew",
+  EditsUnreadable: () => "sync.EditsUnreadable",
   NotesDamaged: () => "rating.damaged",
   NotFound: () => "failed.notFound",
   NothingPicked: () => "project.gone",
@@ -105,9 +104,6 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   PutBack: () => "rating.putBack",
   // Both are of the workers of this page, and not of a server.
   RpcClientError: () => "failed.engine",
-  StepsDamaged: () => "version.fromFileDamaged",
-  StepsMissing: () => "version.fromFileNone",
-  StepsTooNew: () => "version.fromFileTooNew",
   StudioFull: () => "sync.StudioFull",
   TooManyPixels: () => "export.TooManyPixels",
   Unavailable: () => "failed.away",

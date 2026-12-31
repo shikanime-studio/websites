@@ -68,7 +68,6 @@ const drawnWith = {
 const NamedStepsSchema = Schema.Struct({
   original: Schema.String,
   names: Schema.Array(Schema.String),
-  steps: Schema.String,
 });
 
 const sides = { width: Schema.Finite, height: Schema.Finite };
@@ -150,6 +149,7 @@ export class ImageRpcs extends RpcGroup.make(
         ...ExportOptionsSchema.fields,
         ...drawnWith,
         named: Schema.optional(NamedStepsSchema),
+        packet: Schema.optional(Schema.Uint8Array),
         watermark: Schema.optional(WatermarkSchema),
       }),
     },

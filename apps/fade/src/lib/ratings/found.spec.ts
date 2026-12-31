@@ -1,5 +1,8 @@
 // @vitest-environment node
-import { Effect } from "effect";
+import type { StarCount } from "@shikanime-studio/images";
+import { packetOfMarks } from "@shikanime-studio/images";
+import { tiffWith } from "@shikanime-studio/images/testings/tiff-with-notes";
+import { Effect, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { scanPlace } from "../photos/fs";
@@ -35,13 +38,11 @@ describe("the rating of a photo", () => {
   });
 });
 
-const sidecar = (stars: number) =>
-  `<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
-    <rdf:Description xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:Rating="${stars}"/>
-  </rdf:RDF>`;
+const sidecar = (stars: StarCount) =>
+  tiffWith(Result.getOrThrow(packetOfMarks({ stars })));
 
 describe("findNoted", () => {
-  it("reads the .xmp files of a folder, and is stopped by no damage", async () => {
+  it("reads the TIFFs beside photos, and is stopped by no damage", async () => {
     const one = fc.record({
       stars: fc.constantFrom(...StarCounts),
       isWhole: fc.boolean(),
@@ -51,7 +52,10 @@ describe("findNoted", () => {
         const { vfs } = await memoryPlace(
           all.flatMap(({ stars, isWhole }, i) => [
             [`${i}.raf`, "no photo"] as const,
-            [`${i}.xmp`, sidecar(stars).slice(0, isWhole ? undefined : -9)],
+            [
+              `${i}.fade.tif`,
+              sidecar(stars).slice(0, isWhole ? undefined : -9),
+            ],
           ]),
         );
         const photos = await Effect.runPromise(scanPlace(vfs));

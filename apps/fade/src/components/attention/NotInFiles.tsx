@@ -8,20 +8,20 @@ import { useWords } from "../../i18n/messages";
 import {
   allowWritingAtom,
   blockedCountAtom,
-  notWrittenAtom,
-} from "../../lib/ratings/writing-atoms";
+  notInFilesAtom,
+} from "../../lib/photos/not-in-files-atoms";
 
 /** More names than this are no help. */
 const MostNames = 5;
 
-/** Tells when ratings are only in Fade, where other apps don't find them. */
-export function RatingsNotWritten() {
+/** Tells when edits and ratings are only in Fade, and not with the photos. */
+export function NotInFiles() {
   const t = useWords();
   const why = useWhy();
   const list = new Intl.ListFormat(formattingTag[useLanguage()]);
   const blocked = useAtomValue(blockedCountAtom);
   const allow = useAtomSet(allowWritingAtom);
-  const notWritten = [...useAtomValue(notWrittenAtom).values()];
+  const notWritten = useAtomValue(notInFilesAtom);
   const names = notWritten.slice(0, MostNames).map(({ name }) => name);
   const last = notWritten.at(-1);
 
@@ -29,11 +29,11 @@ export function RatingsNotWritten() {
     blocked === 0
       ? undefined
       : {
-          id: "ratings-blocked",
-          what: t("rating.blocked", { count: blocked }),
+          id: "files-blocked",
+          what: t("files.blocked", { count: blocked }),
           actions: (
             <Button
-              label={t("rating.allow")}
+              label={t("files.allow")}
               onClick={() => allow()}
               size="sm"
               variant="secondary"
@@ -43,8 +43,8 @@ export function RatingsNotWritten() {
   );
   useAttention(
     last && {
-      id: "ratings-not-written",
-      what: t("rating.notWritten", {
+      id: "files-not-written",
+      what: t("files.notWritten", {
         names: list.format(
           notWritten.length > MostNames ? [...names, "…"] : names,
         ),

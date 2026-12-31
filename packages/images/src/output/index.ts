@@ -3,7 +3,6 @@ export * from "./drawing";
 export * from "./encode";
 export * from "./formats";
 export * from "./resize";
-export * from "./steps-packet";
-export * from "./steps-read";
+export * from "./small-tiff";
 export * from "./watermark";
 export * from "./watermark-drawing";

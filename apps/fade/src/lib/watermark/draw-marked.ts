@@ -18,5 +18,5 @@ export const drawMarked = Effect.fnUntraced(function* (
   options: ExportOptions,
 ) {
   const watermark = yield* getResult(registry, watermarkAtom);
-  return yield* drawPhoto(registry, item, graph, options, watermark);
+  return yield* drawPhoto(registry, item, graph, { ...options, watermark });
 });

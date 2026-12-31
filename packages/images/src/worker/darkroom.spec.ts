@@ -330,7 +330,7 @@ describe("darkroom", () => {
         name,
         fc.constantFrom(...LayersSchema.literals),
         async (names, original, layers) => {
-          const steps = JSON.stringify(names);
+          const packet = new TextEncoder().encode(`Of ${original}, as XMP`);
           const file = await Effect.gen(function* () {
             const darkroom = yield* Darkroom;
             const { photo } = yield* darkroom.load(source);
@@ -341,15 +341,15 @@ describe("darkroom", () => {
                 ...{ type: "image/tiff", quality: 1, layers },
                 // Each pixel takes long without a GPU.
                 resize: { by: "long", to: 3 },
-                named: { original, names, steps },
+                named: { original, names },
+                packet,
               },
             );
           }).pipe(Effect.provide(fakeGpu().layer), Effect.runPromise);
           const tiff = await readTiff(file);
           const isLayered = layers === "steps";
-          expect([tiff.has(37724), tiff.has(700)]).toEqual([
-            ...[isLayered, isLayered],
-          ]);
+          expect(tiff.has(37724)).toBe(isLayered);
+          expect(tiff.bytesOf(700)).toEqual(packet);
           if (!isLayered) return;
           const read = await readLayers(tiff.bytesOf(37724));
           for (const { width, height } of read.layers) {

@@ -18,10 +18,12 @@ describe("the head of an app", () => {
   it("asks StyleX's development server for rules in development only", async () => {
     await fc.assert(
       fc.property(page, fc.boolean(), (given, isDevelopment) => {
-        const count = studioHead(given, isDevelopment).links.filter(
+        const { links, scripts } = studioHead(given, isDevelopment);
+        const sheets = links.filter(
           ({ href }) => href === "/virtual:stylex.css",
-        ).length;
-        expect(count).toBe(isDevelopment ? 1 : 0);
+        );
+        expect(sheets).toHaveLength(isDevelopment ? 1 : 0);
+        expect(scripts).toHaveLength(isDevelopment ? 1 : 0);
       }),
     );
   });

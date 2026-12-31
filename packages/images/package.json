@@ -14,6 +14,7 @@
     "./plugin-fixture": "./src/engine/plugin-fixture.ts",
     "./port-fixture": "./src/worker/port-fixture.ts",
     "./preview": "./src/codec/preview.ts",
+    "./testings/tiff-with-notes": "./src/testings/tiff-with-notes.ts",
     "./worker": "./src/worker/index.ts"
   },
   "scripts": {

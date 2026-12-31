@@ -8,14 +8,14 @@ import {
   RatingPercentTagId,
   RatingTagId,
 } from "./marks";
-import { anyMarks, buildXmp, xmpStyle } from "./marks-fixture";
+import { anyMarks, buildXmp, saidOf, xmpStyle } from "./marks-fixture";
 
 describe("marksOfXmp", () => {
   it("reads marks however an app writes them", async () => {
     await fc.assert(
       fc.property(anyMarks, xmpStyle, (marks, style) => {
         expect(marksOfXmp(buildXmp(marks, style))).toEqual(
-          Result.succeed(marks),
+          Result.succeed(saidOf(marks)),
         );
       }),
     );

@@ -29,6 +29,10 @@ All paths are in
 | `src/lib/presets/preset-picture-atoms.ts` | the open photo with each preset            |
 | `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
+| `src/lib/edits/sidecar-edits.ts` | edits in the notes of the TIFF beside a photo. Pure |
+| `src/lib/edits/sidecar-atoms.ts` | drawing those TIFFs as one edits, and reading them  |
+| `src/lib/photos/change-file.ts`  | changing a few bytes of a file, and checking it     |
+| `src/lib/photos/write-access.ts` | asking whether Fade may write in a folder           |
 | `src/lib/edits/edit-session.ts`  | recording a version, and saving it on the way out   |
 | `src/lib/edits/together.ts`      | which commands suit other photos, and running them there. Pure |
 | `src/lib/edits/together-atoms.ts` | changing the chosen photos, and undoing that as one |
@@ -108,7 +112,7 @@ All paths are in
 | `src/lib/shoot/findings-atoms.ts` | what was found in the photos of a place            |
 | `src/lib/ratings/ratings.ts`     | stars and marks. Pure                               |
 | `src/lib/ratings/found.ts`       | the stars and marks that other apps wrote in files  |
-| `src/lib/ratings/write-files.ts` | writing ratings into photos and `.xmp` files        |
+| `src/lib/ratings/write-files.ts` | writing ratings into JPEGs and beside RAW files     |
 | `src/lib/ratings/writing-atoms.ts` | which ratings wait to be written, and asking      |
 | `src/lib/library/filter.ts`      | which photos a filter shows. Pure                   |
 | `src/lib/library/shown-atoms.ts` | the photos that are shown, and their order          |

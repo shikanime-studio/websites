@@ -21,25 +21,27 @@ export const editsOfPhoto = Effect.fnUntraced(function* (
   return Option.getOrNull(yield* load(key));
 });
 
-/**
- * A photo with these steps as a file, whether it is on screen or not. Only what
- * leaves Fade gets a watermark: see `drawMarked`.
- */
+interface More {
+  /** A packet of XMP to put in a TIFF. */
+  readonly packet?: Uint8Array;
+  /** Only for what leaves Fade: see `drawMarked`. */
+  readonly watermark?: Watermark | undefined;
+}
+
+/** A photo with these steps as a file, whether it is on screen or not. */
 export const drawPhoto = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   item: FileItem,
   graph: Graph,
-  options: ExportOptions,
-  watermark?: Watermark,
+  { packet, watermark, ...options }: ExportOptions & More,
 ) {
   const opened = openPhotoAtom(item);
   // It leaves the graphics card with the last who holds it.
   yield* mount(registry, opened);
   const { photo } = yield* getResult(registry, opened);
-  const named =
-    options.layers === "steps" ? namedSteps(item.name, graph) : undefined;
+  const named = options.layers === "steps" ? namedSteps(graph) : undefined;
   return yield* photo.export(drawnGraph(graph), {
     ...options,
-    ...{ named, watermark },
+    ...{ named, packet, watermark },
   });
 }, Effect.scoped);

@@ -58,8 +58,9 @@ name, the second is called `DSC1 (2).JPG` in the project.
 ## Remove photos
 
 In the **Library**, choose the photos, press the three dots in the bar, and then
-**Remove from project**. This deletes the edits they have in this project. The
-files stay where they are.
+**Remove from project**. The files stay where they are, with
+[the edits beside them](./versions.md#where-your-edits-are-kept). Photos without
+such a file lose the edits they have in this project.
 
 ## Make a project from some photos
 
@@ -74,8 +75,9 @@ you're in, and **Open** in the message takes you to the new one.
 
 Double-click its name, type another one, and press `Enter`. The dots on its card
 rename and delete it too, and so does a right click. On a phone, use the dots, or
-hold a finger on the card. Deleting a project deletes its edits, and never the
-photos.
+hold a finger on the card. Deleting a project never deletes photos, nor
+[the edits beside them](./versions.md#where-your-edits-are-kept). All its other
+edits are deleted.
 
 ## Work without folders
 
