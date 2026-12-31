@@ -21,7 +21,12 @@ import * as Pages from "@shikanime-studio/guide/pages";
 import { useNavigate } from "@tanstack/react-router";
 import { AssistantSection } from "../assistant/section";
 import { GuideAddress } from "../guide/guide";
-import { AppsKey, page, SettingsKey } from "../pointing/whereabouts";
+import {
+  AppsKey,
+  greyedPage,
+  page,
+  SettingsKey,
+} from "../pointing/whereabouts";
 import { useSectionEntries } from "./use-section-entries";
 
 interface AppPages {
@@ -45,7 +50,10 @@ function usePageEntries({ app, home, pages }: AppPages) {
     ...{ id: `page:${href}`, group: app, label, icon },
     detail: disabledMessage,
     // On a phone some are behind the name of the app.
-    where: [page(href), AppsKey],
+    where: [
+      disabledMessage === undefined ? page(href) : greyedPage(href),
+      AppsKey,
+    ],
     run: () => {
       if (disabledMessage === undefined) void navigate({ href });
     },

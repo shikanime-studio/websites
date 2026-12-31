@@ -20,6 +20,11 @@ export type Whereabouts = readonly Mark[];
 
 /** What leads to a page: a tab, a row of a list, a line of a menu. */
 export const page = (href: string): Mark => ({ by: "href", id: href });
+/** The same while the page can't be opened: it is grey, without an address. */
+export const greyedPage = (href: string): Mark => ({
+  by: "data-greyed-page",
+  id: href,
+});
 /** The key of the header for the settings, and all that opens under it. */
 export const SettingsKey: Mark = { by: "popovertarget", id: "studio-settings" };
 /** The name of the app, with the pages and the apps behind it. */

@@ -23,7 +23,14 @@ export function PageLink({
     })
   ) : (
     <Tooltip content={`${label}: ${disabledMessage}`}>
-      <span aria-disabled="true" className={className} role="link" tabIndex={0}>
+      <span
+        aria-disabled="true"
+        className={className}
+        // It has no address, and the search points at it by this.
+        data-greyed-page={href}
+        role="link"
+        tabIndex={0}
+      >
         {children}
       </span>
     </Tooltip>

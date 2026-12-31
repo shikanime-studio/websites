@@ -2,6 +2,11 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { expectSameNavbar } from "@shikanime-studio/config/phone-page";
 import {
+  expectPointed,
+  lookFor,
+  results,
+} from "@shikanime-studio/config/studio-search";
+import {
   addFolder,
   answerFolder,
   backToPhotos,
@@ -468,3 +473,23 @@ test("a project that can't be kept says why, and what helps", async ({
     "This browser could not read or save it. It may be full",
   );
 });
+
+for (const width of [390, 1280]) {
+  test(`before a project is open, the search shows the greyed page itself: ${String(width)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await lookFor(page, "library");
+    const greyed = page
+      .getByRole("link", { name: "Library", includeHidden: true })
+      .and(page.locator("[aria-disabled=true]"))
+      .filter({ visible: true });
+    await expectPointed(page, greyed, "marked");
+    const found = results(page).first();
+    await expect(found).toContainText("Open a project first");
+    await found.click();
+    await expectPointed(page, greyed, "chosen");
+    await expect(page).toHaveURL("/");
+  });
+}
