@@ -84,6 +84,21 @@ describe("listModules", () => {
     );
   });
 
+  it("doesn't offer people what they shared themselves", async () => {
+    await fc.assert(
+      fc.property(market, (market) => {
+        const effects = market
+          .filter(({ _tag }) => _tag === "effect")
+          .map(({ id: key }) => ({ key, addedAt: 0, source: "" }));
+        const presets = market
+          .filter(({ _tag }) => _tag === "preset")
+          .map(({ id, name }) => ({ id, name, modules: {} }));
+        const all = listModules({ effects, presets, market });
+        expect(all.some(({ _tag }) => _tag === "new")).toBe(false);
+      }),
+    );
+  });
+
   it("gives each an address, a switch and a tag of its own", () => {
     const all = listModules({});
     for (const key of ["id", "switchId"] as const) {

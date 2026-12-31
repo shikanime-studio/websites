@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   addStep,
   enter,
-  enterDetails,
+  enterLibrary,
   fixture,
   openFolder,
   openOnPhone,
@@ -123,7 +123,7 @@ test.describe("with a mouse and keys", () => {
       "aria-valuenow",
       "1",
     );
-    await enterDetails(page);
+    await enterLibrary(page, "Info");
     await expect(page.getByText("584 × 876")).toBeVisible();
 
     // The third was not chosen, and going to it leaves the others.

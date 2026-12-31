@@ -7,6 +7,7 @@ import {
   fixture,
   openDetails,
   openFolder,
+  openPanel,
   pageTab,
   photo,
   press,
@@ -199,11 +200,14 @@ for (const viewport of [
           await expect(more).toBeInViewport({ ratio: 1 });
         },
         filter: () => filter(page, stay),
-        details: async () => {
-          await openDetails(page);
-          await stay();
-          await button(page, "Close the details").click();
-        },
+        // A computer has panels for it, which take their room from the photos.
+        ...(viewport.width < 768 && {
+          details: async () => {
+            await openDetails(page);
+            await stay();
+            await button(page, "Close the details").click();
+          },
+        }),
         add: async () => {
           await button(page, "Add photos").click();
           const dialog = page.getByRole("dialog", { name: "Add photos" });
@@ -215,7 +219,9 @@ for (const viewport of [
       };
       const order = await generated(
         "what is opened, in turn",
-        fc.shuffledSubarray(Object.keys(Opens), { minLength: 4 }),
+        fc.shuffledSubarray(Object.keys(Opens), {
+          minLength: Object.keys(Opens).length,
+        }),
       );
       for (const name of order) {
         await Opens[name]!();
@@ -228,23 +234,104 @@ for (const viewport of [
   });
 }
 
-test("details open when asked, and back closes them", async ({ page }) => {
+test("the Library starts as photos only, and gets them back", async ({
+  page,
+}) => {
+  const { bytes } = fixture(names[0]);
+  await openFolder(
+    page,
+    Array.from({ length: 60 }, (_, at) => ({ name: `${at}.JPG`, bytes })),
+  );
+  await enter(page, "Library");
+  const shown = page.locator("[data-panel]");
+  await expect(shown).toHaveCount(1);
+
+  const photos = page.getByRole("group", { name: "All photos" });
+  await photos.hover();
+  await page.mouse.wheel(0, 900);
+  /** The photos whose middle is in sight. */
+  const inSight = async () => {
+    const box = (await photos.boundingBox())!;
+    return listed(page).evaluateAll(
+      (all, { y, height }) =>
+        all.flatMap((one) => {
+          const at = one.getBoundingClientRect();
+          const middle = at.y + at.height / 2;
+          const isIn = middle > y && middle < y + height;
+          return isIn ? [one.getAttribute("aria-label")!] : [];
+        }),
+      box,
+    );
+  };
+  const first = "Select 0.JPG";
+  await expect.poll(inSight).not.toContain(first);
+  const order = await generated(
+    "the panels, in turn",
+    fc.shuffledSubarray(["Info", "Camera", "Project", "Copy edits", "Sort"], {
+      minLength: 2,
+    }),
+  );
+  for (const name of order) {
+    const before = new Set(await inSight());
+    await openPanel(page, name);
+    // It takes some of the room, and the photos that were looked at stay.
+    await expect
+      .poll(async () => {
+        const now = await inSight();
+        return now.some((one) => before.has(one)) && !now.includes(first);
+      })
+      .toBe(true);
+  }
+  // They are there on the next visit too.
+  const count = await shown.count();
+  await page.reload();
+  await expect(shown).toHaveCount(count);
+  const hide = page.getByRole("button", { name: /^Hide / });
+  while ((await hide.count()) > 0) await hide.first().click();
+  await expect(shown).toHaveCount(1);
+});
+
+test("the filter is a menu, or a panel once it is made one", async ({
+  page,
+}) => {
   await openFolder(page, names.map(fixture));
   await enter(page, "Library");
-  const tools = page.getByRole("group", { name: "Library tools" });
-  await expect(tools).toHaveCount(0);
-  await openDetails(page);
-  await expect(tools).toBeVisible();
-  // They are in the address, as all that opens.
-  await page.reload();
-  await expect(tools).toBeVisible();
-  await page.goBack();
-  await expect(tools).toHaveCount(0);
-  await expect(listed(page)).toHaveCount(3);
+  await button(page, "Filter").click();
+  await button(page, "Open Filter as a panel").click();
+  const panel = page.getByRole("region", { name: "Filter", exact: true });
+  await panel.getByRole("textbox", { name: "Name contains" }).fill("466");
+  await expect(listed(page)).toHaveCount(1);
+  // Its key comes back with what the filter asks for, once it is folded.
+  await expect(button(page, "Filter (1)")).toHaveCount(0);
+  await button(page, "Hide Filter").click();
+  await button(page, "Filter (1)").click();
+  await button(page, "Put back in Photos").click();
+  await expect(panel).toHaveCount(0);
+  await filter(page, (dialog) =>
+    expect(dialog.getByRole("textbox", { name: "Name contains" })).toHaveValue(
+      "466",
+    ),
+  );
 });
 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("details open when asked, and back closes them", async ({ page }) => {
+    await openFolder(page, names.map(fixture));
+    await page.getByRole("link", { name: "Library", exact: true }).tap();
+    const tools = page.getByRole("group", { name: "Library tools" });
+    await expect(listed(page)).toHaveCount(3);
+    await expect(tools).toHaveCount(0);
+    await openDetails(page);
+    await expect(tools).toBeVisible();
+    // They are in the address, as all that opens.
+    await page.reload();
+    await expect(tools).toBeVisible();
+    await page.goBack();
+    await expect(tools).toHaveCount(0);
+    await expect(listed(page)).toHaveCount(3);
+  });
 
   test("a tap gives stars and marks, and chooses by them", async ({ page }) => {
     await openFolder(page, names.map(fixture));

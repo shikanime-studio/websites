@@ -5,6 +5,7 @@ import {
   pointedPresetAtom,
   presetStepAtom,
 } from "../edits/edits-atoms";
+import { pluginsOffAtom } from "../plugins/off-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
 import { listPresets } from "./preset-list";
 import { presetsAtom, presetSwitch } from "./presets";
@@ -13,7 +14,8 @@ import { presetsAtom, presetSwitch } from "./presets";
 
 /** Without those that are switched off. */
 export const presetListAtom = make((get) => {
-  const { favoritePresets = [], pluginsOff = [] } = get(settingsAtom);
+  const { favoritePresets = [] } = get(settingsAtom);
+  const pluginsOff = get(pluginsOffAtom);
   return listPresets(get(presetsAtom), favoritePresets).filter(
     (preset) => !pluginsOff.includes(presetSwitch(preset)),
   );

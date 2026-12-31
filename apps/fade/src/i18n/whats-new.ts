@@ -4,6 +4,7 @@ import editing from "../../guide/images/editing.webp";
 import exporting from "../../guide/images/export.webp";
 import gradient from "../../guide/images/gradient.webp";
 import group from "../../guide/images/group.webp";
+import libraryPanels from "../../guide/images/library-panels.webp";
 import library from "../../guide/images/library.webp";
 import modules from "../../guide/images/modules.webp";
 import newProject from "../../guide/images/new-project.webp";
@@ -20,6 +21,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Arrange the Library like Edit",
+        text: "The Library still starts as photos only. The icons at its right open what is known of a photo, its project, sorting and more, each as a panel that you can move, group and resize. The filter can stay open as a panel too. Layouts has two arrangements ready.",
+      },
+      fr: {
+        title: "Organisez la Galerie comme la Retouche",
+        text: "La Galerie s'ouvre toujours sur vos photos seules. Les icônes à droite ouvrent les infos d'une photo, son projet, le tri et le reste, chacun dans un panneau à déplacer, grouper et redimensionner. Le filtre peut aussi rester ouvert en panneau. Deux dispositions sont prêtes.",
+      },
+      ja: {
+        title: "ライブラリも「編集」のように配置",
+        text: "ライブラリは、これまでどおり写真だけで始まります。右のアイコンから、写真の情報、プロジェクト、選別などをパネルとして開き、移動、グループ化、サイズ変更ができます。絞り込みもパネルとして開いたままにできます。用意されたレイアウトは2つです。",
+      },
+    },
+    picture: {
+      src: libraryPanels,
+      alt: {
+        en: "The Library, with the filter on the left, and Sort and Info on the right",
+        fr: "La Galerie, avec le filtre à gauche, et le tri et les infos à droite",
+        ja: "ライブラリ。左に絞り込み、右に選別と情報",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {
@@ -42,6 +68,23 @@ export const changes: readonly Change[] = [
         en: "Fade with a photo open, and its steps under it",
         fr: "Fade avec une photo ouverte, et ses étapes en dessous",
         ja: "写真を開いた Fade。写真の下にステップが並ぶ",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Share your presets and effects",
+        text: "In Modules, press Share your own. Fade checks at once that it works for everyone. The studio looks at it, and then anyone can add it. Your photos are never sent.",
+      },
+      fr: {
+        title: "Partagez vos préréglages et vos effets",
+        text: "Dans Modules, appuyez sur Partager le vôtre. Fade vérifie tout de suite qu'il marche pour tout le monde. Le studio le regarde, puis chacun peut l'ajouter. Vos photos ne sont jamais envoyées.",
+      },
+      ja: {
+        title: "プリセットとエフェクトを共有",
+        text: "「モジュール」で「自作のものを共有」を押すと、だれでも使えるかを Fade がその場で確認します。スタジオの確認後、だれでも追加できるようになります。写真が送られることはありません。",
       },
     },
   },

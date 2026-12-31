@@ -104,7 +104,10 @@ export function listModules({
   parts = [],
   market = listedPlugins,
 }: Listing): readonly Module[] {
-  const taken = new Set<string>();
+  // Their author shares them under the id that they have here.
+  const taken = new Set(
+    presets.flatMap(({ id, origin }) => (origin === undefined ? [id] : [])),
+  );
   /** Two devices can bring the same effect, and each has an address. */
   const addressOf = (origin: string | undefined, key: string): string => {
     const id = origin === undefined || taken.has(origin) ? key : origin;

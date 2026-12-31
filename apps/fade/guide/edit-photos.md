@@ -13,8 +13,8 @@ and hide. This guide covers the whole photo first, then a part of it.
 The window has two places, named at its top:
 
 - **Library** has all photos of the project. Press one to edit it, or its
-  circle to choose it. **Details** says what a photo is, copies its edits to
-  others, and syncs.
+  circle to choose it. The icons at its side open what is known of a photo, copy
+  its edits to others, and sync. On a phone, that is under **Details**.
 - **Edit** has one photo, its steps, and every tool on the right.
 
 The tools are in three groups, which are tabs on top of them. Press the name of

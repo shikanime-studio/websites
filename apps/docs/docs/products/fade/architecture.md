@@ -232,12 +232,18 @@ and the ids of its tools in order. The settings keep only that.
 - What is dragged by a pointer shares `usePointerDrag`. A finger on a tool
   scrolls, so there the window behind the plus does the same.
 
-## The Library is all photos
+## The Library starts as photos only
 
 A press opens a photo in Edit, a tick chooses it. What comes up for the photos
 lies over the grid and takes no room from it, so no photo moves from under a
-finger. The tools of the Library are its details, which open on request and are
-in the address as `details=open`, so back closes them.
+finger.
+
+Each tool of the Library is a panel (`library-panels.ts`), in the same grid as
+those of Edit. They `startsIn: "asked"`, which is folded in any window until
+someone opens one. An open panel takes its room from the photos, and the first
+one in sight stays there. The filter is `within` the photos, as a menu, until it
+is made a panel. A phone has no panels: there the tools are the details, in the
+address as `details=open`, so back closes them.
 
 There, as nowhere else, one ticked photo is already a choice: `tickedFilesAtom`
 is what the bar is about. The first that was ticked is the one on screen, which
@@ -479,11 +485,21 @@ sequenceDiagram
 - Those that are on are plugins like all others, `fade.<id>`. An edit names them
   by the id in their code, and stays valid without them.
 
-The marketplace is a folder in the same package. What is listed is part of the
-code of Fade, so it was reviewed like the rest, needs no server, and is there
-without a connection. It is no less sealed. An effect remembers the text that it
-came with. By that Fade knows an update from a change that someone made, and
-nobody has to count versions.
+The marketplace has two parts. One is a folder in the same package. What is
+listed there is part of the code of Fade, so it was reviewed like the rest,
+needs no server, and is there without a connection. It is no less sealed. An
+effect remembers the text that it came with. By that Fade knows an update from a
+change that someone made, and nobody has to count versions.
+
+The other part is what people share, which Fade's server keeps and an admin
+accepts (`src/lib/market`). `listedFrom` makes the same listed plugin of it, so
+the rest of Fade doesn't tell them apart. The device keeps the last list, for
+when there is no connection. A shared module has the id that its author's device
+gave it, a UUID, and that is how `isSharedModule` knows one.
+
+An admin can stop a shared module. Every device that has it then counts it as off
+(`off-atoms.ts`), without a change to what the person switched off. The server is
+only asked for that once such a module is there.
 
 A listed plugin is an effect, or a preset: settings for the modules of Fade,
 with no code. One that someone adds remembers where it is from.
@@ -847,14 +863,14 @@ many photos, who sent it, and until when. Who can add files can do that. The row
 goes with the project, or at the next link after its own has ended. The photos
 and the edits stay where they are.
 
-It keeps **what people share on the marketplace** too, in `src/lib/market`. No page
-asks for it yet. A module keeps its id, and each time it is sent is a new
-version. An admin accepts one version, the one that they saw, and it never
-changes after that. A version that nobody looks at any more loses its code.
-Whether someone is an admin is asked of Accounts each time, and nothing happens
-while Accounts is away. The server reads the settings of a preset, but never
-runs an effect: that is made in the seal, on the device of who sends, reviews or
-adds it. Only the number of times that a module was added is counted.
+It keeps **what people share on the marketplace** too, in `src/lib/market`. A
+module keeps its id, and each time it is sent is a new version. An admin accepts
+one version, the one that they saw, and it never changes after that. A version
+that nobody looks at any more loses its code. Whether someone is an admin is
+asked of Accounts each time, and nothing happens while Accounts is away. The
+server reads the settings of a preset, but never runs an effect: that is made in
+the seal, on the device of who sends, reviews or adds it. Only the number of
+times that a module was added is counted.
 
 Another app leads here with `/?link=<transfer>`, and `&shared=<project>`
 when the photos are for a shared project. Fade copies them into the browser's
@@ -886,6 +902,8 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 | `/settings`            | settings; the photos and an assistant go on    |
 | `/modules`             | all modules, on, off or to add; `?tags=` and `?find=` narrow the list |
 | `/modules/<id>`        | what one does to the open photo, and its switch |
+| `/modules/send`        | sharing one's own, and how what one sent fared; `?module=` chooses |
+| `/modules/review`      | what people sent and reported, for admins |
 | `/api/models/<id>`     | hands on a model that finds people             |
 | `/shared`, `/shared/<id>` | shared projects, their people and invitations |
 | `/rpc`                 | what these pages ask, for who is signed in     |

@@ -1,7 +1,7 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { expectTooltips } from "@shikanime-studio/config/icon-tooltips";
-import { enter, enterDetails, fixture, openFolder } from "./folder";
+import { enter, enterLibrary, fixture, openFolder } from "./folder";
 
 /** Telling the features apart at a glance, the same way everywhere. */
 
@@ -74,7 +74,9 @@ test("every icon says what it does, in the editor and on a phone", async ({
 }) => {
   await openFolder(page, [{ name, bytes }]);
   for (const place of ["Library", "Color", "Effects"] as const) {
-    await (place === "Library" ? enterDetails(page) : enter(page, place));
+    await (place === "Library"
+      ? enterLibrary(page, "Info")
+      : enter(page, place));
     await expectTooltips(page);
   }
   await page.setViewportSize({ width: 390, height: 700 });

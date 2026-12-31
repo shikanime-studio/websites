@@ -1,4 +1,4 @@
-import type { Module } from "../../lib/plugins/modules";
+import type { ToolModule } from "../../lib/plugins/modules";
 import type { Tried } from "../../lib/plugins/tried";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { getOrElse } from "effect/reactivity/AsyncResult";
@@ -12,12 +12,13 @@ import {
 import { Slider } from "../controls/Slider";
 
 interface TrySlidersProps {
-  module: Module;
+  /** The words are its own, where Fade comes with it. */
+  tool?: ToolModule | undefined;
   tried: Tried;
 }
 
 /** The sliders of a module, which here change only the picture of it. */
-export function TrySliders({ module, tried }: TrySlidersProps) {
+export function TrySliders({ tool, tried }: TrySlidersProps) {
   const t = useWords();
   const words = useModuleWords();
   const effect = getOrElse(useAtomValue(triedEffectAtom(tried)), () => null);
@@ -26,7 +27,7 @@ export function TrySliders({ module, tried }: TrySlidersProps) {
   const start = shownValues(tried, sliders);
   const labelOf = (name: string, own: string): string => {
     if (tried._tag === "preset") return t("plugins.strength");
-    return module._tag === "tool" ? words.param(module.plugin, name) : own;
+    return tool ? words.param(tool.plugin, name) : own;
   };
   return (
     <div className="flex flex-col gap-2 empty:hidden">

@@ -24,10 +24,11 @@ Releases are numbered from 1 in each project.
 
 ## See what changed
 
-In the **Library**, press **Details**, and open **Releases**. The latest is on
-top. Each says when it was made, how many photos it has and in which formats. It
-also counts what is different from the release before: photos that were added,
-left out or edited again.
+In the **Library**, open **Project** beside the photos, or on a phone
+**Releases** under **Details**. The latest is on top. Each says when it was
+made, how many photos it has and in which formats. It also counts what is
+different from the release before: photos that were added, left out or edited
+again.
 
 ## Look at a release
 

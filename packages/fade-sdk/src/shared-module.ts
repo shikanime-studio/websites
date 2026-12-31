@@ -12,12 +12,18 @@ import { Schema } from "effect";
 const typed = (most: number) =>
   Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(most));
 
+/** More sliders than any effect has. */
+const MostShown = 64;
+
 export const longest = { name: 60, author: 60, about: 160, note: 500 } as const;
 
 export const Note = typed(longest.note);
 
 /** The device that sends it makes it up, so that trying again adds nothing. */
 export const SharedModuleId = Schema.String.check(Schema.isUUID());
+
+/** Whether someone shared it, by its id. Those in the code of Fade have a name. */
+export const isSharedModule = Schema.is(SharedModuleId);
 
 export const WordsSchema = Schema.Struct({
   name: typed(longest.name),
@@ -32,6 +38,12 @@ export const WordsSchema = Schema.Struct({
 });
 export type SharedWords = typeof WordsSchema.Type;
 
+/** Where the sliders of an effect are in its picture: a few names, not a text. */
+const ShownSliders = Schema.Record(
+  Schema.String.check(Schema.isMaxLength(longest.name)),
+  Schema.Finite,
+).check(Schema.isMaxProperties(MostShown));
+
 /**
  * An effect is only a text here. What it does shows where it is made, which is
  * in the seal, on the device of who sends, reviews or adds it.
@@ -42,6 +54,7 @@ export const ContentSchema = Schema.Union([
       Schema.isMinLength(1),
       Schema.isMaxLength(MostSource),
     ),
+    shown: Schema.optionalKey(ShownSliders),
   }),
   /** Its server looks at the settings too, as only Fade knows its sliders. */
   Schema.TaggedStruct("preset", { modules: ModuleSettingsSchema }),
@@ -50,7 +63,10 @@ export type SharedContent = typeof ContentSchema.Type;
 
 /** What was accepted may know another Fade: it is read with less in mind. */
 export const KeptContentSchema = Schema.Union([
-  Schema.TaggedStruct("effect", { source: Schema.String }),
+  Schema.TaggedStruct("effect", {
+    source: Schema.String,
+    shown: Schema.optionalKey(ShownSliders),
+  }),
   Schema.TaggedStruct("preset", { modules: ModuleSettingsSchema }),
 ]);
 export type KeptContent = typeof KeptContentSchema.Type;

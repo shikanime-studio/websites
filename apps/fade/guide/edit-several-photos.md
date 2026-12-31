@@ -56,7 +56,8 @@ Photos of one shoot can differ in light and colors, because the sun moved or the
 camera chose for itself. Fade can make them look like one of them:
 
 1. In the **Library**, choose the photo that looks right, and then the others.
-2. Press **Details**, and under **Match colors** press **Match other photos**.
+2. Open **Match colors** beside the photos, or on a phone under **Details**, and
+   press **Match other photos**.
 
 Each of the others gets a step **Match colors**, with an exposure, contrast,
 temperature, tint and saturation of its own. Their other edits stay as they are.
