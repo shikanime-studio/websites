@@ -30,11 +30,11 @@ of its own, so you can share it.
 
 ## Your sorties to a convention
 
-Signed in, press **Show my sorties** on the page of a convention. Accounts asks
-once if Reiya may see them. After that, the page lists the sorties to this
-convention that you are on, with their day, their place and how many are going.
-On a computer they are beside the days and place, on a phone below the booths.
-Press one to open it in Sorties. Only you see them there.
+Signed in, press **Show my sorties** on the page of a convention. The first
+time, allow Reiya to see them in Accounts. After that, the page lists the
+sorties to this convention that you are on, with their day, their place and how
+many are going. On a computer they are beside the days and place, on a phone
+below the booths. Press one to open it in Sorties. Only you see them there.
 
 ## Search and share
 
@@ -60,8 +60,8 @@ out of Reiya leaves you signed in to the other apps.
 
 ## Language and theme
 
-Reiya is in English, French and Japanese. It starts in the language your browser
-asks for. Press the key with the two sliders in the header for the language and
+Reiya is in English, French and Japanese. It starts in the language of your
+browser. Press the key with the two sliders in the header for the language and
 the theme. The other apps follow.
 
 ## Not there yet

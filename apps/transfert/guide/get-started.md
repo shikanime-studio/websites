@@ -63,7 +63,7 @@ closed it in between. The link is then in **Your live transfers**, and its days
 begin.
 
 To give up files that wait, press **Discard**. Signing out erases them too, and
-asks you first.
+warns you first.
 
 > **Caution:** A browser that's short of room may erase what waits. Don't delete
 > the originals before the link is there.
@@ -71,7 +71,7 @@ asks you first.
 ## What's next
 
 - [Follow and change links](./manage-links.md)
-- [Ask others for files](./ask-for-files.md)
+- [Request files from others](./request-files.md)
 - [Keep files in Boites](https://boites.shikanime.studio/guide/get-started),
   which never ends
 - [Share files with everyone who came](https://sorties.shikanime.studio/guide/share-files),

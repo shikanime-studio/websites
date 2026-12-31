@@ -96,13 +96,6 @@ function Prices() {
           })}
         </Text>
       </li>
-      <li>
-        <Text size="sm">
-          {t("credit.computePrice", {
-            price: moneyOf(costOf("compute", 1000), language),
-          })}
-        </Text>
-      </li>
     </ul>
   );
 }

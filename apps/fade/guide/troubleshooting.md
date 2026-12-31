@@ -52,9 +52,9 @@ Below it, graphs show how Fade is doing. Orange is what went wrong or was slow:
   photo. Each mark is one time, further to the right the longer it took, and the
   dot is what is usual.
 
-When you ask for help, press **Copy report** there. It has all of this and what
-your browser can do. It leaves out what your photos show and what they are
-called, and shows you the text.
+When you write to us for help, press **Copy report** there. It has all of this
+and what your browser can do. It leaves out what your photos show and what they
+are called, and shows you the text.
 
 ## Photos stop being drawn
 
@@ -76,10 +76,10 @@ A project finds a photo by its name in the folder.
   folder**. The edits were never lost, and show again.
 - **You renamed the file:** give it its old name again. Fade keeps the edits.
 
-## A project asks to be reopened
+## A project has to be reopened
 
 After a refresh, the project that was open comes back with the same photo. Some
-browsers want to ask you first. Press **Reopen**.
+browsers need your permission first. Press **Reopen**.
 
 ## Photos or edits are gone
 

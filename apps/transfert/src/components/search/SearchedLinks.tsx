@@ -33,7 +33,11 @@ function OwnLinks({ children }: SearchedProps) {
   });
   return children([
     {
-      ...{ id: "ask", group: t("asks.title"), label: t("ask.open") },
+      ...{
+        id: "request",
+        group: t("requests.title"),
+        label: t("request.open"),
+      },
       icon: <Plus />,
       where: [page("/")],
       run: () => void navigate({ to: "/", search: { new: "request" } }),
@@ -50,7 +54,7 @@ function OwnLinks({ children }: SearchedProps) {
     })),
     ...requests.map(({ id, title, expiresAt }) => ({
       ...row(id, expiresAt),
-      ...{ group: t("asks.title"), label: title },
+      ...{ group: t("requests.title"), label: title },
       icon: <Inbox />,
     })),
   ]);

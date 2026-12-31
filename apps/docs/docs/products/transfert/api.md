@@ -47,7 +47,7 @@ Every request below `/api` and `/rpc` counts for the limit that all apps have:
 600 a minute for each person, and 200 for each address of who is not signed in.
 Past it the answer is a 429, and `Retry-After` says when to try again.
 
-## Ask for files
+## Request files
 
 The calls are Effect RPC at `/rpc/requests`:
 

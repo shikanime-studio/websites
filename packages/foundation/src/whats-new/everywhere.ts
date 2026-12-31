@@ -107,11 +107,11 @@ export const everywhere: readonly Change[] = [
     words: {
       en: {
         title: "Your visits are no longer recorded",
-        text: "Fade, Links and shikanime.studio no longer ask whether they may record your visit, because none of them does. The choice is gone from Settings too.",
+        text: "The question whether Fade, Links and shikanime.studio may record your visit is gone, because none of them does. The choice is gone from Settings too.",
       },
       fr: {
         title: "Vos visites ne sont plus enregistrées",
-        text: "Fade, Links et shikanime.studio ne demandent plus s'ils peuvent enregistrer votre visite, car aucun ne le fait. Le choix a aussi disparu des réglages.",
+        text: "Fade, Links et shikanime.studio ne posent plus de question sur l'enregistrement de votre visite, car aucun ne le fait. Le choix a aussi disparu des réglages.",
       },
       ja: {
         title: "操作の記録をやめました",

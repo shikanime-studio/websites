@@ -60,9 +60,9 @@ Fade writes them into your photos, so that other apps show them too.
   `DSC1.fade.tif` for `DSC1.RAF`. Until you edit the photo, that TIFF only has a
   small picture.
 
-The first time, your browser asks whether Fade may change files in the folder.
-If you say no, your ratings stay in Fade. Press the warning sign and then
-**Allow changes** when you change your mind.
+The first time, your browser wants to know whether Fade may change files in the
+folder. If you say no, your ratings stay in Fade. Press the warning sign and
+then **Allow changes** when you change your mind.
 
 Fade writes only the rating. It then reads the whole photo again, and puts the
 old file back if anything else is different. It leaves a photo alone whose notes
@@ -93,7 +93,7 @@ how many there are. Press one to see only those.
 For more, press the **Filter** icon and choose what to see: a part of the name,
 stars, what is still to do, what [Sort](./sort-a-shoot.md) found, and the kind of
 file. A photo needs one of what you choose in each group. The number on the icon
-says how much you asked for.
+says how many you chose.
 
 The filter stays on in **Edit**. The funnel beside the row of photos shows all
 of them again. So does opening another project.

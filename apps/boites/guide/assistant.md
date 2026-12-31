@@ -21,9 +21,10 @@ An assistant such as Claude can list your folders, and sort what is in them.
 4. Choose **Look only** or **Look and edit**. Each new tab starts with **Look
    only**.
 
-The code is the same in every app, and each app asks for it once. Your browser
-asks once whether Boites may reach programs on your computer. Keep the tab
-open: the assistant works through it. While it is connected, the header says so.
+The code is the same in every app, and you enter it once in each app. The first
+time, allow Boites in your browser to reach programs on your computer. Keep the
+tab open: the assistant works through it. While it is connected, the header says
+so.
 
 ## What it can do
 

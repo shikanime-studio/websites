@@ -2,7 +2,8 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { catalogFaults } from "./faults";
 
-const word = fc.stringMatching(/^[a-z]{1,8}$/);
+// Without the letters of "ask", which is a fault of its own.
+const word = fc.stringMatching(/^[a-j]{1,8}$/);
 const words = fc.dictionary(
   word,
   fc
@@ -73,5 +74,23 @@ describe("the faults of an app's words", () => {
         ja: { of: "{name}の写真" },
       }),
     ).toEqual(["fr of: '{ hides a blank"]);
+  });
+
+  it("name what says AI, unless it is of AI itself", async () => {
+    await fc.assert(
+      fc.property(word, (key) => {
+        const catalogs = {
+          en: { [key]: "The AI model" },
+          fr: { [key]: "Le modèle d'IA" },
+          ja: { [key]: "AI モデル" },
+        };
+        expect(catalogFaults(catalogs)).toEqual(
+          ["en", "fr", "ja"].map(
+            (language) => `${language} ${key}: says "AI", not "assistant"`,
+          ),
+        );
+        expect(catalogFaults(catalogs, { ofAi: [key] })).toEqual([]);
+      }),
+    );
   });
 });

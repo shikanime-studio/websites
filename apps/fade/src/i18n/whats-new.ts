@@ -37,6 +37,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "One name for the assistant",
+        text: "What answers when you ask for an edit is the assistant, everywhere in Fade. Its settings are under Assistant, and Claude or another app is connected there too.",
+      },
+      fr: {
+        title: "Un seul nom pour l'assistant",
+        text: "Ce qui répond quand vous demandez une retouche s'appelle l'assistant, partout dans Fade. Ses réglages sont sous Assistant, et c'est aussi là que se connecte Claude ou une autre app.",
+      },
+      ja: {
+        title: "アシスタントの呼び名を一つに",
+        text: "言葉で編集するときに答えるのは、Fade のどこでも「アシスタント」です。設定も「アシスタント」にあり、Claude などのアプリもそこから接続します。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Go on working while Fade looks through your photos",
         text: "Fade no longer stands still while it checks a shoot, sorts it, or finds blemishes and lint. You can scroll, open other photos and move sliders meanwhile.",
       },
@@ -72,15 +89,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Change an effect by saying what it should do",
-        text: "Open an effect in Modules and type what you want under Change it by asking, such as “keep the colors of the light parts”. You see the new version on your photo, and keep it or undo it. An AI model does this: the one of your browser, or one where you sign in.",
+        text: "Open an effect in Modules and type what you want under Change it by asking, such as “keep the colors of the light parts”. You see the new version on your photo, and keep it or undo it. The assistant does this, with the model of your browser or one where you sign in.",
       },
       fr: {
         title: "Changez un effet en disant ce qu'il doit faire",
-        text: "Ouvrez un effet dans Modules et écrivez ce que vous voulez sous Le changer en demandant, par exemple « garde les couleurs des parties claires ». Vous voyez la nouvelle version sur votre photo, et vous la gardez ou l'annulez. Un modèle d'IA s'en charge : celui de votre navigateur, ou un autre où vous vous connectez.",
+        text: "Ouvrez un effet dans Modules et écrivez ce que vous voulez sous Le changer en demandant, par exemple « garde les couleurs des parties claires ». Vous voyez la nouvelle version sur votre photo, et vous la gardez ou l'annulez. L'assistant s'en charge, avec le modèle de votre navigateur ou un autre où vous vous connectez.",
       },
       ja: {
         title: "言葉でエフェクトを変える",
-        text: "「モジュール」でエフェクトを開き、「言葉で変える」に「明るい部分の色は残して」のように入力します。新しいバージョンを自分の写真で確かめて、残すか元に戻すかを選べます。変更するのは、ブラウザの AI モデル、またはログインして使うモデルです。",
+        text: "「モジュール」でエフェクトを開き、「言葉で変える」に「明るい部分の色は残して」のように入力します。新しいバージョンを自分の写真で確かめて、残すか元に戻すかを選べます。変更するのはアシスタントで、ブラウザのモデル、またはログインして使うモデルで動きます。",
       },
     },
     picture: {
@@ -356,15 +373,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Everything around the photo is a panel",
-        text: "Ask has a tab beside Versions, so the photo keeps its size when you open it. In the Library, the photos have a tab too. Export has two panels: the kind of file, and Export to. Drag any of them where you like it.",
+        text: "The assistant has a tab, Ask, beside Versions, so the photo keeps its size when you open it. In the Library, the photos have a tab too. Export has two panels: the kind of file, and Export to. Drag any of them where you like it.",
       },
       fr: {
         title: "Tout autour de la photo est un panneau",
-        text: "Demander a son onglet à côté des versions : la photo garde sa taille quand vous l'ouvrez. Dans la Galerie, les photos ont aussi leur onglet. L'export a deux panneaux : le type de fichier, et Exporter vers. Faites glisser chacun où vous voulez.",
+        text: "L'assistant a son onglet, Demander, à côté des versions : la photo garde sa taille quand vous l'ouvrez. Dans la Galerie, les photos ont aussi leur onglet. L'export a deux panneaux : le type de fichier, et Exporter vers. Faites glisser chacun où vous voulez.",
       },
       ja: {
         title: "写真のまわりはすべてパネルに",
-        text: "「依頼」は「バージョン」の横のタブになり、開いても写真の大きさは変わりません。ライブラリの写真にもタブがつきました。書き出しは、ファイルの種類と「書き出し先」の 2 つのパネルです。どれも好きな場所へドラッグできます。",
+        text: "アシスタントのタブ「頼む」が「バージョン」の横にでき、開いても写真の大きさは変わりません。ライブラリの写真にもタブがつきました。書き出しは、ファイルの種類と「書き出し先」の 2 つのパネルです。どれも好きな場所へドラッグできます。",
       },
     },
     picture: {
@@ -582,11 +599,11 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Keep your photos and edits in Boites",
-        text: "Boites is the studio's new place for files, with folders, a search and a bin. In Settings, under Drive, connect it once: a window asks for your permission, and your photos stay open. Folders that you have in Transfert still open.",
+        text: "Boites is the studio's new place for files, with folders, a search and a bin. In Settings, under Drive, connect it once: allow it in the window that opens, and your photos stay open. Folders that you have in Transfert still open.",
       },
       fr: {
         title: "Gardez vos photos et retouches dans Boites",
-        text: "Boites est le nouvel endroit du studio pour vos fichiers, avec des dossiers, une recherche et une corbeille. Dans les paramètres, sous Drive, connectez-le une fois : une fenêtre demande votre autorisation, et vos photos restent ouvertes. Les dossiers que vous avez dans Transfert s'ouvrent toujours.",
+        text: "Boites est le nouvel endroit du studio pour vos fichiers, avec des dossiers, une recherche et une corbeille. Dans les paramètres, sous Drive, connectez-le une fois : autorisez-le dans la fenêtre qui s'ouvre, et vos photos restent ouvertes. Les dossiers que vous avez dans Transfert s'ouvrent toujours.",
       },
       ja: {
         title: "写真と編集を Boites に保存",
@@ -674,11 +691,11 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Your ratings are in your photos",
-        text: "Stars and flags you give in Fade now go into the photo itself, or into a TIFF beside a RAW, so other apps can show them too. Your browser asks you first. Fade writes only the rating, checks the whole photo after it, and never changes a RAW.",
+        text: "Stars and flags you give in Fade now go into the photo itself, or into a TIFF beside a RAW, so other apps can show them too. Your browser needs your permission first. Fade writes only the rating, checks the whole photo after it, and never changes a RAW.",
       },
       fr: {
         title: "Vos notes sont dans vos photos",
-        text: "Les étoiles et les marques que vous donnez dans Fade vont maintenant dans la photo, ou dans un TIFF à côté d'un RAW : d'autres applications peuvent les montrer aussi. Votre navigateur vous le demande d'abord. Fade n'écrit que la note, vérifie ensuite toute la photo et ne modifie jamais un RAW.",
+        text: "Les étoiles et les marques que vous donnez dans Fade vont maintenant dans la photo, ou dans un TIFF à côté d'un RAW : d'autres applications peuvent les montrer aussi. Votre navigateur a d'abord besoin de votre accord. Fade n'écrit que la note, vérifie ensuite toute la photo et ne modifie jamais un RAW.",
       },
       ja: {
         title: "評価が写真の中に入ります",
@@ -824,16 +841,16 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "Choose the AI model from one list",
-        text: "Settings has one place for it now, called AI. The model of your browser and those of your accounts are in the same list, and the one you choose answers. You can sign in with Hugging Face too, right below the photo, and the window closes by itself. Pasted keys for Claude and Gemini are gone: Fade erased them from this browser, and you can delete them at the provider. What a sign-in gives is now encrypted on your device, so please sign in once more.",
+        title: "Choose the assistant's model from one list",
+        text: "Settings has one place for it now, called Assistant. The model of your browser and those of your accounts are in the same list, and the one you choose answers. You can sign in with Hugging Face too, right below the photo, and the window closes by itself. Pasted keys for Claude and Gemini are gone: Fade erased them from this browser, and you can delete them at the provider. What a sign-in gives is now encrypted on your device, so please sign in once more.",
       },
       fr: {
-        title: "Choisissez le modèle d'IA dans une seule liste",
-        text: "Tout est maintenant au même endroit dans les paramètres, sous IA. Le modèle de votre navigateur et ceux de vos comptes sont dans la même liste, et c'est celui que vous choisissez qui répond. Vous pouvez aussi vous connecter avec Hugging Face, juste sous la photo, et la fenêtre se ferme toute seule. Les clés collées pour Claude et Gemini disparaissent : Fade les a effacées de ce navigateur, et vous pouvez les supprimer chez le fournisseur. Ce que donne une connexion est maintenant chiffré sur votre appareil : reconnectez-vous une fois.",
+        title: "Choisissez le modèle de l'assistant dans une seule liste",
+        text: "Tout est maintenant au même endroit dans les paramètres, sous Assistant. Le modèle de votre navigateur et ceux de vos comptes sont dans la même liste, et c'est celui que vous choisissez qui répond. Vous pouvez aussi vous connecter avec Hugging Face, juste sous la photo, et la fenêtre se ferme toute seule. Les clés collées pour Claude et Gemini disparaissent : Fade les a effacées de ce navigateur, et vous pouvez les supprimer chez le fournisseur. Ce que donne une connexion est maintenant chiffré sur votre appareil : reconnectez-vous une fois.",
       },
       ja: {
-        title: "AI モデルを一つの一覧から選ぶ",
-        text: "設定の「AI」にまとまりました。ブラウザーのモデルもアカウントのモデルも同じ一覧にあり、選んだモデルが答えます。写真のすぐ下から Hugging Face でもログインでき、ウィンドウは自動で閉じます。貼り付けた Claude と Gemini のキーは使えなくなり、このブラウザーから消去しました。不要なキーは提供元で削除してください。ログイン情報は端末内で暗号化されるようになったため、もう一度ログインしてください。",
+        title: "アシスタントのモデルを一つの一覧から選ぶ",
+        text: "設定の「アシスタント」にまとまりました。ブラウザーのモデルもアカウントのモデルも同じ一覧にあり、選んだモデルが答えます。写真のすぐ下から Hugging Face でもログインでき、ウィンドウは自動で閉じます。貼り付けた Claude と Gemini のキーは使えなくなり、このブラウザーから消去しました。不要なキーは提供元で削除してください。ログイン情報は端末内で暗号化されるようになったため、もう一度ログインしてください。",
       },
     },
   },
@@ -1188,15 +1205,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Sign in to ask for an edit",
-        text: "No key to copy any more: press Sign in with OpenRouter in the settings, and choose a model. Some are free, up to a daily limit. Your photos are not sent.",
+        text: "No key to copy any more: press Sign in with OpenRouter in the settings, and choose a model for the assistant. Some are free, up to a daily limit. Your photos are not sent.",
       },
       fr: {
         title: "Connectez-vous pour demander une retouche",
-        text: "Plus de clé à copier : appuyez sur Se connecter avec OpenRouter dans les paramètres, et choisissez un modèle. Certains sont gratuits, jusqu'à une limite par jour. Vos photos ne sont pas envoyées.",
+        text: "Plus de clé à copier : appuyez sur Se connecter avec OpenRouter dans les paramètres, et choisissez un modèle pour l'assistant. Certains sont gratuits, jusqu'à une limite par jour. Vos photos ne sont pas envoyées.",
       },
       ja: {
         title: "ログインして言葉で編集",
-        text: "キーをコピーする必要はもうありません。設定で「OpenRouter でログイン」を押して、モデルを選ぶだけです。1 日の上限まで無料のモデルもあります。写真は送信されません。",
+        text: "キーをコピーする必要はもうありません。設定で「OpenRouter でログイン」を押して、アシスタントのモデルを選ぶだけです。1 日の上限まで無料のモデルもあります。写真は送信されません。",
       },
     },
   },
@@ -1341,11 +1358,11 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Ask for an edit without Chrome's model",
-        text: "Add a key of your own for Claude or Gemini in the settings, and ask for an edit on a phone too, wherever Fade can edit photos. The key stays in that browser, and your photos are not sent.",
+        text: "Add a key of your own for Claude or Gemini in the settings, and ask the assistant for an edit on a phone too, wherever Fade can edit photos. The key stays in that browser, and your photos are not sent.",
       },
       fr: {
         title: "Demandez une retouche sans le modèle de Chrome",
-        text: "Ajoutez votre propre clé pour Claude ou Gemini dans les paramètres, et demandez une retouche sur téléphone aussi, partout où Fade peut retoucher les photos. La clé reste dans ce navigateur, et vos photos ne sont pas envoyées.",
+        text: "Ajoutez votre propre clé pour Claude ou Gemini dans les paramètres, et demandez une retouche à l'assistant sur téléphone aussi, partout où Fade peut retoucher les photos. La clé reste dans ce navigateur, et vos photos ne sont pas envoyées.",
       },
       ja: {
         title: "Chrome のモデルがなくても言葉で編集",
@@ -1358,11 +1375,11 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Say how a photo should change",
-        text: "Press Ask for an edit and write what you want, such as warmer, with softer shadows. A model on your own device moves the sliders. For now it needs Chrome on a computer.",
+        text: "Press Ask for an edit and write what you want, such as warmer, with softer shadows. The assistant on your own device moves the sliders. For now it needs Chrome on a computer.",
       },
       fr: {
         title: "Dites comment la photo doit changer",
-        text: "Appuyez sur Demander une retouche et écrivez ce que vous voulez, par exemple plus chaud, avec des ombres plus douces. Un modèle sur votre appareil déplace les curseurs. Pour l'instant, il faut Chrome sur un ordinateur.",
+        text: "Appuyez sur Demander une retouche et écrivez ce que vous voulez, par exemple plus chaud, avec des ombres plus douces. L'assistant sur votre appareil déplace les curseurs. Pour l'instant, il faut Chrome sur un ordinateur.",
       },
       ja: {
         title: "言葉で写真を編集",
@@ -1891,15 +1908,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Let an assistant edit with you",
-        text: "Connect an AI assistant that you use, and it can look at the open photos and edit them. You see and undo each change.",
+        text: "Connect an assistant that you use, and it can look at the open photos and edit them. You see and undo each change.",
       },
       fr: {
         title: "Laissez un assistant retoucher avec vous",
-        text: "Connectez un assistant IA que vous utilisez : il peut regarder les photos ouvertes et les retoucher. Vous voyez chaque changement et pouvez l'annuler.",
+        text: "Connectez un assistant que vous utilisez : il peut regarder les photos ouvertes et les retoucher. Vous voyez chaque changement et pouvez l'annuler.",
       },
       ja: {
         title: "アシスタントと一緒に編集",
-        text: "お使いの AI アシスタントをつなぐと、開いている写真を見て編集できます。変更はすべて確認でき、取り消せます。",
+        text: "お使いのアシスタントをつなぐと、開いている写真を見て編集できます。変更はすべて確認でき、取り消せます。",
       },
     },
   },

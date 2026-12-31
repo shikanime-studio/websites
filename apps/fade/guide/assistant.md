@@ -18,20 +18,20 @@ you what it would do with them. If you choose so, it can also edit them.
    README](https://github.com/shikanime-studio/websites/tree/main/packages/mcp#install-it)
    describes. It is one program for every app of the studio.
 2. Ask the assistant to look at your photos. It gives you a code.
-3. In Fade, open **Settings**, go to **AI**, press **Connect Claude or another
-   app**, and enter the code.
+3. In Fade, open **Settings**, go to **Assistant**, press **Connect Claude or
+   another app**, and enter the code.
 4. Choose **Look only** or **Look and edit**. Each new tab starts with **Look
    only**.
 
-The code is the same in every app, and each app asks for it once. Your browser
-asks once whether Fade may reach programs on your computer. While the assistant
-is connected, the bar at the top says so.
+The code is the same in every app, and you enter it once in each app. The first
+time, allow Fade in your browser to reach programs on your computer. While the
+assistant is connected, the bar at the top says so.
 
 ## Let it edit
 
 With **Look and edit**, the assistant can change sliders, overlays, splits, the
 crop and spots, copy edits to other photos, and go back to a version. When it
-wants to save files, Fade asks you each time, and you choose the folder.
+wants to save files, you allow it each time, and choose the folder.
 
 Each edit is a version in **Versions** that begins with the assistant's name. To
 take back its last edits in one go, press **Undo Claude's edits**. They stay in

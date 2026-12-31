@@ -244,8 +244,8 @@ To put a photo of your own behind them:
 
 The photo is kept in this browser, at up to 4096 pixels along its longest side,
 and nowhere else. Edits that you sync only say which photo it is. On another
-device, Fade shows the plain backdrop in its place, doesn't export, and asks you
-to choose the photo again. The same file in the same browser is recognized.
+device, Fade shows the plain backdrop in its place, doesn't export, and has you
+choose the photo again. The same file in the same browser is recognized.
 
 To keep the backdrop and only take it out of focus, press **Blur the backdrop**
 instead, and set **Backdrop blur**.

@@ -16,6 +16,29 @@ happens. Docs is in English only.
 - Don't blame, and don't joke when something is lost.
 - Give a name the same word everywhere.
 
+## Words for the assistant
+
+People meet an **assistant**, and they **ask** it. Both words are kept for that,
+in the apps, their guides and their news.
+
+| Write                         | Not                             |
+| ----------------------------- | ------------------------------- |
+| "Assistant"                   | "AI", "AI model"                |
+| "Request files"               | "Ask for files"                 |
+| "Allow Fade to keep files"    | "Fade asks to keep files"       |
+| "Zoé can send you a new link" | "Ask Zoé for a new link"        |
+
+- That it is an AI is how it is made, so only the legal pages say it, and what
+  is of AI itself, such as a kind of merch or the title of a job.
+- "Model" stays where someone chooses one.
+- In French, the verb "demander" is kept in the same way. "Une demande" is a
+  request, and may stand anywhere. In Japanese it is「頼む」, and a request is
+  「依頼」.
+
+`catalogFaults` finds these words in the messages, the news and the plans. A
+message is about the assistant when it names it, or when its key has `ask`,
+`making` or `assistant` in it. Guides have no such check.
+
 ## Write it in three languages
 
 - Write whole sentences, never pieces to glue together. The order of words

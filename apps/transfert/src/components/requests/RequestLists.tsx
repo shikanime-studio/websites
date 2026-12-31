@@ -40,7 +40,7 @@ export function RequestLists() {
       ) : null}
       {requests.length > 0 ? (
         <div className="flex w-full flex-col gap-2">
-          <h2 className="studio-label">{t("asks.title")}</h2>
+          <h2 className="studio-label">{t("requests.title")}</h2>
           {requests.map((request) => (
             <RequestItem key={request.id} request={request} />
           ))}
@@ -111,14 +111,14 @@ function RequestItem({ request }: { request: MyRequest }) {
       about={
         <>
           <span>{t("home.ends", { date: day(request.expiresAt) })}</span>
-          <span>{t("asks.answers", { count: request.answerCount })}</span>
+          <span>{t("requests.answers", { count: request.answerCount })}</span>
         </>
       }
       actions={
         <>
           <StudioIconButton
             icon={<Icon className="h-4 w-4" />}
-            label={t("asks.copy", { name })}
+            label={t("requests.copy", { name })}
             onClick={() => copy(requestUrl(id))}
             size="sm"
             tooltip={t(copyLabel[state])}
@@ -126,13 +126,13 @@ function RequestItem({ request }: { request: MyRequest }) {
           />
           <StudioIconButton
             icon={<X className="h-4 w-4" />}
-            label={t("asks.close", { name })}
+            label={t("requests.close", { name })}
             onClick={async () => {
               await attempt(requestsClient.close(id));
               refresh();
             }}
             size="sm"
-            tooltip={t("asks.closeHint")}
+            tooltip={t("requests.closeHint")}
             variant="ghost"
           />
         </>

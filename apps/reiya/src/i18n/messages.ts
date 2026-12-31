@@ -292,7 +292,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "card.quality": "Haute résolution (300 ppp)",
     "card.colour": "En couleur, avec un fond simple",
     "card.addOn": "Usage commercial possible en option",
-    "card.request": "Demander ce style",
+    "card.request": "Commander ce style",
     "card.like": "J'aime",
     "card.share": "Partager",
     "home.title": "Trouvez du merch et des artistes, sans algorithme.",

@@ -6,7 +6,8 @@ group: Make a photo better
 # Ask for an edit
 
 Say what you want, such as "warmer, with softer shadows", and Fade moves the
-sliders for you. An AI model does this, and there are two ways to have one:
+sliders for you. This is the assistant of Fade. It needs a model, and there are
+two ways to have one:
 
 - **The model of your browser** runs on your own device, so your words and
   photos are not sent anywhere. Chrome has one, on a computer that is powerful
@@ -57,9 +58,9 @@ model of OpenRouter does not answer, look at the [privacy
 settings](https://openrouter.ai/settings/privacy) there: some free models want
 to learn from what you write, and are left out unless you allow it.
 
-To make this browser forget the access, open **Settings**, go to **AI**, and
-press **Sign out**. To end it everywhere, remove it at the provider too, with
-the link below the button.
+To make this browser forget the access, open **Settings**, go to **Assistant**,
+and press **Sign out**. To end it everywhere, remove it at the provider too,
+with the link below the button.
 
 ### How safe it is
 
@@ -79,8 +80,8 @@ nowhere else.
 ## Choose the model
 
 Press **Use another model** below the field, or open **Settings** and go to
-**AI**. The list under **Model** has the model of your browser, and those of
-each provider that you are signed in at. The one that you choose answers from
+**Assistant**. The list under **Model** has the model of your browser, and those
+of each provider that you are signed in at. The one that you choose answers from
 then on.
 
 Fade gets the list from the provider, so a new model is there as soon as the

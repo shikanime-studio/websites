@@ -96,7 +96,7 @@ for (const [device, viewport] of [
       await openAsk(page);
       await expect(field(page)).toBeDisabled();
       await expect(
-        bar(page).getByText("This browser has no AI model"),
+        bar(page).getByText("This browser has no assistant"),
       ).toBeVisible();
       await expect(bar(page)).toBeInViewport({ ratio: 1 });
       const close = device === "phone" ? "Close" : "Hide Ask";

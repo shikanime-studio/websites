@@ -75,7 +75,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.title": "Registered apps",
     "apps.new": "Register an app",
     "apps.name": "Name",
-    "apps.nameHint": "People see it when the app asks for their account.",
+    "apps.nameHint": "People see it when the app wants to use their account.",
     "apps.addresses": "Addresses to come back to",
     "apps.addressesHint":
       "One on each line, with https. Only localhost can do without.",
@@ -166,11 +166,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "credit.test":
       "This is a test: no real card works, and no money is taken. Stripe takes the payments.",
     "credit.storagePrice": "Files past the free part: {price} per GB a month",
-    "credit.computePrice":
-      "AI on our servers: {price} per 1,000 neurons, its unit of work",
     "credit.entries": "What was added and used",
     "credit.added": "Added",
-    "credit.compute": "AI on our servers",
+    "credit.compute": "Assistant",
     "credit.storage": "Files",
     "credit.returned": "Given back, as it did not work",
     "credit.refunded": "Refunded",
@@ -285,7 +283,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "role.support": "Support",
     "role.developer": "Développeur",
     "role.admin": "Admin",
-    "role.closed": "Cette page demande un autre rôle",
+    "role.closed": "Cette page est réservée à un autre rôle",
     "role.closedHint": "Un admin du studio peut vous le donner.",
     "people.title": "Personnes et rôles",
     "people.lead":
@@ -298,7 +296,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.title": "Apps enregistrées",
     "apps.new": "Enregistrer une app",
     "apps.name": "Nom",
-    "apps.nameHint": "Affiché quand l'app demande à utiliser un compte.",
+    "apps.nameHint": "Affiché quand l'app veut utiliser un compte.",
     "apps.addresses": "Adresses de retour",
     "apps.addressesHint":
       "Une par ligne, en https. Seul localhost peut s'en passer.",
@@ -393,11 +391,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "C'est un test : aucune vraie carte ne marche, et rien n'est prélevé. Stripe reçoit les paiements.",
     "credit.storagePrice":
       "Fichiers au-delà de la part gratuite : {price} par Go et par mois",
-    "credit.computePrice":
-      "IA sur nos serveurs : {price} pour 1 000 neurones, son unité de travail",
     "credit.entries": "Ce qui a été ajouté et utilisé",
     "credit.added": "Ajouté",
-    "credit.compute": "IA sur nos serveurs",
+    "credit.compute": "Assistant",
     "credit.storage": "Fichiers",
     "credit.returned": "Rendu, car cela n'a pas marché",
     "credit.refunded": "Remboursé",
@@ -614,11 +610,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "credit.test":
       "これはテストです。実際のカードは使えず、お金は引き落とされません。支払いは Stripe が受け付けます。",
     "credit.storagePrice": "無料分を超えるファイル：1 GB あたり月 {price}",
-    "credit.computePrice":
-      "サーバーでの AI: 1,000 ニューロン（処理量の単位）あたり {price}",
     "credit.entries": "追加と使用の履歴",
     "credit.added": "追加",
-    "credit.compute": "サーバーでの AI",
+    "credit.compute": "アシスタント",
     "credit.storage": "ファイル",
     "credit.returned": "失敗したため返却",
     "credit.refunded": "返金",
