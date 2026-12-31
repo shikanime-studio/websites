@@ -21,6 +21,7 @@ import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
 import watermark from "../../guide/images/watermark.webp";
 import boites from "../../whats-new/images/boites.webp";
+import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
 import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
@@ -46,6 +47,31 @@ export const changes: readonly Change[] = [
       ja: {
         title: "Fade が写真を調べている間も作業を続けられます",
         text: "撮影した写真の確認や並べ替え、肌の気になる点や服のほこりを探している間も、Fade は止まりません。その間にスクロールしたり、ほかの写真を開いたり、スライダーを動かしたりできます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Change an effect by saying what it should do",
+        text: "Open an effect in Modules and type what you want under Change it by asking, such as “keep the colors of the light parts”. You see the new version on your photo, and keep it or undo it. An AI model does this: the one of your browser, or one where you sign in.",
+      },
+      fr: {
+        title: "Changez un effet en disant ce qu'il doit faire",
+        text: "Ouvrez un effet dans Modules et écrivez ce que vous voulez sous Le changer en demandant, par exemple « garde les couleurs des parties claires ». Vous voyez la nouvelle version sur votre photo, et vous la gardez ou l'annulez. Un modèle d'IA s'en charge : celui de votre navigateur, ou un autre où vous vous connectez.",
+      },
+      ja: {
+        title: "言葉でエフェクトを変える",
+        text: "「モジュール」でエフェクトを開き、「言葉で変える」に「明るい部分の色は残して」のように入力します。新しいバージョンを自分の写真で確かめて、残すか元に戻すかを選べます。変更するのは、ブラウザの AI モデル、またはログインして使うモデルです。",
+      },
+    },
+    picture: {
+      src: changedByAsking,
+      alt: {
+        en: "The effect Duotone on a photo, with a new version that only colors the shadows, and the buttons Keep and Undo",
+        fr: "L'effet Duotone sur une photo, avec une nouvelle version qui ne colore que les ombres, et les boutons Garder et Annuler",
+        ja: "写真にかけた Duotone。影だけに色を付ける新しいバージョンと、「残す」「元に戻す」のボタン",
       },
     },
   },
@@ -87,7 +113,7 @@ export const changes: readonly Change[] = [
       },
       ja: {
         title: "すべてが決まった場所に",
-        text: "ライブラリ、編集、書き出しが同じ配置になりました。左に写真とバージョン、中央に写真とその下のステップ、右にツールです。4つのスコープは1つのパネルにまとまりました。用意されたレイアウトは数を絞り、パネルの左右が入れ替わることはありません。パネルは一度だけこの配置に戻ります。保存したレイアウトはそのまま残っています。",
+        text: "ライブラリ、編集、書き出しが同じ配置になりました。左に写真とバージョン、中央に写真とその下のステップ、右にツールです。4 つのスコープは 1 つのパネルにまとまりました。用意されたレイアウトは数を絞り、パネルの左右が入れ替わることはありません。パネルは一度だけこの配置に戻ります。保存したレイアウトはそのまま残っています。",
       },
     },
     picture: {
@@ -162,7 +188,7 @@ export const changes: readonly Change[] = [
       },
       ja: {
         title: "写真どうしを比べて選ぶ",
-        text: "ライブラリに、写真を選ぶための表示が3つ加わりました。1枚ずつ大きく見る、2枚を対決させて良いほうを次の写真と比べる、何枚かをまとめて見て弱い写真を外す、の3つです。フィルターの横のアイコンで切り替えます。",
+        text: "ライブラリに、写真を選ぶための表示が 3 つ加わりました。1 枚ずつ大きく見る、2 枚を対決させて良いほうを次の写真と比べる、何枚かをまとめて見て弱い写真を外す、の 3 つです。フィルターの横のアイコンで切り替えます。",
       },
     },
     picture: {
@@ -170,7 +196,7 @@ export const changes: readonly Change[] = [
       alt: {
         en: "Two photos side by side in the Library, with Neither and Both under them",
         fr: "Deux photos côte à côte dans la Galerie, avec Aucune et Les deux en dessous",
-        ja: "ライブラリで2枚の写真が並び、その下に「どちらも不採用」と「どちらも採用」がある",
+        ja: "ライブラリで 2 枚の写真が並び、その下に「どちらも不採用」と「どちらも採用」がある",
       },
     },
   },
@@ -220,7 +246,7 @@ export const changes: readonly Change[] = [
       alt: {
         en: "Export, with 2048 chosen as the size, and More options under it",
         fr: "L'export, avec 2048 choisi comme taille, et Plus d'options en dessous",
-        ja: "書き出し。サイズに2048が選ばれ、その下に「その他のオプション」",
+        ja: "書き出し。サイズに 2048 が選ばれ、その下に「その他のオプション」",
       },
     },
   },
@@ -321,7 +347,7 @@ export const changes: readonly Change[] = [
       },
       ja: {
         title: "写真のまわりはすべてパネルに",
-        text: "「依頼」は「バージョン」の横のタブになり、開いても写真の大きさは変わりません。ライブラリの写真にもタブがつきました。書き出しは、ファイルの種類と「書き出し先」の2つのパネルです。どれも好きな場所へドラッグできます。",
+        text: "「依頼」は「バージョン」の横のタブになり、開いても写真の大きさは変わりません。ライブラリの写真にもタブがつきました。書き出しは、ファイルの種類と「書き出し先」の 2 つのパネルです。どれも好きな場所へドラッグできます。",
       },
     },
     picture: {
@@ -346,7 +372,7 @@ export const changes: readonly Change[] = [
       },
       ja: {
         title: "編集をレイヤーのようにステップで整理",
-        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。並べ方は自由です。ステップの間の「＋」でその場所に追加でき、「適用範囲」を変えれば、円形グラデーションを編集はそのままで写真全体や1人だけに切り替えられます。ドラッグするとグラフが動き、ステップは少し押したままにすると動かせます。ステップが画面の外に消えることはありません。ステップのごみ箱で削除し、写真の上のバーのマスクで適用範囲を表示したままにできます。",
+        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。並べ方は自由です。ステップの間の「＋」でその場所に追加でき、「適用範囲」を変えれば、円形グラデーションを編集はそのままで写真全体や 1 人だけに切り替えられます。ドラッグするとグラフが動き、ステップは少し押したままにすると動かせます。ステップが画面の外に消えることはありません。ステップのごみ箱で削除し、写真の上のバーのマスクで適用範囲を表示したままにできます。",
       },
     },
     picture: {
@@ -405,7 +431,7 @@ export const changes: readonly Change[] = [
       },
       ja: {
         title: "ライブラリも「編集」のように配置",
-        text: "ライブラリは、これまでどおり写真だけで始まります。右のアイコンから、写真の情報、プロジェクト、選別などをパネルとして開き、移動、グループ化、サイズ変更ができます。絞り込みもパネルとして開いたままにできます。用意されたレイアウトは2つです。",
+        text: "ライブラリは、これまでどおり写真だけで始まります。右のアイコンから、写真の情報、プロジェクト、選別などをパネルとして開き、移動、グループ化、サイズ変更ができます。絞り込みもパネルとして開いたままにできます。用意されたレイアウトは 2 つです。",
       },
     },
     picture: {
@@ -430,7 +456,7 @@ export const changes: readonly Change[] = [
       },
       ja: {
         title: "検索したツールの場所がわかる",
-        text: "Ctrl K（Macでは⌘ K）を押して名前を入力すると、画面が暗くなり、ツールやスライダー、パネルの場所がオレンジ色の線で示されます。Enterでそこへ移動します。",
+        text: "Ctrl K（Mac では⌘ K）を押して名前を入力すると、画面が暗くなり、ツールやスライダー、パネルの場所がオレンジ色の線で示されます。Enter でそこへ移動します。",
       },
     },
     picture: {
@@ -521,7 +547,7 @@ export const changes: readonly Change[] = [
         text: "Modules, en haut de la fenêtre, montre tout ce dont Fade est fait et tout ce que vous pouvez ajouter, chacun sur votre photo, avant et après. Faites glisser la ligne pour comparer, appuyez sur un module pour l'essayer, et désactivez ce que vous voulez sur place. Sur téléphone, appuyez sur Fade en haut, puis sur Modules.",
       },
       ja: {
-        title: "すべてのモジュールを1ページに",
+        title: "すべてのモジュールを 1 ページに",
         text: "ウィンドウ上部の「モジュール」に、Fade を作るすべての部品と追加できるものが、あなたの写真での適用前と適用後と一緒に並びます。線を動かすと比べられ、モジュールを押すと試せます。その場でオフにもできます。スマートフォンでは、上部の「Fade」を押してから「モジュール」を押します。",
       },
     },
@@ -572,7 +598,7 @@ export const changes: readonly Change[] = [
       },
       ja: {
         title: "ライブラリに写真だけを表示",
-        text: "写真を押すと編集、角の丸にチェックを付けると選択です。選ぶと、星や採用などの操作が1つのバーに出ます。「すべて」「採用」「不採用」「編集済み」で表示を切り替え、そのほかは「詳細」から開けます。",
+        text: "写真を押すと編集、角の丸にチェックを付けると選択です。選ぶと、星や採用などの操作が 1 つのバーに出ます。「すべて」「採用」「不採用」「編集済み」で表示を切り替え、そのほかは「詳細」から開けます。",
       },
     },
     picture: {
@@ -772,8 +798,8 @@ export const changes: readonly Change[] = [
         text: "Fade développe maintenant les fichiers RAW de Sony (.ARW), et ceux de Fujifilm qui sont compressés. Chaque appareil a ses propres couleurs, et la correction d'objectif du fichier redresse les lignes, éclaircit les coins et enlève les franges de couleur. Si un fichier est abîmé, Fade vous le dit.",
       },
       ja: {
-        title: "ソニーのRAWと、富士フイルムの圧縮RAWに対応",
-        text: "ソニーのRAWファイル（.ARW）と、富士フイルムの圧縮RAWを現像できるようになりました。カメラごとの色を使い、ファイル内のレンズ補正で歪み、周辺の暗さ、色のにじみを直します。ファイルが壊れているときはお知らせします。",
+        title: "ソニーの RAW と、富士フイルムの圧縮 RAW に対応",
+        text: "ソニーの RAW ファイル（.ARW）と、富士フイルムの圧縮 RAW を現像できるようになりました。カメラごとの色を使い、ファイル内のレンズ補正で歪み、周辺の暗さ、色のにじみを直します。ファイルが壊れているときはお知らせします。",
       },
     },
   },
@@ -916,7 +942,7 @@ export const changes: readonly Change[] = [
       },
       ja: {
         title: "選んだすべての写真に編集が反映",
-        text: "複数の写真を選ぶと、編集は常にすべてに反映されます。切り替えスイッチはなくなりました。1枚だけの編集に戻るには×を押します。",
+        text: "複数の写真を選ぶと、編集は常にすべてに反映されます。切り替えスイッチはなくなりました。1 枚だけの編集に戻るには×を押します。",
       },
     },
   },
@@ -1026,7 +1052,7 @@ export const changes: readonly Change[] = [
       },
       ja: {
         title: "写真を好きな位置へドラッグ",
-        text: "写真をマウスでドラッグすると、端の外まで動かせます。スマートフォンでは先に拡大してください。ブラシや修正の途中では、スペースキーを押しながらドラッグするか、2本の指で動かします。「全体を表示」で元の位置に戻ります。",
+        text: "写真をマウスでドラッグすると、端の外まで動かせます。スマートフォンでは先に拡大してください。ブラシや修正の途中では、スペースキーを押しながらドラッグするか、2 本の指で動かします。「全体を表示」で元の位置に戻ります。",
       },
     },
   },
@@ -1153,7 +1179,7 @@ export const changes: readonly Change[] = [
       },
       ja: {
         title: "ログインして言葉で編集",
-        text: "キーをコピーする必要はもうありません。設定で「OpenRouterでログイン」を押して、モデルを選ぶだけです。1日の上限まで無料のモデルもあります。写真は送信されません。",
+        text: "キーをコピーする必要はもうありません。設定で「OpenRouter でログイン」を押して、モデルを選ぶだけです。1 日の上限まで無料のモデルもあります。写真は送信されません。",
       },
     },
   },

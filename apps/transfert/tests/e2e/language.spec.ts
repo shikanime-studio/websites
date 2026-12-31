@@ -7,7 +7,7 @@ test("a link opens in the language the browser asks for", async ({
 }) => {
   for (const [locale, lang, ready, download] of [
     ["fr-FR", "fr", "5 fichiers prêts", /^Tout télécharger/],
-    ["ja-JP", "ja", "5件のファイルを受け取れます", /^すべてダウンロード/],
+    ["ja-JP", "ja", "5 件のファイルを受け取れます", /^すべてダウンロード/],
     ["de-DE", "en", "5 files ready", /^Download all/],
   ] as const) {
     const context = await browser.newContext({ locale });

@@ -92,7 +92,11 @@ export function studioApp({
       ? []
       : cloudflare({ viteEnvironment: { name: "ssr" }, ...worker }),
     tailwindcss(),
-    tanstackStart(pages && written(pages, spoken)),
+    tanstackStart({
+      ...(pages && written(pages, spoken)),
+      // The route tree is written as `nix fmt` leaves it.
+      router: { quoteStyle: "double", semicolons: true },
+    }),
     studioStylex(),
     react(),
     offline({ prerender: pages !== undefined }),

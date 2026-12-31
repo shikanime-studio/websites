@@ -38,7 +38,7 @@ export const messages: Catalogs<Word> = {
     "lost.description": "ページが見つかりません",
     "lost.kicker": "見つかりません",
     // It may only break where the blank without a width is.
-    "lost.heading": "ポータルの\u200B調整ミスです。",
+    "lost.heading": "ポータルの\u{200B}調整ミスです。",
     "lost.lead":
       "虚無が「やり直し」と言っています。下から安定した世界線を選んでください。",
     "lost.site": "メインサイト",

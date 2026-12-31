@@ -8,652 +8,652 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as R404RouteImport } from './routes/404'
-import { Route as ConsentRouteImport } from './routes/consent'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as OneTapRouteImport } from './routes/one-tap'
-import { Route as PreferencesRouteImport } from './routes/preferences'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
-import { Route as WhatsNewRouteImport } from './routes/whats-new'
-import { Route as ApiFailuresRouteImport } from './routes/api/failures'
-import { Route as ApiStripeRouteImport } from './routes/api/stripe'
-import { Route as GuideSplatRouteImport } from './routes/guide/$'
-import { Route as LegalPageRouteImport } from './routes/legal/$page'
-import { Route as NewsIdRouteImport } from './routes/news.$id'
-import { Route as RpcIndexRouteImport } from './routes/rpc/index'
-import { Route as RpcCreditRouteImport } from './routes/rpc/credit'
-import { Route as RpcHandlesRouteImport } from './routes/rpc/handles'
-import { Route as RpcIntroductionRouteImport } from './routes/rpc/introduction'
-import { Route as RpcNewsRouteImport } from './routes/rpc/news'
-import { Route as RpcPeopleRouteImport } from './routes/rpc/people'
-import { Route as RpcRolesRouteImport } from './routes/rpc/roles'
-import { Route as RpcVisitorRouteImport } from './routes/rpc/visitor'
-import { Route as SettingsIndexRouteImport } from './routes/settings/index'
-import { Route as SettingsAppsRouteImport } from './routes/settings/apps'
-import { Route as SettingsPeopleRouteImport } from './routes/settings/people'
-import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
-import { Route as SettingsSecurityRouteImport } from './routes/settings/security'
-import { Route as SettingsUsageRouteImport } from './routes/settings/usage'
-import { Route as UnsubscribeTokenRouteImport } from './routes/unsubscribe.$token'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as SettingsProjectsSplatRouteImport } from './routes/settings/projects/$'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as IndexRouteImport } from "./routes/index";
+import { Route as R404RouteImport } from "./routes/404";
+import { Route as ConsentRouteImport } from "./routes/consent";
+import { Route as LoginRouteImport } from "./routes/login";
+import { Route as OneTapRouteImport } from "./routes/one-tap";
+import { Route as PreferencesRouteImport } from "./routes/preferences";
+import { Route as SettingsRouteImport } from "./routes/settings";
+import { Route as SignInFailedRouteImport } from "./routes/sign-in-failed";
+import { Route as WhatsNewRouteImport } from "./routes/whats-new";
+import { Route as ApiFailuresRouteImport } from "./routes/api/failures";
+import { Route as ApiStripeRouteImport } from "./routes/api/stripe";
+import { Route as GuideSplatRouteImport } from "./routes/guide/$";
+import { Route as LegalPageRouteImport } from "./routes/legal/$page";
+import { Route as NewsIdRouteImport } from "./routes/news.$id";
+import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
+import { Route as RpcCreditRouteImport } from "./routes/rpc/credit";
+import { Route as RpcHandlesRouteImport } from "./routes/rpc/handles";
+import { Route as RpcIntroductionRouteImport } from "./routes/rpc/introduction";
+import { Route as RpcNewsRouteImport } from "./routes/rpc/news";
+import { Route as RpcPeopleRouteImport } from "./routes/rpc/people";
+import { Route as RpcRolesRouteImport } from "./routes/rpc/roles";
+import { Route as RpcVisitorRouteImport } from "./routes/rpc/visitor";
+import { Route as SettingsIndexRouteImport } from "./routes/settings/index";
+import { Route as SettingsAppsRouteImport } from "./routes/settings/apps";
+import { Route as SettingsPeopleRouteImport } from "./routes/settings/people";
+import { Route as SettingsProfileRouteImport } from "./routes/settings/profile";
+import { Route as SettingsSecurityRouteImport } from "./routes/settings/security";
+import { Route as SettingsUsageRouteImport } from "./routes/settings/usage";
+import { Route as UnsubscribeTokenRouteImport } from "./routes/unsubscribe.$token";
+import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$";
+import { Route as SettingsProjectsSplatRouteImport } from "./routes/settings/projects/$";
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const R404Route = R404RouteImport.update({
-  id: '/404',
-  path: '/404',
+  id: "/404",
+  path: "/404",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ConsentRoute = ConsentRouteImport.update({
-  id: '/consent',
-  path: '/consent',
+  id: "/consent",
+  path: "/consent",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+  id: "/login",
+  path: "/login",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const OneTapRoute = OneTapRouteImport.update({
-  id: '/one-tap',
-  path: '/one-tap',
+  id: "/one-tap",
+  path: "/one-tap",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const PreferencesRoute = PreferencesRouteImport.update({
-  id: '/preferences',
-  path: '/preferences',
+  id: "/preferences",
+  path: "/preferences",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+  id: "/settings",
+  path: "/settings",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SignInFailedRoute = SignInFailedRouteImport.update({
-  id: '/sign-in-failed',
-  path: '/sign-in-failed',
+  id: "/sign-in-failed",
+  path: "/sign-in-failed",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const WhatsNewRoute = WhatsNewRouteImport.update({
-  id: '/whats-new',
-  path: '/whats-new',
+  id: "/whats-new",
+  path: "/whats-new",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiFailuresRoute = ApiFailuresRouteImport.update({
-  id: '/api/failures',
-  path: '/api/failures',
+  id: "/api/failures",
+  path: "/api/failures",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiStripeRoute = ApiStripeRouteImport.update({
-  id: '/api/stripe',
-  path: '/api/stripe',
+  id: "/api/stripe",
+  path: "/api/stripe",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GuideSplatRoute = GuideSplatRouteImport.update({
-  id: '/guide/$',
-  path: '/guide/$',
+  id: "/guide/$",
+  path: "/guide/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const LegalPageRoute = LegalPageRouteImport.update({
-  id: '/legal/$page',
-  path: '/legal/$page',
+  id: "/legal/$page",
+  path: "/legal/$page",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const NewsIdRoute = NewsIdRouteImport.update({
-  id: '/news/$id',
-  path: '/news/$id',
+  id: "/news/$id",
+  path: "/news/$id",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcIndexRoute = RpcIndexRouteImport.update({
-  id: '/rpc/',
-  path: '/rpc/',
+  id: "/rpc/",
+  path: "/rpc/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcCreditRoute = RpcCreditRouteImport.update({
-  id: '/rpc/credit',
-  path: '/rpc/credit',
+  id: "/rpc/credit",
+  path: "/rpc/credit",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcHandlesRoute = RpcHandlesRouteImport.update({
-  id: '/rpc/handles',
-  path: '/rpc/handles',
+  id: "/rpc/handles",
+  path: "/rpc/handles",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcIntroductionRoute = RpcIntroductionRouteImport.update({
-  id: '/rpc/introduction',
-  path: '/rpc/introduction',
+  id: "/rpc/introduction",
+  path: "/rpc/introduction",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcNewsRoute = RpcNewsRouteImport.update({
-  id: '/rpc/news',
-  path: '/rpc/news',
+  id: "/rpc/news",
+  path: "/rpc/news",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcPeopleRoute = RpcPeopleRouteImport.update({
-  id: '/rpc/people',
-  path: '/rpc/people',
+  id: "/rpc/people",
+  path: "/rpc/people",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcRolesRoute = RpcRolesRouteImport.update({
-  id: '/rpc/roles',
-  path: '/rpc/roles',
+  id: "/rpc/roles",
+  path: "/rpc/roles",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcVisitorRoute = RpcVisitorRouteImport.update({
-  id: '/rpc/visitor',
-  path: '/rpc/visitor',
+  id: "/rpc/visitor",
+  path: "/rpc/visitor",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => SettingsRoute,
-} as any)
+} as any);
 const SettingsAppsRoute = SettingsAppsRouteImport.update({
-  id: '/apps',
-  path: '/apps',
+  id: "/apps",
+  path: "/apps",
   getParentRoute: () => SettingsRoute,
-} as any)
+} as any);
 const SettingsPeopleRoute = SettingsPeopleRouteImport.update({
-  id: '/people',
-  path: '/people',
+  id: "/people",
+  path: "/people",
   getParentRoute: () => SettingsRoute,
-} as any)
+} as any);
 const SettingsProfileRoute = SettingsProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
+  id: "/profile",
+  path: "/profile",
   getParentRoute: () => SettingsRoute,
-} as any)
+} as any);
 const SettingsSecurityRoute = SettingsSecurityRouteImport.update({
-  id: '/security',
-  path: '/security',
+  id: "/security",
+  path: "/security",
   getParentRoute: () => SettingsRoute,
-} as any)
+} as any);
 const SettingsUsageRoute = SettingsUsageRouteImport.update({
-  id: '/usage',
-  path: '/usage',
+  id: "/usage",
+  path: "/usage",
   getParentRoute: () => SettingsRoute,
-} as any)
+} as any);
 const UnsubscribeTokenRoute = UnsubscribeTokenRouteImport.update({
-  id: '/unsubscribe/$token',
-  path: '/unsubscribe/$token',
+  id: "/unsubscribe/$token",
+  path: "/unsubscribe/$token",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
+  id: "/api/auth/$",
+  path: "/api/auth/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SettingsProjectsSplatRoute = SettingsProjectsSplatRouteImport.update({
-  id: '/projects/$',
-  path: '/projects/$',
+  id: "/projects/$",
+  path: "/projects/$",
   getParentRoute: () => SettingsRoute,
-} as any)
+} as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/consent': typeof ConsentRoute
-  '/login': typeof LoginRoute
-  '/one-tap': typeof OneTapRoute
-  '/preferences': typeof PreferencesRoute
-  '/settings': typeof SettingsRouteWithChildren
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/api/stripe': typeof ApiStripeRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/news/$id': typeof NewsIdRoute
-  '/rpc/credit': typeof RpcCreditRoute
-  '/rpc/handles': typeof RpcHandlesRoute
-  '/rpc/introduction': typeof RpcIntroductionRoute
-  '/rpc/news': typeof RpcNewsRoute
-  '/rpc/people': typeof RpcPeopleRoute
-  '/rpc/roles': typeof RpcRolesRoute
-  '/rpc/visitor': typeof RpcVisitorRoute
-  '/settings/apps': typeof SettingsAppsRoute
-  '/settings/people': typeof SettingsPeopleRoute
-  '/settings/profile': typeof SettingsProfileRoute
-  '/settings/security': typeof SettingsSecurityRoute
-  '/settings/usage': typeof SettingsUsageRoute
-  '/unsubscribe/$token': typeof UnsubscribeTokenRoute
-  '/rpc/': typeof RpcIndexRoute
-  '/settings/': typeof SettingsIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/settings/projects/$': typeof SettingsProjectsSplatRoute
+  "/": typeof IndexRoute;
+  "/404": typeof R404Route;
+  "/consent": typeof ConsentRoute;
+  "/login": typeof LoginRoute;
+  "/one-tap": typeof OneTapRoute;
+  "/preferences": typeof PreferencesRoute;
+  "/settings": typeof SettingsRouteWithChildren;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/api/stripe": typeof ApiStripeRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/news/$id": typeof NewsIdRoute;
+  "/rpc/credit": typeof RpcCreditRoute;
+  "/rpc/handles": typeof RpcHandlesRoute;
+  "/rpc/introduction": typeof RpcIntroductionRoute;
+  "/rpc/news": typeof RpcNewsRoute;
+  "/rpc/people": typeof RpcPeopleRoute;
+  "/rpc/roles": typeof RpcRolesRoute;
+  "/rpc/visitor": typeof RpcVisitorRoute;
+  "/settings/apps": typeof SettingsAppsRoute;
+  "/settings/people": typeof SettingsPeopleRoute;
+  "/settings/profile": typeof SettingsProfileRoute;
+  "/settings/security": typeof SettingsSecurityRoute;
+  "/settings/usage": typeof SettingsUsageRoute;
+  "/unsubscribe/$token": typeof UnsubscribeTokenRoute;
+  "/rpc/": typeof RpcIndexRoute;
+  "/settings/": typeof SettingsIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/settings/projects/$": typeof SettingsProjectsSplatRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/consent': typeof ConsentRoute
-  '/login': typeof LoginRoute
-  '/one-tap': typeof OneTapRoute
-  '/preferences': typeof PreferencesRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/api/stripe': typeof ApiStripeRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/news/$id': typeof NewsIdRoute
-  '/rpc/credit': typeof RpcCreditRoute
-  '/rpc/handles': typeof RpcHandlesRoute
-  '/rpc/introduction': typeof RpcIntroductionRoute
-  '/rpc/news': typeof RpcNewsRoute
-  '/rpc/people': typeof RpcPeopleRoute
-  '/rpc/roles': typeof RpcRolesRoute
-  '/rpc/visitor': typeof RpcVisitorRoute
-  '/settings/apps': typeof SettingsAppsRoute
-  '/settings/people': typeof SettingsPeopleRoute
-  '/settings/profile': typeof SettingsProfileRoute
-  '/settings/security': typeof SettingsSecurityRoute
-  '/settings/usage': typeof SettingsUsageRoute
-  '/unsubscribe/$token': typeof UnsubscribeTokenRoute
-  '/rpc': typeof RpcIndexRoute
-  '/settings': typeof SettingsIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/settings/projects/$': typeof SettingsProjectsSplatRoute
+  "/": typeof IndexRoute;
+  "/404": typeof R404Route;
+  "/consent": typeof ConsentRoute;
+  "/login": typeof LoginRoute;
+  "/one-tap": typeof OneTapRoute;
+  "/preferences": typeof PreferencesRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/api/stripe": typeof ApiStripeRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/news/$id": typeof NewsIdRoute;
+  "/rpc/credit": typeof RpcCreditRoute;
+  "/rpc/handles": typeof RpcHandlesRoute;
+  "/rpc/introduction": typeof RpcIntroductionRoute;
+  "/rpc/news": typeof RpcNewsRoute;
+  "/rpc/people": typeof RpcPeopleRoute;
+  "/rpc/roles": typeof RpcRolesRoute;
+  "/rpc/visitor": typeof RpcVisitorRoute;
+  "/settings/apps": typeof SettingsAppsRoute;
+  "/settings/people": typeof SettingsPeopleRoute;
+  "/settings/profile": typeof SettingsProfileRoute;
+  "/settings/security": typeof SettingsSecurityRoute;
+  "/settings/usage": typeof SettingsUsageRoute;
+  "/unsubscribe/$token": typeof UnsubscribeTokenRoute;
+  "/rpc": typeof RpcIndexRoute;
+  "/settings": typeof SettingsIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/settings/projects/$": typeof SettingsProjectsSplatRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/consent': typeof ConsentRoute
-  '/login': typeof LoginRoute
-  '/one-tap': typeof OneTapRoute
-  '/preferences': typeof PreferencesRoute
-  '/settings': typeof SettingsRouteWithChildren
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/api/stripe': typeof ApiStripeRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/news/$id': typeof NewsIdRoute
-  '/rpc/credit': typeof RpcCreditRoute
-  '/rpc/handles': typeof RpcHandlesRoute
-  '/rpc/introduction': typeof RpcIntroductionRoute
-  '/rpc/news': typeof RpcNewsRoute
-  '/rpc/people': typeof RpcPeopleRoute
-  '/rpc/roles': typeof RpcRolesRoute
-  '/rpc/visitor': typeof RpcVisitorRoute
-  '/settings/apps': typeof SettingsAppsRoute
-  '/settings/people': typeof SettingsPeopleRoute
-  '/settings/profile': typeof SettingsProfileRoute
-  '/settings/security': typeof SettingsSecurityRoute
-  '/settings/usage': typeof SettingsUsageRoute
-  '/unsubscribe/$token': typeof UnsubscribeTokenRoute
-  '/rpc/': typeof RpcIndexRoute
-  '/settings/': typeof SettingsIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/settings/projects/$': typeof SettingsProjectsSplatRoute
+  __root__: typeof rootRouteImport;
+  "/": typeof IndexRoute;
+  "/404": typeof R404Route;
+  "/consent": typeof ConsentRoute;
+  "/login": typeof LoginRoute;
+  "/one-tap": typeof OneTapRoute;
+  "/preferences": typeof PreferencesRoute;
+  "/settings": typeof SettingsRouteWithChildren;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/api/stripe": typeof ApiStripeRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/news/$id": typeof NewsIdRoute;
+  "/rpc/credit": typeof RpcCreditRoute;
+  "/rpc/handles": typeof RpcHandlesRoute;
+  "/rpc/introduction": typeof RpcIntroductionRoute;
+  "/rpc/news": typeof RpcNewsRoute;
+  "/rpc/people": typeof RpcPeopleRoute;
+  "/rpc/roles": typeof RpcRolesRoute;
+  "/rpc/visitor": typeof RpcVisitorRoute;
+  "/settings/apps": typeof SettingsAppsRoute;
+  "/settings/people": typeof SettingsPeopleRoute;
+  "/settings/profile": typeof SettingsProfileRoute;
+  "/settings/security": typeof SettingsSecurityRoute;
+  "/settings/usage": typeof SettingsUsageRoute;
+  "/unsubscribe/$token": typeof UnsubscribeTokenRoute;
+  "/rpc/": typeof RpcIndexRoute;
+  "/settings/": typeof SettingsIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/settings/projects/$": typeof SettingsProjectsSplatRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    | '/'
-    | '/404'
-    | '/consent'
-    | '/login'
-    | '/one-tap'
-    | '/preferences'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/whats-new'
-    | '/api/failures'
-    | '/api/stripe'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/news/$id'
-    | '/rpc/credit'
-    | '/rpc/handles'
-    | '/rpc/introduction'
-    | '/rpc/news'
-    | '/rpc/people'
-    | '/rpc/roles'
-    | '/rpc/visitor'
-    | '/settings/apps'
-    | '/settings/people'
-    | '/settings/profile'
-    | '/settings/security'
-    | '/settings/usage'
-    | '/unsubscribe/$token'
-    | '/rpc/'
-    | '/settings/'
-    | '/api/auth/$'
-    | '/settings/projects/$'
-  fileRoutesByTo: FileRoutesByTo
+    | "/"
+    | "/404"
+    | "/consent"
+    | "/login"
+    | "/one-tap"
+    | "/preferences"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/whats-new"
+    | "/api/failures"
+    | "/api/stripe"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/news/$id"
+    | "/rpc/credit"
+    | "/rpc/handles"
+    | "/rpc/introduction"
+    | "/rpc/news"
+    | "/rpc/people"
+    | "/rpc/roles"
+    | "/rpc/visitor"
+    | "/settings/apps"
+    | "/settings/people"
+    | "/settings/profile"
+    | "/settings/security"
+    | "/settings/usage"
+    | "/unsubscribe/$token"
+    | "/rpc/"
+    | "/settings/"
+    | "/api/auth/$"
+    | "/settings/projects/$";
+  fileRoutesByTo: FileRoutesByTo;
   to:
-    | '/'
-    | '/404'
-    | '/consent'
-    | '/login'
-    | '/one-tap'
-    | '/preferences'
-    | '/sign-in-failed'
-    | '/whats-new'
-    | '/api/failures'
-    | '/api/stripe'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/news/$id'
-    | '/rpc/credit'
-    | '/rpc/handles'
-    | '/rpc/introduction'
-    | '/rpc/news'
-    | '/rpc/people'
-    | '/rpc/roles'
-    | '/rpc/visitor'
-    | '/settings/apps'
-    | '/settings/people'
-    | '/settings/profile'
-    | '/settings/security'
-    | '/settings/usage'
-    | '/unsubscribe/$token'
-    | '/rpc'
-    | '/settings'
-    | '/api/auth/$'
-    | '/settings/projects/$'
+    | "/"
+    | "/404"
+    | "/consent"
+    | "/login"
+    | "/one-tap"
+    | "/preferences"
+    | "/sign-in-failed"
+    | "/whats-new"
+    | "/api/failures"
+    | "/api/stripe"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/news/$id"
+    | "/rpc/credit"
+    | "/rpc/handles"
+    | "/rpc/introduction"
+    | "/rpc/news"
+    | "/rpc/people"
+    | "/rpc/roles"
+    | "/rpc/visitor"
+    | "/settings/apps"
+    | "/settings/people"
+    | "/settings/profile"
+    | "/settings/security"
+    | "/settings/usage"
+    | "/unsubscribe/$token"
+    | "/rpc"
+    | "/settings"
+    | "/api/auth/$"
+    | "/settings/projects/$";
   id:
-    | '__root__'
-    | '/'
-    | '/404'
-    | '/consent'
-    | '/login'
-    | '/one-tap'
-    | '/preferences'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/whats-new'
-    | '/api/failures'
-    | '/api/stripe'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/news/$id'
-    | '/rpc/credit'
-    | '/rpc/handles'
-    | '/rpc/introduction'
-    | '/rpc/news'
-    | '/rpc/people'
-    | '/rpc/roles'
-    | '/rpc/visitor'
-    | '/settings/apps'
-    | '/settings/people'
-    | '/settings/profile'
-    | '/settings/security'
-    | '/settings/usage'
-    | '/unsubscribe/$token'
-    | '/rpc/'
-    | '/settings/'
-    | '/api/auth/$'
-    | '/settings/projects/$'
-  fileRoutesById: FileRoutesById
+    | "__root__"
+    | "/"
+    | "/404"
+    | "/consent"
+    | "/login"
+    | "/one-tap"
+    | "/preferences"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/whats-new"
+    | "/api/failures"
+    | "/api/stripe"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/news/$id"
+    | "/rpc/credit"
+    | "/rpc/handles"
+    | "/rpc/introduction"
+    | "/rpc/news"
+    | "/rpc/people"
+    | "/rpc/roles"
+    | "/rpc/visitor"
+    | "/settings/apps"
+    | "/settings/people"
+    | "/settings/profile"
+    | "/settings/security"
+    | "/settings/usage"
+    | "/unsubscribe/$token"
+    | "/rpc/"
+    | "/settings/"
+    | "/api/auth/$"
+    | "/settings/projects/$";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  R404Route: typeof R404Route
-  ConsentRoute: typeof ConsentRoute
-  LoginRoute: typeof LoginRoute
-  OneTapRoute: typeof OneTapRoute
-  PreferencesRoute: typeof PreferencesRoute
-  SettingsRoute: typeof SettingsRouteWithChildren
-  SignInFailedRoute: typeof SignInFailedRoute
-  WhatsNewRoute: typeof WhatsNewRoute
-  ApiFailuresRoute: typeof ApiFailuresRoute
-  ApiStripeRoute: typeof ApiStripeRoute
-  GuideSplatRoute: typeof GuideSplatRoute
-  LegalPageRoute: typeof LegalPageRoute
-  NewsIdRoute: typeof NewsIdRoute
-  RpcCreditRoute: typeof RpcCreditRoute
-  RpcHandlesRoute: typeof RpcHandlesRoute
-  RpcIntroductionRoute: typeof RpcIntroductionRoute
-  RpcNewsRoute: typeof RpcNewsRoute
-  RpcPeopleRoute: typeof RpcPeopleRoute
-  RpcRolesRoute: typeof RpcRolesRoute
-  RpcVisitorRoute: typeof RpcVisitorRoute
-  UnsubscribeTokenRoute: typeof UnsubscribeTokenRoute
-  RpcIndexRoute: typeof RpcIndexRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  IndexRoute: typeof IndexRoute;
+  R404Route: typeof R404Route;
+  ConsentRoute: typeof ConsentRoute;
+  LoginRoute: typeof LoginRoute;
+  OneTapRoute: typeof OneTapRoute;
+  PreferencesRoute: typeof PreferencesRoute;
+  SettingsRoute: typeof SettingsRouteWithChildren;
+  SignInFailedRoute: typeof SignInFailedRoute;
+  WhatsNewRoute: typeof WhatsNewRoute;
+  ApiFailuresRoute: typeof ApiFailuresRoute;
+  ApiStripeRoute: typeof ApiStripeRoute;
+  GuideSplatRoute: typeof GuideSplatRoute;
+  LegalPageRoute: typeof LegalPageRoute;
+  NewsIdRoute: typeof NewsIdRoute;
+  RpcCreditRoute: typeof RpcCreditRoute;
+  RpcHandlesRoute: typeof RpcHandlesRoute;
+  RpcIntroductionRoute: typeof RpcIntroductionRoute;
+  RpcNewsRoute: typeof RpcNewsRoute;
+  RpcPeopleRoute: typeof RpcPeopleRoute;
+  RpcRolesRoute: typeof RpcRolesRoute;
+  RpcVisitorRoute: typeof RpcVisitorRoute;
+  UnsubscribeTokenRoute: typeof UnsubscribeTokenRoute;
+  RpcIndexRoute: typeof RpcIndexRoute;
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute;
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/404': {
-      id: '/404'
-      path: '/404'
-      fullPath: '/404'
-      preLoaderRoute: typeof R404RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/consent': {
-      id: '/consent'
-      path: '/consent'
-      fullPath: '/consent'
-      preLoaderRoute: typeof ConsentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/one-tap': {
-      id: '/one-tap'
-      path: '/one-tap'
-      fullPath: '/one-tap'
-      preLoaderRoute: typeof OneTapRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/preferences': {
-      id: '/preferences'
-      path: '/preferences'
-      fullPath: '/preferences'
-      preLoaderRoute: typeof PreferencesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-in-failed': {
-      id: '/sign-in-failed'
-      path: '/sign-in-failed'
-      fullPath: '/sign-in-failed'
-      preLoaderRoute: typeof SignInFailedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/whats-new': {
-      id: '/whats-new'
-      path: '/whats-new'
-      fullPath: '/whats-new'
-      preLoaderRoute: typeof WhatsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/failures': {
-      id: '/api/failures'
-      path: '/api/failures'
-      fullPath: '/api/failures'
-      preLoaderRoute: typeof ApiFailuresRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/stripe': {
-      id: '/api/stripe'
-      path: '/api/stripe'
-      fullPath: '/api/stripe'
-      preLoaderRoute: typeof ApiStripeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/guide/$': {
-      id: '/guide/$'
-      path: '/guide/$'
-      fullPath: '/guide/$'
-      preLoaderRoute: typeof GuideSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/$page': {
-      id: '/legal/$page'
-      path: '/legal/$page'
-      fullPath: '/legal/$page'
-      preLoaderRoute: typeof LegalPageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/news/$id': {
-      id: '/news/$id'
-      path: '/news/$id'
-      fullPath: '/news/$id'
-      preLoaderRoute: typeof NewsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/': {
-      id: '/rpc/'
-      path: '/rpc'
-      fullPath: '/rpc/'
-      preLoaderRoute: typeof RpcIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/credit': {
-      id: '/rpc/credit'
-      path: '/rpc/credit'
-      fullPath: '/rpc/credit'
-      preLoaderRoute: typeof RpcCreditRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/handles': {
-      id: '/rpc/handles'
-      path: '/rpc/handles'
-      fullPath: '/rpc/handles'
-      preLoaderRoute: typeof RpcHandlesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/introduction': {
-      id: '/rpc/introduction'
-      path: '/rpc/introduction'
-      fullPath: '/rpc/introduction'
-      preLoaderRoute: typeof RpcIntroductionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/news': {
-      id: '/rpc/news'
-      path: '/rpc/news'
-      fullPath: '/rpc/news'
-      preLoaderRoute: typeof RpcNewsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/people': {
-      id: '/rpc/people'
-      path: '/rpc/people'
-      fullPath: '/rpc/people'
-      preLoaderRoute: typeof RpcPeopleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/roles': {
-      id: '/rpc/roles'
-      path: '/rpc/roles'
-      fullPath: '/rpc/roles'
-      preLoaderRoute: typeof RpcRolesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/visitor': {
-      id: '/rpc/visitor'
-      path: '/rpc/visitor'
-      fullPath: '/rpc/visitor'
-      preLoaderRoute: typeof RpcVisitorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings/': {
-      id: '/settings/'
-      path: '/'
-      fullPath: '/settings/'
-      preLoaderRoute: typeof SettingsIndexRouteImport
-      parentRoute: typeof SettingsRoute
-    }
-    '/settings/apps': {
-      id: '/settings/apps'
-      path: '/apps'
-      fullPath: '/settings/apps'
-      preLoaderRoute: typeof SettingsAppsRouteImport
-      parentRoute: typeof SettingsRoute
-    }
-    '/settings/people': {
-      id: '/settings/people'
-      path: '/people'
-      fullPath: '/settings/people'
-      preLoaderRoute: typeof SettingsPeopleRouteImport
-      parentRoute: typeof SettingsRoute
-    }
-    '/settings/profile': {
-      id: '/settings/profile'
-      path: '/profile'
-      fullPath: '/settings/profile'
-      preLoaderRoute: typeof SettingsProfileRouteImport
-      parentRoute: typeof SettingsRoute
-    }
-    '/settings/security': {
-      id: '/settings/security'
-      path: '/security'
-      fullPath: '/settings/security'
-      preLoaderRoute: typeof SettingsSecurityRouteImport
-      parentRoute: typeof SettingsRoute
-    }
-    '/settings/usage': {
-      id: '/settings/usage'
-      path: '/usage'
-      fullPath: '/settings/usage'
-      preLoaderRoute: typeof SettingsUsageRouteImport
-      parentRoute: typeof SettingsRoute
-    }
-    '/unsubscribe/$token': {
-      id: '/unsubscribe/$token'
-      path: '/unsubscribe/$token'
-      fullPath: '/unsubscribe/$token'
-      preLoaderRoute: typeof UnsubscribeTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings/projects/$': {
-      id: '/settings/projects/$'
-      path: '/projects/$'
-      fullPath: '/settings/projects/$'
-      preLoaderRoute: typeof SettingsProjectsSplatRouteImport
-      parentRoute: typeof SettingsRoute
-    }
+    "/": {
+      id: "/";
+      path: "/";
+      fullPath: "/";
+      preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/404": {
+      id: "/404";
+      path: "/404";
+      fullPath: "/404";
+      preLoaderRoute: typeof R404RouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/consent": {
+      id: "/consent";
+      path: "/consent";
+      fullPath: "/consent";
+      preLoaderRoute: typeof ConsentRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/login": {
+      id: "/login";
+      path: "/login";
+      fullPath: "/login";
+      preLoaderRoute: typeof LoginRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/one-tap": {
+      id: "/one-tap";
+      path: "/one-tap";
+      fullPath: "/one-tap";
+      preLoaderRoute: typeof OneTapRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/preferences": {
+      id: "/preferences";
+      path: "/preferences";
+      fullPath: "/preferences";
+      preLoaderRoute: typeof PreferencesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/settings": {
+      id: "/settings";
+      path: "/settings";
+      fullPath: "/settings";
+      preLoaderRoute: typeof SettingsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sign-in-failed": {
+      id: "/sign-in-failed";
+      path: "/sign-in-failed";
+      fullPath: "/sign-in-failed";
+      preLoaderRoute: typeof SignInFailedRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/whats-new": {
+      id: "/whats-new";
+      path: "/whats-new";
+      fullPath: "/whats-new";
+      preLoaderRoute: typeof WhatsNewRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/failures": {
+      id: "/api/failures";
+      path: "/api/failures";
+      fullPath: "/api/failures";
+      preLoaderRoute: typeof ApiFailuresRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/stripe": {
+      id: "/api/stripe";
+      path: "/api/stripe";
+      fullPath: "/api/stripe";
+      preLoaderRoute: typeof ApiStripeRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/guide/$": {
+      id: "/guide/$";
+      path: "/guide/$";
+      fullPath: "/guide/$";
+      preLoaderRoute: typeof GuideSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/legal/$page": {
+      id: "/legal/$page";
+      path: "/legal/$page";
+      fullPath: "/legal/$page";
+      preLoaderRoute: typeof LegalPageRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/news/$id": {
+      id: "/news/$id";
+      path: "/news/$id";
+      fullPath: "/news/$id";
+      preLoaderRoute: typeof NewsIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/": {
+      id: "/rpc/";
+      path: "/rpc";
+      fullPath: "/rpc/";
+      preLoaderRoute: typeof RpcIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/credit": {
+      id: "/rpc/credit";
+      path: "/rpc/credit";
+      fullPath: "/rpc/credit";
+      preLoaderRoute: typeof RpcCreditRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/handles": {
+      id: "/rpc/handles";
+      path: "/rpc/handles";
+      fullPath: "/rpc/handles";
+      preLoaderRoute: typeof RpcHandlesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/introduction": {
+      id: "/rpc/introduction";
+      path: "/rpc/introduction";
+      fullPath: "/rpc/introduction";
+      preLoaderRoute: typeof RpcIntroductionRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/news": {
+      id: "/rpc/news";
+      path: "/rpc/news";
+      fullPath: "/rpc/news";
+      preLoaderRoute: typeof RpcNewsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/people": {
+      id: "/rpc/people";
+      path: "/rpc/people";
+      fullPath: "/rpc/people";
+      preLoaderRoute: typeof RpcPeopleRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/roles": {
+      id: "/rpc/roles";
+      path: "/rpc/roles";
+      fullPath: "/rpc/roles";
+      preLoaderRoute: typeof RpcRolesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/visitor": {
+      id: "/rpc/visitor";
+      path: "/rpc/visitor";
+      fullPath: "/rpc/visitor";
+      preLoaderRoute: typeof RpcVisitorRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/settings/": {
+      id: "/settings/";
+      path: "/";
+      fullPath: "/settings/";
+      preLoaderRoute: typeof SettingsIndexRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    "/settings/apps": {
+      id: "/settings/apps";
+      path: "/apps";
+      fullPath: "/settings/apps";
+      preLoaderRoute: typeof SettingsAppsRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    "/settings/people": {
+      id: "/settings/people";
+      path: "/people";
+      fullPath: "/settings/people";
+      preLoaderRoute: typeof SettingsPeopleRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    "/settings/profile": {
+      id: "/settings/profile";
+      path: "/profile";
+      fullPath: "/settings/profile";
+      preLoaderRoute: typeof SettingsProfileRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    "/settings/security": {
+      id: "/settings/security";
+      path: "/security";
+      fullPath: "/settings/security";
+      preLoaderRoute: typeof SettingsSecurityRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    "/settings/usage": {
+      id: "/settings/usage";
+      path: "/usage";
+      fullPath: "/settings/usage";
+      preLoaderRoute: typeof SettingsUsageRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
+    "/unsubscribe/$token": {
+      id: "/unsubscribe/$token";
+      path: "/unsubscribe/$token";
+      fullPath: "/unsubscribe/$token";
+      preLoaderRoute: typeof UnsubscribeTokenRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/auth/$": {
+      id: "/api/auth/$";
+      path: "/api/auth/$";
+      fullPath: "/api/auth/$";
+      preLoaderRoute: typeof ApiAuthSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/settings/projects/$": {
+      id: "/settings/projects/$";
+      path: "/projects/$";
+      fullPath: "/settings/projects/$";
+      preLoaderRoute: typeof SettingsProjectsSplatRouteImport;
+      parentRoute: typeof SettingsRoute;
+    };
   }
 }
 
 interface SettingsRouteChildren {
-  SettingsAppsRoute: typeof SettingsAppsRoute
-  SettingsPeopleRoute: typeof SettingsPeopleRoute
-  SettingsProfileRoute: typeof SettingsProfileRoute
-  SettingsSecurityRoute: typeof SettingsSecurityRoute
-  SettingsUsageRoute: typeof SettingsUsageRoute
-  SettingsIndexRoute: typeof SettingsIndexRoute
-  SettingsProjectsSplatRoute: typeof SettingsProjectsSplatRoute
+  SettingsAppsRoute: typeof SettingsAppsRoute;
+  SettingsPeopleRoute: typeof SettingsPeopleRoute;
+  SettingsProfileRoute: typeof SettingsProfileRoute;
+  SettingsSecurityRoute: typeof SettingsSecurityRoute;
+  SettingsUsageRoute: typeof SettingsUsageRoute;
+  SettingsIndexRoute: typeof SettingsIndexRoute;
+  SettingsProjectsSplatRoute: typeof SettingsProjectsSplatRoute;
 }
 
 const SettingsRouteChildren: SettingsRouteChildren = {
@@ -664,11 +664,11 @@ const SettingsRouteChildren: SettingsRouteChildren = {
   SettingsUsageRoute: SettingsUsageRoute,
   SettingsIndexRoute: SettingsIndexRoute,
   SettingsProjectsSplatRoute: SettingsProjectsSplatRoute,
-}
+};
 
 const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
   SettingsRouteChildren,
-)
+);
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -695,17 +695,17 @@ const rootRouteChildren: RootRouteChildren = {
   UnsubscribeTokenRoute: UnsubscribeTokenRoute,
   RpcIndexRoute: RpcIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
-}
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();
 
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
+import type { getRouter } from "./router.tsx";
+import type { startInstance } from "./start.ts";
+declare module "@tanstack/react-start" {
   interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+    ssr: true;
+    router: Awaited<ReturnType<typeof getRouter>>;
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>;
   }
 }

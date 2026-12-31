@@ -105,12 +105,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -220,9 +216,7 @@
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         }
       },
@@ -231,12 +225,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -294,10 +284,7 @@
       "indexes": {
         "ticket_message_ticket": {
           "name": "ticket_message_ticket",
-          "columns": [
-            "ticket_id",
-            "sent_at"
-          ],
+          "columns": ["ticket_id", "sent_at"],
           "isUnique": false
         }
       },
@@ -306,12 +293,8 @@
           "name": "ticket_message_ticket_id_ticket_id_fk",
           "tableFrom": "ticket_message",
           "tableTo": "ticket",
-          "columnsFrom": [
-            "ticket_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["ticket_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -397,32 +380,22 @@
       "indexes": {
         "ticket_state": {
           "name": "ticket_state",
-          "columns": [
-            "state",
-            "changed_at"
-          ],
+          "columns": ["state", "changed_at"],
           "isUnique": false
         },
         "ticket_writer": {
           "name": "ticket_writer",
-          "columns": [
-            "writer_account_id",
-            "changed_at"
-          ],
+          "columns": ["writer_account_id", "changed_at"],
           "isUnique": false
         },
         "ticket_changed": {
           "name": "ticket_changed",
-          "columns": [
-            "changed_at"
-          ],
+          "columns": ["changed_at"],
           "isUnique": false
         },
         "ticket_opened": {
           "name": "ticket_opened",
-          "columns": [
-            "opened_at"
-          ],
+          "columns": ["opened_at"],
           "isUnique": false
         }
       },
@@ -487,9 +460,7 @@
       "indexes": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },

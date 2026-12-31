@@ -12,14 +12,11 @@ CREATE TABLE `drive_entry` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `drive_entry_name` ON `drive_entry` (
     `user_id`, `folder`, `name`
 )
 WHERE "drive_entry"."deleted_at" IS null;
---> statement-breakpoint
 CREATE INDEX `drive_entry_deleted` ON `drive_entry` (`user_id`, `deleted_at`);
---> statement-breakpoint
 CREATE TABLE `drive_part` (
     `upload` text NOT NULL,
     `part` integer NOT NULL,
@@ -29,7 +26,6 @@ CREATE TABLE `drive_part` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 CREATE TABLE `drive_upload` (
     `id` text PRIMARY KEY NOT NULL,
     `user_id` text NOT NULL,
@@ -44,5 +40,4 @@ CREATE TABLE `drive_upload` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE INDEX `drive_upload_user` ON `drive_upload` (`user_id`);

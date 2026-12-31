@@ -1,5 +1,4 @@
 ALTER TABLE `transfer` RENAME TO `__old_transfer`;
---> statement-breakpoint
 CREATE TABLE `transfer` (
     `id` text PRIMARY KEY NOT NULL,
     `user_id` text NOT NULL,
@@ -15,7 +14,6 @@ CREATE TABLE `transfer` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 INSERT INTO `transfer` (
     `id`,
     `user_id`,
@@ -40,7 +38,6 @@ SELECT
     MIN(`expires_at`) AS `expires_at`
 FROM `__old_transfer`
 GROUP BY `link`;
---> statement-breakpoint
 CREATE TABLE `transfer_file` (
     `transfer_id` text NOT NULL,
     `position` integer NOT NULL,
@@ -52,7 +49,6 @@ CREATE TABLE `transfer_file` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 INSERT INTO `transfer_file` (
     `transfer_id`,
     `position`,
@@ -70,7 +66,5 @@ SELECT
     `size`,
     `object_key`
 FROM `__old_transfer`;
---> statement-breakpoint
 DROP TABLE `__old_transfer`;
---> statement-breakpoint
 CREATE INDEX `transfer_sent` ON `transfer` (`user_id`, `expires_at`);

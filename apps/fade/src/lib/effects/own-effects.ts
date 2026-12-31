@@ -21,6 +21,8 @@ const OwnEffectSchema = Schema.Struct({
   origin: Schema.optionalKey(OriginSchema),
   /** Its source when the drive last had the same. */
   inDrive: Schema.optionalKey(Schema.String),
+  /** Where its sliders show what it does, for one that was asked for. */
+  shown: Schema.optionalKey(Schema.Record(Schema.String, Schema.Finite)),
   /** Made of the last source that was an effect. */
   effect: Schema.optionalKey(AddedEffectSchema),
 });
@@ -95,7 +97,8 @@ export const idIn = (source: string): string | undefined =>
 export const nameOf = ({ effect, source }: OwnEffect): string | undefined =>
   effect?.declaration.label ?? idIn(source);
 
-const withId = (source: string, id: string | undefined): string =>
+/** The same code under another id. */
+export const withId = (source: string, id: string | undefined): string =>
   id === undefined
     ? source
     : source.replace(

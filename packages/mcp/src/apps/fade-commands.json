@@ -5,9 +5,7 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "adjust"
-          ]
+          "enum": ["adjust"]
         },
         "layer": {
           "type": "string"
@@ -22,13 +20,7 @@
           "type": "number"
         }
       },
-      "required": [
-        "_tag",
-        "layer",
-        "module",
-        "param",
-        "value"
-      ],
+      "required": ["_tag", "layer", "module", "param", "value"],
       "additionalProperties": true
     },
     {
@@ -36,9 +28,7 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "crop"
-          ]
+          "enum": ["crop"]
         },
         "patch": {
           "type": "object",
@@ -68,10 +58,7 @@
           "additionalProperties": true
         }
       },
-      "required": [
-        "_tag",
-        "patch"
-      ],
+      "required": ["_tag", "patch"],
       "additionalProperties": true
     },
     {
@@ -79,9 +66,7 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "heal"
-          ]
+          "enum": ["heal"]
         },
         "spots": {
           "type": "array",
@@ -129,31 +114,16 @@
                     "type": "string"
                   }
                 },
-                "required": [
-                  "left",
-                  "top",
-                  "step",
-                  "cells"
-                ],
+                "required": ["left", "top", "step", "cells"],
                 "additionalProperties": true
               }
             },
-            "required": [
-              "x",
-              "y",
-              "fromX",
-              "fromY",
-              "size",
-              "clone"
-            ],
+            "required": ["x", "y", "fromX", "fromY", "size", "clone"],
             "additionalProperties": true
           }
         }
       },
-      "required": [
-        "_tag",
-        "spots"
-      ],
+      "required": ["_tag", "spots"],
       "additionalProperties": true
     },
     {
@@ -161,9 +131,7 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "reshape"
-          ]
+          "enum": ["reshape"]
         },
         "strokes": {
           "type": "array",
@@ -172,11 +140,7 @@
             "properties": {
               "kind": {
                 "type": "string",
-                "enum": [
-                  "push",
-                  "grow",
-                  "shrink"
-                ]
+                "enum": ["push", "grow", "shrink"]
               },
               "size": {
                 "type": "number",
@@ -197,20 +161,12 @@
                 }
               }
             },
-            "required": [
-              "kind",
-              "size",
-              "strength",
-              "points"
-            ],
+            "required": ["kind", "size", "strength", "points"],
             "additionalProperties": true
           }
         }
       },
-      "required": [
-        "_tag",
-        "strokes"
-      ],
+      "required": ["_tag", "strokes"],
       "additionalProperties": true
     },
     {
@@ -218,9 +174,7 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "applyModules"
-          ]
+          "enum": ["applyModules"]
         },
         "layer": {
           "type": "string"
@@ -235,11 +189,7 @@
           }
         }
       },
-      "required": [
-        "_tag",
-        "layer",
-        "modules"
-      ],
+      "required": ["_tag", "layer", "modules"],
       "additionalProperties": true
     },
     {
@@ -247,9 +197,7 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "applyPreset"
-          ]
+          "enum": ["applyPreset"]
         },
         "preset": {
           "type": "string",
@@ -273,12 +221,7 @@
           "minLength": 1
         }
       },
-      "required": [
-        "_tag",
-        "preset",
-        "name",
-        "modules"
-      ],
+      "required": ["_tag", "preset", "name", "modules"],
       "additionalProperties": true
     },
     {
@@ -286,18 +229,13 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "setPresetStrength"
-          ]
+          "enum": ["setPresetStrength"]
         },
         "strength": {
           "type": "number"
         }
       },
-      "required": [
-        "_tag",
-        "strength"
-      ],
+      "required": ["_tag", "strength"],
       "additionalProperties": true
     },
     {
@@ -305,14 +243,10 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "removePreset"
-          ]
+          "enum": ["removePreset"]
         }
       },
-      "required": [
-        "_tag"
-      ],
+      "required": ["_tag"],
       "additionalProperties": true
     },
     {
@@ -320,9 +254,7 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "addLayer"
-          ]
+          "enum": ["addLayer"]
         },
         "kind": {
           "type": "string",
@@ -363,14 +295,10 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "enum": [
-                    "all"
-                  ]
+                  "enum": ["all"]
                 }
               },
-              "required": [
-                "kind"
-              ],
+              "required": ["kind"],
               "additionalProperties": true
             },
             {
@@ -378,9 +306,7 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "enum": [
-                    "linear"
-                  ]
+                  "enum": ["linear"]
                 },
                 "angle": {
                   "type": "number"
@@ -395,13 +321,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "kind",
-                "angle",
-                "position",
-                "softness",
-                "inverted"
-              ],
+              "required": ["kind", "angle", "position", "softness", "inverted"],
               "additionalProperties": true
             },
             {
@@ -409,9 +329,7 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "enum": [
-                    "radial"
-                  ]
+                  "enum": ["radial"]
                 },
                 "x": {
                   "type": "number"
@@ -437,14 +355,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "kind",
-                "x",
-                "y",
-                "size",
-                "softness",
-                "inverted"
-              ],
+              "required": ["kind", "x", "y", "size", "softness", "inverted"],
               "additionalProperties": true
             },
             {
@@ -452,9 +363,7 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "enum": [
-                    "brush"
-                  ]
+                  "enum": ["brush"]
                 },
                 "strokes": {
                   "type": "array",
@@ -477,12 +386,7 @@
                         }
                       }
                     },
-                    "required": [
-                      "erase",
-                      "size",
-                      "softness",
-                      "points"
-                    ],
+                    "required": ["erase", "size", "softness", "points"],
                     "additionalProperties": true
                   }
                 },
@@ -490,11 +394,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "kind",
-                "strokes",
-                "inverted"
-              ],
+              "required": ["kind", "strokes", "inverted"],
               "additionalProperties": true
             },
             {
@@ -502,9 +402,7 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "enum": [
-                    "people"
-                  ]
+                  "enum": ["people"]
                 },
                 "person": {
                   "anyOf": [
@@ -547,12 +445,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "kind",
-                "person",
-                "parts",
-                "inverted"
-              ],
+              "required": ["kind", "person", "parts", "inverted"],
               "additionalProperties": true
             }
           ]
@@ -609,10 +502,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "_tag",
-        "kind"
-      ],
+      "required": ["_tag", "kind"],
       "additionalProperties": true
     },
     {
@@ -620,9 +510,7 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "patchLayer"
-          ]
+          "enum": ["patchLayer"]
         },
         "id": {
           "type": "string"
@@ -647,14 +535,10 @@
                   "properties": {
                     "kind": {
                       "type": "string",
-                      "enum": [
-                        "all"
-                      ]
+                      "enum": ["all"]
                     }
                   },
-                  "required": [
-                    "kind"
-                  ],
+                  "required": ["kind"],
                   "additionalProperties": true
                 },
                 {
@@ -662,9 +546,7 @@
                   "properties": {
                     "kind": {
                       "type": "string",
-                      "enum": [
-                        "linear"
-                      ]
+                      "enum": ["linear"]
                     },
                     "angle": {
                       "type": "number"
@@ -693,9 +575,7 @@
                   "properties": {
                     "kind": {
                       "type": "string",
-                      "enum": [
-                        "radial"
-                      ]
+                      "enum": ["radial"]
                     },
                     "x": {
                       "type": "number"
@@ -736,9 +616,7 @@
                   "properties": {
                     "kind": {
                       "type": "string",
-                      "enum": [
-                        "brush"
-                      ]
+                      "enum": ["brush"]
                     },
                     "strokes": {
                       "type": "array",
@@ -761,12 +639,7 @@
                             }
                           }
                         },
-                        "required": [
-                          "erase",
-                          "size",
-                          "softness",
-                          "points"
-                        ],
+                        "required": ["erase", "size", "softness", "points"],
                         "additionalProperties": true
                       }
                     },
@@ -774,11 +647,7 @@
                       "type": "boolean"
                     }
                   },
-                  "required": [
-                    "kind",
-                    "strokes",
-                    "inverted"
-                  ],
+                  "required": ["kind", "strokes", "inverted"],
                   "additionalProperties": true
                 },
                 {
@@ -786,9 +655,7 @@
                   "properties": {
                     "kind": {
                       "type": "string",
-                      "enum": [
-                        "people"
-                      ]
+                      "enum": ["people"]
                     },
                     "person": {
                       "anyOf": [
@@ -831,12 +698,7 @@
                       "type": "boolean"
                     }
                   },
-                  "required": [
-                    "kind",
-                    "person",
-                    "parts",
-                    "inverted"
-                  ],
+                  "required": ["kind", "person", "parts", "inverted"],
                   "additionalProperties": true
                 }
               ]
@@ -902,11 +764,7 @@
           "additionalProperties": true
         }
       },
-      "required": [
-        "_tag",
-        "id",
-        "patch"
-      ],
+      "required": ["_tag", "id", "patch"],
       "additionalProperties": true
     },
     {
@@ -914,34 +772,21 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "placeLayer"
-          ]
+          "enum": ["placeLayer"]
         },
         "id": {
           "type": "string"
         },
         "area": {
           "type": "string",
-          "enum": [
-            "whole",
-            "linear",
-            "radial",
-            "brush",
-            "people",
-            "range"
-          ]
+          "enum": ["whole", "linear", "radial", "brush", "people", "range"]
         },
         "to": {
           "type": "string",
           "minLength": 1
         }
       },
-      "required": [
-        "_tag",
-        "id",
-        "area"
-      ],
+      "required": ["_tag", "id", "area"],
       "additionalProperties": true
     },
     {
@@ -949,18 +794,11 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "addSplit"
-          ]
+          "enum": ["addSplit"]
         },
         "blend": {
           "type": "string",
-          "enum": [
-            "add",
-            "mix",
-            "lighten",
-            "darken"
-          ]
+          "enum": ["add", "mix", "lighten", "darken"]
         },
         "branches": {
           "type": "array",
@@ -983,9 +821,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "_tag"
-      ],
+      "required": ["_tag"],
       "additionalProperties": true
     },
     {
@@ -993,9 +829,7 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "patchSplit"
-          ]
+          "enum": ["patchSplit"]
         },
         "id": {
           "type": "string"
@@ -1015,22 +849,13 @@
             },
             "blend": {
               "type": "string",
-              "enum": [
-                "add",
-                "mix",
-                "lighten",
-                "darken"
-              ]
+              "enum": ["add", "mix", "lighten", "darken"]
             }
           },
           "additionalProperties": true
         }
       },
-      "required": [
-        "_tag",
-        "id",
-        "patch"
-      ],
+      "required": ["_tag", "id", "patch"],
       "additionalProperties": true
     },
     {
@@ -1038,9 +863,7 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "joinSplit"
-          ]
+          "enum": ["joinSplit"]
         },
         "id": {
           "type": "string"
@@ -1049,11 +872,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "_tag",
-        "id",
-        "branch"
-      ],
+      "required": ["_tag", "id", "branch"],
       "additionalProperties": true
     },
     {
@@ -1061,9 +880,7 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "addBranch"
-          ]
+          "enum": ["addBranch"]
         },
         "split": {
           "type": "string"
@@ -1073,10 +890,7 @@
           "minLength": 1
         }
       },
-      "required": [
-        "_tag",
-        "split"
-      ],
+      "required": ["_tag", "split"],
       "additionalProperties": true
     },
     {
@@ -1084,18 +898,13 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "removeBranch"
-          ]
+          "enum": ["removeBranch"]
         },
         "id": {
           "type": "string"
         }
       },
-      "required": [
-        "_tag",
-        "id"
-      ],
+      "required": ["_tag", "id"],
       "additionalProperties": true
     },
     {
@@ -1103,18 +912,13 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "removeStep"
-          ]
+          "enum": ["removeStep"]
         },
         "id": {
           "type": "string"
         }
       },
-      "required": [
-        "_tag",
-        "id"
-      ],
+      "required": ["_tag", "id"],
       "additionalProperties": true
     },
     {
@@ -1122,9 +926,7 @@
       "properties": {
         "_tag": {
           "type": "string",
-          "enum": [
-            "moveStep"
-          ]
+          "enum": ["moveStep"]
         },
         "id": {
           "type": "string"
@@ -1133,11 +935,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "_tag",
-        "id",
-        "after"
-      ],
+      "required": ["_tag", "id", "after"],
       "additionalProperties": true
     }
   ]

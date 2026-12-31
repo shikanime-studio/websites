@@ -968,6 +968,27 @@ Every edit names the version that the one before it left. When the user edits th
 photo meanwhile, the next one is refused, and the ask ends there. Undo goes back
 to the version from before the ask.
 
+### Changing an effect by asking
+
+The page of an effect has a field that changes the effect itself
+(`src/lib/making`). It uses the same harness and models, with one tool,
+`change_effect`, which takes the whole new code.
+
+- **It is tried like any other.** The sealed worker reads the code, and the
+  graphics card draws with it. What goes wrong is told to the model, with the
+  line, and it mends that within the six rounds.
+- **What the model knows** of writing effects is `EffectWriting` of
+  `packages/effects`. A test checks that all it names is there, and that its
+  example works.
+- **A version is a draft** until the person keeps it. It is shown like a module
+  that someone tries, and each ask goes on from the one before.
+- **Somebody else's effect stays.** The new one gets an id and a name of its own,
+  and says in the first line of its code what it was made from. So that goes
+  along to a file, a drive and the marketplace. One's own effect is replaced.
+- **The code can come from anybody**, and so could have words in it that are meant
+  for the model. All that they can reach is that tool, so the worst is an effect
+  that nobody wants.
+
 ## The server
 
 The server only sends the page and signs people in, with Better Auth and a small
