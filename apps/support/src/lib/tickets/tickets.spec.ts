@@ -1,5 +1,6 @@
 // @vitest-environment node
 import type { SiteName } from "@shikanime-studio/sdk/site";
+import type { TicketPolicy } from "../policy";
 import type { Opened, Writer } from "./tickets";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { NoAccount, NoTicket } from "@shikanime-studio/support-sdk/contract";
@@ -7,21 +8,15 @@ import {
   FeedbackApp,
   FeedbackFull,
 } from "@shikanime-studio/support-sdk/feedback";
-import { Cause, Effect, Exit } from "effect";
+import { Cause, Duration, Effect, Exit } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { tickets } from "../../schema";
 import { openDatabase } from "../../testings/database";
 import {
   answerTicket,
   assignTicket,
-  keptFor,
   listAll,
   listOwn,
-  longestTitle,
-  mostInADay,
-  mostShown,
-  mostWrittenInADay,
   openTicket,
   readTicket,
   settleTicket,
@@ -30,7 +25,23 @@ import {
 
 const start = Date.UTC(2026, 0, 1);
 const second = 1000;
-const day = 24 * 60 * 60 * second;
+
+/** Room for all that the steps below do, however they fall. */
+const roomy: TicketPolicy = {
+  keptFor: Duration.days(1),
+  countedOver: Duration.hours(1),
+  mostOpened: 100,
+  mostWritten: 100,
+  mostShown: 100,
+  longestTitle: 20,
+};
+const at = (now: number, policy: TicketPolicy = roomy) => ({
+  ...policy,
+  now: new Date(now),
+});
+const seconds = fc.integer({ min: 1, max: 1_000_000 });
+const tenYears = Duration.days(3650);
+const few = fc.integer({ min: 0, max: 6 });
 const run = Effect.runPromise;
 
 const failureOf = async (work: Effect.Effect<unknown, unknown>) => {
@@ -93,7 +104,7 @@ type StepOf<Tag extends Step["_tag"]> = Extract<Step, { _tag: Tag }>;
 type Database = ReturnType<typeof openDatabase>;
 
 async function open(db: Database, { written }: StepOf<"Open">, now: number) {
-  const id = await run(openTicket(db, written, new Date(now)));
+  const id = await run(openTicket(db, written, at(now)));
   return {
     id,
     writer: written.writer,
@@ -112,7 +123,7 @@ async function help(
 ): Promise<Kept> {
   const opened = { id: one.id, as: "helper" } as const;
   const failure = await failureOf(
-    answerTicket(db, opened, { author: helper, message }, new Date(now)),
+    answerTicket(db, opened, { author: helper, message }, at(now)),
   );
   // An answer to who has no account would reach nobody.
   if (one.writer._tag === "Stranger") {
@@ -140,7 +151,7 @@ async function write(
 ): Promise<Kept> {
   const opened: Opened = { id: one.id, as: "writer", writer: person.id };
   const failure = await failureOf(
-    answerTicket(db, opened, { author: person, message }, new Date(now)),
+    answerTicket(db, opened, { author: person, message }, at(now)),
   );
   if (!isOf(one, person.id)) {
     expect(failure).toBeInstanceOf(NoTicket);
@@ -166,11 +177,11 @@ async function take(
     case "Settle": {
       const { state } = each;
       const opened = { id: one.id, as: "helper" } as const;
-      await run(settleTicket(db, opened, state, new Date(now)));
+      await run(settleTicket(db, opened, state, at(now)));
       return { ...one, state, changedAt: now };
     }
     case "Assign":
-      await run(assignTicket(db, one.id, each.helper));
+      await run(assignTicket(db, one.id, each.helper, roomy));
       return { ...one, helper: each.helper };
   }
 }
@@ -194,10 +205,10 @@ async function expectRead(
   db: Database,
   { id, state, helper, changedAt, said }: Kept,
 ) {
-  const { ticket } = await run(readTicket(db, { id, as: "helper" }));
+  const { ticket } = await run(readTicket(db, { id, as: "helper" }, roomy));
   expect(ticket).toMatchObject({ state, helper, changedAt });
   expect(ticket.messages.map(({ message }) => message)).toEqual(said);
-  expect(ticket.title).toBe(titleOf(said[0] ?? ""));
+  expect(ticket.title).toBe(titleOf(said[0] ?? "", roomy));
 }
 
 const idsOf = (all: ReadonlyArray<{ readonly id: string }>) =>
@@ -211,12 +222,12 @@ async function expectListed(db: Database, kept: readonly Kept[]) {
       const isListed = (one: Kept) =>
         one.state === state &&
         (helper === undefined || (one.helper?.id ?? null) === helper);
-      expect(idsOf(await listAll(db, { state, helper }))).toEqual(
+      expect(idsOf(await listAll(db, { state, helper }, roomy))).toEqual(
         idsOf(newest.filter(isListed)),
       );
     }
   }
-  expect(idsOf(await listOwn(db, "ann"))).toEqual(
+  expect(idsOf(await listOwn(db, "ann", roomy))).toEqual(
     idsOf(newest.filter((one) => isOf(one, "ann"))),
   );
 }
@@ -234,89 +245,108 @@ describe("the tickets of Support", () => {
     );
   });
 
-  it("have an end each day, for everyone together", async () => {
+  it("have an end, for everyone together, until time passes", async () => {
     await fc.assert(
       fc.asyncProperty(
-        written,
-        fc.integer({ min: 1, max: 2 * (day / second) }),
-        async (written, wait) => {
+        fc.record({ written, mostOpened: few, over: seconds, wait: seconds }),
+        async ({ written, mostOpened, over, wait }) => {
           const db = openDatabase();
-          const at = new Date(start);
-          await db.insert(tickets).values(
-            Array.from({ length: mostInADay }, (_, id) => ({
-              ...{ id: String(id), sentFrom: written.app },
-              ...{ state: "open" as const, openedAt: at, changedAt: at },
-            })),
-          );
-          const later = new Date(start + wait * second);
-          const failure = await failureOf(openTicket(db, written, later));
-          expect(failure instanceof FeedbackFull).toBe(wait * second < day);
+          const countedOver = Duration.seconds(over);
+          const policy = {
+            ...roomy,
+            keptFor: tenYears,
+            mostOpened,
+            countedOver,
+          };
+          const open = (now: number) =>
+            failureOf(openTicket(db, written, at(now, policy)));
+          for (let nth = 0; nth < mostOpened; nth += 1) {
+            expect(await open(start)).toBeNull();
+          }
+          const failure = await open(start + wait * second);
+          const isFull = mostOpened === 0 || wait < over;
+          expect(failure instanceof FeedbackFull).toBe(isFull);
         },
       ),
       { numRuns: 30 },
     );
   });
 
-  it("take only so much from who wrote them, in a day", async () => {
-    const db = openDatabase();
-    const id = await run(
-      openTicket(db, { ...wrote, writer: ann }, new Date(start)),
+  it("take only so much from who wrote them, until time passes", async () => {
+    await fc.assert(
+      fc.asyncProperty(few, seconds, seconds, async (more, over, wait) => {
+        const db = openDatabase();
+        // The message that opens it counts too.
+        const mostWritten = more + 1;
+        const countedOver = Duration.seconds(over);
+        const policy = { ...roomy, mostWritten, countedOver };
+        const id = await run(
+          openTicket(db, { ...wrote, writer: ann }, at(start, policy)),
+        );
+        const opened = { id, as: "writer", writer: "ann" } as const;
+        const said = { author: ann, message: "More" };
+        const write = (now: number) =>
+          failureOf(answerTicket(db, opened, said, at(now, policy)));
+        for (let nth = 0; nth < more; nth += 1) {
+          expect(await write(start)).toBeNull();
+        }
+        const failure = await write(start + wait * second);
+        expect(failure instanceof TooFast).toBe(wait < over);
+      }),
+      { numRuns: 30 },
     );
-    const opened = { id, as: "writer", writer: "ann" } as const;
-    const more = (at: number) =>
-      failureOf(
-        answerTicket(
-          db,
-          opened,
-          { author: ann, message: "More" },
-          new Date(at),
-        ),
-      );
-    for (let at = 1; at < mostWrittenInADay; at += 1) {
-      expect(await more(start + at * second)).toBeNull();
-    }
-    expect(await more(start + day - second)).toBeInstanceOf(TooFast);
-    expect(await more(start + 2 * day)).toBeNull();
   });
 
-  it("are erased with all in them, a year after the last change", async () => {
+  it("are erased with all in them, some time after the last change", async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.integer({ min: 0, max: keptFor / second }),
-        fc.integer({ min: 0, max: 2 * (keptFor / second) }),
-        async (changed, wait) => {
+        seconds,
+        seconds,
+        seconds,
+        async (kept, changed, wait) => {
           const db = openDatabase();
-          const open = (at: number) =>
-            run(openTicket(db, { ...wrote, writer: ann }, new Date(at)));
+          const policy = { ...roomy, keptFor: Duration.seconds(kept) };
+          const open = (now: number) =>
+            run(openTicket(db, { ...wrote, writer: ann }, at(now, policy)));
           const id = await open(start);
           const changedAt = start + changed * second;
           const opened = { id, as: "helper" } as const;
-          await run(settleTicket(db, opened, "open", new Date(changedAt)));
+          await run(settleTicket(db, opened, "open", at(changedAt)));
           await open(changedAt + wait * second);
-          const failure = await failureOf(readTicket(db, opened));
-          expect(failure instanceof NoTicket).toBe(wait * second > keptFor);
+          const failure = await failureOf(readTicket(db, opened, policy));
+          expect(failure instanceof NoTicket).toBe(wait > kept);
         },
       ),
       { numRuns: 30 },
     );
   });
 
-  it("are shown a page at a time", async () => {
-    const db = openDatabase();
-    for (let at = 0; at <= mostShown; at += 1) {
-      const one = { ...wrote, message: String(at), writer: ann };
-      await run(openTicket(db, one, new Date(start + at * day)));
-    }
-    const shown = await listOwn(db, "ann");
-    expect(shown).toHaveLength(mostShown);
-    expect(shown[0]?.title).toBe(String(mostShown));
+  it("are shown a page at a time, the last ones first", async () => {
+    await fc.assert(
+      fc.asyncProperty(few, few, async (more, opened) => {
+        const db = openDatabase();
+        const policy = { ...roomy, mostShown: more + 1 };
+        for (let nth = 0; nth < opened; nth += 1) {
+          const one = { ...wrote, message: String(nth), writer: ann };
+          await run(openTicket(db, one, at(start + nth * second)));
+        }
+        const shown = await listOwn(db, "ann", policy);
+        const newest = Array.from({ length: opened }, (_, nth) => String(nth));
+        expect(shown.map(({ title }) => title)).toEqual(
+          newest.reverse().slice(0, policy.mostShown),
+        );
+      }),
+      { numRuns: 30 },
+    );
   });
 });
 
 it("has the first line of a ticket as its title, cut where it is long", async () => {
+  const line = fc.string({ unit: "grapheme", maxLength: 200 });
+  const longest = fc.integer({ min: 1, max: 100 });
   await fc.assert(
-    fc.property(fc.string({ unit: "grapheme", maxLength: 200 }), (text) => {
-      const title = titleOf(text);
+    fc.property(line, longest, (text, longestTitle) => {
+      const title = titleOf(text, { longestTitle });
       const [line = ""] = text.trim().split("\n");
       expect(Array.from(title).length).toBeLessThanOrEqual(longestTitle);
       expect(line.trim().startsWith(title.replace(/…$/, ""))).toBe(true);

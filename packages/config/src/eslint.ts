@@ -2,6 +2,7 @@ import type { Linter } from "eslint";
 import type { Case } from "./rules/file-name";
 import pluginRouter from "@tanstack/eslint-plugin-router";
 import { directSetting } from "./direct-setting";
+import { hiddenChoice } from "./hidden-choice";
 import { iconTooltip } from "./icon-tooltip";
 import { leavingMarker } from "./leaving-marker";
 import { codeRules, componentRules, onlyTests } from "./lint-rules";
@@ -105,6 +106,17 @@ export const failureLint: Linter.Config = {
   ignores: onlyTests,
   plugins: { failures: { rules: { "named-failure": namedFailure } } },
   rules: { "failures/named-failure": "error" },
+};
+
+/**
+ * What an app decides stands in one place. A workspace takes this once it
+ * follows: see "What an app decides" in `AGENTS.md`.
+ */
+export const choicesLint: Linter.Config = {
+  files: ["src/**/*.{ts,tsx}"],
+  ignores: [...onlyTests, "src/lib/policy.ts"],
+  plugins: { choices: { rules: { "hidden-choice": hiddenChoice } } },
+  rules: { "choices/hidden-choice": "error" },
 };
 
 /** What an app is told where it runs goes through the Config of Effect. */

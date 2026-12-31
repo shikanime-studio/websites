@@ -5,7 +5,7 @@ config files, as its tools look for them, but each holds only what is its own.
 
 | Entry                | Gives                                                              | For                                     |
 | -------------------- | ------------------------------------------------------------------ | --------------------------------------- |
-| `./eslint`           | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint`, `smallFunctionsLint` | `eslint.config.ts`                      |
+| `./eslint`           | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint`, `smallFunctionsLint`, `choicesLint` | `eslint.config.ts`                      |
 | `./tsconfig/*`       | `app`, `library`                                                   | `tsconfig.json`                         |
 | `./vite`             | `studioApp`                                                        | `vite.config.ts` of a TanStack app      |
 | `./sized-pictures`   | `sizedPictures`, which makes pictures smaller                      | `vite.config.ts`                        |
