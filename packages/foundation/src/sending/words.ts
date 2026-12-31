@@ -166,7 +166,7 @@ export const {
     "emails.outcome.refused":
       "送信できません：このアドレスは受け付けられませんでした。入力を確認してください。",
     "emails.outcome.tooMany":
-      "送信できません：1日の上限に達しました。明日もう一度お試しください。",
+      "送信できません：1 日の上限に達しました。明日もう一度お試しください。",
     "emails.outcome.unreachable":
       "送信できません：Transfert からはまだこのアドレスにメールを送れません。",
     "emails.outcome.unavailable":
@@ -194,10 +194,10 @@ export const {
     "failure.FileUnread":
       "{name} を読み込めませんでした。もう一度試すか、外してください。",
     "failure.TooManyFiles":
-      "1つのリンクで送れるのは {most} 件までですが、{count} 件あります。減らしてください。",
+      "1 つのリンクで送れるのは {most} 件までですが、{count} 件あります。減らしてください。",
     "failure.FileEmpty": "{name} は空のファイルです。外してください。",
     "failure.FilesTooLarge":
-      "合計 {size} です。1つのリンクで送れるのは {most} までです。減らすか、小さくしてください。",
+      "合計 {size} です。1 つのリンクで送れるのは {most} までです。減らすか、小さくしてください。",
     "failure.NoAnswer":
       "応答がありませんでした。接続を確認して、もう一度お試しください。途中から再開します。",
     "failure.FileNotStored":
@@ -211,7 +211,7 @@ export const {
     "failure.StudioFull":
       "現在、Transfert の容量がいっぱいです。古いリンクの期限が切れる数日後にもう一度お試しください。",
     "failure.TooFast":
-      "短い間に多く送信しました。1分ほど待って、もう一度お試しください。",
+      "短い間に多く送信しました。1 分ほど待って、もう一度お試しください。",
     "failure.OtherFiles":
       "前回からファイルが変わりました。新しいリンクで送り直してください。",
     "failure.LinkGone":

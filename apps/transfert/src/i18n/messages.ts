@@ -351,7 +351,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "pick.empty": "ここにファイルはありません。",
     "pick.add": "{count}ファイルを追加 · {size}",
     "pick.tooMuch":
-      "1つのリンクに入るのは{count}ファイルまでです。減らしてください。",
+      "1 つのリンクに入るのは{count}ファイルまでです。減らしてください。",
     "pick.again": "もう一度試す",
     "pick.notAllowed": "Boites のファイルを開くには、許可が必要です。",
     "pick.gone": "Boites にはもうありません。",
@@ -391,7 +391,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "1 つのリンクで送れるのは {count} 件までです。ファイルを減らしてください。",
     "send.empty": "{name} は空のファイルです。外してください。",
     "send.tooLarge":
-      "ファイルが大きすぎます。1つのリンクで端末から送れるのは {limit} までです。",
+      "ファイルが大きすぎます。1 つのリンクで端末から送れるのは {limit} までです。",
     "send.changed":
       "選んだあとで Boites のファイルが変わりました。もう一度選んでください。",
     "send.notAllowed":

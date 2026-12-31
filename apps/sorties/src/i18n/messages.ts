@@ -698,7 +698,7 @@ const ja: Record<keyof typeof en, string> = {
     "{name} さんは名前で見つけられなくなりました。メールアドレスを入力してください。",
   "guest.connect": "人の検索を許可",
   "guest.connectHint":
-    "Shikanime Studio アカウントを持つほかの人を探していますか？ 同意した人は名前で見つけられます。Accounts での許可は最初に一度だけです。",
+    "Shikanime Studio アカウントを持つほかの人を探していますか？同意した人は名前で見つけられます。Accounts での許可は最初に一度だけです。",
 
   "detail.locationTbd": "場所未定",
   "detail.openMaps": "Google マップで開く",
@@ -721,7 +721,7 @@ const ja: Record<keyof typeof en, string> = {
     "写真やファイルを参加者全員と共有できます。Sorties があなたの名前で Transfert を使う許可は、最初に一度だけ求められます。",
   "files.send": "ファイルを送る",
   "files.sendHint":
-    "RAW を含むすべての形式。一度に {count}件まで、各 {size} まで。1週間後に削除されます。",
+    "RAW を含むすべての形式。一度に {count}件まで、各 {size} まで。1 週間後に削除されます。",
   "files.sending": "{total}件中 {done}件目を送信中",
   "files.sent": "ファイルを送信しました",
   "files.tooMany": "一度に選べるのは {count}件までです。",
@@ -758,7 +758,7 @@ const ja: Record<keyof typeof en, string> = {
   "place.denied": "位置情報の使用が許可されませんでした。",
 
   "failed.accountsAway":
-    "Accountsから応答がありません。しばらくしてからもう一度お試しください。",
+    "Accounts から応答がありません。しばらくしてからもう一度お試しください。",
   "failed.fileNotSent":
     "ファイルを送信できませんでした。接続を確認して、もう一度お試しください。",
   "failed.nobodyFound":
@@ -766,22 +766,22 @@ const ja: Record<keyof typeof en, string> = {
   "failed.notAllowed":
     "この予定ではこの操作はできません。主催者に頼んでください。",
   "failed.notConnected":
-    "Sortiesはまだあなたの代わりにこれを行えません。許可してから、もう一度お試しください。",
+    "Sorties はまだあなたの代わりにこれを行えません。許可してから、もう一度お試しください。",
   "failed.notOffered": "期間内の、まだ過ぎていない日時を選んでください",
   "failed.subjectAway.reiya":
-    "Reiyaから応答がありません。しばらくしてからもう一度お試しください。",
+    "Reiya から応答がありません。しばらくしてからもう一度お試しください。",
   "failed.sortieNotFound": "この予定は削除されたか、別のアカウントのものです。",
   "failed.transfertAway":
-    "Transfertから応答がありません。しばらくしてからもう一度お試しください。",
+    "Transfert から応答がありません。しばらくしてからもう一度お試しください。",
   "failed.transfertFull":
     "送信中のファイルが上限に達しています。取り消すか、期限切れをお待ちください。",
   "failed.studioFull":
     "現在、Transfert の容量がいっぱいです。古いリンクの期限が切れる数日後にもう一度お試しください。",
   "failed.unfit.guests":
-    "招待は20人までです。それぞれ正しいメールアドレスを入力してください。",
+    "招待は 20 人までです。それぞれ正しいメールアドレスを入力してください。",
   "failed.unfit.other":
     "入力内容をそのまま保存できません。短くして、もう一度お試しください。",
-  "failed.unfit.title": "予定のタイトルを1〜120文字で入力してください。",
+  "failed.unfit.title": "予定のタイトルを 1〜120 文字で入力してください。",
   "assistant.why":
     "Claude などのアシスタントが、あなたとして Sorties を使えるようにします。アシスタントが読んだタイトル、場所、参加者の名前などは、アシスタントの運営会社に送られます。メールアドレスとカレンダーは送られません。誰かに連絡することもありません。招待と日程の決定は、ご自身で行います。",
   "assistant.tool.list_sorties": "予定を一覧表示",

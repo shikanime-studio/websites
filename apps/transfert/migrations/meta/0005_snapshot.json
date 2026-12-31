@@ -105,12 +105,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -204,31 +200,19 @@
       "indexes": {
         "drive_entry_name": {
           "name": "drive_entry_name",
-          "columns": [
-            "user_id",
-            "folder",
-            "name"
-          ],
+          "columns": ["user_id", "folder", "name"],
           "isUnique": true,
           "where": "\"drive_entry\".\"deleted_at\" is null and \"drive_entry\".\"project\" is null"
         },
         "drive_entry_project_name": {
           "name": "drive_entry_project_name",
-          "columns": [
-            "user_id",
-            "project",
-            "folder",
-            "name"
-          ],
+          "columns": ["user_id", "project", "folder", "name"],
           "isUnique": true,
           "where": "\"drive_entry\".\"deleted_at\" is null and \"drive_entry\".\"project\" is not null"
         },
         "drive_entry_deleted": {
           "name": "drive_entry_deleted",
-          "columns": [
-            "user_id",
-            "deleted_at"
-          ],
+          "columns": ["user_id", "deleted_at"],
           "isUnique": false
         }
       },
@@ -237,12 +221,8 @@
           "name": "drive_entry_user_id_user_id_fk",
           "tableFrom": "drive_entry",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -250,12 +230,8 @@
           "name": "drive_entry_added_by_user_id_fk",
           "tableFrom": "drive_entry",
           "tableTo": "user",
-          "columnsFrom": [
-            "added_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["added_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -295,22 +271,15 @@
           "name": "drive_part_upload_drive_upload_id_fk",
           "tableFrom": "drive_part",
           "tableTo": "drive_upload",
-          "columnsFrom": [
-            "upload"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["upload"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "drive_part_upload_part_pk": {
-          "columns": [
-            "upload",
-            "part"
-          ],
+          "columns": ["upload", "part"],
           "name": "drive_part_upload_part_pk"
         }
       },
@@ -401,9 +370,7 @@
       "indexes": {
         "drive_upload_user": {
           "name": "drive_upload_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -412,12 +379,8 @@
           "name": "drive_upload_user_id_user_id_fk",
           "tableFrom": "drive_upload",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -425,12 +388,8 @@
           "name": "drive_upload_added_by_user_id_fk",
           "tableFrom": "drive_upload",
           "tableTo": "user",
-          "columnsFrom": [
-            "added_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["added_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -540,9 +499,7 @@
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         }
       },
@@ -551,12 +508,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -662,12 +615,8 @@
           "name": "transfer_user_id_user_id_fk",
           "tableFrom": "transfer",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -732,9 +681,7 @@
       "indexes": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },

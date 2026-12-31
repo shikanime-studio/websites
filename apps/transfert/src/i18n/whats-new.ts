@@ -46,7 +46,7 @@ export const changes: readonly Change[] = [
       alt: {
         en: "Two photos chosen in a folder of Boites, to send with a link",
         fr: "Deux photos choisies dans un dossier de Boites, à envoyer avec un lien",
-        ja: "リンクで送るために Boites のフォルダで選んだ2枚の写真",
+        ja: "リンクで送るために Boites のフォルダで選んだ 2 枚の写真",
       },
     },
   },
@@ -71,7 +71,7 @@ export const changes: readonly Change[] = [
       alt: {
         en: "Two people who get the link, and a third address in the field",
         fr: "Deux personnes qui reçoivent le lien, et une troisième adresse dans le champ",
-        ja: "リンクが届くふたりと、入力中の3件目のアドレス",
+        ja: "リンクが届くふたりと、入力中の 3 件目のアドレス",
       },
     },
   },
@@ -112,8 +112,8 @@ export const changes: readonly Change[] = [
         text: "Les fichiers RAW de Sony (.ARW) montrent maintenant leur image avant le téléchargement, comme ceux de Fujifilm.",
       },
       ja: {
-        title: "ソニーのRAWをページで確認",
-        text: "ソニーのRAWファイル（.ARW）も、富士フイルムのRAWと同じように、ダウンロードする前に画像を見られるようになりました。",
+        title: "ソニーの RAW をページで確認",
+        text: "ソニーの RAW ファイル（.ARW）も、富士フイルムの RAW と同じように、ダウンロードする前に画像を見られるようになりました。",
       },
     },
   },
@@ -181,7 +181,7 @@ export const changes: readonly Change[] = [
       },
       ja: {
         title: "リンクに名前や期限をつける",
-        text: "リンクに名前、メッセージ、パスワードをつけ、期限を1日、3日、7日、30日から選べます。送った後でも変更できます。ファイルやフォルダーをページにドロップすることもできます。",
+        text: "リンクに名前、メッセージ、パスワードをつけ、期限を 1 日、3 日、7 日、30 日から選べます。送った後でも変更できます。ファイルやフォルダーをページにドロップすることもできます。",
       },
     },
     picture: {

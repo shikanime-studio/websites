@@ -7,17 +7,17 @@ concurrency:
   group: integration-${{ github.event.pull_request.number || github.run_id }}
 jobs:
   browser:
-    if: ${{ github.event_name == 'workflow_call' || github.event_name == 
+    if: ${{ github.event_name == 'workflow_call' || github.event_name ==
       'workflow_dispatch' || github.event.pull_request.draft == false }}
     uses: ./.github/workflows/browser.yaml
   javascript:
-    if: ${{ github.event_name == 'workflow_call' || github.event_name == 
+    if: ${{ github.event_name == 'workflow_call' || github.event_name ==
       'workflow_dispatch' || github.event.pull_request.draft == false }}
     secrets:
       OPERATOR_PRIVATE_KEY: ${{ secrets.OPERATOR_PRIVATE_KEY }}
     uses: ./.github/workflows/javascript.yaml
   nix:
-    if: ${{ github.event_name == 'workflow_call' || github.event_name == 
+    if: ${{ github.event_name == 'workflow_call' || github.event_name ==
       'workflow_dispatch' || github.event.pull_request.draft == false }}
     permissions:
       contents: read
@@ -29,20 +29,20 @@ jobs:
     with:
       cachix-name: shikanime-studio
   unit:
-    if: ${{ github.event_name == 'workflow_call' || github.event_name == 
+    if: ${{ github.event_name == 'workflow_call' || github.event_name ==
       'workflow_dispatch' || github.event.pull_request.draft == false }}
     uses: ./.github/workflows/unit.yaml
 name: Integration
-'on':
+"on":
   pull_request:
     branches:
-    - main
-    - gh/*/*/base
+      - main
+      - gh/*/*/base
     types:
-    - opened
-    - reopened
-    - synchronize
-    - ready_for_review
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
   workflow_call:
     secrets:
       CACHIX_AUTH_TOKEN:

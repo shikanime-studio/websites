@@ -8,450 +8,450 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as R404RouteImport } from './routes/404'
-import { Route as BoitesRouteImport } from './routes/boites'
-import { Route as HandoverRouteImport } from './routes/handover'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
-import { Route as WhatsNewRouteImport } from './routes/whats-new'
-import { Route as ApiFailuresRouteImport } from './routes/api/failures'
-import { Route as GuideSplatRouteImport } from './routes/guide/$'
-import { Route as LegalPageRouteImport } from './routes/legal/$page'
-import { Route as RIdRouteImport } from './routes/r/$id'
-import { Route as RpcIndexRouteImport } from './routes/rpc/index'
-import { Route as RpcBoitesRouteImport } from './routes/rpc/boites'
-import { Route as RpcLinksRouteImport } from './routes/rpc/links'
-import { Route as RpcRequestsRouteImport } from './routes/rpc/requests'
-import { Route as RpcSendingRouteImport } from './routes/rpc/sending'
-import { Route as RpcUsageRouteImport } from './routes/rpc/usage'
-import { Route as TIdRouteImport } from './routes/t/$id'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as ApiSendingSplatRouteImport } from './routes/api/sending/$'
-import { Route as ApiTSplatRouteImport } from './routes/api/t/$'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as IndexRouteImport } from "./routes/index";
+import { Route as R404RouteImport } from "./routes/404";
+import { Route as BoitesRouteImport } from "./routes/boites";
+import { Route as HandoverRouteImport } from "./routes/handover";
+import { Route as SettingsRouteImport } from "./routes/settings";
+import { Route as SignInFailedRouteImport } from "./routes/sign-in-failed";
+import { Route as WhatsNewRouteImport } from "./routes/whats-new";
+import { Route as ApiFailuresRouteImport } from "./routes/api/failures";
+import { Route as GuideSplatRouteImport } from "./routes/guide/$";
+import { Route as LegalPageRouteImport } from "./routes/legal/$page";
+import { Route as RIdRouteImport } from "./routes/r/$id";
+import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
+import { Route as RpcBoitesRouteImport } from "./routes/rpc/boites";
+import { Route as RpcLinksRouteImport } from "./routes/rpc/links";
+import { Route as RpcRequestsRouteImport } from "./routes/rpc/requests";
+import { Route as RpcSendingRouteImport } from "./routes/rpc/sending";
+import { Route as RpcUsageRouteImport } from "./routes/rpc/usage";
+import { Route as TIdRouteImport } from "./routes/t/$id";
+import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$";
+import { Route as ApiSendingSplatRouteImport } from "./routes/api/sending/$";
+import { Route as ApiTSplatRouteImport } from "./routes/api/t/$";
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const R404Route = R404RouteImport.update({
-  id: '/404',
-  path: '/404',
+  id: "/404",
+  path: "/404",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const BoitesRoute = BoitesRouteImport.update({
-  id: '/boites',
-  path: '/boites',
+  id: "/boites",
+  path: "/boites",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const HandoverRoute = HandoverRouteImport.update({
-  id: '/handover',
-  path: '/handover',
+  id: "/handover",
+  path: "/handover",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+  id: "/settings",
+  path: "/settings",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SignInFailedRoute = SignInFailedRouteImport.update({
-  id: '/sign-in-failed',
-  path: '/sign-in-failed',
+  id: "/sign-in-failed",
+  path: "/sign-in-failed",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const WhatsNewRoute = WhatsNewRouteImport.update({
-  id: '/whats-new',
-  path: '/whats-new',
+  id: "/whats-new",
+  path: "/whats-new",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiFailuresRoute = ApiFailuresRouteImport.update({
-  id: '/api/failures',
-  path: '/api/failures',
+  id: "/api/failures",
+  path: "/api/failures",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GuideSplatRoute = GuideSplatRouteImport.update({
-  id: '/guide/$',
-  path: '/guide/$',
+  id: "/guide/$",
+  path: "/guide/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const LegalPageRoute = LegalPageRouteImport.update({
-  id: '/legal/$page',
-  path: '/legal/$page',
+  id: "/legal/$page",
+  path: "/legal/$page",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RIdRoute = RIdRouteImport.update({
-  id: '/r/$id',
-  path: '/r/$id',
+  id: "/r/$id",
+  path: "/r/$id",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcIndexRoute = RpcIndexRouteImport.update({
-  id: '/rpc/',
-  path: '/rpc/',
+  id: "/rpc/",
+  path: "/rpc/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcBoitesRoute = RpcBoitesRouteImport.update({
-  id: '/rpc/boites',
-  path: '/rpc/boites',
+  id: "/rpc/boites",
+  path: "/rpc/boites",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcLinksRoute = RpcLinksRouteImport.update({
-  id: '/rpc/links',
-  path: '/rpc/links',
+  id: "/rpc/links",
+  path: "/rpc/links",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcRequestsRoute = RpcRequestsRouteImport.update({
-  id: '/rpc/requests',
-  path: '/rpc/requests',
+  id: "/rpc/requests",
+  path: "/rpc/requests",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcSendingRoute = RpcSendingRouteImport.update({
-  id: '/rpc/sending',
-  path: '/rpc/sending',
+  id: "/rpc/sending",
+  path: "/rpc/sending",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcUsageRoute = RpcUsageRouteImport.update({
-  id: '/rpc/usage',
-  path: '/rpc/usage',
+  id: "/rpc/usage",
+  path: "/rpc/usage",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const TIdRoute = TIdRouteImport.update({
-  id: '/t/$id',
-  path: '/t/$id',
+  id: "/t/$id",
+  path: "/t/$id",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
+  id: "/api/auth/$",
+  path: "/api/auth/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiSendingSplatRoute = ApiSendingSplatRouteImport.update({
-  id: '/api/sending/$',
-  path: '/api/sending/$',
+  id: "/api/sending/$",
+  path: "/api/sending/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiTSplatRoute = ApiTSplatRouteImport.update({
-  id: '/api/t/$',
-  path: '/api/t/$',
+  id: "/api/t/$",
+  path: "/api/t/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/boites': typeof BoitesRoute
-  '/handover': typeof HandoverRoute
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/r/$id': typeof RIdRoute
-  '/rpc/boites': typeof RpcBoitesRoute
-  '/rpc/links': typeof RpcLinksRoute
-  '/rpc/requests': typeof RpcRequestsRoute
-  '/rpc/sending': typeof RpcSendingRoute
-  '/rpc/usage': typeof RpcUsageRoute
-  '/t/$id': typeof TIdRoute
-  '/rpc/': typeof RpcIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/sending/$': typeof ApiSendingSplatRoute
-  '/api/t/$': typeof ApiTSplatRoute
+  "/": typeof IndexRoute;
+  "/404": typeof R404Route;
+  "/boites": typeof BoitesRoute;
+  "/handover": typeof HandoverRoute;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/r/$id": typeof RIdRoute;
+  "/rpc/boites": typeof RpcBoitesRoute;
+  "/rpc/links": typeof RpcLinksRoute;
+  "/rpc/requests": typeof RpcRequestsRoute;
+  "/rpc/sending": typeof RpcSendingRoute;
+  "/rpc/usage": typeof RpcUsageRoute;
+  "/t/$id": typeof TIdRoute;
+  "/rpc/": typeof RpcIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/sending/$": typeof ApiSendingSplatRoute;
+  "/api/t/$": typeof ApiTSplatRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/boites': typeof BoitesRoute
-  '/handover': typeof HandoverRoute
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/r/$id': typeof RIdRoute
-  '/rpc/boites': typeof RpcBoitesRoute
-  '/rpc/links': typeof RpcLinksRoute
-  '/rpc/requests': typeof RpcRequestsRoute
-  '/rpc/sending': typeof RpcSendingRoute
-  '/rpc/usage': typeof RpcUsageRoute
-  '/t/$id': typeof TIdRoute
-  '/rpc': typeof RpcIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/sending/$': typeof ApiSendingSplatRoute
-  '/api/t/$': typeof ApiTSplatRoute
+  "/": typeof IndexRoute;
+  "/404": typeof R404Route;
+  "/boites": typeof BoitesRoute;
+  "/handover": typeof HandoverRoute;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/r/$id": typeof RIdRoute;
+  "/rpc/boites": typeof RpcBoitesRoute;
+  "/rpc/links": typeof RpcLinksRoute;
+  "/rpc/requests": typeof RpcRequestsRoute;
+  "/rpc/sending": typeof RpcSendingRoute;
+  "/rpc/usage": typeof RpcUsageRoute;
+  "/t/$id": typeof TIdRoute;
+  "/rpc": typeof RpcIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/sending/$": typeof ApiSendingSplatRoute;
+  "/api/t/$": typeof ApiTSplatRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/boites': typeof BoitesRoute
-  '/handover': typeof HandoverRoute
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/r/$id': typeof RIdRoute
-  '/rpc/boites': typeof RpcBoitesRoute
-  '/rpc/links': typeof RpcLinksRoute
-  '/rpc/requests': typeof RpcRequestsRoute
-  '/rpc/sending': typeof RpcSendingRoute
-  '/rpc/usage': typeof RpcUsageRoute
-  '/t/$id': typeof TIdRoute
-  '/rpc/': typeof RpcIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/sending/$': typeof ApiSendingSplatRoute
-  '/api/t/$': typeof ApiTSplatRoute
+  __root__: typeof rootRouteImport;
+  "/": typeof IndexRoute;
+  "/404": typeof R404Route;
+  "/boites": typeof BoitesRoute;
+  "/handover": typeof HandoverRoute;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/r/$id": typeof RIdRoute;
+  "/rpc/boites": typeof RpcBoitesRoute;
+  "/rpc/links": typeof RpcLinksRoute;
+  "/rpc/requests": typeof RpcRequestsRoute;
+  "/rpc/sending": typeof RpcSendingRoute;
+  "/rpc/usage": typeof RpcUsageRoute;
+  "/t/$id": typeof TIdRoute;
+  "/rpc/": typeof RpcIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/sending/$": typeof ApiSendingSplatRoute;
+  "/api/t/$": typeof ApiTSplatRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    | '/'
-    | '/404'
-    | '/boites'
-    | '/handover'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/whats-new'
-    | '/api/failures'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/r/$id'
-    | '/rpc/boites'
-    | '/rpc/links'
-    | '/rpc/requests'
-    | '/rpc/sending'
-    | '/rpc/usage'
-    | '/t/$id'
-    | '/rpc/'
-    | '/api/auth/$'
-    | '/api/sending/$'
-    | '/api/t/$'
-  fileRoutesByTo: FileRoutesByTo
+    | "/"
+    | "/404"
+    | "/boites"
+    | "/handover"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/whats-new"
+    | "/api/failures"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/r/$id"
+    | "/rpc/boites"
+    | "/rpc/links"
+    | "/rpc/requests"
+    | "/rpc/sending"
+    | "/rpc/usage"
+    | "/t/$id"
+    | "/rpc/"
+    | "/api/auth/$"
+    | "/api/sending/$"
+    | "/api/t/$";
+  fileRoutesByTo: FileRoutesByTo;
   to:
-    | '/'
-    | '/404'
-    | '/boites'
-    | '/handover'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/whats-new'
-    | '/api/failures'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/r/$id'
-    | '/rpc/boites'
-    | '/rpc/links'
-    | '/rpc/requests'
-    | '/rpc/sending'
-    | '/rpc/usage'
-    | '/t/$id'
-    | '/rpc'
-    | '/api/auth/$'
-    | '/api/sending/$'
-    | '/api/t/$'
+    | "/"
+    | "/404"
+    | "/boites"
+    | "/handover"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/whats-new"
+    | "/api/failures"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/r/$id"
+    | "/rpc/boites"
+    | "/rpc/links"
+    | "/rpc/requests"
+    | "/rpc/sending"
+    | "/rpc/usage"
+    | "/t/$id"
+    | "/rpc"
+    | "/api/auth/$"
+    | "/api/sending/$"
+    | "/api/t/$";
   id:
-    | '__root__'
-    | '/'
-    | '/404'
-    | '/boites'
-    | '/handover'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/whats-new'
-    | '/api/failures'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/r/$id'
-    | '/rpc/boites'
-    | '/rpc/links'
-    | '/rpc/requests'
-    | '/rpc/sending'
-    | '/rpc/usage'
-    | '/t/$id'
-    | '/rpc/'
-    | '/api/auth/$'
-    | '/api/sending/$'
-    | '/api/t/$'
-  fileRoutesById: FileRoutesById
+    | "__root__"
+    | "/"
+    | "/404"
+    | "/boites"
+    | "/handover"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/whats-new"
+    | "/api/failures"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/r/$id"
+    | "/rpc/boites"
+    | "/rpc/links"
+    | "/rpc/requests"
+    | "/rpc/sending"
+    | "/rpc/usage"
+    | "/t/$id"
+    | "/rpc/"
+    | "/api/auth/$"
+    | "/api/sending/$"
+    | "/api/t/$";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  R404Route: typeof R404Route
-  BoitesRoute: typeof BoitesRoute
-  HandoverRoute: typeof HandoverRoute
-  SettingsRoute: typeof SettingsRoute
-  SignInFailedRoute: typeof SignInFailedRoute
-  WhatsNewRoute: typeof WhatsNewRoute
-  ApiFailuresRoute: typeof ApiFailuresRoute
-  GuideSplatRoute: typeof GuideSplatRoute
-  LegalPageRoute: typeof LegalPageRoute
-  RIdRoute: typeof RIdRoute
-  RpcBoitesRoute: typeof RpcBoitesRoute
-  RpcLinksRoute: typeof RpcLinksRoute
-  RpcRequestsRoute: typeof RpcRequestsRoute
-  RpcSendingRoute: typeof RpcSendingRoute
-  RpcUsageRoute: typeof RpcUsageRoute
-  TIdRoute: typeof TIdRoute
-  RpcIndexRoute: typeof RpcIndexRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
-  ApiSendingSplatRoute: typeof ApiSendingSplatRoute
-  ApiTSplatRoute: typeof ApiTSplatRoute
+  IndexRoute: typeof IndexRoute;
+  R404Route: typeof R404Route;
+  BoitesRoute: typeof BoitesRoute;
+  HandoverRoute: typeof HandoverRoute;
+  SettingsRoute: typeof SettingsRoute;
+  SignInFailedRoute: typeof SignInFailedRoute;
+  WhatsNewRoute: typeof WhatsNewRoute;
+  ApiFailuresRoute: typeof ApiFailuresRoute;
+  GuideSplatRoute: typeof GuideSplatRoute;
+  LegalPageRoute: typeof LegalPageRoute;
+  RIdRoute: typeof RIdRoute;
+  RpcBoitesRoute: typeof RpcBoitesRoute;
+  RpcLinksRoute: typeof RpcLinksRoute;
+  RpcRequestsRoute: typeof RpcRequestsRoute;
+  RpcSendingRoute: typeof RpcSendingRoute;
+  RpcUsageRoute: typeof RpcUsageRoute;
+  TIdRoute: typeof TIdRoute;
+  RpcIndexRoute: typeof RpcIndexRoute;
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute;
+  ApiSendingSplatRoute: typeof ApiSendingSplatRoute;
+  ApiTSplatRoute: typeof ApiTSplatRoute;
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/404': {
-      id: '/404'
-      path: '/404'
-      fullPath: '/404'
-      preLoaderRoute: typeof R404RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/boites': {
-      id: '/boites'
-      path: '/boites'
-      fullPath: '/boites'
-      preLoaderRoute: typeof BoitesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/handover': {
-      id: '/handover'
-      path: '/handover'
-      fullPath: '/handover'
-      preLoaderRoute: typeof HandoverRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-in-failed': {
-      id: '/sign-in-failed'
-      path: '/sign-in-failed'
-      fullPath: '/sign-in-failed'
-      preLoaderRoute: typeof SignInFailedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/whats-new': {
-      id: '/whats-new'
-      path: '/whats-new'
-      fullPath: '/whats-new'
-      preLoaderRoute: typeof WhatsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/failures': {
-      id: '/api/failures'
-      path: '/api/failures'
-      fullPath: '/api/failures'
-      preLoaderRoute: typeof ApiFailuresRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/guide/$': {
-      id: '/guide/$'
-      path: '/guide/$'
-      fullPath: '/guide/$'
-      preLoaderRoute: typeof GuideSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/$page': {
-      id: '/legal/$page'
-      path: '/legal/$page'
-      fullPath: '/legal/$page'
-      preLoaderRoute: typeof LegalPageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/r/$id': {
-      id: '/r/$id'
-      path: '/r/$id'
-      fullPath: '/r/$id'
-      preLoaderRoute: typeof RIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/': {
-      id: '/rpc/'
-      path: '/rpc'
-      fullPath: '/rpc/'
-      preLoaderRoute: typeof RpcIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/boites': {
-      id: '/rpc/boites'
-      path: '/rpc/boites'
-      fullPath: '/rpc/boites'
-      preLoaderRoute: typeof RpcBoitesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/links': {
-      id: '/rpc/links'
-      path: '/rpc/links'
-      fullPath: '/rpc/links'
-      preLoaderRoute: typeof RpcLinksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/requests': {
-      id: '/rpc/requests'
-      path: '/rpc/requests'
-      fullPath: '/rpc/requests'
-      preLoaderRoute: typeof RpcRequestsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/sending': {
-      id: '/rpc/sending'
-      path: '/rpc/sending'
-      fullPath: '/rpc/sending'
-      preLoaderRoute: typeof RpcSendingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/usage': {
-      id: '/rpc/usage'
-      path: '/rpc/usage'
-      fullPath: '/rpc/usage'
-      preLoaderRoute: typeof RpcUsageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/t/$id': {
-      id: '/t/$id'
-      path: '/t/$id'
-      fullPath: '/t/$id'
-      preLoaderRoute: typeof TIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/sending/$': {
-      id: '/api/sending/$'
-      path: '/api/sending/$'
-      fullPath: '/api/sending/$'
-      preLoaderRoute: typeof ApiSendingSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/t/$': {
-      id: '/api/t/$'
-      path: '/api/t/$'
-      fullPath: '/api/t/$'
-      preLoaderRoute: typeof ApiTSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+    "/": {
+      id: "/";
+      path: "/";
+      fullPath: "/";
+      preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/404": {
+      id: "/404";
+      path: "/404";
+      fullPath: "/404";
+      preLoaderRoute: typeof R404RouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/boites": {
+      id: "/boites";
+      path: "/boites";
+      fullPath: "/boites";
+      preLoaderRoute: typeof BoitesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/handover": {
+      id: "/handover";
+      path: "/handover";
+      fullPath: "/handover";
+      preLoaderRoute: typeof HandoverRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/settings": {
+      id: "/settings";
+      path: "/settings";
+      fullPath: "/settings";
+      preLoaderRoute: typeof SettingsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sign-in-failed": {
+      id: "/sign-in-failed";
+      path: "/sign-in-failed";
+      fullPath: "/sign-in-failed";
+      preLoaderRoute: typeof SignInFailedRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/whats-new": {
+      id: "/whats-new";
+      path: "/whats-new";
+      fullPath: "/whats-new";
+      preLoaderRoute: typeof WhatsNewRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/failures": {
+      id: "/api/failures";
+      path: "/api/failures";
+      fullPath: "/api/failures";
+      preLoaderRoute: typeof ApiFailuresRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/guide/$": {
+      id: "/guide/$";
+      path: "/guide/$";
+      fullPath: "/guide/$";
+      preLoaderRoute: typeof GuideSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/legal/$page": {
+      id: "/legal/$page";
+      path: "/legal/$page";
+      fullPath: "/legal/$page";
+      preLoaderRoute: typeof LegalPageRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/r/$id": {
+      id: "/r/$id";
+      path: "/r/$id";
+      fullPath: "/r/$id";
+      preLoaderRoute: typeof RIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/": {
+      id: "/rpc/";
+      path: "/rpc";
+      fullPath: "/rpc/";
+      preLoaderRoute: typeof RpcIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/boites": {
+      id: "/rpc/boites";
+      path: "/rpc/boites";
+      fullPath: "/rpc/boites";
+      preLoaderRoute: typeof RpcBoitesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/links": {
+      id: "/rpc/links";
+      path: "/rpc/links";
+      fullPath: "/rpc/links";
+      preLoaderRoute: typeof RpcLinksRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/requests": {
+      id: "/rpc/requests";
+      path: "/rpc/requests";
+      fullPath: "/rpc/requests";
+      preLoaderRoute: typeof RpcRequestsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/sending": {
+      id: "/rpc/sending";
+      path: "/rpc/sending";
+      fullPath: "/rpc/sending";
+      preLoaderRoute: typeof RpcSendingRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/usage": {
+      id: "/rpc/usage";
+      path: "/rpc/usage";
+      fullPath: "/rpc/usage";
+      preLoaderRoute: typeof RpcUsageRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/t/$id": {
+      id: "/t/$id";
+      path: "/t/$id";
+      fullPath: "/t/$id";
+      preLoaderRoute: typeof TIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/auth/$": {
+      id: "/api/auth/$";
+      path: "/api/auth/$";
+      fullPath: "/api/auth/$";
+      preLoaderRoute: typeof ApiAuthSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/sending/$": {
+      id: "/api/sending/$";
+      path: "/api/sending/$";
+      fullPath: "/api/sending/$";
+      preLoaderRoute: typeof ApiSendingSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/t/$": {
+      id: "/api/t/$";
+      path: "/api/t/$";
+      fullPath: "/api/t/$";
+      preLoaderRoute: typeof ApiTSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
@@ -477,17 +477,17 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiSendingSplatRoute: ApiSendingSplatRoute,
   ApiTSplatRoute: ApiTSplatRoute,
-}
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();
 
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
+import type { getRouter } from "./router.tsx";
+import type { startInstance } from "./start.ts";
+declare module "@tanstack/react-start" {
   interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+    ssr: true;
+    router: Awaited<ReturnType<typeof getRouter>>;
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>;
   }
 }
