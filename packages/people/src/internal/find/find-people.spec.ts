@@ -1,6 +1,6 @@
 import type { FoundPeople, PhotoPart } from "@shikanime-studio/images/people";
+import type { Figure } from "../../testings/scene";
 import type { Look, Size } from "./part-map";
-import type { Figure } from "./scene-fixture";
 import {
   FoundPeopleSchema,
   Full,
@@ -9,8 +9,8 @@ import {
 import { Effect, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { lookAt, lookAtFace, partAt, scene } from "../../testings/scene";
 import { areaAround, findPeople, MostPeople } from "./find-people";
-import { lookAt, lookAtFace, partAt, scene } from "./scene-fixture";
 
 const find = (
   photo: Size,

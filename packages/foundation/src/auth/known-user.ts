@@ -14,6 +14,36 @@ import * as Atom from "effect/reactivity/Atom";
 /** How long to wait for a server before going by who was there last. */
 const patience = "4 seconds";
 
+/** Who the server says it is or, without an answer, who was here last. */
+function whoItIs<E>(
+  now: AsyncResult<StudioUser | null, E>,
+  before: AsyncResult<StudioUser | null>,
+): AsyncResult<StudioUser | null, E> {
+  if (isSuccess(now)) return now;
+  if (!isSuccess(before)) return isInitial(before) ? before : now;
+  // Nobody was here: that is only an answer once there is no other.
+  return before.value === null
+    ? now
+    : success(before.value, { waiting: isInitial(now) });
+}
+
+/** Who was here last, and what to do once the server says who is. */
+function lastUser(copies: Copies.Copies) {
+  const last = copies.of(["user"], StudioUserSchema);
+  return {
+    read: Effect.map(last.read, Option.getOrNull),
+    learn: Effect.fnUntraced(function* (user: StudioUser | null) {
+      const before = Option.getOrNull(yield* last.read);
+      if (before && before.id !== user?.id) yield* copies.forgetAll;
+      if (user) yield* last.write(user);
+    }),
+  };
+}
+
+/** Only the browser knows. The server leaves it open. */
+const inBrowser = <A, E>(effect: Effect.Effect<A, E>) =>
+  typeof window === "undefined" ? Effect.never : effect;
+
 /**
  * Who uses the app on this device. The server says so; until it does, and when
  * it is out of reach, it is who was signed in last.
@@ -33,35 +63,13 @@ export function knownUser<Session, E>({
 }) {
   const toUser = (session: Session | null) =>
     session === null ? null : userOf(session);
-  const last = copies.of(["user"], StudioUserSchema);
-
-  const learn = Effect.fnUntraced(function* (session: Session | null) {
-    const user = toUser(session);
-    const before = Option.getOrNull(yield* last.read);
-    if (before && before.id !== user?.id) yield* copies.forgetAll;
-    if (user) yield* last.write(user);
-  });
-
-  const asked = Effect.tap(ask, learn);
-  // Only the browser knows. The server leaves it open.
-  const here = typeof window !== "undefined";
-  const sessionAtom = Atom.make(here ? asked : Effect.never);
-  const lastAtom = Atom.make(
-    here ? Effect.map(last.read, Option.getOrNull) : Effect.never,
-  );
+  const last = lastUser(copies);
+  const asked = Effect.tap(ask, (session) => last.learn(toUser(session)));
+  const sessionAtom = Atom.make(inBrowser(asked));
+  const lastAtom = Atom.make(inBrowser(last.read));
 
   const userAtom = Atom.readable(
-    (get): AsyncResult<StudioUser | null, E> => {
-      const now = map(get(sessionAtom), toUser);
-      if (isSuccess(now)) return now;
-      const before = get(lastAtom);
-      // Without an answer it is who was here last, once that is read.
-      if (!isSuccess(before)) return isInitial(before) ? before : now;
-      // Nobody was here: that is only an answer once there is no other.
-      return before.value === null
-        ? now
-        : success(before.value, { waiting: isInitial(now) });
-    },
+    (get) => whoItIs(map(get(sessionAtom), toUser), get(lastAtom)),
     (refresh) => {
       refresh(sessionAtom);
     },
@@ -75,12 +83,12 @@ export function knownUser<Session, E>({
         asked.pipe(
           Effect.timeout(patience),
           Effect.map((session) => session !== null),
-          Effect.catch(() => Effect.map(last.read, Option.isSome)),
+          Effect.catch(() => Effect.map(last.read, (user) => user !== null)),
         ),
       ),
     forget: copies.forgetAll,
     /** Who was signed in last on this device. */
-    last: Effect.map(last.read, Option.getOrNull),
+    last: last.read,
     whoAsks: Effect.map(asked, (session) => toUser(session)?.id ?? null),
   };
 }

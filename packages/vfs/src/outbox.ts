@@ -2,6 +2,7 @@ import type { Entry, FileEntry, FolderEntry } from "./entry";
 import type { ReadError, WriteError } from "./errors";
 import type {
   Journal,
+  OpenJournal,
   Waiting,
   WaitingEntry,
   WaitingFile,
@@ -64,28 +65,21 @@ export interface Outbox {
   readonly real: Effect.Effect<(id: string) => string>;
 }
 
-/**
- * A place that is far away, where new files are first kept in one that is near.
- * They are there at once, also without a network, and `send` takes them to the
- * far place in the order that they were made.
- *
- * - Nothing leaves `near` before the far place has it.
- * - Nothing in the far place is written over. A name that was taken by then gets
- *   a number, and a file whose folder is gone goes to the top.
- * - A change to what the far place has, or its removal, does not wait: it could
- *   undo what someone else did since.
- * - An id stays the same once the file has arrived.
- */
-export function makeOutbox(
-  far: Place,
-  near: Place,
-  {
-    journalTurn = pageTurn(),
-    sendTurn = pageTurn(),
-    listNow = far.list,
-  }: OutboxOptions = {},
-): Outbox {
-  const journal = openJournal(near, journalTurn);
+/** What waits, called as it will be if someone else took its name. */
+function namedApart(
+  waiting: readonly Waiting[],
+  entries: readonly Entry[],
+): readonly Entry[] {
+  const taken = new Set(entries.map(({ name }) => name));
+  return waiting.map((one) => {
+    const name = freeName(one.name, taken);
+    taken.add(name);
+    return { ...entryOf(one), name };
+  });
+}
+
+/** The bytes in the near place. */
+function bytesIn(near: Place) {
   /** Bytes that were given out, which can't be read once they are removed. */
   const lent = new Set<string>();
   const lend = (content: string) => Effect.sync(() => void lent.add(content));
@@ -94,6 +88,18 @@ export function makeOutbox(
       lent.has(content) ? Effect.void : Effect.ignore(near.remove(content)),
     );
 
+  /** Keeps bytes nearby, under a name that says nothing. */
+  const keep = <E>(contents: Contents<E>) =>
+    near.create({
+      ...{ folder: near.root, name: crypto.randomUUID() },
+      ...marked(contents),
+    });
+
+  return { lend, discard, keep };
+}
+
+/** What folders hold: what the far place tells, and what waits. */
+function listingOf(far: Place, journal: OpenJournal) {
   const list = (
     folder: string,
     attempts = Attempts,
@@ -105,20 +111,13 @@ export function makeOutbox(
       if (own) return yield* new NotFound({ id: folder });
       const found = yield* far.list(before.real(folder));
       const after = yield* journal.nowOrEmpty;
-      const entries: Entry[] = found.map(after.shown);
+      const entries: readonly Entry[] = found.map(after.shown);
       const ids = new Set(entries.map(({ id }) => id));
       const hasMissed = before
         .in(folder)
         .some(({ id }) => after.hasArrived(id) && !ids.has(id));
       if (hasMissed && attempts > 0) return yield* list(folder, attempts - 1);
-      const taken = new Set(entries.map(({ name }) => name));
-      for (const waiting of after.in(folder)) {
-        // When someone else took it, it will be called like this.
-        const name = freeName(waiting.name, taken);
-        taken.add(name);
-        entries.push({ ...entryOf(waiting), name });
-      }
-      return entries;
+      return [...entries, ...namedApart(after.in(folder), entries)];
     });
 
   const stat = Effect.fnUntraced(function* (id: string) {
@@ -133,6 +132,18 @@ export function makeOutbox(
     return siblings.find((entry) => entry.id === id) ?? entryOf(waiting);
   });
 
+  return { list, stat };
+}
+
+interface Around
+  extends ReturnType<typeof bytesIn>, ReturnType<typeof listingOf> {
+  readonly far: Place;
+  readonly near: Place;
+  readonly journal: OpenJournal;
+}
+
+/** The ways to read a file, wherever it is. */
+function readsOf({ far, near, journal, lend, stat }: Around) {
   /** Asks `here` for a file that waits, and `there` for any other. */
   const from = <A>(
     id: string,
@@ -170,20 +181,26 @@ export function makeOutbox(
       ),
     );
 
-  const checkFree = Effect.fnUntraced(function* (
-    now: Journal,
-    folder: string,
-    name: string,
-  ) {
-    const { real, find, in: inside } = look(now);
-    // One that waited, and was removed.
-    if (isOwnId(real(folder)) && find(folder)?.kind !== "folder") {
-      return yield* new NotFound({ id: folder });
-    }
-    if (inside(folder).some((one) => one.name === name)) {
-      return yield* new NameTaken({ name });
-    }
-  });
+  return { file, read };
+}
+
+/** Whether a name is free among what waits, in a folder that is there. */
+const checkFree = Effect.fnUntraced(function* (
+  now: Journal,
+  folder: string,
+  name: string,
+) {
+  const { real, find, in: inside } = look(now);
+  // One that waited, and was removed.
+  if (isOwnId(real(folder)) && find(folder)?.kind !== "folder") {
+    return yield* new NotFound({ id: folder });
+  }
+  if (inside(folder).some((one) => one.name === name)) {
+    return yield* new NameTaken({ name });
+  }
+});
+/** The checks for a new name, and the way into the journal. */
+function namesIn({ journal, list }: Around) {
   const add = <A extends Waiting>(waiting: A) =>
     journal.change((now) =>
       Effect.as(checkFree(now, waiting.folder, waiting.name), [
@@ -202,50 +219,62 @@ export function makeOutbox(
           : Effect.void,
     );
 
-  /** Keeps bytes nearby, under a name that says nothing. */
-  const keep = <E>(contents: Contents<E>) =>
-    near.create({
-      ...{ folder: near.root, name: crypto.randomUUID() },
-      ...marked(contents),
-    });
+  return { add, checkListed };
+}
 
-  const create = <E>(
-    given: NewFile<E>,
-  ): Effect.Effect<FileEntry, E | WriteError> =>
-    Effect.gen(function* () {
-      const { folder, name, size } = given;
-      yield* checkListed(folder, name);
-      const nearby = Effect.gen(function* () {
-        const { id: content } = yield* keep(given);
-        const waiting: WaitingFile = {
-          ...{ kind: "file", id: newId(), folder, name, size, content },
-          modifiedAt: Date.now(),
-        };
-        const added = Effect.onError(add(waiting), () => discard(content));
-        return entryOf(yield* added);
-      });
-      /** For when there is no room nearby, or nothing can be kept at all. */
-      const direct = Effect.fnUntraced(function* (error: WriteError) {
-        const { real, shown } = yield* journal.nowOrEmpty;
-        if (isOwnId(real(folder))) return yield* Effect.fail(error);
-        return shown(yield* far.create({ ...given, folder: real(folder) }));
-      });
-      return yield* Effect.catch(
-        nearby,
+type Names = ReturnType<typeof namesIn>;
+
+/** Keeps a new file nearby, to be sent later. */
+const createNearby = <E>(
+  { discard, keep }: Around,
+  { add }: Names,
+  given: NewFile<E>,
+) =>
+  Effect.gen(function* () {
+    const { id: content } = yield* keep(given);
+    const { folder, name, size } = given;
+    const waiting: WaitingFile = {
+      ...{ kind: "file", id: newId(), folder, name, size, content },
+      modifiedAt: Date.now(),
+    };
+    const added = Effect.onError(add(waiting), () => discard(content));
+    return entryOf(yield* added);
+  });
+
+/** For when there is no room nearby, or nothing can be kept at all. */
+const createThere = Effect.fnUntraced(function* <E>(
+  { far, journal }: Around,
+  given: NewFile<E>,
+  error: WriteError,
+) {
+  const { folder } = given;
+  const { real, shown } = yield* journal.nowOrEmpty;
+  if (isOwnId(real(folder))) return yield* Effect.fail(error);
+  return shown(yield* far.create({ ...given, folder: real(folder) }));
+});
+
+const createWith =
+  (around: Around, names: Names) =>
+  <E>(given: NewFile<E>): Effect.Effect<FileEntry, E | WriteError> =>
+    Effect.andThen(
+      names.checkListed(given.folder, given.name),
+      Effect.catch(
+        createNearby(around, names, given),
         (error): Effect.Effect<FileEntry, E | WriteError> => {
           if (error instanceof Cut) return Effect.fail(error.cause);
           const { _tag } = error;
           return _tag === "NameTaken" || _tag === "NotFound"
             ? Effect.fail(error)
-            : direct(error);
+            : createThere(around, given, error);
         },
-      );
-    });
+      ),
+    );
 
-  const makeFolder = Effect.fnUntraced(function* (
-    folder: string,
-    name: string,
-  ) {
+const makeFolderWith = (
+  { far, journal }: Around,
+  { add, checkListed }: Names,
+) =>
+  Effect.fnUntraced(function* (folder: string, name: string) {
     yield* checkListed(folder, name);
     const later = Effect.suspend(() =>
       Effect.map(
@@ -261,67 +290,113 @@ export function makeOutbox(
     );
   });
 
-  const replace = <E>(
+/** The journal with other contents of a file, if that still waits. */
+function rewritten<E>(
+  now: Journal,
+  id: string,
+  content: string,
+  { over, size }: NewContents<E>,
+) {
+  const waiting = now.waiting.find((one) => one.id === id);
+  if (waiting?.kind !== "file") {
+    return Effect.succeed([null, now] as const);
+  }
+  if (over !== undefined && over !== waiting.content) {
+    return Effect.fail(new Changed({ id }));
+  }
+  const next = { ...waiting, content, size, modifiedAt: Date.now() };
+  const all = now.waiting.map((one) => (one === waiting ? next : one));
+  return Effect.succeed([
+    { before: waiting.content, entry: entryOf(next) },
+    { ...now, waiting: all },
+  ] as const);
+}
+
+/** Writes over a file that waits. Nothing when it arrived in the meantime. */
+const replaceHere = <E>(
+  { journal, keep, discard }: Around,
+  id: string,
+  given: NewContents<E>,
+) =>
+  Effect.gen(function* () {
+    const { id: content } = yield* keep(given);
+    const written = yield* journal
+      .change((now) => rewritten(now, id, content, given))
+      .pipe(Effect.onError(() => discard(content)));
+    yield* discard(written ? written.before : content);
+    return written?.entry ?? null;
+  }).pipe(
+    Effect.mapError((error) => (error instanceof Cut ? error.cause : error)),
+  );
+
+/** Writes over a file of the far place, by the revision that it knows. */
+const replaceThere = <E>(
+  { far, journal }: Around,
+  id: string,
+  given: NewContents<E>,
+) =>
+  Effect.gen(function* () {
+    const { real, shown, revision } = yield* journal.nowOrEmpty;
+    const { over } = given;
+    const contents = {
+      ...given,
+      ...(over !== undefined && { over: revision(id, over) }),
+    };
+    return shown(yield* far.replace(real(id), contents));
+  });
+
+const replaceWith =
+  (around: Around) =>
+  <E>(
     id: string,
     given: NewContents<E>,
-  ): Effect.Effect<FileEntry, E | WriteError> => {
-    const { over } = given;
-    const there = Effect.gen(function* () {
-      const { real, shown, revision } = yield* journal.nowOrEmpty;
-      const contents = {
-        ...given,
-        ...(over !== undefined && { over: revision(id, over) }),
-      };
-      return shown(yield* far.replace(real(id), contents));
-    });
-    /** Nothing when it has arrived in the meantime. */
-    const here = Effect.gen(function* () {
-      const { id: content } = yield* keep(given);
-      const written = yield* journal
-        .change((now) => {
-          const waiting = now.waiting.find((one) => one.id === id);
-          if (waiting?.kind !== "file") {
-            return Effect.succeed([null, now] as const);
-          }
-          if (over !== undefined && over !== waiting.content) {
-            return Effect.fail(new Changed({ id }));
-          }
-          const { size } = given;
-          const next = { ...waiting, content, size, modifiedAt: Date.now() };
-          const all = now.waiting.map((one) => (one === waiting ? next : one));
-          return Effect.succeed([
-            { before: waiting.content, entry: entryOf(next) },
-            { ...now, waiting: all },
-          ] as const);
-        })
-        .pipe(Effect.onError(() => discard(content)));
-      yield* discard(written ? written.before : content);
-      return written?.entry ?? null;
-    }).pipe(
-      Effect.mapError((error) => (error instanceof Cut ? error.cause : error)),
-    );
-    return Effect.gen(function* () {
-      const waiting = (yield* journal.nowOrEmpty).find(id);
-      if (waiting?.kind === "folder") return yield* new NotFound({ id });
-      return (waiting && (yield* here)) ?? (yield* there);
-    });
-  };
-
-  /** A folder of the far place, and all folders in it. */
-  const foldersIn = (id: string): Effect.Effect<readonly string[], ReadError> =>
+  ): Effect.Effect<FileEntry, E | WriteError> =>
     Effect.gen(function* () {
-      // A file holds nothing.
-      const entries = yield* Effect.catchTag(far.list(id), "NotFound", () =>
-        Effect.succeed([]),
+      const waiting = (yield* around.journal.nowOrEmpty).find(id);
+      if (waiting?.kind === "folder") return yield* new NotFound({ id });
+      return (
+        (waiting && (yield* replaceHere(around, id, given))) ??
+        (yield* replaceThere(around, id, given))
       );
-      const inside = yield* Effect.forEach(
-        entries.filter(({ kind }) => kind === "folder"),
-        (folder) => foldersIn(folder.id),
-      );
-      return [id, ...inside.flat()];
     });
 
-  const remove = Effect.fnUntraced(function* (id: string) {
+/** A folder of the far place, and all folders in it. */
+const foldersIn = (
+  far: Place,
+  id: string,
+): Effect.Effect<readonly string[], ReadError> =>
+  Effect.gen(function* () {
+    // A file holds nothing.
+    const entries = yield* Effect.catchTag(far.list(id), "NotFound", () =>
+      Effect.succeed([]),
+    );
+    const inside = yield* Effect.forEach(
+      entries.filter(({ kind }) => kind === "folder"),
+      (folder) => foldersIn(far, folder.id),
+    );
+    return [id, ...inside.flat()];
+  });
+
+/** The journal without these, and what is in them. Also says what those were. */
+function without(
+  now: Journal,
+  ids: ReadonlySet<string>,
+): readonly [readonly Waiting[], Journal] {
+  const { real } = look(now);
+  const gone = new Set(ids);
+  const drops = new Set<Waiting>();
+  // A folder comes before what is in it.
+  for (const one of now.waiting) {
+    if (!gone.has(one.id) && !gone.has(real(one.folder))) continue;
+    gone.add(one.id);
+    drops.add(one);
+  }
+  const waiting = now.waiting.filter((one) => !drops.has(one));
+  return [[...drops], drops.size > 0 ? { ...now, waiting } : now];
+}
+
+const removeWith = ({ far, journal, discard }: Around) =>
+  Effect.fnUntraced(function* (id: string) {
     const now = yield* journal.nowOrEmpty;
     const own = now.find(id);
     const gone = new Set([id]);
@@ -334,39 +409,58 @@ export function makeOutbox(
     }
     if (!own) {
       const real = now.real(id);
-      const folders = now.waiting.length > 0 ? yield* foldersIn(real) : [];
+      const folders = now.waiting.length > 0 ? yield* foldersIn(far, real) : [];
       for (const folder of folders) gone.add(folder);
       yield* far.remove(real);
       if (now.waiting.length === 0) return;
     }
     const dropped = yield* journal
-      .change((now) => {
-        const { real } = look(now);
-        const drops = new Set<Waiting>();
-        // A folder comes before what is in it.
-        for (const one of now.waiting) {
-          if (!gone.has(one.id) && !gone.has(real(one.folder))) continue;
-          gone.add(one.id);
-          drops.add(one);
-        }
-        const waiting = now.waiting.filter((one) => !drops.has(one));
-        return Effect.succeed([
-          [...drops],
-          drops.size > 0 ? { ...now, waiting } : now,
-        ] as const);
-      })
+      .change((now) => Effect.succeed(without(now, gone)))
       .pipe(Effect.mapError(asReadError));
     for (const one of dropped) {
       if (one.kind === "file") yield* discard(one.content);
     }
   });
 
+/**
+ * A place that is far away, where new files are first kept in one that is near.
+ * They are there at once, also without a network, and `send` takes them to the
+ * far place in the order that they were made.
+ *
+ * - Nothing leaves `near` before the far place has it.
+ * - Nothing in the far place is written over. A name that was taken by then gets
+ *   a number, and a file whose folder is gone goes to the top.
+ * - A change to what the far place has, or its removal, does not wait: it could
+ *   undo what someone else did since.
+ * - An id stays the same once the file has arrived.
+ */
+export function makeOutbox(
+  far: Place,
+  near: Place,
+  {
+    journalTurn = pageTurn(),
+    sendTurn = pageTurn(),
+    listNow = far.list,
+  }: OutboxOptions = {},
+): Outbox {
+  const journal = openJournal(near, journalTurn);
+  const bytes = bytesIn(near);
+  const listing = listingOf(far, journal);
+  const around = { far, near, journal, ...bytes, ...listing };
+  const names = namesIn(around);
+  const { discard } = bytes;
+
   return {
     vfs: Vfs.from({
       // A file that waits can't know what is written far away.
       abilities: { ...far.abilities, isGuarded: false },
       root: far.root,
-      ...{ list, stat, file, read, create, makeFolder, replace, remove },
+      ...listing,
+      ...readsOf(around),
+      create: createWith(around, names),
+      makeFolder: makeFolderWith(around, names),
+      replace: replaceWith(around),
+      remove: removeWith(around),
     }),
     send: sendTurn(makeSend({ far, near, listNow, journal, discard })),
     waiting: waitingIn(near, journalTurn),

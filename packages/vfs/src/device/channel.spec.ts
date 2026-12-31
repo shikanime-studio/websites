@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { channelPair, isSameBytes, joined } from "../testings/channel";
 import { PieceSize, piecesOf, socketOf } from "./channel";
-import { channelPair, isSameBytes, joined } from "./channel-fixture";
 
 /** Around the sizes where another piece begins. */
 const size = fc.oneof(

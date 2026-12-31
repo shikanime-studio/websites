@@ -3,9 +3,9 @@ import { Deferred, Effect, Fiber, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { Full, Unavailable } from "./errors";
-import { describeLaws } from "./laws-fixture";
 import { makeMemory } from "./memory";
 import { makeOutbox } from "./outbox";
+import { describeLaws } from "./testings/laws";
 import { pageTurn } from "./turns";
 import { contentsOf } from "./vfs";
 

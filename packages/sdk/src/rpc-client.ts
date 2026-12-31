@@ -14,6 +14,23 @@ import * as Copies from "./copies";
 const ownUrl =
   typeof window === "undefined" ? "http://server.invalid/rpc" : "/rpc";
 
+/** Calls that go to `url` with `send`, and what they need. */
+const protocolOf = <Needs>(
+  url: string,
+  send: () => typeof fetch,
+  needs: Layer.Layer<Needs>,
+) =>
+  RpcClient.layerProtocolHttp({ url }).pipe(
+    // Its own: atoms share a layer that is the same, and with it the `send` of
+    // whichever client was first on the page.
+    Layer.provideMerge(Layer.fresh(FetchHttpClientLayer)),
+    // Picked at the first call, as it differs on the server.
+    Layer.provideMerge(Layer.sync(Fetch, send)),
+    Layer.provideMerge(RpcSerialization.layerJson),
+    Layer.merge(needs),
+    Layer.merge(effectTracing),
+  );
+
 /**
  * How an app's pages talk to its own server: `Client` for atoms, `call` for
  * other effects, and `run` for loaders, which are outside of both. What a page
@@ -33,27 +50,15 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
   /** Where the calls go, for the server of another app. */
   url: string = ownUrl,
 ) {
-  type Protocol =
-    | RpcClient.Protocol
-    | Rpc.MiddlewareClient<Rpcs>
-    | Rpc.ServicesClient<Rpcs>;
   type Calls = RpcClient.RpcClient.Flat<Rpcs, RpcClientError>;
 
-  const protocol = RpcClient.layerProtocolHttp({ url }).pipe(
-    // Its own: atoms share a layer that is the same, and with it the `send` of
-    // whichever client was first on the page.
-    Layer.provideMerge(Layer.fresh(FetchHttpClientLayer)),
-    // Picked at the first call, as it differs on the server.
-    Layer.provideMerge(Layer.sync(Fetch, send)),
-    Layer.provideMerge(RpcSerialization.layerJson),
-    Layer.merge(needs),
-    Layer.merge(effectTracing),
-  );
-
-  const Client = AtomRpcService()<Id, Rpcs, never, Protocol>(id, {
-    group,
-    protocol,
-  });
+  const protocol = protocolOf(url, send, needs);
+  const Client = AtomRpcService()<
+    Id,
+    Rpcs,
+    never,
+    Layer.Success<typeof protocol>
+  >(id, { group, protocol });
 
   const call = <A, E>(
     use: (client: Calls) => Effect.Effect<A, E>,

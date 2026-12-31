@@ -6,8 +6,9 @@ import {
   testOnPhones,
 } from "@shikanime-studio/config/phone-page";
 import { answerShareSheet } from "@shikanime-studio/config/share-sheet";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
 import * as fc from "fast-check";
-import { makeQuickly, person, whenAlive } from "./people";
+import { makeQuickly, person } from "../testings/people";
 
 /** Planning on a phone, where the link goes on through its own sheet. */
 

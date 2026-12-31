@@ -20,7 +20,7 @@ export default function Example() {
       </StudioSetting>
       <StudioSettingWay
         hint="Every file that is kept there"
-        href="https://transfert.shikanime.studio/drive"
+        href="https://boites.shikanime.studio"
         name="Your drive"
       />
     </StudioSettingsRows>

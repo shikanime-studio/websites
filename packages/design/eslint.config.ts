@@ -1,9 +1,14 @@
 // By its path: `config` is built on this package, so it can't be a dependency.
-import { codeRules, componentRules } from "../config/src/lint-rules";
+import {
+  codeRules,
+  componentRules,
+  smallFunctionsLint,
+} from "../config/src/lint-rules";
 
 export default [
   // Built from `studio.ts` by `pnpm build:theme`.
   { ignores: ["src/theme/studio.js"] },
   ...codeRules,
   ...componentRules,
+  smallFunctionsLint,
 ];

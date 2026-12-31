@@ -16,6 +16,58 @@ import { NewsPopover } from "./NewsPopover";
 const isPlain = (click: MouseEvent) =>
   !(click.metaKey || click.ctrlKey || click.shiftKey || click.altKey);
 
+const isNew = ({ state }: NewsItem) => state === "new";
+
+/** Marks news as read, and says so when that could not be kept. */
+function useMarkRead({ perform }: Pick<ReturnType<typeof useNews>, "perform">) {
+  const words = useStudioWords();
+  const toast = useToast();
+  return async (items: readonly NewsItem[]) => {
+    const ids = items.filter(isNew).map(({ id }) => id);
+    if (ids.length === 0) return;
+    const exit = await perform({ _tag: "readNews", ids });
+    if (Exit.isFailure(exit))
+      toast({ body: words.newsNotSaved, type: "error" });
+  };
+}
+
+function ReadAll({ onRead }: { onRead: () => void }) {
+  const words = useStudioWords();
+  return (
+    <button className="studio-news__all" onClick={onRead} type="button">
+      {words.newsReadAll}
+    </button>
+  );
+}
+
+/** Follows a link of the news, which is read from then on. */
+function useOpen(
+  app: SiteName,
+  { readBeforeLeaving, ...news }: ReturnType<typeof useNews>,
+  onFollow: () => void,
+) {
+  const markRead = useMarkRead(news);
+  return (item: NewsItem, click: MouseEvent<HTMLAnchorElement>) => {
+    if (item.app !== app && isNew(item) && isPlain(click)) {
+      click.preventDefault();
+      const { href } = click.currentTarget;
+      void readBeforeLeaving(item.id).then(() => {
+        window.location.assign(href);
+      });
+    }
+    void markRead([item]);
+    onFollow();
+  };
+}
+
+interface NewsMenuProps {
+  accountsSite: string;
+  app: SiteName;
+  email: string;
+  place: NewsPlace;
+  signInPage: string | null | undefined;
+}
+
 /** The bell, and the list that it opens. */
 export function NewsMenu({
   accountsSite,
@@ -23,29 +75,18 @@ export function NewsMenu({
   email,
   place,
   signInPage,
-}: {
-  accountsSite: string;
-  app: SiteName;
-  email: string;
-  place: NewsPlace;
-  signInPage: string | null | undefined;
-}) {
+}: NewsMenuProps) {
   const words = useStudioWords();
-  const { news, isFailed, outbox, perform, readBeforeLeaving, refresh } =
-    useNews(accountsSite);
-  const toast = useToast();
+  const studioNews = useNews(accountsSite);
+  const { news, isFailed, outbox, refresh } = studioNews;
+  const markRead = useMarkRead(studioNews);
+  const open = useOpen(app, studioNews, () =>
+    place.listRef.current?.hidePopover(),
+  );
   const [now, setNow] = useState(() => Date.now());
-
-  const unread = news?.items.filter(({ state }) => state === "new") ?? [];
-  const markRead = async (items: readonly NewsItem[]) => {
-    const ids = items
-      .filter(({ state }) => state === "new")
-      .map(({ id }) => id);
-    if (ids.length === 0) return;
-    const exit = await perform({ _tag: "readNews", ids });
-    if (Exit.isFailure(exit))
-      toast({ body: words.newsNotSaved, type: "error" });
-  };
+  const unread = news?.items.filter(isNew) ?? [];
+  // The browser can be signed in to Accounts as someone else.
+  const other = news && news.email !== email ? news.email : null;
 
   return (
     <>
@@ -57,39 +98,15 @@ export function NewsMenu({
         }}
         place={place}
         top={{
-          // The browser can be signed in to Accounts as someone else.
-          under: news && news.email !== email && (
-            <p className="studio-news__body">{news.email}</p>
-          ),
+          under: other !== null && <p className="studio-news__body">{other}</p>,
           action: unread.length > 0 && (
-            <button
-              className="studio-news__all"
-              onClick={() => void markRead(unread)}
-              type="button"
-            >
-              {words.newsReadAll}
-            </button>
+            <ReadAll onRead={() => void markRead(unread)} />
           ),
         }}
         unread={unread.length}
       >
         {news ? (
-          <NewsList
-            app={app}
-            items={news.items}
-            now={now}
-            onOpen={(item, click) => {
-              if (item.app !== app && item.state === "new" && isPlain(click)) {
-                click.preventDefault();
-                const { href } = click.currentTarget;
-                void readBeforeLeaving(item.id).then(() => {
-                  window.location.assign(href);
-                });
-              }
-              void markRead([item]);
-              place.listRef.current?.hidePopover();
-            }}
-          />
+          <NewsList app={app} items={news.items} now={now} onOpen={open} />
         ) : (
           <NewsMissing
             signInPage={signInPage}

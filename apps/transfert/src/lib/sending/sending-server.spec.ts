@@ -26,7 +26,7 @@ import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getPlatformProxy } from "wrangler";
-import { plenty } from "../drive/drive-fixture";
+import { plenty } from "../platform-fixture";
 import { answerSending, receiveFile } from "./sending-server";
 
 // Each request goes to a real database, and there are hundreds.

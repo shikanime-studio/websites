@@ -7,7 +7,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { addedAtom, drivesAtom } from "../plugins/plugin-atoms";
 import { openDrivePlace } from "../projects/place";
-import { Drives, ownDrives, projectDrive, StudioDrive } from "./drives";
+import { Drives, ownDrives, projectDrive } from "./drives";
 
 const id = fc.stringMatching(/^[a-z]{1,6}$/);
 
@@ -19,8 +19,8 @@ const drive = (id: string): Drive => ({
   disconnect: Effect.void,
   says: {
     notConnected: "drive.connectFailed",
-    signedOut: "drive.signedOut.studio",
-    silent: "drive.silent.studio",
+    signedOut: "drive.signedOut.boites",
+    silent: "drive.silent.boites",
   },
 });
 
@@ -44,19 +44,14 @@ describe("drivesAtom", () => {
 describe("openDrivePlace", () => {
   it("opens a folder of a drive that is there, and no other", async () => {
     await fc.assert(
-      fc.asyncProperty(
-        fc.uniqueArray(fc.oneof(id, fc.constant(StudioDrive))),
-        fc.option(id, { nil: undefined }),
-        async (ids, kind) => {
-          const kept = { drive: "1", name: "shoot", ...(kind && { kind }) };
-          const place = await Effect.runPromise(
-            Effect.provideService(openDrivePlace(kept), Drives, ids.map(drive)),
-          );
-          // What says nothing is from the time when there was only one.
-          const isThere = ids.includes(kind ?? StudioDrive);
-          expect(place?.kept ?? null).toEqual(isThere ? kept : null);
-        },
-      ),
+      fc.asyncProperty(fc.uniqueArray(id), id, async (ids, kind) => {
+        const kept = { drive: "1", name: "shoot", kind };
+        const place = await Effect.runPromise(
+          Effect.provideService(openDrivePlace(kept), Drives, ids.map(drive)),
+        );
+        const isThere = ids.includes(kind);
+        expect(place?.kept ?? null).toEqual(isThere ? kept : null);
+      }),
     );
   });
 });

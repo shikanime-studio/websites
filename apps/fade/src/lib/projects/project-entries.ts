@@ -3,7 +3,7 @@ import type { Project, Stamp } from "./projects";
 import { Option } from "effect";
 import { boxIdOf } from "../box/box-files";
 import { deviceOfKind } from "../devices/device-drive";
-import { isInDrive, kindOf } from "./place";
+import { isInDrive } from "./place";
 import { createProject, keptOf } from "./projects";
 
 /**
@@ -48,7 +48,7 @@ export function whereIs({ local }: Pick<ProjectEntry, "local">): Whereabouts {
   const places = local.sources.map((source) => {
     const kept = keptOf(source);
     if (!kept || kept === "browser" || !isInDrive(kept)) return "here";
-    return Option.isSome(deviceOfKind(kindOf(kept))) ? "device" : "drive";
+    return Option.isSome(deviceOfKind(kept.kind)) ? "device" : "drive";
   });
   const [first = "here"] = places;
   return places.every((place) => place === first) ? first : "here";

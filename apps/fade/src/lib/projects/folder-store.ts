@@ -7,7 +7,6 @@ import {
   isInDrive,
   isProject,
   KeptPlaceSchema,
-  kindOf,
   openBrowserPlace,
   openDrivePlace,
 } from "./place";
@@ -150,6 +149,6 @@ export const isSamePlace = (
       : isInDrive(other) &&
           one.drive === other.drive &&
           one.shared === other.shared &&
-          kindOf(one) === kindOf(other),
+          one.kind === other.kind,
   );
 };

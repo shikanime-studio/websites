@@ -12,6 +12,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Your drive is now Boites",
+        text: "Transfert only sends files now, and Boites keeps them. What you had in your Transfert drive is still in your Google Drive, in the folder Transfert. Add it to Boites to send it from here.",
+      },
+      fr: {
+        title: "Votre drive, c'est maintenant Boites",
+        text: "Transfert ne fait plus qu'envoyer des fichiers, et Boites les garde. Ce que vous aviez dans votre drive de Transfert est toujours dans votre Google Drive, dans le dossier Transfert. Ajoutez-le à Boites pour l'envoyer d'ici.",
+      },
+      ja: {
+        title: "ドライブは Boites になりました",
+        text: "Transfert はファイルを送るだけになり、保存は Boites が行います。Transfert のドライブにあったものは、Google ドライブの「Transfert」フォルダに残っています。Boites に追加すると、ここから送れます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Send files you already keep in Boites",
         text: "Press Choose from Boites and check the files you want, in any folder. Whoever gets the link gets a copy, and yours stay where they are.",
       },

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { standInForMaps } from "./google-maps";
-import { makeQuickly, person } from "./people";
+import { standInForMaps } from "../testings/google-maps";
+import { makeQuickly, person } from "../testings/people";
 
 const PHONE = { width: 390, height: 844 };
 

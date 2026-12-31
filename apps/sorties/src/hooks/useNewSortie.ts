@@ -24,11 +24,21 @@ function useTimeZone(): string {
   );
 }
 
+/** Shows the sortie that was made, or the list that has it already. */
+function useOpenMade() {
+  const navigate = useNavigate();
+  return (token: string, isWaiting: boolean) =>
+    isWaiting
+      ? // Its own page is made by the server.
+        navigate({ to: "/", search: {} })
+      : navigate({ to: "/s/$token", params: { token }, search: {} });
+}
+
 /** The sortie someone is making on the start page. */
 export function useNewSortie() {
   const t = useWords();
   const why = useWhy();
-  const navigate = useNavigate();
+  const openMade = useOpenMade();
   const toast = useToast();
   const perform = useChange();
   const timezone = useTimeZone();
@@ -41,15 +51,10 @@ export function useNewSortie() {
   const [isAttempted, setIsAttempted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   /** Said once someone has tried to send it. */
-  const titleStatus =
-    isAttempted && !hasTitle(draft)
-      ? {
-          status: {
-            type: "error" as const,
-            message: t("form.fieldRequired"),
-          },
-        }
-      : {};
+  const titleStatus = isAttempted &&
+    !hasTitle(draft) && {
+      status: { type: "error" as const, message: t("form.fieldRequired") },
+    };
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -71,16 +76,7 @@ export function useNewSortie() {
     }
     setDraft(EMPTY_SORTIE);
     setIsAttempted(false);
-    if (exit.value === "waiting") {
-      // Its own page is made by the server. The list has it already.
-      await navigate({ to: "/", search: {} });
-      return;
-    }
-    await navigate({
-      to: "/s/$token",
-      params: { token: shareToken },
-      search: {},
-    });
+    await openMade(shareToken, exit.value === "waiting");
   }
 
   return { draft, change, titleStatus, isSubmitting, submit };

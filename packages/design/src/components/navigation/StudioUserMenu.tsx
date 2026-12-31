@@ -32,49 +32,76 @@ export interface StudioUserMenuProps {
 
 const never = () => () => {};
 
-/**
- * The last thing in every header: the photo of who is signed in, whose name is
- * in the menu behind it, or the way to sign in.
- */
-export function StudioUserMenu({
-  user,
-  signIn,
-  onSignOut,
-  onAccount,
-  items = [],
-}: StudioUserMenuProps) {
-  const words = useStudioWords();
-  const isInBrowser = useSyncExternalStore(
+/** A page made on the server never knows who is signed in. */
+const useIsInBrowser = () =>
+  useSyncExternalStore(
     never,
     () => true,
     () => false,
   );
 
-  // Nothing, over a way in that turns into a photo a moment later. A page made
-  // on the server never knows: only the browser asks who is signed in.
-  if (!isInBrowser || user === undefined) {
-    return null;
-  }
+/**
+ * The last thing in every header: the photo of who is signed in, whose name is
+ * in the menu behind it, or the way to sign in.
+ */
+export function StudioUserMenu({ user, signIn, ...menu }: StudioUserMenuProps) {
+  const isInBrowser = useIsInBrowser();
+  // Nothing, over a way in that turns into a photo a moment later.
+  if (!isInBrowser || user === undefined) return null;
+  return user === null ? (
+    <SignInKey signIn={signIn} />
+  ) : (
+    <SignedInMenu {...menu} user={user} />
+  );
+}
 
-  if (user === null) {
-    return (
-      <StudioIconButton
-        {...wayIn(signIn)}
-        icon={
-          <Icon>
-            <circle cx="8" cy="5" r="3" />
-            <path d="M2.5 14a5.5 5.5 0 0 1 11 0" />
-          </Icon>
-        }
-        isIconOnly
-        label={words.signIn}
-        size="sm"
-        variant="primary"
-      />
-    );
-  }
+function SignInKey({ signIn }: { signIn: SignIn }) {
+  const words = useStudioWords();
+  return (
+    <StudioIconButton
+      {...wayIn(signIn)}
+      icon={
+        <Icon>
+          <circle cx="8" cy="5" r="3" />
+          <path d="M2.5 14a5.5 5.5 0 0 1 11 0" />
+        </Icon>
+      }
+      isIconOnly
+      label={words.signIn}
+      size="sm"
+      variant="primary"
+    />
+  );
+}
 
+/** Opens their account: what the app does for it, or the page in Accounts. */
+const toAccount = (onAccount?: () => void) =>
+  onAccount
+    ? { onClick: onAccount }
+    : {
+        endContent: <StudioLeaving to={accountPage} />,
+        onClick: () => {
+          window.location.assign(accountPage);
+        },
+      };
+
+function SignedInMenu({
+  user,
+  onSignOut,
+  onAccount,
+  items = [],
+}: Omit<StudioUserMenuProps, "signIn" | "user"> & {
+  user: NonNullable<StudioUserMenuProps["user"]>;
+}) {
+  const words = useStudioWords();
   const name = user.name || words.account;
+  const photo = (
+    <Avatar
+      name={user.name || user.email || words.account}
+      size="sm"
+      src={user.image ?? ""}
+    />
+  );
   return (
     <DropdownMenu
       alignment="end"
@@ -84,27 +111,14 @@ export function StudioUserMenu({
         size: "sm",
         isIconOnly: true,
         tooltip: name,
-        icon: (
-          <Avatar
-            name={user.name || user.email || words.account}
-            size="sm"
-            src={user.image ?? ""}
-          />
-        ),
+        icon: photo,
       }}
       hasChevron={false}
       items={[
         {
           label: name,
           description: user.email ?? undefined,
-          ...(onAccount
-            ? { onClick: onAccount }
-            : {
-                endContent: <StudioLeaving to={accountPage} />,
-                onClick: () => {
-                  window.location.assign(accountPage);
-                },
-              }),
+          ...toAccount(onAccount),
         },
         ...items,
         { type: "divider" },

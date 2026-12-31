@@ -1,7 +1,7 @@
 import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { readPng } from "../../../encoders/src/png-fixture";
+import { readPng } from "../../../encoders/src/testings/png";
 import { concat } from "./bytes";
 import { encodePng } from "./png";
 import { anyRows } from "./rows-fixture";

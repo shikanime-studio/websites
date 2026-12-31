@@ -1,6 +1,6 @@
 import type { SignedIn } from "@shikanime-studio/sdk/session";
 import type { Redacted } from "effect";
-import type { DriveFiles } from "../drive/drive-store";
+import type { Stores } from "../stores";
 import type { SendingRules } from "../transfer-store";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
@@ -29,7 +29,7 @@ import {
   UnfinishedInDays,
 } from "./request-store";
 
-export interface RequestsOptions extends DriveFiles, SendingRules {
+export interface RequestsOptions extends Stores, SendingRules {
   /** Who asks: `identity.layer` of the app. */
   readonly identity: Layer.Layer<SignedIn>;
   /** Only this server knows it. */
