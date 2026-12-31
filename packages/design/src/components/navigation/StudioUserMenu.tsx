@@ -7,7 +7,6 @@ import { useStudioWords } from "../../i18n/words";
 import { wayIn } from "../../way-in";
 import { Icon } from "../icons/Icon";
 import { StudioIconButton } from "../icons/StudioIconButton";
-import { StudioByWidth } from "./StudioByWidth";
 import { StudioLeaving } from "./StudioLeaving";
 
 /** Where the account that every app shares is kept. */
@@ -33,7 +32,10 @@ export interface StudioUserMenuProps {
 
 const never = () => () => {};
 
-/** The last thing in every header: who is signed in, or the way to do it. */
+/**
+ * The last thing in every header: the photo of who is signed in, whose name is
+ * in the menu behind it, or the way to sign in.
+ */
 export function StudioUserMenu({
   user,
   signIn,
@@ -48,7 +50,7 @@ export function StudioUserMenu({
     () => false,
   );
 
-  // Nothing, over a way in that turns into a name a moment later. A page made
+  // Nothing, over a way in that turns into a photo a moment later. A page made
   // on the server never knows: only the browser asks who is signed in.
   if (!isInBrowser || user === undefined) {
     return null;
@@ -56,66 +58,58 @@ export function StudioUserMenu({
 
   if (user === null) {
     return (
-      <StudioByWidth>
-        {(isIconOnly) => (
-          <StudioIconButton
-            {...wayIn(signIn)}
-            icon={
-              <Icon>
-                <circle cx="8" cy="5" r="3" />
-                <path d="M2.5 14a5.5 5.5 0 0 1 11 0" />
-              </Icon>
-            }
-            isIconOnly={isIconOnly}
-            label={words.signIn}
-            size="sm"
-            variant="primary"
-          />
-        )}
-      </StudioByWidth>
+      <StudioIconButton
+        {...wayIn(signIn)}
+        icon={
+          <Icon>
+            <circle cx="8" cy="5" r="3" />
+            <path d="M2.5 14a5.5 5.5 0 0 1 11 0" />
+          </Icon>
+        }
+        isIconOnly
+        label={words.signIn}
+        size="sm"
+        variant="primary"
+      />
     );
   }
 
   const name = user.name || words.account;
   return (
-    <StudioByWidth>
-      {(isIconOnly) => (
-        <DropdownMenu
-          alignment="end"
-          button={{
-            label: name,
-            variant: "ghost",
-            size: "sm",
-            isIconOnly,
-            ...(isIconOnly ? { tooltip: name } : {}),
-            icon: (
-              <Avatar
-                name={user.name || user.email || words.account}
-                size={isIconOnly ? "sm" : "xsm"}
-                src={user.image ?? ""}
-              />
-            ),
-          }}
-          hasChevron={!isIconOnly}
-          items={[
-            {
-              label: name,
-              description: user.email ?? undefined,
-              ...(onAccount
-                ? { onClick: onAccount }
-                : {
-                    endContent: <StudioLeaving to={accountPage} />,
-                    onClick: () => {
-                      window.location.assign(accountPage);
-                    },
-                  }),
-            },
-            ...items,
-            { type: "divider" },
-            { label: words.signOut, onClick: () => void onSignOut() },
-          ]}
-        />
-      )}
-    </StudioByWidth>
+    <DropdownMenu
+      alignment="end"
+      button={{
+        label: name,
+        variant: "ghost",
+        size: "sm",
+        isIconOnly: true,
+        tooltip: name,
+        icon: (
+          <Avatar
+            name={user.name || user.email || words.account}
+            size="sm"
+            src={user.image ?? ""}
+          />
+        ),
+      }}
+      hasChevron={false}
+      items={[
+        {
+          label: name,
+          description: user.email ?? undefined,
+          ...(onAccount
+            ? { onClick: onAccount }
+            : {
+                endContent: <StudioLeaving to={accountPage} />,
+                onClick: () => {
+                  window.location.assign(accountPage);
+                },
+              }),
+        },
+        ...items,
+        { type: "divider" },
+        { label: words.signOut, onClick: () => void onSignOut() },
+      ]}
+    />
   );
 }

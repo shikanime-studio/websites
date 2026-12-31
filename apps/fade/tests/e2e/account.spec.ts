@@ -26,7 +26,16 @@ test("someone signs in, is named, and signs out", async ({ page }) => {
     await openFolder(page, [camera]);
     await signInKey(page).click();
     // The folder is still open when they come back.
-    await page.getByRole("button", { name: person!.name }).click();
+    // Only their photo is in the header. The name is in the menu behind it.
+    const account = page.getByRole("button", { name: person!.name });
+    await expect(account).toBeVisible();
+    await expect(
+      page
+        .getByRole("banner")
+        .getByText(person!.name, { exact: true })
+        .filter({ visible: true }),
+    ).toHaveCount(0);
+    await account.click();
     await expect(photo(page, camera.name)).toBeVisible();
     await expect(page.getByRole("menu").getByText(person!.email)).toBeVisible();
 

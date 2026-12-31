@@ -4,9 +4,9 @@ position: 12
 
 # Manage your account
 
-In every studio app, your name in the header opens **Home** in Accounts, which
-sums up your account. **Home**, **Profile** and **Security** are in the
-header, and at the foot of the screen on a phone.
+In every studio app, your photo in the header, then your name, opens **Home** in
+Accounts, which sums up your account. **Home**, **Profile** and **Security** are
+in the header, and at the foot of the screen on a phone.
 
 | To                                                      | Open                                                                  |
 | ------------------------------------------------------- | --------------------------------------------------------------------- |

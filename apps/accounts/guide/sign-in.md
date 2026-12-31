@@ -9,7 +9,8 @@ you are.
 
 ## Sign in from an app
 
-1. In the app, press **Sign in**. It sends you to Accounts.
+1. In the app, press **Sign in**, the person at the end of the header. It sends
+   you to Accounts.
 2. Press the Google button, and choose your Google account.
 3. The first time, check what the app will read, and accept.
 
