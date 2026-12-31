@@ -94,3 +94,8 @@ test("an app that has a secret can't lose it by mistake", async () => {
     rmSync(folder, { recursive: true });
   }
 });
+
+test("a program can't be registered with something that is no address", async () => {
+  const id = `program-${crypto.randomUUID()}`;
+  await expect(registerPublicClient(id, "not-a-url")).rejects.toThrow();
+});

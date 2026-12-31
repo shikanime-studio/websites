@@ -64,6 +64,13 @@ if (!clientId || redirects.length === 0) {
   process.exit(1);
 }
 
+for (const uri of redirects) {
+  if (!URL.canParse(uri)) {
+    console.error(`${uri} is no address to come back to`);
+    process.exit(1);
+  }
+}
+
 if (isPublic && (out || uses.length > 0 || own.length > 0)) {
   console.error("--public has no secret: leave out --out, --uses and --own");
   process.exit(1);
