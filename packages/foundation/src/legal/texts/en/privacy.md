@@ -140,6 +140,14 @@ many photos it has, the name that you gave the release, and who sent it when. Th
 same people and apps see it. It goes with the project, or when photos are next
 sent from it after the link has ended.
 
+When you share a preset or an effect, Fade keeps it, what you wrote about it, the
+name that you typed for yourself, and that it is yours. The admins of the studio
+see that, and once they accept it, everyone does, but not which account sent it.
+When you take it away, nobody can add it any more. We keep it until you ask us to
+delete it, as others may still use it. We count how often one is added, not by
+whom. When you report one, we keep what you wrote, with your account, until an
+admin has looked at it.
+
 ### Reiya, the site, Links and Docs
 
 Reiya keeps your account. Once you allow it, it also shows you your plans in

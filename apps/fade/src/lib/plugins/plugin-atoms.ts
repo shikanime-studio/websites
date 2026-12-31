@@ -46,7 +46,6 @@ import {
   viewerPlugin,
 } from "../photos/viewer-atoms";
 import { sameItems } from "../same-items";
-import { settingsAtom } from "../settings";
 import {
   compareSettingsSections,
   ownSettingsSectionsAtom,
@@ -71,6 +70,7 @@ import {
   ToolList,
   toolPlugin,
 } from "../workspace/tools";
+import { pluginsOffAtom } from "./off-atoms";
 import { plugins } from "./plugins";
 
 /**
@@ -142,11 +142,6 @@ const compareModules = (a: RenderPlugin, b: RenderPlugin): number =>
   compareStages(a, b) ||
   orderOf(a) - orderOf(b) ||
   (a.id < b.id ? -1 : Number(a.id > b.id));
-
-/** What the settings call those that are switched off. */
-export const pluginsOffAtom = make(
-  (get) => get(settingsAtom).pluginsOff ?? [],
-).pipe(withEquality(sameItems));
 
 /** Whether Fade is to find people, for masks of them. */
 export const hasPeopleAtom = make(

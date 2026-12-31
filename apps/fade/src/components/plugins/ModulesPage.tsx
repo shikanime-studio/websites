@@ -1,21 +1,19 @@
 import type { ModuleTag } from "../../lib/plugins/module-tags";
 import type { ModulesAsked } from "./ModuleFrame";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { StudioLeavingLink, StudioPageHeader } from "@shikanime-studio/design";
-import { useNavigate } from "@tanstack/react-router";
+import { StudioPageHeader } from "@shikanime-studio/design";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { useFoundModules } from "../../hooks/plugins/useFoundModules";
 import { useModules } from "../../hooks/plugins/useModules";
 import { useWords } from "../../i18n/messages";
+import { ReviewLink } from "../market/ReviewLink";
 import { DrivePlugins } from "./DrivePlugins";
 import { ModuleCard } from "./ModuleCard";
 import { ModuleFrame } from "./ModuleFrame";
 import { ModuleTagFilter } from "./ModuleTagFilter";
 import { TriedOn } from "./TriedOn";
-
-const HowToSend =
-  "https://github.com/shikanime-studio/websites/tree/main/packages/effects#the-marketplace";
 
 /** All that Fade is made of, and all that there is to add to it. */
 export function ModulesPage({ asked }: { asked: ModulesAsked }) {
@@ -72,12 +70,14 @@ export function ModulesPage({ asked }: { asked: ModulesAsked }) {
         </ul>
         <div className="flex flex-wrap items-center gap-x-2">
           <p className="studio-setting__hint m-0">{t("plugins.marketWhy")}</p>
-          <StudioLeavingLink
+          <Link
             className="flex min-h-11 items-center text-sm underline sm:min-h-0"
-            href={HowToSend}
+            search={{ workspace }}
+            to="/modules/send"
           >
             {t("plugins.send")}
-          </StudioLeavingLink>
+          </Link>
+          <ReviewLink workspace={workspace} />
         </div>
         <div className="studio-settings">
           <DrivePlugins />

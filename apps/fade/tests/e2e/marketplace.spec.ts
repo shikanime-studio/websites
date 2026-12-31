@@ -39,6 +39,15 @@ const listed = (page: Page, label: string) =>
 /** The list with only what there is to add. */
 const openMarket = (page: Page) => search(page, "look for more modules");
 
+/** Other tests share modules meanwhile, which these would count as well. */
+test.beforeEach(({ context }) =>
+  context.route(/\/rpc\/?$/, (route) =>
+    route.request().postData()?.includes("listMarket")
+      ? route.abort()
+      : route.fallback(),
+  ),
+);
+
 /** Opens the page of a module, by a press on its name. */
 async function openModule(page: Page, label: string) {
   await listed(page, label).getByRole("link", { name: label }).click();

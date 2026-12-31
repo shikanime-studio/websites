@@ -2,7 +2,7 @@ import type { MouseEvent } from "react";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useRef } from "react";
-import { useDetails } from "../../hooks/library/useDetails";
+import { useShowsTools } from "../../hooks/library/useShowsTools";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useGoesByKeys } from "../../hooks/photos/useGoesByKeys";
 import { useNearby } from "../../hooks/photos/useNearby";
@@ -37,10 +37,10 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
   const chosen = useAtomValue(chosenAtom);
   const isChoosing = useAtomValue(isChoosingAtom);
   const pick = useAtomSet(pickAtom);
-  const { isOpen: hasDetails } = useDetails();
+  const showsTools = useShowsTools();
   const goesByKeys = useGoesByKeys();
   /** Among photos to open, only who can't point at one is shown which it is. */
-  const showsCurrent = !onOpen || goesByKeys || hasDetails;
+  const showsCurrent = !onOpen || goesByKeys || showsTools;
   const isTicking = isChoosing || chosen.size > 1;
   const ref = useRef<HTMLDivElement>(null);
   const { width, height } = useElementSize(ref);
@@ -63,10 +63,17 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
     range: width > 0 ? virtualizer.range : null,
   });
 
+  /** The first photo in sight, once someone has scrolled. */
+  const topRef = useRef<number | null>(null);
   useEffect(() => {
     virtualizer.measure();
-    // Only when it opens: a tap must not move what is under the finger.
-    virtualizer.scrollToIndex(Math.floor(selectedIndex / columns));
+    // The chosen photo when it opens, as a tap must not move what is under the
+    // finger. When a panel takes some of its room, the photos in sight stay so.
+    const top = topRef.current;
+    virtualizer.scrollToIndex(
+      Math.floor((top ?? selectedIndex) / columns),
+      top === null ? undefined : { align: "start" },
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [row, virtualizer]);
 
@@ -96,6 +103,12 @@ export function PhotoGrid({ onOpen }: { onOpen?: () => void }) {
         ref={ref}
         role="group"
         aria-label={t("photos.all")}
+        onScroll={({ currentTarget: { scrollTop } }) => {
+          const top = Math.round(scrollTop / row);
+          // Still the one, or it would move up a little with each new size.
+          if (Math.floor((topRef.current ?? -1) / columns) === top) return;
+          topRef.current = top * columns;
+        }}
         className="bg-body h-full min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
         <div

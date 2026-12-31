@@ -70,11 +70,17 @@ const amount = fc
   .double({ min: -1, max: 1, noNaN: true })
   .map((value) => value + 0);
 
+/** Where an effect's sliders are in its picture. */
+const shown = fc.dictionary(line, amount, { noNullPrototype: true });
+
 /** Of each module, its kind stays the same. */
 const kinds = ["effect", "preset", "effect"] as const;
 const contentFor = (at: number): fc.Arbitrary<SharedContent> =>
   kinds[at] === "effect"
-    ? source.map((source) => ({ _tag: "effect", source }))
+    ? fc.record(
+        { _tag: fc.constant("effect"), source, shown },
+        { requiredKeys: ["_tag", "source"] },
+      )
     : amount.map((contrast) => ({
         _tag: "preset",
         modules: { light: { contrast } },

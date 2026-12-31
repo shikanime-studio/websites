@@ -44,6 +44,8 @@ testOnPhones([
   "/modules/light",
   "/modules/swirl",
   "/legal/privacy",
+  "/modules/send",
+  "/modules/review",
   "/whats-new",
 ]);
 

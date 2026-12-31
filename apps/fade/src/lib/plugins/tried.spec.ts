@@ -3,6 +3,7 @@ import type {
   ListedPreset,
 } from "@shikanime-studio/effects/listed";
 import { overlaysOf } from "@shikanime-studio/images";
+import { anyAddedEffect } from "@shikanime-studio/images/effect-fixture";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { PresetSliders, shownValues, slidersOf, triedGraph } from "./tried";
@@ -39,23 +40,34 @@ describe("triedGraph", () => {
     const values = fc.dictionary(id, number);
     const strength = fc.double({ min: 0, max: 1, noNaN: true });
     await fc.assert(
-      fc.property(id, values, strength, (id, values, strength) => {
-        const effect: ListedEffect = {
-          ...{ ...about, _tag: "effect", id, source: "" },
-        };
-        const preset: ListedPreset = {
-          ...{ ...about, _tag: "preset", id, modules: { [id]: values } },
-        };
-        const modules = { [id]: values };
-        expect(overlaysOf(triedGraph(effect, values))).toMatchObject([
-          { modules, opacity: 1 },
-        ]);
-        expect(overlaysOf(triedGraph(preset, { strength }))).toMatchObject([
-          { modules, opacity: strength },
-        ]);
-        expect(slidersOf(preset, null)).toBe(PresetSliders);
-        expect(slidersOf(effect, null)).toEqual({});
-      }),
+      fc.property(
+        anyAddedEffect,
+        values,
+        strength,
+        (made, values, strength) => {
+          const { id } = made.declaration;
+          const effect: ListedEffect = {
+            ...{ ...about, _tag: "effect", id, source: "" },
+          };
+          const preset: ListedPreset = {
+            ...{ ...about, _tag: "preset", id, modules: { [id]: values } },
+          };
+          const modules = { [id]: values };
+          // One that someone shared has an id of its own on the marketplace.
+          const shared = { ...effect, id: `${id}-` };
+          expect(overlaysOf(triedGraph(shared, values, made))).toMatchObject([
+            { modules },
+          ]);
+          expect(overlaysOf(triedGraph(effect, values))).toMatchObject([
+            { modules, opacity: 1 },
+          ]);
+          expect(overlaysOf(triedGraph(preset, { strength }))).toMatchObject([
+            { modules, opacity: strength },
+          ]);
+          expect(slidersOf(preset, null)).toBe(PresetSliders);
+          expect(slidersOf(effect, null)).toEqual({});
+        },
+      ),
     );
   });
 });

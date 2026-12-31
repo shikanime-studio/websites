@@ -6,9 +6,9 @@ import {
   addFolder,
   colorsAt,
   enter,
-  enterDetails,
   fixture,
   openFolder,
+  openPanel,
   photo,
   press,
   select,
@@ -28,20 +28,25 @@ const text = (name: string, content: string) => ({
 
 test("a photo says what it is and how it was taken", async ({ page }) => {
   await openFolder(page, [camera, colorChart]);
-  await enterDetails(page);
-  const tools = page.getByRole("group", { name: "Library tools" });
-  const facts = [
-    ...[camera.name, "584 × 876", "438.6kB", "SONY ILCE-7CM2"],
-    ...["SIRUI 85mm F1.4 FE", "f/4", "1/640s", "20000", "85mm"],
-  ];
-  for (const fact of facts) {
-    await expect(tools.getByText(fact, { exact: true })).toBeVisible();
+  await enter(page, "Library");
+  const Facts = {
+    Info: [camera.name, "584 × 876", "438.6kB"],
+    Camera: [
+      ...["SONY ILCE-7CM2", "SIRUI 85mm F1.4 FE"],
+      ...["f/4", "1/640s", "20000", "85mm"],
+    ],
+  };
+  for (const [name, facts] of Object.entries(Facts)) {
+    const panel = await openPanel(page, name);
+    for (const fact of facts)
+      await expect(panel.getByText(fact, { exact: true })).toBeVisible();
   }
 
   // A picture that no camera took says nothing of one.
   await tick(page, colorChart.name);
-  await expect(tools.getByText("240 × 160")).toBeVisible();
-  await expect(tools.getByText("ISO", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("ISO", { exact: true })).toHaveCount(0);
+  const info = await openPanel(page, "Info");
+  await expect(info.getByText("240 × 160")).toBeVisible();
 });
 
 /** Files that the browser makes itself, of a red picture. */
@@ -142,15 +147,15 @@ test("files of one name are one photo", async ({ page }) => {
     text("lens.xmp", "<x/>"),
     text("lens.txt", "Taken at dawn"),
   ]);
-  await enterDetails(page);
+  await enter(page, "Library");
   await expect(page.getByRole("button", { name: /^Select / })).toHaveCount(2);
   await tick(page, raf.name);
-  const tools = page.getByRole("group", { name: "Library tools" });
-  await expect(tools.getByText("lens.xmp")).toBeVisible();
-  await expect(tools.getByText("lens.txt")).toBeVisible();
+  const files = await openPanel(page, "Files");
+  await expect(files.getByText("lens.xmp")).toBeVisible();
+  await expect(files.getByText("lens.txt")).toBeVisible();
   await tick(page, raf.name);
   await tick(page, colorChart.name);
-  await expect(tools.getByText("lens.xmp")).toHaveCount(0);
+  await expect(page.getByText("lens.xmp")).toHaveCount(0);
 });
 
 /** What the browser says when it is asked for a folder. */

@@ -15,7 +15,7 @@ import {
 } from "../../lib/plugins/marketplace";
 import { modulesAtom } from "../../lib/plugins/module-atoms";
 import { placeOf } from "../../lib/plugins/modules";
-import { pluginsOffAtom } from "../../lib/plugins/plugin-atoms";
+import { pluginsOffAtom, stoppedHereAtom } from "../../lib/plugins/off-atoms";
 import { useEffectName } from "../effects/useEffectName";
 import { usePresetName } from "../presets/usePresetName";
 
@@ -25,6 +25,8 @@ export interface ShownModule extends ModuleWords {
   /** Whose it is, where Fade doesn't come with it. */
   readonly from: string | undefined;
   readonly isOff: boolean;
+  /** Why an admin stopped it on every device, if one did. */
+  readonly stopped: string | undefined;
 }
 
 const PresetIcon = toolIcon("presets");
@@ -37,6 +39,7 @@ export function useModules(): readonly ShownModule[] {
   const effectName = useEffectName();
   const presetName = usePresetName();
   const off = useAtomValue(pluginsOffAtom);
+  const stoppedHere = useAtomValue(stoppedHereAtom);
   const modules = useAtomValue(modulesAtom);
   const { changes } = useAtomValue(effectsInDriveAtom);
 
@@ -105,17 +108,17 @@ export function useModules(): readonly ShownModule[] {
   return modules
     .map((module): ShownModule => {
       const [about, from] = [aboutOf(module), fromOf(module)];
-      const isOff =
-        module._tag !== "new" &&
-        module.switchId !== undefined &&
-        off.includes(module.switchId);
+      const switchId = module._tag === "new" ? undefined : module.switchId;
+      const isOff = switchId !== undefined && off.includes(switchId);
+      const stopped =
+        switchId === undefined ? undefined : stoppedHere[switchId];
       const tags: readonly ModuleTag[] = [
         ...(isOff ? (["off"] as const) : []),
         ...(hasUpdate(module) ? (["update"] as const) : []),
         ...module.tags,
       ];
       return {
-        ...{ module, about, from, isOff, tags },
+        ...{ module, about, from, isOff, stopped, tags },
         ...{ name: nameOf(module), icon: iconOf(module) },
         said: [about ?? "", from ?? "", ...tags.map((tag) => t(`tag.${tag}`))],
       };

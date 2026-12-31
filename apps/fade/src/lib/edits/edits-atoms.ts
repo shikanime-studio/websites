@@ -310,8 +310,7 @@ function toCommands(
       return renaming(graph, action.id, action.name);
     case "adjust": {
       const layer =
-        action.layer ??
-        (selected && stepFor(graph, selected, action.module));
+        action.layer ?? (selected && stepFor(graph, selected, action.module));
       return layer === null ? [] : [{ ...action, layer }];
     }
     default:

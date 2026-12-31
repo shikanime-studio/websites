@@ -1,12 +1,22 @@
+import type { Role } from "@shikanime-studio/accounts-sdk/role";
+import type { IncomingMessage } from "node:http";
 import { Buffer } from "node:buffer";
 import { webcrypto } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { setTimeout } from "node:timers/promises";
 import {
+  RolesAccess,
+  rolesPath,
+  RolesRpcs,
+} from "@shikanime-studio/accounts-sdk/roles";
+import {
   developmentPorts,
   developmentSite,
 } from "@shikanime-studio/design/ports";
+import { Effect, Layer } from "effect";
+import { toWebHandler } from "effect/http/HttpEffect";
+import { RpcSerialization, RpcServer } from "effect/rpc";
 
 const site = developmentSite("accounts");
 const issuer = `${site}/api/auth`;
@@ -19,7 +29,10 @@ const encoded = (value: unknown) =>
  * Accounts, as far as Fade talks to it, on the port where it would be. It lets
  * this person in without a question.
  */
-export async function answerForAccounts(person: { readonly sub: string }) {
+export async function answerForAccounts(
+  person: { readonly sub: string },
+  role: Role = "user",
+) {
   const { publicKey, privateKey } = await webcrypto.subtle.generateKey(
     { name: "ECDSA", namedCurve: "P-256" },
     ...([true, ["sign", "verify"]] as const),
@@ -55,10 +68,35 @@ export async function answerForAccounts(person: { readonly sub: string }) {
     }),
     "/api/auth/oauth2/token": async () => ({
       access_token: "token",
-      token_type: "Bearer",
+      ...{ token_type: "Bearer", expires_in: 600 },
       id_token: await idToken(),
     }),
     "/api/auth/oauth2/userinfo": () => person,
+  };
+
+  /** What the server of Fade asks in its own name. */
+  const roles = Layer.mergeAll(
+    RolesRpcs.toLayer({
+      roleOf: ({ person: asked }) =>
+        Effect.succeed(asked === person.sub ? role : "user"),
+      listAdmins: () => Effect.succeed(role === "admin" ? [person.sub] : []),
+    }),
+    Layer.succeed(RolesAccess, (answer) => answer),
+    RpcSerialization.layerJson,
+  );
+  const answerForRoles = async (request: IncomingMessage) => {
+    const parts: Uint8Array[] = [];
+    for await (const part of request) parts.push(Buffer.from(part));
+    const body = Buffer.concat(parts);
+    const headers = { "content-type": "application/json" };
+    const init = { method: "POST", body, headers };
+    const asked = new Request(new URL(rolesPath, site), init);
+    const answer = Effect.gen(function* () {
+      const services = yield* Layer.build(roles);
+      const http = RpcServer.toHttpEffect(RolesRpcs);
+      return yield* Effect.provide(Effect.flatten(http), services);
+    });
+    return (await toWebHandler(answer)(asked)).text();
   };
 
   const server = createServer((request, response) => {
@@ -70,6 +108,15 @@ export async function answerForAccounts(person: { readonly sub: string }) {
       back.searchParams.set("code", "code");
       back.searchParams.set("state", searchParams.get("state") ?? "");
       response.writeHead(302, { location: back.toString() }).end();
+      return;
+    }
+    // The client of a call puts a slash at the end.
+    if ([rolesPath, `${rolesPath}/`].includes(pathname)) {
+      void answerForRoles(request).then((answer) =>
+        response
+          .writeHead(200, { "content-type": "application/json" })
+          .end(answer),
+      );
       return;
     }
     void Promise.resolve(answers[pathname]?.()).then((answer) =>

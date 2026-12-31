@@ -6,7 +6,7 @@ import * as fc from "fast-check";
 import { bitmapFile } from "./chart";
 import {
   enter,
-  enterDetails,
+  enterLibrary,
   openDetails,
   openFolder,
   openOnPhone,
@@ -82,7 +82,7 @@ test("a release has its link once it is made, and none before", async ({
 
   // They come back without having sent them.
   await page.goto(back);
-  await enterDetails(page);
+  await enterLibrary(page, "Project");
   await expect(releases(page)).toHaveCount(1);
   await expect(releases(page)).toContainText("No link works at the moment");
 
@@ -108,7 +108,7 @@ test("a release has its link once it is made, and none before", async ({
     )
     .toBe(0);
   await page.goto(back);
-  await enterDetails(page);
+  await enterLibrary(page, "Project");
   await expect(releases(page)).toContainText("Link works until");
   await releases(page).getByRole("button", { name: "Open Release 1" }).click();
   const opened = page.getByRole("dialog", { name: "Release 1", exact: true });
@@ -122,7 +122,7 @@ test("a release has its link once it is made, and none before", async ({
   expect(again.files.map(({ name }) => name).sort()).toEqual(expected);
   const second = transfert.sendLast();
   await page.goto(back);
-  await enterDetails(page);
+  await enterLibrary(page, "Project");
   await expect(releases(page)).toHaveCount(1);
   await releases(page).getByRole("button", { name: "Open Release 1" }).click();
   await expect(links).toHaveCount(2);

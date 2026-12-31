@@ -150,7 +150,7 @@ export const sharedModuleVersions = sqliteTable(
     tags: text("tags", { mode: "json" }).notNull(),
     /** The TypeScript of an effect, or null for a preset. */
     source: text("source"),
-    /** What a preset sets, or null for an effect. */
+    /** What a preset sets, or where the sliders of an effect are to show it. */
     settings: text("settings", { mode: "json" }),
     state: text("state", {
       enum: ["waiting", "accepted", "returned", "replaced"],
