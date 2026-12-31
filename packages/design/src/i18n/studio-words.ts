@@ -22,6 +22,9 @@ const en = {
   failedNotSignedIn: "You are signed out. Sign in, then try again.",
   failedNotAllowed: "You are not allowed to do this.",
   failedTooFast: "That was too much at once. Wait a minute, then try again.",
+  outOfCapacity: "The service is out of capacity. Try again later.",
+  outOfCapacityUntil:
+    "The service is out of capacity. It works again from {time}.",
   failedUnknown: "Something went wrong on our side. It is not your doing.",
   tryAgain: "Try again",
   notFound: "This page doesn't exist",
@@ -189,6 +192,9 @@ export const studioWords = {
     failedNotAllowed: "Vous n'avez pas le droit de faire cela.",
     failedTooFast:
       "C'était trop à la fois. Attendez une minute, puis réessayez.",
+    outOfCapacity: "Le service est saturé. Réessayez plus tard.",
+    outOfCapacityUntil:
+      "Le service est saturé. Il fonctionnera de nouveau à {time}.",
     failedUnknown:
       "Une erreur est survenue de notre côté. Vous n'y êtes pour rien.",
     tryAgain: "Réessayer",
@@ -359,6 +365,10 @@ export const studioWords = {
     failedNotAllowed: "この操作は許可されていません。",
     failedTooFast:
       "操作が多すぎます。1 分ほど待ってからもう一度お試しください。",
+    outOfCapacity:
+      "サービスの容量が上限に達しています。しばらくしてからもう一度お試しください。",
+    outOfCapacityUntil:
+      "サービスの容量が上限に達しています。{time} からまた使えます。",
     failedUnknown: "こちら側で問題が起きました。あなたのせいではありません。",
     tryAgain: "もう一度試す",
     notFound: "このページは存在しません",
@@ -370,7 +380,8 @@ export const studioWords = {
     tileWidth: "{panel}の幅",
     tileHeight: "{panel}の高さ",
     changesWaiting: "送信待ち",
-    changeKept: "この端末に保存しました。接続が戻りしだい送信します。",
+    changeKept:
+      "この端末に保存しました。送信できるようになりしだい送信します。",
     changeRefused: "サーバーがこの変更を受け付けませんでした。",
     discard: "破棄",
     needsConnection: "接続が必要です。",

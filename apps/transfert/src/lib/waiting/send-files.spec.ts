@@ -47,7 +47,7 @@ function unreliable(fates: Fate[]) {
       (outcome) =>
         outcome?.fate === "fine"
           ? Effect.succeed(outcome.answer)
-          : Effect.fail(new NoAnswer()),
+          : Effect.fail(new NoAnswer({})),
     );
   const server: TransferServer = {
     reserve: ({ id, files }) =>

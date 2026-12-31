@@ -71,7 +71,7 @@ export const {
     "failure.NoRoom":
       "Your links hold as much as they can. Revoke one in Transfert, or wait for one to expire.",
     "failure.StudioFull":
-      "Transfert is full at the moment. Try again in a few days, when older links have expired.",
+      "The service is out of capacity. Try again in a few days, when older links have expired.",
     "failure.TooFast": "You sent a lot just now. Wait a minute and try again.",
     "failure.OtherFiles":
       "The files changed since the last try. Send them again as a new link.",
@@ -140,7 +140,7 @@ export const {
     "failure.NoRoom":
       "Vos liens sont pleins. Révoquez-en un dans Transfert, ou attendez qu'il expire.",
     "failure.StudioFull":
-      "Transfert est plein pour le moment. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
+      "Le service est saturé. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
     "failure.TooFast":
       "Vous venez de beaucoup envoyer. Attendez une minute et réessayez.",
     "failure.OtherFiles":
@@ -209,7 +209,7 @@ export const {
     "failure.NoRoom":
       "リンクの容量がいっぱいです。Transfert でどれかを無効にするか、期限が切れるまでお待ちください。",
     "failure.StudioFull":
-      "現在、Transfert の容量がいっぱいです。古いリンクの期限が切れる数日後にもう一度お試しください。",
+      "サービスの容量が上限に達しています。古いリンクの期限が切れる数日後にもう一度お試しください。",
     "failure.TooFast":
       "短い間に多く送信しました。1 分ほど待って、もう一度お試しください。",
     "failure.OtherFiles":

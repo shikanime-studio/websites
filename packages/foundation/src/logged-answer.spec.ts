@@ -40,6 +40,28 @@ it("logs what is thrown, and says nothing of it to who asks", async () => {
   );
 });
 
+it("says in the reader's language that there is no capacity left", async () => {
+  const error = new Error("Failed query", {
+    cause: new Error("D1's free tier daily row write limit"),
+  });
+  const ask = (headers: Record<string, string>) =>
+    loggedAnswer(
+      new Request("https://app.test/", { headers }),
+      watch().telemetry,
+      () => {
+        throw error;
+      },
+    );
+  const page = await ask({ accept: "text/html", "accept-language": "fr" });
+  expect(page.status).toBe(503);
+  expect(await page.text()).toBe(
+    "Le service est saturé. Il fonctionnera de nouveau à 00:00. (UTC)",
+  );
+  const program = await ask({});
+  expect(program.status).toBe(503);
+  expect(await program.json()).toMatchObject({ _tag: "OutOfCapacity" });
+});
+
 const answers = {
   "a response": new Response(null, { status: 404 }),
   "a redirect": redirect({ to: "/" }),
