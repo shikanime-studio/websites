@@ -158,14 +158,15 @@ et le rôle de chaque membre. Tous les membres les voient. Tout est effacé quan
 le propriétaire supprime le projet. Quand quelqu'un est invité, Fade garde son
 adresse e-mail jusqu'à sa réponse, ou 14 jours au plus.
 
-Quand vous partagez un préréglage ou un effet, Fade le garde, avec ce que vous en
-avez écrit, le nom que vous avez saisi pour vous, et le fait qu'il est à vous. Les
-admins du studio le voient, et une fois accepté, tout le monde le voit, mais pas
-de quel compte il vient. Quand vous le retirez, plus personne ne peut l'ajouter.
-Nous le gardons jusqu'à ce que vous demandiez de l'effacer, car d'autres s'en
-servent peut-être encore. Nous comptons les ajouts, sans savoir de qui. Quand
-vous en signalez un, nous gardons ce que vous avez écrit, avec votre compte,
-jusqu'à ce qu'un admin l'ait regardé.
+Quand vous partagez un préréglage ou un effet, Fade le garde, avec ce que vous
+en avez écrit, le nom que vous avez saisi pour vous, et le fait qu'il est à
+vous. Si vous le partagez par lien, toute personne qui a le lien le voit tout de
+suite. Si vous l'envoyez pour relecture, les admins du studio le voient, et une
+fois accepté, tout le monde. Personne ne voit de quel compte il vient. Quand
+vous le retirez, plus personne ne peut l'ajouter. Nous le gardons jusqu'à ce que
+vous demandiez de l'effacer, car d'autres s'en servent peut-être encore. Nous
+comptons les ajouts, sans savoir de qui. Quand vous en signalez un, nous gardons
+ce que vous avez écrit, avec votre compte, jusqu'à ce qu'un admin l'ait regardé.
 
 ### Links
 

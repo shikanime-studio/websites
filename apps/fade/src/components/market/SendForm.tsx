@@ -7,10 +7,13 @@ import { Option, Schema } from "effect";
 import { useState } from "react";
 import { useContentChecks } from "../../hooks/market/useContentChecks";
 import { useWords } from "../../i18n/messages";
+import { hasLink, nextAudience } from "../../lib/market/sent";
 import { triedValuesAtom } from "../../lib/plugins/tried-atoms";
 import { TriedPicture } from "../plugins/TriedPicture";
 import { TrySliders } from "../plugins/TrySliders";
+import { AudienceChoice } from "./AudienceChoice";
 import { CheckList } from "./CheckList";
+import { PassModuleOn } from "./PassModuleOn";
 import { SendButton } from "./SendButton";
 import { WordsForm } from "./WordsForm";
 
@@ -38,16 +41,17 @@ export function SendForm({
   const [words, setWords] = useState(
     before?.words ?? { name, author, about: "", tags: [] },
   );
+  const [audience, setAudience] = useState(() => nextAudience(before));
   const tried: Tried = { ...content, id };
   const values = useAtomValue(triedValuesAtom(tried));
   const checks = useContentChecks(content, tried);
   const version = readVersion({
-    ...{ module: id, words },
+    ...{ module: id, audience, words },
     content:
       content._tag === "effect" ? { ...content, shown: values } : content,
   });
   const hasWords = Option.isSome(
-    readVersion({ module: id, words, content: anyContent }),
+    readVersion({ module: id, audience, words, content: anyContent }),
   );
   const isGood = checks.every(({ state }) => state === "done");
   return (
@@ -57,20 +61,34 @@ export function SendForm({
         {content._tag === "effect" && <TrySliders tried={tried} />}
       </div>
       <div className="flex min-w-0 flex-col gap-4">
-        <WordsForm words={words} onChange={setWords} />
+        <AudienceChoice
+          audience={audience}
+          isOffered={typeof before?.shown === "number"}
+          onChange={setAudience}
+        />
+        <WordsForm audience={audience} words={words} onChange={setWords} />
         <CheckList
           checks={[
             {
               ...{ key: "words", state: hasWords ? "done" : "missing" },
-              text: t("market.checkWords"),
+              text: t(
+                audience === "link"
+                  ? "market.checkWordsLink"
+                  : "market.checkWords",
+              ),
             },
             ...checks,
           ]}
         />
         <SendButton
           {...{ isSignedIn, id }}
+          audience={audience}
           version={isGood ? Option.getOrNull(version) : null}
-        />
+        >
+          {before && hasLink(before) && (
+            <PassModuleOn module={id} name={words.name} />
+          )}
+        </SendButton>
       </div>
     </div>
   );

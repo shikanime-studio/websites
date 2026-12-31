@@ -109,6 +109,8 @@ interface Listing {
   readonly presets?: readonly Preset[];
   readonly parts?: readonly PartModule[];
   readonly market?: readonly ListedPlugin[];
+  /** One that someone has the link of. */
+  readonly linked?: ListedPlugin | undefined;
 }
 
 /** Each once, whatever someone added. */
@@ -117,8 +119,14 @@ export function listModules({
   effects = [],
   presets = [],
   parts = [],
-  market = listedPlugins,
+  market: listed = listedPlugins,
+  linked,
 }: Listing): readonly Module[] {
+  // The marketplace has the last word on what it has too.
+  const market =
+    linked && !listed.some(({ id }) => id === linked.id)
+      ? [...listed, linked]
+      : listed;
   // Their author shares them under the id that they have here.
   const taken = new Set(
     presets.flatMap(({ id, origin }) => (origin === undefined ? [id] : [])),
@@ -160,14 +168,16 @@ export function listModules({
       tags: ["added", ...(listed?.tags ?? []), "action"],
     };
   });
+  const added = [...effectModules, ...presetModules, ...actionModules];
+  /** A preset of one's own has no page, so its link shows what others see. */
+  const isLinked = (id: string): boolean =>
+    id === linked?.id && !added.some((one) => one.id === id);
   return [
-    ...effectModules,
-    ...presetModules,
-    ...actionModules,
+    ...added,
     ...toolModules,
     ...ownPresetModules,
     ...market
-      .filter(({ id }) => !taken.has(id))
+      .filter(({ id }) => !taken.has(id) || isLinked(id))
       .map((listed): NewModule => ({
         ...{ _tag: "new", id: listed.id, listed },
         tags: [

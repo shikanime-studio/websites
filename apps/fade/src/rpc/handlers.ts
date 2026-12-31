@@ -13,12 +13,13 @@ import {
   listMarket,
   listSent,
   listToReview,
+  openModule,
   reportModule,
   resumeModule,
   returnVersion,
-  sendVersion,
   stopModule,
 } from "../lib/market/market-store";
+import { sendVersion } from "../lib/market/send-version";
 import { openFiles } from "../lib/project-files/server";
 import {
   acceptInvitation,
@@ -114,6 +115,7 @@ export const handlersLayer = FadeRpcs.toLayer({
       declineInvitation(db, who, invitation),
     ),
   listMarket: () => listMarket(openDatabase()),
+  openModule: ({ module }) => openModule(openDatabase(), module),
   countAdded: ({ module }) => countAdded(openDatabase(), module),
   sendModule: (version) =>
     Effect.flatMap(asking, ({ db, who }) => sendVersion(db, who.user, version)),
