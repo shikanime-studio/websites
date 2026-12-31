@@ -258,3 +258,22 @@ it("lets go of the drive alone, and keeps who is signed in", () => {
     sqlite.prepare("SELECT provider_id AS id FROM account ORDER BY id").all(),
   ).toMatchObject(providers.map((id) => ({ id })));
 });
+
+it("forgets who let it into Google Drive or Fade's projects, and no one else", () => {
+  const { sqlite, migrate } = migrated("0011");
+  const staying = ["accounts", "accounts-files"];
+  sqlite.exec("INSERT INTO user VALUES ('a', 'A', 'a@a', 1, NULL, 0, 0)");
+  const put = sqlite.prepare(
+    `INSERT INTO account (id, account_id, provider_id, user_id, created_at,
+       updated_at) VALUES (?, 'a', ?, 'a', 0, 0)`,
+  );
+  for (const provider of [...staying, "accounts-fade-projects", "google"]) {
+    put.run(provider, provider);
+  }
+
+  migrate("0012");
+
+  expect(
+    sqlite.prepare("SELECT provider_id AS id FROM account ORDER BY id").all(),
+  ).toMatchObject(staying.map((id) => ({ id })));
+});
