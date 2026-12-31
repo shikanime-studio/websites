@@ -6,6 +6,8 @@ import { expectSteady } from "./steady-page";
 
 /** The narrowest phone that is still around, and the widest. */
 const narrowest = 320;
+/** That of most Android phones. */
+const usual = 360;
 const widest = 430;
 
 /** A phone of this width, with a finger and no pointer. */
@@ -245,7 +247,7 @@ export function testOnPhones(addresses: readonly string[]) {
         "The width of the phone",
         fc.integer({ min: narrowest + 1, max: widest }),
       );
-      for (const width of [narrowest, between]) {
+      for (const width of [narrowest, usual, between]) {
         await page.setViewportSize({ width, height: 640 });
         await page.goto(address);
         await expect(page.getByRole("banner")).toBeVisible();

@@ -76,9 +76,12 @@ in your local database.
 
 - The usage page asks each app at its `/rpc/usage`, with a token that Accounts
   signs for that one call. Its scope is in no list that an app can ask for.
-- `/rpc/news` is the one call that pages of other apps make with the cookies of
+- `/rpc/news` is a call that pages of other apps make with the cookies of
   Accounts. Only the studio's own origins are let in. In development Vite's own
   CORS is off, as it would answer first and let no cookies through.
+- `/rpc/visitor` tells the studio's site who is signed in, and signs them out, in
+  the same way. The site has no accounts, no database and no client of its own.
+  `/login?site=/fr/` leads back to that page of the site, and to no other site.
 - Handles are Better Auth's `username` plugin, without its sign-in and its open
   check of what is free. `closedHandlePaths` in `src/lib/handles/` closes both.
 - A new page at the top level of an app that has pages of people needs its name

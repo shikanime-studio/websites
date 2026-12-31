@@ -8,13 +8,20 @@ const site = "https://accounts.shikanime.studio";
 const studio = fc
   .constantFrom(...Object.keys(oneTapApps))
   .map((app) => `https://${app}.shikanime.studio`);
+/** The studio's own site, which has two addresses. */
+const home = fc.constantFrom(
+  "https://shikanime.studio",
+  "https://www.shikanime.studio",
+);
 const local = fc.nat({ max: 65_535 }).map((port) => `http://localhost:${port}`);
 const label = fc.stringMatching(/^[a-z]{1,12}$/);
 /** Close to those of the studio, and not of it. */
 const elsewhere = fc.oneof(
   fc.webUrl().map((url) => new URL(url).origin),
-  studio.map((origin) => origin.replace("https:", "http:")),
-  fc.tuple(studio, label).map(([origin, end]) => `${origin}.${end}`),
+  fc.oneof(studio, home).map((origin) => origin.replace("https:", "http:")),
+  fc
+    .tuple(fc.oneof(studio, home), label)
+    .map(([origin, end]) => `${origin}.${end}`),
   fc.tuple(studio, label).map(([origin, end]) => `${origin}${end}`),
   label.map((name) => `https://${name}-fade.shikanime.studio`),
   label.map((name) => `http://localhost.${name}`),
@@ -28,10 +35,10 @@ const asking = (origin: string | null, method: string) =>
   });
 
 describe("who may call an app from its pages", () => {
-  it("is every page of the studio's apps", async () => {
+  it("is every page of the studio's apps, and of its site", async () => {
     await fc.assert(
       fc.asyncProperty(
-        studio,
+        fc.oneof(studio, home),
         fc.constantFrom("POST", "OPTIONS"),
         fc.string(),
         async (origin, method, body) => {

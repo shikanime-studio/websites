@@ -18,7 +18,8 @@
     "./role": "./src/role.ts",
     "./roles": "./src/roles.ts",
     "./scopes": "./src/scopes.ts",
-    "./usage": "./src/usage.ts"
+    "./usage": "./src/usage.ts",
+    "./visitor": "./src/visitor.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
