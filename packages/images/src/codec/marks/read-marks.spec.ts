@@ -82,11 +82,14 @@ describe("readMarks", () => {
   });
 
   it("refuses notes that are there twice, and other bytes", async () => {
+    /** A photo without notes begins with its picture, and is a fine one. */
+    const isPicture = (bytes: Uint8Array) =>
+      bytes[0] === 0xff && bytes[bytes.findIndex((b) => b !== 0xff)] === 0xda;
     const note = (jpeg: Uint8Array) => jpeg.subarray(2 + 9, -(4 + 8 + 2));
     await fc.assert(
       fc.property(
         fc.option(xmpStyle),
-        fc.uint8Array(),
+        fc.uint8Array().filter((bytes) => !isPicture(bytes)),
         async (style, other) => {
           const one = style
             ? { xmp: buildXmp({}, style) }

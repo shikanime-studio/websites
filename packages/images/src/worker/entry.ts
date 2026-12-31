@@ -5,8 +5,9 @@ import { Effect, Layer } from "effect";
 import { RpcServer } from "effect/rpc";
 import { pictureEncoderLayer } from "../encoder";
 import { builtinPlugins } from "../engine";
+import { Gpu } from "./bench";
 import { ImageRpcs } from "./contract";
-import { Darkroom, Gpu } from "./darkroom";
+import { Darkroom } from "./darkroom";
 import { handlersLayer } from "./handlers";
 import { Workspace } from "./workspace";
 
