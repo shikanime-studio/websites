@@ -1321,6 +1321,9 @@ importers:
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../../packages/std
       '@shikanime-studio/telemetry':
         specifier: workspace:*
         version: link:../../packages/telemetry

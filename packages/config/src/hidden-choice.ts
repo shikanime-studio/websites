@@ -1,4 +1,6 @@
-import type { Rule } from "eslint";
+import type { Rule, SourceCode } from "eslint";
+
+type Node = NonNullable<Parameters<SourceCode["getText"]>[0]>;
 
 /** A time as Effect reads it: `30 days`. */
 const TimeAsText =
@@ -10,6 +12,12 @@ const TakesNumber = [
   { call: "[callee.name=/^set(Timeout|Interval)$/]", place: 1 },
   { call: "[callee.property.name=/^set(Timeout|Interval)$/]", place: 1 },
 ];
+
+/** Only numbers, so not the formula of a drawing: `(turn + bend) * 2`. */
+const isWrittenOut = (node: Node): boolean =>
+  node.type === "BinaryExpression"
+    ? isWrittenOut(node.left) && isWrittenOut(node.right)
+    : node.type === "Literal";
 
 /** Refuses what an app decides, where it is written into the code that uses it. */
 export const hiddenChoice: Rule.RuleModule = {
@@ -32,8 +40,11 @@ export const hiddenChoice: Rule.RuleModule = {
     return {
       [`Literal[value=${TimeAsText}]`]: refuse,
       // A time or a size that is worked out: 24 * 60 * 60 * 1000.
-      ":not(BinaryExpression) > BinaryExpression[operator='*'][left.type=/^(Literal|BinaryExpression)$/][right.type=/^(Literal|BinaryExpression)$/]":
-        refuse,
+      ":not(BinaryExpression) > BinaryExpression[operator='*']": (
+        node: Rule.Node,
+      ) => {
+        if (isWrittenOut(node)) refuse(node);
+      },
       ...Object.fromEntries(
         TakesNumber.map(({ call, place }) => [
           `CallExpression${call} > Literal.arguments:nth-child(${place + 1})`,

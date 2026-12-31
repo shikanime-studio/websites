@@ -1,6 +1,7 @@
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type { Schema as Tables } from "../schema";
+import type { ShownPolicy } from "./policy";
 import { readEach } from "@shikanime-studio/foundation/read-each";
 import { desc, eq, sql } from "drizzle-orm";
 import { Effect, Schema } from "effect";
@@ -76,8 +77,7 @@ export function getAllEvents(db: DrizzleD1Database<Tables>) {
   return db.select().from(events).orderBy(desc(events.startsOn));
 }
 
-/** As many characters as a page shows: a source knows thousands of them. */
-const CHARACTERS_SHOWN = 60;
+type Shown = Pick<ShownPolicy, "mostCharacters">;
 
 /** Reiya's database, in Cloudflare or in memory. */
 type Database = Pick<BaseSQLiteDatabase<"async", unknown>, "select">;
@@ -93,6 +93,7 @@ const seriesName = sql<string | null>`(
 /** Only what is shown is joined to the rest: there are thousands of others. */
 const charactersWhere = (
   db: Database,
+  { mostCharacters }: Shown,
   condition: ReturnType<typeof sql> = sql`true`,
 ) =>
   db
@@ -118,7 +119,7 @@ const charactersWhere = (
       sql`${characters.id} IN (
         SELECT ${characters.id} FROM ${characters} WHERE ${condition}
         ORDER BY ${characters.articleCount} DESC, ${characters.id} DESC
-        LIMIT ${CHARACTERS_SHOWN}
+        LIMIT ${mostCharacters}
       )`,
     )
     // Two sources may know the same one.
@@ -126,7 +127,8 @@ const charactersWhere = (
     .orderBy(desc(characters.articleCount), desc(characters.id));
 
 /** The best known characters. */
-export const getBestKnownCharacters = (db: Database) => charactersWhere(db);
+export const getBestKnownCharacters = (db: Database, shown: Shown) =>
+  charactersWhere(db, shown);
 
 /** What the database leaves out of its list of words, too. */
 const BETWEEN_WORDS = /[^\p{L}\p{N}\p{M}]+/u;
@@ -145,10 +147,14 @@ const startsOfWords = (words: string) =>
  * that the database keeps up to date itself, so that a search reads what it
  * finds, and not every name there is.
  */
-export function findCharacters(db: Database, words: string) {
+export function findCharacters(
+  db: Database,
+  { words, ...shown }: { words: string } & Shown,
+) {
   const match = startsOfWords(words);
   return charactersWhere(
     db,
+    shown,
     match === ""
       ? sql`false`
       : sql`${characters.id} IN (

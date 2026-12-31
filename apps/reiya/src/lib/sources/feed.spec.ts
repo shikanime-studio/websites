@@ -1,10 +1,12 @@
 // @vitest-environment node
 import type { FoundType, Source } from "./source";
+import { Settings } from "@shikanime-studio/std";
 import { Effect, Exit, Layer, Option, Schema } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
 import { databaseInMemory } from "../../testings/database";
+import { feedPolicy } from "../policy";
 import { feed } from "./feed";
 import { ExternalId, SourceFailed } from "./source";
 
@@ -74,6 +76,8 @@ const noNetwork = Layer.succeed(
 // Made once: the migrations take longer than all that a test does with it.
 const { sqlite, layer, all } = databaseInMemory();
 
+const usual = Effect.runSync(Settings.decided({})(feedPolicy));
+
 /** Reiya with nothing in it. */
 function reiya() {
   sqlite.exec(`
@@ -82,8 +86,10 @@ function reiya() {
     DELETE FROM character; DELETE FROM series`);
   const runs = Layer.merge(layer, noNetwork);
   return {
-    read: (source: Source, pageCount = 100) =>
-      Effect.runPromiseExit(Effect.provide(feed(source, pageCount), runs)),
+    read: (source: Source, pagesAnHour = 100) =>
+      Effect.runPromiseExit(
+        Effect.provide(feed(source, { ...usual, pagesAnHour }), runs),
+      ),
     things: () =>
       all(`SELECT external_id, name, japanese_name, description, article_count
         FROM source_entry INNER JOIN (

@@ -14,6 +14,7 @@ import {
   soonestFirst,
 } from "../lib/conventions";
 import { createD1Database } from "../lib/db";
+import { decided } from "../lib/decided";
 import {
   findCharacters,
   getAllEvents,
@@ -26,6 +27,7 @@ import {
   getRecentItems,
   normalizeImages,
 } from "../lib/items";
+import { shownPolicy } from "../lib/policy";
 import { readPrice } from "../lib/price";
 import { Sorties, sortiesPermission } from "../lib/sorties";
 import { categories } from "../schema";
@@ -208,12 +210,28 @@ export const getConvention = async (
     merch: made.map(merchCard),
   };
 };
-export const getCharacterCards = async () =>
-  (await getBestKnownCharacters(createD1Database())).map(characterCard);
-export const findCharacterCards = async (words: string) =>
-  (await findCharacters(createD1Database(), words)).map(characterCard);
-export const getShowcaseCards = async () =>
-  (await getRecentItems(createD1Database(), 20)).map(showcaseCard);
+const shown = decided(shownPolicy);
+const getCharacterCards = Effect.gen(function* () {
+  const policy = yield* shown;
+  const found = yield* Effect.promise(() =>
+    getBestKnownCharacters(createD1Database(), policy),
+  );
+  return found.map(characterCard);
+});
+const findCharacterCards = Effect.fnUntraced(function* (words: string) {
+  const policy = yield* shown;
+  const found = yield* Effect.promise(() =>
+    findCharacters(createD1Database(), { words, ...policy }),
+  );
+  return found.map(characterCard);
+});
+const getShowcaseCards = Effect.gen(function* () {
+  const { mostShowcases } = yield* shown;
+  const recent = yield* Effect.promise(() =>
+    getRecentItems(createD1Database(), mostShowcases),
+  );
+  return recent.map(showcaseCard);
+});
 
 export const handlersLayer = ReiyaRpcs.toLayer({
   getCategories: () => Effect.promise(getCategoriesRows),
@@ -230,8 +248,7 @@ export const handlersLayer = ReiyaRpcs.toLayer({
         slug,
       );
     }),
-  getCharacters: () => Effect.promise(getCharacterCards),
-  findCharacters: ({ words }) =>
-    Effect.promise(() => findCharacterCards(words)),
-  getShowcases: () => Effect.promise(getShowcaseCards),
+  getCharacters: () => getCharacterCards,
+  findCharacters: ({ words }) => findCharacterCards(words),
+  getShowcases: () => getShowcaseCards,
 });

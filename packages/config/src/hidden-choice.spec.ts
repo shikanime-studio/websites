@@ -43,6 +43,7 @@ describe("the lint rule for what an app decides", () => {
           "Effect.timeout(patience)",
           "const bytes = parts * size;",
           `const double = width * ${some};`,
+          `const angle = (turn + bend) * ${some};`,
           "db.select().from(rows).limit(1)",
           "db.select().from(rows).limit(mostShown)",
           "setTimeout(look)",

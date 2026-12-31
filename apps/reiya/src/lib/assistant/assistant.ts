@@ -16,15 +16,12 @@ import {
   getConvention,
   merchsAtom,
 } from "../../rpc/client";
-import { SITE } from "../config";
+import { PAGE_POLICY, SITE } from "../config";
 import { searchCards } from "../search";
 
 /** What Reiya answers an assistant, which is what anybody can see in it. */
 
 const failed = failedIn("Reiya");
-
-/** As many as fit in an answer when none are asked for. */
-const Usual = 30;
 
 /** Cards lead to a page of Reiya, or of another site. */
 const pageOf = ({ href }: Card) =>
@@ -54,7 +51,11 @@ const merchOf = (card: Card) => ({
 });
 
 /** Some of the cards, and how many there are, so that nobody takes it for all. */
-const some = (cards: CardList, search: string | undefined, limit = Usual) => {
+const some = (
+  cards: CardList,
+  search: string | undefined,
+  limit = PAGE_POLICY.usualCards,
+) => {
   const found =
     search === undefined
       ? cards
