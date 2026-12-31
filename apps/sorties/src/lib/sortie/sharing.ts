@@ -242,7 +242,12 @@ export function authorsOf({
 export type StageState = "done" | "current" | "upcoming";
 
 export type StageKey =
-  "booked" | "scheduled" | "shoot" | "processing" | "preview" | "delivered";
+  | "booked"
+  | "scheduled"
+  | "shoot"
+  | "processing"
+  | "preview"
+  | "delivered";
 
 export interface ProgressStage {
   key: StageKey;

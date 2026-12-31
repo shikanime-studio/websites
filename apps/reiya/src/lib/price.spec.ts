@@ -17,6 +17,8 @@ const price = fc
     to: Math.max(one, other),
   }));
 const tag = fc.constantFrom(...Object.values(formattingTag));
+/** Text that is no currency, which would make a price with an amount after it. */
+const words = fc.string().filter((text) => !/^[A-Z]{3} /.test(text));
 const digits = (text: string) => text.replaceAll(/\D/g, "");
 
 describe("a price", () => {
@@ -36,7 +38,7 @@ describe("a price", () => {
 
   it("is not guessed without a currency, or with the highest first", async () => {
     await fc.assert(
-      fc.property(price, fc.string(), (price, text) => {
+      fc.property(price, words, (price, text) => {
         const { currency, from, to } = price;
         expect(readPrice(String(from))).toBeNull();
         expect(readPrice(`${from}-${to}`)).toBeNull();

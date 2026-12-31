@@ -106,10 +106,7 @@ export function isSameBatch(before: Photos, after: Photos): boolean {
 }
 
 /** Notes another way that it was exported, unless it is known. */
-export const withExport = (
-  release: Release,
-  options: ExportOptions,
-): Release =>
+export const withExport = (release: Release, options: ExportOptions): Release =>
   release.exports.some((known) => Equal.equals(known, options))
     ? release
     : { ...release, exports: [...release.exports, options] };

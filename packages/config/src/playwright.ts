@@ -8,6 +8,8 @@ export interface BrowserTests extends PlaywrightTestConfig {
   app: AppName;
   /** Starts the app, with what it needs before that. */
   command?: string;
+  /** A page that tells that the server is up, if the first one leads away. */
+  firstPage?: string;
   env?: Record<string, string>;
 }
 
@@ -16,6 +18,7 @@ export function studioBrowserTests({
   app,
   command = "pnpm dev",
   env = {},
+  firstPage,
   use,
   ...rest
 }: BrowserTests) {
@@ -28,7 +31,7 @@ export function studioBrowserTests({
     use: { baseURL, trace: "on-first-retry", ...use },
     webServer: {
       command,
-      url: baseURL,
+      url: firstPage ? new URL(firstPage, baseURL).href : baseURL,
       reuseExistingServer: !CI,
       env,
       timeout: 120_000,

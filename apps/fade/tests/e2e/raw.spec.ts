@@ -9,7 +9,15 @@ import {
   buildRaf,
   XTrans,
 } from "../../../../packages/images/src/codec/raf/raf-fixture";
-import { colorsAt, enter, fixture, openFolder, photo, select } from "./folder";
+import {
+  colorsAt,
+  enter,
+  enterDetails,
+  fixture,
+  openFolder,
+  photo,
+  select,
+} from "./folder";
 
 /** Photos from the sensors of Sony and Fujifilm, however cameras store them. */
 
@@ -119,8 +127,8 @@ test("a RAW photo of a Sony or a Fujifilm shows what its sensor saw", async ({
   page,
 }) => {
   for (const { name } of oranges) {
-    await enter(page, "Library");
     await select(page, name);
+    await enterDetails(page);
     await expect(page.getByText("96 × 72")).toBeVisible();
     await enter(page, "Color");
     await expect(photo(page, name)).toBeVisible();
@@ -147,7 +155,7 @@ test("a damaged RAW photo is shown as far as it can be, and Fade says so", async
     trouble(page, `The sensor data of ${cut} is damaged.`),
   ).toBeAttached();
   // The JPEG that the camera made is much larger than this sensor.
-  await enter(page, "Library");
+  await enterDetails(page);
   await expect(page.getByText("96 × 72")).toHaveCount(0);
 
   await enter(page, "Color");

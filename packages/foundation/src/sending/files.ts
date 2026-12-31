@@ -1,6 +1,9 @@
 import type { FileNotStored } from "./failures";
 import type { StoreFile } from "./store-file";
-import { MaxFileBytes, MaxFiles } from "@shikanime-studio/transfert-sdk/transfer";
+import {
+  MaxFileBytes,
+  MaxFiles,
+} from "@shikanime-studio/transfert-sdk/transfer";
 import { Data, Effect, Schedule } from "effect";
 import { FileEmpty, FilesTooLarge, FileUnread, TooManyFiles } from "./failures";
 
