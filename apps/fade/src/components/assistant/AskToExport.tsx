@@ -49,15 +49,9 @@ interface AskToExportProps {
 export function AskToExport({ title, request, onClose }: AskToExportProps) {
   const t = useWords();
   const why = useWhy();
-  const [result, allow] = useAtom(allowExportAtom);
-  // The atom still holds how the last request ended.
-  const [isStarted, setIsStarted] = useState(false);
-  const outcome =
-    isStarted && !result.waiting ? outcomeOf(result, t, why) : null;
-  const save = () => {
-    setIsStarted(true);
-    allow(request);
-  };
+  const [ownAtom] = useState(allowExportAtom);
+  const [result, allow] = useAtom(ownAtom);
+  const outcome = result.waiting ? null : outcomeOf(result, t, why);
   return (
     <Layout
       header={
@@ -84,9 +78,9 @@ export function AskToExport({ title, request, onClose }: AskToExportProps) {
             />
           ) : (
             <SaveOrNot
-              isSaving={isStarted && result.waiting}
+              isSaving={result.waiting}
               onClose={onClose}
-              onSave={save}
+              onSave={() => allow(request)}
             />
           )}
         </LayoutFooter>

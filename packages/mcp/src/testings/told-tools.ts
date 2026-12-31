@@ -1,4 +1,4 @@
-import type { ToldTool } from "./messages";
+import type { ToldTool } from "../messages";
 import * as fc from "fast-check";
 
 /** What a tab of Fade can add to the tools. */

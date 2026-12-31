@@ -83,7 +83,7 @@ assistant then says how to connect it.
 | `src/bridge.ts`              | the side that runs in the program                     |
 | `src/server.ts`              | the tools as an MCP server                            |
 | `src/main.ts`                | starts the program                                    |
-| `src/testing.ts`             | an assistant for the browser tests                    |
+| `src/testings/assistant.ts`  | an assistant for the browser tests                    |
 | `bundle/`                    | what an assistant app installs the extension by       |
 
 The connection, its settings and the sign in the header are in

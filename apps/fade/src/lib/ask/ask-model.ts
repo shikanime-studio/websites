@@ -1,7 +1,7 @@
 import type { Language } from "@shikanime-studio/design/i18n";
 import type { Account, Kept } from "./accounts";
 import { BuiltInModel, OwnKey } from "@shikanime-studio/harness";
-import { Effect, Stream } from "effect";
+import { Data, Effect, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, fn, keepAlive, make } from "effect/reactivity/Atom";
 import { keptAtom } from "./accounts";
@@ -21,18 +21,22 @@ export const modelStateAtom = family((language: Language) =>
   keepAlive(make(BuiltInModel.availability(optionsFor(language)))),
 );
 
-export type Answerer =
+export type Answerer = Data.TaggedEnum<{
   /** Not known yet. */
-  | { readonly _tag: "Waiting" }
-  | { readonly _tag: "BuiltIn" }
-  | {
-      readonly _tag: "Provider";
-      readonly account: Account;
-      readonly model: string;
-      readonly name: string;
-    }
+  // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
+  Waiting: {};
+  // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
+  BuiltIn: {};
+  Provider: {
+    readonly account: Account;
+    readonly model: string;
+    readonly name: string;
+  };
   /** The browser can get a model, or not even that. */
-  | { readonly _tag: "None"; readonly canGet: boolean };
+  None: { readonly canGet: boolean };
+}>;
+// eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
+export const Answerer = Data.taggedEnum<Answerer>();
 
 /** The model that was chosen at a provider, if one is still signed in there. */
 const providedBy = ({ accounts, chosen }: Kept): Answerer | null => {
@@ -40,7 +44,7 @@ const providedBy = ({ accounts, chosen }: Kept): Answerer | null => {
   const account = accounts.find(({ provider }) => provider === chosen.provider);
   if (!account) return null;
   const { model, name } = chosen;
-  return { _tag: "Provider", account, model, name };
+  return Answerer.Provider({ account, model, name });
 };
 
 /** Who answers: the choice of the person, or else the device first. */
@@ -53,14 +57,14 @@ export const answererAtom = family((language: Language) =>
       get(modelStateAtom(language)),
       () => null,
     );
-    if (state === null) return { _tag: "Waiting" };
-    if (state === "available") return { _tag: "BuiltIn" };
+    if (state === null) return Answerer.Waiting();
+    if (state === "available") return Answerer.BuiltIn();
     const [account] = kept.accounts;
     if (account) {
       const [{ id: model, name }] = OwnKey.providers[account.provider].models;
-      return { _tag: "Provider", account, model, name };
+      return Answerer.Provider({ account, model, name });
     }
-    return { _tag: "None", canGet: state !== "unavailable" };
+    return Answerer.None({ canGet: state !== "unavailable" });
   }),
 );
 
