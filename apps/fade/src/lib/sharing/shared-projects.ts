@@ -7,9 +7,9 @@ import type {
   GivenRole,
   ProjectAction,
 } from "@shikanime-studio/fade-sdk/roles";
+import type { Database } from "@shikanime-studio/platform";
 import type { SQL } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
-import type { Database } from "../../platform";
 import {
   NotAllowedInProject,
   PersonNotFound,
@@ -64,7 +64,7 @@ const imageOf = (table: PersonColumns) =>
   >`coalesce(${known(users.image, table.personId)}, ${table.image})`;
 
 /** What everyone in a project is told about it. */
-const mine = (db: Database, asker: Asker, which?: SQL) =>
+const mine = (db: Database.Db, asker: Asker, which?: SQL) =>
   db
     .select({
       id: projects.id,
@@ -85,7 +85,7 @@ const mine = (db: Database, asker: Asker, which?: SQL) =>
 
 /** Inside a statement: they are in this project, and their role allows it. */
 export const allowed = (
-  db: Database,
+  db: Database.Db,
   asker: Asker,
   project: string,
   action: ProjectAction,
@@ -105,7 +105,7 @@ export const allowed = (
   );
 
 export const findProject = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   asker: Asker,
   project: string,
 ) {
@@ -117,7 +117,7 @@ export const findProject = Effect.fnUntraced(function* (
 
 /** Why nothing changed: no such project, or not with this role. */
 export const refusal = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   asker: Asker,
   project: string,
   action: ProjectAction,
@@ -127,7 +127,7 @@ export const refusal = Effect.fnUntraced(function* (
 });
 
 export const listProjects = (
-  db: Database,
+  db: Database.Db,
   asker: Asker,
 ): Effect.Effect<Project[]> =>
   Effect.promise(() =>
@@ -150,7 +150,7 @@ const inOrder = [
 
 /** All that someone is in, with who else is. */
 export const listWithPeople = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   asker: Asker,
 ) {
   const [found, members] = yield* Effect.all(
@@ -181,7 +181,7 @@ export const listWithPeople = Effect.fnUntraced(function* (
 });
 
 export const getProject = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   asker: Asker,
   project: string,
 ) {
@@ -198,7 +198,7 @@ export const getProject = Effect.fnUntraced(function* (
 
 /** With the id of a project that they made already, it is that project. */
 export const makeProject = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   asker: NamedAsker,
   { id = crypto.randomUUID(), name }: NewProject,
 ) {
@@ -240,25 +240,25 @@ export const makeProject = Effect.fnUntraced(function* (
 });
 
 export const renameProject = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   asker: Asker,
   project: string,
   name: string,
 ) {
   const action: ProjectAction = { organization: ["update"] };
-  const { meta } = yield* Effect.promise(() =>
+  const renamed = yield* Effect.promise(() =>
     db
       .update(projects)
       .set({ name: name.trim() })
       .where(and(eq(projects.id, project), allowed(db, asker, project, action)))
-      .run(),
+      .returning({ id: projects.id }),
   );
-  if (meta.changes === 0) yield* refusal(db, asker, project, action);
+  if (renamed.length === 0) yield* refusal(db, asker, project, action);
 });
 
 /** For everyone in it. Its people go with it. */
 export const deleteProject = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   asker: Asker,
   project: string,
 ) {
@@ -274,7 +274,7 @@ export const deleteProject = Effect.fnUntraced(function* (
 
 /** Another role for someone who is in the project. Never for its owner. */
 export const changeRole = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   asker: Asker,
   project: string,
   person: string,
@@ -304,7 +304,7 @@ export const changeRole = Effect.fnUntraced(function* (
 
 /** The owner takes anyone else out, and everyone else can leave. */
 export const removePerson = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   asker: Asker,
   project: string,
   person: string,
