@@ -1,0 +1,75 @@
+import type { ShownModule } from "../../hooks/plugins/useModules";
+import type { ModuleTag } from "../../lib/plugins/module-tags";
+import type { ModulesAsked } from "./ModuleFrame";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useWords } from "../../i18n/messages";
+import { triedOf } from "../../lib/plugins/modules";
+import { CardPicture } from "./CardPicture";
+import { EffectState } from "./EffectState";
+import { ModuleSwitch } from "./ModuleSwitch";
+
+interface ModuleCardProps {
+  shown: ShownModule;
+  /** What the list is narrowed to, for the way back. */
+  asked: ModulesAsked;
+}
+
+/** Beside it is a switch, or a button to add it. */
+const SaidBySwitch: ReadonlySet<ModuleTag> = new Set(["new", "off"]);
+
+/**
+ * A module in the list, with what it does to the open photo. All of it leads to
+ * its page, but for its switch and the line that is dragged over the photo.
+ */
+export function ModuleCard({ shown, asked }: ModuleCardProps) {
+  const t = useWords();
+  const navigate = useNavigate();
+  const { module, name, icon: Icon, tags, isOff } = shown;
+  const tried = triedOf(module);
+  const page = {
+    to: "/modules/$module",
+    params: { module: module.id },
+    search: asked,
+  } as const;
+  return (
+    <li
+      aria-label={name}
+      className="border-border hover:bg-surface relative isolate flex min-w-0 flex-col border transition-colors"
+    >
+      {tried && (
+        <CardPicture
+          name={name}
+          onOpen={() => void navigate(page)}
+          tried={tried}
+        />
+      )}
+      <div className="flex flex-col gap-1 px-2 py-1.5">
+        <div className={`flex items-center gap-2 ${isOff ? "opacity-60" : ""}`}>
+          <Icon aria-hidden className="h-4 w-4 shrink-0" />
+          <Link
+            className="focus-visible:after:ring-primary min-w-0 truncate font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2"
+            {...page}
+          >
+            {name}
+          </Link>
+        </div>
+        <div className="flex min-h-10 items-center sm:min-h-8 justify-between gap-2">
+          <p className="studio-setting__hint m-0 min-w-0 truncate">
+            {tags
+              .filter((tag) => !SaidBySwitch.has(tag))
+              .map((tag) => t(`tag.${tag}`))
+              .join(" · ")}
+          </p>
+          <div className="relative shrink-0">
+            <ModuleSwitch shown={shown} />
+          </div>
+        </div>
+        {module._tag === "effect" && (
+          <div className="relative flex flex-col gap-1 empty:hidden">
+            <EffectState effect={module.effect} />
+          </div>
+        )}
+      </div>
+    </li>
+  );
+}

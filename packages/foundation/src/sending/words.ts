@@ -13,8 +13,10 @@ export const {
 } = defineCatalogs({
   en: {
     "emails.to": "Email it to",
-    "emails.toHint":
-      "Leave it empty for only a link. Put a space or a comma between addresses.",
+    "emails.address": "Email address",
+    "emails.add": "Add",
+    "emails.added": "Gets the email",
+    "emails.remove": "Remove {address}",
     "emails.wrong": "{address} is not an email address.",
     "emails.tooMany": "A link goes to up to {count} addresses at a time.",
     "emails.list": "Emails",
@@ -79,8 +81,10 @@ export const {
   },
   fr: {
     "emails.to": "Envoyer par e-mail à",
-    "emails.toHint":
-      "Laissez vide pour n'avoir qu'un lien. Séparez les adresses par un espace ou une virgule.",
+    "emails.address": "Adresse e-mail",
+    "emails.add": "Ajouter",
+    "emails.added": "Reçoivent l'e-mail",
+    "emails.remove": "Retirer {address}",
     "emails.wrong": "{address} n'est pas une adresse e-mail.",
     "emails.tooMany": "Un lien s'envoie à {count} adresses au plus à la fois.",
     "emails.list": "E-mails",
@@ -147,8 +151,10 @@ export const {
   },
   ja: {
     "emails.to": "メールの宛先",
-    "emails.toHint":
-      "リンクだけが必要な場合は空のままにしてください。アドレスはスペースかカンマで区切ります。",
+    "emails.address": "メールアドレス",
+    "emails.add": "追加",
+    "emails.added": "メールが届く人",
+    "emails.remove": "{address} を外す",
     "emails.wrong": "{address} はメールアドレスではありません。",
     "emails.tooMany": "一度に送れる宛先は {count} 件までです。",
     "emails.list": "メール",

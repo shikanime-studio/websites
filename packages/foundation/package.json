@@ -56,6 +56,7 @@
     "./sending/files": "./src/sending/files.ts",
     "./sending/link-fields": "./src/components/sending/LinkFields.tsx",
     "./sending/link-ready": "./src/components/sending/LinkReady.tsx",
+    "./sending/recipients": "./src/sending/recipients.ts",
     "./sending/recipients-field": "./src/components/sending/RecipientsField.tsx",
     "./sending/sending-files": "./src/components/sending/SendingFiles.tsx",
     "./sending/store-file": "./src/sending/store-file.ts",

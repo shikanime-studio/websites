@@ -1,15 +1,15 @@
 import type { MouseEvent } from "react";
-import type { RenderLink, StudioHelpPage } from "./StudioHeader";
+import type { RenderLink, StudioMorePage } from "./StudioHeader";
 
 /**
- * A page about the app in the list behind the app's name, for a phone, where the
+ * A page of the app in the list behind the app's name, for a phone, where the
  * header has no tabs.
  */
-export function StudioHelpLink({
+export function StudioMoreLink({
   page: { href, label, icon, active, purpose },
   renderLink,
 }: {
-  page: StudioHelpPage;
+  page: StudioMorePage;
   renderLink: RenderLink;
 }) {
   // The page may change without a new header, which would leave the list open.
