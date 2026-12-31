@@ -104,7 +104,11 @@ their own files may not help.
 
 | Limit            | Most  | What is free                 |
 | ---------------- | ----- | ---------------------------- |
-| `transfertBytes` | 5 GiB | R2 has 10 GB, for all apps   |
+| `transfertBytes` | 4 GB  | R2 has 10 GB, for all apps   |
+| `boitesBytes`    | 5 GB  | the same 10 GB               |
+
+A test keeps their sum at 9 GB or less. The last one is for what no limit
+counts, such as uploads that stopped halfway.
 
 ### Count by day
 

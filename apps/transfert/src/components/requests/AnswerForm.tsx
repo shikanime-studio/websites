@@ -2,13 +2,13 @@ import type { AskedFor } from "@shikanime-studio/transfert-sdk/requests";
 import type { Said } from "./AnswerFields";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
+import { StudioFilePicker } from "@shikanime-studio/design";
 import { SendingFiles } from "@shikanime-studio/foundation/sending/sending-files";
 import { useState } from "react";
 import { useAnswering } from "../../hooks/requests/useAnswering";
 import { useDay } from "../../hooks/useDay";
 import { useDroppedFiles } from "../../hooks/useDroppedFiles";
 import { useWords } from "../../i18n/messages";
-import { FilePicker } from "../sending/FilePicker";
 import { PickedFiles } from "../sending/PickedFiles";
 import { AnswerFields } from "./AnswerFields";
 
@@ -93,7 +93,8 @@ function AnswerFiles({
         onRemove={(index) => onChoose(files.filter((_, at) => at !== index))}
         picked={files}
       />
-      <FilePicker
+      <StudioFilePicker
+        width="100%"
         label={t(hasSome ? "send.more" : "send.choose")}
         onPick={add}
         variant={hasSome ? "secondary" : "primary"}

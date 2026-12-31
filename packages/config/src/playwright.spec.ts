@@ -5,7 +5,7 @@ import {
 } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { studioBrowserTests } from "./playwright";
+import { studioBrowserTests, unattended } from "./playwright";
 
 const apps = fc.constantFrom(...(Object.keys(developmentPorts) as AppName[]));
 
@@ -33,4 +33,11 @@ it("lets an app add to how its pages are opened, and change the rest", () => {
   });
   expect(fullyParallel).toBe(false);
   expect(workers).toBe(1);
+});
+
+it("waits for longer where nobody watches", () => {
+  const [here, there] = [unattended({}), unattended({ CI: "true" })];
+  expect(there.timeout).toBeGreaterThan(here.timeout);
+  expect(there.expect.timeout).toBeGreaterThan(here.expect.timeout);
+  expect([here.retries, there.retries]).toEqual([0, 1]);
 });

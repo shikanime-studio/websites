@@ -4,8 +4,8 @@ import type {
 } from "@shikanime-studio/support-sdk/contract";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet } from "@effect/atom-react";
+import { useChange } from "@shikanime-studio/foundation/use-change";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
-import { useChange } from "../../hooks/useChange";
 import { useRefusal } from "../../hooks/useRefusal";
 import { useWords } from "../../i18n/messages";
 import { settleTicketAtom, TicketKeys } from "../../rpc/client";

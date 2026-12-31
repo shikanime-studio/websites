@@ -1,7 +1,7 @@
 import type { PageLinkType } from "@shikanime-studio/links-sdk/contract";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { useAtomSet } from "@effect/atom-react";
-import { useChange } from "../../hooks/useChange";
+import { useChange } from "@shikanime-studio/foundation/use-change";
 import { useRefusal } from "../../hooks/useRefusal";
 import { useWords } from "../../i18n/messages";
 import { PageKeys, removeLinkAtom } from "../../rpc/client";

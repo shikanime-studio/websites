@@ -1,6 +1,10 @@
 export { type StudioApp, studioApps, studioSite } from "./apps";
 export { StudioContextMenu } from "./components/editing/StudioContextMenu";
 export { StudioEditableText } from "./components/editing/StudioEditableText";
+export {
+  StudioFilePicker,
+  type StudioFilePickerProps,
+} from "./components/editing/StudioFilePicker";
 export { StudioInlineField } from "./components/editing/StudioInlineField";
 export { AssistantIcon } from "./components/icons/AssistantIcon";
 export { BellIcon } from "./components/icons/BellIcon";
@@ -93,6 +97,8 @@ export { StudioStatus } from "./components/state/StudioStatus";
 export { type StudioStep, StudioSteps } from "./components/state/StudioSteps";
 export { TroubleText, type TroubleWords } from "./components/state/TroubleText";
 export { useElementSize } from "./useElementSize";
+export { type FilePickerOptions, useFilePicker } from "./useFilePicker";
+export { useIsNarrow } from "./useIsNarrow";
 export { useIsOnline } from "./useIsOnline";
 export { useShareSheet } from "./useShareSheet";
 export { useTypedText } from "./useTypedText";

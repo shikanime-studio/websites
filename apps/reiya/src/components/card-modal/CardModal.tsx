@@ -1,7 +1,6 @@
 import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import { Dialog } from "@astryxdesign/core/Dialog";
-import { useMediaQuery } from "@astryxdesign/core/hooks";
-import { StudioIconButton } from "@shikanime-studio/design";
+import { StudioIconButton, useIsNarrow } from "@shikanime-studio/design";
 import { X } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { isOffered } from "../../lib/card";
@@ -19,7 +18,7 @@ interface CardModalProps {
 /** A card over the page: its pictures on one side, what it is on the other. */
 export function CardModal({ card, onClose }: CardModalProps) {
   const t = useWords();
-  const isPhone = useMediaQuery("(max-width: 767.98px)");
+  const isPhone = useIsNarrow();
 
   return (
     <Dialog

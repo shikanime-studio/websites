@@ -65,6 +65,18 @@ const readPhoto = Schema.decodeUnknownEffect(Photo);
 | `if (a) … else if (b) … else if`  | a table, or `switch`                   |
 | `isLoading`, `isSaved`, `isFailed` | one `state: "loading" \| "saved" \| "failed"` |
 
+## What takes long to compute
+
+What computes for longer than a frame, 16 ms on a slow phone, is not done in the
+page. It goes to a web worker that is a small service: one job, a contract of its
+own (`RpcGroup`), nothing shared with others.
+
+- Start it with `connect` of `packages/std/src/worker-service.ts`. It begins with
+  the first question, and ends when it is idle.
+- Copy `shoot-judge-rpcs.ts`, `shoot-judge-server.ts` and `shoot-judge.ts` in
+  `apps/fade/src/lib/shoot`, and `apps/fade/src/workers/shoot-judge.worker.ts`.
+- Measure before you move something. Never send a `postMessage` of your own.
+
 ## Small functions
 
 A function does one thing, and reads as a list of what it does. A part that can

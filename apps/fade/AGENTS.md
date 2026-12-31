@@ -22,6 +22,7 @@ pnpm -C apps/fade test:e2e
 | an effect with sliders | `packages/images/src/engine/plugins/grain.ts` and its test |
 | a rule about edits | `src/lib/edits/marks.ts` and `src/lib/edits/marks.spec.ts` |
 | a keyboard shortcut | `src/hooks/shortcuts/useShortcut.ts` |
+| a service in a web worker | `src/lib/shoot/shoot-judge.ts`, and the skill `write-code` |
 | the words for a failure | `src/lib/failures.ts` |
 
 ## Where things are

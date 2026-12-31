@@ -1,14 +1,14 @@
+import type { Blemish } from "@shikanime-studio/people";
 import type { FnContext } from "effect/reactivity/Atom";
-import { Blemish } from "@shikanime-studio/people";
 import { Effect } from "effect";
-import { fn, keepAlive, make } from "effect/reactivity/Atom";
+import { keepAlive, make } from "effect/reactivity/Atom";
 import { getResult } from "effect/reactivity/AtomRegistry";
 import { editActionAtom } from "../edits/edits-atoms";
 import { foundPeopleAtom } from "../people/people-atoms";
 import { selectedItemAtom } from "../photos/gallery-atoms";
 import { loadedPhotoAtom } from "../photos/loaded-photo-atom";
-import { pictureOf } from "./picture";
-import { colorsOf, spotsFor } from "./retouch";
+import { SpotFinder } from "./spot-finder";
+import { spotFinderRuntime } from "./spot-finder-atoms";
 import { spotsAtom } from "./spots-atom";
 
 /** Enough to see a small spot on a face that fills a tenth of the photo. */
@@ -22,7 +22,7 @@ export const sensitivityAtom = keepAlive(make(0.5));
  * their clothes, as one change. It answers with how many there were, on what,
  * and for which photo.
  */
-export const coverBlemishesAtom = fn(
+export const coverBlemishesAtom = spotFinderRuntime.fn(
   Effect.fnUntraced(function* (on: Blemish.On, get: FnContext) {
     const item = get(selectedItemAtom);
     if (!item) return null;
@@ -33,17 +33,17 @@ export const coverBlemishesAtom = fn(
       overlays: [],
       options: { longEdge: LookLongEdge, plugins: [] },
     });
-    const picture = pictureOf(bitmap);
-    bitmap.close();
+    const { width, height } = photo;
+    const finder = yield* SpotFinder;
+    const found = yield* finder.blemishes(bitmap, {
+      ...{ people, on, photo: { width, height } },
+      ...{ sensitivity: get(sensitivityAtom), spots: get(spotsAtom) },
+    });
     // Someone can have gone on to another photo, whose spots these are not.
     if (get(selectedItemAtom) !== item) return null;
-    const spots = get(spotsAtom);
-    const found = spotsFor(
-      Blemish.find(picture, { people, sensitivity: get(sensitivityAtom), on }),
-      ...([spots, photo, colorsOf(picture)] as const),
-    );
     if (found.length > 0) {
-      get.set(editActionAtom, { _tag: "heal", spots: [...spots, ...found] });
+      const spots = [...get(spotsAtom), ...found];
+      get.set(editActionAtom, { _tag: "heal", spots });
     }
     return { item: item.key, on, count: found.length };
   }),

@@ -4,21 +4,21 @@ import type { FileItem } from "../photos/fs";
 import type { Findings, Kind } from "./shoot";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { PeopleError } from "@shikanime-studio/people";
-import { Effect } from "effect";
-import { keepAlive, make, writable } from "effect/reactivity/Atom";
+import { Effect, Layer } from "effect";
+import { keepAlive, make, runtime, writable } from "effect/reactivity/Atom";
 import { chooseFilesAtom } from "../photos/chosen-atoms";
 import { selectedItemAtom } from "../photos/gallery-atoms";
-import { engineRuntime } from "../photos/photo-engine";
+import { photoEngineLayer } from "../photos/photo-engine";
 import { peopleFinderAtom } from "../plugins/plugin-atoms";
-import { pictureOf } from "../retouch/picture";
 import { openPlaceAtom } from "../ui-atoms";
-import { digestOf, findingsOf } from "./findings";
 import {
   findingsAtom,
   knownAtom,
   shootAtom,
+  shootJudgeLayer,
   sortedShootAtom,
 } from "./findings-atoms";
+import { ShootJudge } from "./shoot-judge";
 import { saveFindings } from "./shoot-store";
 
 /** Enough to see whether eyes in a group are open. */
@@ -57,11 +57,10 @@ const checkPhoto = Effect.fnUntraced(function* (
 ) {
   const file = yield* read;
   const engine = yield* PhotoEngine;
-  const blob = yield* engine.thumbnail({ file, mimeType }, CheckLongEdge);
-  const bitmap = yield* Effect.tryPromise(() => createImageBitmap(blob));
-  const picture = pictureOf(bitmap);
+  const picture = yield* engine.thumbnail({ file, mimeType }, CheckLongEdge);
   const looked = finder
-    ? yield* finder.find(bitmap).pipe(
+    ? yield* Effect.tryPromise(() => createImageBitmap(picture)).pipe(
+        Effect.flatMap(finder.find),
         Effect.map((people) => ({ people, lacksModel: false })),
         Effect.catch((error) => {
           const lacksModel = error instanceof PeopleError.ModelUnavailable;
@@ -74,19 +73,20 @@ const checkPhoto = Effect.fnUntraced(function* (
         }),
       )
     : { people: null, lacksModel: false };
-  if (!finder) bitmap.close();
-  return {
-    findings: findingsOf(picture, looked.people, yield* digestOf(file)),
-    lacksModel: looked.lacksModel,
-  };
+  const judge = yield* ShootJudge;
+  const outlines = looked.people?.outlines ?? null;
+  const findings = yield* judge.look({ picture, file, outlines });
+  return { findings, lacksModel: looked.lacksModel };
 });
+
+const checkRuntime = runtime(Layer.merge(photoEngineLayer, shootJudgeLayer));
 
 /**
  * Looks at the photos that were not, one after the other. Those it is done with
  * are kept when it is stopped, and also when another place is opened.
  */
 export const checkShootAtom = keepAlive(
-  engineRuntime.fn(
+  checkRuntime.fn(
     Effect.fnUntraced(function* (_: void, get: FnContext) {
       const { registry } = get;
       const place = registry.get(openPlaceAtom);

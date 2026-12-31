@@ -41,14 +41,15 @@ sequenceDiagram
   participant C as Cloudflare
   P->>G: types, lint, tests, build
   Note over P: approved and merged
-  Note over G: every two hours
+  Note over G: two hours after the last round
   G->>C: live moves up to main
   C->>C: build the apps that the change is in
   C->>C: apply new migrations to the live database
   C->>C: deploy
 ```
 
-Every two hours, `live.yaml` on GitHub moves the branch `live` up to `main`.
+`live.yaml` on GitHub moves the branch `live` up to `main` when something is
+merged and the last round was two hours ago or more. It also looks every hour.
 Cloudflare builds and deploys from `live`, with Workers Builds:
 
 - A round brings all merges since the last one, in one build for each app. A

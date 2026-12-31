@@ -7,7 +7,8 @@ label: Architecture
 
 Everything that touches a photo happens in the browser. The page keeps React and
 the edits. One web worker reads files and owns the graphics card. Another finds
-the people in a photo, once a mask asks for them.
+the people in a photo, once a mask asks for them. What else takes long is done
+by [small services](#small-services), each in a worker of its own.
 
 ```mermaid
 flowchart LR
@@ -35,6 +36,32 @@ flowchart LR
   ATOMS -->|small photo| FIND
   FIND -->|maps| ATOMS
 ```
+
+## Small services
+
+The page only draws itself. What reads many pixels, or compares many photos, is
+asked of a service in a web worker, so that sliders and scrolling go on.
+
+| Service        | Its one job                                              | Worker                  |
+| -------------- | -------------------------------------------------------- | ----------------------- |
+| `PhotoEngine`  | reads files, draws and exports photos, keeps their notes | `images.worker.ts`      |
+| `PeopleFinder` | finds people and their bodies                            | `people.worker.ts`      |
+| `ObjectFiller` | finds what covers a removed object                       | `filler.worker.ts`      |
+| `ShootJudge`   | looks at the photos of a shoot, and sorts them           | `shoot-judge.worker.ts` |
+| `SpotFinder`   | finds blemishes, lint and people in the background       | `spot-finder.worker.ts` |
+
+- Each has a contract of its own (`RpcGroup`), and shares nothing with the
+  others: what it needs is in the question. So it can be tested, changed and
+  replaced alone.
+- All but `PhotoEngine` use `WorkerService` of `packages/std`. They start with
+  the first question, and go after a minute without one, with their memory.
+- A picture is moved to the worker and not copied. A file goes by reference, and
+  is read there.
+- When a worker breaks, its question fails with `ServiceLost`, the page says so,
+  and the next question gets a new worker.
+
+In a service of Fade, `<name>-rpcs.ts` is the contract, `<name>-server.ts` what
+the worker does, and `<name>.ts` what the page asks.
 
 ## Edits are data
 
