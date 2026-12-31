@@ -2,17 +2,15 @@ import type { PassHolder } from "@shikanime-studio/boites-sdk/boxes";
 import type { Asker } from "@shikanime-studio/foundation/limits/api-limit";
 import type { Settings } from "@shikanime-studio/std";
 import type { Redacted } from "effect";
+import type { StorePolicy } from "./policy";
 import { App, BoxId, MaySchema } from "@shikanime-studio/boites-sdk/boxes";
-import { Clock, Effect, Option, Schema } from "effect";
+import { Clock, Duration, Effect, Option, Schema } from "effect";
 import { seal, unseal } from "./sealed";
 
 /**
  * A pass opens one box for whoever holds it. Boites does not keep it: it says
  * what it is for, and only this server can have signed it.
  */
-
-/** How long a pass works. Whoever asks for the next one is checked again. */
-export const Lasts = 10 * 60_000;
 
 const PassText = Schema.StringFromBase64Url.pipe(
   Schema.decodeTo(
@@ -36,11 +34,13 @@ const Shown = /^Bearer pass~(\S+)$/i;
 export const givePass = Effect.fnUntraced(function* (
   secret: Redacted.Redacted,
   holder: PassHolder,
+  { passLasts }: Pick<StorePolicy, "passLasts">,
 ) {
+  const lasts = Duration.toMillis(passLasts);
   const now = yield* Clock.currentTimeMillis;
-  const text = writeText({ ...holder, until: now + Lasts });
+  const text = writeText({ ...holder, until: now + lasts });
   const sealed = yield* seal(secret, Purpose, text);
-  return { token: `pass~${sealed}`, lasts: Lasts };
+  return { token: `pass~${sealed}`, lasts };
 });
 
 /** Its text, when this server signed it. */

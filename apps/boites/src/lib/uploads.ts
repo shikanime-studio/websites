@@ -546,9 +546,6 @@ export const finish = Effect.fnUntraced(function* (
   return yield* Effect.tapError(place, () => forgetStray(store, storage, row));
 });
 
-/** How many are given up in one go. Each is asked of the storage by itself. */
-const Together = 50;
-
 interface GivenUp {
   readonly row: UploadRow;
   readonly owner: string;
@@ -556,7 +553,7 @@ interface GivenUp {
 
 /** What was given up and is not erased yet, in one box or in all of them. */
 const findGivenUp = (
-  { db }: Store,
+  { db, policy }: Store,
   box: string | undefined,
 ): Effect.Effect<GivenUp[], Unavailable> =>
   attempt(() =>
@@ -572,7 +569,7 @@ const findGivenUp = (
       )
       // A storage that is away should not keep the others waiting each time.
       .orderBy(sql`random()`)
-      .limit(Together),
+      .limit(policy.mostGivenUp),
   );
 
 /** Whether its bytes are gone. A storage that is away is asked another time. */
