@@ -5,8 +5,8 @@ link can look at the files and download them, without an account.
 
 **Live:** <https://transfert.shikanime.studio>
 
-- Up to 50 files and 100 MiB in a transfer. Files that stay in Boites can be of
-  any size.
+- Up to 50 files in a transfer, and 100 MiB. Larger ones are kept in the sender's
+  Boites, for who has room there.
 - A name, a message, a password and an end for each link, which can be changed
   after it was sent.
 - A link can be emailed, and the sender sees how that went for each address.

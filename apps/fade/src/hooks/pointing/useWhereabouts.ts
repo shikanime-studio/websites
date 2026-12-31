@@ -2,9 +2,14 @@ import type { Whereabouts } from "@shikanime-studio/foundation/pointing";
 import type { Key } from "../../lib/pointing/marks";
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomValue } from "@effect/atom-react";
-import * as Pointing from "@shikanime-studio/foundation/pointing";
+import { NodeAttribute } from "@shikanime-studio/design/graph";
 import {
   FoldedAttribute,
+  PanelAttribute,
+  TabAttribute,
+} from "@shikanime-studio/design/tiles";
+import * as Pointing from "@shikanime-studio/foundation/pointing";
+import {
   KeyAttribute,
   SliderAttribute,
   sliderId,
@@ -22,15 +27,13 @@ import {
   isEditGroup,
   placeOf,
 } from "../../lib/workspace/workspaces";
-import { NodeAttribute } from "../edits/useGraphDrag";
 import { PhotoAttribute } from "../photos/usePhotoItems";
-import { TabAttribute } from "../workspace/usePanelDrag";
 import { GroupTabAttribute, ToolAttribute } from "../workspace/useToolDrag";
 import { useWorkspaceSearch } from "../workspace/useWorkspace";
 
 /** A panel or a group of tools: open, behind a tab, or folded. */
 const panel = (id: string): Whereabouts =>
-  ["data-panel", TabAttribute, GroupTabAttribute, FoldedAttribute].map(
+  [PanelAttribute, TabAttribute, GroupTabAttribute, FoldedAttribute].map(
     (by) => ({ by, id }),
   );
 

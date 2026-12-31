@@ -14,7 +14,7 @@ import { developmentSite } from "@shikanime-studio/design/ports";
 import { NotAllowed } from "@shikanime-studio/foundation/access/contract";
 import { BoitesAccessRpcs } from "@shikanime-studio/foundation/boites/contract";
 import { CurrentUser, SignedIn } from "@shikanime-studio/sdk/session";
-import { NotFound } from "@shikanime-studio/vfs";
+import { Full, NotFound } from "@shikanime-studio/vfs";
 import { Effect, Layer, Stream } from "effect";
 import { toWebHandler } from "effect/http/HttpEffect";
 import { RpcSerialization, RpcServer } from "effect/rpc";
@@ -70,6 +70,8 @@ const unasked = () => Effect.die("Transfert does not ask for this");
 export class FakeBoites {
   /** Whether they let Transfert open their files. */
   isAllowed = true;
+  /** Whether there is room for more. */
+  hasRoom = true;
   /** Of every file, as only the real Boites tells them apart. */
   readonly #revision = randomUUID();
   readonly #files: ReadonlyMap<string, Uint8Array>;
@@ -139,6 +141,14 @@ export class FakeBoites {
   readonly #boxes = Layer.merge(
     BoxRpcs.toLayer({
       ...unaskedCalls,
+      makeFolder: ({ id, name }) =>
+        Effect.succeed({ kind: "folder" as const, id, name }),
+      begin: () =>
+        this.hasRoom
+          ? Effect.die("No test sends files to it")
+          : Effect.fail(new Full()),
+      ...{ cancel: () => Effect.void, remove: () => Effect.void },
+      erase: () => Effect.void,
       ...{ box: unasked, keep: unasked, showKept: unasked, letGo: unasked },
       list: ({ id }) => Effect.succeed(this.#within(id)),
       stat: ({ id }) => {

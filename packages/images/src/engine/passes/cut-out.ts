@@ -165,6 +165,21 @@ export const createSidesReader = (
 type SidesGroup = TgpuBindGroup<(typeof sidesLayout)["entries"]>;
 type AroundBuffer = TgpuBuffer<typeof Around> & UniformFlag;
 
+/** Which way a pass looks, and on which side of the mask. */
+function createLooks(root: TgpuRoot) {
+  const lookOf = (step: readonly [number, number], ofMask: number) => {
+    const around: AroundBuffer = root
+      .createBuffer(Around, { step: d.vec2f(...step), ofMask })
+      .$usage("uniform");
+    return root.createBindGroup(aroundLayout, { around });
+  };
+  return {
+    down: lookOf([0, 1], 0),
+    inside: lookOf([1, 0], 1),
+    outside: lookOf([1, 0], 0),
+  };
+}
+
 /** Draws the colors on both sides of a mask, for `shareOf`. */
 export function createSidesStage(
   root: TgpuRoot,
@@ -178,14 +193,7 @@ export function createSidesStage(
     });
   const first = pipelineOf(sidesFragment);
   const again = pipelineOf(againFragment);
-  const bufferOf = (step: readonly [number, number], ofMask: number) => {
-    const around: AroundBuffer = root
-      .createBuffer(Around, { step: d.vec2f(...step), ofMask })
-      .$usage("uniform");
-    return root.createBindGroup(aroundLayout, { around });
-  };
-  const down = bufferOf([0, 1], 0);
-  const across = { inside: bufferOf([1, 0], 1), outside: bufferOf([1, 0], 0) };
+  const looks = createLooks(root);
 
   /** `use` gets the map and the photo, and has to have drawn when it returns. */
   return <Map extends TgpuBindGroup>(
@@ -201,12 +209,13 @@ export function createSidesStage(
     const near = root.createBindGroup(nearLayout, {
       near: half.createView(d.texture2d(d.f32)),
     });
-    for (const [side, group] of [
-      [inside, across.inside],
-      [outside, across.outside],
+    const { down } = looks;
+    for (const [view, look] of [
+      [inside, looks.inside],
+      [outside, looks.outside],
     ] as const) {
-      first.with(map).with(group).withColorAttachment({ view: half }).draw(3);
-      again.with(near).with(down).withColorAttachment({ view: side }).draw(3);
+      first.with(map).with(look).withColorAttachment({ view: half }).draw(3);
+      again.with(near).with(down).withColorAttachment({ view }).draw(3);
     }
     use(
       root.createBindGroup(sidesLayout, {

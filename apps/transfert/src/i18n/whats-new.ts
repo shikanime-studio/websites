@@ -29,6 +29,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Send more than 100 MB from your device",
+        text: "Choose your files as always, and press Get a link. Large ones go through your Boites, where they take room until the link ends. The first time, press Connect Boites.",
+      },
+      fr: {
+        title: "Envoyez plus de 100 Mo depuis votre appareil",
+        text: "Choisissez vos fichiers comme d'habitude, puis demandez un lien. Les plus lourds passent par votre Boites, où ils prennent de la place jusqu'à la fin du lien. La première fois, connectez Boites.",
+      },
+      ja: {
+        title: "端末から 100 MB を超えるファイルを送れます",
+        text: "いつものようにファイルを選んでリンクを作るだけです。大きなファイルは Boites を通り、リンクが終わるまで Boites の容量を使います。初回だけ Boites への接続を許可してください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Send files of any size from Boites",
         text: "Press Choose from Boites and check the files you want, in any folder. The link is ready at once, as nothing is uploaded again. It gives them as they are now, also if you change or delete them later.",
       },

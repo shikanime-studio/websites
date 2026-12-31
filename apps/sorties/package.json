@@ -31,6 +31,7 @@
     "@shikanime-studio/flags": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",
+    "@shikanime-studio/links-sdk": "workspace:*",
     "@shikanime-studio/mcp": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/sorties-sdk": "workspace:*",

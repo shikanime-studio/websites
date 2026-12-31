@@ -23,5 +23,6 @@ StudioHero
 
 ## Good to know
 
-- `figure` puts a picture beside the words, in place of the turning sight.
+- `figure` puts a picture beside the words, in place of the sight, which turns
+  into place as the page opens.
 - Put one main action in it.

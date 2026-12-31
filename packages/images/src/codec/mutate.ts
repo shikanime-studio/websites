@@ -214,6 +214,49 @@ function shift(analysis: Analysis, at: number, delta: number): Analysis {
   };
 }
 
+/** The new length of a segment, or null when it has no room for that. */
+function lengthWrites(
+  { lengthField: id }: Segment,
+  fields: ReadonlyMap<string, Field>,
+  length: number,
+): readonly Write[] | null {
+  const field = id ? fields.get(id) : undefined;
+  if (!field) return [];
+  const bytes = encodeNumber(field.kind, field.endian, length);
+  return bytes && [{ offset: field.offset, bytes }];
+}
+
+/** Cuts the old reservation, and puts the value at the end of its segment. */
+function moveToEnd(
+  analysis: Analysis,
+  field: Field,
+  segment: Segment,
+  value: string,
+  required: number,
+): Relocated | null {
+  const bytes = encodeAscii(value, required);
+  if (!bytes) return null;
+  const { offset, reserved } = field;
+  const at = segment.start + segment.length;
+  // Everything after the cut moves left before the new value is appended at
+  // what is now the segment's end.
+  const removed = shift(analysis, offset + reserved, -reserved);
+  const insertAt = at - reserved;
+  const moved = shift(removed, insertAt, required);
+  const fields = new Map(moved.fields);
+  fields.set(field.id, { ...field, offset: insertAt, reserved: required });
+  const length = segment.length - reserved + required;
+  const writes = lengthWrites(segment, fields, length);
+  return (
+    writes && {
+      analysis: { ...moved, fields },
+      removed: { at: offset, length: reserved },
+      inserted: { at, bytes },
+      writes,
+    }
+  );
+}
+
 /**
  * Grow a value past its reservation: append it at the end of the segment that
  * owns it, shift what follows, and patch the segment's length field.
@@ -230,55 +273,13 @@ function relocate(
   const segment = analysis.segments.find(
     (candidate) => candidate.id === field.segment,
   );
-  if (!segment || !segment.growable) {
-    return Plan.needsRelocation({ id: field.id, required });
-  }
-
-  if (field.reference) {
-    return append(analysis, field, field.reference, segment, value, required);
-  }
-
-  const bytes = encodeAscii(value, required);
-  if (!bytes) return Plan.needsRelocation({ id: field.id, required });
-
-  // The old reservation is cut, so everything after it moves left before the
-  // new value is appended at what is now the segment's end.
-  const at = segment.start + segment.length;
-  const removed = shift(
-    analysis,
-    field.offset + field.reserved,
-    -field.reserved,
-  );
-  const insertAt = at - field.reserved;
-  const moved = shift(removed, insertAt, required);
-
-  const fields = new Map(moved.fields);
-  fields.set(field.id, { ...field, offset: insertAt, reserved: required });
-
-  const writes: Write[] = [];
-  if (segment.lengthField) {
-    const lengthField = fields.get(segment.lengthField);
-    if (lengthField) {
-      const lengthBytes = encodeNumber(
-        lengthField.kind,
-        lengthField.endian,
-        segment.length - field.reserved + required,
-      );
-      if (!lengthBytes) {
-        return Plan.needsRelocation({ id: field.id, required });
-      }
-      writes.push({ offset: lengthField.offset, bytes: lengthBytes });
-    }
-  }
-
-  return Plan.relocated({
-    relocated: {
-      analysis: { ...moved, fields },
-      removed: { at: field.offset, length: field.reserved },
-      inserted: { at, bytes },
-      writes,
-    },
-  });
+  const refuse = Plan.needsRelocation({ id: field.id, required });
+  if (!segment || !segment.growable) return refuse;
+  const { reference } = field;
+  const relocated = reference
+    ? append(analysis, field, reference, segment, value, required)
+    : moveToEnd(analysis, field, segment, value, required);
+  return relocated ? Plan.relocated({ relocated }) : refuse;
 }
 
 /** Room left after a value that moved, so the next few characters fit in place. */
@@ -297,12 +298,10 @@ function append(
   segment: Segment,
   value: string,
   required: number,
-): Plan {
-  const refuse = Plan.needsRelocation({ id: field.id, required });
-  const lengthField = segment.lengthField
-    ? analysis.fields.get(segment.lengthField)
-    : undefined;
-  if (segment.lengthField && !lengthField) return refuse;
+): Relocated | null {
+  if (segment.lengthField && !analysis.fields.has(segment.lengthField)) {
+    return null;
+  }
 
   const at = segment.start + segment.length;
   // TIFF values start on an even offset.
@@ -312,36 +311,31 @@ function append(
   const encoded = encodeAscii(value, reserved);
   const pointer = encodeNumber("u32", field.endian, offset - reference.base);
   const count = encodeNumber("u32", field.endian, reserved);
-  if (!encoded || !pointer || !count) return refuse;
+  if (!encoded || !pointer || !count) return null;
 
   const bytes = new Uint8Array(lead + reserved);
   bytes.set(encoded, lead);
-  const writes: Write[] = [
-    { offset: reference.countAt, bytes: count },
-    { offset: reference.pointerAt, bytes: pointer },
-  ];
-  if (lengthField) {
-    const length = encodeNumber(
-      lengthField.kind,
-      lengthField.endian,
-      segment.length + bytes.length,
-    );
-    // A JPEG segment stops at 64 KiB: past that there is nowhere to grow.
-    if (!length) return refuse;
-    writes.push({ offset: lengthField.offset, bytes: length });
-  }
+  // A JPEG segment stops at 64 KiB: past that there is nowhere to grow.
+  const longer = lengthWrites(
+    segment,
+    analysis.fields,
+    segment.length + bytes.length,
+  );
+  if (!longer) return null;
 
   const moved = shift(analysis, at, bytes.length);
   const fields = new Map(moved.fields);
   fields.set(field.id, { ...field, offset, reserved });
-  return Plan.relocated({
-    relocated: {
-      analysis: { ...moved, fields },
-      removed: { at, length: 0 },
-      inserted: { at, bytes },
-      writes,
-    },
-  });
+  return {
+    analysis: { ...moved, fields },
+    removed: { at, length: 0 },
+    inserted: { at, bytes },
+    writes: [
+      { offset: reference.countAt, bytes: count },
+      { offset: reference.pointerAt, bytes: pointer },
+      ...longer,
+    ],
+  };
 }
 
 /** Build the file the relocation describes; the input view is left untouched. */

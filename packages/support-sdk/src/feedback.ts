@@ -26,6 +26,7 @@ const subjects = {
   accounts: true,
   boites: true,
   fade: true,
+  links: true,
   reiya: true,
   sorties: true,
   support: true,

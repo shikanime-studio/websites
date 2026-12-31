@@ -423,6 +423,56 @@ export const toneCurveAt = (
   tone: number,
 ): CurvedTone => toneCurveOf(control, values)(tone);
 
+type CurvesValue = d.Infer<typeof Curves>;
+
+/** The points of the curve for all colors at once, for each primary. */
+const throughAll = (color: d.v3f, p: CurvesValue): d.v3f => {
+  "use gpu";
+  const tone = std.saturate(color);
+  if (p.bent === 0) {
+    return tone;
+  }
+  let through = d.vec3f(p.y[0]!.x);
+  for (let i = 1; i < Count; i++) {
+    const start = KnotSchema({
+      x: d.vec3f(p.x[i - 1]!.x),
+      y: d.vec3f(p.y[i - 1]!.x),
+      slope: d.vec3f(p.slope[i - 1]!.x),
+    });
+    const end = KnotSchema({
+      x: d.vec3f(p.x[i]!.x),
+      y: d.vec3f(p.y[i]!.x),
+      slope: d.vec3f(p.slope[i]!.x),
+    });
+    through = goOn(tone, through, start, end);
+  }
+  return through;
+};
+
+/** The points of the curves that red, green and blue have of their own. */
+const throughEach = (color: d.v3f, p: CurvesValue): d.v3f => {
+  "use gpu";
+  const tone = std.saturate(color);
+  if (p.bent === 0) {
+    return tone;
+  }
+  let through = d.vec3f(p.y[0]!.yzw);
+  for (let i = 1; i < Count; i++) {
+    const start = KnotSchema({
+      x: p.x[i - 1]!.yzw,
+      y: p.y[i - 1]!.yzw,
+      slope: p.slope[i - 1]!.yzw,
+    });
+    const end = KnotSchema({
+      x: p.x[i]!.yzw,
+      y: p.y[i]!.yzw,
+      slope: p.slope[i]!.yzw,
+    });
+    through = goOn(tone, through, start, end);
+  }
+  return through;
+};
+
 /** Tone curves for all colors, for how bright they are, and each primary. */
 export const curve = defineColorPlugin({
   id: "curve",
@@ -436,27 +486,9 @@ export const curve = defineColorPlugin({
   prepared: { schema: Curves, from: toShaderCurves },
   apply: (color, p) => {
     "use gpu";
-    let through = std.saturate(color);
-    if (p.bent === 1) {
-      const tone = d.vec3f(through);
-      through = d.vec3f(p.y[0]!.x);
-      for (let i = 1; i < Count; i++) {
-        const start = KnotSchema({
-          x: d.vec3f(p.x[i - 1]!.x),
-          y: d.vec3f(p.y[i - 1]!.x),
-          slope: d.vec3f(p.slope[i - 1]!.x),
-        });
-        const end = KnotSchema({
-          x: d.vec3f(p.x[i]!.x),
-          y: d.vec3f(p.y[i]!.x),
-          slope: d.vec3f(p.slope[i]!.x),
-        });
-        through = goOn(tone, through, start, end);
-      }
-    }
     const whole = both(
       color,
-      through,
+      throughAll(color, p),
       d.vec3f(
         curveAt(p.heights[0]!, p.whites.x, color.x),
         curveAt(p.heights[0]!, p.whites.x, color.y),
@@ -464,27 +496,9 @@ export const curve = defineColorPlugin({
       ),
     );
     const all = color.add(whole.sub(color).mul(p.strength.x));
-    let own = std.saturate(all);
-    if (p.bent === 1) {
-      const tone = d.vec3f(own);
-      own = d.vec3f(p.y[0]!.yzw);
-      for (let i = 1; i < Count; i++) {
-        const start = KnotSchema({
-          x: p.x[i - 1]!.yzw,
-          y: p.y[i - 1]!.yzw,
-          slope: p.slope[i - 1]!.yzw,
-        });
-        const end = KnotSchema({
-          x: p.x[i]!.yzw,
-          y: p.y[i]!.yzw,
-          slope: p.slope[i]!.yzw,
-        });
-        own = goOn(tone, own, start, end);
-      }
-    }
     const each = both(
       all,
-      own,
+      throughEach(all, p),
       d.vec3f(
         curveAt(p.heights[1]!, p.whites.y, all.x),
         curveAt(p.heights[2]!, p.whites.z, all.y),

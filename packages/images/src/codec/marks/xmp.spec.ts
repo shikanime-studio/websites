@@ -1,7 +1,7 @@
 import { Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { anyMarks, buildXmp, xmpStyle } from "./marks-fixture";
+import { anyMarks, buildXmp, xmpStyle } from "../../testings/marks";
 import { decodeXmp, readXmp } from "./xmp";
 
 const Rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";

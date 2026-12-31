@@ -69,6 +69,7 @@ variable in the log. The privacy page says how long tickets are kept, so
 | Path                          | What it holds                                         |
 | ----------------------------- | ----------------------------------------------------- |
 | `packages/support-sdk`        | the requests, as schemas                              |
+| `src/platform.ts`             | all that comes from Cloudflare                        |
 | `src/lib/policy.ts`           | the limits and times, each with its variable          |
 | `src/lib/tickets/tickets.ts`  | opens, reads, answers and closes tickets              |
 | `src/lib/tickets/helpers.ts`  | asks Accounts who may treat tickets                   |

@@ -1,7 +1,7 @@
 import { Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { anyMarks, buildXmp, xmpStyle } from "./marks-fixture";
+import { anyMarks, buildXmp, xmpStyle } from "../../testings/marks";
 import { emptyXmp, encodeXmp, fitXmp, setXmp } from "./write-xmp";
 import { readXmp } from "./xmp";
 

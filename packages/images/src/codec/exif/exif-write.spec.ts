@@ -2,13 +2,13 @@ import type { ExifTagEntry } from "./exif";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { wrapJpeg } from "../../testings/exif";
 import {
   AsciiExifType,
   ExifOffsetTagId,
   RationalExifType,
   ShortExifType,
 } from "./exif";
-import { wrapJpeg } from "./exif-fixture";
 import { readExif } from "./exif-read";
 import { keptTags, writeExif } from "./exif-write";
 

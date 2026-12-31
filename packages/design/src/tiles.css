@@ -1,0 +1,180 @@
+/*
+ * `StudioTiles`: panels around a preview, in tiles that people move. Apart from
+ * the other parts, as few apps have them. It goes after `styles.css`.
+ */
+@layer components {
+  .studio-tiles {
+    position: relative;
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .studio-tiles__tile {
+    position: absolute;
+    overflow: hidden;
+    background: var(--color-background-surface);
+  }
+
+  .studio-tiles__open {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .studio-tiles__open[data-held] {
+    opacity: 0.5;
+  }
+
+  /* As high as `BarHeight` in `tiles/grid-boxes.ts`. */
+  .studio-tiles__head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: stretch;
+    height: 28px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .studio-tiles__content {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-color: var(--color-text-secondary) transparent;
+    scrollbar-width: thin;
+  }
+
+  /* What a pointer drags. */
+  .studio-tiles__grip {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .studio-tiles__grip:active {
+    cursor: grabbing;
+  }
+
+  .studio-tiles__grip > svg {
+    flex-shrink: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .studio-tiles__grip > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .studio-tiles__tabs {
+    display: flex;
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+
+  /* It moves on without a bar, which has no room there. */
+  .studio-tiles__row {
+    display: flex;
+    min-width: 0;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  /* With more than fit, a finger along them scrolls, and off them it drags. */
+  .studio-tiles__row[data-over] .studio-tiles__grip {
+    touch-action: pan-x;
+  }
+
+  .studio-tiles__rest {
+    flex: 1 1 0%;
+    min-width: 1rem;
+  }
+
+  .studio-tiles__tab {
+    padding-inline: 0.625rem;
+    border-top: 2px solid transparent;
+    border-right: 1px solid var(--color-border);
+    background: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 5%));
+  }
+
+  .studio-tiles__tab:hover {
+    color: var(--color-text-primary);
+  }
+
+  .studio-tiles__tab[aria-selected="true"] {
+    border-top-color: var(--color-accent);
+    background: none;
+    color: var(--color-text-primary);
+  }
+
+  /* Names are cut before the tabs scroll. An icon can't be. */
+  .studio-tiles__tab[data-look="front"] {
+    min-width: 6rem;
+  }
+
+  .studio-tiles__tab[data-look="named"] {
+    min-width: 4rem;
+  }
+
+  .studio-tiles__tab[data-look="icon"] {
+    flex-shrink: 0;
+  }
+
+  .studio-tiles__bar {
+    align-items: stretch;
+    height: 100%;
+  }
+
+  .studio-tiles__folded {
+    flex-shrink: 0;
+    max-width: 100%;
+    padding-inline: 0.75rem;
+  }
+
+  .studio-tiles__strip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    padding-top: 0.25rem;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+  }
+
+  .studio-tiles__icon {
+    flex-shrink: 0;
+  }
+
+  .studio-tiles__icon svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .studio-tiles__edge {
+    position: absolute;
+    z-index: 10;
+    display: flex;
+  }
+
+  /* An edge between rows is taken hold of from its mark on. All that Astryx
+     keeps for it is 16 high, and would cover half of the titles of a folded
+     tile. */
+  .studio-tiles__edge[data-axis="column"] {
+    clip-path: inset(-7px 0 -3px);
+  }
+
+  .studio-tiles__drop {
+    position: absolute;
+    z-index: 20;
+    border: 2px dashed var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    pointer-events: none;
+  }
+}

@@ -3,8 +3,8 @@ import type { Overlay } from "./overlay";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyGraph } from "../../testings/graph";
 import { GraphSchema, inputOf, overlaysOf } from "./graph";
-import { anyGraph } from "./graph-fixture";
 
 const overlay: fc.Arbitrary<Overlay> = fc.record({
   modules: fc.constantFrom<Overlay["modules"]>({}, { light: { exposure: 1 } }),

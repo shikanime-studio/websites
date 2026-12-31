@@ -19,6 +19,7 @@ All paths are in
 | `src/lib/edits/marks.ts`         | pins, notes and exports on versions, and merging them. Pure |
 | `src/lib/edits/exports.ts` | which version was exported, and whether it changed since. Pure |
 | `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
+| `src/components/edits/StepGraph.tsx` | the steps as a `StudioGraph` of the design system |
 | `src/lib/edits/transactions.ts`  | which step an edit goes to, or starts. Pure         |
 | `src/lib/edits/photo-parts.ts`   | what a photo has once: crop, lens, spots, bends. Pure |
 | `src/lib/edits/edit-commands.ts` | everything that can be done to edits, as data       |
@@ -42,10 +43,6 @@ All paths are in
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
 | `src/lib/photos/step-preview-atoms.ts` | the photo at each step and in each version    |
 | `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
-| `src/lib/edits/graph-layout.ts`  | where the steps and wires of the graph are drawn    |
-| `src/lib/edits/graph-view.ts`    | which part of the graph its panel shows. Pure       |
-| `src/lib/edits/graph-drag.ts`    | where a dragged step goes when it is let go. Pure   |
-| `src/hooks/edits/useGraphDrag.ts` | dragging the graph and its steps, by mouse or finger |
 | `src/lib/workspace/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
 | `src/lib/plugins/plugins.ts`       | the rendering modules there are, in the order they run |
 | `src/lib/plugins/plugin-atoms.ts`  | what plugins add: the modules, places, panels, tools, viewers and drives there are |
@@ -200,10 +197,10 @@ All paths are in
 | `src/lib/workspace/own-tools.tsx` | the tools that Fade comes with |
 | `src/lib/workspace/places.ts` | what a place is, and the list that plugins add them to |
 | `src/lib/workspace/own-places.tsx` | the places that Fade comes with, and what is in their middle |
-| `src/lib/workspace/grid.ts`          | the grid that the panels are in, and all that is done to it. Pure |
-| `src/lib/workspace/grid-boxes.ts`    | where a grid is on screen, and where a dragged panel goes. Pure |
+| `src/lib/workspace/stored-grid.ts`   | the grid of the panels as Fade stores it, today and before. Pure |
 | `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |
 | `src/lib/workspace/layout-atoms.ts`  | the grid of each place, every way to change it, and the ones saved under a name |
+| `src/components/workspace/PanelArea.tsx` | the panels in [the tiles of the design system](../../design/components/tiles.md) |
 | `src/lib/workspace/ready-layouts.ts` | the layouts that Fade offers in each place, and how much room each needs |
 | `src/lib/workspace/own-panels.tsx`        | the panels that Fade comes with                |
 | `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |

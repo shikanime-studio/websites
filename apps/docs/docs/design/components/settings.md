@@ -24,8 +24,8 @@ StudioSetting
   each. `StudioSettingsGroup` gives several of them titles, with `level={3}`.
 - `StudioSettingWay` for a row that leads to another page.
 - `StudioSettingsPanel` in place of the page, in an app with nothing else to set,
-  such as Links. It goes at the end of the header, and brings the theme and the
-  language too.
+  such as the studio site. It goes at the end of the header, and brings the theme
+  and the language too.
 
 ## Options
 

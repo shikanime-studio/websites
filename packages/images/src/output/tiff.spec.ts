@@ -2,10 +2,10 @@ import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { ModelTagId } from "../codec/exif/exif";
+import { anyRows } from "../testings/rows";
+import { readTiff } from "../testings/tiff";
 import { concat } from "./bytes";
-import { anyRows } from "./rows-fixture";
 import { encodeTiff } from "./tiff";
-import { readTiff } from "./tiff-fixture";
 
 const bytes = fc
   .uint8Array({ minLength: 1, maxLength: 60 })

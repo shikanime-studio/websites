@@ -15,6 +15,7 @@ import {
   spotToolAtom,
 } from "../../lib/retouch/retouch-atoms";
 import { spotsAtom } from "../../lib/retouch/spots-atom";
+import { SpotCursor } from "./SpotCursor";
 import { SpotMark } from "./SpotMark";
 
 /** What each spot covers, and where the selected gets its cover. */
@@ -54,6 +55,11 @@ export function SpotMarks() {
       fill="transparent"
       stroke="white"
     >
+      <SpotCursor
+        width={place.width}
+        height={place.height}
+        radius={brushSize * height}
+      />
       {sourced && (
         <path
           d={lineThrough([

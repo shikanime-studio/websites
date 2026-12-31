@@ -1,4 +1,4 @@
-import { StudioKicker } from "@shikanime-studio/design";
+import { PageId, StudioKicker } from "@shikanime-studio/design";
 import { pathIn } from "@shikanime-studio/design/i18n/paths";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { usePageLanguage } from "@shikanime-studio/foundation/use-page-language";
@@ -10,7 +10,7 @@ export function NotFound() {
   const words = useWords();
   const language = usePageLanguage(studio);
   return (
-    <main className="studio-blueprint lost">
+    <main id={PageId} className="studio-blueprint lost">
       <title>{words["lost.title"]}</title>
       <meta content={words.description} name="description" />
       <div className="studio-shell lost__words">

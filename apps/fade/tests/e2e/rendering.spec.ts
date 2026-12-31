@@ -8,16 +8,13 @@ import type {
   Stroke,
   View,
 } from "@shikanime-studio/images";
-import type { RafFixture } from "../../../../packages/images/src/codec/raf/raf-fixture";
+import type { RafFixture } from "@shikanime-studio/images/testings/raf";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { buildRaf, XTrans } from "@shikanime-studio/images/testings/raf";
 import * as fc from "fast-check";
-import {
-  buildRaf,
-  XTrans,
-} from "../../../../packages/images/src/codec/raf/raf-fixture";
 import { LensTag } from "../../../../packages/images/src/codec/raf/raf-lens";
 import {
   coverOf,

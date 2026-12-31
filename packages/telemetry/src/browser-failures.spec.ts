@@ -3,6 +3,7 @@ import * as fc from "fast-check";
 import { expect, it, vi } from "vitest";
 import { takeFailure } from "./browser-failures";
 import { layerWorker } from "./telemetry";
+import { tracingInMemory } from "./testings/tracing-in-memory";
 
 const Firefox =
   "Mozilla/5.0 (Android 15; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0";
@@ -10,7 +11,7 @@ const page = "https://app.test/api/failures";
 
 const telemetry = layerWorker({
   service: "sorties",
-  tracing: { startSpan: () => ({ setAttribute: () => {}, end: () => {} }) },
+  tracing: tracingInMemory().tracing,
 });
 
 async function send(
@@ -40,6 +41,10 @@ const places = fc.array(
   { maxLength: 10 },
 );
 
+/** As JavaScript writes a place in a stack. */
+const frameOf = (place: string): string =>
+  place.replace(/^(\S+) (.+)$/, "    at $1 ($2)");
+
 it("logs the kind, the places and the browser", async () => {
   await fc.assert(
     fc.asyncProperty(kind, places, async (kind, places) => {
@@ -48,13 +53,13 @@ it("logs the kind, the places and the browser", async () => {
       expect(lines).toEqual([
         {
           level: "error",
-          message: "Something failed in a browser",
+          message: `Something failed in a browser (${kind})`,
           "service.name": "sorties",
           trace_id: expect.any(String),
           span_id: expect.any(String),
           "exception.type": kind,
           "exception.message": kind,
-          "exception.stacktrace": places.join("\n"),
+          "exception.stacktrace": [kind, ...places.map(frameOf)].join("\n"),
           "user_agent.name": "Firefox",
           "user_agent.version": "140",
           "user_agent.os.name": "Android",

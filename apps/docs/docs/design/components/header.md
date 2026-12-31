@@ -29,6 +29,7 @@ StudioHeader
 
 ## Good to know
 
+- The first press of Tab shows a key that leads past the header, to the page.
 - In a narrower window the links are icons, so each has both an icon and a word.
 - A page that can't be opened yet stays, greyed, with the reason in its
   `disabledMessage`.

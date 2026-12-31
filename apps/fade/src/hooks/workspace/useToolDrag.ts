@@ -1,17 +1,28 @@
-import type { Box, Point } from "../../lib/workspace/grid-boxes";
+import type { GripOf } from "@shikanime-studio/design/tiles";
+import type { Box, Point } from "@shikanime-studio/design/tiles/grid-boxes";
 import type { ToolTarget } from "../../lib/workspace/panel-atoms";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { targetAt } from "../../lib/workspace/grid-boxes";
+import { usePointerDrag } from "@shikanime-studio/design/tiles";
+import { targetAt } from "@shikanime-studio/design/tiles/grid-boxes";
 import { askedGroupAtom } from "../../lib/workspace/group-atoms";
 import { heldToolAtom, placedAtom } from "../../lib/workspace/panel-atoms";
 import { canChange, groupWith } from "../../lib/workspace/tool-groups";
-import { byFold, usePointerDrag } from "./usePointerDrag";
 import { useToolGroups } from "./useToolGroups";
 
 /** Marks the tab of a group, its tools, and each of those, with their ids. */
 export const GroupTabAttribute = "data-group-tab";
 export const GroupAttribute = "data-tool-group";
 export const ToolAttribute = "data-tool";
+
+/** Only the button that folds it. A finger that starts there scrolls. */
+const byFold: GripOf = ({ target, currentTarget, pointerType }) => {
+  const fold = currentTarget.querySelector("button[aria-expanded]");
+  const isOn =
+    target instanceof Element &&
+    fold?.contains(target) === true &&
+    pointerType !== "touch";
+  return isOn ? fold : null;
+};
 
 /** What takes a tool to a group that is not there yet, in place of an id. */
 export const NewGroup = "new";

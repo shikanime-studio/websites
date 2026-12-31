@@ -54,6 +54,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Heal spots without a mouse",
+        text: "Press Heal spots, then Tab until a circle shows on the photo. The arrow keys move it, and Enter heals what is under it.",
+      },
+      fr: {
+        title: "Corriger les défauts sans souris",
+        text: "Appuyez sur « Corriger des défauts », puis sur Tab jusqu'à voir un cercle sur la photo. Les flèches le déplacent, et Entrée corrige ce qui est dessous.",
+      },
+      ja: {
+        title: "マウスなしでスポットを修正",
+        text: "「スポットを修正」を押し、写真に円が出るまで Tab を押します。矢印キーで動かし、Enter でその下を修正します。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Change an effect by saying what it should do",
         text: "Open an effect in Modules and type what you want under Change it by asking, such as “keep the colors of the light parts”. You see the new version on your photo, and keep it or undo it. An AI model does this: the one of your browser, or one where you sign in.",
       },

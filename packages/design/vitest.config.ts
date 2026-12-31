@@ -6,6 +6,8 @@ const written = "src/components/navigation/StudioHeader.spec.tsx";
 
 // As `componentTests` in `packages/config`, which is built on this package.
 export default defineConfig({
+  // `studio` is what is written by hand, and not `studio.js`, built from it.
+  resolve: { extensions: [".ts", ".tsx", ".mjs", ".js", ".json"] },
   test: {
     projects: [
       {

@@ -12,8 +12,8 @@ In this guide, you send files to someone with a link.
 - You need a Shikanime Studio account.
   [Make one](https://accounts.shikanime.studio/guide/get-started) from your
   Google account. Whoever gets the link needs none.
-- A link holds 50 files at most, and 100 MiB from your device. Files in Boites
-  can be of any size.
+- A link holds 50 files at most. More than 100 MiB from your device needs room in
+  [Boites](https://boites.shikanime.studio/guide), ours or your Google Drive.
 
 ## Choose the files
 
@@ -30,6 +30,8 @@ In this guide, you send files to someone with a link.
 5. To email the link, write an address in **Email it to**. Press **Add** for
    each further one, or paste a whole list. The button then says **Send**.
 6. Press **Get a link** or **Send**. You can look at the files while they're sent.
+   More than 100 MiB from your device goes through your Boites: press **Connect
+   Boites** the first time, and keep the page open until the link is there.
 
 ![The first page, with the button to choose files.](./images/choose-files.webp)
 

@@ -1,5 +1,5 @@
 import { BrowserWorkerRunner } from "@effect/platform-browser";
-import { connectPorts } from "@shikanime-studio/images/port-fixture";
+import { connectPorts } from "@shikanime-studio/images/testings/port";
 import { Effect, Fiber, Layer, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

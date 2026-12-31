@@ -1,10 +1,10 @@
-import type { Color } from "../kernel-fixture";
+import type { Color } from "../../testings/kernel";
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { anyColor } from "../../testings/plugin";
 import { luma } from "../color-math";
 import { valuesOf } from "../plugin";
-import { anyColor } from "../plugin-fixture";
 import {
   amountOf,
   backdrop,

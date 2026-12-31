@@ -1,9 +1,9 @@
 import type { ToolGroup } from "../../lib/workspace/tool-groups";
 import { useAtomSet } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
+import { usePanelDrag } from "@shikanime-studio/design/tiles";
 import { Plus } from "lucide-react";
 import { useGroupTitle } from "../../hooks/workspace/useGroupTitle";
-import { usePanelDrag } from "../../hooks/workspace/usePanelDrag";
 import { GroupTabAttribute, NewGroup } from "../../hooks/workspace/useToolDrag";
 import { useToolGroups } from "../../hooks/workspace/useToolGroups";
 import { useWords } from "../../i18n/messages";

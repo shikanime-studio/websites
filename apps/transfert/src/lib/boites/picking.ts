@@ -7,6 +7,7 @@ import type { PreviewFile } from "@shikanime-studio/preview";
 import type { AppAway } from "@shikanime-studio/sdk/ask";
 import type { Entry, FileEntry, ReadError } from "@shikanime-studio/vfs";
 import type { MessageKey } from "../../i18n/messages";
+import * as Boxes from "@shikanime-studio/boites-sdk/boxes";
 import * as Files from "@shikanime-studio/boites-sdk/files";
 import {
   boitesAccess,
@@ -14,15 +15,18 @@ import {
 } from "@shikanime-studio/foundation/boites/access";
 import { kindOf, mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { Vfs } from "@shikanime-studio/vfs";
-import { Effect, Match, Order, Predicate, Stream } from "effect";
+import { Effect, Layer, Match, Order, Predicate, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { BOITES_SITE } from "../config";
 
 /** Files that someone has in Boites, to send with a link. */
 
-const runtime = Atom.runtime(
-  Files.layer({ site: BOITES_SITE, token: boitesToken }),
+const options = { site: BOITES_SITE, token: boitesToken };
+
+/** What asks Boites for the person who is signed in. */
+export const boitesRuntime = Atom.runtime(
+  Layer.merge(Files.layer(options), Boxes.layer(options)),
 );
 
 /** The top of the files, in the address of the page. */
@@ -44,7 +48,7 @@ const byName = Order.combine(
 
 /** What is in a folder, the folders first, and what it is called. */
 export const folderAtom = Atom.family((way: string) =>
-  runtime.atom(
+  boitesRuntime.atom(
     Effect.gen(function* () {
       // Or it can't be told from files that Boites refuses to show.
       yield* boitesAccess;
@@ -76,7 +80,7 @@ const LargestShown = 10 * 1024 * 1024;
 
 /** The picture in a file of Boites, or null when it has none to show. */
 const pictureAtom = Atom.family((file: FileEntry) =>
-  runtime.atom(
+  boitesRuntime.atom(
     Effect.gen(function* () {
       const type = mediaTypeOf(file.name);
       if (kindOf(type) !== "image" || file.size > LargestShown) return null;

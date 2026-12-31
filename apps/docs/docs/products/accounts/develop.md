@@ -97,13 +97,8 @@ are there:
    `checkout.session.completed`, `checkout.session.async_payment_succeeded` and
    `charge.refunded`.
 
-2. Create the flag, with their id in Accounts:
-
-   ```sh
-   wrangler flagship flags create 022a4cc6-d6d3-4e4a-b8e6-0271836f3c64 \
-     pay-as-you-go --default off \
-     --rule "serve=on; when=targetingKey in [<ID_IN_ACCOUNTS>]"
-   ```
+2. Open the flag to them, as in
+   [Open credit to someone](../../infrastructure/guides/change-cloud-resources.md#open-credit-to-someone).
 
 ## Known pitfalls
 
@@ -118,7 +113,7 @@ are there:
 - Handles are Better Auth's `username` plugin, without its sign-in and its open
   check of what is free. `closedHandlePaths` in `src/lib/handles/` closes both.
 - A new page at the top level of an app that has pages of people needs its name
-  in `reservedHandles`, in `packages/foundation`.
+  in `reservedHandles`, in `packages/accounts-sdk`.
 - The provider keeps the scopes of a token as text inside JSON. Read them with
   the schema in `src/lib/news.ts`.
 - On `localhost` every port shares its cookies, so in development the apps name

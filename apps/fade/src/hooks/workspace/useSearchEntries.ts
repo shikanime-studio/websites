@@ -2,6 +2,7 @@ import type { Whereabouts } from "@shikanime-studio/foundation/pointing";
 import type { SearchEntry as Entry } from "@shikanime-studio/foundation/search";
 import type { LucideIcon } from "lucide-react";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { holdsPreview, spaceOf } from "@shikanime-studio/design/tiles/grid";
 import { crop, slidersOf } from "@shikanime-studio/images";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -50,7 +51,6 @@ import {
 } from "../../lib/icons";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
 import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
-import { holdsPreview, spaceOf } from "../../lib/workspace/grid";
 import { askedGroupAtom } from "../../lib/workspace/group-atoms";
 import {
   isChoosingLayoutAtom,

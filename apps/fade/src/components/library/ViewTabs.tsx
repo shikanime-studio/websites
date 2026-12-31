@@ -26,9 +26,7 @@ export function ViewTabs() {
           label={t(`view.${view}`)}
           // With room for two digits, a photo more moves no other tab.
           endContent={
-            <span className="min-w-[2ch] text-xs tabular-nums opacity-70">
-              {count}
-            </span>
+            <span className="min-w-[2ch] text-xs tabular-nums">{count}</span>
           }
         />
       ))}

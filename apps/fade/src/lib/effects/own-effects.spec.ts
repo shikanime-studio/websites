@@ -1,4 +1,4 @@
-import { anyAddedEffect } from "@shikanime-studio/images/effect-fixture";
+import { anyAddedEffect } from "@shikanime-studio/images/testings/added-effect";
 import { Option } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

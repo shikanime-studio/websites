@@ -51,6 +51,7 @@ const en = {
   "sortie.copyLink": "Copy link",
   "sortie.copied": "Copied",
   "sortie.notCopied": "Could not copy",
+  "sortie.toLinks": "Show on my Links page",
   "sortie.shareTitle": "The link",
   "sortie.shareBody":
     "Anyone with this link can read the date and the place, and join.",
@@ -311,6 +312,7 @@ const fr: Record<keyof typeof en, string> = {
   "sortie.copyLink": "Copier le lien",
   "sortie.copied": "Copié",
   "sortie.notCopied": "Copie impossible",
+  "sortie.toLinks": "Montrer sur ma page Links",
   "sortie.shareTitle": "Le lien",
   "sortie.shareBody":
     "Toute personne ayant ce lien peut voir la date et le lieu, et rejoindre la sortie.",
@@ -579,6 +581,7 @@ const ja: Record<keyof typeof en, string> = {
   "sortie.copyLink": "リンクをコピー",
   "sortie.copied": "コピーしました",
   "sortie.notCopied": "コピーできません",
+  "sortie.toLinks": "Links のページに載せる",
   "sortie.shareTitle": "リンク",
   "sortie.shareBody":
     "このリンクがあれば、誰でも日時と場所を見て参加できます。",

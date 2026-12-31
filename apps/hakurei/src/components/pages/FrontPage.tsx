@@ -1,3 +1,4 @@
+import { PageId } from "@shikanime-studio/design";
 import { Cards } from "../cards/Cards";
 import { Closing } from "../closing/Closing";
 import { Duel } from "../duel/Duel";
@@ -11,7 +12,7 @@ export function FrontPage() {
   return (
     <>
       <Beam />
-      <main>
+      <main id={PageId}>
         <Gate />
         <Cards />
         <Duel />

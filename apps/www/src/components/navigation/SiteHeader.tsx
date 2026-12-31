@@ -1,7 +1,7 @@
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { ComponentType } from "react";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
-import { StudioApps, StudioMark } from "@shikanime-studio/design";
+import { StudioApps, StudioMark, StudioSkip } from "@shikanime-studio/design";
 import { studioSite } from "@shikanime-studio/design/apps";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { pathIn } from "@shikanime-studio/design/i18n/paths";
@@ -35,6 +35,7 @@ export function SiteHeader({ language }: { language: Language }) {
     <>
       <div aria-hidden="true" className="studio-blueprint ground" />
       <header className="studio-header">
+        <StudioSkip />
         <div className="studio-shell studio-header__bar">
           <div className="studio-brand">
             <Tooltip content={shared.home}>

@@ -68,12 +68,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.again": "Send another",
     "send.tooMany": "A link holds up to {count} files. Leave some out.",
     "send.empty": "{name} is empty. Leave it out.",
-    "send.tooLarge":
-      "These files are too large. A link holds up to {limit} from your device.",
+    "send.needsBoites":
+      "More than {limit} from your device goes through your Boites. Connect it to send these files.",
+    "send.noRoom":
+      "More than {limit} from your device goes through Boites, which has no room for it. Make room there, or connect your Google Drive to it.",
     "send.changed":
       "A file in Boites has changed since you chose it. Choose it again.",
     "send.notAllowed":
-      "Transfert needs your permission for your files in Boites. Choose from Boites again to give it.",
+      "Transfert needs your permission for your files in Boites.",
     "send.full":
       "Your links hold as much as they can. Revoke one, or wait for one to expire.",
     "send.studioFull":
@@ -232,12 +234,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.again": "Envoyer autre chose",
     "send.tooMany": "Un lien contient jusqu'à {count} fichiers. Retirez-en.",
     "send.empty": "{name} est vide. Retirez-le.",
-    "send.tooLarge":
-      "Ces fichiers sont trop lourds. Un lien contient jusqu'à {limit} de votre appareil.",
+    "send.needsBoites":
+      "Au-delà de {limit}, les fichiers de votre appareil passent par votre Boites. Connectez-la pour les envoyer.",
+    "send.noRoom":
+      "Au-delà de {limit}, les fichiers de votre appareil passent par Boites, qui n'a pas assez de place. Faites-y de la place, ou connectez-y votre Google Drive.",
     "send.changed":
       "Un fichier a changé dans Boites depuis votre choix. Choisissez-le de nouveau.",
     "send.notAllowed":
-      "Transfert a besoin de votre autorisation pour vos fichiers dans Boites. Choisissez de nouveau dans Boites pour la donner.",
+      "Transfert a besoin de votre autorisation pour vos fichiers dans Boites.",
     "send.full":
       "Vos liens sont pleins. Révoquez-en un, ou attendez qu'il expire.",
     "send.studioFull":
@@ -390,12 +394,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.tooMany":
       "1 つのリンクで送れるのは {count} 件までです。ファイルを減らしてください。",
     "send.empty": "{name} は空のファイルです。外してください。",
-    "send.tooLarge":
-      "ファイルが大きすぎます。1 つのリンクで端末から送れるのは {limit} までです。",
+    "send.needsBoites":
+      "端末から {limit} を超えるファイルは Boites を通して送ります。送るには Boites に接続してください。",
+    "send.noRoom":
+      "端末から {limit} を超えるファイルは Boites を通して送りますが、空き容量が足りません。Boites の容量を空けるか、Google ドライブを接続してください。",
     "send.changed":
       "選んだあとで Boites のファイルが変わりました。もう一度選んでください。",
-    "send.notAllowed":
-      "Boites のファイルを使うには許可が必要です。もう一度「Boites から選ぶ」を開いて許可してください。",
+    "send.notAllowed": "Boites のファイルを使うには許可が必要です。",
     "send.full":
       "リンクの容量がいっぱいです。どれかを無効にするか、期限が切れるまでお待ちください。",
     "send.studioFull":

@@ -1,4 +1,4 @@
-import { PreviewId } from "../../lib/workspace/panels";
+import { PreviewId } from "@shikanime-studio/design/tiles/panels";
 import { usePanels } from "../workspace/usePanels";
 import { useDetails } from "./useDetails";
 

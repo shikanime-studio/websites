@@ -1,6 +1,6 @@
-import type { Page } from "@playwright/test";
+import type { Page, TestInfo } from "@playwright/test";
 import { Buffer } from "node:buffer";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync, truncateSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
@@ -50,6 +50,15 @@ async function choose(page: Page, files: readonly File[]) {
   }
   await dialog.getByRole("button", { name: /^Add / }).click();
 }
+
+/** Two that would each fit in a link of Transfert, and don't together. */
+const large = (testInfo: TestInfo) =>
+  ["one.bin", "two.bin"].map((name) => {
+    const path = testInfo.outputPath(name);
+    writeFileSync(path, "");
+    truncateSync(path, 60 * 1024 * 1024);
+    return { name, path };
+  });
 
 const linkIn = async (page: Page) => {
   const link = page.getByText(/\/t\/[a-z0-9]{20}$/).first();
@@ -134,5 +143,54 @@ test("files of Boites are sent with a link, and stay there", async ({
       .toBe(404);
     await page.goto(developmentSite("boites"));
     await expect(page.getByText(second.name).first()).toBeVisible(slow);
+  });
+});
+
+test("files too large for Transfert go through Boites, and stay with the link", async ({
+  browser,
+}, testInfo) => {
+  test.setTimeout(600_000);
+  const sender = await person(browser);
+  const { page } = sender;
+  await enterApp(sender, "boites");
+  await giveRoom(sender);
+  await enterApp(sender, "transfert");
+  const files = large(testInfo);
+  await page
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles(files.map(({ path }) => path));
+  await page.getByRole("button", { name: "Get a link" }).click();
+  const asking = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Connect Boites" }).click(slow);
+  await answer(await asking, "Allow");
+  const link = await linkIn(page);
+
+  await test.step("who has the link gets them", async () => {
+    const context = await ownBrowser(browser);
+    const other = await context.newPage();
+    await other.goto(link, { waitUntil: "networkidle" });
+    await expect(
+      other.getByRole("button", { name: /^Download all/ }),
+    ).toBeDisabled();
+    for (const [at, { name, path }] of files.entries()) {
+      const saving = other.waitForEvent("download");
+      await other.evaluate(
+        (address) => {
+          window.location.href = address;
+        },
+        `/api${new URL(link).pathname}/${String(at)}`,
+      );
+      const saved = await saving;
+      expect(saved.suggestedFilename()).toBe(name);
+      expect(statSync(await saved.path()).size).toBe(statSync(path).size);
+    }
+    await context.close();
+  });
+
+  await test.step("their own files in Boites are as before", async () => {
+    await page.goto(developmentSite("boites"));
+    await expect(page.getByText(/MB of/).first()).toBeVisible(slow);
+    await expect(page.getByText(/^Transfert [a-z0-9]{20}$/)).toHaveCount(0);
   });
 });

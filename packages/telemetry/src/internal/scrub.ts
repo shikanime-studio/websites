@@ -33,18 +33,40 @@ const CodeEnding = /\.[cm]?[jt]sx?$/;
 const BeforeFile = /[/(@]/;
 
 /**
+ * A file of an address, without its folders: those can name a person. Nor the
+ * version that the dev server puts after its name.
+ */
+export const bareFile = (address: string): string => {
+  const [file = ""] = (address.split(BeforeFile).at(-1) ?? "").split("?");
+  return file;
+};
+
+const InAssets = /(?:^|[/(@])assets\/[^/]*$/;
+
+/**
+ * With the folder that every build puts its files in, as Cloudflare needs it to
+ * find the line that we wrote.
+ */
+export const builtFile = (address: string): string => {
+  const file = bareFile(address);
+  return InAssets.test(address) ? `assets/${file}` : file;
+};
+
+/**
  * The file and position that a frame ends with. Taken apart in steps, as one
  * pattern for all of it takes very long on a text made to be slow.
  */
-function placeOf(frame: string): string | null {
+function placeOf(
+  frame: string,
+  fileOf: (address: string) => string,
+): string | null {
   const position = Position.exec(frame);
   if (!position) return null;
   const [, row, column] = position;
   const address = frame.slice(0, position.index).split(" ").at(-1) ?? "";
-  // The dev server puts a version after the name.
-  const [file = ""] = (address.split(BeforeFile).at(-1) ?? "").split("?");
+  const file = bareFile(address);
   return CodeFile.test(file) && CodeEnding.test(file)
-    ? `${file}:${row}:${column}`
+    ? `${fileOf(address)}:${row}:${column}`
     : null;
 }
 
@@ -73,10 +95,10 @@ function framesOf(stack: string): readonly string[] {
 }
 
 /** Where in the code an error was: each file and line, without its message. */
-export const placesOf = (stack: string): string =>
+export const placesOf = (stack: string, fileOf = bareFile): string =>
   framesOf(stack)
     .flatMap((frame) => {
-      const place = placeOf(frame);
+      const place = placeOf(frame, fileOf);
       if (place === null) return [];
       const [, chrome, firefox] = FrameName.exec(frame) ?? [];
       const name = (chrome ?? firefox ?? "?").slice(0, MostName);

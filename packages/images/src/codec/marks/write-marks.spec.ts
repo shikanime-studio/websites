@@ -2,7 +2,14 @@ import type { Marks } from "./marks";
 import { Effect, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { buildTiff } from "../exif/exif-fixture";
+import { buildTiff } from "../../testings/exif";
+import {
+  anyMarks,
+  buildJpeg,
+  buildXmp,
+  saidOf,
+  xmpStyle,
+} from "../../testings/marks";
 import { readDirectory } from "../tiff-directory";
 import { notesOfJpeg } from "./jpeg-notes";
 import {
@@ -11,13 +18,6 @@ import {
   RatingTagId,
   StarCounts,
 } from "./marks";
-import {
-  anyMarks,
-  buildJpeg,
-  buildXmp,
-  saidOf,
-  xmpStyle,
-} from "./marks-fixture";
 import { readMarks } from "./read-marks";
 import {
   changeBetween,

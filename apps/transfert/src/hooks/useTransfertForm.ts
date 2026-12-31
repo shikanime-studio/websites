@@ -25,7 +25,7 @@ const useEraseOld = () =>
   }, []);
 
 /** What was chosen and written so far, whichever page shows. */
-function useKeptForm(maxBytes: number) {
+function useKeptForm() {
   const [phase, setPhase] = useAtom(phaseAtom);
   const [picked, setPicked] = useAtom(pickedAtom);
   const [draft, setDraft] = useAtom(draftAtom);
@@ -35,7 +35,7 @@ function useKeptForm(maxBytes: number) {
     ...{ phase, setPhase, picked, draft, setDraft, handed },
     choose: (files: readonly ChosenFile[]) => {
       setPicked(files);
-      setPhase((current) => reduce(current, { _tag: "pick", files, maxBytes }));
+      setPhase((current) => reduce(current, { _tag: "pick", files }));
     },
     /** Starts again with what an app handed over. */
     take: (next: Handed) => {
@@ -43,7 +43,7 @@ function useKeptForm(maxBytes: number) {
       setHanded(next);
       setDraft({ ...noDraft, title, message });
       setPicked(files);
-      setPhase(reduce(Phase.Idle(), { _tag: "pick", files, maxBytes }));
+      setPhase(reduce(Phase.Idle(), { _tag: "pick", files }));
     },
     forget: () => {
       setPicked([]);
@@ -96,8 +96,8 @@ function useUpload({
  * The files that someone is about to send and what they say of them, up to the
  * link. What another app handed over, if anything, is in place from the start.
  */
-export function useTransfertForm(maxBytes: number, arrived: Handed | null) {
-  const form = useKeptForm(maxBytes);
+export function useTransfertForm(arrived: Handed | null) {
+  const form = useKeptForm();
   const { phase, setPhase, picked, draft, setDraft, handed } = form;
   useEraseOld();
   useArrival(arrived, form);

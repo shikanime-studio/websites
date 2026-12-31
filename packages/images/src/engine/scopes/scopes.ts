@@ -146,20 +146,21 @@ export function brightnessOf(
 const FullOfColumn = 24;
 const FullOfFrame = 1500;
 
+/** Counts are read once the GPU is done, and then let go. */
+const newCounts = (root: TgpuRoot, length: number) =>
+  root.createBuffer(d.arrayOf(d.atomic(d.u32), length)).$usage("storage");
+
+async function readOnce(counts: ReturnType<typeof newCounts>) {
+  try {
+    return await counts.read();
+  } finally {
+    counts.destroy();
+  }
+}
+
 export function createScopesStage(root: TgpuRoot) {
   const levels = root.createComputePipeline({ compute: countLevels });
   const colors = root.createComputePipeline({ compute: countColors });
-
-  /** Counts are read once the GPU is done, and then let go. */
-  const newCounts = (length: number) =>
-    root.createBuffer(d.arrayOf(d.atomic(d.u32), length)).$usage("storage");
-  const read = async (counts: ReturnType<typeof newCounts>) => {
-    try {
-      return await counts.read();
-    } finally {
-      counts.destroy();
-    }
-  };
 
   return async (
     image: WorkingTexture,
@@ -175,19 +176,19 @@ export function createScopesStage(root: TgpuRoot) {
     const pixels = width * height;
 
     const countWaveform = async () => {
-      const counts = newCounts(Cells * Channels);
+      const counts = newCounts(root, Cells * Channels);
       levels
         .with(root.createBindGroup(waveformLayout, { source, counts }))
         .dispatchWorkgroups(...groups);
       const column = pixels / ScopeSize;
-      return brightnessOf(await read(counts), column, FullOfColumn);
+      return brightnessOf(await readOnce(counts), column, FullOfColumn);
     };
     const countVectorscope = async () => {
-      const counts = newCounts(Cells);
+      const counts = newCounts(root, Cells);
       colors
         .with(root.createBindGroup(vectorscopeLayout, { source, counts }))
         .dispatchWorkgroups(...groups);
-      return brightnessOf(await read(counts), pixels, FullOfFrame);
+      return brightnessOf(await readOnce(counts), pixels, FullOfFrame);
     };
 
     // Both are sent to the GPU before the first is waited for.

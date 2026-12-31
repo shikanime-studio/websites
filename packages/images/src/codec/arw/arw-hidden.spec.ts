@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { buildArw } from "../../testings/arw";
 import { ArwDataView, ArwTag } from "./arw";
-import { buildArw } from "./arw-fixture";
 import { readHiddenTags, withNoise } from "./arw-hidden";
 
 const key = fc.nat(0x7fffffff);

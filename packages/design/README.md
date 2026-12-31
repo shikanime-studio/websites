@@ -18,11 +18,15 @@ measures that it has no word for begin with `--studio-`.
 | Text     | `src/prose.css`        | Written pages, with `.prose`: Docs, and the guides of apps  |
 | Reading  | `src/reading.css`      | What `StudioReading` puts around them: the lists of pages   |
 | Theme    | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
+| Tiles    | `src/tiles.css`        | `StudioTiles`, for an app that has them, after `styles.css` |
+| Graph    | `src/graph.css`        | `StudioGraph`, for an app that has it, after `styles.css` |
 | Styles   | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | Marks    | `src/marks.ts`         | The logo of each product                                    |
 | React    | `src/components/`      | Header, path, tabs, panels, states, pages, settings, logo   |
 | Words    | `src/i18n/`            | The languages, and the words of the shared parts            |
 | Settings | `src/settings/`        | The settings page of every app, and the theme               |
+| Tiles    | `src/tiles/`           | Panels in tiles that people move: the grid, and where it is |
+| Graph    | `src/graph/`           | Steps with branches: the places, the drawing, and dragging |
 | Router   | `src/router/`          | How an app moves between its pages without reloading        |
 | Build    | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land   |
 
@@ -334,7 +338,7 @@ import {
 - The theme and the language are each one cookie for all of `shikanime.studio`.
   The server writes them on `<html>`, so nothing flashes, and a page that comes
   back into view takes up what was chosen in another app.
-- The studio site, Links and Docs have nothing of their own to set:
+- The studio site and Docs have nothing of their own to set:
   `StudioSettingsPanel` opens over the page, and `StudioWrittenHead` goes in the
   head, as their pages are written when they are built.
 - `testSharedSettings` of `packages/config/settings-page` checks all of it in an
@@ -370,7 +374,7 @@ closes.
 
 So does how a page is looked at: its tab, filter or order. `useViewInAddress`
 keeps one of these, and a change takes the place of the one before, so going back
-leaves the page. "What the address says" in `AGENTS.md` has the rules.
+leaves the page. The skill `add-page` has the rules.
 
 A document that does load, on the site or in links, gets the same transition
 from `parts.css`.
@@ -408,8 +412,8 @@ is signed out, before it is known.
   under the same header. `StudioLoading` waits 0.2 s, so that what is quick does
   not flash.
 - An outline is as tall as what takes its place, so that nothing below it moves.
-  Where that is not known, what is below waits too ("Nothing jumps" in the root
-  `AGENTS.md`).
+  Where that is not known, what is below waits too ("Nothing jumps" in the
+  skill `add-page`).
 - `useStudioUser()` is `undefined` until it is known who is there. That is
   loading, not signed out.
 

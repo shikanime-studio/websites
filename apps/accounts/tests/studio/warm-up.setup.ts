@@ -11,6 +11,7 @@ const pages: Partial<Record<AppName, readonly string[]>> = {
   accounts: ["/login", "/settings", "/consent"],
   boites: ["/bin", "/settings"],
   fade: ["/?new=true"],
+  links: ["/shikanime"],
   reiya: ["/explore"],
   support: ["/inbox"],
 };
@@ -23,8 +24,7 @@ for (const app of Object.keys(developmentPorts).filter(isApp)) {
   setup(`the dev server compiles ${app}`, async ({ context, page }) => {
     await leaveGoogleOut(context);
     for (const path of ["/", ...(pages[app] ?? []), "/"]) {
-      const address = app === "links" ? "/shikanime" : path;
-      await page.goto(`${developmentSite(app)}${address}`, {
+      await page.goto(`${developmentSite(app)}${path}`, {
         waitUntil: "networkidle",
       });
     }

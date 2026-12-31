@@ -16,7 +16,8 @@ The apps are free. We don't sell anything in them, and we don't show ads.
 ## Your account
 
 You can use Fade, Reiya, Links and Docs without an account. Sending files with
-Transfert, keeping them in Boites and planning in Sorties need one. Sending
+Transfert, keeping them in Boites, planning in Sorties and making a page in
+Links need one. Sending
 them to someone who asked you with a link does not.
 
 - You sign in with Google. Keep your Google account safe, since it opens ours.

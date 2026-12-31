@@ -1,8 +1,8 @@
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { anyColor, anyLevel } from "../../testings/plugin";
 import { hueColor, hueRgb } from "../color-math";
-import { anyColor, anyLevel } from "../plugin-fixture";
 import {
   brightnessOf,
   chromaAt,

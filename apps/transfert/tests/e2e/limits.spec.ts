@@ -4,6 +4,7 @@ import { truncateSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
+import { FakeBoites } from "../testings/boites";
 import { refuseCalls } from "../testings/calls";
 import { signIn } from "../testings/people";
 import { getLink, openSending, ready } from "../testings/sending";
@@ -72,9 +73,14 @@ test("a file without anything in it is named, and holds up the others", async ({
   await expect(ready(page)).toBeVisible();
 });
 
-test("files that are too large together are refused, with the limit", async ({
+test("files that are too large together need room in Boites, and leave to use it", async ({
   page,
+  context,
 }, testInfo) => {
+  const boites = new FakeBoites({});
+  boites.isAllowed = false;
+  boites.hasRoom = false;
+  await boites.serve(context);
   // Two that would each fit.
   const large = ["one", "two"].map((name) => {
     const path = testInfo.outputPath(`${name}.bin`);
@@ -83,8 +89,16 @@ test("files that are too large together are refused, with the limit", async ({
     return path;
   });
   await input(page).setInputFiles(large);
-  await expect(page.getByText("These files are too large.")).toBeVisible();
-  await expect(page.getByText(/up to 100\s?MB/)).toBeVisible();
+  await getLink(page).click();
+  const problem = page.getByRole("alert");
+  await expect(problem).toContainText("goes through your Boites");
+  const opened = context.waitForEvent("page");
+  await problem.getByRole("button", { name: "Connect Boites" }).click();
+  boites.isAllowed = true;
+  await opened;
+  // Once it is allowed they go by themselves.
+  await expect(problem).toContainText(/^More than 100\s?MB .* has no room/);
+  await expect(getLink(page)).toBeEnabled();
   await sendsWhatFits(page);
 });
 

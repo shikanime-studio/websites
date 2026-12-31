@@ -14,7 +14,6 @@ import {
   layersIn,
   mapSteps,
   nodeOf,
-  placeBeside,
   placesIn,
   stepsIn,
   withNewIds,
@@ -117,35 +116,6 @@ describe("nodeOf", () => {
         const found = placesIn(steps).filter((id) => nodeOf(steps, id));
         expect(found).toHaveLength(nodes.length);
       }),
-    );
-  });
-});
-
-describe("placeBeside", () => {
-  const move = (steps: Graph, id: string, after: string) => {
-    const moved = stepsIn(steps).filter((step) => step.id === id);
-    const rest = filterSteps(steps, (step) => step.id !== id);
-    return insertAfter(rest, moved, after);
-  };
-
-  it("goes one place at a time, and back again", async () => {
-    await fc.assert(
-      fc.property(
-        anyGraph,
-        fc.nat(),
-        fc.constantFrom(-1 as const, 1 as const),
-        (steps, index, by) => {
-          const all = stepsIn(steps);
-          const { id } = all[index % all.length]!;
-          const after = placeBeside(steps, id, by);
-          if (after === undefined) return;
-          const moved = move(steps, id, after);
-          expect(stepsIn(moved)).toHaveLength(all.length);
-          expect(moved).not.toEqual(steps);
-          const back = placeBeside(moved, id, by === 1 ? -1 : 1)!;
-          expect(move(moved, id, back)).toEqual(steps);
-        },
-      ),
     );
   });
 });

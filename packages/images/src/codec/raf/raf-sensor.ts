@@ -209,6 +209,42 @@ export function readRafSensor(
   }
 }
 
+type Tags = ReturnType<typeof headerTags>;
+
+/** Which color each pixel of a square of 6 measures. */
+function patternIn(
+  header: DataView,
+  at: number | undefined,
+  layout: readonly number[],
+): readonly number[] {
+  if (at === undefined) {
+    return patternOf(layout.map((color) => LayoutColors[color & 3]!));
+  }
+  // Stored backwards.
+  return Array.from({ length: 36 }, (_, i) => header.getUint8(at + 35 - i) & 3);
+}
+
+/** The part of the sensor that the photo is of. */
+function cropOf(
+  header: DataView,
+  tags: Tags,
+  { width, height }: { readonly width: number; readonly height: number },
+): SensorImage["crop"] {
+  const pair = (tag: number): [number, number] | null => {
+    const at = tags.get(tag);
+    return at === undefined
+      ? null
+      : [header.getUint16(at), header.getUint16(at + 2)];
+  };
+  const [y, x] = pair(HeaderTag.cropOrigin) ?? [0, 0];
+  const [down, across] = pair(HeaderTag.croppedSize) ?? [height, width];
+  return {
+    ...{ x, y },
+    width: Math.min(across, width - x),
+    height: Math.min(down, height - y),
+  };
+}
+
 function sensorOf(
   view: DataView,
   header: DataView,
@@ -221,49 +257,23 @@ function sensorOf(
   if (!layout) return Result.fail("diagonal");
 
   const { width, height, bits, black, lens } = block;
-  const patternAt = tags.get(HeaderTag.pattern);
-  const pattern =
-    patternAt === undefined
-      ? patternOf(layout.map((color) => LayoutColors[color & 3]!))
-      : // Stored backwards.
-        Array.from(
-          { length: 36 },
-          (_, i) => header.getUint8(patternAt + 35 - i) & 3,
-        );
+  const pattern = patternIn(header, tags.get(HeaderTag.pattern), layout);
   const whiteBalance = readBalance(
     block,
     header,
     tags.get(HeaderTag.whiteBalance),
   );
   if (!whiteBalance) return Result.fail("malformed");
-  const pixels = readPixels(cfa, block, pattern);
-  const image = Result.map(pixels, (data): SensorImage => {
-    const pair = (tag: number): [number, number] | null => {
-      const at = tags.get(tag);
-      return at === undefined
-        ? null
-        : [header.getUint16(at), header.getUint16(at + 2)];
-    };
-    const [y, x] = pair(HeaderTag.cropOrigin) ?? [0, 0];
-    const cropped = pair(HeaderTag.croppedSize) ?? [height, width];
-    return {
-      width,
-      height,
-      data,
-      crop: {
-        x,
-        y,
-        width: Math.min(cropped[1], width - x),
-        height: Math.min(cropped[0], height - y),
-      },
-      pattern,
-      black,
+  const image = Result.map(
+    readPixels(cfa, block, pattern),
+    (data): SensorImage => ({
+      ...{ width, height, data, pattern, black, whiteBalance },
+      crop: cropOf(header, tags, block),
       white: 2 ** bits - 1,
-      whiteBalance,
       colorMatrix: rafToSrgb(readModel(view)),
       ...lens,
-    };
-  });
+    }),
+  );
   return Result.filterOrFail(
     image,
     isSensible,

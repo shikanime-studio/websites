@@ -57,7 +57,7 @@ function Place({ lines }: { lines: readonly Line[] }) {
           <Mark
             key={key}
             aria-label={t(`market.${_tag}Line`)}
-            className={`block no-underline ${_tag === "added" ? "bg-surface font-semibold" : "opacity-60"}`}
+            className={`block no-underline ${_tag === "added" ? "bg-surface font-semibold" : "opacity-80"}`}
           >
             {line}
           </Mark>

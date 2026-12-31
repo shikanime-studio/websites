@@ -1,7 +1,12 @@
 import { studioApp } from "@shikanime-studio/config/vite";
+import { legalTexts } from "@shikanime-studio/foundation/legal/vite";
+import { guide } from "@shikanime-studio/guide/vite";
 import { defineConfig } from "vite";
-import { handles, pageOf } from "./src/lib/profiles";
 
 export default defineConfig({
-  plugins: [studioApp({ app: "links", pages: handles.map(pageOf) })],
+  plugins: [
+    studioApp({ app: "links" }),
+    guide({ folder: new URL("guide/", import.meta.url), base: "/guide" }),
+    legalTexts(),
+  ],
 });
