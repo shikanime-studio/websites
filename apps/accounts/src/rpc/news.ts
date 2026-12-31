@@ -6,13 +6,10 @@ import {
 } from "@shikanime-studio/accounts-sdk/news";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
-import { waitUntil } from "cloudflare:workers";
 import { Clock, Effect, Layer } from "effect";
 import { identity } from "../lib/auth";
 import { SITE } from "../lib/config";
-import { createD1Database } from "../lib/db";
 import { decided } from "../lib/decided";
-import { mailer } from "../lib/email/mailer";
 import { emailNews } from "../lib/email/news-email";
 import { unsubscribing } from "../lib/email/unsubscribing";
 import { appOf, newsOf, readNews, switchNews, tellNews } from "../lib/news";
@@ -20,13 +17,14 @@ import { emailPolicy, newsPolicy, pushPolicy } from "../lib/policy";
 import { showOnDevices } from "../lib/push/devices";
 import { sender } from "../lib/push/sender";
 import { telemetry } from "../lib/telemetry";
+import { mailer, openDatabase, waitUntil } from "../platform";
 
 const now = Effect.map(Clock.currentTimeMillis, (at) => new Date(at));
 
 const fromApp = Layer.succeed(FromApp, (call, { headers: { authorization } }) =>
   now.pipe(
     Effect.flatMap((at) =>
-      Effect.promise(() => appOf(createD1Database(), authorization, at)),
+      Effect.promise(() => appOf(openDatabase(), authorization, at)),
     ),
     Effect.flatMap((app) =>
       app
@@ -41,25 +39,23 @@ const handlers = NewsRpcs.toLayer({
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
       const following = { ...(yield* decided(newsPolicy)), now: yield* now };
-      return yield* Effect.promise(() =>
-        newsOf(createD1Database(), id, following),
-      );
+      return yield* Effect.promise(() => newsOf(openDatabase(), id, following));
     }),
   readNews: ({ ids }) =>
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
       const at = yield* now;
-      yield* Effect.promise(() => readNews(createD1Database(), id, ids, at));
+      yield* Effect.promise(() => readNews(openDatabase(), id, ids, at));
     }),
   switchNews: ({ app, state }) =>
     Effect.flatMap(CurrentUser, ({ id }) =>
-      Effect.promise(() => switchNews(createD1Database(), id, app, state)),
+      Effect.promise(() => switchNews(openDatabase(), id, app, state)),
     ),
   tellNews: (told) =>
     Effect.gen(function* () {
       const app = yield* CallingApp;
       const at = yield* now;
-      const db = createD1Database();
+      const db = openDatabase();
       const { keptFor } = yield* decided(newsPolicy);
       const showing = yield* decided(pushPolicy);
       const mailing = yield* decided(emailPolicy);

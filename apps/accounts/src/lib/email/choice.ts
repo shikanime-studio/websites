@@ -1,10 +1,10 @@
 import type { EmailNewsChoice } from "@shikanime-studio/accounts-sdk/email-news";
-import type { Db } from "../news";
+import type { Database } from "@shikanime-studio/platform";
 import { eq } from "drizzle-orm";
 import { users, userSettings } from "../../schema";
 
 /** Whether someone gets news by email, and has an address that is theirs. */
-export async function readEmailNews(db: Db, userId: string) {
+export async function readEmailNews(db: Database.Db, userId: string) {
   const [found] = await db
     .select({
       verified: users.emailVerified,
@@ -22,7 +22,7 @@ export async function readEmailNews(db: Db, userId: string) {
 }
 
 export async function setEmailNews(
-  db: Db,
+  db: Database.Db,
   userId: string,
   { state, language }: EmailNewsChoice,
   now: Date,
@@ -38,7 +38,10 @@ export async function setEmailNews(
 }
 
 /** For who followed the link of an email, which only ends them. */
-export async function stopEmailNews(db: Db, userId: string): Promise<void> {
+export async function stopEmailNews(
+  db: Database.Db,
+  userId: string,
+): Promise<void> {
   await db
     .update(userSettings)
     .set({ emailNewsSince: null })

@@ -1,7 +1,8 @@
+import type { Database } from "@shikanime-studio/platform";
 import { applyMigrations } from "@shikanime-studio/config/apply-migrations";
+import { openD1 } from "@shikanime-studio/platform/cloudflare";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { drizzle } from "drizzle-orm/d1";
 import { getPlatformProxy } from "wrangler";
 import { closedHandlePaths, handlePlugin } from "../lib/handles/handle-plugin";
 import * as schema from "../schema";
@@ -16,7 +17,7 @@ import { addressOf } from "./people";
 const Site = "https://accounts.test";
 const migrations = new URL("../../migrations/", import.meta.url);
 
-type Database = Cloudflare.Env["DB"];
+type D1 = Cloudflare.Env["DB"];
 
 export interface TestPerson {
   readonly id: string;
@@ -26,7 +27,7 @@ export interface TestPerson {
 }
 
 const queryOn =
-  (DB: Database) =>
+  (DB: D1) =>
   (sql: string, ...values: unknown[]) =>
     DB.prepare(sql)
       .bind(...values)
@@ -34,7 +35,7 @@ const queryOn =
 type Query = ReturnType<typeof queryOn>;
 
 /** Better Auth as Accounts sets it up, with passwords. */
-const serverOn = (db: ReturnType<typeof drizzle<schema.Schema>>) =>
+const serverOn = (db: Database.Db) =>
   betterAuth({
     baseURL: Site,
     secret: "only-for-the-tests-0123456789-0123456789",
@@ -99,7 +100,7 @@ export async function openAccounts() {
   });
   const { DB } = platform.env;
   await applyMigrations(DB, migrations);
-  const db = drizzle<schema.Schema>(DB);
+  const db = openD1(DB);
   const server = serverOn(db);
   const query = queryOn(DB);
 

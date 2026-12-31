@@ -10,10 +10,8 @@ import { Clock, Effect, Schema } from "effect";
 import { createAuth } from "../lib/auth";
 import { SITE, TRANSFERT_SITE } from "../lib/config";
 import { addCredit, ownCredit } from "../lib/credit/own-credit";
-import { createD1Database } from "../lib/db";
 import { decided } from "../lib/decided";
 import { readEmailNews } from "../lib/email/choice";
-import { mailer } from "../lib/email/mailer";
 import { chooseEmailNews } from "../lib/email/news-email";
 import { unsubscribing } from "../lib/email/unsubscribing";
 import { readFindableSince, setFindable } from "../lib/people/people";
@@ -22,6 +20,7 @@ import { forgetDevice, isKept, keepDevice } from "../lib/push/devices";
 import { sender } from "../lib/push/sender";
 import { may, roleOf } from "../lib/roles";
 import { usageOf } from "../lib/usage/usage";
+import { mailer, openDatabase } from "../platform";
 import {
   oauthAccessTokens,
   oauthClients,
@@ -51,7 +50,7 @@ const signIn = (headers: Readonly<Record<string, string>>) =>
 export const textsOf = readEach(Schema.String);
 
 export const listAuthorizedClientsFor = async (userId: string) => {
-  const db = createD1Database();
+  const db = openDatabase();
   const rows = await db
     .select({
       clientId: oauthConsents.clientId,
@@ -83,7 +82,7 @@ export const allowAppFor = async (
 ): Promise<void> => {
   // Accounts is no client of itself.
   if (app === "accounts") return;
-  const db = createD1Database();
+  const db = openDatabase();
   const [known] = await db
     .select({ id: oauthConsents.id, scopes: oauthConsents.scopes })
     .from(oauthConsents)
@@ -117,7 +116,7 @@ export const revokeClientAccessFor = async (
   clientId: string,
   userId: string,
 ): Promise<void> => {
-  const db = createD1Database();
+  const db = openDatabase();
   await db
     .delete(oauthAccessTokens)
     .where(
@@ -146,7 +145,7 @@ export const revokeClientAccessFor = async (
 
 /** Asked of the database each time, so that a role taken back ends at once. */
 const roleFor = async (userId: string) => {
-  const [person] = await createD1Database()
+  const [person] = await openDatabase()
     .select({ role: users.role })
     .from(users)
     .where(eq(users.id, userId));
@@ -166,7 +165,7 @@ const lookingAfterApps = <A>(
   });
 
 const listAppsFor = async (userId: string, overseesAll: boolean) => {
-  const rows = await createD1Database()
+  const rows = await openDatabase()
     .select({
       clientId: oauthClients.clientId,
       name: oauthClients.name,
@@ -193,7 +192,7 @@ const switchAppFor = async (
   userId: string,
   overseesAll: boolean,
 ): Promise<boolean> => {
-  const switched = await createD1Database()
+  const switched = await openDatabase()
     .update(oauthClients)
     .set({ disabled: !isOn, updatedAt: new Date() })
     .where(
@@ -246,13 +245,13 @@ export const handlersLayer = AccountsRpcs.toLayer({
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
       const policy = yield* decided(creditPolicy);
-      return yield* ownCredit(createD1Database(), id, policy);
+      return yield* ownCredit(openDatabase(), id, policy);
     }),
   addCredit: ({ euros }) =>
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
       const { stripePatience } = yield* decided(creditPolicy);
-      return yield* addCredit(createD1Database(), id, {
+      return yield* addCredit(openDatabase(), id, {
         euros,
         stripePatience,
       });
@@ -260,13 +259,13 @@ export const handlersLayer = AccountsRpcs.toLayer({
   findable: () =>
     Effect.flatMap(CurrentUser, ({ id }) =>
       Effect.map(
-        readFindableSince(createD1Database(), id),
+        readFindableSince(openDatabase(), id),
         (since) => since !== null,
       ),
     ),
   setFindable: ({ findable }) =>
     Effect.flatMap(CurrentUser, ({ id }) =>
-      setFindable(createD1Database(), id, findable ? new Date() : null),
+      setFindable(openDatabase(), id, findable ? new Date() : null),
     ),
   getDevice: ({ endpoint }, { headers }) =>
     Effect.map(
@@ -274,7 +273,7 @@ export const handlersLayer = AccountsRpcs.toLayer({
         Effect.promise(() =>
           endpoint === null
             ? Promise.resolve(false)
-            : isKept(createD1Database(), owner, endpoint),
+            : isKept(openDatabase(), owner, endpoint),
         ),
       ),
       (isOn) => ({
@@ -287,21 +286,21 @@ export const handlersLayer = AccountsRpcs.toLayer({
       const owner = yield* signIn(headers);
       const now = yield* Clock.currentTimeMillis;
       yield* Effect.promise(() =>
-        keepDevice(createD1Database(), owner, device, new Date(now)),
+        keepDevice(openDatabase(), owner, device, new Date(now)),
       );
     }),
   forgetDevice: ({ endpoint }, { headers }) =>
     Effect.flatMap(signIn(headers), (owner) =>
-      Effect.promise(() => forgetDevice(createD1Database(), owner, endpoint)),
+      Effect.promise(() => forgetDevice(openDatabase(), owner, endpoint)),
     ),
   getEmailNews: () =>
     Effect.flatMap(CurrentUser, ({ id }) =>
-      Effect.promise(() => readEmailNews(createD1Database(), id)),
+      Effect.promise(() => readEmailNews(openDatabase(), id)),
     ),
   setEmailNews: (choice) =>
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
-      yield* chooseEmailNews(createD1Database(), id, choice, {
+      yield* chooseEmailNews(openDatabase(), id, choice, {
         ...(yield* decided(emailPolicy)),
         site: SITE,
         unsubscribing: unsubscribing(),
