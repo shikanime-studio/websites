@@ -1,3 +1,5 @@
+import type { LivePerson } from "@shikanime-studio/sorties-sdk/live";
+import type { Point } from "../../lib/place/place";
 import type { Sortie } from "../../lib/types";
 import { StudioLight, StudioPanel } from "@shikanime-studio/design";
 import { Navigation } from "lucide-react";
@@ -11,6 +13,42 @@ import { LiveMap } from "../live/LiveMap";
 import { PeopleList } from "../live/PeopleList";
 import { ShareLocation } from "../live/ShareLocation";
 import { SharingStrip } from "../live/SharingStrip";
+
+/** Who is where, on a map and in a list, and whether that is still so. */
+function Everyone({
+  isDay,
+  link,
+  people,
+  place,
+}: {
+  isDay: boolean;
+  link: "live" | "lost" | "opening";
+  people: readonly LivePerson[];
+  place: Point | null;
+}) {
+  const t = useWords();
+  const hasMap = useHasMap();
+  const now = useNow();
+  const isSomeoneThere = people.length > 0;
+  return (
+    <>
+      {/* Google bills each map, and learns who looks: only once there is
+          someone on it. */}
+      {hasMap && isSomeoneThere ? (
+        <LiveMap now={now} people={people} place={place} />
+      ) : null}
+      {/* Before the day, nobody expects anyone to be there. */}
+      {isDay || isSomeoneThere ? (
+        <PeopleList now={now} people={people} place={place} />
+      ) : null}
+      {link === "lost" ? (
+        <p className="text-secondary text-sm" role="status">
+          {t("live.lost")}
+        </p>
+      ) : null}
+    </>
+  );
+}
 
 /** Where people are on the day, as they move: each one's own choice. */
 export function LiveLocations({
@@ -27,8 +65,6 @@ export function LiveLocations({
   const t = useWords();
   const hostRef = useRef<HTMLDivElement>(null);
   const onScreen = useOnScreen(hostRef);
-  const hasMap = useHasMap();
-  const now = useNow();
   const { people, link, sharing, start, stop } = useLivePositions(
     shareToken,
     onScreen !== "unseen",
@@ -47,20 +83,7 @@ export function LiveLocations({
         aside={isSharing ? <StudioLight state="running" /> : null}
         label={t("live.title")}
       >
-        {/* Google bills each map, and learns who looks: only once there is
-            someone on it. */}
-        {hasMap && people.length > 0 ? (
-          <LiveMap now={now} people={people} place={place} />
-        ) : null}
-        {/* Before the day, nobody expects anyone to be there. */}
-        {isDay || people.length > 0 ? (
-          <PeopleList now={now} people={people} place={place} />
-        ) : null}
-        {link === "lost" ? (
-          <p className="text-secondary text-sm" role="status">
-            {t("live.lost")}
-          </p>
-        ) : null}
+        <Everyone isDay={isDay} link={link} people={people} place={place} />
         {canShare ? (
           <ShareLocation
             isNext={isDay}
