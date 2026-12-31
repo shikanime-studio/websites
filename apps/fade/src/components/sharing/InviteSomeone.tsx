@@ -1,10 +1,11 @@
 import type { GivenRole } from "@shikanime-studio/fade-sdk/roles";
 import type { Invited } from "../../lib/box/box-atoms";
-import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom, useAtomMount } from "@effect/atom-react";
+import { StudioActionButton } from "@shikanime-studio/design";
 import { EmailSchema } from "@shikanime-studio/fade-sdk/contract";
+import { actionOfResult } from "@shikanime-studio/foundation/task";
 import { Cause, Exit, Option, Schema } from "effect";
 import { useState } from "react";
 import { useWhy } from "../../hooks/useWhy";
@@ -21,7 +22,7 @@ function useInvite() {
   const toast = useToast();
   // Boites may ask in a window, which has to open at the press.
   useAtomMount(prepareBoitesAtom);
-  const [{ waiting: isInviting }, invite] = useAtom(inviteAtom, {
+  const [inviting, invite] = useAtom(inviteAtom, {
     mode: "promiseExit",
   });
   const send = async (who: Invited): Promise<boolean> => {
@@ -32,7 +33,7 @@ function useInvite() {
     }
     return false;
   };
-  return { send, isInviting };
+  return { send, action: actionOfResult(inviting) };
 }
 
 /**
@@ -41,7 +42,7 @@ function useInvite() {
  */
 export function InviteSomeone({ isOwner }: { isOwner: boolean }) {
   const t = useWords();
-  const { send, isInviting } = useInvite();
+  const { send, action } = useInvite();
   const [written, setWritten] = useState("");
   const [role, setRole] = useState<GivenRole>("editor");
   const [isWrong, setIsWrong] = useState(false);
@@ -49,7 +50,7 @@ export function InviteSomeone({ isOwner }: { isOwner: boolean }) {
   const invite = async () => {
     const email = Option.getOrNull(readEmail(written));
     setIsWrong(email === null);
-    if (email === null || isInviting) return;
+    if (email === null || action === "doing") return;
     if (await send({ email, role })) setWritten("");
   };
 
@@ -78,10 +79,10 @@ export function InviteSomeone({ isOwner }: { isOwner: boolean }) {
           isDisabled={!isOwner}
           onChange={setRole}
         />
-        <Button
+        <StudioActionButton
           label={t("sharing.sendInvitation")}
           variant="primary"
-          isLoading={isInviting}
+          state={action}
           isDisabled={!isOwner || !written.trim()}
           onClick={() => void invite()}
         />

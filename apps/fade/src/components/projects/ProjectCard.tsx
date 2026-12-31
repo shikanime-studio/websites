@@ -117,10 +117,11 @@ function OpenKey({
       aria-describedby={isNew ? mark : undefined}
       aria-label={t("project.open", { name })}
       className="group relative block w-full cursor-pointer border-0 bg-transparent p-0"
+      aria-busy={isOpening}
       disabled={isOpening}
       onClick={() => void open()}
     >
-      <ProjectCover id={id} />
+      <ProjectCover id={id} isOpening={isOpening} />
       {isNew && (
         <span id={mark} className="absolute top-2 left-2">
           <Badge label={t("project.unopened")} variant="info" />

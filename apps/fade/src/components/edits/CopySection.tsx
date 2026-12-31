@@ -3,7 +3,10 @@ import { Button } from "@astryxdesign/core/Button";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioActionButton } from "@shikanime-studio/design";
+import { actionOfResult } from "@shikanime-studio/foundation/task";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { Reset } from "effect/reactivity/Atom";
 import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import {
@@ -57,7 +60,7 @@ export function CopySection() {
 function CopyKeys() {
   const t = useWords();
   const copy = useAtomSet(copiedEditsAtom);
-  const paste = useAtomSet(pasteAtom);
+  const [pasting, paste] = useAtom(pasteAtom);
   const canPaste = useAtomValue(canPasteAtom);
   const count = useAtomValue(pasteTargetsAtom).length;
   return (
@@ -67,9 +70,14 @@ function CopyKeys() {
         aria-label={t("copy")}
         size="sm"
         variant="secondary"
-        onClick={() => copy()}
+        onClick={() => {
+          copy();
+          // What is said of the last paste is not about these.
+          paste(Reset);
+        }}
       />
-      <Button
+      <StudioActionButton
+        state={actionOfResult(pasting)}
         label={count > 1 ? t("copy.pasteOn", { count }) : t("copy.paste")}
         aria-label={t("copy.pasteOnPhotos", { count })}
         size="sm"
@@ -85,9 +93,11 @@ function PasteResult() {
   const t = useWords();
   const why = useWhy();
   const pasting = useAtomValue(pasteAtom);
+  const copied = useAtomValue(copiedEditsAtom);
   if (pasting.waiting) return null;
   return AsyncResult.match(pasting, {
-    onInitial: () => null,
+    onInitial: () =>
+      copied && <Text type="supporting">{t("copy.copied")}</Text>,
     onFailure: ({ cause }) => (
       <Text type="supporting">{why(cause, t("copy.failed"))}</Text>
     ),

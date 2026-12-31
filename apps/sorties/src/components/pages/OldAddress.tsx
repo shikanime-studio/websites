@@ -40,7 +40,11 @@ function Lead({ id }: { id: string }) {
   if (isFailure(result)) {
     return (
       <PageShell>
-        <BoardFailed cause={result.cause} onRetry={retry} />
+        <BoardFailed
+          cause={result.cause}
+          isReading={result.waiting}
+          onRetry={retry}
+        />
       </PageShell>
     );
   }

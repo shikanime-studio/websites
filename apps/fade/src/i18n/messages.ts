@@ -675,6 +675,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.crop": "Paste the crop",
     "copy.healing": "Paste healed spots",
     "copy.reshaping": "Paste shaping",
+    "copy.copied": "Copied",
     "copy.result": "Paste result",
     "copy.failed": "The edits could not be pasted.",
     "copy.done":
@@ -2045,6 +2046,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.crop": "Coller le recadrage",
     "copy.healing": "Coller les corrections",
     "copy.reshaping": "Coller le remodelage",
+    "copy.copied": "Copié",
     "copy.result": "Résultat du collage",
     "copy.failed": "Les retouches n'ont pas pu être collées.",
     "copy.done":
@@ -3401,6 +3403,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.crop": "切り抜きを貼り付け",
     "copy.healing": "スポット修正を貼り付け",
     "copy.reshaping": "変形を貼り付け",
+    "copy.copied": "コピーしました",
     "copy.result": "貼り付けの結果",
     "copy.failed": "編集を貼り付けられませんでした。",
     "copy.done": "写真{count}枚に貼り付けました",

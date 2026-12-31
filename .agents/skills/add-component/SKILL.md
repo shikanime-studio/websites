@@ -46,6 +46,7 @@ before it changes something, `OwnLinks.tsx` beside it is a list.
 | ---------------------------- | ------------------------------------------------- |
 | a text                       | `Text` or `Heading` of Astryx, not a `<p>` with classes |
 | a button with only an icon   | `StudioIconButton`, with a `label`                |
+| a button that waits for something | `StudioActionButton`, or `isLoading` if it goes once done |
 | something that can't be used | show it greyed, with `StudioOff` or `useOnlineOnly` |
 | a link out of the app        | `StudioLeavingLink`, `StudioLeavingButton`        |
 | a picture, or a face         | `StudioPicture`, `StudioAvatar`                   |
@@ -71,6 +72,9 @@ before it changes something, `OwnLinks.tsx` beside it is a list.
 - **A ring until it is there** — A picture with an address is a `StudioPicture`,
   a face a `StudioAvatar`, and one that the app draws has `StudioPictureLoading`
   in its place until then
+- **Every press answers** — What takes time shows a ring in the button that was
+  pressed, and only there. Then people see that it worked or why it didn't: "How
+  an action went" in `packages/design/README.md`
 - **Shared** — What a second app needs goes to `packages/design`, and gets an
   example and a page in the design system of the docs
   (`apps/docs/docs/design/contribute.md`). An app does not draw its own copy of

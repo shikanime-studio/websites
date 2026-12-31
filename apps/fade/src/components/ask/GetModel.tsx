@@ -32,6 +32,7 @@ export function GetModel() {
         </div>
       )}
       <Button
+        isLoading={result.waiting}
         label={t("ask.get")}
         onClick={() => get(language)}
         size="sm"

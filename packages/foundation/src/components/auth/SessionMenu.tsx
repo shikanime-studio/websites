@@ -3,7 +3,7 @@ import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { StudioUserMenu } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { Effect } from "effect";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import {
   useDoors,
   useSession,
@@ -26,6 +26,7 @@ export function SessionMenu({
   const { unsent } = useSession();
   const words = useStudioWords();
   const [isAsking, setIsAsking] = useState(false);
+  const [isLeaving, startLeaving] = useTransition();
   return (
     <>
       <StudioUserMenu
@@ -41,10 +42,13 @@ export function SessionMenu({
         <AlertDialog
           actionLabel={words.signOut}
           description={words.signOutUnsentBody}
+          isActionLoading={isLeaving}
           isOpen
-          onAction={async () => {
-            await signOut();
-            setIsAsking(false);
+          onAction={() => {
+            startLeaving(async () => {
+              await signOut();
+              setIsAsking(false);
+            });
           }}
           onOpenChange={setIsAsking}
           title={words.signOutUnsent}

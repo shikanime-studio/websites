@@ -52,6 +52,7 @@ function About({ subject }: { subject: Subject }) {
         <WhyText cause={result.cause} />
         <div>
           <Button
+            isLoading={result.waiting}
             label={t("home.retry")}
             onClick={retry}
             size="sm"

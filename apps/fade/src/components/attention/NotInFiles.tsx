@@ -1,5 +1,5 @@
 import { Button } from "@astryxdesign/core/Button";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomValue } from "@effect/atom-react";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { useAttention } from "@shikanime-studio/foundation/attention";
 import { Cause } from "effect";
@@ -20,7 +20,7 @@ export function NotInFiles() {
   const why = useWhy();
   const list = new Intl.ListFormat(formattingTag[useLanguage()]);
   const blocked = useAtomValue(blockedCountAtom);
-  const allow = useAtomSet(allowWritingAtom);
+  const [allowing, allow] = useAtom(allowWritingAtom);
   const notWritten = useAtomValue(notInFilesAtom);
   const names = notWritten.slice(0, MostNames).map(({ name }) => name);
   const last = notWritten.at(-1);
@@ -33,6 +33,7 @@ export function NotInFiles() {
           what: t("files.blocked", { count: blocked }),
           actions: (
             <Button
+              isLoading={allowing.waiting}
               label={t("files.allow")}
               onClick={() => allow()}
               size="sm"
