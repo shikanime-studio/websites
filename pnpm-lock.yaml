@@ -2548,6 +2548,9 @@ importers:
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: catalog:types
+        version: 22.20.1
       eslint:
         specifier: catalog:lint
         version: 9.39.5(jiti@2.7.0)
@@ -2559,7 +2562,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: catalog:test
-        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@26.4.1)(@vitest/browser-playwright@4.1.12)(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
+        version: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/browser-playwright@4.1.12)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.13)(yaml@2.9.1))
 
   packages/transfert-sdk:
     dependencies:
