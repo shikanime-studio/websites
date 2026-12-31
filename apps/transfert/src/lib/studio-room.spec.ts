@@ -1,9 +1,8 @@
 import type { Schema } from "../schema";
-import type { Platform } from "./drive/drive-fixture";
-import type { DriveFiles } from "./drive/drive-store";
+import type { Platform } from "./platform-fixture";
+import type { Stores } from "./stores";
 import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { drizzle } from "drizzle-orm/d1";
-import { Effect } from "effect";
 import * as fc from "fast-check";
 import {
   afterAll,
@@ -14,16 +13,14 @@ import {
   it,
   vi,
 } from "vitest";
-import { newPerson, startPlatform } from "./drive/drive-fixture";
-import { makeDriveStore } from "./drive/drive-store";
-import { studioHasRoom } from "./studio-room";
+import { newPerson, startPlatform } from "./platform-fixture";
 import { takeTransfer } from "./transfer-store";
 
 // On a database and a bucket that are Cloudflare's own, run here.
 vi.setConfig({ testTimeout: 60_000 });
 
 let platform: Platform;
-let store: DriveFiles;
+let store: Stores;
 
 beforeAll(async () => {
   platform = await startPlatform();
@@ -34,14 +31,9 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => platform.dispose());
 
-const tables = ["transfer", "drive_upload", "drive_entry"];
-const clear = () =>
-  platform.env.DB.batch(
-    tables.map((table) => platform.env.DB.prepare(`delete from ${table}`)),
-  );
+const clear = () => platform.env.DB.exec("delete from transfer");
 beforeEach(clear);
 
-const run = Effect.runPromise;
 /** Nobody here is held by what their own plan allows. */
 const most = Number.MAX_SAFE_INTEGER;
 
@@ -54,34 +46,16 @@ const sendAs = async (person: string, size: number, mostOfAll: number) => {
   return typeof taken === "string" ? taken : "kept";
 };
 
-const keepAs = (person: string, size: number, mostOfAll: number) =>
-  run(
-    makeDriveStore(store, {
-      id: person,
-      quota: Effect.succeed(most),
-      mostOfAll: Effect.succeed(mostOfAll),
-    })
-      .begin({
-        ...{ kind: "create", folder: "root", size },
-        name: crypto.randomUUID(),
-      })
-      .pipe(
-        Effect.as("kept"),
-        Effect.catchTag("StudioFull", () => Effect.succeed("studioFull")),
-      ),
-  );
-
 const things = fc.array(
   fc.record({
     who: fc.nat(2),
-    isLink: fc.boolean(),
     size: fc.integer({ min: 1, max: 100 }),
   }),
   { minLength: 1, maxLength: 8 },
 );
 
 describe("the room of the whole studio", () => {
-  it("is one for links and drives, whoever they are of", async () => {
+  it("is one for all links, whoever they are of", async () => {
     const people = [
       await newPerson(platform),
       await newPerson(platform),
@@ -91,10 +65,9 @@ describe("the room of the whole studio", () => {
       fc.asyncProperty(things, fc.nat(300), async (things, mostOfAll) => {
         await clear();
         let held = 0;
-        for (const { who, isLink, size } of things) {
-          const add = isLink ? sendAs : keepAs;
+        for (const { who, size } of things) {
           const fits = held + size <= mostOfAll;
-          expect(await add(people[who]!, size, mostOfAll)).toBe(
+          expect(await sendAs(people[who]!, size, mostOfAll)).toBe(
             fits ? "kept" : "studioFull",
           );
           if (fits) held += size;
@@ -107,26 +80,13 @@ describe("the room of the whole studio", () => {
   it("is free again once links expired, whose files go first", async () => {
     const person = await newPerson(platform);
     expect(await sendAs(person, 100, 100)).toBe("kept");
-    expect(await keepAs(person, 1, 100)).toBe("studioFull");
+    expect(await sendAs(person, 1, 100)).toBe("studioFull");
     const { results } = await platform.env.DB.prepare(
       "select object_key as key from transfer_file",
     ).all<{ key: string }>();
     await platform.env.DB.exec("update transfer set expires_at = 0");
     await store.bucket.put(results[0]!.key, "old");
-    expect(await keepAs(person, 100, 100)).toBe("kept");
+    expect(await sendAs(person, 100, 100)).toBe("kept");
     expect(await store.bucket.head(results[0]!.key)).toBeNull();
-  });
-
-  it("does not count what Google Drive keeps", async () => {
-    const person = await newPerson(platform);
-    await platform.env.DB.prepare(
-      `insert into drive_entry
-        (id, user_id, folder, name, kind, size, revision, google_id,
-          modified_at)
-       values ('a', ?, 'root', 'a', 'file', 1000, 'r', 'g', 0)`,
-    )
-      .bind(person)
-      .run();
-    expect(await studioHasRoom(store, 1, 1)).toBe(true);
   });
 });

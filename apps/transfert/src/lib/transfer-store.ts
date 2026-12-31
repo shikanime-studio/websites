@@ -5,7 +5,7 @@ import type {
 import type { Unavailable } from "@shikanime-studio/vfs";
 import type { SQL } from "drizzle-orm";
 import type { Effect } from "effect";
-import type { DriveFiles } from "./drive/drive-store";
+import type { Stores } from "./stores";
 import { usualDetails } from "@shikanime-studio/transfert-sdk/details";
 import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { hashPassword } from "better-auth/crypto";
@@ -26,7 +26,7 @@ export type TransferFile = typeof transferFiles.$inferSelect;
 
 export type Received = typeof receivedTransfers.$inferSelect;
 
-export type Db = DriveFiles["db"];
+export type Db = Stores["db"];
 
 const isLive = () => gt(transfers.expiresAt, new Date());
 
@@ -42,7 +42,7 @@ export const fileId = (transfer: string, position: number): string =>
 export interface SendingRules {
   /** The bytes that those that still work may hold. */
   readonly mostFor: (userId: string) => Effect.Effect<number, Unavailable>;
-  /** The bytes that everyone may keep here together, in links and drives. */
+  /** The bytes that everyone may keep here together. */
   readonly mostOfAll: Effect.Effect<number>;
   /** Whether they made so many just now that the next has to wait. */
   readonly isTooFast: (userId: string) => Effect.Effect<boolean>;
@@ -76,7 +76,7 @@ export type Answers = Pick<Received, "fileRequestId" | "senderName">;
  * contents come after.
  */
 export async function reserveTransfer(
-  store: DriveFiles,
+  store: Stores,
   userId: string,
   files: readonly Named[],
   {
@@ -174,7 +174,7 @@ export async function findTransfer(
  * lost: the second time they are told which contents are there already.
  */
 export async function takeTransfer(
-  store: DriveFiles,
+  store: Stores,
   userId: string,
   {
     id = randomTransferId(),

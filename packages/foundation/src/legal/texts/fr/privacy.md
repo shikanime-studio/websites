@@ -103,13 +103,6 @@ texte, et l'efface après 30 jours, dès qu'il en envoie un autre.
   message qu'ils donnent, pendant 30 jours ou jusqu'à ce que vous les supprimiez.
   Vous seul les voyez. Aucun compte n'est nécessaire pour les envoyer, et nous ne
   gardons rien d'autre sur ces personnes.
-- Les fichiers de votre drive, si vous en avez un. Ce que vous supprimez reste
-  30 jours dans la corbeille.
-- Les fichiers du dossier d'un projet, et qui a ajouté chacun. Les membres du
-  projet les voient.
-- Si vous connectez votre Google Drive, ces fichiers y sont conservés. Nous
-  gardons leurs noms et l'autorisation que Google nous donne. Voir
-  [Google](#google-agenda-et-drive).
 
 ### Boites
 
@@ -233,18 +226,13 @@ d'autre ne le reçoit. Quitter une sortie supprime les horaires lus pour elle.
 Vous pouvez retirer l'accès à tout moment sur
 [la page de votre compte Google](https://myaccount.google.com/permissions).
 
-Si vous connectez votre Google Drive dans Transfert, votre drive et les dossiers
-de vos projets y sont conservés. Transfert n'atteint que les fichiers qu'il a
-créés, et rien d'autre dans votre Google Drive. Il garde l'autorisation,
-chiffrée, et s'en sert quand vous, Fade en votre nom ou les membres de vos
-projets ouvrent ou modifient ces fichiers. En chemin, les fichiers passent par
-nos serveurs. Quand vous le déconnectez, nous effaçons l'autorisation, et les
+Si vous connectez votre Google Drive dans Boites, vos fichiers y sont conservés.
+Boites n'atteint que les fichiers qu'il a créés, et rien d'autre dans votre
+Google Drive. Il garde l'autorisation, chiffrée, et s'en sert quand vous, ou une
+app que vous autorisez à utiliser Boites, ouvrez ou modifiez ces fichiers, et
+pour les effacer une fois sortis de la corbeille. En chemin, les fichiers passent
+par nos serveurs. Quand vous le déconnectez, nous effaçons l'autorisation, et les
 fichiers restent chez vous.
-
-Boites fait de même avec un Google Drive que vous y connectez : il n'atteint que
-les fichiers qu'il a créés, et se sert de l'autorisation quand vous, ou une app
-que vous autorisez à utiliser Boites, les ouvrez ou les modifiez, et pour les
-effacer une fois sortis de la corbeille.
 
 L'utilisation et le transfert des informations reçues des API Google respectent
 les

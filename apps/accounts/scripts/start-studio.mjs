@@ -18,7 +18,7 @@ const wanted = (app) => named.length === 0 || named.includes(app);
  */
 const known = {
   boites: {},
-  transfert: { uses: ["fade-projects", "files"] },
+  transfert: { uses: ["files"] },
   sorties: {
     uses: ["transfert", "people"],
     // Without Cloudflare's own services, which need an account there.
