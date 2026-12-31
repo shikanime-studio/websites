@@ -90,7 +90,7 @@ function Stage({ children, onClose, onNext, onPrevious }: StageProps) {
   const words = usePreviewWords();
   return (
     // Escape and the button do the same for those without a mouse.
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+    // eslint-disable-next-line a11y/press-keys, a11y/press-role
     <div
       className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-2 sm:px-20 sm:pb-6"
       onClick={(event) => {

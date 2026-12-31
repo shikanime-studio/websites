@@ -16,7 +16,7 @@ export function TextViewer({ file, type }: ViewerProps) {
         aria-label={file.name}
         className="bg-surface text-primary m-0 max-h-full w-full max-w-4xl overflow-auto p-4 text-left text-sm break-words whitespace-pre-wrap"
         // A long text can be scrolled with the keyboard.
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        // eslint-disable-next-line a11y/plain-tabindex
         tabIndex={0}
       >
         {isCut ? `${text}…` : text}

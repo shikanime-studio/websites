@@ -1,14 +1,12 @@
 import type { ESLint, Linter } from "eslint";
-import e18e from "@e18e/eslint-plugin";
 import comments from "@eslint-community/eslint-plugin-eslint-comments";
-import react from "@eslint-react/eslint-plugin";
-import jsxA11y from "eslint-plugin-jsx-a11y";
-import perfectionist from "eslint-plugin-perfectionist";
 import reactHooks from "eslint-plugin-react-hooks";
-import reactRefresh from "eslint-plugin-react-refresh";
-import { configs as regexp } from "eslint-plugin-regexp";
-import unicorn from "eslint-plugin-unicorn";
 import * as ts from "typescript-eslint";
+import { a11yRules } from "./rules/a11y";
+import { fileName } from "./rules/file-name";
+import { modernRules } from "./rules/modern";
+import { orderRules } from "./rules/order";
+import { reactRules } from "./rules/react";
 
 type Rules = NonNullable<Linter.Config["rules"]>;
 
@@ -77,8 +75,8 @@ const language: Rules = {
     no-undef-init no-unexpected-multiline no-unmodified-loop-condition
     no-unreachable no-unreachable-loop no-unsafe-finally no-unsafe-negation
     no-useless-backreference no-useless-call no-useless-catch
-    no-useless-computed-key no-useless-constructor no-useless-rename
-    no-useless-return no-var no-with prefer-exponentiation-operator
+    no-useless-computed-key no-useless-constructor no-useless-escape no-useless-rename
+    no-useless-return no-var no-with prefer-exponentiation-operator prefer-object-has-own
     prefer-promise-reject-errors prefer-rest-params prefer-spread
     prefer-template symbol-description unicode-bom vars-on-top yoda`,
   ),
@@ -188,45 +186,9 @@ const types: Rules = {
   "ts/no-use-before-define": ["error", { classes: false, functions: false }],
 };
 
-const natural = { order: "asc", type: "natural" } as const;
-
-const order: Rules = {
-  "perfectionist/sort-exports": ["error", natural],
-  "perfectionist/sort-imports": [
-    "error",
-    {
-      ...natural,
-      groups: [
-        "type-import",
-        ["type-parent", "type-sibling", "type-index", "type-internal"],
-        ...["value-builtin", "value-external", "value-internal"],
-        ["value-parent", "value-sibling", "value-index"],
-        ...["side-effect", "ts-equals-import", "unknown"],
-      ],
-      newlinesBetween: "ignore",
-      newlinesInside: "ignore",
-    },
-  ],
-  "perfectionist/sort-named-exports": ["error", natural],
-  "perfectionist/sort-named-imports": ["error", natural],
-};
-
-const modern: Rules = {
-  ...all(
-    "e18e/",
-    `prefer-array-at prefer-array-from-map prefer-array-some prefer-date-now
-    prefer-includes prefer-nullish-coalescing prefer-object-has-own
-    prefer-regex-test prefer-static-regex
-    prefer-timer-args prefer-url-canparse`,
-  ),
-  ...all(
-    "unicorn/",
-    `consistent-empty-array-spread error-message escape-case new-for-builtins
-    no-instanceof-builtins no-new-array no-new-buffer
-    prefer-dom-node-text-content prefer-includes prefer-node-protocol
-    prefer-number-properties prefer-string-starts-ends-with prefer-type-error`,
-  ),
-};
+/** Every rule of a plugin of our own. */
+const own = (prefix: string, rules: object): Rules =>
+  all(`${prefix}/`, Object.keys(rules).join(" "));
 
 /** The rules for all code, whoever wrote it for what. */
 export const codeRules: Linter.Config[] = [
@@ -238,10 +200,10 @@ export const codeRules: Linter.Config[] = [
     },
     linterOptions: { reportUnusedDisableDirectives: true },
     plugins: {
-      e18e: plugin(e18e),
       "eslint-comments": plugin(comments),
-      perfectionist: plugin(perfectionist),
-      unicorn: plugin(unicorn),
+      files: { rules: { name: fileName } },
+      modern: { rules: modernRules },
+      order: { rules: orderRules },
     },
     rules: {
       ...language,
@@ -249,11 +211,10 @@ export const codeRules: Linter.Config[] = [
         "eslint-comments/",
         "no-aggregating-enable no-duplicate-disable no-unlimited-disable no-unused-enable",
       ),
-      ...order,
-      ...modern,
+      ...own("modern", modernRules),
+      ...own("order", orderRules),
     },
   },
-  { files: [code], ...regexp["flat/recommended"] },
   {
     files: [typed],
     languageOptions: { parser: ts.parser },
@@ -275,7 +236,7 @@ export const codeRules: Linter.Config[] = [
   {
     files: tests,
     rules: {
-      "e18e/prefer-static-regex": "off",
+      "modern/static-regex": "off",
       "no-restricted-globals": [
         "error",
         ...everywhere,
@@ -285,58 +246,8 @@ export const codeRules: Linter.Config[] = [
   },
 ];
 
-/** One of the plugins that the plugin for React is made of. */
-function part(name: string): ESLint.Plugin {
-  const { all: every } = react.configs;
-  const parts: object =
-    "plugins" in every && typeof every.plugins === "object" && every.plugins
-      ? every.plugins
-      : {};
-  return plugin(new Map(Object.entries(parts)).get(`@eslint-react/${name}`));
-}
-
 const components: Rules = {
-  ...all(
-    "react/",
-    `no-access-state-in-setstate no-component-will-mount
-    no-component-will-receive-props no-component-will-update no-create-ref
-    no-default-props no-direct-mutation-state no-missing-key
-    no-nested-component-definitions no-nested-lazy-component-declarations
-    no-prop-types no-redundant-should-component-update no-string-refs
-    prefer-namespace-import`,
-  ),
-  ...all(
-    "react/",
-    `jsx-key-before-spread jsx-no-comment-textnodes no-array-index-key
-    no-children-count no-children-for-each no-children-map no-children-only
-    no-children-to-array no-clone-element no-context-provider no-forward-ref
-    no-set-state-in-component-did-mount no-set-state-in-component-did-update
-    no-set-state-in-component-will-update no-unnecessary-use-prefix
-    no-unsafe-component-will-mount no-unsafe-component-will-receive-props
-    no-unsafe-component-will-update no-unused-class-component-members
-    no-use-context no-useless-forward-ref prefer-use-state-lazy-initialization`,
-    "warn",
-  ),
-  ...all(
-    "react-dom/",
-    `no-dangerously-set-innerhtml-with-children no-find-dom-node no-flush-sync
-    no-hydrate no-namespace no-render no-render-return-value no-use-form-state
-    no-void-elements-with-children`,
-  ),
-  ...all(
-    "react-dom/",
-    "no-dangerously-set-innerhtml no-script-url no-unsafe-iframe-sandbox",
-    "warn",
-  ),
-  "react-rsc/function-definition": "error",
-  "react-hooks-extra/no-direct-set-state-in-use-effect": "warn",
-  ...all("react-naming-convention/", "context-name ref-name use-state", "warn"),
-  ...all(
-    "react-web-api/",
-    `no-leaked-event-listener no-leaked-interval no-leaked-resize-observer
-    no-leaked-timeout`,
-    "warn",
-  ),
+  ...own("react", reactRules),
   ...all(
     "react-hooks/",
     `rules-of-hooks config error-boundaries component-hook-factories gating
@@ -348,10 +259,6 @@ const components: Rules = {
     "exhaustive-deps unsupported-syntax incompatible-library",
     "warn",
   ),
-  "react-refresh/only-export-components": [
-    "error",
-    { allowConstantExport: true },
-  ],
 };
 
 /** The rules for components, with those of the React compiler. */
@@ -359,18 +266,16 @@ export const componentRules: Linter.Config[] = [
   {
     files: [code],
     plugins: {
-      react: plugin(react),
-      "react-dom": part("dom"),
+      react: { rules: reactRules },
       "react-hooks": plugin(reactHooks),
-      "react-hooks-extra": part("hooks-extra"),
-      "react-naming-convention": part("naming-convention"),
-      "react-refresh": plugin(reactRefresh),
-      "react-rsc": part("rsc"),
-      "react-web-api": part("web-api"),
     },
     rules: components,
   },
-  { ...jsxA11y.flatConfigs.recommended, files: ["**/*.{jsx,tsx}"] },
+  {
+    files: ["**/*.{jsx,tsx}"],
+    plugins: { a11y: { rules: a11yRules } },
+    rules: own("a11y", a11yRules),
+  },
 ];
 
 /** Tests, and what only they use. */

@@ -45,7 +45,7 @@ function Group({
   onDone: (dropped: ReadonlySet<string>) => void;
 }) {
   const t = useWords();
-  const [dropped, setDropped] = useState<ReadonlySet<string>>(new Set());
+  const [dropped, setDropped] = useState<ReadonlySet<string>>(() => new Set());
   const ref = useRef<HTMLDivElement>(null);
   const columns = columnsFor(front.length, useElementSize(ref));
   const { wasDragged, handlers } = useCloseDrag();

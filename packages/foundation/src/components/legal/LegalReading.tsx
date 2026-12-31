@@ -69,13 +69,13 @@ export function LegalReading({
     >
       <LegalHeader language={language} text={text} />
       {/* The links in it are what is pressed, by mouse and by keyboard. */}
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
+      {/* eslint-disable-next-line a11y/press-keys, a11y/press-plain */}
       <article
         className="prose"
         lang={language}
         onClick={follow}
         // Written by us, and made into HTML when the app is built.
-        // eslint-disable-next-line react-dom/no-dangerously-set-innerhtml
+        // eslint-disable-next-line react/html
         dangerouslySetInnerHTML={{ __html: text.html }}
       />
     </StudioReading>
