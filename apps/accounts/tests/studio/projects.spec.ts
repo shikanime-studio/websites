@@ -3,8 +3,8 @@ import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { DriveOwners } from "./drive-owner";
-import { person } from "./people";
+import { DriveOwners } from "../testings/drive-owner";
+import { person } from "../testings/people";
 import {
   files,
   invite,
@@ -13,7 +13,7 @@ import {
   openFolder,
   openProjects,
   showProjects,
-} from "./projects";
+} from "../testings/projects";
 
 /**
  * A project from its first day to its last, in Fade and in Transfert, for its

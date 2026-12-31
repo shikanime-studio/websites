@@ -1,6 +1,6 @@
 import { developmentSite } from "@shikanime-studio/design/ports";
-import { signIn } from "./people";
-import { test as setup } from "./without-google";
+import { signIn } from "../testings/sign-in";
+import { test as setup } from "../testings/without-google";
 
 /** The first visit to a new dev server, which is slow. No test is about this. */
 setup("the dev servers compile the apps", async ({ page }) => {

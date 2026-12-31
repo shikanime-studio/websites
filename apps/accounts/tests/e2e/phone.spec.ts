@@ -4,8 +4,8 @@ import {
   phone,
   testOnPhones,
 } from "@shikanime-studio/config/phone-page";
-import { signIn } from "./people";
-import { leaveGoogleOut } from "./without-google";
+import { signIn } from "../testings/sign-in";
+import { leaveGoogleOut } from "../testings/without-google";
 
 /** The account on a phone, before and after signing in. */
 

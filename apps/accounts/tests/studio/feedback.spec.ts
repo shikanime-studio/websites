@@ -2,8 +2,14 @@ import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import { formOf, sentence, write } from "../../../support/tests/e2e/writing";
-import { changeDatabase } from "../e2e/local-database";
-import { enterApp, menuOf, person, pressUntil, wayIn } from "./people";
+import {
+  enterApp,
+  menuOf,
+  person,
+  pressUntil,
+  wayIn,
+} from "../testings/people";
+import { giveRole } from "../testings/scripts";
 
 /** A ticket, from who writes it to who treats it, and back. */
 
@@ -14,10 +20,7 @@ test("someone is known by their account, and answered in their ticket", async ({
 }) => {
   const email = `${crypto.randomUUID()}@example.com`;
   const helper = await person(browser, { email });
-  await changeDatabase("node", [
-    "scripts/give-role.mjs",
-    ...["--email", email, "--role", "support", "--local"],
-  ]);
+  await giveRole(email, "support");
   await enterApp(helper, "support");
 
   const writerEmail = `${crypto.randomUUID()}@example.com`;

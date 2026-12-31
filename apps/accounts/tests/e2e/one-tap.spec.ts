@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { NAME, signIn } from "./people";
-import { test } from "./without-google";
+import { NAME, signIn } from "../testings/sign-in";
+import { test } from "../testings/without-google";
 
 /** Transfert, which is another site than Accounts. */
 const app = "http://localhost:5173";

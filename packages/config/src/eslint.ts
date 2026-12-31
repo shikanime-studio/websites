@@ -23,6 +23,14 @@ const ignored = [
   "test-results/**",
 ];
 
+/** Tests, and what only they use. */
+const onlyTests = [
+  "**/*.spec.ts",
+  "**/*.spec.tsx",
+  "**/*-fixture.ts",
+  "**/testings/**",
+];
+
 const nameOf = (
   files: string[],
   cases: Record<string, true>,
@@ -33,7 +41,7 @@ const nameOf = (
 
 /** How files are called, by the folder they are in. See `AGENTS.md`. */
 const named: Linter.Config[] = [
-  nameOf(["src/{lib,rpc,i18n,workers,data,scripts}/**/*.{ts,tsx}"], {
+  nameOf(["src/{lib,rpc,i18n,workers,data,scripts,testings}/**/*.{ts,tsx}"], {
     kebabCase: true,
   }),
   // Each is called after the component it holds. What is not one is elsewhere.
@@ -103,15 +111,33 @@ const says: Linter.Config = {
  */
 export const failureLint: Linter.Config = {
   files: ["src/**/*.{ts,tsx}"],
-  ignores: ["**/*.spec.ts", "**/*.spec.tsx", "**/*-fixture.ts"],
+  ignores: onlyTests,
   plugins: { failures: { rules: { "named-failure": namedFailure } } },
   rules: { "failures/named-failure": "error" },
+};
+
+/** In lines with code in them. */
+const LongestFunction = 50;
+
+/**
+ * A long function is made of smaller ones, whose names say what each part does.
+ * A workspace takes this once it follows: see "Small functions" in `AGENTS.md`.
+ */
+export const smallFunctionsLint: Linter.Config = {
+  files: ["src/**/*.{ts,tsx}"],
+  ignores: onlyTests,
+  rules: {
+    "max-lines-per-function": [
+      "error",
+      { max: LongestFunction, skipBlankLines: true, skipComments: true },
+    ],
+  },
 };
 
 /** What an app is told where it runs goes through the Config of Effect. */
 const settings: Linter.Config = {
   files: ["src/**/*.{ts,tsx}"],
-  ignores: ["**/*.spec.ts", "**/*-fixture.ts"],
+  ignores: onlyTests,
   plugins: { settings: { rules: { "direct-setting": directSetting } } },
   rules: { "settings/direct-setting": "error" },
 };
@@ -123,7 +149,7 @@ const common: Linter.Config[] = [
     // with a schema, and the rest is for the compiler to work out. Tests may
     // still pass off a stand-in as the real thing.
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["**/*.spec.ts", "**/*-fixture.ts"],
+    ignores: onlyTests,
     rules: {
       "ts/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     },
@@ -134,7 +160,7 @@ const common: Linter.Config[] = [
   settings,
   {
     // It gives a promise: what fails later is not put down to its test.
-    files: ["**/*.spec.ts", "**/*.spec.tsx", "**/*-fixture.ts"],
+    files: onlyTests,
     rules: {
       "no-restricted-syntax": [
         "error",
@@ -174,7 +200,7 @@ const effectStyle: Linter.Config[] = [
   },
   {
     files: ["src/**/*.ts"],
-    ignores: ["**/*.spec.ts", "**/*-fixture.ts"],
+    ignores: onlyTests,
     rules: restricted({
       ":function[async=true]":
         "Write it with Effect.fn, and take promises in with Effect.tryPromise.",

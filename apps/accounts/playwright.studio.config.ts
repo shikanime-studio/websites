@@ -1,7 +1,7 @@
 import process from "node:process";
 import { devices } from "@playwright/test";
 import { studioBrowserTests } from "@shikanime-studio/config/playwright";
-import { DriveOwners } from "./tests/studio/drive-owner";
+import { DriveOwners } from "./tests/testings/drive-owner";
 
 const { CI } = process.env;
 

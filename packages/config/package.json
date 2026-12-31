@@ -6,6 +6,7 @@
   "exports": {
     "./attention": "./src/attention.ts",
     "./connected-assistant": "./src/connected-assistant.ts",
+    "./database-in-memory": "./src/testings/database-in-memory.ts",
     "./drizzle": "./src/drizzle.ts",
     "./eslint": "./src/eslint.ts",
     "./generated": "./src/generated.ts",
@@ -13,6 +14,7 @@
     "./icon-tooltips": "./src/icon-tooltips.ts",
     "./leaving-markers": "./src/leaving-markers.ts",
     "./legal-page": "./src/legal-page.ts",
+    "./local-database": "./src/testings/local-database.ts",
     "./migrations": "./src/migrations.ts",
     "./offline-tests": "./src/offline-tests.ts",
     "./own-browser": "./src/own-browser.ts",

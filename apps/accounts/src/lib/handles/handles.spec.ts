@@ -6,8 +6,9 @@ import {
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
+import { cookieOf } from "../../testings/cookies";
+import { openDatabase } from "../../testings/database";
 import { createAuth } from "../auth";
-import { openDatabase } from "../database-fixture";
 import { handleOf, holderOf } from "./handles";
 
 const open = vi.hoisted(() => ({ db: undefined as unknown }));
@@ -37,11 +38,7 @@ async function accountsWithTwo() {
       },
       returnHeaders: true,
     });
-    const cookie = headers
-      .getSetCookie()
-      .map((value) => value.split(";")[0])
-      .join("; ");
-    return { id: response.user.id, cookie };
+    return { id: response.user.id, cookie: cookieOf(headers) };
   };
   const people = { ann: await person("ann"), ben: await person("ben") };
   const ask = (path: string, body: unknown, cookie = "") => {

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import type { RpcGroup } from "effect/rpc";
-import type { TestAccounts, TestPerson } from "../accounts-fixture";
+import type { TestAccounts, TestPerson } from "../../testings/accounts";
 import {
   FewestLetters,
   NobodyFound,
@@ -14,7 +14,7 @@ import { Effect, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { openAccounts } from "../accounts-fixture";
+import { openAccounts } from "../../testings/accounts";
 import { MostFound, readFindableSince, setFindable } from "./people";
 import { answerPeople } from "./people-server";
 

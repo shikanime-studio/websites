@@ -69,6 +69,12 @@ const letterOf = (
   };
 };
 
+interface Reader {
+  readonly id: string;
+  readonly email: string;
+  readonly language: Language | null;
+}
+
 /** Those of these people who asked for emails, at an address that is theirs. */
 const readers = (db: Db, people: readonly string[]) =>
   Effect.forEach(
@@ -94,6 +100,52 @@ const readers = (db: Db, people: readonly string[]) =>
       ),
   ).pipe(Effect.map(Array.flatten));
 
+interface Telling {
+  readonly app: TellingApp;
+  readonly day: string;
+  readonly links: Links;
+}
+
+/** Emails one person what they were told, unless it went out or is too much. */
+const emailTo = Effect.fnUntraced(
+  function* (
+    db: Db,
+    { id: person, email, language }: Reader,
+    one: Arrived,
+    { app, day, links }: Telling,
+  ) {
+    const mailer = yield* Mailer.Mailer;
+    const to = yield* toAddress(email);
+    const unsubscribe = unsubscribeAt(links, person);
+    const letter = letterOf(
+      app,
+      one,
+      language ?? "en",
+      links.site,
+      unsubscribe,
+    );
+    yield* Outgoing.once(
+      db,
+      { key: `news/${one.id}/${day}`, person, most: mostEmails },
+      mailer.send({
+        to,
+        from,
+        subject: `${letter.app}: ${letter.title}`,
+        ...Letter.make(letter),
+        unsubscribe,
+      }),
+    );
+  },
+  Effect.catchTag(["AlreadySent", "TooMany"], () => Effect.void),
+  Effect.catchCause((cause) =>
+    Effect.logWarning("Someone got no email", cause),
+  ),
+);
+
+const today = Clock.currentTimeMillis.pipe(
+  Effect.map((now) => new Date(now).toISOString().slice(0, 10)),
+);
+
 /**
  * Sends people what `app` told them, when they asked for emails. The same news
  * goes once a day at most, however often it is told again. It never fails: the
@@ -107,43 +159,13 @@ export const emailNews = Effect.fnUntraced(
     links: Links,
   ) {
     const news = new Map(arrived.map((one) => [one.userId, one]));
-    if (news.size === 0) return;
-    const mailer = yield* Mailer.Mailer;
-    const day = new Date(yield* Clock.currentTimeMillis)
-      .toISOString()
-      .slice(0, 10);
+    const telling = { app, day: yield* today, links };
     yield* Effect.forEach(
       yield* readers(db, [...news.keys()]),
-      ({ id: person, email, language }) =>
-        Effect.gen(function* () {
-          const one = news.get(person);
-          if (!one) return;
-          const to = yield* toAddress(email);
-          const unsubscribe = unsubscribeAt(links, person);
-          const letter = letterOf(
-            app,
-            one,
-            language ?? "en",
-            links.site,
-            unsubscribe,
-          );
-          yield* Outgoing.once(
-            db,
-            { key: `news/${one.id}/${day}`, person, most: mostEmails },
-            mailer.send({
-              to,
-              from,
-              subject: `${letter.app}: ${letter.title}`,
-              ...Letter.make(letter),
-              unsubscribe,
-            }),
-          );
-        }).pipe(
-          Effect.catchTag(["AlreadySent", "TooMany"], () => Effect.void),
-          Effect.catchCause((cause) =>
-            Effect.logWarning("Someone got no email", cause),
-          ),
-        ),
+      (reader) => {
+        const one = news.get(reader.id);
+        return one ? emailTo(db, reader, one, telling) : Effect.void;
+      },
       { concurrency: 5, discard: true },
     );
   },

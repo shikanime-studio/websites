@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { languageCookieName } from "@shikanime-studio/design/i18n/cookie";
 import { ownLegalPath } from "@shikanime-studio/design/legal";
-import { test } from "./without-google";
+import { test } from "../testings/without-google";
 
 const CONTINUE = {
   en: "Continue with Google",

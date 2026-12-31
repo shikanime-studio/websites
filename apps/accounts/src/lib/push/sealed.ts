@@ -29,37 +29,36 @@ async function derive(
   );
 }
 
-/**
- * `text` as only that browser can read it, not the push service on the way
- * (RFC 8291). The keys and the salt are new for each message, except in a test.
- */
-export async function sealed(
-  text: string,
-  { publicKey, auth }: PushKeys,
-  once?: { keys: CryptoKeyPair; salt: Uint8Array<ArrayBuffer> },
+const bytesOfKey = async (key: CryptoKey) =>
+  new Uint8Array(await crypto.subtle.exportKey("raw", key));
+
+/** The secret that only the two browsers' keys give together. */
+async function agree(
+  ours: CryptoKey,
+  theirs: Uint8Array<ArrayBuffer>,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  const theirs = bytesOf(publicKey);
-  const keys =
-    once?.keys ??
-    (await crypto.subtle.generateKey(curve, true, ["deriveBits"]));
-  const salt = once?.salt ?? crypto.getRandomValues(new Uint8Array(16));
-  const ours = new Uint8Array(
-    await crypto.subtle.exportKey("raw", keys.publicKey),
+  const theirKey = await crypto.subtle.importKey(
+    "raw",
+    theirs,
+    curve,
+    false,
+    [],
   );
-  const shared = new Uint8Array(
+  return new Uint8Array(
     await crypto.subtle.deriveBits(
-      {
-        name: "ECDH",
-        public: await crypto.subtle.importKey("raw", theirs, curve, false, []),
-      },
-      keys.privateKey,
+      { name: "ECDH", public: theirKey },
+      ours,
       256,
     ),
   );
-  const both = new Uint8Array(
-    Buffer.concat([utf8("WebPush: info\0"), theirs, ours]),
-  );
-  const secret = await derive(bytesOf(auth), shared, both, 32);
+}
+
+/** `text` as the only part of a message, which its last byte says. */
+async function encrypt(
+  text: string,
+  salt: Uint8Array<ArrayBuffer>,
+  secret: Uint8Array<ArrayBuffer>,
+): Promise<Uint8Array> {
   const [key, iv] = await Promise.all([
     derive(salt, secret, utf8("Content-Encoding: aes128gcm\0"), 16),
     derive(salt, secret, utf8("Content-Encoding: nonce\0"), 12),
@@ -67,18 +66,44 @@ export async function sealed(
   const hidden = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv },
     await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["encrypt"]),
-    // The last byte says that nothing follows.
     new Uint8Array(Buffer.concat([utf8(text), Buffer.from([2])])),
   );
+  return new Uint8Array(hidden);
+}
+
+/** What stands before the message: how to read it (RFC 8188). */
+function headerOf(salt: Uint8Array, ours: Uint8Array): Buffer {
   const size = Buffer.alloc(4);
   size.writeUInt32BE(4096);
-  return new Uint8Array(
-    Buffer.concat([
-      salt,
-      size,
-      Buffer.from([ours.length]),
-      ours,
-      new Uint8Array(hidden),
-    ]),
-  );
+  return Buffer.concat([salt, size, Buffer.from([ours.length]), ours]);
+}
+
+/** What makes a message its own. */
+export interface Once {
+  readonly keys: CryptoKeyPair;
+  readonly salt: Uint8Array<ArrayBuffer>;
+}
+
+const makeOnce = async (): Promise<Once> => ({
+  keys: await crypto.subtle.generateKey(curve, true, ["deriveBits"]),
+  salt: crypto.getRandomValues(new Uint8Array(16)),
+});
+
+/**
+ * `text` as only that browser can read it, not the push service on the way
+ * (RFC 8291). The keys and the salt are new for each message, except in a test.
+ */
+export async function sealed(
+  text: string,
+  { publicKey, auth }: PushKeys,
+  once?: Once,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const { keys, salt } = once ?? (await makeOnce());
+  const theirs = bytesOf(publicKey);
+  const ours = await bytesOfKey(keys.publicKey);
+  const shared = await agree(keys.privateKey, theirs);
+  const both = Buffer.concat([utf8("WebPush: info\0"), theirs, ours]);
+  const secret = await derive(bytesOf(auth), shared, new Uint8Array(both), 32);
+  const hidden = await encrypt(text, salt, secret);
+  return new Uint8Array(Buffer.concat([headerOf(salt, ours), hidden]));
 }

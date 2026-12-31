@@ -5,7 +5,7 @@ config files, as its tools look for them, but each holds only what is its own.
 
 | Entry                | Gives                                                              | For                                     |
 | -------------------- | ------------------------------------------------------------------ | --------------------------------------- |
-| `./eslint`           | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint` | `eslint.config.ts`                      |
+| `./eslint`           | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint`, `smallFunctionsLint` | `eslint.config.ts`                      |
 | `./tsconfig/*`       | `app`, `library`                                                   | `tsconfig.json`                         |
 | `./vite`             | `studioApp`                                                        | `vite.config.ts` of a TanStack app      |
 | `./vitest`           | `componentTests`, `moduleTests`                                    | `vitest.config.ts`                      |
@@ -25,6 +25,8 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./share-sheet`      | `answerShareSheet`                                                 | tests that send a link                  |
 | `./drizzle`          | `studioDatabase`                                                   | `drizzle.config.ts` of a D1 database    |
 | `./tables`           | `faultsOfSchema`                                                   | `src/schema.spec.ts` of a database      |
+| `./database-in-memory` | `databaseInMemory` | tests of what a D1 database keeps |
+| `./local-database` | `changeRows`, `changeDatabase` | `tests/testings` |
 | `./migrations`       | `migrated`, `faultsOfMigrations`                                   | `src/schema.spec.ts` of a database      |
 
 ## A new app

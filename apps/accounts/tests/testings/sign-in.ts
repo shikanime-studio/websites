@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { changeDatabase } from "./local-database";
+import { changeRows } from "@shikanime-studio/config/local-database";
 
 const PASSWORD = "playwright-password-123";
 export const NAME = "Playwright User";
@@ -71,8 +71,7 @@ export async function signIn(
 
 /** As Google does, which says that an address is really theirs. */
 export const checkAddress = (email: string) =>
-  changeDatabase("pnpm", [
-    ...["exec", "wrangler", "d1", "execute", "accounts", "--local"],
-    "--command",
+  changeRows(
+    "accounts",
     `update user set email_verified = 1 where email = '${email}'`,
-  ]);
+  );

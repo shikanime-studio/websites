@@ -4,7 +4,7 @@ import {
   developmentPorts,
   developmentSite,
 } from "@shikanime-studio/design/ports";
-import { leaveGoogleOut } from "../e2e/without-google";
+import { leaveGoogleOut } from "../testings/without-google";
 
 /** What the stories open in each app, besides its first page. */
 const pages: Partial<Record<AppName, readonly string[]>> = {

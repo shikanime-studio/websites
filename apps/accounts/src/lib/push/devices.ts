@@ -1,4 +1,5 @@
 import type { Device } from "@shikanime-studio/accounts-sdk/devices";
+import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { Arrived, Db } from "../news";
 import type { PushSender } from "./vapid";
 import { and, eq, inArray } from "drizzle-orm";
@@ -78,78 +79,87 @@ const isGone = (status: number) =>
 /** How long a push service keeps a message for a device that is off. */
 const waitsFor = 24 * 60 * 60;
 
+type PushDevice = typeof pushDevices.$inferSelect;
+
+export interface Showing {
+  readonly sender: PushSender;
+  readonly site: string;
+  readonly now: number;
+  readonly send?: typeof fetch;
+}
+
+const devicesOf = (db: Db, people: readonly string[]) =>
+  Effect.forEach(
+    // D1 takes 100 values in a statement.
+    Array.chunksOf(people, 90),
+    (some) =>
+      Effect.tryPromise(() =>
+        db.select().from(pushDevices).where(inArray(pushDevices.userId, some)),
+      ),
+  ).pipe(Effect.map(Array.flatten));
+
+/** What the device shows, and where a press on it leads. */
+const noticeOf = ({ id, words }: Arrived, language: Language, site: string) =>
+  JSON.stringify({
+    ...words[language],
+    tag: id,
+    url: `${site}/news/${id}`,
+  });
+
+/** One message, as only that device can read it. */
+const pushTo = (
+  { endpointUrl, publicKey, authSecret, language }: PushDevice,
+  one: Arrived,
+  { sender, site, now, send = (input, init) => fetch(input, init) }: Showing,
+) =>
+  Effect.tryPromise(async (signal) =>
+    send(endpointUrl, {
+      method: "POST",
+      signal,
+      redirect: "manual",
+      headers: {
+        authorization: await sender.authorize(endpointUrl, now),
+        "content-encoding": "aes128gcm",
+        "content-type": "application/octet-stream",
+        ttl: String(waitsFor),
+      },
+      body: await sealed(noticeOf(one, language, site), {
+        publicKey,
+        auth: authSecret,
+      }),
+    }),
+  ).pipe(Effect.timeout("10 seconds"));
+
+/** Tells one device, and forgets it when nobody is there any more. */
+const showOn = Effect.fnUntraced(
+  function* (db: Db, device: PushDevice, one: Arrived, showing: Showing) {
+    const { ok, status } = yield* pushTo(device, one, showing);
+    if (isGone(status)) {
+      yield* Effect.tryPromise(() =>
+        db.delete(pushDevices).where(eq(pushDevices.id, device.id)),
+      );
+    } else if (!ok) {
+      yield* Effect.logWarning("A push was refused", status);
+    }
+  },
+  Effect.catchCause((cause) =>
+    Effect.logWarning("A device was not told", cause),
+  ),
+);
+
 /**
  * Shows people what they were told, on each device where they turned that on.
  * It never fails: the news is in the bell anyway.
  */
 export const showOnDevices = Effect.fnUntraced(
-  function* (
-    db: Db,
-    arrived: readonly Arrived[],
-    {
-      sender,
-      site,
-      now,
-      send = (input, init) => fetch(input, init),
-    }: {
-      sender: PushSender;
-      site: string;
-      now: number;
-      send?: typeof fetch;
-    },
-  ) {
+  function* (db: Db, arrived: readonly Arrived[], showing: Showing) {
     const news = new Map(arrived.map((one) => [one.userId, one]));
-    if (news.size === 0) return;
-    const devices = yield* Effect.forEach(
-      // D1 takes 100 values in a statement.
-      Array.chunksOf([...news.keys()], 90),
-      (people) =>
-        Effect.tryPromise(() =>
-          db
-            .select()
-            .from(pushDevices)
-            .where(inArray(pushDevices.userId, people)),
-        ),
-    );
     yield* Effect.forEach(
-      devices.flat(),
-      ({ id, userId, endpointUrl, publicKey, authSecret, language }) =>
-        Effect.gen(function* () {
-          const one = news.get(userId);
-          if (!one) return;
-          const answer = yield* Effect.tryPromise(async (signal) =>
-            send(endpointUrl, {
-              method: "POST",
-              signal,
-              redirect: "manual",
-              headers: {
-                authorization: await sender.authorize(endpointUrl, now),
-                "content-encoding": "aes128gcm",
-                "content-type": "application/octet-stream",
-                ttl: String(waitsFor),
-              },
-              body: await sealed(
-                JSON.stringify({
-                  ...one.words[language],
-                  tag: one.id,
-                  url: `${site}/news/${one.id}`,
-                }),
-                { publicKey, auth: authSecret },
-              ),
-            }),
-          ).pipe(Effect.timeout("10 seconds"));
-          if (isGone(answer.status)) {
-            yield* Effect.tryPromise(() =>
-              db.delete(pushDevices).where(eq(pushDevices.id, id)),
-            );
-          } else if (!answer.ok) {
-            yield* Effect.logWarning("A push was refused", answer.status);
-          }
-        }).pipe(
-          Effect.catchCause((cause) =>
-            Effect.logWarning("A device was not told", cause),
-          ),
-        ),
+      yield* devicesOf(db, [...news.keys()]),
+      (device) => {
+        const one = news.get(device.userId);
+        return one ? showOn(db, device, one, showing) : Effect.void;
+      },
       { concurrency: 5, discard: true },
     );
   },

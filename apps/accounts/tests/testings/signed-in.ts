@@ -1,15 +1,11 @@
 import type { BrowserContext } from "@playwright/test";
+import { changeRows } from "@shikanime-studio/config/local-database";
 import { someoneNew } from "@shikanime-studio/config/offline-tests";
 import offline from "../../playwright.offline.config";
-import { changeDatabase } from "../e2e/local-database";
 import { secret } from "./secret";
 
 /** Changes the database of the server, as someone else would. */
-export const change = (sql: string) =>
-  changeDatabase("pnpm", [
-    ...["exec", "wrangler", "d1", "execute", "accounts", "--local"],
-    ...["--command", sql],
-  ]);
+export const change = (sql: string) => changeRows("accounts", sql);
 
 export const baseURL = offline.use?.baseURL ?? "";
 

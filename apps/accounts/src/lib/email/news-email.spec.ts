@@ -8,8 +8,8 @@ import { Effect, Layer, Redacted, Ref } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { users } from "../../schema";
-import { openDatabase } from "../database-fixture";
+import { openDatabase } from "../../testings/database";
+import { addPeople, addressOf } from "../../testings/people";
 import { readEmailNews, setEmailNews, stopEmailNews } from "./choice";
 import { chooseEmailNews, emailNews, mostEmails } from "./news-email";
 import { unsubscribeLinks } from "./unsubscribe-link";
@@ -19,8 +19,6 @@ const start = Date.UTC(2027, 0, 1);
 const site = "https://accounts.example";
 const unsubscribing = unsubscribeLinks(Redacted.make("a secret"));
 const people = ["ann", "ben", "cleo"] as const;
-type Person = (typeof people)[number];
-const addressOf = (person: Person) => `${person}@example.com`;
 
 const language = fc.constantFrom(...languages.map(({ code }) => code));
 const choice = fc.record({
@@ -43,16 +41,8 @@ const words: fc.Arbitrary<NewsWords> = fc.record({
 
 async function accounts(choices: Choices) {
   const db = openDatabase();
-  const dates = { createdAt: new Date(start), updatedAt: new Date(start) };
-  await db.insert(users).values(
-    people.map((id) => ({
-      id,
-      name: id,
-      email: addressOf(id),
-      emailVerified: choices[id].verified,
-      ...dates,
-    })),
-  );
+  const verified = new Set<string>(people.filter((id) => choices[id].verified));
+  await addPeople(db, people, (id) => verified.has(id));
   for (const id of people) {
     const { state, language } = choices[id];
     if (state !== null)

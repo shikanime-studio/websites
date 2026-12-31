@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { DriveOwners } from "./drive-owner";
-import { person } from "./people";
+import { DriveOwners } from "../testings/drive-owner";
+import { person } from "../testings/people";
 import {
   files,
   invite,
@@ -13,7 +13,7 @@ import {
   makeProject,
   openFolder,
   showProjects,
-} from "./projects";
+} from "../testings/projects";
 
 /**
  * Photos of a project go from their owner through Transfert to someone who

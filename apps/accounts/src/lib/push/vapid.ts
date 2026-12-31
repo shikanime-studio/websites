@@ -1,3 +1,4 @@
+import type { ECDH } from "node:crypto";
 import { Buffer } from "node:buffer";
 import { createECDH, hkdfSync } from "node:crypto";
 import { Redacted } from "effect";
@@ -18,22 +19,21 @@ const base64url = (value: ArrayBuffer | string) =>
     typeof value === "string" ? value : new Uint8Array(value),
   ).toString("base64url");
 
-/**
- * Its key comes from the secret that Accounts has already, so there is not one
- * more to look after. With another secret, each page asks its browser again.
- */
-export function pushSender(
-  secret: Redacted.Redacted,
-  site: string,
-): PushSender {
+/** The keys that come from a secret, always the same from the same one. */
+function pairOf(secret: Redacted.Redacted) {
   const pair = createECDH("prime256v1");
   pair.setPrivateKey(
     Buffer.from(
       hkdfSync("sha256", Redacted.value(secret), "", "studio web push", 32),
     ),
   );
+  return pair;
+}
+
+/** The private key, as what signs takes it. */
+function signingKey(pair: ECDH): Promise<CryptoKey> {
   const publicKey = pair.getPublicKey();
-  const key = crypto.subtle.importKey(
+  return crypto.subtle.importKey(
     "jwk",
     {
       kty: "EC",
@@ -46,26 +46,46 @@ export function pushSender(
     false,
     ["sign"],
   );
-  const shown = publicKey.toString("base64url");
+}
+
+/** Who sends, to which push service, and until when that counts. */
+const claimsOf = (site: string, endpoint: string, now: number) =>
+  [
+    { typ: "JWT", alg: "ES256" },
+    {
+      aud: new URL(endpoint).origin,
+      exp: Math.floor(now / 1000) + validFor,
+      sub: site,
+    },
+  ]
+    .map((part) => base64url(JSON.stringify(part)))
+    .join(".");
+
+const signatureOf = async (key: CryptoKey, said: string) =>
+  base64url(
+    await crypto.subtle.sign(
+      { name: "ECDSA", hash: "SHA-256" },
+      key,
+      new TextEncoder().encode(said),
+    ),
+  );
+
+/**
+ * Its key comes from the secret that Accounts has already, so there is not one
+ * more to look after. With another secret, each page asks its browser again.
+ */
+export function pushSender(
+  secret: Redacted.Redacted,
+  site: string,
+): PushSender {
+  const pair = pairOf(secret);
+  const publicKey = pair.getPublicKey("base64url");
+  const key = signingKey(pair);
   return {
-    publicKey: shown,
+    publicKey,
     authorize: async (endpoint, now) => {
-      const said = [
-        { typ: "JWT", alg: "ES256" },
-        {
-          aud: new URL(endpoint).origin,
-          exp: Math.floor(now / 1000) + validFor,
-          sub: site,
-        },
-      ]
-        .map((part) => base64url(JSON.stringify(part)))
-        .join(".");
-      const signature = await crypto.subtle.sign(
-        { name: "ECDSA", hash: "SHA-256" },
-        await key,
-        new TextEncoder().encode(said),
-      );
-      return `vapid t=${said}.${base64url(signature)}, k=${shown}`;
+      const said = claimsOf(site, endpoint, now);
+      return `vapid t=${said}.${await signatureOf(await key, said)}, k=${publicKey}`;
     },
   };
 }

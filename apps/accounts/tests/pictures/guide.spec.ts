@@ -14,7 +14,7 @@ import {
   enterApp,
   person,
   pressUntil,
-} from "../studio/people";
+} from "../testings/people";
 
 /**
  * Every picture of the guides of Accounts, Sorties and Transfert, each taken

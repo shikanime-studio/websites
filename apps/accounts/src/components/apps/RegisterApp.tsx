@@ -4,13 +4,8 @@ import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { nothingOwn } from "@shikanime-studio/foundation/failure";
-import { useFailure } from "@shikanime-studio/foundation/use-failure";
-import { Effect } from "effect";
-import { useState } from "react";
+import { useRegistration } from "../../hooks/useRegistration";
 import { useWords } from "../../i18n/messages";
-import { registerApp } from "../../lib/apps";
-import { redirectsOf } from "../../lib/redirects";
 
 /** Adds an app that can ask people for their account. */
 export function RegisterApp({
@@ -19,75 +14,67 @@ export function RegisterApp({
   onRegistered: (secret: Secret) => void;
 }) {
   const t = useWords();
-  const [name, setName] = useState("");
-  const [typed, setTyped] = useState("");
-  const [isSending, setIsSending] = useState(false);
-  const [why, setWhy] = useState<string | null>(null);
-  const failure = useFailure();
-  const { addresses, refused } = redirectsOf(typed);
-  const [wrong] = refused;
-
-  const register = Effect.sync(() => {
-    setIsSending(true);
-    setWhy(null);
-  }).pipe(
-    Effect.andThen(registerApp(name.trim(), addresses)),
-    Effect.matchCause({
-      onFailure: (cause) => setWhy(failure(cause, nothingOwn)),
-      onSuccess: (secret) => {
-        setName("");
-        setTyped("");
-        onRegistered(secret);
-      },
-    }),
-    Effect.ensuring(Effect.sync(() => setIsSending(false))),
-  );
-
+  const app = useRegistration(onRegistered);
   return (
     <Card padding={5}>
       <form
         className="flex flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault();
-          void Effect.runPromise(register);
+          app.send();
         }}
       >
         <Text weight="semibold">{t("apps.new")}</Text>
         <TextInput
           label={t("apps.name")}
           description={t("apps.nameHint")}
-          value={name}
-          onChange={setName}
+          value={app.name}
+          onChange={app.setName}
         />
-        <TextArea
-          label={t("apps.addresses")}
-          description={t("apps.addressesHint")}
-          value={typed}
-          onChange={setTyped}
-          {...(wrong === undefined
-            ? {}
-            : {
-                status: {
-                  type: "error" as const,
-                  message: t("apps.refused", { address: wrong }),
-                },
-              })}
+        <AddressesField
+          refused={app.refused}
+          typed={app.typed}
+          onChange={app.setTyped}
         />
         <Button
           type="submit"
           label={t("apps.register")}
           variant="primary"
-          isLoading={isSending}
-          isDisabled={
-            !name.trim() || addresses.length === 0 || refused.length > 0
-          }
+          isLoading={app.isSending}
+          isDisabled={!app.canSend}
         />
-        {why !== null ? (
+        {app.why !== null ? (
           <Text color="accent" size="sm" weight="semibold" role="alert">
-            {why}
+            {app.why}
           </Text>
         ) : null}
       </form>
     </Card>
+  );
+}
+
+/** Where the app sends people back, and the first address that can't be one. */
+function AddressesField({
+  refused: [wrong],
+  typed,
+  onChange,
+}: {
+  refused: readonly string[];
+  typed: string;
+  onChange: (typed: string) => void;
+}) {
+  const t = useWords();
+  const status = wrong !== undefined && {
+    type: "error" as const,
+    message: t("apps.refused", { address: wrong }),
+  };
+  return (
+    <TextArea
+      label={t("apps.addresses")}
+      description={t("apps.addressesHint")}
+      value={typed}
+      onChange={onChange}
+      {...(status && { status })}
+    />
   );
 }

@@ -11,7 +11,7 @@ import {
   developmentPorts,
   developmentSite,
 } from "@shikanime-studio/design/ports";
-import { leaveGoogleOut } from "../e2e/without-google";
+import { leaveGoogleOut } from "../testings/without-google";
 
 /** What someone chooses in one app, and the way from each app to the others. */
 

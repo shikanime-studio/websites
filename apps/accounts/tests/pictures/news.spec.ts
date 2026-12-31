@@ -6,8 +6,8 @@ import { shoot } from "@shikanime-studio/config/pictures";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import { formOf, write } from "../../../support/tests/e2e/writing";
 import { FakeBoites } from "../../../transfert/tests/e2e/boites";
-import { changeDatabase } from "../e2e/local-database";
-import { enterApp, person } from "../studio/people";
+import { enterApp, person } from "../testings/people";
+import { giveRole } from "../testings/scripts";
 
 /** The pictures of the news of Transfert and Support, taken from there. */
 
@@ -78,10 +78,7 @@ test("a ticket and its answer", async ({ browser }) => {
   };
   const email = `${crypto.randomUUID()}@example.com`;
   const sora = await person(browser, { ...look, name: "Sora", email });
-  await changeDatabase("node", [
-    "scripts/give-role.mjs",
-    ...["--email", email, "--role", "support", "--local"],
-  ]);
+  await giveRole(email, "support");
   await enterApp(sora, "support");
 
   const mika = await person(browser, {

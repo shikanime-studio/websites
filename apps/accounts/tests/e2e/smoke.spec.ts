@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { test } from "./without-google";
+import { test } from "../testings/without-google";
 
 test("home introduces the account", async ({ page }) => {
   const response = await page.goto("/");

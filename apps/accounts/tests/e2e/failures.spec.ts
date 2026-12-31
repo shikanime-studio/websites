@@ -1,8 +1,8 @@
 import { expect } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { NAME, signIn } from "./people";
-import { test } from "./without-google";
+import { NAME, signIn } from "../testings/sign-in";
+import { test } from "../testings/without-google";
 
 const names = fc.stringMatching(/^[A-Z][a-z]{3,10}$/);
 

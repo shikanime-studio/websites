@@ -69,14 +69,15 @@ workspace monorepo.
 - `src/rpc` — How the app answers its SDK: `handlers.ts` does the work,
   `server.ts` answers a request, and `client.ts` is how its own pages ask
 - `src/i18n` — The words of the app
-- `tests/e2e` — Playwright tests, with their helpers
+- `src/testings` — What only the tests in `src` use, and several of them share:
+  a database, people, tokens
+- `tests/e2e` — Playwright tests. What they share is in `tests/testings`
 - `scripts` — What is run by hand
 
-A test stands beside its module: `<module>.ts` and `<module>.spec.ts`. What only
-tests use is a `<module>-fixture.ts`. It states laws and checks them over
-generated values with fast-check, or over every state where there are few. Await
-each `fc.assert`. A user story is a Playwright test, with values from
-`generated` of `packages/config`.
+A test stands beside its module: `<module>.ts` and `<module>.spec.ts`. It states
+laws and checks them over generated values with fast-check, or over every state
+where there are few. Await each `fc.assert`. A user story is a Playwright test,
+with values from `generated` of `packages/config`.
 
 Once a folder has more than about fifteen modules, its files go in a folder per
 subject, not per kind of file: `lib/crop/crop.ts` and `lib/crop/crop-atoms.ts`,
@@ -84,6 +85,36 @@ not `lib/atoms/crop.ts`. A subject has the same name in `lib`, `components` and
 `hooks`. Files keep their full name, so that each can be found by it. What
 belongs to no subject stays at the top, except in `components`, where all have
 one. The same goes for `packages/*/src`.
+
+### Test helpers
+
+What several tests need is written once, in a `testings` folder: `src/testings`
+for the tests beside the code, `tests/testings` for those of Playwright. A
+module there is named after what it gives (`people.ts`, `tokens.ts`). What a
+second workspace needs goes to `src/testings` of `packages/config`, with an entry
+of its own: `databaseInMemory`, `changeRows`. What one test needs stays in it.
+
+Older helpers are a `<module>-fixture.ts` beside their module, until their
+workspace is brought in line.
+
+### Small functions
+
+A function does one thing, and reads as a list of what it does. A part that can
+be named is a function of its own, before it needs a comment.
+
+- **Composed** — Small functions that take values and give values, put together
+  with `pipe`, `map` and `Effect.gen`. What changes something, asks a server or
+  a clock is at the edge, and the rest only computes
+- **Named for what it gives** — `noticeOf(news)`, `listening(app, people)`. Who
+  reads the caller does not have to open it
+- **In the file** — A part that only one function uses stands above it, not
+  exported. What a component decides goes in a hook of its own, and what it
+  shows in smaller components
+- **Tests too** — A property says its law in a few lines: the steps, the model
+  and what is compared have names
+
+`smallFunctionsLint` refuses a function of more than 50 lines, outside of tests.
+A workspace adds it once it follows. `apps/accounts` is the example.
 
 ### Components
 
