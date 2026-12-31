@@ -673,31 +673,12 @@ a.studio-cell:hover {
   }
 }
 
-/* The way in, or who is in, is known a moment after the page. Its place is kept,
-   as wide for a short name as for a long one, so that the bell and the settings
-   stay where they are. */
+/* The way in, or who is in, is known a moment after the page. Both are one key,
+   whose place is kept, so that the bell and the settings stay where they are. */
 .studio-header__user {
   display: flex;
   justify-content: flex-end;
   min-width: var(--size-element-sm, 1.75rem);
-}
-
-@media (min-width: 900px) {
-  .studio-header__user {
-    width: 9rem;
-  }
-
-  /* A long name ends in dots. The menu has it whole. */
-  .studio-header__user button {
-    max-width: 100%;
-  }
-}
-
-/* Below this, the tabs of Fade in French need the room beside its own keys. */
-@media (min-width: 1440px) {
-  .studio-header__user {
-    width: 12rem;
-  }
 }
 
 /* Keys that are easy to touch need all of the narrowest phones. */
@@ -726,36 +707,6 @@ a.studio-cell:hover {
 @media (min-width: 1024px) {
   .studio-header__center {
     display: flex;
-  }
-}
-
-/* A key's two shapes, of which `StudioByWidth` shows one. */
-.studio-on-phone {
-  display: contents;
-}
-
-.studio-from-tablet {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .studio-on-phone {
-    display: none;
-  }
-
-  .studio-from-tablet {
-    display: contents;
-  }
-}
-
-/* On a small tablet the links and the keys of an app leave no room for words. */
-@media (min-width: 768px) and (max-width: 899.98px) {
-  .studio-header:has(.studio-nav-link > svg) .studio-on-phone {
-    display: contents;
-  }
-
-  .studio-header:has(.studio-nav-link > svg) .studio-from-tablet {
-    display: none;
   }
 }
 

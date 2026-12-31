@@ -10,7 +10,8 @@ to photos that others can download. One account opens every app.
 
 ## Sign in
 
-1. In any app, press **Sign in**. It brings you to Accounts.
+1. In any app, press **Sign in**, the person at the end of the header. It brings
+   you to Accounts.
 2. Press **Continue with Google**, and choose your Google account. There is no
    password to make up.
 
@@ -29,7 +30,7 @@ You can take this back at any time: see
 ## Look at your account
 
 Your account is where your name, your devices and the apps you let in are. To
-open it, press your name at the top of any app.
+open it, press your photo at the top of any app, then your name.
 
 ![The account, with the name, the email address and the ways to sign in.](./images/your-account.webp)
 

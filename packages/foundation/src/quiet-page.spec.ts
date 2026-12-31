@@ -1,9 +1,21 @@
 import { Effect, Exit, Fiber } from "effect";
 import { TestClock } from "effect/testing";
-import { expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it } from "vitest";
 import { openQuietly } from "./quiet-page";
 
 const frame = () => document.querySelector("iframe");
+
+/** A page that can't be reached loads too: the browser's own, that says so. */
+const dropOwnLoad = (event: Event) => {
+  if (event.isTrusted) event.stopImmediatePropagation();
+};
+
+beforeEach(() => {
+  document.addEventListener("load", dropOwnLoad, { capture: true });
+});
+afterEach(() => {
+  document.removeEventListener("load", dropOwnLoad, { capture: true });
+});
 
 it("ends once the page is there, and leaves nothing behind", async () => {
   const opened = Effect.runPromise(openQuietly("https://never.test/"));

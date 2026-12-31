@@ -192,6 +192,33 @@ describe("home", () => {
     );
   });
 
+  it("can have a page among its tabs that is behind the name of the app too", async () => {
+    await fc.assert(
+      fc.property(app, fc.func(fc.boolean()), ({ home, others }, isBehind) => {
+        const links = others.map((page) => ({
+          ...page,
+          icon: <svg />,
+          ...(isBehind(page.href) ? { purpose: "What it does" } : {}),
+        }));
+        const html = renderToStaticMarkup(
+          <StudioHeader
+            brand={{ name: "Fade", href: home.href, active: home.active }}
+            links={links}
+          />,
+        );
+        // Its place among the tabs stays the one that the app gave it.
+        expect(drawn(html, "studio-nav-link").map(({ href }) => href)).toEqual(
+          [home, ...others].map(({ href }) => href),
+        );
+        const behind = links.filter((page) => "purpose" in page);
+        const own = html.split('role="group"').slice(1);
+        expect(own).toHaveLength(behind.length > 0 ? 2 : 1);
+        for (const { href } of behind)
+          expect(own[0]).toContain(`href="${href}"`);
+      }),
+    );
+  });
+
   it("comes first under the thumb, where an app gives it", async () => {
     await fc.assert(
       fc.property(app, fc.boolean(), ({ home, others }, hasHome) => {

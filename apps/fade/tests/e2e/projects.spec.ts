@@ -392,6 +392,17 @@ test("the navbar is the same on every page, with the places greyed until photos 
   const library = header.getByRole("link", { name: "Library", exact: true });
   await openFolder(page, [first]);
   await expect(library).not.toHaveAttribute("aria-disabled");
+  await expect(
+    header.getByRole("navigation", { name: "Fade" }).getByRole("link"),
+  ).toHaveText([
+    "Projects",
+    "Library",
+    "Edit",
+    "Modules",
+    "Export",
+    "Guide",
+    "News",
+  ]);
   const places = ["Library", "Export", "Guide", "Projects", "Edit"];
   const others = ["/", "/settings", "/modules", "/whats-new"];
   await expectSameNavbar(page, [
