@@ -880,7 +880,8 @@ test("the graph is dragged at once, and a step once it is held", async ({
   await page.mouse.up();
   const moved = await boxOfStep("Radial 1");
   expect(moved.x - radial.x).toBeCloseTo(by.x, 0);
-  expect(moved.y - radial.y).toBeCloseTo(by.y, 0);
+  // It fits from top to bottom, and stays there.
+  expect(moved.y - radial.y).toBeCloseTo(0, 0);
   await expect(button(page, "Linear 1")).toHaveAttribute(
     "aria-pressed",
     "true",

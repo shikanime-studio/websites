@@ -1,5 +1,7 @@
 import type { GraphLayout, Place, Point } from "../../lib/edits/graph-layout";
+import { useAtomValue } from "@effect/atom-react";
 import { useEffect, useEffectEvent, useRef } from "react";
+import { activeEditsAtom } from "../../lib/edits/edits-atoms";
 import { middleOfSight } from "../../lib/edits/graph-view";
 
 const middleOf = ({ x, y, width, height }: Place): Point => ({
@@ -30,13 +32,14 @@ const addedSince = (before: GraphLayout, now: GraphLayout) => {
  * What the graph is seen through. As the graph grows, it keeps all of it in the
  * middle of the panel, or of one that is larger the step that was added or is
  * chosen. Else, and once it was moved by hand, it stays there, unless a step is
- * chosen that is out of sight.
+ * chosen that is out of sight. Another photo starts anew.
  */
 export function useGraphView(
   layout: GraphLayout,
   chosen: Place | undefined,
   lastId: string | undefined,
 ) {
+  const photo = useAtomValue(activeEditsAtom)?.key;
   const { width, height } = layout;
   /** With what a small window has beside the graph. */
   const panelRef = useRef<HTMLElement>(null);
@@ -46,6 +49,7 @@ export function useGraphView(
   const wasMovedRef = useRef(false);
   /** The graph as it was when it was last looked at. */
   const layoutRef = useRef(layout);
+  const photoRef = useRef(photo);
 
   /** Where a point of the screen is in the graph. */
   const pointOf = ({ x, y }: Point): Point => {
@@ -80,6 +84,12 @@ export function useGraphView(
   };
 
   const follow = useEffectEvent(() => {
+    if (photoRef.current !== photo) {
+      photoRef.current = photo;
+      wasMovedRef.current = false;
+      fit("instant");
+      return;
+    }
     const { current: before } = layoutRef;
     const isSameSize = before.width === width && before.height === height;
     if (!wasMovedRef.current && !isSameSize) {
@@ -93,7 +103,7 @@ export function useGraphView(
     if (!isInSight(chosen, seen())) show(middleOf(chosen), "auto");
   });
   const { id, x, y } = { id: undefined, x: 0, y: 0, ...chosen };
-  useEffect(() => follow(), [id, x, y, width, height]);
+  useEffect(() => follow(), [photo, id, x, y, width, height]);
   // After the other, which is not told of a graph with other settings only.
   useEffect(() => {
     layoutRef.current = layout;

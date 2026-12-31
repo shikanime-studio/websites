@@ -164,8 +164,9 @@ rest in gray. A step without a mask covers all of the photo, and shows nothing.
 - **To add a step in between**, rest the mouse on the graph, and press the plus
   on the wire where you want it. On a phone, choose the step before, then **Add
   after this** in its menu. Both can also add a split.
-- Drag at once to move the graph itself, also when you start on a step.
-  Double-click its background to go to the last step.
+- Drag at once to move the graph itself, also when you start on a step. It goes
+  as far as its first and its last step. Double-click its background to go to the
+  last step.
 - The eye hides a step, or a whole split, without losing it.
 - **Split** gives the chosen step a second branch beside it. Both start from the
   same picture. Where they meet, choose how they become one: **Add** all that
