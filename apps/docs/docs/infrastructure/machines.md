@@ -4,9 +4,10 @@ position: 2
 
 # Machines
 
-Every machine is described in
+Every machine but `kaltashar` is described in
 [`machines`](https://github.com/shikanime-labs/machines), a Nix flake. The Linux
-ones run NixOS, the Mac runs nix-darwin.
+ones run NixOS, `telsha` runs nix-darwin. `kaltashar` gets its settings from
+[`dotfiles`](https://github.com/shikanime-labs/dotfiles), with Ansible.
 
 | Machine                         | Hardware                        | Role                                   |
 | ------------------------------- | ------------------------------- | -------------------------------------- |
@@ -16,7 +17,8 @@ ones run NixOS, the Mac runs nix-darwin.
 | `nemishi`                       | Raspberry Pi 5                  | control plane of `kishar`              |
 | `fushi`, `minish`               | Raspberry Pi 4                  | control plane of `kishar`              |
 | `nixtar`                        | Razer Blade 17, with NVIDIA     | Linux workstation                      |
-| `telsha`                        | Mac mini                        | Mac workstation                        |
+| `telsha`                        | MacBook with an M4 (2024)       | Mac workstation                        |
+| `kaltashar`                     | the last Intel MacBook          | Mac workstation                        |
 
 - **The MS-S1 Max** has 128 GB of memory that the processor and the graphics
   chip share. That is what lets it hold a large AI model.
