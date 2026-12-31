@@ -14,12 +14,14 @@
     "./mark": "./src/mark.ts",
     "./marks": "./src/marks.ts",
     "./palette": "./src/theme/palette.ts",
+    "./panel-bubble": "./src/components/navigation/PanelBubble.tsx",
     "./ports": "./src/ports.ts",
     "./router": "./src/router/index.ts",
     "./search/*": "./src/search/*.ts",
     "./settings": "./src/settings/index.ts",
     "./settings/theme": "./src/settings/theme.ts",
     "./styles.css": "./src/styles.css",
+    "./testings/panel": "./src/testings/panel.ts",
     "./theme": {
       "default": "./src/theme/studio.js",
       "types": "./src/theme/studio.d.ts"

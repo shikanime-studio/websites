@@ -467,6 +467,8 @@ that has its words only where there is room gives `isIconOnly`:
   `tooltip`.
 - An icon that is not a key, such as a mark on a photo, goes in Astryx's
   `Tooltip`. One beside its own words is `aria-hidden` and needs none.
+- A key that opens a panel with `popoverTarget` takes `PanelBubble`, which waits
+  for the panel to close. Astryx's own raises an error there.
 - A tap does what the key does, and shows no bubble. What a phone needs to know
   is in words on the page, or behind a `StudioExplain`.
 

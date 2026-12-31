@@ -1,8 +1,8 @@
 import type { TroubleWords } from "./TroubleText";
-import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useRef } from "react";
 import { useStudioWords } from "../../i18n/words";
 import { WarningIcon } from "../icons/WarningIcon";
+import { PanelBubble } from "../navigation/PanelBubble";
 import { TroubleText } from "./TroubleText";
 
 export interface Trouble extends TroubleWords {
@@ -62,7 +62,7 @@ function AttentionKey({ troubles }: { troubles: readonly Trouble[] }) {
           ))}
         </ul>
       </div>
-      <Tooltip anchorRef={keyRef} content={words.attention} />
+      <PanelBubble keyRef={keyRef} label={words.attention} />
     </>
   );
 }
