@@ -36,7 +36,7 @@ const asked = (kind: string) =>
   );
 
 const main = entriesOf("design").filter(({ specifier }) =>
-  /\/(?:design|settings)$/.test(specifier),
+  /\/(?:design|settings|tiles)$/.test(specifier),
 );
 
 describe("the design system", () => {

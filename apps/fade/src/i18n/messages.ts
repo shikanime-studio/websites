@@ -3,6 +3,7 @@ import { defineCatalogs } from "@shikanime-studio/design/i18n";
 import { accessWords } from "@shikanime-studio/foundation/access/words";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { explainMessages } from "./explain-messages";
+import { makingMessages } from "./making-messages";
 import { marketMessages } from "./market-messages";
 import { moduleMessages } from "./module-messages";
 import { watermarkMessages } from "./watermark-messages";
@@ -14,6 +15,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...moduleMessages.en,
     ...watermarkMessages.en,
     ...marketMessages.en,
+    ...makingMessages.en,
     ...explainMessages.en,
     guide: "Guide",
     "app.description": "A photo editor that keeps your photos on your device",
@@ -1015,7 +1017,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "panel.tools": "Tools",
     "panel.show": "Show {panel}",
     "panel.hide": "Hide {panel}",
-    "panel.height": "Height of {panel}",
     "panel.move.left": "Move {panel} to the left",
     "panel.move.right": "Move {panel} to the right",
     "panel.move.bottom": "Move {panel} to the bottom",
@@ -1032,7 +1033,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "groups.save": "Save group",
     "panel.ask": "Ask",
     "panel.nothing": "Nothing to change here now",
-    "panel.width": "Width of {panel}",
     "panel.move.top": "Move {panel} to the top",
     layouts: "Layouts",
     "layout.own": "Fade's own",
@@ -1323,6 +1323,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...moduleMessages.fr,
     ...watermarkMessages.fr,
     ...marketMessages.fr,
+    ...makingMessages.fr,
     ...explainMessages.fr,
     guide: "Guide",
     "app.description":
@@ -2351,7 +2352,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "panel.tools": "Outils",
     "panel.show": "Afficher le panneau {panel}",
     "panel.hide": "Masquer le panneau {panel}",
-    "panel.height": "Hauteur du panneau {panel}",
     "panel.move.left": "Déplacer le panneau {panel} à gauche",
     "panel.move.right": "Déplacer le panneau {panel} à droite",
     "panel.move.bottom": "Déplacer le panneau {panel} en bas",
@@ -2368,7 +2368,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "groups.save": "Enregistrer le groupe",
     "panel.ask": "Demander",
     "panel.nothing": "Rien à modifier ici pour le moment",
-    "panel.width": "Largeur du panneau {panel}",
     "panel.move.top": "Déplacer le panneau {panel} en haut",
     layouts: "Dispositions",
     "layout.own": "Celle de Fade",
@@ -2670,6 +2669,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...moduleMessages.ja,
     ...watermarkMessages.ja,
     ...marketMessages.ja,
+    ...makingMessages.ja,
     ...explainMessages.ja,
     guide: "ガイド",
     "app.description":
@@ -3661,7 +3661,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "panel.tools": "ツール",
     "panel.show": "{panel}を表示",
     "panel.hide": "{panel}を非表示",
-    "panel.height": "{panel}の高さ",
     "panel.move.left": "{panel}を左へ移動",
     "panel.move.right": "{panel}を右へ移動",
     "panel.move.bottom": "{panel}を下へ移動",
@@ -3678,7 +3677,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "groups.save": "グループを保存",
     "panel.ask": "依頼",
     "panel.nothing": "ここで変更できるものはありません",
-    "panel.width": "{panel}の幅",
     "panel.move.top": "{panel}を上へ移動",
     layouts: "レイアウト",
     "layout.own": "Fade の標準",

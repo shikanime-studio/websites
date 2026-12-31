@@ -5,7 +5,7 @@ import type { BrowserContext, Page } from "@playwright/test";
 export interface Answer {
   readonly calls: ReadonlyArray<{
     readonly tool: string;
-    readonly input: Readonly<Record<string, number>>;
+    readonly input: Readonly<Record<string, unknown>>;
   }>;
   readonly say: string;
 }

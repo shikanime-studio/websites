@@ -1,10 +1,11 @@
 import type { Panel } from "./panel-atoms";
+import { PreviewId } from "@shikanime-studio/design/tiles/panels";
 import { ListFilter } from "lucide-react";
 import { FilterPanel } from "../../components/library/FilterPanel";
 import { LibraryTool } from "../../components/library/LibraryTool";
 import { toolIcon } from "../icons";
 import { ownTools } from "./own-tools";
-import { FilterId, PreviewId, SideWidth } from "./panels";
+import { FilterId, SideWidth } from "./panels";
 import { allToolsOf } from "./tools";
 
 /** What was released before is seen with the project, and goes from Fade. */

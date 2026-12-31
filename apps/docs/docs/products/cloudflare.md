@@ -87,26 +87,41 @@ to the studio's own [observability](../infrastructure/observability.md).
 Open the Worker in Cloudflare, then **Observability**. The free plan keeps them
 for seven days. Each line of the log is an object that can be filtered:
 
-| To find                  | Filter                                    |
-| ------------------------ | ----------------------------------------- |
-| what is wrong            | `level` is `error`                        |
-| one kind of error        | `exception.type`, such as `TransfertAway` |
-| where in the code it was | read `exception.stacktrace`               |
-| all that one request did | the trace that the line is in             |
+| To find                          | Filter                                   |
+| -------------------------------- | ---------------------------------------- |
+| what is wrong                    | `level` is `error`                       |
+| one kind of error                | `exception.type`, such as `TransfertAway` |
+| where in the code it was         | read `exception.stacktrace`              |
+| all that one request did         | the trace with its `trace_id`            |
 
-A trace has a span for each call, such as `getSortie`, next to what it asked of
-the database. The fields are those of OpenTelemetry. Names, emails, positions,
+A trace has a span for each call, such as `getSortie`, with what it asked of the
+database below it. When another app asked for it, `caller.trace_id` is the trace
+in that app. The fields are those of OpenTelemetry. Names, emails, positions,
 tokens and file names are not in them. How an app logs is in the README of
 [`packages/telemetry`](https://github.com/shikanime-studio/websites/tree/main/packages/telemetry).
 
 Fade has little to do in its Worker, so there is little to read.
 The studio site and Docs only log which addresses were asked for.
 
+The free plan takes 0.5 GB of logs and traces a day, for all apps together. Past
+that, Cloudflare keeps nothing more until 00:00 UTC, and bills nothing.
+
+### Issues
+
+**Issues**, in Cloudflare's **Observability**, has each error once, with how
+often it came, since when, and its trace. Mark one as resolved when it is
+repaired: it opens again by itself if the error comes back. It is free while it
+is in beta.
+
+An issue is made of what an app logs as an error, of what nothing caught, and of
+an answer of 500 or above. Its details go after seven days, and it stays in the
+list.
+
 ### What breaks in a browser
 
 The pages of an app tell its Worker, at `/api/failures`, of an error that nothing
 caught, or that a page was replaced for. Its line in the log has the message
-`Something failed in a browser`, the kind of the error, the places in the code
+`Something failed in a browser` and the kind of the error, the places in the code
 and `user_agent.name`, `user_agent.version` and `user_agent.os.name`. What the
 error said is never sent, as it can name a person or a file. The
 [privacy page](https://shikanime.studio/privacy) says so.

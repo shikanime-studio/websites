@@ -1,10 +1,10 @@
 import type { FileItem } from "../../lib/photos/fs";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtom } from "@effect/atom-react";
+import { useElementSize } from "@shikanime-studio/design";
 import { Ban } from "lucide-react";
 import { useRef, useState } from "react";
 import { useCloseDrag } from "../../hooks/judging/useCloseDrag";
-import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
 import { roundAtom } from "../../lib/judging/round-atoms";
 import { columnsFor } from "../../lib/judging/tiles";
