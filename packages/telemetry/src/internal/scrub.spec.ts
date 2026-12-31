@@ -1,6 +1,13 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { MostName, MostText, placesOf, plainOf, scrub } from "./scrub";
+import {
+  builtFile,
+  MostName,
+  MostText,
+  placesOf,
+  plainOf,
+  scrub,
+} from "./scrub";
 
 const words = fc
   .array(fc.constantFrom("could", "not", "read", "the", "drive"), {
@@ -137,6 +144,23 @@ describe("plainOf", () => {
             if (key !== "_tag")
               expect(typeof part).toMatch(/^(?:number|boolean)$/);
           }
+        },
+      ),
+    );
+  });
+});
+
+describe("builtFile", () => {
+  it("keeps the folder of a build, and no other", async () => {
+    await fc.assert(
+      fc.property(
+        fc.emailAddress(),
+        fc.stringMatching(/^[a-z]{1,8}\.js$/),
+        fc.constantFrom("assets/", ""),
+        (email, name, folder) => {
+          const stack = `at read (file:///home/${email}/${folder}${name}:1:2)`;
+          expect(placesOf(stack, builtFile)).toBe(`read ${folder}${name}:1:2`);
+          expect(placesOf(stack)).toBe(`read ${name}:1:2`);
         },
       ),
     );

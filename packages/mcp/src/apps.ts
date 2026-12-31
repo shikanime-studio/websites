@@ -23,8 +23,11 @@ interface App {
   readonly items?: Readonly<Record<string, object>>;
 }
 
-/** Every app that people sign in to. Support is only read by the studio. */
-export type ToolApp = Exclude<SiteName, "support">;
+/**
+ * Every app that people sign in to. Support is only read by the studio, and
+ * Links has nothing that an assistant can do yet.
+ */
+export type ToolApp = Exclude<SiteName, "links" | "support">;
 
 export const apps: Readonly<Record<ToolApp, App>> = {
   fade: {

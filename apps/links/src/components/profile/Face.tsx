@@ -5,14 +5,10 @@ import { useWords } from "../../i18n/messages";
 
 /** It smiles when it is pressed, also before the page's scripts have run. */
 export function Face() {
-  const words = useWords();
+  const t = useWords();
   return (
     <label className="relative shrink-0 cursor-pointer border border-border outline-offset-2 outline-accent has-focus-visible:outline-2">
-      <input
-        aria-label={words.smile}
-        className="peer sr-only"
-        type="checkbox"
-      />
+      <input aria-label={t("smile")} className="peer sr-only" type="checkbox" />
       <StudioPicture alt="" height={112} src={avatar} width={112} />
       <StudioPicture
         alt=""

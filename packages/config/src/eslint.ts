@@ -3,6 +3,7 @@ import type { Case } from "./rules/file-name";
 import pluginRouter from "@tanstack/eslint-plugin-router";
 import { directSetting } from "./direct-setting";
 import { hiddenChoice } from "./hidden-choice";
+import { hostImport } from "./host-import";
 import { iconTooltip } from "./icon-tooltip";
 import { leavingMarker } from "./leaving-marker";
 import { codeRules, componentRules, onlyTests } from "./lint-rules";
@@ -126,6 +127,17 @@ export const choicesLint: Linter.Config = {
   ignores: [...onlyTests, "src/lib/policy.ts"],
   plugins: { choices: { rules: { "hidden-choice": hiddenChoice } } },
   rules: { "choices/hidden-choice": "error" },
+};
+
+/**
+ * One file knows who runs an app. An app takes this once it follows: see "Where
+ * an app runs" in `AGENTS.md`.
+ */
+export const platformLint: Linter.Config = {
+  files: ["src/**/*.{ts,tsx}"],
+  ignores: [...onlyTests, "src/platform.ts"],
+  plugins: { platform: { rules: { "host-import": hostImport } } },
+  rules: { "platform/host-import": "error" },
 };
 
 /** What an app is told where it runs goes through the Config of Effect. */

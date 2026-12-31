@@ -1,7 +1,6 @@
 ---
 title: Privacy
-summary:
-  What our apps know about you, who else gets it, and how to have it deleted.
+summary: What our apps know about you, who else gets it, and how to have it deleted.
 updated: 2026-12-31
 ---
 
@@ -85,9 +84,12 @@ you added and used, and when, until your account is deleted.
   open the link sees them.
 - Photos that you bring from Fade to send, in your browser alone, until you send
   them or for a day. After that they are erased the next time you open Transfert.
-- Copies of the files that you choose from [Boites](#boites) to send, as of any
-  other file. Transfert only opens your files there once you let it, and changes
+- Which files you choose from [Boites](#boites) to send. They stay in Boites,
+  which keeps them as they were until the link ends, also if you change or delete
+  them. Transfert only opens your files there once you let it, and changes
   nothing in them.
+- Files from your device that are more than 100 MiB together are kept in your
+  Boites in place of Transfert, once you let it, until the link ends.
 - The email addresses that you have a link sent to, until the link is gone. Each
   gets your name, your address, the name and the message of the link, and no word
   of the others. Only you see the list.
@@ -147,13 +149,26 @@ delete it, as others may still use it. We count how often one is added, not by
 whom. When you report one, we keep what you wrote, with your account, until an
 admin has looked at it.
 
-### Reiya, the site, Links and Docs
+### Links
+
+- What you put on your page: your links, their names and the words about you,
+  until you take them away. Everyone who has its address sees them, with your
+  name, picture and handle, once it has a link.
+- For a link to a [sortie](#sorties): its title and its date, which Links asks
+  Sorties for. Who opens your page can open the sortie too. Others no longer see
+  it once it is over.
+- The copy of your name, email address and picture. Links also asks Accounts for
+  your handle.
+- Search engines are asked not to show your page. Who only looks at a page needs
+  no account, and we keep nothing about them.
+
+### Reiya, the site and Docs
 
 Reiya keeps your account. Once you allow it, it also shows you your plans in
 Sorties that go to a convention, and keeps a copy only on your device. The
 site shows your photo in its header, which it asks Accounts for, and keeps a copy
-of your name, address and photo only on your device. Links and Docs keep nothing
-about you, apart from the reports below.
+of your name, address and photo only on your device. Docs keeps nothing about you,
+apart from the reports below.
 
 ### Assistants
 

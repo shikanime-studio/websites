@@ -1,8 +1,10 @@
 import type { Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
+import { giveModel } from "../e2e/browser-model";
 import { FakeDrive } from "../e2e/drive";
 import {
   addStep,
@@ -222,6 +224,64 @@ test("Gradual edits, for the chosen photos", async ({ page }) => {
   const row = page.getByRole("dialog", { name: "Gradual edits" });
   await expect(row.locator("canvas")).toHaveCount(3, { timeout: 40000 });
   await shoot(FadeNews, page, "gradual-edits");
+});
+
+/** Duotone, as a model could change it when asked to spare the light. */
+const shadowInk = readFileSync(
+  new URL(
+    "../../../../packages/effects/listed/duotone/effect.ts",
+    import.meta.url,
+  ),
+  "utf8",
+)
+  .replace('label: "Duotone"', 'label: "Shadow ink"')
+  .replace(
+    "sliders: {",
+    `sliders: {
+    only: Slider.make({ label: "Only in the shadows", default: 0, min: 0, max: 1, step: 0.01 }),`,
+  )
+  .replace(
+    "return std.mix(color, inks, sliders.strength);",
+    `const light = std.smoothstep(0.25, 0.6, brightness(color));
+      return std.mix(color, inks, sliders.strength * (1 - light * sliders.only));`,
+  )
+  .replace("const light = std.mix", "const paper = std.mix")
+  .replace("std.mix(dark, light,", "std.mix(dark, paper,");
+
+test("an effect that is changed by asking", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 750 });
+  await giveModel(page, {
+    state: "available",
+    answers: [
+      {
+        calls: [
+          {
+            tool: "change_effect",
+            input: {
+              code: shadowInk,
+              said: "A new slider, Only in the shadows, leaves the light parts as they are.",
+              shown: { strength: 1, only: 1 },
+            },
+          },
+        ],
+        say: "",
+      },
+    ],
+  });
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await openPlugins(page);
+  await page.getByRole("link", { name: "Duotone" }).click();
+  const asking = page.getByRole("region", { name: "Change it by asking" });
+  await asking.getByRole("textbox").fill("Keep the colors of the light parts");
+  await asking.getByRole("textbox").press("Enter");
+  await expect(asking.getByRole("button", { name: "Keep" })).toBeVisible({
+    timeout: 40000,
+  });
+  await expect(page.getByRole("article").locator("canvas")).toHaveCount(2);
+  await asking.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "changed-by-asking");
 });
 
 test("Boites as the drive, in the settings", async ({ context, page }) => {

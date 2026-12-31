@@ -6,8 +6,9 @@ position: 7
 
 GitHub Actions checks every change, builds it, and makes the releases. It
 doesn't deploy: clusters, machines and Cloudflare
-[take `main` themselves](../infrastructure/delivery.md). Only the network rules
-of `tailnet` are applied by a workflow.
+[take the change themselves](../infrastructure/delivery.md). Two workflows help:
+one applies the network rules of `tailnet`, and one tells Cloudflare every two
+hours that `websites` has something new.
 
 ```mermaid
 flowchart TB
@@ -34,6 +35,7 @@ request and a release build in the same way.
 | `nix.yaml`                       | format, checks and packages, which every repository has            |
 | `skaffold.yaml`                  | builds images, or puts the files of a cluster together             |
 | `javascript.yaml`, `unit.yaml`, `browser.yaml` | what a JavaScript repository needs                   |
+| `live.yaml`                      | brings the web apps up to `main` every two hours, or when you start it |
 | `kubeconform.yaml`               | asks whether Kubernetes accepts the files. It starts by itself too |
 
 ## What runs when

@@ -11,6 +11,9 @@ export const SITE = siteOf("sorties", "VITE_SITE");
 
 export const ACCOUNTS_SITE = siteOf("accounts", "VITE_ACCOUNTS_SITE");
 
+/** Where someone can show a sortie on their page of links. */
+export const LINKS_SITE = siteOf("links", "VITE_LINKS_SITE");
+
 export const TRANSFERT_SITE = siteOf("transfert", "VITE_TRANSFERT_SITE");
 
 /** The apps with things that a sortie can be about. */

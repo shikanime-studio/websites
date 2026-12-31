@@ -15,6 +15,11 @@
     "not_found_handling": "404-page",
   },
   "observability": {
+    // An address can have a code or an id after its "?".
+    "redact_query_string": true,
+    "issues": {
+      "enabled": true,
+    },
     "logs": {
       "enabled": true,
       "invocation_logs": true,

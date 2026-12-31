@@ -5,10 +5,10 @@ label: Databases
 
 # Databases
 
-No two apps share a database. Accounts, Boites, Fade, Reiya, Sorties, Support
-and Transfert each have one, a D1 database that only their own Worker can open.
-What apps share is a few ids: one app owns the row, and the others keep its id
-and ask the owner for the rest.
+No two apps share a database. Accounts, Boites, Fade, Links, Reiya, Sorties,
+Support and Transfert each have one, a D1 database that only their own Worker
+can open. What apps share is a few ids: one app owns the row, and the others
+keep its id and ask the owner for the rest.
 
 ```mermaid
 flowchart LR
@@ -40,6 +40,11 @@ flowchart LR
     BA[account]
     BB[box]
   end
+  subgraph L["links"]
+    LA[account]
+    LP[page]
+    LS[page_link_sortie]
+  end
   subgraph U["support"]
     UA[account]
     UT[ticket]
@@ -51,6 +56,9 @@ flowchart LR
   TA -->|account_id| AU
   RA -->|account_id| AU
   UA -->|account_id| AU
+  LA -->|account_id| AU
+  LP -->|handle| AU
+  LS -->|share_token| SS
   UT -->|writer_account_id, helper_account_id| AU
   FA -->|account_id| AU
   FM -->|person_id| AU
@@ -60,7 +68,7 @@ flowchart LR
   SS -->|subject_key| RE
 ```
 
-The studio site, Links and Docs have no database. Fade's knows who is
+The studio site and Docs have no database. Fade's knows who is
 signed in, the projects that people share, and the effects and presets that they
 send to the marketplace. Photos and edits stay on the device or in a box of
 Boites.
@@ -71,15 +79,15 @@ Projects were in Accounts before, and kept their ids.
 
 One app owns each thing that several apps use. Only the owner changes it.
 
-| Shared            | Owner     | Table                              | Known elsewhere by           |
-| ----------------- | --------- | ---------------------------------- | ---------------------------- |
-| People            | Accounts  | `user`                             | `user.id`, and `user.username` in addresses |
-| Projects          | Fade      | `project`, `project_member`        | `project.id`                 |
-| Shared effects and presets | Fade | `shared_module`, `shared_module_version` | nothing             |
-| Apps              | Accounts  | `oauth_client`                     | `oauth_client.client_id`     |
-| Notifications     | Accounts  | `news`, `muted_app`, `push_device`, `sent_email` | nothing, as apps only send them |
-| Conventions       | Reiya     | `event`                            | `event.slug`                |
-| Files behind a link | Transfert | `transfer`, `transfer_file`      | `transfer.id`                |
+| Shared                     | Owner     | Table                                            | Known elsewhere by                          |
+| -------------------------- | --------- | ------------------------------------------------ | ------------------------------------------- |
+| People                     | Accounts  | `user`                                           | `user.id`, and `user.username` in addresses |
+| Projects                   | Fade      | `project`, `project_member`                      | `project.id`                                |
+| Shared effects and presets | Fade      | `shared_module`, `shared_module_version`         | nothing                                     |
+| Apps                       | Accounts  | `oauth_client`                                   | `oauth_client.client_id`                    |
+| Notifications              | Accounts  | `news`, `muted_app`, `push_device`, `sent_email` | nothing, as apps only send them             |
+| Conventions                | Reiya     | `event`                                          | `event.slug`                                |
+| Files behind a link        | Transfert | `transfer`, `transfer_file`                      | `transfer.id`                               |
 
 Everything else belongs to one app and stays in it. One table looks shared and
 isn't: Reiya and Sorties each have a `character`, with no link between them.
@@ -89,21 +97,21 @@ isn't: Reiya and Sorties each have a `character`, with no link between them.
 No database can check these. Each column holds the id of a row in another app,
 which may be gone, so the code that reads it handles that.
 
-| Column                                     | Points at                      | When the other row is gone |
-| ------------------------------------------ | ------------------------------ | -------------------------- |
-| `account.account_id` in Boites, Fade, Reiya, Sorties, Support and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts | the app keeps its own row of the person |
-| `person.id` in Boites                      | `user.id` of Accounts          | the row and the files stay |
-| `ticket.writer_account_id`, `ticket.helper_account_id` in Support | `user.id` of Accounts | the ticket stays, with the name they had |
-| `box.made_with` in Boites                  | `oauth_client.client_id` of Accounts | the box stays, and no other app opens it |
-| `sortie_project.project_id` in Sorties    | `project.id` of Fade           | the row stays, and the link leads to a project without its shared part |
-| `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | they are not led to the project |
-| `project_member.person_id` in Fade | `user.id` of Accounts | the row stays, with the name that it was given |
-| `transfer.sent_with` in Transfert          | `oauth_client.client_id` of Accounts | the transfer stays |
-| `credit_entry.client_id` in Accounts | `oauth_client.client_id`, in the same database but without a foreign key | the row stays, as it says what was paid for |
-| `credit_entry.stripe_payment_id` in Accounts | a payment at Stripe | the row stays |
-| `news.client_id`, `muted_app.client_id` in Accounts | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |
-| `sortie_delivery.transfer_id` in Sorties | `transfer.id` of Transfert | the row stays, as Transfert doesn't tell |
-| `sortie_subject.subject_key` in Sorties | `event.slug` of Reiya, where `client_id` is `reiya` | the sortie opens, and says that Reiya does not have it any more |
+| Column                                                                                                         | Points at                                                                | When the other row is gone                                             |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `account.account_id` in Boites, Fade, Reiya, Sorties, Support and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts                                                    | the app keeps its own row of the person                                |
+| `person.id` in Boites                                                                                          | `user.id` of Accounts                                                    | the row and the files stay                                             |
+| `ticket.writer_account_id`, `ticket.helper_account_id` in Support                                              | `user.id` of Accounts                                                    | the ticket stays, with the name they had                               |
+| `box.made_with` in Boites                                                                                      | `oauth_client.client_id` of Accounts                                     | the box stays, and no other app opens it                               |
+| `sortie_project.project_id` in Sorties                                                                         | `project.id` of Fade                                                     | the row stays, and the link leads to a project without its shared part |
+| `sortie_project.members` in Sorties                                                                            | `user.id` of Accounts, in JSON                                           | they are not led to the project                                        |
+| `project_member.person_id` in Fade                                                                             | `user.id` of Accounts                                                    | the row stays, with the name that it was given                         |
+| `transfer.sent_with` in Transfert                                                                              | `oauth_client.client_id` of Accounts                                     | the transfer stays                                                     |
+| `credit_entry.client_id` in Accounts                                                                           | `oauth_client.client_id`, in the same database but without a foreign key | the row stays, as it says what was paid for                            |
+| `credit_entry.stripe_payment_id` in Accounts                                                                   | a payment at Stripe                                                      | the row stays                                                          |
+| `news.client_id`, `muted_app.client_id` in Accounts                                                            | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays                         |
+| `sortie_delivery.transfer_id` in Sorties                                                                       | `transfer.id` of Transfert                                               | the row stays, as Transfert doesn't tell                               |
+| `sortie_subject.subject_key` in Sorties                                                                        | `event.slug` of Reiya, where `client_id` is `reiya`                      | the sortie opens, and says that Reiya does not have it any more        |
 
 How each is asked for:
 
@@ -183,31 +191,31 @@ does.
 | `credit_entry`           | what was paid ahead, used or refunded      | goes with `user`                    |
 | `user_settings`          | what someone chose for their account       | goes with `user`                    |
 | `push_device`            | a browser that shows news with no app open | goes with `user` and with `session` |
-| `sent_email`             | that an email went out, for a month | `user.id`, without a foreign key |
-| `oauth_client`           | an app                       | `user`                                |
-| `oauth_consent`          | who allowed what to which app | `oauth_client`, `user`               |
-| `oauth_access_token`     | what an app was given        | `oauth_client`, `user`, `session`     |
-| `oauth_refresh_token`    | how it gets a new one        | `oauth_client`, `user`, `session`     |
-| `oauth_resource`         | what a token can be for      |                                       |
-| `oauth_client_resource`  | which app may ask for which  | `oauth_client`, `oauth_resource`      |
-| `oauth_client_assertion` | proofs of an app, used once  |                                       |
-| `jwks`                   | the keys that sign tokens    |                                       |
+| `sent_email`             | that an email went out, for a month        | `user.id`, without a foreign key    |
+| `oauth_client`           | an app                                     | `user`                              |
+| `oauth_consent`          | who allowed what to which app              | `oauth_client`, `user`              |
+| `oauth_access_token`     | what an app was given                      | `oauth_client`, `user`, `session`   |
+| `oauth_refresh_token`    | how it gets a new one                      | `oauth_client`, `user`, `session`   |
+| `oauth_resource`         | what a token can be for                    |                                     |
+| `oauth_client_resource`  | which app may ask for which                | `oauth_client`, `oauth_resource`    |
+| `oauth_client_assertion` | proofs of an app, used once                |                                     |
+| `jwks`                   | the keys that sign tokens                  |                                     |
 
 When a session ends, its tokens stay, and their `session_id` becomes empty. See
 [Accounts architecture](./accounts/architecture.md#the-data).
 
 ### Boites
 
-| Table               | Holds                                   | Points at                        |
-| ------------------- | --------------------------------------- | -------------------------------- |
-| `person`            | someone by their id in Accounts, and since when they have room | |
-| `box`               | files that belong together              | `person`                         |
-| `entry`             | a file or a folder                      | `box`                            |
-| `content`           | bytes in R2                             | `box`                            |
-| `upload`            | a file on its way                       | `box`                            |
-| `upload_part`       | a part of it that has arrived           | goes with `upload`               |
-| `retention`         | versions that an app wants kept         | `box`                            |
-| `retention_content` | which ones                              | goes with `retention`; `content` |
+| Table               | Holds                                                          | Points at                        |
+| ------------------- | -------------------------------------------------------------- | -------------------------------- |
+| `person`            | someone by their id in Accounts, and since when they have room |                                  |
+| `box`               | files that belong together                                     | `person`                         |
+| `entry`             | a file or a folder                                             | `box`                            |
+| `content`           | bytes in R2                                                    | `box`                            |
+| `upload`            | a file on its way                                              | `box`                            |
+| `upload_part`       | a part of it that has arrived                                  | goes with `upload`               |
+| `retention`         | versions that an app wants kept                                | `box`                            |
+| `retention_content` | which ones                                                     | goes with `retention`; `content` |
 
 `folder_id`, `entry_id` and `replaced_content_id` hold ids without a foreign key,
 and so does `content_id` of `entry`: what they name may be `root`, on its way or
@@ -215,58 +223,58 @@ gone. See [Boites architecture](./boites/architecture.md#the-data).
 
 ### Fade
 
-| Table                | Holds                                             | Goes away                 |
-| -------------------- | ------------------------------------------------- | ------------------------- |
-| `project`            | a synced or shared project: its name             | when its owner deletes it |
-| `project_member`     | who is in it, and what they may do                | with `project`            |
-| `project_invitation` | an address that is invited                        | with `project`, or in 14 days |
-| `shared_module`      | an effect or a preset that someone shares, and whether it is still offered | with `user` |
-| `shared_module_version` | it as it was sent once, and what an admin said | with `shared_module`, or `user` |
-| `shared_module_report` | what someone found wrong with it, until an admin looked | with `shared_module`, or `user` |
+| Table                   | Holds                                                                      | Goes away                       |
+| ----------------------- | -------------------------------------------------------------------------- | ------------------------------- |
+| `project`               | a synced or shared project: its name                                       | when its owner deletes it       |
+| `project_member`        | who is in it, and what they may do                                         | with `project`                  |
+| `project_invitation`    | an address that is invited                                                 | with `project`, or in 14 days   |
+| `shared_module`         | an effect or a preset that someone shares, and whether it is still offered | with `user`                     |
+| `shared_module_version` | it as it was sent once, and what an admin said                             | with `shared_module`, or `user` |
+| `shared_module_report`  | what someone found wrong with it, until an admin looked                    | with `shared_module`, or `user` |
 
 ### Reiya
 
-| Table                 | Holds                          | Points at            |
-| --------------------- | ------------------------------ | -------------------- |
-| `maker`              | an artist or a circle          |                      |
-| `item`               | merch                          | `maker`, `category` |
-| `series`            | a work that merch is from      |                      |
-| `character`          | a character                    |                      |
-| `event`              | a convention                   |                      |
-| `category`          | a kind of merch                |                      |
-| `event_maker`    | who has a booth where          | `event`, `maker`   |
-| `item_series`    | what merch is from             | `item`, `series`   |
-| `user_maker`     | who follows an artist          | `user`, `maker`     |
-| `user_series`    | who follows a work             | `user`, `series`    |
-| `user_character` | who follows a character        | `user`, `character` |
-| `character_series`   | which character is in what     | `character`, `series` |
-| `character_name`     | words of the names, for the search | `character`       |
-| `series_name`        | words of the names, for the search | `series`          |
-| `source`             | where series and characters come from |                |
-| `source_entry`       | what a source said of one thing | `source`, `series` or `character` |
-| `source_run`         | each time a source was read    | `source`             |
-| `vote`               | a vote for merch, or against   | `user`, `item`      |
+| Table              | Holds                                 | Points at                         |
+| ------------------ | ------------------------------------- | --------------------------------- |
+| `maker`            | an artist or a circle                 |                                   |
+| `item`             | merch                                 | `maker`, `category`               |
+| `series`           | a work that merch is from             |                                   |
+| `character`        | a character                           |                                   |
+| `event`            | a convention                          |                                   |
+| `category`         | a kind of merch                       |                                   |
+| `event_maker`      | who has a booth where                 | `event`, `maker`                  |
+| `item_series`      | what merch is from                    | `item`, `series`                  |
+| `user_maker`       | who follows an artist                 | `user`, `maker`                   |
+| `user_series`      | who follows a work                    | `user`, `series`                  |
+| `user_character`   | who follows a character               | `user`, `character`               |
+| `character_series` | which character is in what            | `character`, `series`             |
+| `character_name`   | words of the names, for the search    | `character`                       |
+| `series_name`      | words of the names, for the search    | `series`                          |
+| `source`           | where series and characters come from |                                   |
+| `source_entry`     | what a source said of one thing       | `source`, `series` or `character` |
+| `source_run`       | each time a source was read           | `source`                          |
+| `vote`             | a vote for merch, or against          | `user`, `item`                    |
 
 `item.price` names its currency first: `JPY 1500`, or `JPY 1500-3000`.
 See [Reiya architecture](./reiya/architecture.md#the-data).
 
 ### Sorties
 
-| Table                  | Holds                             | Points at                                  |
-| ---------------------- | --------------------------------- | ------------------------------------------ |
-| `sortie`               | a sortie                          | `user`, as who runs it                     |
-| `sortie_subject`       | what it is about, in another app  | `sortie`                                   |
-| `sortie_attendee`      | who joined by the link            | `sortie`, `user`                           |
-| `sortie_cast`          | who is on the call sheet, from before | `sortie`, `user` when they have an account |
-| `sortie_invite`        | a link that gives a role, from before | `sortie`, `user`                           |
-| `sortie_photo`         | photos from before Transfert | `sortie`, `user`                           |
-| `sortie_character`     | who is photographed, from before | `sortie`, `character`                      |
-| `character`            | a character, from before | `series`, when it has one                  |
-| `series`               | the work that it comes from, from before |                                            |
-| `sortie_calendar`      | when a calendar was read          | goes with `sortie`; `user`                 |
-| `sortie_busy_time`     | a busy time                       | goes with `sortie_calendar`                |
-| `sortie_delivery`      | files sent with Transfert         | goes with `sortie`; `user`                 |
-| `sortie_project`       | its project in Fade, from before | goes with `sortie`; `user`                 |
+| Table                  | Holds                                          | Points at                                  |
+| ---------------------- | ---------------------------------------------- | ------------------------------------------ |
+| `sortie`               | a sortie                                       | `user`, as who runs it                     |
+| `sortie_subject`       | what it is about, in another app               | `sortie`                                   |
+| `sortie_attendee`      | who joined by the link                         | `sortie`, `user`                           |
+| `sortie_cast`          | who is on the call sheet, from before          | `sortie`, `user` when they have an account |
+| `sortie_invite`        | a link that gives a role, from before          | `sortie`, `user`                           |
+| `sortie_photo`         | photos from before Transfert                   | `sortie`, `user`                           |
+| `sortie_character`     | who is photographed, from before               | `sortie`, `character`                      |
+| `character`            | a character, from before                       | `series`, when it has one                  |
+| `series`               | the work that it comes from, from before       |                                            |
+| `sortie_calendar`      | when a calendar was read                       | goes with `sortie`; `user`                 |
+| `sortie_busy_time`     | a busy time                                    | goes with `sortie_calendar`                |
+| `sortie_delivery`      | files sent with Transfert                      | goes with `sortie`; `user`                 |
+| `sortie_project`       | its project in Fade, from before               | goes with `sortie`; `user`                 |
 | `photographer_profile` | the public page of a photographer, from before | `user`                                     |
 
 See [Sorties architecture](./sorties/architecture.md#the-data).
@@ -283,14 +291,14 @@ See [Sorties architecture](./sorties/architecture.md#the-data).
 
 ### Transfert
 
-| Table          | Holds                             | Points at                 |
-| -------------- | --------------------------------- | ------------------------- |
-| `transfer`     | a link to files                   | `user`                    |
-| `transfer_file` | a file behind it                 | goes with `transfer`      |
-| `transfer_recipient` | who it was emailed to       | goes with `transfer`      |
-| `file_request` | a link where others send files    | `user`                    |
-| `received_transfer` | that a transfer came by one, and who sent it | goes with `transfer`. `file_request`, until that is gone |
-| `sent_email`   | that an email went out, for a month | `user.id` of Accounts, without a foreign key |
+| Table                | Holds                                        | Points at                                                |
+| -------------------- | -------------------------------------------- | -------------------------------------------------------- |
+| `transfer`           | a link to files                              | `user`                                                   |
+| `transfer_file`      | a file behind it                             | goes with `transfer`                                     |
+| `transfer_recipient` | who it was emailed to                        | goes with `transfer`                                     |
+| `file_request`       | a link where others send files               | `user`                                                   |
+| `received_transfer`  | that a transfer came by one, and who sent it | goes with `transfer`. `file_request`, until that is gone |
+| `sent_email`         | that an email went out, for a month          | `user.id` of Accounts, without a foreign key             |
 
 See [Transfert architecture](./transfert/architecture.md#the-data).
 

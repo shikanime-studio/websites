@@ -1,9 +1,11 @@
 import type { Draft } from "@shikanime-studio/foundation/sending/draft";
 import type { ChosenFile } from "../../lib/boites/picking";
-import type { Phase } from "../../lib/phase";
+import type { Phase, Problem } from "../../lib/phase";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useLanguage } from "@shikanime-studio/design/i18n";
+import { Allow } from "@shikanime-studio/foundation/access/allow";
+import { boitesPermission } from "@shikanime-studio/foundation/boites/permission";
 import { intoView } from "@shikanime-studio/foundation/into-view";
 import { isReady } from "@shikanime-studio/foundation/sending/draft";
 import { LinkFields } from "@shikanime-studio/foundation/sending/link-fields";
@@ -13,6 +15,7 @@ import { MIN_PASSWORD_LENGTH } from "@shikanime-studio/transfert-sdk/details";
 import { MaxFiles } from "@shikanime-studio/transfert-sdk/transfer";
 import { useWords } from "../../i18n/messages";
 import { canSend } from "../../lib/phase";
+import { MAX_UPLOAD_SIZE } from "../../lib/transfert";
 import { FromBoites } from "../boites/FromBoites";
 import { FilePicker } from "./FilePicker";
 import { PickedFiles } from "./PickedFiles";
@@ -20,7 +23,6 @@ import { PickedFiles } from "./PickedFiles";
 interface ChosenFilesProps {
   phase: Extract<Phase, { _tag: "Chosen" }>;
   files: readonly ChosenFile[];
-  maxBytes: number;
   draft: Draft;
   onDraft: (draft: Draft) => void;
   onAdd: (files: readonly ChosenFile[]) => void;
@@ -70,22 +72,32 @@ function DraftFields({
   );
 }
 
-/** Why these files can't be sent. */
+const needsLeave = ({ reason }: { readonly reason: Problem }) =>
+  reason === "notAllowed" || reason === "needsBoites";
+
+/** Why these files can't be sent, and what helps. */
 function ProblemNote({
   phase: { problem },
-  maxBytes,
-}: Pick<ChosenFilesProps, "maxBytes" | "phase">) {
+  onSend,
+}: Pick<ChosenFilesProps, "onSend" | "phase">) {
   const t = useWords();
   const language = useLanguage();
   return problem ? (
-    <div className="scroll-mb-20" ref={intoView} role="alert">
+    <div
+      className="flex scroll-mb-20 flex-col items-start gap-3"
+      ref={intoView}
+      role="alert"
+    >
       <Text color="secondary">
         {t(`send.${problem.reason}`, {
           count: MaxFiles,
-          limit: FileSize.format(maxBytes, language),
+          limit: FileSize.format(MAX_UPLOAD_SIZE, language),
           name: problem.name ?? "",
         })}
       </Text>
+      {needsLeave(problem) ? (
+        <Allow onAllowed={onSend} permission={boitesPermission} />
+      ) : null}
     </div>
   ) : null;
 }
@@ -97,7 +109,6 @@ const isEmailed = ({ recipients: { added, typing } }: Draft) =>
 export function ChosenFiles({
   phase,
   files,
-  maxBytes,
   draft,
   onDraft,
   onAdd,
@@ -119,7 +130,7 @@ export function ChosenFiles({
         variant="primary"
         width="100%"
       />
-      <ProblemNote maxBytes={maxBytes} phase={phase} />
+      <ProblemNote onSend={onSend} phase={phase} />
     </div>
   );
 }

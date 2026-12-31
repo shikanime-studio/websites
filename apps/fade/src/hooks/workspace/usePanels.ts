@@ -1,4 +1,4 @@
-import type { Part, Space } from "../../lib/workspace/grid";
+import type { Part, Space } from "@shikanime-studio/design/tiles/grid";
 import type { Panel } from "../../lib/workspace/panel-atoms";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import {
@@ -7,7 +7,7 @@ import {
   only,
   previewPart,
   spaceOf,
-} from "../../lib/workspace/grid";
+} from "@shikanime-studio/design/tiles/grid";
 import { allPanelsAtom } from "../../lib/workspace/group-atoms";
 import { layoutAtom } from "../../lib/workspace/layout-atoms";
 import { isIn } from "../../lib/workspace/panels";

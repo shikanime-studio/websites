@@ -7,6 +7,7 @@ import type { SettingsSection } from "../settings-sections";
 import type { Panel } from "../workspace/panel-atoms";
 import type { Place } from "../workspace/places";
 import type { Tool } from "../workspace/tools";
+import { comparePanels } from "@shikanime-studio/design/tiles/panels";
 import { compareStages } from "@shikanime-studio/images";
 import { PeopleFinder } from "@shikanime-studio/people";
 import { OpenList, Plugin, Runner } from "@shikanime-studio/plugins";
@@ -57,7 +58,6 @@ import {
   PanelList,
   panelPlugin,
 } from "../workspace/panel-atoms";
-import { comparePanels } from "../workspace/panels";
 import {
   comparePlaces,
   ownPlacesAtom,

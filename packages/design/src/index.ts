@@ -101,6 +101,7 @@ export { type StudioStep, StudioSteps } from "./components/state/StudioSteps";
 export { TroubleText, type TroubleWords } from "./components/state/TroubleText";
 export { type PictureState, usePicture } from "./picture/usePicture";
 export { useWrittenPictures } from "./picture/useWrittenPictures";
+export { useElementSize } from "./useElementSize";
 export { useIsOnline } from "./useIsOnline";
 export { useShareSheet } from "./useShareSheet";
 export { useTypedText } from "./useTypedText";

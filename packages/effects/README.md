@@ -134,7 +134,8 @@ const effect = yield* compileEffect(source);
 sliders and its shader, as data. For an action there are
 `describeAction(source)` and `runAction(source, { photos, sliders })`. What goes
 wrong is data too (`EffectProblem`): a `kind`, a message, and the line where it
-is known. So a person can read it, and so can a program that writes plugins.
+is known. So a person can read it, and so can a program that writes plugins. For
+a model that writes effects, `EffectWriting` says in few words how.
 
 ## The marketplace
 
