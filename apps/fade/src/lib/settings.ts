@@ -2,7 +2,7 @@ import { Option, Schema } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
 import { attempt } from "./attempt";
 import { OrderSchema } from "./library/order";
-import { PartSchema } from "./workspace/grid";
+import { StoredPartSchema } from "./workspace/stored-grid";
 import { ToolGroupSchema } from "./workspace/tool-groups";
 
 const Flag = Schema.optional(Schema.Boolean);
@@ -10,7 +10,7 @@ const Flag = Schema.optional(Schema.Boolean);
 /** Where the panels are, under a name of the user's own. */
 const SavedLayoutSchema = Schema.Struct({
   name: Schema.String,
-  grid: PartSchema,
+  grid: StoredPartSchema,
 });
 export type SavedLayout = typeof SavedLayoutSchema.Type;
 
@@ -20,7 +20,7 @@ export const SettingsSchema = Schema.Struct({
    * For each place, where its panels are around the photo. It was `layouts`
    * until all places had one plan, so that everyone starts from that once.
    */
-  grids: Schema.optional(Schema.Record(Schema.String, PartSchema)),
+  grids: Schema.optional(Schema.Record(Schema.String, StoredPartSchema)),
   /** For each place, those to go back to, oldest first. */
   savedLayouts: Schema.optional(
     Schema.Record(Schema.String, Schema.Array(SavedLayoutSchema)),

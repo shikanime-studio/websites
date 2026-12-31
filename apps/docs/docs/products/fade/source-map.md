@@ -200,10 +200,10 @@ All paths are in
 | `src/lib/workspace/own-tools.tsx` | the tools that Fade comes with |
 | `src/lib/workspace/places.ts` | what a place is, and the list that plugins add them to |
 | `src/lib/workspace/own-places.tsx` | the places that Fade comes with, and what is in their middle |
-| `src/lib/workspace/grid.ts`          | the grid that the panels are in, and all that is done to it. Pure |
-| `src/lib/workspace/grid-boxes.ts`    | where a grid is on screen, and where a dragged panel goes. Pure |
+| `src/lib/workspace/stored-grid.ts`   | the grid of the panels as Fade stores it, today and before. Pure |
 | `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |
 | `src/lib/workspace/layout-atoms.ts`  | the grid of each place, every way to change it, and the ones saved under a name |
+| `src/components/workspace/PanelArea.tsx` | the panels in [the tiles of the design system](../../design/components/tiles.md) |
 | `src/lib/workspace/ready-layouts.ts` | the layouts that Fade offers in each place, and how much room each needs |
 | `src/lib/workspace/own-panels.tsx`        | the panels that Fade comes with                |
 | `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |

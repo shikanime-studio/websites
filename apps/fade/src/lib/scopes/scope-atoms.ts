@@ -1,8 +1,8 @@
 import type { Rgb } from "@shikanime-studio/images";
 import type { ScopeId } from "./scopes";
+import { frontOf } from "@shikanime-studio/design/tiles/grid";
 import { Equal } from "effect";
 import { keepAlive, make, withEquality } from "effect/reactivity/Atom";
-import { frontOf } from "../workspace/grid";
 import { placedAtom } from "../workspace/panel-atoms";
 import { shownToolAtom, workspaceAtom } from "../workspace/workspace-atoms";
 import { knownScopes } from "./scopes";

@@ -1,14 +1,21 @@
 import type { Settings } from "../settings";
 import type { LayoutAction } from "./layout-atoms";
 import type { Panel } from "./panel-atoms";
+import { spots } from "@shikanime-studio/design/testings/grids";
+import {
+  complete,
+  frontOf,
+  panelsIn,
+  previewPart,
+  spaceOf,
+} from "@shikanime-studio/design/tiles/grid";
+import { holderOf } from "@shikanime-studio/design/tiles/grid-changes";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { Wrench } from "lucide-react";
 import { afterEach, describe, expect, it } from "vitest";
 import { readSettings, settingsAtom } from "../settings";
-import { complete, frontOf, panelsIn, previewPart, spaceOf } from "./grid";
-import { spots } from "./grid.arbitrary";
-import { holderOf, layoutAtom, savedLayoutsAtom } from "./layout-atoms";
+import { layoutAtom, savedLayoutsAtom } from "./layout-atoms";
 import { ownPanelsAtom } from "./panel-atoms";
 import { isIn } from "./panels";
 import { edit, library, ownPlacesAtom } from "./places";

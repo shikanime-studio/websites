@@ -1,4 +1,4 @@
-import type { Part } from "../../lib/workspace/grid";
+import type { Part } from "@shikanime-studio/design/tiles/grid";
 import { SelectableCard } from "@astryxdesign/core/SelectableCard";
 import { Text } from "@astryxdesign/core/Text";
 import { LayoutDrawing } from "./LayoutDrawing";

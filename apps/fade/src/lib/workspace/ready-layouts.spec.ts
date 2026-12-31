@@ -1,12 +1,13 @@
+import { mend, panelsIn, spacesIn } from "@shikanime-studio/design/tiles/grid";
+import { PreviewId } from "@shikanime-studio/design/tiles/panels";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { Wrench } from "lucide-react";
 import { afterEach, describe, expect, it } from "vitest";
 import { settingsAtom } from "../settings";
-import { mend, panelsIn, spacesIn } from "./grid";
 import { layoutAtom, savedLayoutsAtom } from "./layout-atoms";
 import { ownPanelsAtom } from "./panel-atoms";
-import { FilterId, PreviewId } from "./panels";
+import { FilterId } from "./panels";
 import { edit, library, ownPlacesAtom } from "./places";
 import { readyLayouts } from "./ready-layouts";
 import { isEditGroup } from "./workspaces";

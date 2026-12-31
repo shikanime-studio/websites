@@ -35,9 +35,6 @@ export const SpaceSchema = Schema.TaggedStruct("space", {
 });
 export type Space = typeof SpaceSchema.Type;
 
-/** The preview, as a Fade before it was a panel stored it. */
-const PhotoSchema = Schema.TaggedStruct("photo", {});
-
 export interface Line {
   readonly _tag: "line";
   readonly axis: Axis;
@@ -46,25 +43,18 @@ export interface Line {
 }
 export type Part = Space | Line;
 
-/** As it is stored, which may be by another Fade. `mend` makes it whole. */
-export type StoredPart =
-  | Space
-  | typeof PhotoSchema.Type
-  | {
-      readonly _tag: "line";
-      readonly axis: Axis;
-      readonly parts: readonly StoredPart[];
-      readonly size?: number | undefined;
-    };
-
-export const PartSchema: Schema.Codec<StoredPart> = Schema.Union([
-  SpaceSchema,
-  PhotoSchema,
+/** A line of parts that are read with a schema of their own. */
+export const lineSchema = <Stored>(part: () => Schema.Codec<Stored>) =>
   Schema.TaggedStruct("line", {
     axis: Schema.Literals(["row", "column"]),
-    parts: Schema.Array(Schema.suspend(() => PartSchema)),
+    parts: Schema.Array(Schema.suspend(part)),
     size: Size,
-  }),
+  });
+
+/** A grid as it is stored. `mend` makes it whole, whatever was changed in it. */
+export const PartSchema: Schema.Codec<Part> = Schema.Union([
+  SpaceSchema,
+  lineSchema(() => PartSchema),
 ]);
 
 export const previewPart: Space = { _tag: "space", panels: [PreviewId] };
@@ -112,18 +102,6 @@ function tidy(part: Part, keep: (id: string) => boolean): Part | null {
   if (parts.length > 1) return { ...part, parts };
   return withSize(only, size);
 }
-
-/** With the preview as the panel that it is by now. */
-export const fromStored = (stored: StoredPart): Part => {
-  switch (stored._tag) {
-    case "photo":
-      return previewPart;
-    case "space":
-      return stored;
-    case "line":
-      return { ...stored, parts: stored.parts.map(fromStored) };
-  }
-};
 
 /** A grid with every panel in it once, and the preview, whatever was stored. */
 export function mend(stored: Part): Part {
@@ -220,59 +198,52 @@ function amongTabs(
   return [...tabs.slice(0, index), ...ids, ...tabs.slice(index)];
 }
 
+type Some = readonly [string, ...string[]];
+const isSome = (ids: readonly string[]): ids is Some => ids.length > 0;
+
+/** The panel that a spot is next to, and undefined where there is no such spot. */
+function anchorOf(
+  grid: Part,
+  ids: Some,
+  spot: Exclude<Spot, { _tag: "along" }>,
+): string | undefined {
+  const { panel, _tag } = spot;
+  if (!ids.includes(panel)) return spaceOf(grid, panel) && panel;
+  // Next to their own space, they leave the others in that.
+  const own = _tag === "beside" ? spaceOf(grid, ids[0]) : undefined;
+  return own?.panels.find((other) => !ids.includes(other));
+}
+
+/** The one that is seen of panels that move: as before, or the first. */
+function frontAmong(grid: Part, ids: Some): string {
+  const [first] = ids;
+  const from = spaceOf(grid, first);
+  const seen = from && frontOf(from);
+  return seen !== undefined && ids.includes(seen) ? seen : first;
+}
+
 /**
  * Move panels, or put in some that are new. They share a space there, and the
  * others stay as they are.
  */
 export function put(grid: Part, ids: readonly string[], spot: Spot): Part {
-  const [first] = ids;
-  if (first === undefined) return grid;
-  const from = spaceOf(grid, first);
-  const sought = spot._tag === "along" ? null : spot.panel;
-  const isOwn = sought !== null && ids.includes(sought);
   const rest = tidy(grid, (one) => !ids.includes(one));
-  // Next to their own space, they leave the others in that.
-  const anchor = isOwn
-    ? from?.panels.find((other) => !ids.includes(other))
-    : sought;
-  if (anchor === undefined || (spot._tag === "with" && isOwn)) return grid;
-  if (anchor !== null && !spaceOf(grid, anchor)) return grid;
-  // There is nothing to be next to.
-  if (!rest) return grid;
+  // There is nothing to move, or to be next to.
+  if (!isSome(ids) || !rest) return grid;
+  const now = { front: frontAmong(grid, ids), isFolded: false };
+  const added: Space = { _tag: "space", panels: ids, ...now };
+  if (spot._tag === "along") return besideAll(rest, added, spot.side);
 
-  const seen = from && frontOf(from);
-  const front = seen !== undefined && ids.includes(seen) ? seen : first;
-  const added: Space = {
-    _tag: "space",
-    panels: ids,
-    front,
-    isFolded: false,
-  };
-  switch (spot._tag) {
-    case "with":
-      return mapSpaces(rest, (space) =>
-        anchor !== null && space.panels.includes(anchor)
-          ? {
-              ...space,
-              panels: amongTabs(space.panels, ids, spot),
-              front,
-              isFolded: false,
-            }
-          : space,
-      );
-    case "beside":
-      return beside(
-        rest,
-        (part) =>
-          part._tag === "space" &&
-          anchor !== null &&
-          part.panels.includes(anchor),
-        added,
-        spot.side,
-      );
-    case "along":
-      return besideAll(rest, added, spot.side);
-  }
+  const anchor = anchorOf(grid, ids, spot);
+  if (anchor === undefined) return grid;
+  const isSought = (part: Part) =>
+    part._tag === "space" && part.panels.includes(anchor);
+  if (spot._tag === "beside") return beside(rest, isSought, added, spot.side);
+  return mapSpaces(rest, (space) =>
+    isSought(space)
+      ? { ...space, panels: amongTabs(space.panels, ids, spot), ...now }
+      : space,
+  );
 }
 
 /** Fold the spaces of these panels, or unfold them. That of the preview stays. */
@@ -331,7 +302,7 @@ export function resize(
   };
 }
 
-/** With what the panels of an earlier Fade were split into, in their place. */
+/** With what the panels of an earlier app were split into, in their place. */
 export const succeed = (grid: Part, panels: readonly PanelSpot[]): Part =>
   mapSpaces(grid, (space) => ({
     ...space,
@@ -340,6 +311,50 @@ export const succeed = (grid: Part, panels: readonly PanelSpot[]): Part =>
       front: heirsOf(space.front, panels)[0],
     }),
   }));
+
+/** Where a panel starts: by the last that starts there too, if there is one. */
+function firstSpot(
+  grid: Part,
+  { side }: PanelSpot,
+  panels: readonly PanelSpot[],
+): Spot {
+  const near = panels
+    .filter((other) => other.side === side && other.id !== PreviewId)
+    .filter((other) => spaceOf(grid, other.id))
+    .sort(comparePanels)
+    .at(-1);
+  const isAtSide = axisOf(side) === "row";
+  if (near) {
+    const below = isAtSide ? "bottom" : side;
+    return { _tag: "beside", panel: near.id, side: below };
+  }
+  return isAtSide
+    ? { _tag: "along", side }
+    : { _tag: "beside", panel: PreviewId, side };
+}
+
+/** Nobody asked for it, so whether it is folded is for the window to say. */
+const putFirst = (
+  grid: Part,
+  panel: PanelSpot,
+  panels: readonly PanelSpot[],
+): Part =>
+  mapSpaces(put(grid, [panel.id], firstSpot(grid, panel, panels)), (space) =>
+    space.panels.includes(panel.id) ? { ...space, isFolded: undefined } : space,
+  );
+
+/** Put a panel behind the one that it starts as a tab of. */
+const putBehind = (grid: Part, { id, tabOf = id }: PanelSpot): Part =>
+  mapSpaces(grid, (space) =>
+    space.panels.includes(tabOf)
+      ? {
+          ...space,
+          // It may name a panel that is gone, which can be this one.
+          ...(space.front !== undefined && { front: frontOf(space) }),
+          panels: [...space.panels, id],
+        }
+      : space,
+  );
 
 /**
  * Put in the panels that are not there: as a tab of the one that they say, or
@@ -353,38 +368,6 @@ export function complete(grid: Part, panels: readonly PanelSpot[]): Part {
   const isTab = (panel: PanelSpot) => startsAsTab(panel, panels);
   const placed = missing
     .filter((panel) => !isTab(panel))
-    .reduce((all, { id, side }) => {
-      const near = panels
-        .filter((other) => other.side === side && other.id !== PreviewId)
-        .filter((other) => spaceOf(all, other.id))
-        .sort(comparePanels)
-        .at(-1);
-      const spot: Spot = near
-        ? {
-            _tag: "beside",
-            panel: near.id,
-            side: axisOf(side) === "row" ? "bottom" : side,
-          }
-        : axisOf(side) === "row"
-          ? { _tag: "along", side }
-          : { _tag: "beside", panel: PreviewId, side };
-      // Nobody asked for it, so whether it is folded is for the window to say.
-      return mapSpaces(put(all, [id], spot), (space) =>
-        space.panels.includes(id) ? { ...space, isFolded: undefined } : space,
-      );
-    }, grid);
-  return missing.filter(isTab).reduce(
-    (all, { id, tabOf = id }) =>
-      mapSpaces(all, (space) =>
-        space.panels.includes(tabOf)
-          ? {
-              ...space,
-              // It may name a panel that is gone, which can be this one.
-              ...(space.front !== undefined && { front: frontOf(space) }),
-              panels: [...space.panels, id],
-            }
-          : space,
-      ),
-    placed,
-  );
+    .reduce((all, panel) => putFirst(all, panel, panels), grid);
+  return missing.filter(isTab).reduce(putBehind, placed);
 }

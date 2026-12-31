@@ -1,0 +1,57 @@
+import type { Side } from "./grid";
+
+/**
+ * What the other panels are around. It is one of them, and moves like them, but
+ * it is always there: it can't be folded, and takes the room that they leave.
+ */
+export const PreviewId = "preview";
+
+/** What a panel says about where it goes, before anyone moves it. */
+export interface PanelSpot {
+  readonly id: string;
+  /** The side of the preview that it starts at. */
+  readonly side: Side;
+  /** Lower ones start above higher ones, and come first in lists. */
+  readonly order: number;
+  /** Of those in a line, the highest takes the room that is left. */
+  readonly stretch: number;
+  /** In pixels, with its title, until it is resized. */
+  readonly width: number;
+  readonly height: number;
+  /** The panel that it is a part of until it is moved out. */
+  readonly within?: string;
+  /** The panel that it starts as a tab of, behind it. */
+  readonly tabOf?: string;
+  /** The panel of an earlier version of the app that it was a part of. */
+  readonly was?: string;
+}
+
+export const comparePanels = (a: PanelSpot, b: PanelSpot): number =>
+  a.order - b.order || (a.id < b.id ? -1 : Number(a.id > b.id));
+
+/** Whether a panel is shown in another one, unless it is moved to the grid. */
+export const startsWithin = (
+  panel: PanelSpot,
+  panels: readonly PanelSpot[],
+): boolean =>
+  panels.some(({ id, within }) => id === panel.within && within === undefined);
+
+/** Whether a panel starts in the space of another one. */
+export const startsAsTab = (
+  panel: PanelSpot,
+  panels: readonly PanelSpot[],
+): boolean =>
+  panels.some(
+    ({ id, within, tabOf }) =>
+      id === panel.tabOf && within === undefined && tabOf === undefined,
+  );
+
+/** What a stored panel is by now: itself, or those that it was split into. */
+export function heirsOf(
+  id: string,
+  panels: readonly PanelSpot[],
+): readonly string[] {
+  if (panels.some((panel) => panel.id === id)) return [id];
+  const heirs = panels.filter(({ was }) => was === id).sort(comparePanels);
+  return heirs.length > 0 ? heirs.map((heir) => heir.id) : [id];
+}
