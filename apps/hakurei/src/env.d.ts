@@ -2,7 +2,7 @@
 
 /** A picture in the widths and formats that its address asks for. */
 declare module "*&as=picture" {
-  import type { Picture } from "vite-imagetools";
+  import type { Picture } from "./components/pictures/Scene";
 
   const picture: Picture;
   export default picture;

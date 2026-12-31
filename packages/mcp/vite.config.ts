@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { zipSync } from "fflate";
+import { Effect, Stream } from "effect";
 import { defineConfig } from "vite";
+// Vite reads this file by itself, and takes in only what is next to it.
+import { write } from "../std/src/zip";
 
 const outDir = "dist";
 const extension = "studio.mcpb";
@@ -20,16 +22,14 @@ export default defineConfig({
     {
       // An extension for Claude is a zip with a manifest.
       name: "pack-extension",
-      closeBundle() {
+      async closeBundle() {
         const files = readdirSync(outDir).filter((name) => name !== extension);
-        const contents = files.map(
-          (name) =>
-            [name, new Uint8Array(readFileSync(join(outDir, name)))] as const,
-        );
-        writeFileSync(
-          join(outDir, extension),
-          zipSync(Object.fromEntries(contents)),
-        );
+        const entries = files.map((name) => ({
+          name,
+          contents: Stream.sync(() => readFileSync(join(outDir, name))),
+        }));
+        const zip = Stream.mkUint8Array(write(Stream.fromIterable(entries)));
+        writeFileSync(join(outDir, extension), await Effect.runPromise(zip));
       },
     },
   ],

@@ -4,8 +4,8 @@ import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { unzipped } from "@shikanime-studio/std/unzipped";
 import * as fc from "fast-check";
-import { unzipSync } from "fflate";
 import { expireTransfer } from "./people";
 import { sendAsSomeoneNew } from "./sending";
 
@@ -66,13 +66,13 @@ test("who has the link gets every file, and the sender sees it", async ({
   );
   const saving = other.waitForEvent("download");
   await other.getByRole("link", { name: /^Download all/ }).click();
-  const zip = unzipSync(readFileSync(await (await saving).path()));
+  const zip = unzipped(readFileSync(await (await saving).path()));
   const inOrder = (all: Uint8Array[]) =>
     all.map((bytes) => Buffer.from(bytes).toString("hex")).sort();
-  expect(inOrder(Object.values(zip))).toEqual(
+  expect(inOrder([...zip.values()])).toEqual(
     inOrder(chosen.map(({ bytes }) => bytes)),
   );
-  for (const { name } of chosen) expect(Object.keys(zip)).toContain(name);
+  for (const { name } of chosen) expect([...zip.keys()]).toContain(name);
 
   // It is news the first time, and a number from then on.
   await page.goto("/");
