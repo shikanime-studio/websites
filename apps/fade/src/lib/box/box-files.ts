@@ -83,6 +83,21 @@ function namesFor(
   );
 }
 
+/**
+ * Which photos go, of those that the box lost. When it lost all, it may have been
+ * emptied, or be another: what this device has itself stays, and is sent again.
+ */
+function goneOf(
+  project: Project,
+  lost: readonly ProjectPhoto[],
+  isAll: boolean,
+): readonly string[] {
+  const onlyThere = boxSourcesOf(project);
+  return lost
+    .filter(({ source }) => !isAll || onlyThere.has(source))
+    .map(({ id }) => id);
+}
+
 /** How a project and its box compare. */
 export interface Compared {
   /** The file in the box of each photo that is there, by the photo's id. */
@@ -107,13 +122,13 @@ export function compareBox(
   const byId = new Map(files.map((file) => [file.id, file]));
   const photos = project.photos.filter((photo) => !isSidecar(photo));
   const known = new Map<string, FileEntry>();
-  const lost: string[] = [];
+  const lost: ProjectPhoto[] = [];
   const links = linksOf(project);
-  for (const { id } of photos) {
-    const link = links.get(id);
+  for (const photo of photos) {
+    const link = links.get(photo.id);
     const file = link === undefined ? undefined : byId.get(link);
-    if (file) known.set(id, file);
-    else if (link !== undefined) lost.push(id);
+    if (file) known.set(photo.id, file);
+    else if (link !== undefined) lost.push(photo);
   }
   const claimed = new Set(Array.from(known.values(), ({ id }) => id));
   const free = files.filter(({ id }) => !claimed.has(id));
@@ -130,9 +145,7 @@ export function compareBox(
     known.set(id, same);
     claimed.add(same.id);
   }
-  // Nobody means to take out all of them: the box was emptied, or is another.
-  const isEmptied = lost.length > 0 && known.size === 0;
-  const gone = isEmptied ? [] : lost;
+  const gone = goneOf(project, lost, known.size === 0);
   const staying = photos.filter(({ id }) => !gone.includes(id));
   return {
     ...{ known, gone },
