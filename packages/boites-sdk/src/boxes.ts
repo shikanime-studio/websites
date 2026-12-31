@@ -61,6 +61,17 @@ export const BoxSchema = Schema.Struct({
 });
 export type Box = typeof BoxSchema.Type;
 
+/** What someone with a pass may do in the box that it is for. */
+export const MaySchema = Schema.Literals(["look", "change"]);
+export type May = typeof MaySchema.Type;
+
+/** What opens one box for whoever holds it, instead of a token of Accounts. */
+export const PassSchema = Schema.Struct({
+  token: Schema.NonEmptyString,
+  /** For how much longer, in milliseconds. */
+  lasts: Count,
+});
+
 /** An upload that waits for parts, or the file that it became. */
 export const BegunSchema = Schema.Union([
   Schema.Struct({
@@ -117,9 +128,22 @@ export type Changes = typeof ChangesSchema.Type;
  * The app that asks, and the person it asks for, as Accounts knows them. Null
  * for an app that asks in its own name, with nobody signed in.
  */
+export interface AppCaller {
+  readonly app: string;
+  readonly person: string | null;
+}
+
+/** Whoever shows a pass: nobody knows who, only what they may do. */
+export interface PassHolder {
+  /** The app that asked for the pass, and made the box. */
+  readonly app: string;
+  readonly box: string;
+  readonly may: May;
+}
+
 export class BoxCaller extends Context.Service<
   BoxCaller,
-  { readonly app: string; readonly person: string | null }
+  AppCaller | PassHolder
 >()("@shikanime-studio/boites-sdk/BoxCaller") {}
 
 /** Refuses an app that nobody allowed to keep files. */
@@ -162,6 +186,15 @@ export class BoxRpcs extends RpcGroup.make(
   QuietRpc.make("makeBox", {
     payload: { box: NewId, owner: Schema.optional(Person) },
     success: BoxSchema,
+    error: ReadError,
+  }),
+  /**
+   * A pass for a box that the app made for this person, to hand to someone that
+   * the app knows and Boites does not. It ends by itself after some minutes.
+   */
+  QuietRpc.make("pass", {
+    payload: { ...inBox, may: MaySchema },
+    success: PassSchema,
     error: ReadError,
   }),
   QuietRpc.make("changes", {

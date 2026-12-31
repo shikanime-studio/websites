@@ -44,6 +44,23 @@ An app can also ask in its own name, with the permission `boites.own`, for when
 nobody is signed in. It then opens the boxes that it made, whoever they are for,
 and no drive. It has to check itself who may see what is in them.
 
+### A pass, for someone else
+
+An app can share a box that it made with people whom Boites does not know. It
+asks for a **pass** for the box, in the name of its owner, and hands it to them.
+Their browser shows it in place of a token.
+
+- A pass says one box, and whether its holder may `look` or also `change` what is
+  in it. It works for ten minutes. The app checks who asks before each one.
+- Boites keeps no list of them. It signs each with its own secret, so nobody else
+  can write one, and nobody can stretch one.
+- The bin, kept versions, other boxes and the drive stay shut. The holder does not
+  hear how much room the owner uses.
+- What the holder adds takes room of the owner, and what they delete goes to the
+  bin of the owner.
+- Only an app with a token of the owner gets one. So passes end when the owner
+  takes the permission back in Accounts, at most ten minutes later.
+
 A box of someone else is refused like one that does not exist. A box has one
 owner, whose room its files take. Boites does not know projects.
 

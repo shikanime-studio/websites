@@ -12,5 +12,7 @@ export * as NaturalOrder from "./natural-order";
 export * as SearchText from "./search-text";
 /** What an app is told where it runs, read with the Config of Effect. */
 export * as Settings from "./settings";
+/** What only one server can have written, so that it keeps no copy. */
+export * as Signature from "./signature";
 /** Secrets for links that nobody can guess. */
 export * as Token from "./token";

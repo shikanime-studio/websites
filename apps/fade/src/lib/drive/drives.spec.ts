@@ -7,7 +7,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { addedAtom, drivesAtom } from "../plugins/plugin-atoms";
 import { openDrivePlace } from "../projects/place";
-import { Drives, ownDrives, StudioDrive } from "./drives";
+import { Drives, ownDrives, projectDrive, StudioDrive } from "./drives";
 
 const id = fc.stringMatching(/^[a-z]{1,6}$/);
 
@@ -57,6 +57,21 @@ describe("openDrivePlace", () => {
           expect(place?.kept ?? null).toEqual(isThere ? kept : null);
         },
       ),
+    );
+  });
+});
+
+describe("projectDrive", () => {
+  it("is the same for one project, and another for another", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.uuid(), fc.uuid(), async (one, other) => {
+        expect(projectDrive(one)).toBe(projectDrive(one));
+        expect(projectDrive(one).id === projectDrive(other).id).toBe(
+          one === other,
+        );
+        const taken = ownDrives.map(({ id }) => id);
+        expect(taken).not.toContain(projectDrive(one).id);
+      }),
     );
   });
 });

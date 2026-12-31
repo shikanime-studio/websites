@@ -2,9 +2,13 @@ import { SignedIn, Visited } from "@shikanime-studio/sdk/session";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import {
+  FilesAway,
+  FilesNotAllowed,
   NewProjectSchema,
+  NoRoomForFiles,
   NotAllowedInProject,
   PersonNotFound,
+  ProjectFilesSchema,
   ProjectId,
   ProjectName,
   ProjectNotFound,
@@ -143,6 +147,17 @@ const people = RpcGroup.make(
     payload: Schema.Struct(inProject),
     success: ProjectPageSchema,
     error: ProjectNotFound,
+  }),
+  /** Lets the page reach its files in Boites, as far as their role allows. */
+  Rpc.make("openFiles", {
+    payload: Schema.Struct(inProject),
+    success: ProjectFilesSchema,
+    error: Schema.Union([
+      ProjectNotFound,
+      FilesNotAllowed,
+      NoRoomForFiles,
+      FilesAway,
+    ]),
   }),
   Rpc.make("makeProject", {
     payload: NewProjectSchema,

@@ -1,4 +1,9 @@
-import type { BoxCaller } from "@shikanime-studio/boites-sdk/boxes";
+import type {
+  AppCaller,
+  Box,
+  BoxCaller,
+  PassHolder,
+} from "@shikanime-studio/boites-sdk/boxes";
 import type { Apps } from "@shikanime-studio/boites-sdk/contract";
 import type { Unavailable } from "@shikanime-studio/vfs";
 import type { OpenBox, Store } from "./store";
@@ -44,7 +49,7 @@ const opened = ({
  * The box, when this app may open it: for this person, or in its own name, and
  * then only what it made itself.
  */
-const find = ({ db }: Store, { app, person }: Caller, id: string) =>
+const find = ({ db }: Store, { app, person }: AppCaller, id: string) =>
   attempt(async () => {
     const isMadeWith = eq(boxes.madeWith, app);
     const [box] = await db
@@ -107,6 +112,22 @@ const add = (
       .onConflictDoNothing(),
   );
 
+/** What is done in a box. All that is not for a pass is `own`. */
+export type Doing = "look" | "change" | "own";
+
+/** The box of a pass, for what the pass allows, as long as it is there. */
+const openPassed = Effect.fnUntraced(function* (
+  store: Store,
+  { app, box: id, may }: PassHolder,
+  asked: string,
+  doing: Doing,
+) {
+  const isAllowed = doing === "look" || doing === may;
+  if (asked !== id || !isAllowed) return yield* new Denied();
+  const box = yield* find(store, { app, person: null }, id);
+  return box ? opened(box) : yield* new Denied();
+});
+
 /**
  * Opens a box, and refuses the same way when there is none and when it is of
  * someone else. The one for the drive is made when it is first asked for.
@@ -115,7 +136,9 @@ export const openBox = Effect.fnUntraced(function* (
   store: Store,
   caller: Caller,
   id: string,
+  doing: Doing = "own",
 ) {
+  if ("may" in caller) return yield* openPassed(store, caller, id, doing);
   let box = yield* find(store, caller, id);
   if (!box && id === DriveBox && caller.person !== null) {
     yield* add(store, caller.app, {
@@ -136,8 +159,10 @@ export const makeBox = Effect.fnUntraced(function* (
   store: Store,
   caller: Caller,
   id: string,
-  owner = caller.person,
+  asked?: string,
 ) {
+  if ("may" in caller) return yield* new Denied();
+  const owner = asked ?? caller.person;
   if (owner === null || (caller.person ?? owner) !== owner) {
     return yield* new Denied();
   }
@@ -145,6 +170,22 @@ export const makeBox = Effect.fnUntraced(function* (
   const box = yield* openBox(store, caller, id);
   // The id is of a box that it made for someone else.
   return box.owner === owner ? box : yield* new Denied();
+});
+
+/**
+ * The box that a pass may be made for: one that this app made for the person it
+ * asks for. A drive holds more than the app knows of, so it is never shared.
+ */
+export const openToPass = Effect.fnUntraced(function* (
+  store: Store,
+  caller: Caller,
+  id: string,
+) {
+  if ("may" in caller) return yield* new Denied();
+  const { app, person } = caller;
+  const box = yield* find(store, { app, person: null }, id);
+  if (box?.owner !== person) return yield* new Denied();
+  return { app, box: box.id };
 });
 
 /** What another app kept for the one that asks. */
@@ -156,11 +197,12 @@ type Kept = { readonly id: string } | { readonly revision: string };
  */
 export const openKept = Effect.fnUntraced(function* (
   { db }: Store,
-  { app, person }: Caller,
+  caller: Caller,
   id: string,
   kept: Kept,
 ) {
-  if (person !== null) return yield* new Denied();
+  const { app } = caller;
+  if ("may" in caller || caller.person !== null) return yield* new Denied();
   const [box] = yield* attempt(() =>
     db
       .select(columns)
@@ -187,9 +229,9 @@ export const openKept = Effect.fnUntraced(function* (
  * Who is on the page of Boites itself. What is about someone, and not about a
  * box, is no business of the apps.
  */
-export const visitorIn = ({ app, person }: Caller) =>
-  app === Self && person !== null
-    ? Effect.succeed(person)
+export const visitorIn = (caller: Caller) =>
+  "person" in caller && caller.app === Self && caller.person !== null
+    ? Effect.succeed(caller.person)
     : Effect.fail(new Denied());
 
 /** The apps that made boxes for someone, and the bytes in them. */
@@ -222,7 +264,13 @@ export const usedByAll = sql<number>`(
 export const quotaFor = ({ quotaOf }: Store, { owner, room }: OpenBox) =>
   room === "none" ? Effect.succeed(0) : quotaOf(owner);
 
-/** A box as whoever opened it sees it. */
+/** For who has a pass: what the owner keeps elsewhere is not their business. */
+export const describePassed = ({ id, storage }: OpenBox): Box => ({
+  ...{ id, storage },
+  ...{ used: 0, quota: null },
+});
+
+/** A box as its owner sees it. */
 export const describeBox = Effect.fnUntraced(function* (
   store: Store,
   box: OpenBox,

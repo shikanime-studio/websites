@@ -2,6 +2,8 @@ import { FadeRpcs } from "@shikanime-studio/fade-sdk/contract";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
+import { createAuth } from "../lib/auth";
+import { BOITES_SITE } from "../lib/config";
 import { createD1Database } from "../lib/db";
 import { adminOnly, isAdmin } from "../lib/market/admins";
 import {
@@ -18,6 +20,7 @@ import {
   sendVersion,
   stopModule,
 } from "../lib/market/market-store";
+import { openFiles } from "../lib/project-files/server";
 import {
   acceptInvitation,
   cancelInvitation,
@@ -72,6 +75,10 @@ export const handlersLayer = FadeRpcs.toLayer({
         you: who.person,
       };
     }),
+  openFiles: ({ project }) =>
+    Effect.flatMap(asking, ({ db, who }) =>
+      openFiles({ db, auth: createAuth, site: BOITES_SITE }, who, project),
+    ),
   makeProject: (made) =>
     Effect.flatMap(asking, ({ db, who }) => makeProject(db, who, made)),
   renameProject: ({ project, name }) =>

@@ -22,6 +22,7 @@ const print = Effect.map(Digest.sha256("contents"), Hex.encode);
 | `NaturalOrder` | an `Order` of names, with `IMG_2` before `IMG_10`             |
 | `SearchText`   | text without accents, capitals and wide digits, and its words |
 | `Settings`     | what a Worker or a page is told, through the Config of Effect |
+| `Signature`    | what only one server can have written, so that it keeps no copy |
 | `Token`        | a secret for a link                                           |
 
 `@shikanime-studio/std/browser` has what needs a page:

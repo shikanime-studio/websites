@@ -14,8 +14,10 @@ import {
 } from "@shikanime-studio/vfs";
 import { driveUsage, layerDrive } from "@shikanime-studio/vfs/drive";
 import { Context, Effect, Layer, Schema, Scope } from "effect";
+import { family } from "effect/reactivity/Atom";
 import { boitesPerson, boitesToken, hasBoitesAccess } from "../boites/access";
 import { openBoites } from "../boites/permission";
+import { tokenOfProject } from "../boites/project-access";
 import { BOITES_SITE, TRANSFERT_SITE } from "../config";
 import { keepOwner, keptOwner } from "./drive-owner";
 
@@ -111,17 +113,18 @@ export class NoPlace extends Schema.TaggedError<NoPlace>()("NoPlace", {}) {}
 
 const boitesOptions = { site: BOITES_SITE, token: boitesToken };
 
-/** Its client works for as long as its scope is open, which is the page's. */
-const boitesFiles = Effect.runSync(
-  Effect.cached(
-    Effect.uninterruptible(
-      Effect.map(
-        Layer.buildWithScope(Files.layer(boitesOptions), Scope.makeUnsafe()),
-        (services) => Context.get(services, Vfs),
+/** A client works for as long as its scope is open, which is the page's. */
+const filesInBoites = (options: Files.FilesOptions) =>
+  Effect.runSync(
+    Effect.cached(
+      Effect.uninterruptible(
+        Effect.map(
+          Layer.buildWithScope(Files.layer(options), Scope.makeUnsafe()),
+          (services) => Context.get(services, Vfs),
+        ),
       ),
     ),
-  ),
-);
+  );
 
 const findPlace = Effect.gen(function* () {
   const api = yield* Boxes.Boxes;
@@ -137,7 +140,7 @@ const boites: Drive = {
   name: "Boites",
   page: BOITES_SITE,
   order: 10,
-  files: boitesFiles,
+  files: filesInBoites(boitesOptions),
   // Whoever has access already needs no window.
   prepare: boitesPerson.pipe(
     Effect.catchTag("Denied", () => Effect.void),
@@ -160,6 +163,23 @@ const boites: Drive = {
     silent: "drive.silent.boites",
   },
 };
+
+/**
+ * The files of a project, as a drive of its own. They are in Boites, in the
+ * room of its owner, and everyone in the project opens them. There is one for
+ * the whole page, so that Fade's server is not asked again for each use of it.
+ */
+export const projectDrive = family((project: string): Drive => ({
+  ...boites,
+  id: `project-${encodeURIComponent(project)}`,
+  files: filesInBoites({
+    ...{ site: BOITES_SITE, box: project, token: tokenOfProject(project) },
+  }),
+  prepare: Effect.void,
+  connect: Effect.void,
+  whose: Effect.succeed(null),
+  isDirect: true,
+}));
 
 /** The drives that Fade comes with. Only one is connected at a time. */
 export const ownDrives: readonly Drive[] = [boites, studio];

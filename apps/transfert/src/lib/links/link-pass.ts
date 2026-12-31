@@ -1,8 +1,9 @@
 import type { Redacted } from "effect";
 import type { Transfer } from "../transfer-store";
+import { Signature } from "@shikanime-studio/std";
 import { parseCookies } from "better-auth/cookies";
 import { verifyPassword } from "better-auth/crypto";
-import { isSigned, sign } from "../signature";
+import { Effect } from "effect";
 
 /**
  * Who said the password of a link has a pass for it: a cookie that only this
@@ -32,7 +33,7 @@ export async function passFor(
   if (!(await verifyPassword({ hash: passwordHash, password }))) return null;
   return {
     name: nameOf(link),
-    value: await sign(secret, signed(link)),
+    value: await Effect.runPromise(Signature.sign(secret, signed(link))),
   };
 }
 
@@ -48,7 +49,8 @@ export async function mayOpen(
   if (link.isReceived) return isOwner();
   if (link.passwordHash === null) return true;
   const pass = parseCookies(headers.get("cookie") ?? "").get(nameOf(link));
-  if (await isSigned(secret, signed(link), pass)) return true;
+  if (await Effect.runPromise(Signature.isSigned(secret, signed(link), pass)))
+    return true;
   // The sender knows the password, and is not asked for it.
   return isOwner();
 }

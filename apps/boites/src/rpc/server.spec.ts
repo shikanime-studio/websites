@@ -6,7 +6,7 @@ import * as Files from "@shikanime-studio/boites-sdk/files";
 import { contentsOf, Unavailable, Vfs } from "@shikanime-studio/vfs";
 import { describeLaws } from "@shikanime-studio/vfs/laws-fixture";
 import { PartSize } from "@shikanime-studio/vfs/server";
-import { Context, Effect, Layer, Stream } from "effect";
+import { Context, Effect, Layer, Predicate, Result, Stream } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -344,6 +344,128 @@ describe("an app that asks in its own name", () => {
           ),
       ),
       { numRuns: 6 },
+    ));
+});
+
+describe("a pass", () => {
+  const denied = { _tag: "Denied" };
+  /** Someone's box of Fade, with a file and a folder in it. */
+  const shared = Effect.gen(function* () {
+    const person = yield* Effect.promise(() => newPerson(platform));
+    const owner = yield* apiOf(person);
+    const box = crypto.randomUUID();
+    yield* owner.makeBox({ box });
+    const files = yield* filesOf(person, box);
+    const { id: file, revision } = yield* textFile(files, "a", "x");
+    const { id: folder } = yield* files.makeFolder(files.root, "Photos");
+    return { ...{ person, owner, box, files }, file, folder, revision };
+  });
+  const withPass = (token: string) =>
+    clientOf(BoitesRpcs, { site: Site, token: Effect.succeed(token) }).pipe(
+      Effect.provide(FetchHttpClient.layer),
+      lasting,
+    );
+
+  const looks = ["box", "changes", "list", "stat", "read"];
+  const owns = ["readRevision", "keep", "putBack"];
+
+  it("allows what it is for, in its box only", () =>
+    fc.assert(
+      fc.asyncProperty(fc.constantFrom("look", "change"), (may) =>
+        run(
+          Effect.gen(function* () {
+            const { person, owner, box, ...there } = yield* shared;
+            const { token, lasts } = yield* owner.pass({ box, may });
+            expect(lasts).toBeGreaterThan(0);
+            const holder = yield* withPass(token);
+            // What the owner keeps elsewhere is nobody's business.
+            expect(yield* holder.box({ box })).toMatchObject({
+              ...{ id: box, used: 0, quota: null },
+            });
+            const all = Object.entries(requests(holder, box, there));
+            for (const [name, request] of all) {
+              const isOpen =
+                looks.includes(name) ||
+                (may === "change" && !owns.includes(name));
+              const answer = yield* Effect.result(request);
+              const isDenied =
+                Result.isFailure(answer) &&
+                Predicate.isTagged(answer.failure, "Denied");
+              expect([name, isDenied]).toEqual([name, !isOpen]);
+            }
+
+            const other = crypto.randomUUID();
+            yield* owner.makeBox({ box: other });
+            const drive = yield* owner.box({ box: "drive" });
+            const elsewhere = [other, drive.id, "drive"].flatMap((id) =>
+              Object.values(requests(holder, id, there)),
+            );
+            for (const request of [
+              ...elsewhere,
+              holder.pass({ box, may: "look" }),
+              holder.makeBox({ box: crypto.randomUUID() }),
+              holder.makeBox({ box: crypto.randomUUID(), owner: person }),
+              holder.bin({ box }),
+              holder.erase({ box, id: there.file }),
+              holder.letGo({ box, id: crypto.randomUUID() }),
+              holder.apps(),
+              holder.places(),
+            ]) {
+              expect(yield* Effect.flip(request)).toMatchObject(denied);
+            }
+          }),
+        ),
+      ),
+      { numRuns: 4 },
+    ));
+
+  it("is only for the app and the person whose box it is", () =>
+    run(
+      Effect.gen(function* () {
+        const { person, owner, box } = yield* shared;
+        const theirs = yield* Effect.promise(() => newPerson(platform));
+        const drive = yield* owner.box({ box: "drive" });
+        const others = [
+          yield* apiOf(person, "sorties"),
+          yield* apiOf(theirs),
+          yield* apiOf("", "fade"),
+        ];
+        for (const request of [
+          ...others.map((api) => api.pass({ box, may: "look" })),
+          ...[drive.id, "drive", crypto.randomUUID()].map((id) =>
+            owner.pass({ box: id, may: "look" }),
+          ),
+        ]) {
+          expect(yield* Effect.flip(request)).toMatchObject(denied);
+        }
+      }),
+    ));
+
+  it("never writes over what someone else wrote since", () =>
+    run(
+      Effect.gen(function* () {
+        const { owner, box, files, file, revision } = yield* shared;
+        const { token } = yield* owner.pass({ box, may: "change" });
+        const theirs = yield* Files.layer({
+          ...{ site: Site, box, token: Effect.succeed(token) },
+        }).pipe(
+          Layer.build,
+          Effect.map((made) => Context.get(made, Vfs)),
+          lasting,
+        );
+        const write = (vfs: typeof Vfs.Service, text: string) =>
+          vfs.replace(file, {
+            ...contentsOf(new Blob([text])),
+            over: revision,
+          });
+        yield* write(files, "first");
+        expect(yield* Effect.flip(write(theirs, "second"))).toMatchObject({
+          _tag: "Changed",
+        });
+        expect(yield* collect(theirs.read(file))).toEqual([
+          ...new TextEncoder().encode("first"),
+        ]);
+      }),
     ));
 });
 
