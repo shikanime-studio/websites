@@ -27,6 +27,7 @@ const Told = {
   "Could not open the picture of a backdrop": "draw",
   "Could not read the colors of the photo": "draw",
   "Could not remove an object": "change",
+  "Could not remove people from the background": "change",
   "Could not save the edits": "save",
   "Could not save the edits of the assistant": "save",
   "Could not undo a change": "change",

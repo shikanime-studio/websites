@@ -51,6 +51,17 @@ test("the guide and the news, apart from the apps", async ({ page }) => {
   await shoot(News, page, "apps");
 });
 
+test("Boites, among the apps", async ({ page }) => {
+  await page.setViewportSize(Small);
+  await page.goto("/guide");
+  await openApps(page);
+  await page
+    .locator("#studio-apps")
+    .getByRole("link", { name: "Docs" })
+    .scrollIntoViewIfNeeded();
+  await shoot(News, page, "boites");
+});
+
 test("a page of the guide, between the lists", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/guide/export");
@@ -108,6 +119,18 @@ test("a TIFF with layers in Export", async ({ page }) => {
   await expect(layers).toBeChecked();
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "layers");
+});
+
+test("the sizes in Export", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await enter(page, "Export");
+  await page.getByRole("radio", { name: "2048" }).click();
+  await page
+    .getByRole("button", { name: "More options" })
+    .scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "size");
 });
 
 test("the page of Halation", async ({ page }) => {

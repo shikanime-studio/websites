@@ -150,15 +150,9 @@ n'en garde rien. Les photos vont directement d'un appareil à l'autre, chiffrée
 et nous ne les recevons jamais.
 
 Pour un projet que vous partagez, Fade garde son nom, ainsi que le nom, la photo
-et le rôle de chaque membre. Tous les membres les voient, de même que les apps du
-studio que vous autorisez. Tout est effacé quand le propriétaire supprime le
-projet. Quand quelqu'un est invité, Fade garde son adresse e-mail jusqu'à sa
-réponse, ou 14 jours au plus.
-
-Quand vous envoyez des photos d'un tel projet avec un lien, Fade garde aussi le
-lien, le nombre de photos, le nom que vous avez donné à la livraison, qui l'a
-envoyée et quand. Les mêmes personnes et les mêmes apps le voient. Il est effacé
-avec le projet, ou au prochain envoi de photos du projet après la fin du lien.
+et le rôle de chaque membre. Tous les membres les voient. Tout est effacé quand
+le propriétaire supprime le projet. Quand quelqu'un est invité, Fade garde son
+adresse e-mail jusqu'à sa réponse, ou 14 jours au plus.
 
 Quand vous partagez un préréglage ou un effet, Fade le garde, avec ce que vous en
 avez écrit, le nom que vous avez saisi pour vous, et le fait qu'il est à vous. Les

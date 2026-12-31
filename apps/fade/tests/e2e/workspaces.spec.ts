@@ -112,7 +112,7 @@ test("every tool is beside one photo, a tab away", async ({ page }) => {
   );
   await expect(slider(page, "Exposure")).toHaveCount(0);
   await expect(slider(page, "Dehaze")).toHaveCount(0);
-  await toolButton(page, "Presence: Radial 1").click();
+  await toolButton(page, "Presence").click();
   await expect(slider(page, "Dehaze")).toBeVisible();
   // Where the step goes is asked once, whatever group is open.
   await expect(slider(page, "Center X")).toHaveCount(1);

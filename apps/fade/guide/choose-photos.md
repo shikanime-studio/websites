@@ -26,6 +26,30 @@ the arrows, and press:
 | `X`        | rejects it           |
 | `U`        | takes the mark away  |
 
+## Choose between photos
+
+Over the photos, the icon beside **Filter** changes how you look at them. The
+grid is there at first.
+
+- **One at a time** shows one large photo. **Pick** or **Reject** it, and the
+  next one comes. `P` and `X` do the same.
+- **Head to head** puts two photos against each other. Press the better one. It
+  stays and meets the next photo, and the other one is rejected. **Both** picks
+  one and goes on with the other, and **Neither** rejects both. The last one
+  that stays is picked.
+- **Several at once** shows four photos, or up to six that
+  [look alike](./sort-a-shoot.md#choose-the-photos-of-a-kind). Press the weak
+  ones, then **Keep** the others. Those are picked, and the next ones come.
+
+![Two photos side by side in the Library, with Neither and Both under them.](./images/head-to-head.webp)
+
+The magnifier shows all photos on screen up close, at the same spot. Drag one,
+and the others follow. The arrow at the other end takes back your last answer.
+
+Photos that already have a mark don't come up again. To compare only some,
+choose them in the grid first, or press **Picked** to go through your picks once
+more.
+
 ## Where your ratings go
 
 Fade writes them into your photos, so that other apps show them too.
@@ -74,8 +98,8 @@ says how much you asked for.
 The filter stays on in **Edit**. The funnel beside the row of photos shows all
 of them again. So does opening another project.
 
-To go through a shoot quickly, filter by **Not marked** and press `P` or `X`.
-Each photo you mark makes room for the next.
+To go through a shoot quickly, look at the photos
+[one at a time](#choose-between-photos).
 
 ## Change the order
 

@@ -43,8 +43,6 @@ node scripts/register-client.mjs --id reiya --name Reiya \
 | `--redirect`       | a callback address. Repeat it for each one: it replaces the whole list |
 | `--out`            | writes the secret to a file, once. Only its hash is stored. Keep the file out of the repository |
 | `--uses transfert` | lets people allow the app to use Transfert in their name. It needs a second `--redirect`, to `/api/auth/callback/accounts-transfert`. Without it, the permission is taken away |
-| `--uses fade-projects` | the same for seeing the projects that people share in Fade. Its `--redirect` ends in `accounts-fade-projects`. `--uses` can be repeated |
-| `--uses fade-project-making` | the same for making those. Its `--redirect` ends in `accounts-fade-project-making` |
 | `--uses people`    | the same for finding people who agreed to it. Its `--redirect` ends in `accounts-people` |
 | `--uses files`     | the same for keeping files in Boites. Its `--redirect` ends in `accounts-files` |
 | `--uses sorties` | the same for seeing people's sorties about a thing of the app. Its `--redirect` ends in `accounts-sorties` |

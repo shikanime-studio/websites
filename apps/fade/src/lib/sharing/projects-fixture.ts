@@ -52,7 +52,7 @@ export async function openDatabase() {
        values (?, ?, 'accounts', ?, 0, 0)`,
       ...[user, person, user],
     );
-    return { user, person, name, email, image: null, app: null };
+    return { user, person, name, email, image: null };
   };
 
   return {

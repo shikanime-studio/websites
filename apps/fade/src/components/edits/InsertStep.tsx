@@ -2,7 +2,7 @@ import type { Slot } from "../../lib/edits/graph-layout";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { Plus } from "lucide-react";
 import { memo } from "react";
-import { useAddOptions } from "../../hooks/edits/useStepOptions";
+import { AddMenuStyle, useAddOptions } from "../../hooks/edits/useStepOptions";
 import { useWords } from "../../i18n/messages";
 
 /** As wide as fits between two steps, with room for another beside it. */
@@ -42,6 +42,7 @@ export const InsertStep = memo(
           placement="above"
           alignment="end"
           items={options}
+          style={AddMenuStyle}
         />
       </div>
     );

@@ -13,6 +13,8 @@ device of yours, or let an assistant see them.
   a tick chooses it, and Edit with every tool in groups that
   fold. On a phone the groups are a row over the pages under the
   thumb.
+- Ways to choose between photos: one at a time, two head to head, or several at
+  once, up close at the same spot.
 - Panels in every place, as tabs that are dragged anywhere, and layouts to
   choose by their picture: for color, retouching or sorting, and those saved
   under a name.
@@ -28,6 +30,9 @@ device of yours, or let an assistant see them.
 - Shaping by hand: a stroke pushes, enlarges or shrinks what is under it.
 - Masks of the people in a photo: one or all of them, by skin, hair, clothes or
   backdrop. They are found on your own device.
+- Removing everyone in the background with one press.
+- Wigs without plastic shine and loose strands, and a lamp that lights the scene
+  again.
 - Skin retouching: smoothing that keeps texture, an even tone, less shine,
   softer lines, and blemishes and lint that are found and covered.
 - The shape of faces with sliders, for everyone or one person: width, jaw, chin,

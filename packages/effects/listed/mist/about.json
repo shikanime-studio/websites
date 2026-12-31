@@ -1,0 +1,14 @@
+{
+  "name": "Mist",
+  "author": "Shikanime Studio",
+  "tags": ["cosplay", "light"],
+  "about": {
+    "en": "Fog that lies on the ground, as of a smoke machine, in the light of the photo.",
+    "fr": "Une brume posée au sol, comme d'une machine à fumée, dans la lumière de la photo.",
+    "ja": "スモークマシンのように、写真の光になじむ霧を足元に広げます。"
+  },
+  "shown": {
+    "strength": 0.9,
+    "height": 0.8
+  }
+}

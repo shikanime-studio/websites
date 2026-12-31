@@ -8,5 +8,6 @@ export const LookTags = [
   "shape",
   "frame",
   "people",
+  "cosplay",
 ] as const;
 export type LookTag = (typeof LookTags)[number];

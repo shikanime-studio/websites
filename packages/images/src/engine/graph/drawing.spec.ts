@@ -26,6 +26,7 @@ const plugins: readonly RenderPlugin[] = [
   defineColorPlugin({ ...base, id: "tint", apply: (color) => color }),
   definePassPlugin({ ...base, id: "blur", create }),
   definePassPlugin({ ...base, id: "around", looksAtMask: true, create }),
+  definePassPlugin({ ...base, id: "among", looksAtPeople: true, create }),
 ];
 
 /** A texture whose picture is the text of all that was done to make it. */
@@ -90,11 +91,17 @@ function createPainter(
       work.count++;
       output.shows = shown;
     },
-    pass: ({ plugin, params, input, output, mask }) =>
-      write(output, plugin.looksAtMask ? [input, mask()] : [input], [
-        plugin.id,
-        params,
-      ]),
+    pass: ({ plugin, params, input, output, mask, people }) =>
+      write(
+        output,
+        [
+          input,
+          ...(plugin.looksAtMask ? [mask()] : []),
+          ...(plugin.looksAtPeople ? [people()] : []),
+        ],
+        [plugin.id, params],
+      ),
+    people: (_, output) => write(output, [], "people"),
     cover: (below, output, index) =>
       write(output, [below], ["cover", whereOf(index)]),
     composite: (below, drawn, output, index) =>
@@ -145,7 +152,7 @@ function createDesk(limits: MemoryLimits | null) {
 const amount = fc.record({ amount: fc.nat(2) });
 const overlay: fc.Arbitrary<Overlay> = fc.record({
   modules: fc.record(
-    { tint: amount, blur: amount, around: amount },
+    { tint: amount, blur: amount, around: amount, among: amount },
     { requiredKeys: [] },
   ),
   opacity: fc.constantFrom(0, 0.5, 1),
@@ -197,6 +204,26 @@ describe("createDrawing", () => {
         }
       }),
       { numRuns: 500 },
+    );
+  }, 30_000);
+
+  it("makes a mask from the colors below its own step", async () => {
+    await fc.assert(
+      fc.property(fc.integer({ min: 1, max: 9 }), (tint) => {
+        const step = (modules: Overlay["modules"]): Overlay => ({
+          ...{ modules, mask: { kind: "all" }, opacity: 1 },
+        });
+        const [before, around] = [{ tint: { amount: tint } }, { amount: 1 }];
+        // The module draws on the same colors in both. Its mask does not.
+        const graphs = [
+          [step(before), step({ around })],
+          [step({ ...before, around })],
+        ];
+        const draw = createDesk(roomy);
+        for (const graph of [...graphs, ...graphs, ...graphs]) {
+          expect(draw(graph).shows).toBe(createDesk(null)(graph).shows);
+        }
+      }),
     );
   });
 

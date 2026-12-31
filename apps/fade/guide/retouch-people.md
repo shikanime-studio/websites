@@ -7,7 +7,8 @@ group: Make a photo better
 
 Fade can find the people in a photo and change only them, or only a part of
 them: brighter faces, calmer clothes, a darker backdrop. It can also put a new
-backdrop behind them. The photo doesn't leave your device for this.
+backdrop behind them, fix a wig, or remove who walked by. The photo doesn't leave
+your device for this.
 
 ## Before you begin
 
@@ -23,7 +24,7 @@ backdrop behind them. The photo doesn't leave your device for this.
 3. Under **What of them**, choose the face, body skin, hair, clothes, belongings
    or the backdrop. **Of the face, more finely** has eyes, irises,
    eyebrows, eyelids, the lash line, the skin under the eyes, cheeks, what is
-   below the cheekbones, lips, and teeth.
+   below the cheekbones, lips, teeth, and the hairline.
 4. Use any tool. It changes that part, and nothing else.
 
 A red veil shows the part until the step changes something. The same step on
@@ -109,6 +110,56 @@ hair, choose the color of the dark hair.
 Wigs, long hair and figurines are the hardest to find, and sometimes only a part
 of the hair changes. Then paint over it instead: press **Add step** at the end
 of the graph, then **Brush**, and use **Recolor** there.
+
+## Fix a wig
+
+Press **Add step** at the end of the graph, then **Cosplay**, and choose:
+
+| Press                | What it does                                                    |
+| -------------------- | --------------------------------------------------------------- |
+| Fix wig shine        | takes the plastic shine off, and gives the hair its color there |
+| Remove loose strands | covers strands that stick out with the backdrop behind them     |
+| Blend the hairline   | smooths the lace and glue where the wig meets the forehead      |
+
+The first two have their sliders under **Wig** in **Effects**. Raise **Shine
+width** for wide bands of light, and **Strand thickness** for thick strands.
+Loose strands go best before a plain or blurred backdrop.
+
+Where Fade doesn't take the wig for hair, press **Add step**, then **Brush**,
+paint over it, and use **Wig** there. For gaps and bumps, [change the shape by
+hand](./edit-photos.md#change-a-shape-by-hand).
+
+## Relight the scene
+
+1. Press **Add step** at the end of the graph, then **Cosplay** and
+   **Relight the scene**. It puts a lamp in front of everyone, and darkens the
+   light that was there.
+
+2. Under **Relight** in **Effects**, choose the color of the lamp with the wheel,
+   and adjust the sliders:
+
+   | Slider                   | What it does                                           |
+   | ------------------------ | ------------------------------------------------------ |
+   | **Lamp**                 | how bright it is                                       |
+   | **Darken the scene**     | how much of the light that was there goes              |
+   | **Lamp across**, **Lamp down** | where the lamp is. It can be outside of the photo |
+   | **Behind or in front**   | to the left, light only touches the edges of people    |
+   | **How far it reaches**   | whether it lights the wall and people far from it      |
+
+For a second lamp, add another step. A photo doesn't say how deep things are, so
+Fade takes people for round and all else for a wall behind them. The lamp casts
+no shadows.
+
+## Remove people in the background
+
+1. In **Frame**, press **Heal spots**, then **Remove people in the background**.
+2. Look closely at where they were. Remove or repaint what doesn't fit, as with
+   [any object](./edit-photos.md#remove-an-object).
+
+It removes everyone who is much smaller than the largest person in the photo, up
+to seven of them. What covers them comes from the photo itself. So it works best
+for a few people before a wall, a floor, a lawn or a blur, and least for a crowd
+or someone right behind a costume. You can undo it in one step.
 
 ## Change the shape of faces
 

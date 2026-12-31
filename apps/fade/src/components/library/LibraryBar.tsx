@@ -14,6 +14,7 @@ import { FilterKey } from "./FilterKey";
 import { FilterMenu } from "./FilterMenu";
 import { OrderMenu } from "./OrderMenu";
 import { ViewTabs } from "./ViewTabs";
+import { WayMenu } from "./WayMenu";
 
 /** Over all photos: which are shown, in which order, and adding more. */
 export function LibraryBar() {
@@ -37,6 +38,7 @@ export function LibraryBar() {
       <div className="min-w-0 flex-1">
         <ViewTabs />
       </div>
+      <WayMenu />
       {isPhone ? <FilterMenu /> : <FilterKey />}
       {/* A phone has the order in the filter, and no panels for the details. */}
       {isPhone ? <DetailsButton /> : <OrderMenu />}

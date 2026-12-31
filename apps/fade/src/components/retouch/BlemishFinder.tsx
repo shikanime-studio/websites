@@ -1,12 +1,10 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { PeopleError } from "@shikanime-studio/people";
-import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useId } from "react";
+import { usePeopleProblem } from "../../hooks/retouch/usePeopleProblem";
 import { useWords } from "../../i18n/messages";
-import { hasNoGpuAtom, selectedItemAtom } from "../../lib/photos/gallery-atoms";
-import { hasPeopleAtom } from "../../lib/plugins/plugin-atoms";
+import { selectedItemAtom } from "../../lib/photos/gallery-atoms";
 import {
   coverBlemishesAtom,
   sensitivityAtom,
@@ -22,22 +20,14 @@ const Finders = [
 /** Finds what there is to heal on skin and clothes, for who pressed it to check. */
 export function BlemishFinder() {
   const t = useWords();
-  const isOn = useAtomValue(hasPeopleAtom);
-  const hasNoGpu = useAtomValue(hasNoGpuAtom);
   const item = useAtomValue(selectedItemAtom);
   const [sensitivity, setSensitivity] = useAtom(sensitivityAtom);
   const [result, cover] = useAtom(coverBlemishesAtom);
+  const { problem, isReady } = usePeopleProblem(result);
   const status = useId();
 
   const said = () => {
-    if (!isOn) return t("people.off");
-    if (hasNoGpu) return t("people.noGpu");
-    if (result.waiting) return t("people.finding");
-    if (AsyncResult.isFailure(result)) {
-      return Cause.squash(result.cause) instanceof PeopleError.ModelUnavailable
-        ? t("people.noModel")
-        : t("people.failed");
-    }
+    if (problem) return problem;
     const last = AsyncResult.getOrElse(result, () => null);
     const finder = Finders.find(({ on }) => on === last?.on);
     return last && finder && last.item === item?.key
@@ -54,7 +44,7 @@ export function BlemishFinder() {
             label={t(label)}
             size="sm"
             variant="secondary"
-            isDisabled={!isOn || hasNoGpu || result.waiting}
+            isDisabled={!isReady}
             aria-describedby={status}
             onClick={() => cover(on)}
           />

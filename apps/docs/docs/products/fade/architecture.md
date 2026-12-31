@@ -258,6 +258,13 @@ There, as nowhere else, one ticked photo is already a choice: `tickedFilesAtom`
 is what the bar is about. The first that was ticked is the one on screen, which
 copying edits and matching colors start from.
 
+The other ways to look at the photos are in the same tab (`components/judging`),
+and the address says which, as `way=duel`. What an answer does to the marks and
+who comes next is plain data in `lib/judging/rounds.ts`, and an atom writes it.
+Side by side no single photo is on screen, so `data-judging` keeps the keys for
+one photo away. They show the photo as the camera made it, like the grid, and
+load the next ones ahead.
+
 ## What is open is in the address
 
 `/` is always the projects. An open one is at `/project/<id>`, with the
@@ -571,6 +578,10 @@ drawing refers to. While it is loaded, or when it is missing, the plain backdrop
 is drawn, but an export waits for it, and fails without it. A module can draw
 with a picture when it has a control of the kind `picture`.
 
+A module can also look at the people without having them in its mask, as the lamp
+of **Relight** does. The map of them is blurred, and its slopes are taken for
+which way each part of them faces. All else is a wall behind.
+
 How they are found is in the README of
 [`packages/people`](https://github.com/shikanime-studio/websites/tree/main/packages/people).
 
@@ -599,12 +610,25 @@ sequenceDiagram
 - A place counts as strange if few pixels right beside the object have its
   colors, and strange places are avoided. Else a backdrop next to a person would
   soon go on into them, because plain places fit anything.
+- A long object is cut into parts for that, each with what is beside it. Around
+  someone who stands on a floor it is rare, but not at their feet.
 - Neighboring squares overlap. How light each is gets worked out for all of them
   at once, so that a backdrop that gets darker goes on doing so.
 - There is no model, so nothing is downloaded, and nothing leaves the device. The
   models at hand were too large, or their makers don't allow commercial use.
 - Edits with a removal have a newer format. An older Fade leaves them alone,
   rather than showing a smear of one copied place.
+
+### People in the background
+
+One button removes them all, as one step. Everyone who covers less than a third
+of what the largest person does counts as background, by the map of who is where.
+
+- Each of them becomes a stroke of the brush, as one painted by hand
+  (`lib/retouch/bystanders.ts`). It goes through them line by line, over the gap
+  between their legs and a little below their feet, where the shadow is.
+- It keeps away from who stays, and nobody's pixels are copied over a hole. So a
+  thin rim can be left of someone right behind the costume.
 
 ## Changing a shape
 
@@ -927,9 +951,6 @@ not known there.
 An invitation is for an email address. Only who signs in with it finds it, once
 Accounts has checked it, and an answer removes the row. It ends after 14 days.
 
-The table `project_release` is of before: nothing in Fade's pages fills it any
-more. Its rows and the call `releases` below stay until Sorties no longer asks.
-
 It keeps **what people share on the marketplace** too, in `src/lib/market`. A
 module keeps its id, and each time it is sent is a new version. An admin accepts
 one version, the one that they saw, and it never changes after that. A version
@@ -947,18 +968,9 @@ is only opened. The page asks Transfert itself at
 files from `/api/t`. Transfert lets Fade's pages read both with its cookies, by
 which it knows who gave the password of a link.
 
-The other apps reach projects with Effect RPC
-at `/rpc/projects`, for someone who allowed it in Accounts:
-
-- The calls are in `packages/fade-sdk/src/projects.ts`, for both sides.
-- `fade.projects.read` lets an app see every project of the person.
-  `fade.projects.make` lets it make projects, and see and change only those.
-- `releases` gives what was sent of a project and can still be had. `transferUrl`
-  in `packages/transfert-sdk/src/transfer.ts` makes the address of one.
-- People are known by their id in Accounts, so someone who never opened Fade can
-  be in a project. They have the name that the app gave, until they sign in.
-- A project has one owner, which the database checks. Making it again with the
-  same id gives the one that is there.
+People are known by their id in Accounts. A project has one owner, which the
+database checks. Making it again with the same id gives the one that is there. No
+other app reaches projects.
 
 | Route                  | What it does                                   |
 | ---------------------- | ---------------------------------------------- |
@@ -977,7 +989,6 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 | `/boites`              | the window where someone lets Fade use Boites  |
 | `/rpc/sorties`         | someone's sorties, and sending photos to one  |
 | `/sorties`             | the window where someone lets Fade send to them |
-| `/rpc/projects`        | shared projects, for the other apps            |
 | `/api/devices`         | the room where the devices of a person meet    |
 | `/api/auth/*`          | Better Auth: signing in and out, and the session |
 

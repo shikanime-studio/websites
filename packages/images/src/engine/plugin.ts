@@ -274,6 +274,11 @@ export interface PassInput<P extends Params> {
    * when it is asked for, which only a plugin that `looksAtMask` may do.
    */
   readonly mask: () => WorkingTexture;
+  /**
+   * The same for everyone in the photo, whatever the mask of the overlay, for a
+   * plugin that `looksAtPeople`. It is empty until they are found.
+   */
+  readonly people: () => WorkingTexture;
   /** The one that the overlay names, if it does and it is there. */
   readonly picture: Picture | null;
 }
@@ -294,6 +299,8 @@ export interface PassPlugin<P extends Params = Params> extends PluginBase<P> {
    * is moved. It may go by nothing else than what `PassInput` gives it.
    */
   readonly looksAtMask?: true;
+  /** Whether it asks for the people. Someone then has to find them. */
+  readonly looksAtPeople?: true;
   /** Called once per device, the first time the effect is used. */
   readonly create: (root: TgpuRoot) => (pass: PassInput<P>) => void;
 }

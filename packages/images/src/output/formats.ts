@@ -1,9 +1,7 @@
 import type { ColorSpaceId } from "./color-space";
-import type { Resize } from "./resize";
 import { Schema } from "effect";
 import * as Num from "effect/Number";
 import { ColorSpaceIdSchema } from "./color-space";
-import { FullSize, ResizeSchema } from "./resize";
 
 /** The kinds of file that photos leave as, and what each of them can hold. */
 
@@ -48,9 +46,7 @@ export const ExportOptionsSchema = Schema.Struct({
   type: ExportFormatSchema,
   /** From 0 to 1, where some may be lost. */
   quality: Schema.Finite,
-  /** All pixels there are when left out. */
-  resize: Schema.optional(ResizeSchema),
-  /** The most pixels along the longest side, for those who say no more. */
+  /** The most pixels along the longest side. All there are when left out. */
   longEdge: Schema.optional(Schema.Finite),
   /** Pixels to an inch on paper. It changes nothing in the photo. */
   resolution: Schema.optional(Schema.Finite),
@@ -144,7 +140,8 @@ export const MostResolution = 9999;
 export interface SettledOptions {
   readonly type: ExportFormat;
   readonly quality: number;
-  readonly resize: Resize;
+  /** Without an end for all pixels there are. */
+  readonly longEdge: number;
   readonly resolution: number;
   readonly notes: Notes;
   readonly sharpening: Sharpening;
@@ -165,24 +162,19 @@ export const choicesFor = (type: ExportFormat, range: LightRange): Choices => {
   return range === "high" && high ? high : standard;
 };
 
-const byLongEdge = (to: number): Resize => ({ by: "long", to });
-const SmallestResize = 0.01;
-
 /**
  * What of these options the format can do, and what is usual for the rest. What
  * someone chose for one format may be nothing that another can do.
  */
 export function settleOptions(options: ExportOptions): SettledOptions {
   const { type, quality, longEdge, notes, sharpening, resolution } = options;
-  const upTo = longEdge === undefined ? FullSize : byLongEdge(longEdge);
-  const { by, to } = options.resize ?? upTo;
   const { high, losses, layers } = formats[type];
   const range = high && options.range === "high" ? "high" : "standard";
   const { depths, spaces } = choicesFor(type, range);
   return {
     ...{ type, range },
     // Someone may be typing a number that is no size yet.
-    resize: { by, to: Math.max(SmallestResize, to) },
+    longEdge: Math.max(1, longEdge ?? Infinity),
     resolution: Num.clamp(Math.round(resolution ?? UsualResolution), {
       minimum: 1,
       maximum: MostResolution,

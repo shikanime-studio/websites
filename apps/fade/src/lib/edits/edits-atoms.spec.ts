@@ -4,11 +4,12 @@ import { everyColor } from "@shikanime-studio/images";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { layersIn, stepsIn } from "./edit-graph";
+import { isMasked, layersIn, stepsIn } from "./edit-graph";
 import { createEdits, GlobalLayerId, systemStamp } from "./edits";
 import {
   activeEditsAtom,
   editActionAtom,
+  editedLayerAtom,
   glancedStepAtom,
   isCroppingAtom,
   isReshapingAtom,
@@ -263,13 +264,13 @@ describe("moduleLayerAtom", () => {
     expect(told.splice(0)).toEqual(["color"]);
     const { id, picture } = registry.get(selectedLayerAtom)!;
     expect(registry.get(moduleLayerAtom("light"))).toEqual({
-      ...{ id, picture, maskedName: "Radial 1" },
+      ...{ id, picture },
       ...{ settings: { exposure: 1 }, shown: { exposure: 1 } },
     });
     // Another step has settings of its own.
     act({ _tag: "select", id: GlobalLayerId });
     expect(told.splice(0).sort()).toEqual(["color", "light"]);
-    expect(registry.get(moduleLayerAtom("light"))?.maskedName).toBeNull();
+    expect(registry.get(moduleLayerAtom("light"))?.id).toBe(GlobalLayerId);
   });
 
   it("keeps the lens with the whole photo", () => {
@@ -301,7 +302,7 @@ describe("pointing at a preset", () => {
           if (now._tag === "adjust" || now._tag === "addLayer") act(now);
         }
         const saved = registry.get(activeEditsAtom);
-        const { settings, shown, maskedName } = lightOf(photo);
+        const { settings, shown } = lightOf(photo);
         expect(shown).toEqual(settings);
 
         registry.set(pointedPresetAtom, { modules: pointed });
@@ -309,7 +310,7 @@ describe("pointing at a preset", () => {
         const { exposure, contrast } = pointed.light;
         const { shown: moved, settings: kept } = lightOf(photo);
         expect(kept).toEqual(settings);
-        if (maskedName === null) {
+        if (!isMasked(registry.get(editedLayerAtom)!)) {
           const { exposure: light = 0, contrast: strong = 0 } = moved;
           expect(light).toBeCloseTo(own + exposure);
           expect(strong).toBeCloseTo(contrast);
