@@ -1,37 +1,79 @@
+import type { Writer } from "../lib/tickets/tickets";
+import { introducedTo } from "@shikanime-studio/accounts-sdk/introduced";
 import { isTooFast } from "@shikanime-studio/flags/pace";
 import { ipAddress } from "@shikanime-studio/foundation/limits/address";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
-import { FeedbackRpcs } from "@shikanime-studio/support-sdk/feedback";
+import {
+  FeedbackRpcs,
+  SenderUnknown,
+} from "@shikanime-studio/support-sdk/feedback";
 import { getIP } from "better-auth/api";
 import { env, waitUntil } from "cloudflare:workers";
 import { Clock, Effect, Layer } from "effect";
 import { accountsLayer } from "../lib/accounts";
+import { identity } from "../lib/auth";
+import { ACCOUNTS_SITE, SITE } from "../lib/config";
 import { createD1Database } from "../lib/db";
-import { keepFeedback } from "../lib/feedback/feedback";
-import { tellAdmins } from "../lib/feedback/told";
 import { telemetry } from "../lib/telemetry";
+import { accountsIdOf } from "../lib/tickets/helpers";
+import { openTicket } from "../lib/tickets/tickets";
+import { tellOfTicket } from "../lib/tickets/told";
+import { accounts } from "../schema";
+
+const introduced = introducedTo({ accountsSite: ACCOUNTS_SITE, site: SITE });
+
+/**
+ * Who sends this: whom Accounts introduced, from the page of another app, or
+ * who is signed in here. Null for anyone else.
+ */
+const accountOf = Effect.fn("accountOf")(
+  function* (headers: Headers) {
+    if (headers.has("authorization")) {
+      const person = yield* introduced(headers);
+      // The page meant to say who it is, so it is no stranger's.
+      if (person === null) return yield* new SenderUnknown();
+      return { id: person.subject, name: person.name };
+    }
+    // Nobody is signed in without one, and pages of other apps send none.
+    if (!headers.has("cookie")) return null;
+    const user = yield* Effect.promise(() => identity.userOf(headers));
+    if (user === null) return null;
+    const id = yield* accountsIdOf(createD1Database(), accounts, user.id);
+    return id === null ? null : { id, name: user.name };
+  },
+  Effect.catchTag("AppAway", (error) =>
+    Effect.logWarning("Accounts did not say who wrote", error).pipe(
+      Effect.andThen(Effect.fail(new SenderUnknown())),
+    ),
+  ),
+);
 
 const handlers = FeedbackRpcs.toLayer({
-  sendFeedback: (written, { headers }) =>
+  sendFeedback: ({ app, message, replyEmail }, { headers: sent }) =>
     Effect.gen(function* () {
-      const address = getIP(new Headers(Object.entries(headers)), {
-        advanced: { ipAddress },
-      });
+      const headers = new Headers(Object.entries(sent));
+      const address = getIP(headers, { advanced: { ipAddress } });
       // One address could otherwise use up the day of everyone.
       if (address !== null && (yield* isTooFast(env.FEEDBACK_PACE, address))) {
         return yield* new TooFast();
       }
+      const account = yield* accountOf(headers);
+      const writer: Writer = account
+        ? { _tag: "Account", ...account }
+        : { _tag: "Stranger", replyEmail };
       const now = new Date(yield* Clock.currentTimeMillis);
-      yield* keepFeedback(createD1Database(), written, now);
+      const written = { app, message, writer };
+      const id = yield* openTicket(createD1Database(), written, now);
       // Who wrote it does not wait until the studio hears of it.
       waitUntil(
         Effect.runPromise(
-          tellAdmins(written).pipe(
+          tellOfTicket(written).pipe(
             Effect.provide(Layer.merge(accountsLayer, telemetry)),
           ),
         ),
       );
+      return account ? id : null;
     }),
 });
 

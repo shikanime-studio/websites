@@ -4,7 +4,9 @@ import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 
 const Word = /^[a-z]{4,9}$/;
-const Ask = /^What do you think of /;
+const Region = /^(?:Feedback|New ticket)$/;
+const Ask = /^What do you (?:think of|want to tell us)/;
+const Send = /^Send/;
 const Address = /^Your email/;
 
 /** Something that nobody else wrote, to find it by. */
@@ -16,14 +18,16 @@ export const sentence = (what: string) =>
       .map((words) => words.join(" ")),
   );
 
-/** The form, which is the same in every app. */
+/** The form, which is the same in every app but for its words. */
 export const formOf = (page: Page) => {
-  const form = page.getByRole("region", { name: "Feedback" });
+  const form = page.getByRole("region", { name: Region });
   return {
     box: form.getByRole("textbox", { name: Ask }),
     email: form.getByRole("textbox", { name: Address }),
-    send: form.getByRole("button", { name: "Send feedback" }),
+    send: form.getByRole("button", { name: Send }),
     arrived: form.getByText("Thank you. It reached us"),
+    again: form.getByRole("button", { name: "Write another" }),
+    form,
     failed: form.getByRole("alert"),
   };
 };

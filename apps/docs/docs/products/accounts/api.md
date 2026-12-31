@@ -46,20 +46,23 @@ look like, and which ones nobody can take, is in
 
 ## Roles
 
-What someone is in the studio: `user`, `developer` or `admin`. An app asks before
-it opens a page that only admins may see. The contract is
+What someone is in the studio: `user`, `support`, `developer` or `admin`. An app
+asks before it opens a page that only some may see. It better asks for a right,
+such as `ticket:treat`, than for a role: which roles have it is for Accounts to
+say, in `src/lib/roles.ts`. The contract is
 `@shikanime-studio/accounts-sdk/roles`, and the scope is `accounts.roles.read`.
 An app asks in its own name, and only one that was registered with `--own roles`
 may.
 
-The call is Effect RPC at `/rpc/roles`:
+The calls are Effect RPC at `/rpc/roles`:
 
-| Call         | What it does                                 |
-| ------------ | -------------------------------------------- |
-| `roleOf`     | takes the id of a `person`, gives their role |
-| `listAdmins` | takes nothing, gives the ids of the admins   |
+| Call     | What it does                                                        |
+| -------- | ------------------------------------------------------------------- |
+| `roleOf` | takes the id of a `person`, gives their role                        |
+| `may`    | takes a `person` and a `right`, says whether their role allows it   |
+| `whoMay` | takes a `right`, gives the ids and names of all whose role allows it |
 
-A banned person, or one who doesn't exist, is a `user`, and not in the list.
+A banned person, or one who doesn't exist, is a `user`, and in no list.
 
 ## Permissions
 

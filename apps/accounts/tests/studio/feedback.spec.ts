@@ -1,78 +1,118 @@
+import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import { formOf, sentence, write } from "../../../support/tests/e2e/writing";
 import { changeDatabase } from "../e2e/local-database";
-import { enterApp, person, pressUntil } from "./people";
+import { enterApp, menuOf, person, pressUntil, wayIn } from "./people";
 
-/** What people think of an app, from who writes it to who looks after it. */
+/** A ticket, from who writes it to who treats it, and back. */
 
 const support = developmentSite("support");
 
-test("feedback reaches the admins, who answer it and put it away", async ({
+test("someone is known by their account, and answered in their ticket", async ({
   browser,
 }) => {
   const email = `${crypto.randomUUID()}@example.com`;
-  const admin = await person(browser, { email });
+  const helper = await person(browser, { email });
   await changeDatabase("node", [
     "scripts/give-role.mjs",
-    ...["--email", email, "--role", "admin", "--local"],
+    ...["--email", email, "--role", "support", "--local"],
   ]);
-  await enterApp(admin, "support");
+  await enterApp(helper, "support");
 
   const writerEmail = `${crypto.randomUUID()}@example.com`;
   const writer = await person(browser, { email: writerEmail });
-  await enterApp(writer, "support");
   const message = await sentence("What someone wrote");
-  // From the news of an app, here of Accounts.
+  // From the news of an app, here of Accounts. They never opened Support.
   await writer.page.goto(`${developmentSite("accounts")}/whats-new`);
-  // They are known there, so their address is filled in.
-  await expect(formOf(writer.page).email).toHaveValue(writerEmail);
+  const ticketOf = (main: Locator) =>
+    main.getByRole("region", { name: message });
+  const { arrived, box, email: address, form, send } = formOf(writer.page);
+  await expect(form).toContainText(writerEmail);
+  await expect(address).toHaveCount(0);
   await write(writer.page, message);
-  await formOf(writer.page).send.click();
-  await expect(formOf(writer.page).arrived).toBeVisible();
+  await send.click();
+  await expect(arrived).toHaveText(
+    "Thank you. It reached us. We answer in your ticket.",
+  );
+  await expect(box).toHaveCount(0);
+  await expect(form).toContainText(message);
 
-  // The bell says so in any app, here in Accounts.
-  const { page } = admin;
+  // The bell of the helper says so in any app, here in Accounts.
+  const { page } = helper;
+  const main = page.getByRole("main");
   await page.goto(developmentSite("accounts"));
-  const news = page.getByRole("link", { name: /Feedback on Accounts/ });
+  const told = page.getByRole("link", { name: /New ticket on Accounts/ });
   await pressUntil(page.getByRole("button", { name: /^Notifications/ }), () =>
-    expect(news).toBeVisible({ timeout: 15_000 }),
+    expect(told).toBeVisible({ timeout: 15_000 }),
   );
-  await news.click();
+  await told.click();
   await expect(page).toHaveURL(`${support}/inbox`);
-  const row = page
-    .getByRole("main")
-    .getByRole("listitem")
-    .filter({ hasText: message });
-  await expect(row).toContainText(`Accounts · ${writerEmail}`);
-  await expect(
-    row.getByRole("link", { name: "Answer by email" }),
-  ).toHaveAttribute(
-    "href",
-    new RegExp(`^mailto:${encodeURIComponent(writerEmail)}`),
+  await main.getByRole("link", { name: message }).click();
+  await expect(page.getByRole("heading", { name: message })).toBeVisible();
+  const answer = await sentence("What the studio answered");
+  await main.getByRole("textbox", { name: /^Your answer/ }).fill(answer);
+  await main.getByRole("button", { name: "Send" }).click();
+  await expect(main.getByRole("log")).toContainText(answer);
+  // Who answers first looks after it.
+  await expect(ticketOf(main).getByRole("combobox")).not.toContainText(
+    "Nobody yet",
   );
+  await expect(ticketOf(main)).toContainText("Answered");
 
-  await row.getByRole("button", { name: "Mark as done" }).click();
-  await expect(row).toHaveCount(0);
-  await page.getByRole("radio", { name: "Done" }).click();
-  await expect(row).toBeVisible();
-  // The address says which of them is open.
-  await page.reload();
-  await expect(row).toBeVisible();
-  await row.getByRole("button", { name: "Back to read" }).click();
-  await expect(row).toHaveCount(0);
+  // The one who wrote hears of it, and goes on there.
+  await writer.page.reload();
+  const answered = writer.page.getByRole("link", {
+    name: /The studio answered you about Accounts/,
+  });
+  await pressUntil(
+    writer.page.getByRole("button", { name: /^Notifications/ }),
+    () => expect(answered).toBeVisible({ timeout: 15_000 }),
+  );
+  // Accounts introduced them already, so it does not ask whether Support may
+  // know them.
+  await writer.page.goto(support);
+  await pressUntil(wayIn(writer.page), () =>
+    expect(menuOf(writer)).toBeVisible({ timeout: 15_000 }),
+  );
+  const theirs = writer.page.getByRole("main");
+  await theirs.getByRole("link", { name: message }).click();
+  await expect(theirs.getByRole("log")).toContainText(answer);
+  const more = await sentence("What they wrote then");
+  await theirs.getByRole("textbox", { name: "Write more" }).fill(more);
+  await theirs.getByRole("button", { name: "Send" }).click();
+  await expect(theirs.getByRole("log")).toContainText(more);
+  await expect(ticketOf(theirs)).toContainText("Waiting for us");
+  await theirs.getByRole("button", { name: "Close the ticket" }).click();
+  await expect(
+    theirs.getByRole("button", { name: "Open it again" }),
+  ).toBeVisible();
 
-  // The way there is on the first page too, for them alone.
-  const way = { name: "Read what people wrote" };
-  await page.goto(support);
-  await page.getByRole("link", way).click();
-  await expect(row).toBeVisible();
+  // It is put away for the helper too, and the address says what is shown.
+  await page.goto(`${support}/inbox?show=closed&whose=me`);
+  await expect(main.getByRole("link", { name: message })).toBeVisible();
 
+  // Everyone else's stay closed to them, also by address.
+  const { pathname } = new URL(writer.page.url());
   await writer.page.goto(`${support}/inbox`);
   await expect(
     writer.page.getByText("You are not allowed to do this."),
   ).toBeVisible();
-  await writer.page.goto(support);
-  await expect(formOf(writer.page).box).toBeVisible();
-  await expect(writer.page.getByRole("link", way)).toHaveCount(0);
+  const other = await person(browser, {
+    email: `${crypto.randomUUID()}@example.com`,
+  });
+  await enterApp(other, "support");
+  await other.page.goto(`${support}${pathname}`);
+  await expect(
+    other.page.getByText("There is no such ticket, or it isn't yours."),
+  ).toBeVisible();
+
+  // What is sent on Support itself is theirs at once.
+  await other.page.goto(support);
+  const own = await sentence("What was sent on Support");
+  await write(other.page, own);
+  await formOf(other.page).send.click();
+  await expect(
+    other.page.getByRole("main").getByRole("link", { name: own }),
+  ).toBeVisible();
 });

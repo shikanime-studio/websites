@@ -7,15 +7,20 @@ test("a stranger writes about one app, and hears that it arrived", async ({
   page,
 }) => {
   await page.goto("/");
-  await write(page, await sentence("What a stranger wrote"));
+  const message = await sentence("What a stranger wrote");
+  await write(page, message);
   await page.getByRole("combobox", { name: "What is it about?" }).click();
   await page.getByRole("option", { name: "Fade" }).click();
   // The address says which app, to come here from anywhere.
   await expect(page).toHaveURL("/?about=fade");
-  const { box, send, arrived } = formOf(page);
-  await expect(box).toHaveAccessibleName("What do you think of Fade?");
+  const { again, arrived, box, form, send } = formOf(page);
   await send.click();
   await expect(arrived).toHaveText("Thank you. It reached us.");
+  // Only what they wrote is left of the form, until they want to write again.
+  await expect(form).toContainText(message);
+  await expect(box).toHaveCount(0);
+  await expect(send).toHaveCount(0);
+  await again.click();
   await expect(box).toHaveValue("");
   await expect(send).toBeDisabled();
 });
@@ -52,14 +57,15 @@ test("what was written stays when it can't be sent", async ({ page }) => {
 });
 
 test("nobody reads what others wrote without signing in", async ({ page }) => {
-  await page.goto("/inbox");
-  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "You are signed out. Sign in, then try again.",
-  );
-  await expect(page.getByRole("listitem")).toHaveCount(0);
+  for (const path of ["/inbox", "/inbox/any", "/tickets/any"]) {
+    await page.goto(path);
+    const main = page.getByRole("main");
+    await expect(main.getByRole("alert").first()).toHaveText(
+      "You are signed out. Sign in, then try again.",
+    );
+  }
+  await expect(page.getByRole("log")).toHaveCount(0);
   await page.goto("/");
   await expect(formOf(page).box).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Read what people wrote" }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "All tickets" })).toHaveCount(0);
 });

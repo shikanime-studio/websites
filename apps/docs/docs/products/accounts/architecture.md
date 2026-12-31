@@ -93,7 +93,7 @@ it [was registered](./guides/register-an-app.md#register-it-with-the-script).
 | ----------------------- | --------------------------------------- | ---------- |
 | `accounts.notify`       | tell people something                   | every app  |
 | `accounts.handles.read` | ask who has a handle                    | every app  |
-| `accounts.roles.read`   | ask what someone is, and who the admins are | Fade, Support |
+| `accounts.roles.read`   | ask what someone is, what their role allows, and who else it allows that | Fade, Support |
 | `boites.own`            | open the boxes that it made, for anyone | no app yet |
 
 `ownToken` in `packages/sdk/src/own-token.ts` gets one with the client
@@ -135,6 +135,32 @@ sequenceDiagram
   decides how long its own stays away. Who signs out is not asked again in that
   tab.
 - Transfert does not show it to who opens a link to download files.
+
+## Introducing someone to another app
+
+A page of any app can say to Support who is there, without Support having to
+believe the page. Nobody is asked anything for it, and no app has a key more.
+
+```mermaid
+sequenceDiagram
+  participant P as Page of any app
+  participant A as Accounts
+  participant S as Support
+  P->>A: introduce, with the cookies of Accounts
+  A->>A: remember that Support is allowed
+  A-->>P: who they are, signed for Support, for a minute
+  P->>S: the message, with that
+  S->>A: the public keys, now and then
+  S->>S: check it
+```
+
+- What is signed works in Support only, and only for this. No app can ask people
+  for the permission in it, `accounts.introduction`.
+- Someone may be signed in to an app and not to Accounts, or as someone else
+  there. The form then sends the email address that the app knows, as for someone
+  without an account.
+- The calls are in `introduction.ts` of `packages/accounts-sdk`, and
+  `introduced.ts` checks one on a server.
 
 ## Notifications
 

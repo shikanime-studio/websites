@@ -16,8 +16,9 @@ export const NewsAppSchema = Schema.Literals(Struct.keys(newsApps));
 export type NewsApp = (typeof NewsAppSchema)["Type"];
 
 /**
- * The apps whose news is in the bell. Support tells who looks after the studio
- * of feedback. Nobody else gets that, so the settings have no switch for it.
+ * The apps whose news is in the bell. Support tells people that their ticket is
+ * answered, and helpers of new ones. They asked for either, so the settings have
+ * no switch for it.
  */
 export const TellingAppSchema = Schema.Literals([
   ...Struct.keys(newsApps),

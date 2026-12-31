@@ -101,6 +101,8 @@ export const tokensOf = ({
         subject: sub,
         token,
         scopes: scope.split(" "),
+        /** All that is signed, for what only some tokens say. */
+        claims: signed,
       }),
     });
   });

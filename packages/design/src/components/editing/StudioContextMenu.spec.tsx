@@ -1,12 +1,21 @@
-// @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import * as fc from "fast-check";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { cleanup, render } from "vitest-browser-react";
 import { StudioContextMenu } from "./StudioContextMenu";
 
 const things = ["Autumn", "Spring", "Winter"];
 
-afterEach(cleanup);
+/** The last time that a menu was asked for. */
+let asked: Event | undefined;
+const watch = (event: Event) => {
+  asked = event;
+};
+beforeAll(() => {
+  window.addEventListener("contextmenu", watch, { capture: true });
+});
+afterAll(() => {
+  window.removeEventListener("contextmenu", watch, { capture: true });
+});
 
 describe("a menu around many things", () => {
   it("opens only on what it is for, and does what is chosen there", async () => {
@@ -15,9 +24,10 @@ describe("a menu around many things", () => {
         fc.uniqueArray(fc.constantFrom(...things)),
         fc.constantFrom(...things),
         async (known, pressed) => {
+          await cleanup();
           const done: string[] = [];
           let aimed = "";
-          render(
+          const page = await render(
             <StudioContextMenu
               label="More"
               aim={({ textContent }) => {
@@ -37,24 +47,24 @@ describe("a menu around many things", () => {
               ))}
             </StudioContextMenu>,
           );
-          const isShown = fireEvent.contextMenu(screen.getByText(pressed));
+          const isKnown = known.includes(pressed);
+          await page.getByText(pressed).click({ button: "right" });
           // The browser's own menu comes where this one does not.
-          expect(isShown).toBe(!known.includes(pressed));
-          const item = screen.queryByText("Open");
-          expect(item !== null).toBe(known.includes(pressed));
-          if (item) fireEvent.click(item);
-          await Promise.resolve();
-          expect(done).toEqual(item ? [pressed] : []);
-          cleanup();
+          expect(asked?.defaultPrevented).toBe(isKnown);
+          const item = page.getByText("Open");
+          if (isKnown) await item.click();
+          else await expect.element(item).not.toBeInTheDocument();
+          await expect.poll(() => done).toEqual(isKnown ? [pressed] : []);
         },
       ),
       { numRuns: 25 },
     );
   });
 
-  it("leaves a finger alone where that does something else", () => {
+  it("leaves a finger alone where that does something else", async () => {
     for (const finger of ["opens", "ignored"] as const) {
-      render(
+      await cleanup();
+      const page = await render(
         <StudioContextMenu
           label="More"
           finger={finger}
@@ -63,11 +73,18 @@ describe("a menu around many things", () => {
           <button type="button">Autumn</button>
         </StudioContextMenu>,
       );
-      const thing = screen.getByText("Autumn");
-      fireEvent.pointerDown(thing, { pointerType: "touch" });
-      fireEvent.contextMenu(thing);
-      expect(screen.queryByText("Open") !== null).toBe(finger === "opens");
-      cleanup();
+      // The browser is one of a computer, which has no finger to press with.
+      const thing = page.getByText("Autumn").element();
+      const pressed = { bubbles: true, cancelable: true };
+      thing.dispatchEvent(
+        new PointerEvent("pointerdown", { ...pressed, pointerType: "touch" }),
+      );
+      thing.dispatchEvent(new MouseEvent("contextmenu", pressed));
+      // Neither gives way to the menu of the browser.
+      expect(asked?.defaultPrevented).toBe(true);
+      const item = page.getByText("Open");
+      if (finger === "opens") await expect.element(item).toBeVisible();
+      else await expect.element(item).not.toBeInTheDocument();
     }
   });
 });

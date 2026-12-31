@@ -137,9 +137,9 @@
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
+    "@vitest/browser-playwright": "catalog:test",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
-    "jsdom": "catalog:test",
     "typescript": "catalog:types",
     "vite": "catalog:build",
     "vitest": "catalog:test"

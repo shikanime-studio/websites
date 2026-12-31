@@ -31,14 +31,14 @@
   },
   "devDependencies": {
     "@shikanime-studio/config": "workspace:*",
-    "@testing-library/react": "catalog:test",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
+    "@vitest/browser-playwright": "catalog:test",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
-    "jsdom": "catalog:test",
     "typescript": "catalog:types",
-    "vitest": "catalog:test"
+    "vitest": "catalog:test",
+    "vitest-browser-react": "catalog:test"
   },
   "peerDependencies": {
     "react": "^19.0.0"

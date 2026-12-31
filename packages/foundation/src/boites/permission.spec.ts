@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { make } from "effect/reactivity/AtomRegistry";

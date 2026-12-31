@@ -7,20 +7,20 @@ import {
   HotkeysProvider,
   useAppHotkeys,
 } from "@tanstack/react-hotkeys";
-import { act, cleanup, renderHook } from "@testing-library/react";
 import * as fc from "fast-check";
 import { afterEach, expect, it } from "vitest";
+import { cleanup, renderHook } from "vitest-browser-react";
 import { hotkeys } from "../../lib/shortcuts/hotkeys.arbitrary";
 import { ShortcutIds, shortcuts } from "../../lib/shortcuts/shortcuts";
 import { useShortcut } from "./useShortcut";
 
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  await cleanup();
   HotkeyManager.resetInstance();
 });
 
 /** A settings page, where one shortcut at a time is looked at. */
-const open = () => {
+const open = async () => {
   const saved: CustomHotkeys[] = [{}];
   const wrapper = ({ children }: { children: ReactNode }) => (
     <HotkeysProvider
@@ -30,14 +30,14 @@ const open = () => {
       {children}
     </HotkeysProvider>
   );
-  const { result, rerender, unmount } = renderHook(
-    ({ id }: { id: ShortcutId }) => ({
+  const { act, result, rerender, unmount } = await renderHook(
+    (id: ShortcutId = ShortcutIds[0]!) => ({
       shortcut: useShortcut(id),
       all: useAppHotkeys(),
     }),
-    { wrapper, initialProps: { id: ShortcutIds[0]! } },
+    { wrapper },
   );
-  return { result, saved, unmount, see: (id: ShortcutId) => rerender({ id }) };
+  return { act, result, saved, unmount, see: rerender };
 };
 
 const step = fc.record({
@@ -52,19 +52,19 @@ const step = fc.record({
 
 it("never gives the same keys two uses, whatever is changed", async () => {
   await fc.assert(
-    fc.property(fc.array(step, { maxLength: 12 }), (steps) => {
-      const { result, saved, see, unmount } = open();
+    fc.asyncProperty(fc.array(step, { maxLength: 12 }), async (steps) => {
+      const { act, result, saved, see, unmount } = await open();
       for (const { id, does, then } of steps) {
-        see(id);
+        await see(id);
         const before = result.current.all;
-        act(() => {
+        await act(() => {
           if (does._tag === "ask") result.current.shortcut.ask(does.hotkey);
           else result.current.shortcut[does._tag]();
         });
         const isTaken = result.current.shortcut.trouble._tag === "taken";
         // Nothing changes before it was chosen.
         if (isTaken) expect(result.current.all).toEqual(before);
-        act(() => result.current.shortcut[then]());
+        await act(() => result.current.shortcut[then]());
         expect(result.current.shortcut.trouble._tag).toBe("none");
         if (isTaken && then === "keep") {
           expect(result.current.all).toEqual(before);
@@ -83,7 +83,7 @@ it("never gives the same keys two uses, whatever is changed", async () => {
         const { hotkey, defaultHotkey } = result.current.all[id];
         expect(kept[id] === undefined ? defaultHotkey : kept[id]).toBe(hotkey);
       }
-      unmount();
+      await unmount();
     }),
   );
 });
