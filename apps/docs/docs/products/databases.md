@@ -298,7 +298,7 @@ See [Transfert architecture](./transfert/architecture.md#the-data).
    same pull request.
 
 How to name tables and store dates, choices and people is in the
-skill [change-database](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/change-database/SKILL.md).
+skill [change-database](https://github.com/shikanime-studio/websites/blob/main/.agents/skills/change-database/SKILL.md).
 
 ## When a free limit is reached
 

@@ -429,7 +429,7 @@ The changes are in `src/i18n/whats-new.ts` of the app, and end with those of
 `src/i18n/roadmap.ts`, and end with `./whats-new/plan-everywhere`. `changeFaults`
 and `planFaults`, from `./whats-new/faults`, are what the tests beside them ask.
 All are part of the build, so a version never tells of what it does not have.
-How to write one is in `.claude/skills/whats-new/SKILL.md`.
+How to write one is in `.agents/skills/whats-new/SKILL.md`.
 
 ### Talking with the studio
 

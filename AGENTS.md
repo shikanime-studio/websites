@@ -15,7 +15,7 @@ folder that you change, and the skill for your task.
 4. Find code that already does something like it, and copy its shape.
 5. Make the smallest change that does the task. Leave the rest as it is.
 6. Run `check`, `lint` and `test` in each folder that you changed.
-7. Finish with [the skill `finish-change`](.claude/skills/finish-change/SKILL.md).
+7. Finish with [the skill `finish-change`](.agents/skills/finish-change/SKILL.md).
 
 If you are not sure what is asked, or a check still fails after three tries, stop
 and say so. Never guess the name of a function, an option or a file: search for
@@ -63,18 +63,18 @@ start.
 
 | Task                                          | Read                              |
 | --------------------------------------------- | --------------------------------- |
-| write any function                            | [write-code](.claude/skills/write-code/SKILL.md) |
-| add or change a page, or its address          | [add-page](.claude/skills/add-page/SKILL.md) |
-| add or change a component, a hook, a style    | [add-component](.claude/skills/add-component/SKILL.md) |
-| hold a state: sending, saving, waiting        | [add-state](.claude/skills/add-state/SKILL.md) |
-| ask the server something                      | [call-the-server](.claude/skills/call-the-server/SKILL.md) |
-| add or change a table                         | [change-database](.claude/skills/change-database/SKILL.md) |
-| add a limit, a time, a secret, a variable     | [add-setting](.claude/skills/add-setting/SKILL.md) |
-| something can fail                            | [handle-errors](.claude/skills/handle-errors/SKILL.md) |
-| write or repair a test                        | [write-tests](.claude/skills/write-tests/SKILL.md) |
-| change a package, or add a dependency         | [write-package](.claude/skills/write-package/SKILL.md) |
-| tell people what is new in an app             | [whats-new](.claude/skills/whats-new/SKILL.md) |
-| check, commit, open a pull request            | [finish-change](.claude/skills/finish-change/SKILL.md) |
+| write any function                            | [write-code](.agents/skills/write-code/SKILL.md) |
+| add or change a page, or its address          | [add-page](.agents/skills/add-page/SKILL.md) |
+| add or change a component, a hook, a style    | [add-component](.agents/skills/add-component/SKILL.md) |
+| hold a state: sending, saving, waiting        | [add-state](.agents/skills/add-state/SKILL.md) |
+| ask the server something                      | [call-the-server](.agents/skills/call-the-server/SKILL.md) |
+| add or change a table                         | [change-database](.agents/skills/change-database/SKILL.md) |
+| add a limit, a time, a secret, a variable     | [add-setting](.agents/skills/add-setting/SKILL.md) |
+| something can fail                            | [handle-errors](.agents/skills/handle-errors/SKILL.md) |
+| write or repair a test                        | [write-tests](.agents/skills/write-tests/SKILL.md) |
+| change a package, or add a dependency         | [write-package](.agents/skills/write-package/SKILL.md) |
+| tell people what is new in an app             | [whats-new](.agents/skills/whats-new/SKILL.md) |
+| check, commit, open a pull request            | [finish-change](.agents/skills/finish-change/SKILL.md) |
 
 ## Always
 
