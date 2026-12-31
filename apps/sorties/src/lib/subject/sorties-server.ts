@@ -15,6 +15,7 @@ import { and, desc, eq, exists, or } from "drizzle-orm";
 import { Context, Effect, Layer, Schema } from "effect";
 import * as schema from "../../schema";
 import { membersOf } from "../database";
+import { userOf } from "../people/user-of";
 
 export interface SortiesServerOptions {
   readonly db: Db;
@@ -26,21 +27,6 @@ class SortiesServer extends Context.Service<
   SortiesServer,
   SortiesServerOptions
 >()("@shikanime-studio/sorties/SortiesServer") {}
-
-/** Who a person of Accounts is here, or nobody if they never came. */
-async function userOf(db: Db, person: string): Promise<string | null> {
-  const [account] = await db
-    .select({ userId: schema.accounts.userId })
-    .from(schema.accounts)
-    .where(
-      and(
-        eq(schema.accounts.providerId, "accounts"),
-        eq(schema.accounts.accountId, person),
-      ),
-    )
-    .limit(1);
-  return account?.userId ?? null;
-}
 
 /** The sorties about this that someone is on, as `membersOf` has it. */
 export async function sortiesAbout(

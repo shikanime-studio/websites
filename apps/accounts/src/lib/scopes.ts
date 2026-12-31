@@ -13,6 +13,7 @@ const SCOPE_WORDS: Readonly<Record<string, MessageKey>> = {
   [accessScopes.people]: "scope.accounts.people.find",
   [accessScopes.files]: "scope.boites.files",
   [accessScopes.sorties]: "scope.sorties.about.read",
+  [accessScopes["sorties-files"]]: "scope.sorties.files.send",
 };
 
 /** The words for an OAuth scope, or none for one that only its app knows. */
