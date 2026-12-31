@@ -1,6 +1,11 @@
 import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import {
+  comeBack,
+  invitation,
+  offerInstall,
+} from "@shikanime-studio/config/install-page";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
@@ -45,6 +50,14 @@ async function openApps(page: Page) {
   }).toPass();
   await page.mouse.move(0, 0);
 }
+
+test("the invitation to install the app", async ({ page }) => {
+  await page.setViewportSize(Small);
+  await comeBack(page, "/projects");
+  await offerInstall(page);
+  await expect(invitation(page)).toBeVisible();
+  await shoot(News, page, "to-install");
+});
 
 test("the theme and the language, behind the settings", async ({ page }) => {
   await page.setViewportSize(Small);

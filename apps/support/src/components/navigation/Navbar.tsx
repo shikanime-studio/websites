@@ -12,6 +12,7 @@ export function Navbar() {
     <AppHeader
       accountsSite={ACCOUNTS_SITE}
       app="support"
+      invitesToInstall="never"
       home={{ href: "/", active }}
       searched={SearchedTickets}
     />
