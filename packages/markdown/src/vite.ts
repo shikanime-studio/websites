@@ -17,15 +17,27 @@ export interface Options {
 
 const page = /^[^?\0]+\.md$/;
 const intro = /^([^?\0]+\.md)\?intro$/;
+const headings = /^([^?\0]+\.md)\?headings$/;
 
 const moduleOf = (value: unknown) => ({
   code: `export default JSON.parse(${literal(JSON.stringify(value))});`,
   map: null,
 });
 
+/** What a list of pages has of one. */
+const introOf = (file: string, source: string) =>
+  Effect.map(Markdown.frontOf(file, source), (front) => ({
+    front,
+    title: Markdown.titleOf(source),
+  }));
+
+const headingsOf = (file: string, source: string) =>
+  Effect.map(Markdown.render(file, source), (page) => page.headings);
+
 /**
- * Lets an app import Markdown: `page.md` gives what `read` makes of it, and
- * `page.md?intro` only its title and what it says above its text, for a list.
+ * Lets an app import Markdown: `page.md` gives what `read` makes of it,
+ * `page.md?intro` only its title and what it says above its text, for a list,
+ * and `page.md?headings` only the headings in it, for a search.
  */
 export function markdown({ read }: Options): Plugin {
   const known = new Map<string, { source: string; value: Promise<unknown> }>();
@@ -41,17 +53,19 @@ export function markdown({ read }: Options): Plugin {
     name: "studio:markdown",
     enforce: "pre",
     transform: {
-      filter: { id: [page, intro] },
+      filter: { id: [page, intro, headings] },
       // Vite is what calls it, and it wants a promise.
       handler(source, id) {
-        const file = intro.exec(id)?.[1];
-        if (file === undefined) return once(id, source).then(moduleOf);
+        const listed = intro.exec(id)?.[1];
+        const searched = headings.exec(id)?.[1];
+        if (listed === undefined && searched === undefined)
+          return once(id, source).then(moduleOf);
+        const part =
+          searched === undefined
+            ? introOf(listed ?? id, source)
+            : headingsOf(searched, source);
         // eslint-disable-next-line no-restricted-syntax
-        return Effect.runPromise(
-          Effect.map(Markdown.frontOf(file, source), (front) =>
-            moduleOf({ front, title: Markdown.titleOf(source) }),
-          ),
-        );
+        return Effect.runPromise(Effect.map(part, moduleOf));
       },
     },
   };

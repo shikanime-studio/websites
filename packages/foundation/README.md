@@ -108,6 +108,10 @@ export function SearchedTickets({ children }: SearchedProps) {
 - `isSearchedOnly` keeps an entry out of the list until someone types.
 - `taking` makes an entry of any words, for a search on a server.
 - What belongs to someone is read only when `useStudioUser()` is someone.
+- A heading or an `id` that several pages have says the one it is `on`.
+- A site without accounts or settings has `SiteSearch` of `search/site` in place
+  of `AppHeader`, as Docs does. `LateSearch` loads it once someone searches, and
+  not before.
 - `testStudioSearch` of `config/studio-search` checks the search of an app, and
   `expectPointed` where the line is.
 
