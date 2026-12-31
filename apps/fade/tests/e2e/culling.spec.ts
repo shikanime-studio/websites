@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { tiffWith } from "@shikanime-studio/images/testings/tiff-with-notes";
 import * as fc from "fast-check";
 import {
   enter,
@@ -14,6 +15,7 @@ import {
   tick,
   withChosen,
 } from "./folder";
+import { lensRaf } from "./raf";
 
 /** Rating photos, and showing and choosing them by that. */
 
@@ -372,22 +374,23 @@ test.describe("on a phone", () => {
   });
 });
 
-test.describe("rated in another app", () => {
+test.describe("rated in the files", () => {
   const encode = (text: string) => new TextEncoder().encode(text);
 
-  /** As Lightroom Classic writes it. */
   const packet = (
     stars: number,
-    pick: number,
+    isGood: boolean,
   ) => `<x:xmpmeta xmlns:x="adobe:ns:meta/">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:xmp="http://ns.adobe.com/xap/1.0/"
     xmlns:xmpDM="http://ns.adobe.com/xmp/1.0/DynamicMedia/"
    xmp:Rating="${stars}"
-   xmpDM:pick="${pick}"/>
+   xmpDM:good="${isGood ? "True" : "False"}"/>
  </rdf:RDF>
 </x:xmpmeta>`;
+
+  const tiff = (packet: string) => tiffWith(encode(packet));
 
   /** The camera wrote zero stars, in as many bytes as any other number. */
   const withStars = (name: string, stars: number) => {
@@ -407,9 +410,9 @@ test.describe("rated in another app", () => {
     await openFolder(page, [
       withStars(names[0], stars),
       fixture(names[1]),
-      { name: "_DSC0455.xmp", bytes: encode(packet(beside, -1)) },
+      { name: "_DSC0455.fade.tif", bytes: tiff(packet(beside, false)) },
       fixture(names[2]),
-      { name: "_DSC0466.xmp", bytes: encode(packet(5, 1).slice(0, -3)) },
+      { name: "_DSC0466.fade.tif", bytes: tiff(packet(5, true).slice(0, -3)) },
     ]);
     await enter(page, "Library");
     await expect(thumbnail(page, names[0])).toHaveAccessibleDescription(
@@ -449,7 +452,8 @@ test.describe("rated in another app", () => {
     page,
   }) => {
     const stars = await generated("stars", fc.integer({ min: 1, max: 5 }));
-    const raw = { name: "RAW1.arw", bytes: encode("a RAW that nobody reads") };
+    // With what the camera shows of it, as every RAF has.
+    const raw = lensRaf(new Uint8Array(fixture(names[2]).bytes));
     await openFolder(page, [fixture(names[0]), fixture(names[1]), raw]);
     await enter(page, "Library");
     const said = new RegExp(`Picked.*${stars} star`);
@@ -461,7 +465,7 @@ test.describe("rated in another app", () => {
       .poll(() => textOnDisk(page, names[0]))
       .toContain(`<xmp:Rating>${stars}</xmp:Rating>`);
     await expect
-      .poll(() => textOnDisk(page, "RAW1.xmp"))
+      .poll(() => textOnDisk(page, raw.name.replace(/[^.]*$/, "fade.tif")))
       .toContain(`xmp:Rating="${stars}"`);
     // Not a byte of the picture moved, and the others were left alone.
     const before = fixture(names[0]).bytes;

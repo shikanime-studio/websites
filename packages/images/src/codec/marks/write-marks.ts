@@ -17,7 +17,7 @@ import { emptyXmp, encodeXmp, fitXmp, setXmp } from "./write-xmp";
 import { decodeXmp, readXmp } from "./xmp";
 
 /**
- * Writes marks into a photo or the file beside it, as the smallest change of
+ * Writes marks into a photo or the notes of a file beside it, as the smallest change of
  * its bytes. The picture is never part of that, and what does not check out is
  * left alone.
  */
@@ -71,7 +71,7 @@ export function changed(
 /** Whether a file that has these marks says all of the others. */
 const says = (marks: Marks, { stars, flag }: Marks): boolean =>
   (stars === undefined || stars === marks.stars) &&
-  (flag === undefined || flag === marks.flag);
+  (flag === undefined || flag === (marks.flag ?? "unmarked"));
 
 const rateXmp = (xml: string, change: Marks): Outcome<string> =>
   Result.flatMap(readXmp(xml), (values) =>
@@ -228,8 +228,8 @@ export const rateJpeg = (
     return changeBetween(head, after);
   });
 
-/** What to change in the `.xmp` file beside a photo. */
-export const rateSidecar = (
+/** What to change in a packet, such as that of the TIFF beside a photo. */
+export const ratePacket = (
   bytes: Uint8Array,
   change: Marks,
 ): Outcome<Change | null> =>
@@ -244,6 +244,6 @@ export const rateSidecar = (
     return changeBetween(bytes, encodeXmp(after));
   });
 
-/** The `.xmp` file of a photo that has none yet. */
-export const newSidecar = (marks: Marks): Outcome<Uint8Array<ArrayBuffer>> =>
+/** A packet that says nothing but these marks. */
+export const packetOfMarks = (marks: Marks): Outcome<Uint8Array<ArrayBuffer>> =>
   Result.map(rateXmp(emptyXmp, marks), encodeXmp);

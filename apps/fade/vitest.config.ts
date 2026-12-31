@@ -17,6 +17,7 @@ export default defineConfig({
       "src/lib/plugins/off-atoms.spec.ts",
       "src/lib/plugins/plugin-atoms.spec.ts",
       "src/lib/presets/presets.spec.ts",
+      "src/lib/ratings/write-files.spec.ts",
       "src/lib/scopes/scope-atoms.spec.ts",
       "src/lib/settings.spec.ts",
       "src/lib/shortcuts/saved-shortcuts.spec.ts",

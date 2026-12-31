@@ -11,6 +11,8 @@ const bytes = fc
   .uint8Array({ minLength: 1, maxLength: 60 })
   .map((it) => new Uint8Array(it));
 
+const long = bytes.filter(({ length }) => length > 4);
+
 describe("encodeTiff", () => {
   it("loses nothing, and says how to read it", async () => {
     await fc.assert(
@@ -20,7 +22,7 @@ describe("encodeTiff", () => {
         fc.stringMatching(/^[a-z]{1,20}$/),
         fc.record(
           // Fewer than five bytes would stand in the directory itself.
-          { layers: bytes.filter(({ length }) => length > 4), notes: bytes },
+          { layers: long, notes: long },
           { requiredKeys: [] },
         ),
         async ({ parts, ...size }, profile, model, { layers, notes }) => {
