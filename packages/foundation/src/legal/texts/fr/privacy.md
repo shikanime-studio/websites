@@ -137,10 +137,12 @@ assistant, dont l'éditeur reçoit alors les aperçus qu'il demande. Trouver les
 visages et les personnes dans une photo se fait sur votre appareil, et
 n'identifie personne.
 
-Quand vous laissez entrer vos autres appareils, notre serveur sait, tant que Fade
-est ouvert, quel navigateur et quel système a chacun, et transmet les adresses
-réseau qui leur permettent de se trouver. Il n'en garde rien. Les photos vont
-directement d'un appareil à l'autre, chiffrées, et nous ne les recevons jamais.
+Quand vous êtes connecté, vos propres appareils se trouvent tout seuls. Tant que
+Fade est ouvert avec un projet fait d'un dossier, notre serveur sait quel
+navigateur et quel système a cet appareil. Quand vous l'ouvrez depuis un autre,
+notre serveur transmet les adresses réseau qui leur permettent de se joindre. Il
+n'en garde rien. Les photos vont directement d'un appareil à l'autre, chiffrées,
+et nous ne les recevons jamais.
 
 Pour un projet que vous partagez, Fade garde son nom, ainsi que le nom, la photo
 et le rôle de chaque membre. Tous les membres les voient, de même que les apps du

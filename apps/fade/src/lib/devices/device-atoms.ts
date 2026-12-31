@@ -1,38 +1,22 @@
 import type { DeviceId, DoorState } from "@shikanime-studio/vfs/device";
-import { BrowserKeyValueStore } from "@effect/platform-browser";
+import { BrowserLock } from "@shikanime-studio/std/browser";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { DeviceRoot, keepDoor } from "@shikanime-studio/vfs/device";
-import { Effect, Schema } from "effect";
-import {
-  family,
-  keepAlive,
-  kvs,
-  make,
-  runtime,
-  withRefresh,
-} from "effect/reactivity/Atom";
+import { Effect } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { family, keepAlive, make, withRefresh } from "effect/reactivity/Atom";
+import { isHandle } from "../projects/place";
+import { madePlaceAtom } from "../projects/project-atoms";
 import { keptOf } from "../projects/projects";
 import { listProjects } from "../projects/projects-store";
+import { openPlaceAtom } from "../ui-atoms";
 import { doorAddress } from "./device-address";
 import { askRoom } from "./device-calls";
 import { deviceOf } from "./device-drive";
-import { makeSharedFolders, readableFolders } from "./shared-folders";
+import { makeSharedFolders } from "./shared-folders";
 import { thisDevice } from "./this-device";
 
 /** Letting other devices of a person at the folders here, and looking there. */
-
-/** Whether they may. Nothing is let in before the person says so. */
-export const letsInAtom = keepAlive(
-  kvs({
-    runtime: runtime(BrowserKeyValueStore.layerLocalStorage),
-    key: "fade-devices",
-    schema: Schema.Literals(["on", "off"]),
-    defaultValue: () => "off" as const,
-  }),
-);
-
-/** Whether they can find this one now. */
-export const doorStateAtom = keepAlive(make<DoorState>("closed"));
 
 const sources = Effect.map(listProjects, (projects) =>
   projects.flatMap((project) =>
@@ -42,17 +26,35 @@ const sources = Effect.map(listProjects, (projects) =>
   ),
 );
 
-/** How many folders they would see now. */
-export const sharedCountAtom = make(
-  Effect.map(
-    Effect.flatMap(sources, readableFolders),
-    (folders) => folders.length,
-  ),
+/** Looked up again when a project is made or opened, as its folder can be new. */
+const foldersAtom = make((get) => {
+  get(madePlaceAtom);
+  get(openPlaceAtom);
+  return Effect.map(sources, (all) => all.some(({ kept }) => isHandle(kept)));
+});
+
+/** Whether there is a folder to show. Without one, nobody has to come. */
+const hasFoldersAtom = make((get) =>
+  AsyncResult.getOrElse(get(foldersAtom), () => false),
 );
 
-/** Lets them in for as long as something mounts this, and they may. */
+/** One page of Fade is enough. The next one takes over when it is closed. */
+const inTurn: <A, E, R>(
+  step: Effect.Effect<A, E, R>,
+) => Effect.Effect<A, E, R> = (step) =>
+  "locks" in navigator
+    ? BrowserLock.withLock(navigator.locks, "fade-door")(step)
+    : step;
+
+/** So many tries in a row that fail are not just a bad moment. */
+const Patience = 4;
+
+/** Whether the others can't find this one, though it keeps trying. */
+export const isDoorStuckAtom = keepAlive(make(false));
+
+/** Lets them in for as long as something mounts this. */
 export const doorAtom = make((get) => {
-  if (get(letsInAtom) === "off") return Effect.void;
+  if (!get(hasFoldersAtom)) return Effect.void;
   const { registry } = get;
   const place = makeSharedFolders(
     Effect.mapError(
@@ -61,11 +63,18 @@ export const doorAtom = make((get) => {
     ),
   );
   const address = doorAddress(window.location.origin, thisDevice());
+  let failed = 0;
+  const onState = (state: DoorState) => {
+    if (state === "open") failed = 0;
+    if (state === "closed") failed += 1;
+    registry.set(isDoorStuckAtom, failed >= Patience);
+  };
   return keepDoor({
-    connect: () => new WebSocket(address),
-    place,
-    onState: (state) => registry.set(doorStateAtom, state),
-  });
+    ...{ connect: () => new WebSocket(address), place, onState },
+  }).pipe(
+    Effect.ensuring(Effect.sync(() => registry.set(isDoorStuckAtom, false))),
+    inTurn,
+  );
 });
 
 /** Another one can be opened while this one waits for it. */

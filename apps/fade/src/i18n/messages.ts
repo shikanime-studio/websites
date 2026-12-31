@@ -356,28 +356,21 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.signIn": "Open Boites to choose where to keep files",
     "drive.connectFailed":
       "Boites is not connected. Allow Fade to use it in the window that opens, and choose in Boites where to keep files.",
-    devices: "Your devices",
-    "devices.why":
-      "Photos go straight from one device to the other, and we never have them.",
-    "devices.letIn": "Let my other devices in",
-    "devices.letInWhy":
-      "While Fade is open here, they can look at your projects, and change nothing.",
     "devices.signIn": "Sign in with the same account on both devices.",
-    "devices.closed": "Not connected. Fade keeps trying.",
-    "devices.opening": "Connecting",
-    "devices.open":
-      "{count, plural, =0 {No folder can be opened yet. Make a project with one here first.} one {On. # folder can be opened.} other {On. # folders can be opened.}}",
+    "devices.stuck": "Your other devices can't find this one at the moment.",
+    "devices.stuckHelp":
+      "They can't open its folders until then. Fade keeps trying by itself.",
     "devices.others": "Your devices",
     "devices.none": "No other device is open",
     "devices.noneWhy":
-      "On the one that has the photos, open Fade with the same account. In its settings, under “Your devices”, turn on “Let my other devices in”.",
+      "On the one that has the photos, open Fade with the same account, with a project made of a folder there.",
     "devices.connecting": "Connecting to {name}",
     "devices.notConnected": "Fade could not open {name}.",
     "devices.away": "It is not open any more. Open Fade there, then try again.",
     "devices.unreachable":
       "No way was found from one network to the other. Put both devices on the same Wi-Fi, then try again.",
     "devices.nothing":
-      "{name} has no folder that can be opened. Make a project with one there first.",
+      "Fade there can't read its folders yet. Open a project on {name}, and let Fade read its folder.",
     "devices.silent":
       "The device that has the photos did not answer. Open Fade there, then try again.",
     "add.device": "Choose from another device",
@@ -1700,29 +1693,23 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.signIn": "Ouvrir Boites pour choisir où conserver les fichiers",
     "drive.connectFailed":
       "Boites n'est pas connecté. Autorisez Fade à l'utiliser dans la fenêtre qui s'ouvre, et choisissez dans Boites où conserver vos fichiers.",
-    devices: "Vos appareils",
-    "devices.why":
-      "Les photos vont directement d'un appareil à l'autre, et nous ne les avons jamais.",
-    "devices.letIn": "Laisser entrer mes autres appareils",
-    "devices.letInWhy":
-      "Tant que Fade est ouvert ici, ils peuvent regarder vos projets, sans rien y changer.",
     "devices.signIn":
       "Connectez-vous avec le même compte sur les deux appareils.",
-    "devices.closed": "Non connecté. Fade continue d'essayer.",
-    "devices.opening": "Connexion",
-    "devices.open":
-      "{count, plural, =0 {Aucun dossier ne peut encore être ouvert. Créez d'abord un projet avec un dossier ici.} one {Activé. # dossier peut être ouvert.} other {Activé. # dossiers peuvent être ouverts.}}",
+    "devices.stuck":
+      "Vos autres appareils ne trouvent pas celui-ci pour le moment.",
+    "devices.stuckHelp":
+      "Ils ne peuvent pas ouvrir ses dossiers en attendant. Fade continue d'essayer tout seul.",
     "devices.others": "Vos appareils",
     "devices.none": "Aucun autre appareil n'est ouvert",
     "devices.noneWhy":
-      "Sur celui qui a les photos, ouvrez Fade avec le même compte. Dans ses réglages, sous « Vos appareils », activez « Laisser entrer mes autres appareils ».",
+      "Sur celui qui a les photos, ouvrez Fade avec le même compte, avec un projet fait d'un dossier de cet appareil.",
     "devices.connecting": "Connexion à {name}",
     "devices.notConnected": "Fade n'a pas pu ouvrir {name}.",
     "devices.away": "Il n'est plus ouvert. Ouvrez Fade dessus, puis réessayez.",
     "devices.unreachable":
       "Aucun chemin n'a été trouvé d'un réseau à l'autre. Mettez les deux appareils sur le même Wi-Fi, puis réessayez.",
     "devices.nothing":
-      "{name} n'a aucun dossier qui puisse être ouvert. Créez-y d'abord un projet avec un dossier.",
+      "Fade n'y a pas encore accès aux dossiers. Ouvrez un projet sur {name}, et autorisez Fade à lire son dossier.",
     "devices.silent":
       "L'appareil qui a les photos n'a pas répondu. Ouvrez Fade dessus, puis réessayez.",
     "add.device": "Choisir sur un autre appareil",
@@ -3056,21 +3043,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "drive.signIn": "Boites を開いて保存先を選ぶ",
     "drive.connectFailed":
       "Boites に接続できていません。開いたウィンドウで Fade に許可し、Boites で保存先を選んでください。",
-    devices: "自分の端末",
-    "devices.why":
-      "写真は端末から端末へ直接送られ、私たちのサーバーには残りません。",
-    "devices.letIn": "自分の別の端末に許可する",
-    "devices.letInWhy":
-      "ここで Fade を開いている間、プロジェクトを見ることができます。変更はできません。",
     "devices.signIn": "両方の端末で同じアカウントにログインしてください。",
-    "devices.closed": "接続されていません。自動でもう一度試します。",
-    "devices.opening": "接続中",
-    "devices.open":
-      "{count, plural, =0 {開けるフォルダーがまだありません。先にここでフォルダーからプロジェクトを作成してください。} other {オン。フォルダー#件を開けます。}}",
+    "devices.stuck": "ほかの端末からこの端末が見つからない状態です。",
+    "devices.stuckHelp":
+      "その間、この端末のフォルダーは開けません。Fade が自動で再試行します。",
     "devices.others": "自分の端末",
     "devices.none": "開いている別の端末がありません",
     "devices.noneWhy":
-      "写真がある端末で、同じアカウントで Fade を開いてください。設定の「自分の端末」で「自分の別の端末に許可する」をオンにします。",
+      "写真がある端末で、同じアカウントで Fade を開き、その端末のフォルダーから作ったプロジェクトを用意してください。",
     "devices.connecting": "{name} に接続中",
     "devices.notConnected": "{name} を開けませんでした。",
     "devices.away":
@@ -3078,7 +3058,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "devices.unreachable":
       "ネットワークの間で接続できませんでした。両方の端末を同じ Wi-Fi につないで、もう一度お試しください。",
     "devices.nothing":
-      "{name} には開けるフォルダーがありません。先にその端末でフォルダーからプロジェクトを作成してください。",
+      "その端末の Fade がまだフォルダーを読み取れません。{name} でプロジェクトを開き、フォルダーの読み取りを許可してください。",
     "devices.silent":
       "写真がある端末が応答しませんでした。その端末で Fade を開いて、もう一度お試しください。",
     "add.device": "別の端末から選択",

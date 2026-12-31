@@ -221,7 +221,6 @@ All paths are in
 | `models`                 | Cache storage  | the models that find people        |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
 | `fade-drive-owner`, `fade-drive-owner-boites` | `localStorage` | whose files wait for Transfert and for Boites |
-| `fade-devices`           | `localStorage` | whether other devices of the person are let in |
 | `fade-device`            | `localStorage` | an id that this browser gave itself |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |
