@@ -230,19 +230,50 @@ it("keeps every link and its files once a link is a row of its own", async () =>
   );
 });
 
-it("forgets who let it into Google Drive or Fade once the drive is gone, and no one else", () => {
+it("lets go of the drive alone, and keeps who is signed in", () => {
   const { sqlite, migrate } = migrated("0010");
-  const providers = ["accounts", "accounts-files", "accounts-fade-projects"];
+  const tables = () =>
+    sqlite
+      .prepare("SELECT name FROM sqlite_schema WHERE type = 'table'")
+      .all()
+      .map(({ name }) => String(name));
+  const providers = ["accounts", "accounts-fade-projects", "google"];
   sqlite.exec("INSERT INTO user VALUES ('a', 'A', 'a@a', 1, NULL, 0, 0)");
   const put = sqlite.prepare(
     `INSERT INTO account (id, account_id, provider_id, user_id, created_at,
        updated_at) VALUES (?, 'a', ?, 'a', 0, 0)`,
   );
-  for (const provider of [...providers, "google"]) put.run(provider, provider);
+  for (const provider of providers) put.run(provider, provider);
+  const before = tables();
 
   migrate("0011");
 
+  expect(before.filter((name) => !tables().includes(name)).sort()).toEqual([
+    "drive_entry",
+    "drive_home",
+    "drive_part",
+    "drive_upload",
+  ]);
   expect(
     sqlite.prepare("SELECT provider_id AS id FROM account ORDER BY id").all(),
-  ).toMatchObject([{ id: "accounts" }, { id: "accounts-files" }]);
+  ).toMatchObject(providers.map((id) => ({ id })));
+});
+
+it("forgets who let it into Google Drive or Fade's projects, and no one else", () => {
+  const { sqlite, migrate } = migrated("0011");
+  const staying = ["accounts", "accounts-files"];
+  sqlite.exec("INSERT INTO user VALUES ('a', 'A', 'a@a', 1, NULL, 0, 0)");
+  const put = sqlite.prepare(
+    `INSERT INTO account (id, account_id, provider_id, user_id, created_at,
+       updated_at) VALUES (?, 'a', ?, 'a', 0, 0)`,
+  );
+  for (const provider of [...staying, "accounts-fade-projects", "google"]) {
+    put.run(provider, provider);
+  }
+
+  migrate("0012");
+
+  expect(
+    sqlite.prepare("SELECT provider_id AS id FROM account ORDER BY id").all(),
+  ).toMatchObject(staying.map((id) => ({ id })));
 });
