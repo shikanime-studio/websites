@@ -542,7 +542,7 @@ Test for a feature before the press, never for the name of the browser.
   never through CSS aimed at the inside of a component, and never through
   Astryx's private `--_*` variables.
 - After a change to `src/theme/studio.ts`, run `pnpm build:theme`. The built
-  files beside it are committed, and `pnpm check` fails when they are stale.
+  files beside it are committed, and `pnpm test` fails when they are stale.
 - One look for every app. An app has no colours, corners or fonts of its own:
   it uses the theme's tokens, and keeps only its logo and its content.
 - `bg-accent-bg` is the orange to fill with, `text-accent` the one to write

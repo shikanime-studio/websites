@@ -1,5 +1,5 @@
-import type { Pixels } from "../engine/passes/deliver";
 import type { Scope } from "effect";
+import type { Pixels } from "../engine/passes/deliver";
 import type { DrawFailed } from "../errors";
 import type { Bytes } from "./bytes";
 import { Effect, Stream } from "effect";
@@ -66,10 +66,13 @@ export function planeOf(
   return subtractLeft(bytes, (width * depth) / 8, 1, depth === 8 ? 1 : 2);
 }
 
+const plainLetter = /^[\x20-\x7E]$/;
+
 /** The name in letters that all programs know, and as it is. */
 const nameOf = (name: string): { short: Bytes; whole: Bytes } => {
-  const plain = [...name]
-    .map((letter) => (/^[ -~]$/.test(letter) ? letter : "?"))
+  const plain = Array.from(name, (letter) =>
+    plainLetter.test(letter) ? letter : "?",
+  )
     .slice(0, MostLetters)
     .join("");
   const letters = Array.from({ length: name.length }, (_, i) =>

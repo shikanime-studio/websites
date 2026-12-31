@@ -15,7 +15,7 @@ describe("stepsPacket", () => {
           .replaceAll("&amp;", "&");
         expect(JSON.parse(json)).toEqual(steps);
         // Nothing that XML has no letter for.
-        expect(text).toMatch(/^[\n -~]*$/);
+        expect(text).toMatch(/^[\n\x20-\x7E]*$/);
       }),
     );
   });

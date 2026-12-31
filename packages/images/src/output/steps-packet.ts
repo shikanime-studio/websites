@@ -16,14 +16,17 @@ const Entities: Readonly<Record<string, string>> = {
   ...{ "&": "&amp;", "<": "&lt;", ">": "&gt;" },
 };
 
+const strange = /[^\x20-\x7E]/g;
+const signs = /[&<>]/g;
+
 /** JSON with only letters that XML and every encoding have. */
 const plainJson = (json: string): string =>
   json
     .replace(
-      /[^ -~]/g,
+      strange,
       (unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, "0")}`,
     )
-    .replace(/[&<>]/g, (sign) => Entities[sign]!);
+    .replace(signs, (sign) => Entities[sign]!);
 
 /** A packet with these steps, which are JSON without spaces between its parts. */
 export const stepsPacket = (steps: string): Bytes =>

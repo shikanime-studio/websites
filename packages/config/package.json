@@ -42,8 +42,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@antfu/eslint-config": "catalog:lint",
     "@cloudflare/vite-plugin": "catalog:build",
+    "@e18e/eslint-plugin": "catalog:lint",
+    "@eslint-community/eslint-plugin-eslint-comments": "catalog:lint",
     "@eslint-react/eslint-plugin": "catalog:lint",
     "@playwright/test": "catalog:test",
     "@shikanime-studio/design": "workspace:*",
@@ -60,12 +61,15 @@
     "drizzle-kit": "catalog:script",
     "drizzle-orm": "catalog:runtime",
     "effect": "catalog:runtime",
-    "eslint-plugin-format": "catalog:lint",
     "eslint-plugin-jsx-a11y": "catalog:lint",
+    "eslint-plugin-perfectionist": "catalog:lint",
     "eslint-plugin-react-hooks": "catalog:lint",
     "eslint-plugin-react-refresh": "catalog:lint",
+    "eslint-plugin-regexp": "catalog:lint",
+    "eslint-plugin-unicorn": "catalog:lint",
     "fast-check": "catalog:test",
-    "sharp": "catalog:build"
+    "sharp": "catalog:build",
+    "typescript-eslint": "catalog:lint"
   },
   "devDependencies": {
     "@types/node": "catalog:types",

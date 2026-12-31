@@ -68,8 +68,8 @@ const tables = fc
     ].join("\n"),
   );
 
-async function expectAllShown(source: string) {
-  const said = await saidIn(source);
+function expectAllShown(source: string) {
+  const said = saidIn(source);
   const shown = shownIn(drawDiagram(source));
   expect(shown.lines).toEqual(said.lines);
   expect(said.words.filter((words) => !shown.text.includes(words))).toEqual([]);
@@ -77,14 +77,12 @@ async function expectAllShown(source: string) {
 
 describe("diagrams", () => {
   // The drawer leaves out what it doesn't know, and says nothing.
-  it.each(written)("shows all that is written in $name", async ({ source }) => {
-    await expectAllShown(source);
+  it.each(written)("shows all that is written in $name", ({ source }) => {
+    expectAllShown(source);
   });
 
   it("shows each line of a flowchart, and of tables", async () => {
-    await fc.assert(
-      fc.asyncProperty(fc.oneof(flowchart, tables), expectAllShown),
-    );
+    await fc.assert(fc.property(fc.oneof(flowchart, tables), expectAllShown));
   });
 
   it("brings no styles or addresses of its own into the page", async () => {
