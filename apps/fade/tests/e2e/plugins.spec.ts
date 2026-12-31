@@ -122,7 +122,7 @@ test("without the crop, a photo is shown and exported whole", async ({
     page.waitForEvent("download"),
     page
       .getByRole("group", { name: "Export tools" })
-      .getByRole("button", { name: "Export photo" })
+      .getByRole("button", { name: "This device" })
       .click(),
   ]);
   const base64 = await readFile(await download.path(), "base64");

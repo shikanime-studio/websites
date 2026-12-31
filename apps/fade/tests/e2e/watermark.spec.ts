@@ -39,7 +39,7 @@ const forgetPicker = (page: Page) =>
 async function exportTiff(page: Page) {
   const [file] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: "Export photo" }).click(),
+    page.getByRole("button", { name: "This device" }).click(),
   ]);
   const bytes = await readFile(await file.path());
   return readTiff(new Blob([new Uint8Array(bytes)]));
@@ -207,9 +207,7 @@ test("a text is remembered, and gone when the module is switched off", async ({
   await page.getByRole("switch", { name: "Watermark" }).click();
   await backToPhotos(page).click();
   await enter(page, "Export");
-  await expect(
-    page.getByRole("button", { name: "Export photo" }),
-  ).toBeEnabled();
+  await expect(page.getByRole("button", { name: "This device" })).toBeEnabled();
   await expect(onPhoto(page)).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "Watermark" })).toHaveCount(0);
   await forgetPicker(page);

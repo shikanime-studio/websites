@@ -19,7 +19,7 @@ export async function sendFromFade(
     .getByRole("banner")
     .getByRole("link", { name: "Export", exact: true })
     .click();
-  await page.getByRole("button", { name: "Send with a link" }).click();
+  await page.getByRole("button", { name: "A Transfert link" }).click();
   await page.waitForURL(`${transfert}/?handover=*`, { timeout: 180_000 });
   await expect(page.getByText("1 file from Fade is ready.")).toBeVisible({
     timeout: 30_000,

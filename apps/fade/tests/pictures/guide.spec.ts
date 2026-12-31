@@ -359,7 +359,7 @@ test("the export", async ({ page }) => {
 });
 
 test("the watermark", async ({ page }) => {
-  await page.setViewportSize({ width: 1120, height: 700 });
+  await page.setViewportSize({ width: 1200, height: 820 });
   await openFolder(page, [dancer]);
   await settled(page, dancer.name);
   await enter(page, "Export");

@@ -276,7 +276,7 @@ export const ownPanels: readonly Panel[] = [
     order: 58,
     stretch: 20,
     width: 280,
-    height: 200,
+    height: 280,
     startsIn: "any",
     Show: () => (
       <ExportPanel>

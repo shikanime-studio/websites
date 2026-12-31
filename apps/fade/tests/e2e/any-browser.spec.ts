@@ -145,7 +145,7 @@ test("what this browser can't do is there, but off, with the reason", async ({
   await expect(page.getByLabel("Loading scope")).toHaveCount(0);
 
   await page.getByRole("banner").getByRole("link", { name: "Export" }).click();
-  const save = page.getByRole("button", { name: "Export photo" });
+  const save = page.getByRole("button", { name: "This device" });
   await expect(save).toBeDisabled();
   await expect(save).toHaveAccessibleDescription(/no WebGPU/);
   await opensLabel(

@@ -165,7 +165,7 @@ test("the export is a tab of its own, and no panel of the others", async ({
   await openFolder(page, [{ name, bytes }, other]);
   await expect(tab(page, "Export")).toHaveCount(0);
   await enter(page, "Export");
-  await expect(button(page, "Export photo")).toBeEnabled();
+  await expect(button(page, "This device")).toBeEnabled();
   await expect(photo(page, name)).toBeVisible();
   await expect(slider(page, "Exposure")).toHaveCount(0);
 
@@ -176,7 +176,7 @@ test("the export is a tab of its own, and no panel of the others", async ({
   await enter(page, "Library");
   await expect(tab(page, "Export")).toHaveCount(0);
   await page.goBack();
-  await expect(button(page, "Export photo")).toBeVisible();
+  await expect(button(page, "This device")).toBeVisible();
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toBeVisible();
   await expect(photo(page, other.name)).toBeVisible();

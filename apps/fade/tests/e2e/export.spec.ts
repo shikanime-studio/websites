@@ -123,7 +123,7 @@ test("a photo is exported at full size, with its edits and camera", async ({
 
   const tools = await openExport(page);
   await expect(tools.getByText("876 × 584 pixels")).toBeVisible();
-  await tools.getByRole("button", { name: "Export photo" }).click();
+  await tools.getByRole("button", { name: "This device" }).click();
   await expect(resultOf(tools)).toHaveText("Saved 1 photo.");
 
   const file = await readExport(page, "_DSC0385.jpg");
@@ -150,7 +150,7 @@ test("the version that was exported says so, until the photo changes", async ({
   await expect(marked).toHaveCount(0);
 
   const tools = await openExport(page);
-  await tools.getByRole("button", { name: "Export photo" }).click();
+  await tools.getByRole("button", { name: "This device" }).click();
   await expect(resultOf(tools)).toHaveText("Saved 1 photo.");
   await enter(page, "Color");
   await expect(marked).toHaveCount(1);
@@ -199,7 +199,7 @@ test("the version chosen in Export is the one that is exported", async ({
     })
     .toBeLessThan(3);
 
-  await tools.getByRole("button", { name: "Export photo" }).click();
+  await tools.getByRole("button", { name: "This device" }).click();
   await expect(resultOf(tools)).toHaveText("Saved 1 photo.");
   const file = await readExport(page, "_DSC0385.jpg");
   file.colors.forEach((color, i) => {
@@ -222,7 +222,7 @@ test("a photo is exported in another format and size, which are remembered", asy
   await setSize(page, "Longest side", "1080");
   // It is never made larger than it is.
   await expect(tools.getByText("584 × 876 pixels")).toBeVisible();
-  await tools.getByRole("button", { name: "Export photo" }).click();
+  await tools.getByRole("button", { name: "This device" }).click();
   await expect(resultOf(tools)).toHaveText("Saved 1 photo.");
   const { width, height, start } = await readExport(page, "_DSC0385.webp");
   expect([width, height]).toEqual([584, 876]);
@@ -250,7 +250,7 @@ test("a photo is made smaller, and a PNG is what is on screen", async ({
   await choose(page, "Size", "Longest side");
   await setSize(page, "Longest side", "1080");
   await expect(tools.getByText("1080 × 540 pixels")).toBeVisible();
-  await tools.getByRole("button", { name: "Export photo" }).click();
+  await tools.getByRole("button", { name: "This device" }).click();
   await expect(resultOf(tools)).toHaveText("Saved 1 photo.");
   const file = await readExport(page, "_BIG.png");
   expect([file.width, file.height]).toEqual([1080, 540]);
@@ -273,7 +273,7 @@ const forgetPicker = (page: Page) =>
 const download = async (page: Page, extension: string) => {
   const [file] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: "Export photo" }).click(),
+    page.getByRole("button", { name: "This device" }).click(),
   ]);
   expect(file.suggestedFilename()).toBe(`_DSC0385.${extension}`);
   return readFile(await file.path());
@@ -502,7 +502,7 @@ test("a file has the name, the sharpness and the camera data asked for", async (
   await expect(tools.getByText("Like cover-1-_DSC0385.png")).toBeVisible();
   const [file] = await Promise.all([
     page.waitForEvent("download"),
-    tools.getByRole("button", { name: "Export photo" }).click(),
+    tools.getByRole("button", { name: "This device" }).click(),
   ]);
   expect(file.suggestedFilename()).toBe("cover-1-_DSC0385.png");
   const bytes = await readFile(await file.path());
@@ -543,7 +543,7 @@ test("an export that is called off or refused leaves no doubt", async ({
       };
     }, error);
   const tools = await openExport(page);
-  const run = tools.getByRole("button", { name: "Export photo" });
+  const run = tools.getByRole("button", { name: "This device" });
   const result = tools.getByRole("status", { name: "Export result" });
   await answer("NotAllowedError");
   await run.click();
@@ -592,7 +592,7 @@ test.describe("several photos", () => {
   }) => {
     await preparePicker(page);
     const tools = await openExport(page);
-    await tools.getByRole("button", { name: "Export photo" }).click();
+    await tools.getByRole("button", { name: "This device" }).click();
     await expect(resultOf(tools)).toHaveText("Saved 1 photo.");
     expect(await page.evaluate(() => (window as any).asked)).toBe(0);
   });
@@ -600,7 +600,7 @@ test.describe("several photos", () => {
   test("all are exported into one folder, asked for once", async ({ page }) => {
     await page.keyboard.press("Control+a");
     const tools = await openExport(page);
-    await tools.getByRole("button", { name: "Export 3 photos" }).click();
+    await tools.getByRole("button", { name: "This device" }).click();
     const result = tools.getByRole("status", { name: "Export result" });
     await expect(result).toHaveText("Saved 3 photos.");
     expect(await exported(page)).toEqual(asJpegs(all));
@@ -633,7 +633,7 @@ test.describe("several photos", () => {
     // Without any color, red and blue are the same everywhere.
     await press(page, "Saturation", "Home");
     const tools = await openExport(page);
-    await tools.getByRole("button", { name: "Export 2 photos" }).click();
+    await tools.getByRole("button", { name: "This device" }).click();
     const result = tools.getByRole("status", { name: "Export result" });
     await expect(result).toHaveText("Saved 2 photos.");
     expect(Object.keys(await exported(page)).sort()).toEqual(all.slice(0, 2));
@@ -663,7 +663,7 @@ test.describe("several photos on a phone", () => {
     await withChosen(page, "Choose all photos");
     await openOnPhone(page, "Export");
     const tools = page.getByRole("group", { name: "Export tools" });
-    await tools.getByRole("button", { name: "Export 2 photos" }).tap();
+    await tools.getByRole("button", { name: "This device" }).tap();
     await expect(
       tools.getByRole("status", { name: "Export result" }),
     ).toHaveText("Saved 2 photos.");
