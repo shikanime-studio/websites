@@ -2,8 +2,9 @@
 import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { forStudioPages, isStudioOrigin } from "./origins";
+import { forStudioPages, isStudioOrigin } from "./studio-pages";
 
+const site = "https://accounts.shikanime.studio";
 const studio = fc
   .constantFrom(...Object.keys(oneTapApps))
   .map((app) => `https://${app}.shikanime.studio`);
@@ -21,12 +22,12 @@ const elsewhere = fc.oneof(
 );
 
 const asking = (origin: string | null, method: string) =>
-  new Request("https://accounts.shikanime.studio/rpc/news", {
+  new Request(`${site}/rpc/news`, {
     method,
     headers: origin === null ? {} : { origin },
   });
 
-describe("who may ask Accounts about who is signed in", () => {
+describe("who may call an app from its pages", () => {
   it("is every page of the studio's apps", async () => {
     await fc.assert(
       fc.asyncProperty(
@@ -37,7 +38,7 @@ describe("who may ask Accounts about who is signed in", () => {
           const response = await forStudioPages(
             asking(origin, method),
             () => Promise.resolve(new Response(body, { status: 200 })),
-            false,
+            { site, isDevelopment: false },
           );
           expect(response.ok).toBe(true);
           expect(response.headers.get("access-control-allow-origin")).toBe(
@@ -66,7 +67,7 @@ describe("who may ask Accounts about who is signed in", () => {
               answered = true;
               return Promise.resolve(new Response());
             },
-            false,
+            { site, isDevelopment: false },
           );
           expect(answered).toBe(false);
           expect(response.status).toBe(403);
@@ -91,7 +92,7 @@ describe("who may ask Accounts about who is signed in", () => {
     const response = await forStudioPages(
       asking(null, "POST"),
       () => Promise.resolve(new Response("told")),
-      false,
+      { site, isDevelopment: false },
     );
     expect(await response.text()).toBe("told");
     expect(response.headers.has("access-control-allow-origin")).toBe(false);

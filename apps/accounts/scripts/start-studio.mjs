@@ -26,6 +26,7 @@ const known = {
   },
   reiya: { uses: ["sorties"], prepare: ["db:seed"] },
   fade: {},
+  support: { own: ["roles"] },
 };
 const clients = Object.fromEntries(
   Object.entries(known).filter(([app]) => wanted(app)),
@@ -45,7 +46,7 @@ const run = (command, args, app) =>
 
 const folder = mkdtempSync(join(tmpdir(), "studio-clients-"));
 /** Makes an app known to Accounts, and gives its secret. */
-function register(app, { uses = [] }) {
+function register(app, { uses = [], own = [] }) {
   const out = join(folder, `${app}.json`);
   const callbacks = [
     "/api/auth/callback/accounts",
@@ -62,6 +63,7 @@ function register(app, { uses = [] }) {
         `${developmentSite(app)}${path}`,
       ]),
       ...uses.flatMap((access) => ["--uses", access]),
+      ...own.flatMap((access) => ["--own", access]),
     ],
     "accounts",
   );

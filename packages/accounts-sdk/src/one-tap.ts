@@ -8,6 +8,7 @@ export const oneTapApps = {
   fade: "Fade",
   reiya: "Reiya",
   sorties: "Sorties",
+  support: "Support",
   transfert: "Transfert",
 } as const satisfies Record<SiteName, string>;
 

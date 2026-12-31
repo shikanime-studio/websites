@@ -13,6 +13,7 @@ export const withIcons = [
   "links",
   "reiya",
   "sorties",
+  "support",
   "transfert",
 ] as const satisfies readonly Product[];
 

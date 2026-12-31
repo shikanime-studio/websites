@@ -1,5 +1,5 @@
 import type { EmailNewsChoice } from "@shikanime-studio/accounts-sdk/email-news";
-import type { NewsApp } from "@shikanime-studio/accounts-sdk/news";
+import type { TellingApp } from "@shikanime-studio/accounts-sdk/news";
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { MessageKey } from "../../i18n/messages";
 import type { Arrived, Db } from "../news";
@@ -50,7 +50,7 @@ const unsubscribeAt = ({ site, unsubscribing }: Links, person: string) =>
   `${site}/unsubscribe/${unsubscribing.tokenOf(person)}`;
 
 const letterOf = (
-  app: NewsApp,
+  app: TellingApp,
   { id, words }: Arrived,
   language: Language,
   site: string,
@@ -100,7 +100,12 @@ const readers = (db: Db, people: readonly string[]) =>
  * news is in the bell anyway.
  */
 export const emailNews = Effect.fnUntraced(
-  function* (db: Db, app: NewsApp, arrived: readonly Arrived[], links: Links) {
+  function* (
+    db: Db,
+    app: TellingApp,
+    arrived: readonly Arrived[],
+    links: Links,
+  ) {
     const news = new Map(arrived.map((one) => [one.userId, one]));
     if (news.size === 0) return;
     const mailer = yield* Mailer.Mailer;

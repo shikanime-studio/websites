@@ -1,0 +1,17 @@
+/// <reference types="vite/client" />
+
+declare namespace Cloudflare {
+  interface Env {
+    BETTER_AUTH_SECRET: string;
+    ACCOUNTS_CLIENT_SECRET: string;
+  }
+}
+
+interface ImportMetaEnv {
+  readonly VITE_SITE: string;
+  readonly VITE_ACCOUNTS_SITE: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}

@@ -2,7 +2,6 @@ import type { SiteName } from "@shikanime-studio/sdk/site";
 import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
 import { siteOf } from "@shikanime-studio/sdk/site";
 import { Struct } from "effect";
-import { SITE } from "./config";
 
 const sites = new Set(
   Struct.keys(oneTapApps).map((app: SiteName) => siteOf(app, undefined, false)),
@@ -10,26 +9,25 @@ const sites = new Set(
 
 const development = /^http:\/\/localhost(?::\d+)?$/;
 
-/** Whether pages of this origin may ask Accounts about who is signed in. */
+/** Whether this is the origin of one of the studio's apps. */
 export const isStudioOrigin = (
   origin: string,
   isDevelopment: boolean = import.meta.env.DEV,
-): boolean =>
-  origin === SITE ||
-  sites.has(origin) ||
-  (isDevelopment && development.test(origin));
+): boolean => sites.has(origin) || (isDevelopment && development.test(origin));
 
 /**
- * Lets the pages of the studio's apps, and no others, call `answer` with the
- * cookies of Accounts. A server sends no origin, and brings no cookies.
+ * Lets the pages of the studio's apps, and no others, call `answer` of the app
+ * at `site`, with its cookies. A server sends no origin, and brings no cookies.
  */
 export async function forStudioPages(
   request: Request,
   answer: (request: Request) => Promise<Response>,
-  isDevelopment?: boolean,
+  { site, isDevelopment }: { site: string; isDevelopment?: boolean },
 ): Promise<Response> {
   const origin = request.headers.get("origin");
-  if (origin !== null && !isStudioOrigin(origin, isDevelopment)) {
+  const isLetIn =
+    origin === null || origin === site || isStudioOrigin(origin, isDevelopment);
+  if (!isLetIn) {
     return new Response("forbidden", {
       status: 403,
       headers: { vary: "origin" },

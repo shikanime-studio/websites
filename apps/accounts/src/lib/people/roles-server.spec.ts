@@ -1,11 +1,8 @@
 // @vitest-environment node
 import type { TestAccounts, TestPerson } from "../accounts-fixture";
 import { createHash } from "node:crypto";
-import {
-  RoleSchema,
-  rolesPath,
-  RolesRpcs,
-} from "@shikanime-studio/accounts-sdk/roles";
+import { RoleSchema } from "@shikanime-studio/accounts-sdk/role";
+import { rolesPath, RolesRpcs } from "@shikanime-studio/accounts-sdk/roles";
 import { handlesScope } from "@shikanime-studio/accounts-sdk/scopes";
 import { askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
@@ -31,13 +28,21 @@ afterAll(() => accounts.dispose());
 const send: typeof fetch = (input, init) =>
   answerRoles(new Request(input, init), accounts.db);
 
+const at = {
+  url: `https://accounts.test${rolesPath}`,
+  within: "5 seconds",
+} as const;
+
+/** Asks as Support does, with a token of its own. */
+const askAdmins = (token: string) =>
+  askApp(RolesRpcs, { ...at, token }, (app) => app.listAdmins()).pipe(
+    Effect.provideService(FetchHttpClient.Fetch, send),
+    Effect.runPromiseExit,
+  );
+
 /** Asks as Fade does, with a token of its own. */
 const ask = (token: string, person: string) =>
-  askApp(
-    RolesRpcs,
-    { url: `https://accounts.test${rolesPath}`, token, within: "5 seconds" },
-    (app) => app.roleOf({ person }),
-  ).pipe(
+  askApp(RolesRpcs, { ...at, token }, (app) => app.roleOf({ person })).pipe(
     Effect.provideService(FetchHttpClient.Fetch, send),
     Effect.runPromiseExit,
   );
@@ -80,6 +85,10 @@ describe("asking what someone is in the studio", () => {
           someone.id,
         );
         const isRole = roles.includes(role);
+        const isListed = role === "admin" && !isBanned;
+        expect(await askAdmins(token)).toEqual(
+          Exit.succeed(isListed ? [someone.id] : []),
+        );
         expect(await ask(token, someone.id)).toEqual(
           Exit.succeed(isRole && !isBanned ? role : "user"),
         );

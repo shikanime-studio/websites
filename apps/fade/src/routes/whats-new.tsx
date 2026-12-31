@@ -21,7 +21,7 @@ function WhatsNewPage() {
       header={<Navbar search={searchOf(workspace)} />}
       tabs={<TabBar />}
     >
-      <WhatsNew changes={changes} plans={plans} />
+      <WhatsNew app="fade" changes={changes} plans={plans} />
     </StudioFrame>
   );
 }

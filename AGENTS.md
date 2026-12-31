@@ -23,6 +23,8 @@ workspace monorepo.
     (`https://sorties.shikanime.studio`)
   - `boites` — Keeps people's files, for its page and the other apps. Not live yet
     (`https://boites.shikanime.studio`)
+  - `support` — Where people say what they think of the apps. Not live yet
+    (`https://support.shikanime.studio`)
   - `transfert` — Sends files with a link that expires
     (`https://transfert.shikanime.studio`)
 - The terms, the privacy page and the legal notice of all apps are in
