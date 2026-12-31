@@ -6,7 +6,7 @@ import { settingsAtom } from "../settings";
 import { mend, panelsIn, spacesIn } from "./grid";
 import { layoutAtom, savedLayoutsAtom } from "./layout-atoms";
 import { ownPanelsAtom } from "./panel-atoms";
-import { PreviewId } from "./panels";
+import { FilterId, PreviewId } from "./panels";
 import { edit, library, ownPlacesAtom } from "./places";
 import { readyLayouts } from "./ready-layouts";
 import { isEditGroup } from "./workspaces";
@@ -24,6 +24,7 @@ const started = () => {
       ...{ id, order, title: "panel.tools", icon: Wrench },
       ...{ side: "right", stretch: 0, width: 200, height: 100 },
       ...(isEditGroup(id) && { within: "tools" }),
+      ...(id === FilterId && { within: PreviewId }),
       places: readyLayouts
         .filter(({ grid }) => panelsIn(grid).includes(id))
         .map(({ place }) => place),
@@ -35,9 +36,9 @@ const started = () => {
 };
 const ready = fc.constantFrom(...readyLayouts);
 
-/** Without the groups, which are in the tools where they have no spot. */
+/** Without the groups and the filter, which have a home where they have no spot. */
 const alwaysThere = (ids: readonly string[]) =>
-  ids.filter((id) => !isEditGroup(id)).sort();
+  ids.filter((id) => !isEditGroup(id) && id !== FilterId).sort();
 
 describe("readyLayouts", () => {
   it("has the same panels in each layout of a place, once", async () => {

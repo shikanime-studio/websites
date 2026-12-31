@@ -6,6 +6,9 @@ import type { Side } from "./grid";
  */
 export const PreviewId = "preview";
 
+/** The filter of the Library, which is a menu until it is made a panel. */
+export const FilterId = "filter";
+
 /** What a panel says about where it goes, before anyone moves it. */
 export interface PanelSpot {
   readonly id: string;

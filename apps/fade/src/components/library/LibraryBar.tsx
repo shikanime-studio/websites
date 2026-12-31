@@ -9,6 +9,7 @@ import { editedKeysAtom } from "../../lib/library/edited-atoms";
 import { hiddenCountAtom, shownFilesAtom } from "../../lib/library/shown-atoms";
 import { editsSavedAtom } from "../../lib/ui-atoms";
 import { AddToProject } from "../projects/AddToProject";
+import { FilterKey } from "./FilterKey";
 import { FilterMenu } from "./FilterMenu";
 import { OrderMenu } from "./OrderMenu";
 import { ViewTabs } from "./ViewTabs";
@@ -35,10 +36,9 @@ export function LibraryBar() {
       <div className="min-w-0 flex-1">
         <ViewTabs />
       </div>
-      <FilterMenu />
-      {/* A phone has it in the filter. */}
-      {!isPhone && <OrderMenu />}
-      <DetailsButton />
+      {isPhone ? <FilterMenu /> : <FilterKey />}
+      {/* A phone has the order in the filter, and no panels for the details. */}
+      {isPhone ? <DetailsButton /> : <OrderMenu />}
       <AddToProject />
       <span role="status" className="sr-only">
         {hidden > 0

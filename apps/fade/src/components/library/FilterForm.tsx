@@ -29,7 +29,7 @@ export function FilterForm() {
   const isPhone = useIsPhone();
   const [filter, setFilter] = useAtom(filterAtom);
   return (
-    <div className="flex max-h-[65dvh] flex-col gap-3 overflow-y-auto">
+    <div className="flex flex-col gap-3">
       <TextInput
         label={t("filter.name")}
         size="sm"
