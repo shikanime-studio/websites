@@ -6,8 +6,6 @@ import type { Place, SourceKept } from "./place";
 import type { ProjectPlace, SourceState } from "./project-place";
 import type { NewPhoto, Project, ProjectPhoto, Source } from "./projects";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
-import { projectFolders } from "@shikanime-studio/vfs/drive";
-import { Root as SharedRoot } from "@shikanime-studio/vfs/server";
 import { Effect, Equal, Option, Schema, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
@@ -21,7 +19,6 @@ import {
 import { getResult, toStream } from "effect/reactivity/AtomRegistry";
 import { takeOut } from "../box/box-files";
 import { forgetAgreed } from "../box/box-ratings";
-import { TRANSFERT_SITE } from "../config";
 import { Drives } from "../drive/drives";
 import { commit, systemStamp } from "../edits/edits";
 import { activeEditsAtom } from "../edits/edits-atoms";
@@ -37,13 +34,7 @@ import { Projects } from "../sharing/sharing-atoms";
 import { editsSavedAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
 import { askForFolder, isSamePlace } from "./folder-store";
 import { forgetOldReleases } from "./old-releases";
-import {
-  addFiles,
-  isInDrive,
-  isProject,
-  openBrowserPlace,
-  openDrivePlace,
-} from "./place";
+import { addFiles, isProject, openBrowserPlace } from "./place";
 import { projectFromBox } from "./project-entries";
 import { isProjectPlace, openProjectPlace } from "./project-place";
 import {
@@ -445,55 +436,6 @@ export const openProjectAtom = fn(
   Effect.fnUntraced(function* (id: string, { registry }: FnContext) {
     yield* leaveOpened(registry);
     const project = yield* projectOf(id);
-    yield* show(project, registry);
-    return project;
-  }),
-);
-
-/** The person is not in this shared project, or not any more. */
-export class NotShared extends Schema.TaggedError<NotShared>()(
-  "NotShared",
-  {},
-) {}
-
-/**
- * Opens the photos of a shared project: the project that was made of them
- * before, or a new one with its name. Answers with the project as it was.
- */
-export const openSharedAtom = projectRuntime.fn(
-  Effect.fnUntraced(function* (shared: string, { registry }: FnContext) {
-    const isOf = (project: Project) =>
-      project.shared === shared ||
-      project.sources.some((source) => {
-        const kept = keptOf(source);
-        return kept && kept !== "browser" && isInDrive(kept)
-          ? kept.shared === shared
-          : false;
-      });
-    const before = (yield* listProjects).find(isOf);
-    if (before) {
-      yield* leaveOpened(registry);
-      yield* show(before, registry);
-      return before;
-    }
-    const folders = yield* projectFolders({ url: TRANSFERT_SITE });
-    const folder = folders.find(({ id }) => id === shared);
-    if (!folder) return yield* new NotShared();
-    const { name } = folder;
-    const place = yield* Effect.provideService(
-      openDrivePlace({ drive: SharedRoot, shared, name }),
-      Drives,
-      registry.get(drivesAtom),
-    );
-    const additions = place ? yield* wholePlace(place) : [];
-    if (additions.length === 0) return yield* new NothingPicked();
-    const project = yield* withAdditions(
-      createProject(name, systemStamp, registry.get(exportOptionsAtom)),
-      additions,
-      registry,
-    );
-    yield* leaveOpened(registry);
-    yield* saveProject(project);
     yield* show(project, registry);
     return project;
   }),

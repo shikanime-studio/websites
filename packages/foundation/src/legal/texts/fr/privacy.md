@@ -128,11 +128,10 @@ Fade fonctionne sans compte. Si vous vous connectez, il garde la copie de votre
 nom, de votre adresse e-mail et de votre photo, et les appareils connectés.
 
 Les photos et les retouches restent dans votre navigateur. Elles en sortent dans
-cinq cas, et seulement si vous le lancez : quand vous synchronisez ou
+quatre cas, et seulement si vous le lancez : quand vous synchronisez ou
 partagez un projet, dont les fichiers sont alors dans [Boites](#boites), chez son
 propriétaire, et vus par tous ses membres, quand vous ouvrez un dossier d'un de
-vos appareils sur un autre, quand vous envoyez des photos terminées à un projet
-partagé, dont les membres les voient alors, quand vous envoyez des photos avec
+vos appareils sur un autre, quand vous envoyez des photos avec
 un lien, que [Transfert](#transfert) garde alors, et quand vous connectez un
 assistant, dont l'éditeur reçoit alors les aperçus qu'il demande. Trouver les
 visages et les personnes dans une photo se fait sur votre appareil, et
