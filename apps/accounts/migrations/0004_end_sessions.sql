@@ -27,7 +27,6 @@ CREATE TABLE `new_oauth_access_token` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 INSERT INTO `new_oauth_access_token` (
     `id`, `token`, `client_id`, `session_id`, `user_id`, `reference_id`,
     `authorization_code_id`, `resources`, `requested_user_info_claims`,
@@ -51,14 +50,10 @@ SELECT
     `confirmation`,
     `scopes`
 FROM `oauth_access_token`;
---> statement-breakpoint
 DROP TABLE `oauth_access_token`;
---> statement-breakpoint
 ALTER TABLE `new_oauth_access_token` RENAME TO `oauth_access_token`;
---> statement-breakpoint
 CREATE UNIQUE INDEX `oauth_access_token_token_unique`
 ON `oauth_access_token` (`token`);
---> statement-breakpoint
 CREATE TABLE `new_oauth_refresh_token` (
     `id` text PRIMARY KEY NOT NULL,
     `token` text NOT NULL,
@@ -88,7 +83,6 @@ CREATE TABLE `new_oauth_refresh_token` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 INSERT INTO `new_oauth_refresh_token` (
     `id`, `token`, `client_id`, `session_id`, `user_id`, `reference_id`,
     `authorization_code_id`, `resources`, `requested_user_info_claims`,
@@ -116,10 +110,7 @@ SELECT
     `confirmation`,
     `scopes`
 FROM `oauth_refresh_token`;
---> statement-breakpoint
 DROP TABLE `oauth_refresh_token`;
---> statement-breakpoint
 ALTER TABLE `new_oauth_refresh_token` RENAME TO `oauth_refresh_token`;
---> statement-breakpoint
 CREATE UNIQUE INDEX `oauth_refresh_token_token_unique`
 ON `oauth_refresh_token` (`token`);

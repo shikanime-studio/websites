@@ -8,310 +8,310 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as R404RouteImport } from './routes/404'
-import { Route as AppsRouteImport } from './routes/apps'
-import { Route as BinRouteImport } from './routes/bin'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
-import { Route as WhatsNewRouteImport } from './routes/whats-new'
-import { Route as ApiFailuresRouteImport } from './routes/api/failures'
-import { Route as FoldersSplatRouteImport } from './routes/folders/$'
-import { Route as GuideSplatRouteImport } from './routes/guide/$'
-import { Route as LegalPageRouteImport } from './routes/legal/$page'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as ApiFilesIdRouteImport } from './routes/api/files/$id'
-import { Route as ApiKeptPassRevisionRouteImport } from './routes/api/kept/$pass.$revision'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as IndexRouteImport } from "./routes/index";
+import { Route as R404RouteImport } from "./routes/404";
+import { Route as AppsRouteImport } from "./routes/apps";
+import { Route as BinRouteImport } from "./routes/bin";
+import { Route as SettingsRouteImport } from "./routes/settings";
+import { Route as SignInFailedRouteImport } from "./routes/sign-in-failed";
+import { Route as WhatsNewRouteImport } from "./routes/whats-new";
+import { Route as ApiFailuresRouteImport } from "./routes/api/failures";
+import { Route as FoldersSplatRouteImport } from "./routes/folders/$";
+import { Route as GuideSplatRouteImport } from "./routes/guide/$";
+import { Route as LegalPageRouteImport } from "./routes/legal/$page";
+import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$";
+import { Route as ApiFilesIdRouteImport } from "./routes/api/files/$id";
+import { Route as ApiKeptPassRevisionRouteImport } from "./routes/api/kept/$pass.$revision";
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const R404Route = R404RouteImport.update({
-  id: '/404',
-  path: '/404',
+  id: "/404",
+  path: "/404",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AppsRoute = AppsRouteImport.update({
-  id: '/apps',
-  path: '/apps',
+  id: "/apps",
+  path: "/apps",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const BinRoute = BinRouteImport.update({
-  id: '/bin',
-  path: '/bin',
+  id: "/bin",
+  path: "/bin",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+  id: "/settings",
+  path: "/settings",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SignInFailedRoute = SignInFailedRouteImport.update({
-  id: '/sign-in-failed',
-  path: '/sign-in-failed',
+  id: "/sign-in-failed",
+  path: "/sign-in-failed",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const WhatsNewRoute = WhatsNewRouteImport.update({
-  id: '/whats-new',
-  path: '/whats-new',
+  id: "/whats-new",
+  path: "/whats-new",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiFailuresRoute = ApiFailuresRouteImport.update({
-  id: '/api/failures',
-  path: '/api/failures',
+  id: "/api/failures",
+  path: "/api/failures",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const FoldersSplatRoute = FoldersSplatRouteImport.update({
-  id: '/folders/$',
-  path: '/folders/$',
+  id: "/folders/$",
+  path: "/folders/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GuideSplatRoute = GuideSplatRouteImport.update({
-  id: '/guide/$',
-  path: '/guide/$',
+  id: "/guide/$",
+  path: "/guide/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const LegalPageRoute = LegalPageRouteImport.update({
-  id: '/legal/$page',
-  path: '/legal/$page',
+  id: "/legal/$page",
+  path: "/legal/$page",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
+  id: "/api/auth/$",
+  path: "/api/auth/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiFilesIdRoute = ApiFilesIdRouteImport.update({
-  id: '/api/files/$id',
-  path: '/api/files/$id',
+  id: "/api/files/$id",
+  path: "/api/files/$id",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiKeptPassRevisionRoute = ApiKeptPassRevisionRouteImport.update({
-  id: '/api/kept/$pass/$revision',
-  path: '/api/kept/$pass/$revision',
+  id: "/api/kept/$pass/$revision",
+  path: "/api/kept/$pass/$revision",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/apps': typeof AppsRoute
-  '/bin': typeof BinRoute
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/folders/$': typeof FoldersSplatRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/files/$id': typeof ApiFilesIdRoute
-  '/api/kept/$pass/$revision': typeof ApiKeptPassRevisionRoute
+  "/": typeof IndexRoute;
+  "/404": typeof R404Route;
+  "/apps": typeof AppsRoute;
+  "/bin": typeof BinRoute;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/folders/$": typeof FoldersSplatRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/files/$id": typeof ApiFilesIdRoute;
+  "/api/kept/$pass/$revision": typeof ApiKeptPassRevisionRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/apps': typeof AppsRoute
-  '/bin': typeof BinRoute
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/folders/$': typeof FoldersSplatRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/files/$id': typeof ApiFilesIdRoute
-  '/api/kept/$pass/$revision': typeof ApiKeptPassRevisionRoute
+  "/": typeof IndexRoute;
+  "/404": typeof R404Route;
+  "/apps": typeof AppsRoute;
+  "/bin": typeof BinRoute;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/folders/$": typeof FoldersSplatRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/files/$id": typeof ApiFilesIdRoute;
+  "/api/kept/$pass/$revision": typeof ApiKeptPassRevisionRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/apps': typeof AppsRoute
-  '/bin': typeof BinRoute
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/folders/$': typeof FoldersSplatRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/files/$id': typeof ApiFilesIdRoute
-  '/api/kept/$pass/$revision': typeof ApiKeptPassRevisionRoute
+  __root__: typeof rootRouteImport;
+  "/": typeof IndexRoute;
+  "/404": typeof R404Route;
+  "/apps": typeof AppsRoute;
+  "/bin": typeof BinRoute;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/folders/$": typeof FoldersSplatRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/files/$id": typeof ApiFilesIdRoute;
+  "/api/kept/$pass/$revision": typeof ApiKeptPassRevisionRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    | '/'
-    | '/404'
-    | '/apps'
-    | '/bin'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/whats-new'
-    | '/api/failures'
-    | '/folders/$'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/api/auth/$'
-    | '/api/files/$id'
-    | '/api/kept/$pass/$revision'
-  fileRoutesByTo: FileRoutesByTo
+    | "/"
+    | "/404"
+    | "/apps"
+    | "/bin"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/whats-new"
+    | "/api/failures"
+    | "/folders/$"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/api/auth/$"
+    | "/api/files/$id"
+    | "/api/kept/$pass/$revision";
+  fileRoutesByTo: FileRoutesByTo;
   to:
-    | '/'
-    | '/404'
-    | '/apps'
-    | '/bin'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/whats-new'
-    | '/api/failures'
-    | '/folders/$'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/api/auth/$'
-    | '/api/files/$id'
-    | '/api/kept/$pass/$revision'
+    | "/"
+    | "/404"
+    | "/apps"
+    | "/bin"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/whats-new"
+    | "/api/failures"
+    | "/folders/$"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/api/auth/$"
+    | "/api/files/$id"
+    | "/api/kept/$pass/$revision";
   id:
-    | '__root__'
-    | '/'
-    | '/404'
-    | '/apps'
-    | '/bin'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/whats-new'
-    | '/api/failures'
-    | '/folders/$'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/api/auth/$'
-    | '/api/files/$id'
-    | '/api/kept/$pass/$revision'
-  fileRoutesById: FileRoutesById
+    | "__root__"
+    | "/"
+    | "/404"
+    | "/apps"
+    | "/bin"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/whats-new"
+    | "/api/failures"
+    | "/folders/$"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/api/auth/$"
+    | "/api/files/$id"
+    | "/api/kept/$pass/$revision";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  R404Route: typeof R404Route
-  AppsRoute: typeof AppsRoute
-  BinRoute: typeof BinRoute
-  SettingsRoute: typeof SettingsRoute
-  SignInFailedRoute: typeof SignInFailedRoute
-  WhatsNewRoute: typeof WhatsNewRoute
-  ApiFailuresRoute: typeof ApiFailuresRoute
-  FoldersSplatRoute: typeof FoldersSplatRoute
-  GuideSplatRoute: typeof GuideSplatRoute
-  LegalPageRoute: typeof LegalPageRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
-  ApiFilesIdRoute: typeof ApiFilesIdRoute
-  ApiKeptPassRevisionRoute: typeof ApiKeptPassRevisionRoute
+  IndexRoute: typeof IndexRoute;
+  R404Route: typeof R404Route;
+  AppsRoute: typeof AppsRoute;
+  BinRoute: typeof BinRoute;
+  SettingsRoute: typeof SettingsRoute;
+  SignInFailedRoute: typeof SignInFailedRoute;
+  WhatsNewRoute: typeof WhatsNewRoute;
+  ApiFailuresRoute: typeof ApiFailuresRoute;
+  FoldersSplatRoute: typeof FoldersSplatRoute;
+  GuideSplatRoute: typeof GuideSplatRoute;
+  LegalPageRoute: typeof LegalPageRoute;
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute;
+  ApiFilesIdRoute: typeof ApiFilesIdRoute;
+  ApiKeptPassRevisionRoute: typeof ApiKeptPassRevisionRoute;
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/404': {
-      id: '/404'
-      path: '/404'
-      fullPath: '/404'
-      preLoaderRoute: typeof R404RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/apps': {
-      id: '/apps'
-      path: '/apps'
-      fullPath: '/apps'
-      preLoaderRoute: typeof AppsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/bin': {
-      id: '/bin'
-      path: '/bin'
-      fullPath: '/bin'
-      preLoaderRoute: typeof BinRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-in-failed': {
-      id: '/sign-in-failed'
-      path: '/sign-in-failed'
-      fullPath: '/sign-in-failed'
-      preLoaderRoute: typeof SignInFailedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/whats-new': {
-      id: '/whats-new'
-      path: '/whats-new'
-      fullPath: '/whats-new'
-      preLoaderRoute: typeof WhatsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/failures': {
-      id: '/api/failures'
-      path: '/api/failures'
-      fullPath: '/api/failures'
-      preLoaderRoute: typeof ApiFailuresRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/folders/$': {
-      id: '/folders/$'
-      path: '/folders/$'
-      fullPath: '/folders/$'
-      preLoaderRoute: typeof FoldersSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/guide/$': {
-      id: '/guide/$'
-      path: '/guide/$'
-      fullPath: '/guide/$'
-      preLoaderRoute: typeof GuideSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/$page': {
-      id: '/legal/$page'
-      path: '/legal/$page'
-      fullPath: '/legal/$page'
-      preLoaderRoute: typeof LegalPageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/files/$id': {
-      id: '/api/files/$id'
-      path: '/api/files/$id'
-      fullPath: '/api/files/$id'
-      preLoaderRoute: typeof ApiFilesIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/kept/$pass/$revision': {
-      id: '/api/kept/$pass/$revision'
-      path: '/api/kept/$pass/$revision'
-      fullPath: '/api/kept/$pass/$revision'
-      preLoaderRoute: typeof ApiKeptPassRevisionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+    "/": {
+      id: "/";
+      path: "/";
+      fullPath: "/";
+      preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/404": {
+      id: "/404";
+      path: "/404";
+      fullPath: "/404";
+      preLoaderRoute: typeof R404RouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/apps": {
+      id: "/apps";
+      path: "/apps";
+      fullPath: "/apps";
+      preLoaderRoute: typeof AppsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/bin": {
+      id: "/bin";
+      path: "/bin";
+      fullPath: "/bin";
+      preLoaderRoute: typeof BinRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/settings": {
+      id: "/settings";
+      path: "/settings";
+      fullPath: "/settings";
+      preLoaderRoute: typeof SettingsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sign-in-failed": {
+      id: "/sign-in-failed";
+      path: "/sign-in-failed";
+      fullPath: "/sign-in-failed";
+      preLoaderRoute: typeof SignInFailedRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/whats-new": {
+      id: "/whats-new";
+      path: "/whats-new";
+      fullPath: "/whats-new";
+      preLoaderRoute: typeof WhatsNewRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/failures": {
+      id: "/api/failures";
+      path: "/api/failures";
+      fullPath: "/api/failures";
+      preLoaderRoute: typeof ApiFailuresRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/folders/$": {
+      id: "/folders/$";
+      path: "/folders/$";
+      fullPath: "/folders/$";
+      preLoaderRoute: typeof FoldersSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/guide/$": {
+      id: "/guide/$";
+      path: "/guide/$";
+      fullPath: "/guide/$";
+      preLoaderRoute: typeof GuideSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/legal/$page": {
+      id: "/legal/$page";
+      path: "/legal/$page";
+      fullPath: "/legal/$page";
+      preLoaderRoute: typeof LegalPageRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/auth/$": {
+      id: "/api/auth/$";
+      path: "/api/auth/$";
+      fullPath: "/api/auth/$";
+      preLoaderRoute: typeof ApiAuthSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/files/$id": {
+      id: "/api/files/$id";
+      path: "/api/files/$id";
+      fullPath: "/api/files/$id";
+      preLoaderRoute: typeof ApiFilesIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/kept/$pass/$revision": {
+      id: "/api/kept/$pass/$revision";
+      path: "/api/kept/$pass/$revision";
+      fullPath: "/api/kept/$pass/$revision";
+      preLoaderRoute: typeof ApiKeptPassRevisionRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
@@ -330,17 +330,17 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiFilesIdRoute: ApiFilesIdRoute,
   ApiKeptPassRevisionRoute: ApiKeptPassRevisionRoute,
-}
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();
 
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
+import type { getRouter } from "./router.tsx";
+import type { startInstance } from "./start.ts";
+declare module "@tanstack/react-start" {
   interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+    ssr: true;
+    router: Awaited<ReturnType<typeof getRouter>>;
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>;
   }
 }

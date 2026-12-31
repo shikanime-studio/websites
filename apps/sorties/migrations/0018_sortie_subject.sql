@@ -10,11 +10,9 @@ CREATE TABLE `sortie_subject` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 CREATE INDEX `sortie_subject_key` ON `sortie_subject` (
     `client_id`, `subject_key`
 );
---> statement-breakpoint
 INSERT INTO `sortie_subject` (
     `sortie_id`, `client_id`, `subject_key`, `created_at`
 )
@@ -25,5 +23,4 @@ SELECT
     `created_at`
 FROM `sortie`
 WHERE `convention_slug` IS NOT NULL;
---> statement-breakpoint
 ALTER TABLE `sortie` DROP COLUMN `convention_slug`;

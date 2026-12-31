@@ -16,7 +16,6 @@ CREATE TABLE `account` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
 CREATE TABLE `commission_photos` (
     `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
     `commission_id` integer NOT NULL,
@@ -32,8 +31,6 @@ CREATE TABLE `commission_photos` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
---> statement-breakpoint
 CREATE INDEX `commission_photos_commission_idx` ON `commission_photos` (
     `commission_id`
 );
@@ -58,12 +55,9 @@ CREATE TABLE `commissions` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
---> statement-breakpoint
 CREATE INDEX `commissions_photographer_idx` ON `commissions` (
     `photographer_id`
 );
---> statement-breakpoint
 CREATE INDEX `commissions_client_idx` ON `commissions` (`client_id`);
 CREATE TABLE `notifications` (
     `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -79,8 +73,6 @@ CREATE TABLE `notifications` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
---> statement-breakpoint
 CREATE INDEX `notifications_user_idx` ON `notifications` (`user_id`);
 CREATE TABLE `rate_limits` (
     `id` text PRIMARY KEY NOT NULL,
@@ -88,7 +80,6 @@ CREATE TABLE `rate_limits` (
     `count` integer,
     `last_request` integer
 );
---> statement-breakpoint
 CREATE TABLE `session` (
     `id` text PRIMARY KEY NOT NULL,
     `expires_at` integer NOT NULL,
@@ -102,8 +93,6 @@ CREATE TABLE `session` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
---> statement-breakpoint
---> statement-breakpoint
 CREATE UNIQUE INDEX `session_token_unique` ON `session` (`token`);
 CREATE TABLE `user` (
     `id` text PRIMARY KEY NOT NULL,
@@ -114,8 +103,6 @@ CREATE TABLE `user` (
     `created_at` integer NOT NULL,
     `updated_at` integer NOT NULL
 );
---> statement-breakpoint
---> statement-breakpoint
 CREATE UNIQUE INDEX `user_email_unique` ON `user` (`email`);
 CREATE TABLE `verification` (
     `id` text PRIMARY KEY NOT NULL,

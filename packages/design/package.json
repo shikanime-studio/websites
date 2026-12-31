@@ -21,6 +21,7 @@
     "./settings": "./src/settings/index.ts",
     "./settings/theme": "./src/settings/theme.ts",
     "./styles.css": "./src/styles.css",
+    "./testings/built-file": "./src/testings/built-file.ts",
     "./testings/panel": "./src/testings/panel.ts",
     "./theme": {
       "default": "./src/theme/studio.js",

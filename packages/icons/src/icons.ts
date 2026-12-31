@@ -29,8 +29,12 @@ const mark = (product: Product) =>
 const svg = (body: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${String(markSize)} ${String(markSize)}">${body}</svg>\n`;
 
+/** A file with one thing in it, laid out as `nix fmt` does. */
+const svgFile = (body: string) =>
+  `<?xml version="1.0"?>\n${svg(`\n  ${body}\n`)}`;
+
 /** For the tab of a browser: the mark alone, on whatever colour the tab has. */
-export const tabIcon = (product: Product): string => svg(mark(product));
+export const tabIcon = (product: Product): string => svgFile(mark(product));
 
 /** For a home screen, which wants a ground: the mark on the dark canvas. */
 export function homeIcon(product: Product): string {

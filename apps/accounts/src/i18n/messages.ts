@@ -475,12 +475,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "login.title": "おかえりなさい",
     "login.google": "Google で続ける",
     "login.agree":
-      "ログインすると、規約に同意し、15歳以上であることを確認したことになります。",
+      "ログインすると、規約に同意し、15 歳以上であることを確認したことになります。",
     "login.terms": "利用規約",
     "login.privacy": "プライバシー",
     "login.doneTitle": "ログインしています",
     "login.doneBody": "このタブを閉じて、元のアプリに戻れます。",
-    "login.openAccounts": "Accountsを開く",
+    "login.openAccounts": "Accounts を開く",
     "oneTap.title": "{app} にログイン",
     "oneTap.continue": "{name} として続ける",
     "oneTap.body":
@@ -525,7 +525,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.addresses": "戻り先のアドレス",
     "apps.addressesHint":
       "1 行にひとつ、https で入力してください。localhost のみ http も使えます。",
-    "apps.refused": "使用できません: {address}",
+    "apps.refused": "使用できません：{address}",
     "apps.register": "登録",
     "apps.secretTitle": "{name} のシークレットを今すぐコピーしてください",
     "apps.secretHint":
@@ -563,9 +563,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.handle": "ユーザー名",
     "profile.handleHint": "スタジオのすべてのアプリで共通の名前です。",
     "profile.handleRule":
-      "半角の英字、数字、ハイフンで2〜48文字。大文字と小文字は区別されません。",
+      "半角の英字、数字、ハイフンで 2〜48 文字。大文字と小文字は区別されません。",
     "profile.handleRefused":
-      "この名前は使えません。半角の英字、数字、ハイフンで2〜48文字にしてください。スタジオやページの名前は使えません。",
+      "この名前は使えません。半角の英字、数字、ハイフンで 2〜48 文字にしてください。スタジオやページの名前は使えません。",
     "profile.handleChange":
       "前のユーザー名はほかの人が使えるようになり、そのリンクは開けなくなります。",
     "profile.handleTaken": "このユーザー名はすでに使われています。",
@@ -594,10 +594,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "リンクの期限が切れるか、無効にすると空きができます。",
     "usage.driveBytes": "ドライブ",
     "usage.driveBytesHint":
-      "削除したファイルは、30日後にゴミ箱から消えるまで容量を使います。",
+      "削除したファイルは、30 日後にゴミ箱から消えるまで容量を使います。",
     "usage.boxBytes": "Boites のボックス",
     "usage.boxBytesHint":
-      "削除したファイルは、30日後にゴミ箱から消えるまで容量を使います。",
+      "削除したファイルは、30 日後にゴミ箱から消えるまで容量を使います。",
     "usage.google": "Google ドライブ",
     "usage.googleHint":
       "ドライブはここに保存されています。Google の容量には、ほかのファイル、メール、写真も含まれます。",
@@ -613,7 +613,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "credit.add": "{amount} を追加",
     "credit.test":
       "これはテストです。実際のカードは使えず、お金は引き落とされません。支払いは Stripe が受け付けます。",
-    "credit.storagePrice": "無料分を超えるファイル: 1 GB あたり月 {price}",
+    "credit.storagePrice": "無料分を超えるファイル：1 GB あたり月 {price}",
     "credit.computePrice":
       "サーバーでの AI: 1,000 ニューロン（処理量の単位）あたり {price}",
     "credit.entries": "追加と使用の履歴",

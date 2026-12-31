@@ -2721,11 +2721,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "shortcut.takeHand": "手のひらで写真を動かす",
     "shortcut.holdHand": "押している間だけ写真を動かす",
     "shortcut.stars0": "星を外す",
-    "shortcut.stars1": "星を1つ付ける",
-    "shortcut.stars2": "星を2つ付ける",
-    "shortcut.stars3": "星を3つ付ける",
-    "shortcut.stars4": "星を4つ付ける",
-    "shortcut.stars5": "星を5つ付ける",
+    "shortcut.stars1": "星を 1 つ付ける",
+    "shortcut.stars2": "星を 2 つ付ける",
+    "shortcut.stars3": "星を 3 つ付ける",
+    "shortcut.stars4": "星を 4 つ付ける",
+    "shortcut.stars5": "星を 5 つ付ける",
     "shortcut.unmark": "マークを外す",
     "shortcut.change": "{name}: {keys}",
     "shortcut.none": "なし",
@@ -2751,7 +2751,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "photos.here": "このブラウザー内の写真",
     "photos.loading": "画像を読み込み中",
     "photos.view": "写真",
-    "photos.viewClose": "写真(拡大中)",
+    "photos.viewClose": "写真 (拡大中)",
     "slider.type": "「{name}」の値を入力",
     "photos.more": "写真の操作",
     "photos.edit": "編集",
@@ -2769,7 +2769,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "noEdits.memory":
       "編集は表示されません。グラフィックメモリーが足りません。",
     "noEdits.said":
-      "編集は表示されません。写真を描画できませんでした({said})。",
+      "編集は表示されません。写真を描画できませんでした ({said})。",
     "noEdits.draw": "編集は表示されません。写真を描画できませんでした。",
     "compat.checking": "確認中",
     "compat.edits.broken":
@@ -2893,7 +2893,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "add.photos": "写真を選択",
     "add.drive": "ドライブから選択",
     "add.copies":
-      "フォルダーの写真は元の場所に残ります。1枚ずつ選んだ写真は、このブラウザーにコピーが保存されます。",
+      "フォルダーの写真は元の場所に残ります。1 枚ずつ選んだ写真は、このブラウザーにコピーが保存されます。",
     "add.empty": "「{name}」に写真がありません。",
     "add.folderFailed":
       "このフォルダーを開けませんでした。別のフォルダーをお試しください。",
@@ -3025,10 +3025,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sharing.badEmail": "メールアドレスではありません。",
     "sharing.removePerson": "{name}さんを外す",
     "sharing.removePersonBody":
-      "1分以内に、プロジェクトのファイルを見られなくなります。",
+      "1 分以内に、プロジェクトのファイルを見られなくなります。",
     "sharing.remove": "外す",
     "sharing.leave": "プロジェクトを抜ける",
-    "sharing.leaveTitle": "「{name}」から抜けますか?",
+    "sharing.leaveTitle": "「{name}」から抜けますか？",
     "sharing.leaveBody":
       "写真を見られなくなり、この端末からも消えます。オーナーはもう一度招待できます。",
     "sharing.deleteBody":
@@ -3083,11 +3083,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.space": "カラースペース",
     "export.depth": "ビット深度",
     "export.bits": "{bits}ビット",
-    "export.float": "32ビット浮動小数点",
+    "export.float": "32 ビット浮動小数点",
     "export.onlyOne": "{format}ではこれだけです。",
     "export.lossless": "可逆圧縮",
     "export.hdr": "HDR",
-    "export.noHdr": "{format}はHDRに対応していません。",
+    "export.noHdr": "{format}は HDR に対応していません。",
     "export.layers": "レイヤー",
     "export.layersHint":
       "各ステップを Photoshop や GIMP などのレイヤーとして保存し、Fade 用のステップも残します。ファイルは数倍の大きさになります。",
@@ -3097,7 +3097,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.headroom": "白より上の余裕",
     "export.stops": "{count}段",
     "export.about.image/jpeg": "どこでも開けます",
-    "export.about.image/jxl": "小さく、16ビット、HDR、可逆圧縮に対応",
+    "export.about.image/jxl": "小さく、16 ビット、HDR、可逆圧縮に対応",
     "export.about.image/avif":
       "最も小さく、新しいブラウザーやスマートフォン向け",
     "export.about.image/tiff": "印刷やほかの編集ソフト向け",
@@ -3156,7 +3156,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.keptDrive":
       "写真{count}枚をこのブラウザーに保存しました。ドライブが応答したら、Exports に送ります。",
     "export.TooManyPixels":
-      "この形式には写真が大きすぎます。サイズを小さくするか、JPEG XLを試してください。",
+      "この形式には写真が大きすぎます。サイズを小さくするか、JPEG XL を試してください。",
     "export.OutOfGpuMemory":
       "このサイズは GPU のメモリーに収まりません。小さいサイズをお試しください。",
     "export.ExportFailed": "ファイルを書き込めませんでした。",
@@ -3191,8 +3191,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "view.edited": "編集済み",
     way: "表示方法",
     "way.grid": "グリッド",
-    "way.one": "1枚ずつ",
-    "way.duel": "2枚で対決",
+    "way.one": "1 枚ずつ",
+    "way.duel": "2 枚で対決",
     "way.several": "まとめて比較",
     judge: "写真を選ぶ",
     "judge.undo": "ひとつ戻す",
@@ -3268,7 +3268,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "suggest.takeBack": "星を取り消す（{count}枚）",
     sort: "選別",
     "sort.copies": "同じファイル（{count}枚）",
-    "sort.quality": "品質：100点中{quality}点",
+    "sort.quality": "品質：100 点中{quality}点",
     "sort.check": "写真{count}枚を確認",
     "sort.checkMore": "残りの写真{count}枚を確認",
     "sort.checkNone": "写真を確認",
@@ -3483,7 +3483,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "curve.point": "{count}個中{number}個目のポイント",
     "curve.at": "{from}から{to}へ",
     "curve.by": "{at}で{by}",
-    "curve.points": "ポイント: {curve}",
+    "curve.points": "ポイント：{curve}",
     "curve.level": "ポイントを線に戻す",
     "curve.hint": "カーブを押すとポイントを追加できます",
     "curve.add": "ポイントを追加",
@@ -3504,9 +3504,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "blend.add.hint": "各ブランチの変化をすべて足し合わせます。",
     "blend.mix": "平均",
     "blend.mix.hint": "各ブランチを同じ割合で混ぜます。",
-    "blend.lighten": "比較(明)",
+    "blend.lighten": "比較 (明)",
     "blend.lighten.hint": "色ごとに最も明るい値を使います。",
-    "blend.darken": "比較(暗)",
+    "blend.darken": "比較 (暗)",
     "blend.darken.hint": "色ごとに最も暗い値を使います。",
     graph: "グラフ",
     "graph.change": "ステップを変更",
@@ -3673,7 +3673,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "groups.new": "新しいツールのグループ",
     "groups.change": "このグループを変更",
     "groups.putBack": "{group}に戻す",
-    "groups.name": "名前（例: ポートレート）",
+    "groups.name": "名前（例：ポートレート）",
     "groups.delete": "グループを削除",
     "groups.save": "グループを保存",
     "panel.ask": "依頼",
@@ -3681,7 +3681,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "panel.width": "{panel}の幅",
     "panel.move.top": "{panel}を上へ移動",
     layouts: "レイアウト",
-    "layout.own": "Fadeの標準",
+    "layout.own": "Fade の標準",
     "layout.use": "レイアウト「{name}」を使う",
     "layout.delete": "レイアウト「{name}」を削除",
     "layout.new": "この配置の名前",
@@ -3791,7 +3791,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "actions.stays": "そのまま",
     "actions.andMore": "{moved}、ほか{count}件",
     "actions.change": "写真を変更",
-    "actions.changeOne": "1枚の写真を変更",
+    "actions.changeOne": "1 枚の写真を変更",
     "actions.changeMany": "{count}枚の写真を変更",
     "actions.nothing": "変更はありません",
     "actions.failed": "{name} を実行できませんでした。写真は元のままです。",
@@ -3811,13 +3811,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "raw.large": "{name}は、この端末のグラフィックスには大きすぎます。",
     "raw.lens": "{name}のレンズ補正データが壊れています。",
     "raw.help":
-      "カメラがファイルに入れたJPEGを表示しています。編集はできますが、明るさや色の調整幅は狭くなります。",
+      "カメラがファイルに入れた JPEG を表示しています。編集はできますが、明るさや色の調整幅は狭くなります。",
     "raw.lens.help":
       "補正なしで表示しているため、周辺が歪んだり暗くなったりすることがあります。",
     "plugins.off": "この写真は、設定でオフになっている{names}を使っています。",
     "plugins.switchOn": "オンにする",
     "plugins.unknown":
-      "この写真は、このFadeにない{names}を使っています。表示はされませんが、編集内容には残ります。",
+      "この写真は、この Fade にない{names}を使っています。表示はされませんが、編集内容には残ります。",
     "effects.own": "自作エフェクト",
     "effects.why": "エフェクトにできるのは、写真の見た目を変えることだけです。",
     "effects.add": "エフェクトを追加",
@@ -3838,7 +3838,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "effects.ready": "エフェクトはこのコードのとおりです。",
     "effects.still": "このコードが動くまで、エフェクトは前のままです。",
     "effects.line": "{line}行目へ",
-    "effects.trouble.syntax": "正しいTypeScriptではありません：{said}",
+    "effects.trouble.syntax": "正しい TypeScript ではありません：{said}",
     "effects.trouble.import": "エフェクトが読み込めるのは「fade」だけです。",
     "effects.trouble.failed": "コードが止まりました：{said}",
     "effects.trouble.shape": "まだエフェクトになっていません：{said}",
@@ -3847,11 +3847,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "この端末のグラフィックスが受け付けません：{said}",
     "effects.trouble.slow": "描画に時間がかかりすぎます。",
     "effects.trouble.taken":
-      "ID「{said}」のエフェクトはすでにあります。別のIDにしてください。",
+      "ID「{said}」のエフェクトはすでにあります。別の ID にしてください。",
     "effects.trouble.unavailable":
       "エフェクトを作る部品を読み込めませんでした。オンラインにしてからコードを変えると、もう一度試します。",
     "effects.slow":
-      "{names}は描画に時間がかかりすぎたため、Fadeがオフにしました。",
+      "{names}は描画に時間がかかりすぎたため、Fade がオフにしました。",
     viewers: "プレビュー",
     "viewer.photo": "写真",
     "viewer.video": "動画",
@@ -3866,11 +3866,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.stop": "停止",
     "ask.close": "閉じる",
     "ask.undo": "元に戻す",
-    "ask.about": "AIモデルはこの端末で動き、何も送信されません。",
+    "ask.about": "AI モデルはこの端末で動き、何も送信されません。",
     "ask.missing":
-      "このブラウザーにはAIモデルがありません。パソコンのChromeなら使えることがあります。",
+      "このブラウザーには AI モデルがありません。パソコンの Chrome なら使えることがあります。",
     "ask.toGet":
-      "AIモデルを一度だけダウンロードします。数GBあり、Chromeは22 GBの空き容量を必要とします。",
+      "AI モデルを一度だけダウンロードします。数 GB あり、Chrome は 22 GB の空き容量を必要とします。",
     "ask.get": "モデルをダウンロード",
     "ask.getting": "モデルをダウンロード中",
     "ask.notGot": "モデルをダウンロードできませんでした。",
@@ -3897,7 +3897,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{provider}から今のモデルの一覧を取得できなかったため、一部だけを表示しています。",
     "ai.more": "モデルを増やす",
     "ask.signInWhy.openrouter":
-      "多くの会社の数百のモデル。1日の上限まで無料のモデルもあります。",
+      "多くの会社の数百のモデル。1 日の上限まで無料のモデルもあります。",
     "ask.signInWhy.huggingface":
       "公開されているモデル。アカウントには毎月少額のクレジットが付きます。",
     "ask.isInBody":
@@ -3941,7 +3941,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.broken":
       "モデルから答えがありませんでした。もう一度お試しください。",
     "compat.asking.lacking":
-      "このブラウザーにはAIモデルがありません。パソコンのChromeなら使えることがあります。設定でログインして、別のモデルを使うこともできます。",
+      "このブラウザーには AI モデルがありません。パソコンの Chrome なら使えることがあります。設定でログインして、別のモデルを使うこともできます。",
     "assistant.why":
       "Claude などのアシスタントに、開いているフォルダーの写真を見せられます。アシスタントが求めたプレビュー、ファイル名、撮影情報は、アシスタントの運営会社に送られます。アシスタントの編集はバージョンとして残るので取り消せます。確認なしにファイルを保存することはありません。",
     "assistant.tool.list_photos": "写真を一覧表示",

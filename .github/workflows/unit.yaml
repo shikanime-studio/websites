@@ -6,20 +6,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-    - uses: actions/checkout@v7
-    - uses: shikanime-labs/actions/nix/setup@v9
-    - name: Fetch the dependencies
-      # There are nearly a thousand. One that hangs is stopped, and asked again.
-      run: |
-        for attempt in 1 2 3; do
-          nix build --accept-flake-config --keep-going --max-silent-time 60 \
-            --no-link .#tests.dependencies && break
-        done
-      shell: bash
-    - run: nix build --accept-flake-config --print-build-logs .#tests.unit
-      shell: bash
+      - uses: actions/checkout@v7
+      - uses: shikanime-labs/actions/nix/setup@v9
+      - name: Fetch the dependencies
+        # There are nearly a thousand. One that hangs is stopped, and asked again.
+        run: |
+          for attempt in 1 2 3; do
+            nix build --accept-flake-config --keep-going --max-silent-time 60 \
+              --no-link .#tests.dependencies && break
+          done
+        shell: bash
+      - run: nix build --accept-flake-config --print-build-logs .#tests.unit
+        shell: bash
 name: Unit
-'on':
+"on":
   workflow_call: {}
   workflow_dispatch: {}
 permissions:
