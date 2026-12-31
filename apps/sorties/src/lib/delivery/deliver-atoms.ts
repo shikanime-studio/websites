@@ -3,6 +3,7 @@ import { Effect, Stream } from "effect";
 import { family } from "effect/reactivity/Atom";
 import { mutation } from "effect/reactivity/Reactivity";
 import { Client } from "../../rpc/client";
+import { PAGE_POLICY } from "../config";
 import { sendFiles } from "./send";
 
 /** Begins a delivery, sends each file, and says that they are all there. */
@@ -19,7 +20,7 @@ const deliver = (token: string, files: readonly File[]) => {
       mutation([deliveries, "sorties"]),
     );
     return Stream.concat(
-      sendFiles(id, files),
+      sendFiles({ ...PAGE_POLICY, delivery: id }, files),
       Stream.drain(Stream.fromEffect(finish)),
     );
   });

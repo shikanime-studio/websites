@@ -4,6 +4,7 @@ import type { GuestItem } from "./guests";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { usual } from "../../testings/policy";
 import { guestSource } from "./guest-source";
 import { findGuests, withStudioPeople } from "./guests";
 
@@ -54,6 +55,7 @@ describe("guestSource", () => {
             // It may come before or after who was found.
             Effect.delay(Effect.succeed(people), wait),
             () => Effect.succeed(studio),
+            usual.page,
           );
           expect(await answer(source, text)).toEqual(
             withStudioPeople(findGuests(text, people), studio),
@@ -67,7 +69,7 @@ describe("guestSource", () => {
     await fc.assert(
       fc.asyncProperty(name, async (text) => {
         const find = vi.fn(() => Effect.succeed([]));
-        const source = guestSource(Effect.succeed([]), find);
+        const source = guestSource(Effect.succeed([]), find, usual.page);
         const asked = Array.from(text, (_, at) => {
           source.cancel?.();
           return source.search(text.slice(0, at + 1));
@@ -89,7 +91,7 @@ describe("guestSource", () => {
         ),
         async (text) => {
           const find = vi.fn(() => Effect.succeed([]));
-          await answer(guestSource(Effect.succeed([]), find), text);
+          await answer(guestSource(Effect.succeed([]), find, usual.page), text);
           expect(find).not.toHaveBeenCalled();
         },
       ),

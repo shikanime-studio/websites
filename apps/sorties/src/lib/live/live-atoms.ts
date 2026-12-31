@@ -3,6 +3,7 @@ import * as Machine from "@shikanime-studio/std/machine";
 import { Effect, Option, SubscriptionRef } from "effect";
 import { family, make, setIdleTTL } from "effect/reactivity/Atom";
 import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
+import { LIVE_POLICY } from "../config";
 import { livePath } from "./live-door";
 import { keepLive } from "./live-link";
 import { followPosition } from "./share";
@@ -29,6 +30,7 @@ const following = (tell: (event: WatchingEvent) => void) =>
     const mine = yield* SubscriptionRef.make(Option.none<LivePosition>());
     const follow = () =>
       followPosition({
+        ...LIVE_POLICY,
         geolocation: navigator.geolocation,
         onPosition: (position) => {
           tell(WatchingEvent.Locate());
@@ -55,6 +57,7 @@ export const connectionAtom = family((token: string) =>
     return Effect.gen(function* () {
       const mine = isSharing ? yield* following(tell) : null;
       yield* keepLive({
+        ...LIVE_POLICY,
         url: addressOf(token),
         mine,
         since: Date.now(),

@@ -1,9 +1,7 @@
+import type { PagePolicy } from "../policy";
 import type { SortieStatus } from "./sortie";
 import { readSubject, subjectText } from "@shikanime-studio/sdk/subjects";
 import { isSortieStatus, SORTIE_STATUSES } from "./sortie";
-
-/** As many as can be looked over without a search. */
-const FEW = 6;
 
 /** What the address of the first page can say. */
 export interface BoardSearch {
@@ -63,4 +61,5 @@ export const countByStatus = (sorties: readonly Listed[]) =>
 export const needsSearch = (
   sorties: readonly Listed[],
   { q, status }: BoardSearch,
-): boolean => sorties.length > FEW || Boolean(q) || status !== undefined;
+  { fewSorties }: Pick<PagePolicy, "fewSorties">,
+): boolean => sorties.length > fewSorties || Boolean(q) || status !== undefined;

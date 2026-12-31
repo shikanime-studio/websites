@@ -4,6 +4,7 @@ import { MAX_WINDOW_DAYS } from "@shikanime-studio/sorties-sdk/contract";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { usual } from "../../testings/policy";
 import { EMPTY_SORTIE, SortieDraftSchema } from "../draft";
 import { NewSortie, read } from "../inputs";
 import { dateRange } from "../planner/zone";
@@ -62,7 +63,7 @@ describe("daysLeft", () => {
   it("only asks for days that are open and to come", async () => {
     await fc.assert(
       fc.property(days, day, (open, today) => {
-        const left = daysLeft({ days: open }, today);
+        const left = daysLeft({ days: open }, today, usual.page);
         expect(left === null).toBe(isOver({ days: open }, today));
         if (left === null) return;
         const asked = dateRange(left.windowStartsOn, left.windowDays);
@@ -88,7 +89,10 @@ describe("draftFor", () => {
   it("makes a sortie that can be sent as it is", async () => {
     await fc.assert(
       fc.property(subject, card, day, (about, known, today) => {
-        const draft = { ...EMPTY_SORTIE, ...draftFor(about, known, today) };
+        const draft = {
+          ...EMPTY_SORTIE,
+          ...draftFor(about, known, today, usual.page),
+        };
         expect(Schema.is(SortieDraftSchema)(draft)).toBe(true);
         const asked = readDraft(draft, draft.days ?? fallback, "Europe/Paris");
         const taken = read(
@@ -115,7 +119,7 @@ describe("draftFor", () => {
           const before = { ...EMPTY_SORTIE, guests: typed, description: typed };
           const { guests, description } = {
             ...before,
-            ...draftFor(about, known, today),
+            ...draftFor(about, known, today, usual.page),
           };
           expect({ guests, description }).toEqual({
             guests: typed,

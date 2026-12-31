@@ -5,17 +5,19 @@ import { eq } from "drizzle-orm";
 import { Effect, Layer, ManagedRuntime, Option } from "effect";
 import * as schema from "../../schema";
 import { identity } from "../auth";
+import { LIVE_POLICY, PAGE_POLICY } from "../config";
 import { membersOf } from "../database";
 import { createD1Database } from "../db";
+import { decided } from "../decided";
 import { Teller } from "../news/news";
 import { tell } from "../news/tell";
+import { roomPolicy } from "../policy";
 import { telemetry } from "../telemetry";
 import { answerSocket } from "./answer-socket";
 import { liveTokenOf } from "./live-door";
 import { LiveRoom, makeRoom } from "./room";
 
-/** As many as follow one sortie at once. */
-const MOST_PAGES = 200;
+const policy = Effect.runSync(decided(roomPolicy));
 
 const sortieOf = async (token: string) => {
   const [sortie] = await createD1Database()
@@ -43,7 +45,7 @@ async function seatedBy(
 
 const services = Layer.mergeAll(
   telemetry,
-  Layer.effect(LiveRoom, makeRoom),
+  Layer.effect(LiveRoom, makeRoom({ ...policy, ...LIVE_POLICY })),
   Layer.succeed(Teller, (userIds, news) =>
     Effect.sync(() => tell(userIds, news)),
   ),
@@ -63,16 +65,21 @@ export class LivePositions extends DurableObject {
   override fetch(request: Request): Response {
     const token = liveTokenOf(new URL(request.url).pathname);
     if (Option.isNone(token)) return new Response(null, { status: 404 });
-    if (this.#pages >= MOST_PAGES) return new Response(null, { status: 503 });
+    if (this.#pages >= policy.mostPages)
+      return new Response(null, { status: 503 });
     const { 0: page, 1: socket } = new WebSocketPair();
     const headers = new Headers(request.headers);
     const answering = Effect.gen(function* () {
       // Who leaves the sortie, or signs out, is not on it for much longer.
       const seated = yield* Effect.cachedWithTTL(
         Effect.promise(() => seatedBy(headers, token.value)),
-        "1 minute",
+        policy.seatKeptFor,
       );
-      yield* answerSocket(socket, { connection: crypto.randomUUID(), seated });
+      yield* answerSocket(
+        socket,
+        { connection: crypto.randomUUID(), seated },
+        { ...policy, ...PAGE_POLICY },
+      );
     }).pipe(
       Effect.catchCause((cause) => Effect.logWarning("A page is lost", cause)),
       Effect.ensuring(

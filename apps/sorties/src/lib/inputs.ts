@@ -43,9 +43,12 @@ export const ShareToken = Schema.String.check(
   isPattern(SHARE_TOKEN, { message: "Expected the end of a sortie's link" }),
 );
 
+/** As many as a sortie takes. */
+export const MostGuests = 20;
+
 export const Guests = Schema.Array(
   Schema.Struct({ name: line(80), email: Email }),
-).check(isMaxLength(20));
+).check(isMaxLength(MostGuests));
 
 export const NewSortie = Schema.Struct({
   ...CreateSortieInput.fields,

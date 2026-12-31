@@ -3,6 +3,7 @@ import type { SortieList } from "../../lib/types";
 import { useTypedText } from "@shikanime-studio/design";
 import { useBoardSearch } from "../../hooks/useBoardSearch";
 import { useWords } from "../../i18n/messages";
+import { PAGE_POLICY } from "../../lib/config";
 import { findSorties, needsSearch } from "../../lib/sortie/board";
 import { SortieRow } from "../sortie/SortieRow";
 import { BoardFilters } from "./BoardFilters";
@@ -26,7 +27,7 @@ export function SortieBoard({
   return (
     <section className="flex flex-col gap-4">
       <h2 className="studio-label">{t("start.list")}</h2>
-      {needsSearch(sorties, search) ? (
+      {needsSearch(sorties, search, PAGE_POLICY) ? (
         <BoardFilters
           onQuery={setQuery}
           onStatus={(status) => {

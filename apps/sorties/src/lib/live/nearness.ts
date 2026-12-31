@@ -1,9 +1,10 @@
 import type { LivePosition } from "@shikanime-studio/sorties-sdk/live";
 import type { Point } from "../place/place";
+import type { PagePolicy } from "../policy";
+
+export type Nearness = Pick<PagePolicy, "nearMeters">;
 
 const EARTH = 6_371_000;
-/** Near enough to look around for each other. */
-export const THERE_METERS = 150;
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
@@ -19,6 +20,10 @@ export function metersBetween(one: Point, other: Point): number {
 }
 
 /** A position that may be a street away does not say that someone is there. */
-export const isThere = (position: LivePosition, place: Point): boolean =>
-  position.accuracy <= THERE_METERS &&
-  metersBetween(position, place) <= THERE_METERS;
+export const isThere = (
+  position: LivePosition,
+  place: Point,
+  { nearMeters }: Nearness,
+): boolean =>
+  position.accuracy <= nearMeters &&
+  metersBetween(position, place) <= nearMeters;
