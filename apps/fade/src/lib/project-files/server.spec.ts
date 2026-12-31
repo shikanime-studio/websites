@@ -87,7 +87,7 @@ const open = (
       ...{ db: fade.db, site: "https://boites.test" },
       auth: () => ({ api: { getAccessToken } }),
     },
-    { person, app: null },
+    { person },
     project,
   ).pipe(
     Effect.provideService(FetchHttpClient.Fetch, (input, init) =>

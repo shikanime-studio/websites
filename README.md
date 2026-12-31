@@ -43,7 +43,7 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/preview](packages/preview)   | Shows files of any kind, for fade and transfert            |
 | [@shikanime-studio/accounts-sdk](packages/accounts-sdk) | What Accounts answers, for its pages and our other apps |
 | [@shikanime-studio/reiya-sdk](packages/reiya-sdk) | What Reiya answers, for its pages and our other apps |
-| [@shikanime-studio/fade-sdk](packages/fade-sdk) | What Fade answers its pages and other apps |
+| [@shikanime-studio/fade-sdk](packages/fade-sdk) | What Fade answers its pages |
 | [@shikanime-studio/transfert-sdk](packages/transfert-sdk) | What Transfert answers its pages and other apps |
 | [@shikanime-studio/sorties-sdk](packages/sorties-sdk) | What Sorties answers its pages |
 | [@shikanime-studio/boites-sdk](packages/boites-sdk) | What Boites answers its page and other apps |

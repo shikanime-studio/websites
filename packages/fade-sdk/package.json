@@ -6,11 +6,8 @@
   "exports": {
     "./contract": "./src/contract.ts",
     "./project": "./src/project.ts",
-    "./projects": "./src/projects.ts",
-    "./releases": "./src/releases.ts",
     "./roles": "./src/roles.ts",
-    "./shared-module": "./src/shared-module.ts",
-    "./take-link": "./src/take-link.ts"
+    "./shared-module": "./src/shared-module.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
@@ -23,7 +20,6 @@
     "@shikanime-studio/effects": "workspace:*",
     "@shikanime-studio/images": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
-    "@shikanime-studio/transfert-sdk": "workspace:*",
     "better-auth": "catalog:runtime",
     "effect": "catalog:runtime"
   },

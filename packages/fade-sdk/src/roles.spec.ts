@@ -28,14 +28,13 @@ describe("what people may do in a project", () => {
     }
   });
 
-  it("is about files and no more, unless it is theirs", () => {
+  it("is about photos and no more, unless it is theirs", () => {
     const allowed = (role: ProjectRole) =>
       actions.filter((action) => mayInProject(role, action));
-    expect(allowed("viewer")).toEqual([{ file: ["read"] }]);
+    expect(allowed("viewer")).toEqual([{ photo: ["look"] }]);
     expect(allowed("editor")).toEqual([
+      { photo: ["look"] },
       { photo: ["edit"] },
-      { file: ["read"] },
-      { file: ["add"] },
     ]);
   });
 
