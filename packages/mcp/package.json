@@ -32,7 +32,6 @@
     "@types/node": "catalog:types",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",
-    "fflate": "catalog:runtime",
     "typescript": "catalog:types",
     "vite": "catalog:build",
     "vitest": "catalog:test"
