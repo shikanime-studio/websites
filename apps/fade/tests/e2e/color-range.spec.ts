@@ -56,11 +56,16 @@ test("a step is for the colors that are picked, and no others", async ({
 }) => {
   await addStep(page, "Color range");
   await pick(page, 1);
-  // Until the step does something, what it is for is shown.
+  // What it is for shows while the mouse rests on it.
+  await page
+    .getByRole("list", { name: "Graph" })
+    .getByRole("button", { name: "Range 1", exact: true })
+    .hover();
   await expect
     .poll(async () => (await seen(page)).map(isGray))
     .toEqual([...[true, false, true, true]]);
   expect((await seen(page))[1]).toEqual(Green);
+  await page.mouse.move(0, 0);
   await expect(versions(page).first()).toContainText("Range 1");
 
   await press(page, "Exposure", "ArrowRight", 30);

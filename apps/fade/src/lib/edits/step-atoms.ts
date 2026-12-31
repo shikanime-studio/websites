@@ -7,11 +7,13 @@ import {
   withEquality,
   writable,
 } from "effect/reactivity/Atom";
+import { areaOf, hasArea } from "./areas";
 import { FewestBranches, placeBeside, placesIn } from "./edit-graph";
 import { GlobalLayerId, splitOf, systemStamp } from "./edits";
 import {
   activeEditsAtom,
   editActionAtom,
+  selectedLayerAtom,
   selectedNodeAtom,
   stackAtom,
 } from "./edits-atoms";
@@ -91,6 +93,12 @@ export function commandsFor(
 export const chosenStepAtom = make((get) => {
   const node = get(selectedNodeAtom);
   return { id: node.id, name: isBranch(node) ? null : node.name };
+}).pipe(withEquality(Equal.equals));
+
+/** Where the chosen overlay works. None for a crop, which is of the photo. */
+export const chosenAreaAtom = make((get) => {
+  const layer = get(selectedLayerAtom);
+  return layer && hasArea(layer) ? { id: layer.id, area: areaOf(layer) } : null;
 }).pipe(withEquality(Equal.equals));
 
 /**

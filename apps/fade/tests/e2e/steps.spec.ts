@@ -333,7 +333,7 @@ test("the next node of the graph is a step to add, of a part or as a retouch", a
   await button(page, "Add step").click();
   await expect(menu).toHaveText([
     ...["Whole photo", "Linear gradient", "Radial gradient", "Brush"],
-    ...["People", "Color range", "Retouch people"],
+    ...["People", "Color range", "Split", "Retouch people"],
   ]);
   // All of them are seen at once, or the end of the list would look like the last.
   await openRetouches(page, "Add skin retouch");

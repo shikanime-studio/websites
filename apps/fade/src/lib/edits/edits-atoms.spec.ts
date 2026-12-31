@@ -1,13 +1,15 @@
 import type { ModuleSettings } from "@shikanime-studio/images";
 import type { EditAction } from "./edits-atoms";
+import { everyColor } from "@shikanime-studio/images";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { layersIn, stepsIn } from "./edit-graph";
 import { createEdits, GlobalLayerId, systemStamp } from "./edits";
 import {
   activeEditsAtom,
   editActionAtom,
+  glancedStepAtom,
   isCroppingAtom,
   isReshapingAtom,
   isRetouchingAtom,
@@ -17,6 +19,7 @@ import {
   PhotoNodeId,
   pickModeAtom,
   pointedPresetAtom,
+  pointedStepAtom,
   presetStepAtom,
   selectedLayerAtom,
   shownEditsAtom,
@@ -466,6 +469,55 @@ describe("lookAtom", () => {
         registry.set(lookAtom, null);
         expect(shown()).toEqual(before);
         expect(registry.get(stackAtom)).toBe(stack);
+      }),
+    );
+  });
+});
+
+describe("what a step covers", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  const kinds = fc.constantFrom("linear", "radial", "brush", "people");
+
+  it("is shown for a moment as it is set, and then while it is pointed at", async () => {
+    await fc.assert(
+      fc.property(kinds, kinds, exposure, (first, second, value) => {
+        const { registry, act } = open();
+        const shown = () => registry.get(shownEditsAtom)?.maskOf;
+        registry.subscribe(shownEditsAtom, () => {});
+        act({ _tag: "addLayer", kind: first, id: "one" });
+        expect(shown()).toBe(1);
+        vi.advanceTimersByTime(5000);
+        expect(shown()).toBeUndefined();
+        act({ _tag: "placeLayer", id: "one", area: second });
+        expect(shown()).toBe(1);
+        vi.advanceTimersByTime(5000);
+
+        // A color is picked from the photo as it is, and then shown.
+        act({ _tag: "placeLayer", id: "one", area: "range" });
+        expect(shown()).toBeUndefined();
+        const range = { ...everyColor, hue: 0.3, hueWidth: 0.1 };
+        act({ _tag: "patchLayer", id: "one", patch: { range } });
+        expect(shown()).toBe(1);
+        vi.advanceTimersByTime(5000);
+        act({ _tag: "placeLayer", id: "one", area: second });
+        vi.advanceTimersByTime(5000);
+
+        // What it does to the photo says more.
+        act({ _tag: "adjust", module: "light", param: "exposure", value });
+        act({ _tag: "placeLayer", id: "one", area: "range" });
+        expect(shown()).toBeUndefined();
+
+        registry.set(pointedStepAtom, "one");
+        expect(shown()).toBe(1);
+        registry.set(pointedStepAtom, null);
+        expect(shown()).toBeUndefined();
+        // A finger can't rest on it.
+        registry.set(glancedStepAtom, "one");
+        expect(shown()).toBe(1);
+        vi.advanceTimersByTime(5000);
+        expect(shown()).toBeUndefined();
       }),
     );
   });

@@ -32,7 +32,11 @@ const addedSince = (before: GraphLayout, now: GraphLayout) => {
  * chosen. Else, and once it was moved by hand, it stays there, unless a step is
  * chosen that is out of sight.
  */
-export function useGraphView(layout: GraphLayout, chosen: Place | undefined) {
+export function useGraphView(
+  layout: GraphLayout,
+  chosen: Place | undefined,
+  lastId: string | undefined,
+) {
   const { width, height } = layout;
   /** With what a small window has beside the graph. */
   const panelRef = useRef<HTMLElement>(null);
@@ -115,6 +119,13 @@ export function useGraphView(layout: GraphLayout, chosen: Place | undefined) {
     /** Someone moves it by hand. */
     moved: () => {
       wasMovedRef.current = true;
+    },
+    /** From wherever it was moved, back to where the steps end. */
+    toLastStep: () => {
+      const last = layout.nodes.find(({ id }) => id === lastId);
+      if (!last) return;
+      wasMovedRef.current = true;
+      show(middleOf(last), "auto");
     },
     onScroll: () => {
       if (isGone()) return;
