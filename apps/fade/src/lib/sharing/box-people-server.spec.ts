@@ -25,7 +25,7 @@ const run = <A, E>(effect: Effect.Effect<A, E>, isKnown = true) =>
   Effect.runPromise(
     Effect.provideService(effect, FetchHttpClient.Fetch, (input, init) => {
       const request = new Request(input, init);
-      if (request.url.startsWith("https://accounts.test")) {
+      if (new URL(request.url).origin === "https://accounts.test") {
         return Promise.resolve(
           Response.json({ access_token: "signed", expires_in: 600 }),
         );
