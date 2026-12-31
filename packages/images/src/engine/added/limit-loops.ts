@@ -9,7 +9,8 @@ export const MostRounds = 10_000;
 /** Counts the rounds. No shader may have something of this name. */
 export const RoundsName = "fade_rounds";
 
-const Guard = `${RoundsName} += 1u; if (${RoundsName} > ${MostRounds}u) { break; }`;
+const guardOf = (most: number) =>
+  `${RoundsName} += 1u; if (${RoundsName} > ${most}u) { break; }`;
 
 const isEndOfLine = /[\n\v\f\r\u0085\u2028\u2029]/;
 
@@ -44,8 +45,9 @@ export function withoutComments(code: string): string {
 const LoopHead =
   /(?<![\p{L}\p{N}_])(?:for|while|loop)(?![\p{L}\p{N}_])[^{]*\{/gu;
 
-export const limitLoops = (code: string): string =>
+/** An effect that draws several times shares its rounds out among them. */
+export const limitLoops = (code: string, most = MostRounds): string =>
   `var<private> ${RoundsName}: u32;\n${withoutComments(code).replace(
     LoopHead,
-    (head) => `${head} ${Guard}`,
+    (head) => `${head} ${guardOf(most)}`,
   )}`;

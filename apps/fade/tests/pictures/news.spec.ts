@@ -109,6 +109,29 @@ test("a TIFF with layers in Export", async ({ page }) => {
   await shoot(FadeNews, page, "layers");
 });
 
+test("the page of Halation", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await page.goto("/modules/halation");
+  const photos = page.getByRole("article", { name: "Halation" });
+  await expect(
+    photos.getByRole("img", { name: "The photo with Halation" }),
+  ).toBeVisible();
+  // A canvas is there a moment before its picture.
+  await expect
+    .poll(async () => {
+      const drawn = photos.locator("canvas");
+      const pictures = await drawn.evaluateAll((all) =>
+        all.flatMap((canvas) =>
+          canvas instanceof HTMLCanvasElement ? [canvas.toDataURL()] : [],
+        ),
+      );
+      return new Set(pictures).size;
+    })
+    .toBe(2);
+  await page.evaluate(() => scrollBy(0, 120));
+  await shoot(FadeNews, page, "halation");
+});
+
 test("Boites as the drive, in the settings", async ({ context, page }) => {
   await new FakeDrive().serve(context);
   await page.setViewportSize(Wide);

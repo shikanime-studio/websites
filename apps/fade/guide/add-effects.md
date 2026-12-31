@@ -31,6 +31,9 @@ The code of the effect opens beside the photo, and the photo follows as you type
 When the code doesn't work, Fade says why and in which line. Until it does, the
 effect stays as it last was.
 
+An effect can work in several passes, each of which goes on from what the ones
+before it drew. The example **melt** does, to sort pixels by brightness.
+
 What the code can use is in the README of
 [`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects).
 

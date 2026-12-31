@@ -72,15 +72,21 @@ const loopsIn = (all: readonly Statement[]): number =>
     0,
   );
 
-const guard = `${RoundsName} += 1u; if (${RoundsName} > ${MostRounds}u) { break; }`;
+const guardOf = (most: number) =>
+  `${RoundsName} += 1u; if (${RoundsName} > ${most}u) { break; }`;
 const squeezed = (code: string) => code.replaceAll(/\s+/g, "");
 
 describe("limitLoops", () => {
+  const most = fc.option(fc.integer({ min: 1, max: MostRounds }), {
+    nil: undefined,
+  });
+
   it("puts one guard first in every loop, and changes nothing else", async () => {
     await fc.assert(
-      fc.property(statements, gaps, (all, space) => {
+      fc.property(statements, gaps, most, (all, space, most) => {
         const code = write(all, space);
-        const limited = limitLoops(code);
+        const guard = guardOf(most ?? MostRounds);
+        const limited = limitLoops(code, most);
         const [declared, ...parts] = limited.split("\n");
         expect(declared).toBe(`var<private> ${RoundsName}: u32;`);
         const body = parts.join("\n");

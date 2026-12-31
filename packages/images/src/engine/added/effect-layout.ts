@@ -19,6 +19,8 @@ export const DrawingSchema = d.struct({
   origin: d.vec2f,
   /** A thousandth of the longest side of the photo, in pixels. */
   unit: d.f32,
+  /** How many times the pass was drawn before, for one that is drawn often. */
+  round: d.f32,
 });
 
 /** What a shader calls a slider, whose own name may be a word of WGSL. */
@@ -41,6 +43,22 @@ export const effectLayoutOf = (names: readonly string[]) =>
       },
     })
     .$idx(0);
+
+/** What a shader calls the drawing of a pass. */
+export const passInShader = (name: string) => `pass_${name}`;
+
+/** What the passes before drew, in their order. Only there if there are some. */
+export const passesLayoutOf = (names: readonly string[]) =>
+  tgpu
+    .bindGroupLayout(
+      Object.fromEntries(
+        names.map((name) => [
+          passInShader(name),
+          { texture: d.texture2d(d.f32) },
+        ]),
+      ),
+    )
+    .$idx(1);
 
 /** How many pixels one invocation of the shader is for, along a side. */
 export const EffectTile = 8;

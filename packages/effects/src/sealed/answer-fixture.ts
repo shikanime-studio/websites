@@ -15,7 +15,7 @@ export const anyProblem = fc.record(
 
 /** What compiling can come to, right or wrong. */
 export const anyAnswer: fc.Arbitrary<Answer> = fc.oneof(
-  anyAddedEffect.map(({ declaration, code }) => ({ declaration, code })),
+  anyAddedEffect.map(({ format: _, ...answer }) => answer),
   fc.record({ declaration: fc.anything(), code: fc.string() }),
   fc.record({ problem: anyProblem }),
   fc.record({ declaration: fc.anything(), problem: anyProblem }),

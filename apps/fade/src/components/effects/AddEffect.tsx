@@ -47,6 +47,10 @@ export function AddEffect() {
             label: t("effects.example.colorSplit"),
             onClick: () => add(effectExamples.colorSplit),
           },
+          {
+            label: t("effects.example.melt"),
+            onClick: () => add(effectExamples.melt),
+          },
         ]}
       />
       <input

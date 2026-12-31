@@ -1,6 +1,8 @@
 import type { TgpuRoot } from "typegpu";
 import type { Graph } from "../graph/graph";
-import type { PassInput, PassPlugin } from "../plugin";
+import type { Size } from "../passes/framing";
+import type { PassInput, PassPlugin, WorkingTexture } from "../plugin";
+import type { PassesPlan, PassStep } from "./effect-passes";
 import { Schema } from "effect";
 import { d } from "typegpu";
 import { overlaysOf } from "../graph/graph";
@@ -18,8 +20,20 @@ import {
   EffectTile,
   paramInShader,
   paramsSchemaOf,
+  passesLayoutOf,
+  passInShader,
 } from "./effect-layout";
-import { limitLoops, RoundsName } from "./limit-loops";
+import {
+  drawsOf,
+  furthest,
+  MostDraws,
+  MostKept,
+  mostKept,
+  MostPasses,
+  readsWhatIsThere,
+  stepsOf,
+} from "./effect-passes";
+import { limitLoops, MostRounds, RoundsName } from "./limit-loops";
 
 /**
  * An effect that someone added, as data: its sliders, and a shader as text. It
@@ -68,6 +82,17 @@ const ReachSchema = Schema.Union([
   Name,
 ]);
 
+/** What is drawn before the effect itself, for it to read. */
+const PassesSchema = Schema.Record(
+  Name,
+  Schema.Struct({
+    reach: Schema.optionalKey(ReachSchema),
+    times: Schema.optionalKey(
+      Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: MostDraws })),
+    ),
+  }),
+).check(Schema.isMaxProperties(MostPasses));
+
 /** What an effect says of itself. */
 export const EffectDeclarationSchema = Schema.Struct({
   id: Name,
@@ -79,12 +104,13 @@ export const EffectDeclarationSchema = Schema.Struct({
   stage: Schema.optionalKey(Schema.Literals(Stages)),
   sliders: SlidersSchema,
   reach: Schema.optionalKey(ReachSchema),
+  passes: Schema.optionalKey(PassesSchema),
 }).check(
   Schema.makeFilter(
-    ({ sliders, reach }) =>
-      typeof reach !== "string" ||
-      Object.hasOwn(sliders, reach) ||
-      "reach must be a number, or the name of a slider",
+    ({ sliders, reach, passes = {} }) =>
+      [reach, ...Object.values(passes).map((pass) => pass.reach)].every(
+        (far) => typeof far !== "string" || Object.hasOwn(sliders, far),
+      ) || "reach must be a number, or the name of a slider",
   ),
 );
 export type EffectDeclaration = typeof EffectDeclarationSchema.Type;
@@ -92,57 +118,142 @@ export type EffectDeclaration = typeof EffectDeclarationSchema.Type;
 /** Far more than anyone writes by hand. */
 const MostCode = 200_000;
 
+/** In WGSL, for the places of `effectLayoutOf` and `passesLayoutOf`. */
+const CodeSchema = Schema.String.check(
+  Schema.isBetweenLength(1, MostCode),
+  Schema.makeFilter(
+    (code) => !code.includes(RoundsName) || `${RoundsName} is a name of Fade`,
+  ),
+);
+
+/** The passes that a shader reads. */
+const ReadsSchema = Schema.Array(Name).check(Schema.isMaxLength(MostPasses));
+
 export const AddedEffectSchema = Schema.Struct({
   format: Schema.Literal(EffectFormat),
   declaration: EffectDeclarationSchema,
-  /** In WGSL, for the places of `effectLayoutOf`. */
-  code: Schema.String.check(
-    Schema.isBetweenLength(1, MostCode),
-    Schema.makeFilter(
-      (code) => !code.includes(RoundsName) || `${RoundsName} is a name of Fade`,
-    ),
+  /** Of the last pass, which draws the photo. */
+  code: CodeSchema,
+  reads: Schema.optionalKey(ReadsSchema),
+  /** Of those before it, in the order in which the effect names them. */
+  passes: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({ name: Name, code: CodeSchema, reads: ReadsSchema }),
+    ).check(Schema.isMaxLength(MostPasses)),
   ),
-});
+}).check(
+  Schema.makeFilter((effect) => {
+    const said = Object.keys(effect.declaration.passes ?? {});
+    const made = (effect.passes ?? []).map(({ name }) => name);
+    if (said.join() !== made.join()) return "each pass must have a shader";
+    const plan = planOf(effect);
+    if (!readsWhatIsThere(plan)) return "a pass can only read those before it";
+    if (drawsOf(plan) > MostDraws) {
+      return `the passes must be drawn less than ${MostDraws} times in all`;
+    }
+    return (
+      mostKept(plan) <= MostKept ||
+      `no more than ${MostKept} drawings can be kept at once`
+    );
+  }),
+);
 export type AddedEffect = typeof AddedEffectSchema.Type;
+
+function planOf({
+  declaration,
+  passes = [],
+  reads = [],
+}: Pick<AddedEffect, "declaration" | "passes" | "reads">): PassesPlan {
+  return {
+    passes: passes.map(({ name, reads }) => ({
+      ...{ name, reads },
+      times: declaration.passes?.[name]?.times ?? 1,
+    })),
+    reads,
+  };
+}
 
 /** A thousandth of the longest side, in pixels of a drawing of the photo. */
 export const unitOf = (photo: PassInput<never>["photo"]): number =>
   Math.max(photo.width, photo.height) / 1000;
 
-const createPass =
-  ({ declaration, code }: AddedEffect) =>
-  (root: TgpuRoot) => {
-    const { device } = root;
-    const names = Object.keys(declaration.sliders);
-    const layout = effectLayoutOf(names);
-    // With places of our own, a shader that asks for others does not start.
-    const pipeline = device.createComputePipeline({
-      layout: device.createPipelineLayout({
-        bindGroupLayouts: [root.unwrap(layout)],
-      }),
+/** Drawings of one size that are used again, until all are let go. */
+function createDrawings(root: TgpuRoot, { width, height }: Size) {
+  const all: WorkingTexture[] = [];
+  const free: WorkingTexture[] = [];
+  return {
+    take(): WorkingTexture {
+      const again = free.pop();
+      if (again) return again;
+      const made = root
+        .createTexture({ size: [width, height], format: WorkingFormat })
+        .$usage("sampled", "storage", "render");
+      all.push(made);
+      return made;
+    },
+    release: (drawing: WorkingTexture) => free.push(drawing),
+    destroy: () => all.forEach((drawing) => drawing.destroy()),
+  };
+}
+
+const createPass = (effect: AddedEffect) => (root: TgpuRoot) => {
+  const { device } = root;
+  const names = Object.keys(effect.declaration.sliders);
+  const plan = planOf(effect);
+  const steps = stepsOf(plan);
+  const passNames = plan.passes.map(({ name }) => name);
+  const layout = effectLayoutOf(names);
+  const passesLayout = passesLayoutOf(passNames);
+  const isSingle = passNames.length === 0;
+  // With places of our own, a shader that asks for others does not start.
+  const pipelineLayout = device.createPipelineLayout({
+    bindGroupLayouts: [
+      root.unwrap(layout),
+      ...(isSingle ? [] : [root.unwrap(passesLayout)]),
+    ],
+  });
+  // However often it draws, a pixel takes no longer than that of one pass may.
+  const rounds = Math.floor(MostRounds / drawsOf(plan));
+  const pipelineOf = (code: string) =>
+    device.createComputePipeline({
+      layout: pipelineLayout,
       compute: {
-        module: device.createShaderModule({ code: limitLoops(code) }),
+        module: device.createShaderModule({ code: limitLoops(code, rounds) }),
       },
     });
-    const drawing = root.createBuffer(DrawingSchema).$usage("uniform");
-    const params = root.createBuffer(paramsSchemaOf(names)).$usage("uniform");
+  const last = pipelineOf(effect.code);
+  const pipelines = new Map(
+    (effect.passes ?? [])
+      .filter(({ name }) => steps.some((step) => step.name === name))
+      .map(({ name, code }) => [name, pipelineOf(code)]),
+  );
+  const drawing = root.createBuffer(DrawingSchema).$usage("uniform");
+  const params = root.createBuffer(paramsSchemaOf(names)).$usage("uniform");
 
-    return (pass: PassInput<PassPlugin["params"]>) => {
-      const { input, output, width, height, frame, origin } = pass;
+  return (pass: PassInput<PassPlugin["params"]>) => {
+    const { input, output, width, height, frame, origin } = pass;
+    params.write(
+      Object.fromEntries(
+        names.map((name) => [paramInShader(name), pass.params[name] ?? 0]),
+      ),
+    );
+    const drawings = createDrawings(root, { width, height });
+    const kept = new Map<string, WorkingTexture>();
+
+    const draw = (
+      pipeline: GPUComputePipeline,
+      target: WorkingTexture,
+      round = 0,
+    ) => {
       drawing.write({
         size: d.vec2f(frame.width, frame.height),
         origin: d.vec2f(origin.x, origin.y),
-        unit: unitOf(pass.photo),
+        ...{ unit: unitOf(pass.photo), round },
       });
-      params.write(
-        Object.fromEntries(
-          names.map((name) => [paramInShader(name), pass.params[name] ?? 0]),
-        ),
-      );
       const group = root.createBindGroup(layout, {
         ...{ drawing, params },
         source: input.createView(d.texture2d(d.f32)),
-        target: output.createView(
+        target: target.createView(
           d.textureStorage2d(WorkingFormat, "write-only"),
         ),
       });
@@ -150,27 +261,68 @@ const createPass =
       const run = encoder.beginComputePass();
       run.setPipeline(pipeline);
       run.setBindGroup(0, root.unwrap(group));
+      if (!isSingle) {
+        // In place of what a pass can't read is the photo.
+        const read = passNames.map((name) => [
+          passInShader(name),
+          (kept.get(name) ?? input).createView(d.texture2d(d.f32)),
+        ]);
+        const group = root.createBindGroup(
+          passesLayout,
+          Object.fromEntries(read),
+        );
+        run.setBindGroup(1, root.unwrap(group));
+      }
       run.dispatchWorkgroups(
         Math.ceil(width / EffectTile),
         Math.ceil(height / EffectTile),
       );
       run.end();
+      // Each on its own: they share the buffer that says which round it is.
       device.queue.submit([encoder.finish()]);
     };
+
+    const drawStep = ({ name, times, done }: PassStep) => {
+      for (let round = 0; round < times; round++) {
+        const target = drawings.take();
+        draw(pipelines.get(name)!, target, round);
+        const before = kept.get(name);
+        if (before) drawings.release(before);
+        kept.set(name, target);
+      }
+      for (const read of done) {
+        drawings.release(kept.get(read)!);
+        kept.delete(read);
+      }
+    };
+    steps.forEach(drawStep);
+    draw(last, output);
+    drawings.destroy();
   };
+};
 
 /** An added effect as the engine knows all others. */
 export function toRenderPlugin(effect: AddedEffect): PassPlugin {
-  const { reach, sliders, ...declaration } = effect.declaration;
+  const { reach, sliders, passes = {}, ...declaration } = effect.declaration;
+  const plan = planOf(effect);
+  const isKnown = furthest(plan, (name) => {
+    const far = name === null ? reach : passes[name]?.reach;
+    return far === undefined ? undefined : 0;
+  });
   return {
     ...declaration,
     params: sliders,
     kind: "pass",
     // Without it, all of the photo.
-    ...(reach !== undefined && {
+    ...(isKnown !== undefined && {
       reach: ({ params, photo }) => {
-        const far = typeof reach === "string" ? (params[reach] ?? 0) : reach;
-        const pixels = Math.ceil(Math.abs(far) * unitOf(photo));
+        const far = furthest(plan, (name) => {
+          const reach_ = name === null ? reach : passes[name]?.reach;
+          const units =
+            typeof reach_ === "string" ? (params[reach_] ?? 0) : (reach_ ?? 0);
+          return Math.ceil(Math.abs(units) * unitOf(photo));
+        });
+        const pixels = far ?? Infinity;
         return { width: pixels, height: pixels };
       },
     }),

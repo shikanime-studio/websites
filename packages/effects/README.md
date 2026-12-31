@@ -40,8 +40,51 @@ for each thing, with a `make`. There are whole effects in
   name of a slider. Distances are in `drawing.unit`, a thousandth of the longest
   side of the photo, so that a screen and an export look alike.
 - `read` gives the color at a place. An effect sees the photo as it is after
-  the steps before it, and gives one color for each pixel. It can't sort pixels,
-  or use a picture of its own.
+  the steps before it, and gives one color for each pixel.
+
+## Several passes
+
+An effect can make drawings first, for itself to read: a glow is what is bright,
+spread to the sides, and then up and down. Each is a pass, by name:
+
+```ts
+export default PhotoEffect.make({
+  // …
+  reach: 0,
+  passes: {
+    lights: {
+      reach: 0,
+      pixel:
+        ({ read, brightness }) =>
+        (at) => {
+          "use gpu";
+          const color = read(at);
+          return d.vec4f(color.mul(std.step(0.8, brightness(color))), 1);
+        },
+    },
+  },
+  pixel:
+    ({ sliders, read, passes }) =>
+    (at) => {
+      "use gpu";
+      return read(at).add(passes.lights(at).xyz.mul(sliders.amount));
+    },
+});
+```
+
+- They are drawn in the order in which they are written. Each sees the photo with
+  `read`, and what those before it drew with `passes`.
+- A pass gives four numbers for each pixel, which can also be below 0.
+- With `times` it is drawn that often. It reads what it drew the time before by
+  its own name, and the first time that is the photo. `drawing.round` is how
+  many times it was drawn before. This is how to sort pixels: see
+  [`melt.ts`](examples/melt.ts).
+- Each says its own `reach`, for one time. Fade adds them up.
+- There can be 8 passes. An effect draws 64 times at most, with all rounds, and
+  needs 3 drawings at once at most, as each is as large as the photo.
+  Fade says which of these is broken.
+
+An effect can't use a picture from a file. A pass can draw one, such as paper.
 
 ## Using it
 
@@ -103,8 +146,9 @@ sliders: they are in saved edits.
    The frame only passes on what they say. Anyone could have made up what comes
    out, so the page checks it against that contract, and takes nothing else
    (`askWorker`).
-5. `packages/images` makes sure that the shader can only read the photo and
-   write the drawing, and that its loops end.
+5. `packages/images` makes sure that a shader can only read the photo and the
+   passes, and write its drawing, and that its loops end. All passes of an effect
+   share the rounds that one shader may have.
 
 What an effect can't use: classes, `this`, `async`, generators, regular
 expressions, labels and namespaces. The message says so, with the line.

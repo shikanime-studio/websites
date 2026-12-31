@@ -13,7 +13,11 @@ import {
   anyAddedEffect,
   anyDeclaration,
   anyName,
+  anyPassesPlan,
+  waysOf,
 } from "./added-effect-fixture";
+import { EffectFormat } from "./effect-layout";
+import { drawsOf, MostDraws, MostKept, mostKept } from "./effect-passes";
 
 const isTaken = (value: unknown) =>
   Option.isSome(Schema.decodeUnknownOption(EffectDeclarationSchema)(value));
@@ -29,6 +33,30 @@ describe("the schema of an added effect", () => {
         const sliders = Object.keys(effect.declaration.sliders);
         expect(Object.keys(known.declaration.sliders)).toEqual(sliders);
         expect(() => checkPlugins([toRenderPlugin(known)])).not.toThrow();
+      }),
+    );
+  });
+});
+
+describe("the passes of an added effect", () => {
+  it("can't be drawn too often, or keep too much at once", async () => {
+    const isEffect = Schema.is(AddedEffectSchema);
+    await fc.assert(
+      fc.property(anyDeclaration, anyPassesPlan, (declaration, plan) => {
+        const passes = plan.passes.map(({ name, times }) => [name, { times }]);
+        const effect = {
+          ...{ format: EffectFormat, code: " ", reads: plan.reads },
+          declaration: { ...declaration, passes: Object.fromEntries(passes) },
+          passes: plan.passes.map(({ name, reads }) => ({
+            ...{ name, reads, code: " " },
+          })),
+        };
+        expect(isEffect(effect)).toBe(
+          drawsOf(plan) <= MostDraws && mostKept(plan) <= MostKept,
+        );
+        // One without a shader, or in another place.
+        const isMissing = { ...effect, passes: effect.passes.slice(1) };
+        if (plan.passes.length > 0) expect(isEffect(isMissing)).toBe(false);
       }),
     );
   });
@@ -88,22 +116,44 @@ describe("toRenderPlugin", () => {
         ...[anyAddedEffect, side, side],
         fc.double({ min: 0.01, max: 1, noNaN: true }),
         (effect, width, height, scale) => {
-          const { reach } = effect.declaration;
+          const { reach, passes: said = {} } = effect.declaration;
+          const { passes = [], reads = [] } = effect;
           const plugin = toRenderPlugin(effect);
           const [params] = trialsOf(effect);
           const photo = { width: width * scale, height: height * scale };
           const looked = plugin.reach?.({ params: params!, photo, scale });
-          if (reach === undefined) {
+          const plan = {
+            passes: passes.map((pass) => ({
+              ...pass,
+              times: said[pass.name]?.times ?? 1,
+            })),
+            reads,
+          };
+          // Every drawing on a way looks this far around what is before it.
+          const ways = waysOf(plan).map((way) => [
+            { far: reach, times: 1 },
+            ...way.map((name) => ({
+              far: said[name]?.reach,
+              times: said[name]?.times ?? 1,
+            })),
+          ]);
+          if (ways.flat().some(({ far }) => far === undefined)) {
             expect(looked).toBeUndefined();
             return;
           }
-          const far = Math.abs(
-            typeof reach === "string" ? params![reach]! : reach,
+          const pixelsOf = (far: number | string = 0) =>
+            Math.abs(typeof far === "string" ? params![far]! : far) *
+            unitOf(photo);
+          const sum = (way: (typeof ways)[number]) =>
+            way.reduce((all, { far, times }) => all + pixelsOf(far) * times, 0);
+          const pixels = Math.max(...ways.map(sum));
+          const draws = Math.max(
+            ...ways.map((way) => way.reduce((all, one) => all + one.times, 0)),
           );
-          const pixels = far * unitOf(photo);
           expect(looked!.width).toBe(looked!.height);
-          expect(looked!.width).toBeGreaterThanOrEqual(pixels);
-          expect(looked!.width).toBeLessThan(pixels + 1);
+          const rounding = 1e-6 * (1 + pixels);
+          expect(looked!.width).toBeGreaterThanOrEqual(pixels - rounding);
+          expect(looked!.width).toBeLessThan(pixels + draws + rounding);
         },
       ),
     );
