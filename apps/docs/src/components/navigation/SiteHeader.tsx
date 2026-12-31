@@ -1,11 +1,20 @@
 import { Tooltip } from "@astryxdesign/core/Tooltip";
-import { StudioApps, StudioMark } from "@shikanime-studio/design";
+import {
+  StudioApps,
+  StudioMark,
+  StudioSearchKey,
+  StudioSearchLine,
+} from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { StudioSettingsPanel } from "@shikanime-studio/design/settings";
+import { LateSearch } from "@shikanime-studio/foundation/search/late";
+import { useOpenSearch } from "@shikanime-studio/foundation/search/open";
 import { sections } from "../../data/sections";
 import { addressOf } from "../../lib/addresses";
 import { docsSite } from "../../lib/site";
+
+const loadSearch = () => import("../search/DocsSearch");
 
 /** The bar over every page, which leads to each section. */
 export function SiteHeader({
@@ -15,6 +24,7 @@ export function SiteHeader({
   section: string | undefined;
 }) {
   const words = useStudioWords();
+  const search = useOpenSearch();
   return (
     <header className="studio-header">
       <div className="studio-shell studio-header__bar">
@@ -28,7 +38,9 @@ export function SiteHeader({
               <StudioMark app="Docs" size={24} />
             </RouterLink>
           </Tooltip>
-          <StudioApps current="Docs" />
+          <StudioApps current="Docs">
+            <StudioSearchLine {...search} />
+          </StudioApps>
         </div>
         <nav aria-label="Main" className="studio-header__links">
           {sections.map(({ path, label }) => (
@@ -43,9 +55,11 @@ export function SiteHeader({
           ))}
         </nav>
         <div className="studio-header__actions">
+          <StudioSearchKey {...search} />
           <StudioSettingsPanel language={docsSite.language} />
         </div>
       </div>
+      <LateSearch load={loadSearch} />
     </header>
   );
 }

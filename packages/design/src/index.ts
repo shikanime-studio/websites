@@ -32,6 +32,8 @@ export {
   StudioPath,
   type StudioPathLevel,
 } from "./components/navigation/StudioPath";
+export { StudioSearchKey } from "./components/navigation/StudioSearchKey";
+export { StudioSearchLine } from "./components/navigation/StudioSearchLine";
 export { StudioTabBar } from "./components/navigation/StudioTabBar";
 export {
   type StudioTabItem,
