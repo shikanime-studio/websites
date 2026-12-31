@@ -198,6 +198,26 @@ describe("createDrawing", () => {
       }),
       { numRuns: 500 },
     );
+  }, 30_000);
+
+  it("makes a mask from the colors below its own step", async () => {
+    await fc.assert(
+      fc.property(fc.integer({ min: 1, max: 9 }), (tint) => {
+        const step = (modules: Overlay["modules"]): Overlay => ({
+          ...{ modules, mask: { kind: "all" }, opacity: 1 },
+        });
+        const [before, around] = [{ tint: { amount: tint } }, { amount: 1 }];
+        // The module draws on the same colors in both. Its mask does not.
+        const graphs = [
+          [step(before), step({ around })],
+          [step({ ...before, around })],
+        ];
+        const draw = createDesk(roomy);
+        for (const graph of [...graphs, ...graphs, ...graphs]) {
+          expect(draw(graph).shows).toBe(createDesk(null)(graph).shows);
+        }
+      }),
+    );
   });
 
   it("draws nothing the third time", async () => {

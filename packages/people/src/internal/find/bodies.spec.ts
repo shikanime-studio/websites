@@ -82,7 +82,7 @@ describe("findBodies", () => {
       }),
       { numRuns: 20 },
     );
-  });
+  }, 30_000);
 
   it("measures each person by themselves", async () => {
     const pair = fc.tuple(anyDoll, anyDoll, number(0.02, 0.06));

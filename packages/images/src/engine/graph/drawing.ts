@@ -211,7 +211,11 @@ export function createDrawing<P>({
     const drawn = follow(below.name, () => below.picture, [
       ...colors,
       ...passes.map((plugin) => ({
-        made: JSON.stringify(["pass", passMade(index, plugin)]),
+        made: JSON.stringify([
+          ...["pass", passMade(index, plugin)],
+          // Its mask can go by the colors of what is below all of these.
+          plugin.looksAtMask ? below.name : null,
+        ]),
         draw: ({ picture: input }: Named<P>) =>
           into((output) =>
             painter.pass({
