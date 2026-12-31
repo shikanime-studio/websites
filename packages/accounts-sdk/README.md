@@ -31,6 +31,7 @@ const found = (token: string) =>
 | `./contract`                | `AccountsRpcs`: what the pages of Accounts ask its server              |
 | `./devices`, `./email-news` | the parts of it on news by push and by email                           |
 | `./usage`                   | `AppUsage`: what someone uses of an app, as Accounts shows it          |
+| `./visitor` | `VisitorRpcs`: who is signed in, for the studio's own site; `siteSignIn` |
 
 Other apps use `./people`, `./handles`, `./roles` and `./newsroom` on their
 servers only. `People` takes the token that someone allowed. The others speak in

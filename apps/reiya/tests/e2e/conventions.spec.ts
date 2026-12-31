@@ -9,7 +9,7 @@ import {
 } from "@shikanime-studio/sdk/subjects";
 import { Effect } from "effect";
 import * as fc from "fast-check";
-import { signInWithSorties } from "../signed-in";
+import { signInWithSorties } from "../testings/signed-in";
 
 test.use({ viewport: { width: 390, height: 844 } });
 

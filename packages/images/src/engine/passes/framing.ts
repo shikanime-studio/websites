@@ -42,9 +42,9 @@ export interface FramedPhoto extends Size {
   readonly people?: Pick<FoundPeople, "faces" | "bodies"> | null | undefined;
 }
 
-/** The whole photo, as it is. */
-export const wholePhoto = (size: Size): Framing => ({
-  size,
+/** The whole photo, as it is. Holds nothing else of a photo given as its size. */
+export const wholePhoto = ({ width, height }: Size): Framing => ({
+  size: { width, height },
   x: [1, 0],
   y: [0, 1],
   center: [0.5, 0.5],

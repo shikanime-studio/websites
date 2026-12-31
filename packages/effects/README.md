@@ -1,7 +1,8 @@
 # @shikanime-studio/effects
 
 Turns an effect that someone wrote in TypeScript into a shader, without letting
-its code near anything. Fade draws photos with what comes out.
+its code near anything. Fade draws photos with what comes out. It also follows
+actions, which change edits, in the same way.
 
 ```ts
 import { d, PhotoEffect, Slider, std } from "fade";
@@ -86,6 +87,38 @@ export default PhotoEffect.make({
 
 An effect can't use a picture from a file. A pass can draw one, such as paper.
 
+## Actions
+
+An action draws nothing. It changes how the photos that someone chose are
+edited, as a person would with the sliders:
+
+```ts
+import { EditAction, Slider } from "fade";
+
+export default EditAction.make({
+  id: "brighter",
+  label: "Brighter",
+  sliders: {
+    by: Slider.make({ label: "By", default: 0.3, min: 0, max: 1, step: 0.1 }),
+  },
+  run: ({ photos, sliders }) =>
+    photos.map(({ settings }) => ({
+      light: { exposure: (settings.light?.exposure ?? 0) + sliders.by },
+    })),
+});
+```
+
+- `photos` has the settings of each, by the id of the tool and then of its
+  slider. An action never sees the photo, its name or its file.
+- It gives a list with what to set on each photo, in the same order. What it
+  leaves out stays as it is.
+- With `fewest` it says how many photos it needs. See
+  [`in-between.ts`](examples/in-between.ts), which leads a time-lapse from the
+  edits of its first photo to those of its last.
+
+It changes nothing itself. Whoever starts it gets the list, checks it, and moves
+the sliders. Fade doesn't offer actions yet.
+
 ## Using it
 
 ```ts
@@ -97,9 +130,10 @@ const effect = yield* compileEffect(source);
 ```
 
 `effect` is an `AddedEffect` of [`packages/images`](../images/README.md): its
-sliders and its shader, as data. What goes wrong is data too (`EffectProblem`):
-a `kind`, a message, and the line where it is known. So a person can read it,
-and so can a program that writes effects.
+sliders and its shader, as data. For an action there are
+`describeAction(source)` and `runAction(source, { photos, sliders })`. What goes
+wrong is data too (`EffectProblem`): a `kind`, a message, and the line where it
+is known. So a person can read it, and so can a program that writes plugins.
 
 ## The marketplace
 
@@ -150,7 +184,7 @@ sliders: they are in saved edits.
    passes, and write its drawing, and that its loops end. All passes of an effect
    share the rounds that one shader may have.
 
-What an effect can't use: classes, `this`, `async`, generators, regular
+What a plugin can't use: classes, `this`, `async`, generators, regular
 expressions, labels and namespaces. The message says so, with the line.
 
 A shader still runs on the graphics card, and nothing can stop a slow one

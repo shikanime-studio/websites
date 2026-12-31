@@ -27,4 +27,7 @@ flowchart LR
   the type check.
 - **The scroll position is the truth.** The section that crosses the middle of
   the window is the current one, whether it was reached by link or scrolling.
+- **Accounts knows who is there.** The page asks Accounts, whose cookies come
+  along as both are on one domain. The site keeps no accounts, and its pages stay
+  the same for everyone. Without an answer, the header shows the way to sign in.
 - **No flash.** A line in the head sets the chosen theme before the first paint.

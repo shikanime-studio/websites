@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { formOf, sentence, write } from "./writing";
+import { formOf, sentence, write } from "../testings/writing";
 
 /** What people think of an app, told without an account. */
 

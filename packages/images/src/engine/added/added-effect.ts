@@ -41,17 +41,19 @@ import { limitLoops, MostRounds, RoundsName } from "./limit-loops";
  * granted. A shader can only draw: it reaches no file, page or network.
  */
 
-const Words = (most: number) =>
+/** What an author calls something, for people to read. */
+export const Words = (most: number) =>
   Schema.String.check(Schema.isTrimmed(), Schema.isBetweenLength(1, most));
 
-const Name = Schema.String.check(
+/** What an author calls something in its code. */
+export const Name = Schema.String.check(
   Schema.isPattern(ParamName),
   Schema.isMaxLength(40),
   // Such as `constructor`, which every object has already.
   Schema.makeFilter((name) => !(name in {}) || "this name is taken"),
 );
 
-const SliderSchema = Schema.Struct({
+export const SliderSchema = Schema.Struct({
   label: Words(40),
   default: Schema.Finite,
   min: Schema.Finite,

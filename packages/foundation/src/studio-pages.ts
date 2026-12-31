@@ -1,15 +1,21 @@
 import type { SiteName } from "@shikanime-studio/sdk/site";
 import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
+import { studioSite } from "@shikanime-studio/design/apps";
 import { siteOf } from "@shikanime-studio/sdk/site";
 import { Struct } from "effect";
 
-const sites = new Set(
-  Struct.keys(oneTapApps).map((app: SiteName) => siteOf(app, undefined, false)),
-);
+const sites = new Set([
+  ...Struct.keys(oneTapApps).map((app: SiteName) =>
+    siteOf(app, undefined, false),
+  ),
+  // The studio's own site, at its two addresses.
+  studioSite.href,
+  studioSite.href.replace("//", "//www."),
+]);
 
 const development = /^http:\/\/localhost(?::\d+)?$/;
 
-/** Whether this is the origin of one of the studio's apps. */
+/** Whether this is the origin of one of the studio's apps, or of its site. */
 export const isStudioOrigin = (
   origin: string,
   isDevelopment: boolean = import.meta.env.DEV,

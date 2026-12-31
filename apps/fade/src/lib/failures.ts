@@ -31,7 +31,6 @@ import type {
   ProjectGone,
 } from "./projects/project-atoms";
 import type { PutBack } from "./ratings/write-files";
-import type { ReleaseEmpty } from "./releases/release-atoms";
 import type { WatermarkMissing } from "./watermark/watermark";
 import { Cause, Match, Option } from "effect";
 
@@ -52,7 +51,6 @@ export type Failure =
   | NothingPicked
   | NoneFound
   | ProjectGone
-  | ReleaseEmpty
   | PictureMissing
   | WatermarkMissing
   | UnreadablePhoto
@@ -101,7 +99,6 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   PictureMissing: () => "backdrop.missing",
   WatermarkMissing: () => "watermark.missing",
   ProjectGone: () => "failed.projectGone",
-  ReleaseEmpty: () => "failed.releaseEmpty",
   PutBack: () => "rating.putBack",
   // Both are of the workers of this page, and not of a server.
   RpcClientError: () => "failed.engine",

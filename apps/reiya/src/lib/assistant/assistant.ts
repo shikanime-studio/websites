@@ -1,5 +1,7 @@
 import type { AnswersOf } from "@shikanime-studio/mcp/answers";
 import type { Card, CardList } from "@shikanime-studio/reiya-sdk/contract";
+import type { AsyncResult } from "effect/reactivity/AsyncResult";
+import type { Atom } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import {
   failedIn,
@@ -62,69 +64,62 @@ const some = (cards: CardList, search: string | undefined, limit = Usual) => {
 
 const slugOf = ({ href }: Card) => href.split("/").at(-1) ?? "";
 
-export const answersFor = (
-  registry: AtomRegistry,
-): AnswersOf<typeof tools> => ({
-  list_conventions: ({ search, limit }) =>
-    readNow(registry, eventsAtom).pipe(
-      Effect.mapError(failed),
-      Effect.map((all) => {
+const conventionOf = (card: Card) => ({
+  ...outlineOf(card),
+  id: slugOf(card),
+  starts: card.startsAt ?? null,
+});
+
+/** Everything about a convention, or that Reiya does not know it. */
+const readConvention = Effect.fnUntraced(function* (slug: string) {
+  const found = yield* Effect.tryPromise({
+    try: () => getConvention(slug),
+    catch: () => failed({ _tag: "NoAnswer" }),
+  });
+  if (!found) {
+    return yield* cannot(
+      `Reiya knows no convention ${slug}. Use an id from list_conventions.`,
+    );
+  }
+  const { name, days, place, timezone, description, website } = found;
+  return {
+    ...{ id: slug, name, days, place, timezone, description, website },
+    booths: found.booths.map((booth) => ({
+      name: booth.name,
+      items: booth.itemCount,
+    })),
+    merch: found.merch.map(merchOf),
+    page: `${SITE}/events/${slug}`,
+  };
+});
+
+export const answersFor = (registry: AtomRegistry): AnswersOf<typeof tools> => {
+  const read = <E extends { readonly _tag: string }>(
+    cards: Atom<AsyncResult<CardList, E>>,
+  ) => readNow(registry, cards).pipe(Effect.mapError(failed));
+  return {
+    list_conventions: ({ search, limit }) =>
+      Effect.map(read(eventsAtom), (all) => {
         const { total, cards } = some(all, search, limit);
-        return {
-          value: {
-            total,
-            conventions: cards.map((card) => ({
-              ...outlineOf(card),
-              id: slugOf(card),
-              starts: card.startsAt ?? null,
-            })),
-          },
-        };
+        return { value: { total, conventions: cards.map(conventionOf) } };
       }),
-    ),
 
-  get_convention: Effect.fnUntraced(function* ({ convention: slug }) {
-    const found = yield* Effect.tryPromise({
-      try: () => getConvention(slug),
-      catch: () => failed({ _tag: "NoAnswer" }),
-    });
-    if (!found) {
-      return yield* cannot(
-        `Reiya knows no convention ${slug}. Use an id from list_conventions.`,
-      );
-    }
-    const { name, days, place, timezone, description, website } = found;
-    return {
-      value: {
-        ...{ id: slug, name, days, place, timezone, description, website },
-        booths: found.booths.map((booth) => ({
-          name: booth.name,
-          items: booth.itemCount,
-        })),
-        merch: found.merch.map(merchOf),
-        page: `${SITE}/events/${slug}`,
-      },
-    };
-  }),
+    get_convention: ({ convention }) =>
+      Effect.map(readConvention(convention), (value) => ({ value })),
 
-  list_merch: ({ search, limit }) =>
-    readNow(registry, merchsAtom).pipe(
-      Effect.mapError(failed),
-      Effect.map((all) => {
+    list_merch: ({ search, limit }) =>
+      Effect.map(read(merchsAtom), (all) => {
         const { total, cards } = some(all, search, limit);
         return { value: { total, merch: cards.map(merchOf) } };
       }),
-    ),
 
-  find_characters: ({ name, limit }) =>
-    readNow(registry, foundCharactersAtom(name)).pipe(
-      Effect.mapError(failed),
-      Effect.map((all) => {
+    find_characters: ({ name, limit }) =>
+      Effect.map(read(foundCharactersAtom(name)), (all) => {
         const { total, cards } = some(all, undefined, limit);
         return { value: { total, characters: cards.map(outlineOf) } };
       }),
-    ),
-});
+  };
+};
 
 export const answerAssistant = (registry: AtomRegistry) =>
   answering("Reiya", tools, answersFor(registry));

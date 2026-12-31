@@ -30,6 +30,17 @@ type ShaderOverlay = { coverage: Coverage; used: number } & Record<
   never
 >;
 
+/**
+ * A color as a texture keeps it. It is rounded after every overlay, so that it
+ * is the same whether they are drawn in one go or some were drawn before.
+ */
+export const asKept = (color: d.v3f): d.v3f => {
+  "use gpu";
+  const redGreen = std.unpack2x16float(std.pack2x16float(color.xy));
+  const blue = std.unpack2x16float(std.pack2x16float(d.vec2f(color.z, 0)));
+  return d.vec3f(redGreen, blue.x);
+};
+
 /** As many color plugins as `used` has bits. */
 const MostColors = 32;
 
@@ -144,7 +155,7 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
       if (layout.$.range.masked === 1) {
         amount = coverage(i, at, color);
       }
-      color = std.mix(color, developed, amount);
+      color = asKept(std.mix(color, developed, amount));
     }
     return d.vec4f(color, source.w);
   });

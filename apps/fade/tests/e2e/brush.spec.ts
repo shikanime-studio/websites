@@ -96,10 +96,10 @@ test("the mask of any overlay can be shown", async ({ page }) => {
   await press(page, "Exposure", "ArrowLeft");
   // It has been set, to what changes nothing.
   await expect.poll(() => off(page)).toEqual(before.off);
-  await page.getByRole("switch", { name: "Show mask" }).click();
+  await page.getByRole("button", { name: "Show mask" }).click();
   const top = async () => redness((await off(page))[0]!);
   await expect.poll(top).toBeGreaterThan(40);
-  await page.getByRole("switch", { name: "Show mask" }).click();
+  await page.getByRole("button", { name: "Show mask" }).click();
   await expect.poll(() => off(page)).toEqual(before.off);
 });
 

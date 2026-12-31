@@ -139,12 +139,12 @@ test("a photo is rated with the keys that were chosen", async ({ page }) => {
   await addStep(page, "Radial gradient");
   // The key is the photo's, so it waits for that.
   await expect(photo(page, names[0])).toBeVisible();
-  const shown = page.getByRole("switch", { name: "Show mask" });
-  await expect(shown).not.toBeChecked();
+  const shown = page.getByRole("button", { name: "Show mask" });
+  await expect(shown).toHaveAttribute("aria-pressed", "false");
   await page.keyboard.press("o");
-  await expect(shown).not.toBeChecked();
+  await expect(shown).toHaveAttribute("aria-pressed", "false");
   await page.keyboard.press(mask!);
-  await expect(shown).toBeChecked();
+  await expect(shown).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the header says which keys search has now", async ({ page }) => {

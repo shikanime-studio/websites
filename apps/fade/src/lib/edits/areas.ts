@@ -44,13 +44,11 @@ function maskFor(area: PlaceKind, old: Mask): Mask {
 
 function placed(layer: Layer, area: PlaceKind): Layer {
   const { range: old, ...others } = layer;
-  // Which colors it is for can limit a mask further, and is an area alone.
-  const kept = area === "whole" || areaOf(layer) === "range" ? undefined : old;
-  const range = area === "range" ? (old ?? everyColor) : kept;
   return {
     ...others,
     mask: maskFor(area, layer.mask),
-    ...(range && { range }),
+    // An assistant can limit a mask to some colors. What is chosen here is all.
+    ...(area === "range" && { range: old ?? everyColor }),
   };
 }
 

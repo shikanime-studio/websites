@@ -36,6 +36,20 @@ describe("framingOf", () => {
       }),
     );
   });
+
+  // It is written out for every drawing, and the maps of people are large.
+  it("holds only the size of a photo, not what else is known of it", async () => {
+    await fc.assert(
+      fc.property(fc.array(overlay), fc.uint8Array(), (overlays, cover) => {
+        const people = { faces: [], bodies: [], cover };
+        const known = { ...photo, people };
+        const framing = framingOf(overlays, builtinPlugins, known);
+        expect(framing).toStrictEqual(
+          framingOf(overlays, builtinPlugins, photo),
+        );
+      }),
+    );
+  });
 });
 
 /** Any crop of any photo, corrected or bent or neither. */

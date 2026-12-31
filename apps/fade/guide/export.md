@@ -164,19 +164,15 @@ fails is counted, and the others go on.
 
 Anyone with the link can download the photos until it ends. In Transfert you can
 [change or delete it](https://transfert.shikanime.studio/guide/manage-links).
-All the files of one link can be 100 MB together, and at most 50. Photos of a
-project are also kept as a [release](./releases.md), which gets the link once
-you made it. Photos that you don't send are gone from Transfert after a day.
+All the files of one link can be 100 MB together, and at most 50. Photos that you
+don't send are gone from Transfert after a day.
 
 ## Find an export again
 
-In **Versions**, the version you exported [says
-when](./versions.md#see-which-version-you-exported), and whether the photo has
-changed since.
-
-What you export from a project is also kept as a
-[release](./releases.md), with the edits of that moment. You find it in the
-**Library**, under **Releases**.
+In **Versions**, the version you exported [says when](./versions.md#see-which-version-you-exported),
+and whether the photo has changed since. Choose it to see the photo as you sent
+it out, and export it again from there. To find it faster later,
+[pin it](./versions.md).
 
 ## Export to your drive
 

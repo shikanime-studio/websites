@@ -244,11 +244,18 @@ function useEditEntries(): readonly SearchEntry[] {
   const paste = useAtomSet(pasteAtom);
   const canPaste = useAtomValue(canPasteAtom);
   const openBar = useAtomSet(isAskOpenAtom);
-  const { place, change } = usePanels();
+  const { place, panel, change } = usePanels();
+  const { open } = useWorkspace();
   const isPhone = useIsPhone();
   const openAsk = () => {
-    if (isPhone) openBar(true);
-    else change({ _tag: "reveal", place, id: "ask" });
+    if (isPhone) {
+      openBar(true);
+      return;
+    }
+    // The Library has no panel to ask in.
+    const isHere = panel("ask") !== undefined;
+    if (!isHere) open("color");
+    change({ _tag: "reveal", place: isHere ? place : "edit", id: "ask" });
   };
   const choose = useAtomSet(chooseAtom);
   const undoAll = useAtomSet(undoAllAtom);

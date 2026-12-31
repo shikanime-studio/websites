@@ -14,8 +14,11 @@ const never = () => () => {};
  * remembered by the OAuth provider, which goes back to it afterwards.
  */
 export function GoogleButton({
+  returnTo = "/settings",
   onError,
 }: {
+  /** The page of Accounts that they see next. */
+  returnTo?: string;
   onError: (message: string) => void;
 }) {
   const t = useWords();
@@ -34,7 +37,7 @@ export function GoogleButton({
           askAuth(() =>
             authClient.signIn.social({
               provider: "google",
-              callbackURL: "/settings",
+              callbackURL: returnTo,
             }),
           ),
         );

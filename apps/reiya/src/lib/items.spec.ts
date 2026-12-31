@@ -1,8 +1,8 @@
 // @vitest-environment node
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
+import { databaseInMemory } from "../testings/database";
 import { findCharacters, getBestKnownCharacters } from "./items";
-import { databaseInMemory } from "./sources/database-fixture";
 
 // Few letters, so that names begin alike.
 const latin = fc.stringMatching(/^[a-c]{1,5}$/);

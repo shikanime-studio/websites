@@ -6,7 +6,6 @@ import { hasDestinationAtom } from "../../lib/drive/shared-atoms";
 import { Needing } from "../attention/Needing";
 import { DriveStatus } from "./DriveStatus";
 import { ExportStatus } from "./ExportStatus";
-import { KeptRelease } from "./KeptRelease";
 import { SaveHere } from "./SaveHere";
 import { SaveToDrive } from "./SaveToDrive";
 import { SendBack } from "./SendBack";
@@ -36,9 +35,6 @@ export function SaveAndSend() {
           );
         }}
       </Needing>
-      <div role="status" aria-label={t("releases")}>
-        <KeptRelease />
-      </div>
       <div role="status" aria-label={t("export.result")}>
         <ExportStatus />
       </div>

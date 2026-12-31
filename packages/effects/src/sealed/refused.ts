@@ -1,7 +1,7 @@
 import type * as t from "@babel/types";
 import type { Problem, ProblemKind } from "./answer";
 
-/** Ends the work on an effect. The code of the effect can't catch it. */
+/** Ends the work on a plugin. The code of the plugin can't catch it. */
 export class Refused extends Error {
   readonly problem: Problem;
 
@@ -16,6 +16,12 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 export const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
+
+/** Whatever ended the work, as a problem. */
+export const problemFrom = (error: unknown): Problem =>
+  error instanceof Refused
+    ? error.problem
+    : { kind: "failed", message: messageOf(error) };
 
 /** Whoever passes an error on puts it in one of their own. */
 export function firstCause(error: unknown): unknown {
@@ -63,5 +69,5 @@ const Words = /(?=[A-Z])/;
 export const unsupported = (node: t.Node) =>
   refuse(
     node,
-    `An effect can't use this: ${node.type.split(Words).join(" ").toLowerCase()}`,
+    `A plugin can't use this: ${node.type.split(Words).join(" ").toLowerCase()}`,
   );

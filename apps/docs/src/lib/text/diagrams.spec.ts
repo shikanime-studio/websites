@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { saidIn, shownIn } from "../../testings/diagrams";
 import { drawDiagram } from "./diagrams";
-import { saidIn, shownIn } from "./diagrams-fixture";
 
 const files = import.meta.glob<string>(
   ["/docs/**/*.md", "../../../../../packages/*/README.md"],

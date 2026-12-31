@@ -231,23 +231,18 @@ test("an edge makes panels larger, folds them, and brings them back", async ({
   await page.keyboard.press("Enter");
   await expect(button(page, `Select ${name}`)).toBeVisible();
 
+  // The Library has no versions, and the header has no key for them.
   const clock = page
     .getByRole("banner")
     .getByRole("button", { name: "Versions" });
-  // In the Library they have no panel, and open over the photos. The sheet
-  // gives the focus back once it is gone.
   await enter(page, "Library");
-  await clock.click();
-  await expect(versions(page)).toHaveCount(1);
-  await page.keyboard.press("Escape");
-  await expect(versions(page)).toHaveCount(0);
-  await expect(clock).toBeFocused();
-
-  // In Edit, the same key brings their panel back as it was.
-  await enter(page, "Color");
-  await clock.click();
-  await expect(tab(page, "Versions")).toBeFocused();
   await expect(clock).toHaveCount(0);
+  await expect(button(page, "Show Versions")).toHaveCount(0);
+
+  // In Edit, what is left of the panel brings it back as it was.
+  await enter(page, "Color");
+  await expect(clock).toHaveCount(0);
+  await button(page, "Show Versions").click();
   await expect.poll(widthOf).toBeCloseTo(wide, 0);
   await button(page, "Hide Versions").click();
   await button(page, "Show Versions").click();

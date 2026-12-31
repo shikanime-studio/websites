@@ -14,7 +14,6 @@ import { CameraSection } from "../../components/photos/CameraSection";
 import { GeneralSection } from "../../components/photos/GeneralSection";
 import { GroupedFilesSection } from "../../components/photos/GroupedFilesSection";
 import { ProjectSection } from "../../components/projects/ProjectSection";
-import { ReleasesSection } from "../../components/releases/ReleasesSection";
 import { ReshapeSection } from "../../components/reshape/ReshapeSection";
 import { RetouchSection } from "../../components/retouch/RetouchSection";
 import { ScopePanel } from "../../components/scopes/ScopePanel";
@@ -65,11 +64,6 @@ export const ownTools: readonly Tool[] = [
   {
     ...{ id: "project", label: "project", workspaces: ["library"], order: 30 },
     render: () => <ProjectSection />,
-  },
-  {
-    ...{ id: "releases", label: "releases", workspaces: ["library"] },
-    order: 32,
-    render: () => <ReleasesSection />,
   },
   {
     ...{ id: "sort", label: "sort", workspaces: ["library"], order: 34 },

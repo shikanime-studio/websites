@@ -1,8 +1,8 @@
 import { posix } from "node:path";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { id, name } from "../testings/addresses";
 import { addressOf, libraryId, pathOf, resolveLink } from "./addresses";
-import { id, name } from "./addresses-fixture";
 
 describe("addresses", () => {
   it("gives two pages two addresses", async () => {

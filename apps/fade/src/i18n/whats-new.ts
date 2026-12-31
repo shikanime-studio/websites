@@ -54,6 +54,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "What you exported is under Versions",
+        text: "There are no releases to look after any more. The releases of a project become pinned versions of its photos when you open it. Choose one under Versions to see the photo as you exported it.",
+      },
+      fr: {
+        title: "Vos exports sont dans Versions",
+        text: "Il n'y a plus de livraisons à gérer. Celles d'un projet deviennent des versions épinglées de ses photos quand vous l'ouvrez. Choisissez-en une dans Versions pour voir la photo telle que vous l'aviez exportée.",
+      },
+      ja: {
+        title: "書き出した状態は「バージョン」に",
+        text: "リリースはなくなりました。プロジェクトを開くと、これまでのリリースは各写真の固定されたバージョンになります。「バージョン」で選ぶと、書き出したときの見た目に戻ります。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "A red glow around lights",
         text: "Halation adds the glow that cinema film has around lamps, windows and bright edges. Open Modules, choose Halation and press Add. You then find it among the effects.",
       },
@@ -105,15 +122,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Arrange your edits in steps, like layers",
-        text: "A step now works like a layer: all that you change goes into the step you chose, and no new step appears by itself. You decide how to arrange them. Press the plus between two steps to add another there, or change Applies to, and a radial gradient becomes the whole photo or one person, with its edits kept.",
+        text: "A step now works like a layer: all that you change goes into the step you chose, and no new step appears by itself. You decide how to arrange them. Press the plus between two steps to add another there, or change Applies to, and a radial gradient becomes the whole photo or one person, with its edits kept. The bin on a step removes it, and the mask in the bar over the photo keeps in sight what it covers.",
       },
       fr: {
         title: "Organisez vos retouches en étapes, comme des calques",
-        text: "Une étape fonctionne maintenant comme un calque : tout ce que vous changez va dans l'étape choisie, et aucune étape n'apparaît d'elle-même. C'est vous qui les organisez. Appuyez sur le plus entre deux étapes pour en ajouter une à cet endroit, ou changez S'applique à : un dégradé radial devient toute la photo ou une seule personne, et garde ses retouches.",
+        text: "Une étape fonctionne maintenant comme un calque : tout ce que vous changez va dans l'étape choisie, et aucune étape n'apparaît d'elle-même. C'est vous qui les organisez. Appuyez sur le plus entre deux étapes pour en ajouter une à cet endroit, ou changez S'applique à : un dégradé radial devient toute la photo ou une seule personne, et garde ses retouches. La corbeille d'une étape la supprime, et le masque dans la barre sur la photo garde visible ce qu'elle couvre.",
       },
       ja: {
         title: "編集をレイヤーのようにステップで整理",
-        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。並べ方は自由です。ステップの間の「＋」でその場所に追加でき、「適用範囲」を変えれば、円形グラデーションを編集はそのままで写真全体や1人だけに切り替えられます。",
+        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。並べ方は自由です。ステップの間の「＋」でその場所に追加でき、「適用範囲」を変えれば、円形グラデーションを編集はそのままで写真全体や1人だけに切り替えられます。ステップのごみ箱で削除し、写真の上のバーのマスクで適用範囲を表示したままにできます。",
       },
     },
     picture: {
@@ -348,15 +365,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Versions beside the photo, in Export too",
-        text: "Versions has its place on the left of the photo in Edit and now in Export, where the one you choose is the one that is exported. Versions you pinned stand in a box of their own on top. The clock at the top opens it when it is folded. Tabs that don't fit scroll with the wheel or a finger.",
+        text: "Versions has its place on the left of the photo in Edit and now in Export, where the one you choose is the one that is exported. Versions you pinned stand in a box of their own on top. Tabs that don't fit scroll with the wheel or a finger.",
       },
       fr: {
         title: "Les versions à côté de la photo, aussi à l'export",
-        text: "Les versions ont leur place à gauche de la photo dans Retouche, et maintenant dans Export : celle que vous choisissez est celle qui est exportée. Celles que vous épinglez ont leur propre cadre en haut. L'horloge les ouvre quand elles sont repliées. Les onglets qui n'ont pas la place défilent avec la molette ou le doigt.",
+        text: "Les versions ont leur place à gauche de la photo dans Retouche, et maintenant dans Export : celle que vous choisissez est celle qui est exportée. Celles que vous épinglez ont leur propre cadre en haut. Les onglets qui n'ont pas la place défilent avec la molette ou le doigt.",
       },
       ja: {
         title: "バージョンを写真の横に、書き出しでも",
-        text: "バージョンは編集画面で写真の左にあり、書き出し画面にも加わりました。選んだバージョンがそのまま書き出されます。ピン留めしたバージョンは、上の枠にまとまります。たたんであるときは、上の時計で開きます。入りきらないタブは、ホイールや指でスクロールできます。",
+        text: "バージョンは編集画面で写真の左にあり、書き出し画面にも加わりました。選んだバージョンがそのまま書き出されます。ピン留めしたバージョンは、上の枠にまとまります。入りきらないタブは、ホイールや指でスクロールできます。",
       },
     },
     picture: {
@@ -624,23 +641,6 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "Send a release with a link",
-        text: "Open a release in the Library and press Send with a link. The photos go as they looked then. The release keeps the link until it ends, and so does the page of a shared project.",
-      },
-      fr: {
-        title: "Envoyez une livraison avec un lien",
-        text: "Ouvrez une livraison dans la Galerie et appuyez sur Envoyer avec un lien. Les photos partent telles qu'elles étaient. La livraison garde le lien jusqu'à sa fin, tout comme la page d'un projet partagé.",
-      },
-      ja: {
-        title: "リリースをリンクで送る",
-        text: "ライブラリでリリースを開き、「リンクで送る」を押してください。写真はその時の見た目のまま送られます。リンクは期限までリリースに残り、共有プロジェクトのページにも表示されます。",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-30",
-    words: {
-      en: {
         title: "Open the photos of your computer on your phone",
         text: "While Fade is open on both, a new project can use a folder of another device of yours. They go straight from one to the other.",
       },
@@ -718,11 +718,11 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Double-click to rename, right-click for more",
-        text: "Double-click the name of a project, a step, a preset or a layout of yours to change it, or the number of a slider to type a value. A right click on a project, a step, a photo, a version, a release, a preset or a layout shows what you can do.",
+        text: "Double-click the name of a project, a step, a preset or a layout of yours to change it, or the number of a slider to type a value. A right click on a project, a step, a photo, a version, a preset or a layout shows what you can do.",
       },
       fr: {
         title: "Double-cliquez pour renommer, clic droit pour le reste",
-        text: "Double-cliquez sur le nom d'un projet, d'une étape, d'un de vos préréglages ou d'une de vos dispositions pour le changer, ou sur le nombre d'un curseur pour saisir une valeur. Un clic droit sur un projet, une étape, une photo, une version, une livraison, un préréglage ou une disposition montre ce que vous pouvez faire.",
+        text: "Double-cliquez sur le nom d'un projet, d'une étape, d'un de vos préréglages ou d'une de vos dispositions pour le changer, ou sur le nombre d'un curseur pour saisir une valeur. Un clic droit sur un projet, une étape, une photo, une version, un préréglage ou une disposition montre ce que vous pouvez faire.",
       },
       ja: {
         title: "ダブルクリックで名前を変更、右クリックでメニュー",
@@ -1219,23 +1219,6 @@ export const changes: readonly Change[] = [
       ja: {
         title: "バージョンの固定とメモ",
         text: "固定したバージョンは、どのバリエーションを開いていてもリストの先頭に表示されます。どのバージョンにもメモを書けます。",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-30",
-    words: {
-      en: {
-        title: "Go back to what you exported",
-        text: "Each export of a project is kept as a release, with the edits of that day. See what changed since, export it again, or take its edits back.",
-      },
-      fr: {
-        title: "Retrouvez ce que vous avez exporté",
-        text: "Chaque export d'un projet est gardé comme une livraison, avec les retouches du jour. Voyez ce qui a changé depuis, exportez-la à nouveau, ou reprenez ses retouches.",
-      },
-      ja: {
-        title: "書き出した状態に戻る",
-        text: "プロジェクトを書き出すたびに、そのときの編集がリリースとして残ります。その後の変更を確認したり、もう一度書き出したり、編集を元に戻したりできます。",
       },
     },
   },

@@ -74,17 +74,15 @@ All paths are in
 | `src/lib/failures.ts` | the words for each thing that can fail. One without words does not compile |
 | `src/hooks/useWhy.ts` | why something failed, in the language of the reader. Mistakes of ours are logged |
 | `src/lib/attempt.ts` | browser storage that may be full or blocked, where Fade goes on without |
-| `src/lib/export/send-link.ts`    | handing the chosen photos or a release over to Transfert |
+| `src/lib/export/send-link.ts`    | handing the chosen photos over to Transfert         |
+| `src/lib/export/exporting.ts`    | drawing a photo, and marking the version that went out |
+| `src/lib/edits/kept-looks.ts`    | pinning a look that was kept elsewhere. Pure        |
+| `src/lib/projects/old-releases-atoms.ts` | turning the releases of before into pinned versions |
 | `src/lib/export/draw-photo.ts`   | a photo with its edits as a file, on screen or not  |
 | `src/lib/watermark/watermark.ts` | what was chosen for the watermark, and what exports get of it. Pure |
 | `src/lib/watermark/watermark-atoms.ts` | keeping that choice, and the watermark over the photo on screen |
 | `src/lib/watermark/logo.ts` | a chosen picture as a logo that is small enough to keep |
 | `src/lib/watermark/draw-marked.ts` | a photo as a file, with the watermark on it |
-| `src/lib/releases/releases.ts`   | what a release is, and how two of them differ. Pure |
-| `src/lib/releases/releases-store.ts` | keeping releases, and giving them their numbers |
-| `src/lib/releases/release-export.ts` | noting what an export drew, and keeping it as a release |
-| `src/lib/releases/handed-over.ts` | the releases that went to Transfert, and the links that come back |
-| `src/lib/releases/release-atoms.ts` | the list of releases, their pictures, exporting again and taking edits back |
 | `src/lib/drive/drive-sync.ts`    | keeping a folder of the drive like the open one     |
 | `src/lib/drive/drive-effects.ts` | added effects in the drive: what is sent, what is offered. Pure but for the files |
 | `src/lib/drive/drive-effects-atoms.ts` | when to compare them, and what there is to choose |
@@ -212,8 +210,7 @@ All paths are in
 | `fade-projects`          | IndexedDB      | projects, and the pictures on their cards |
 | `fade-effects` | IndexedDB | the code of added effects, and their shaders |
 | `fade-pictures`          | IndexedDB      | photos that edits put behind people, and the logo of the watermark |
-| `fade-releases`          | IndexedDB      | what was exported from each project, with its edits then |
-| `fade-handed-over`       | IndexedDB      | which releases wait for their link from Transfert |
+| `fade-releases`          | IndexedDB      | releases of before, until their photos have them   |
 | `fade-edits`             | IndexedDB      | versions and forks of each photo, for each project |
 | `fade-edits:<photo>`     | `localStorage` | an edit on its way to IndexedDB    |
 | `fade-ratings`           | IndexedDB      | stars and marks that are not in the files yet      |

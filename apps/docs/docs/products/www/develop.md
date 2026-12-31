@@ -10,6 +10,8 @@ code is in
 [`apps/www`](https://github.com/shikanime-studio/websites/tree/main/apps/www).
 It's on TanStack Start with Tailwind, [like the other apps](../shared-parts.md),
 and has the look of Astryx from `@shikanime-studio/design`, as every app has.
+Who is signed in is the menu of the apps too, loaded after the page. To see it,
+start Accounts as well: `pnpm dev` in `apps/accounts`.
 
 ## Before you begin
 

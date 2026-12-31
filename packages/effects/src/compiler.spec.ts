@@ -5,10 +5,18 @@ import { Effect, Layer, Schema } from "effect";
 import { RpcClient } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { askWorker, compileEffect, EffectProblem } from "./compiler";
+import inBetween from "../examples/in-between.ts?raw";
+import { anyRequest } from "./added-action-fixture";
+import {
+  askToAct,
+  askToDescribe,
+  askWorker,
+  compileEffect,
+  EffectProblem,
+} from "./compiler";
 import { MostSource } from "./limits";
 import { anyAnswer } from "./sealed/answer-fixture";
-import { effectIn, serverLayer } from "./sealed/server";
+import { actionIn, changesOf, effectIn, serverLayer } from "./sealed/server";
 
 const protocolOver = (port: MessagePort) =>
   RpcClient.layerProtocolWorker({ size: 1 }).pipe(
@@ -33,7 +41,12 @@ const readRequest = Schema.decodeUnknownOption(
 );
 
 /** Asks a worker that says this, whatever it is asked. */
-const askLiar = (reply: (requestId: unknown) => unknown) => {
+const askLiarFor = (
+  asked: (
+    protocol: ReturnType<typeof protocolOver>,
+  ) => Effect.Effect<unknown, EffectProblem>,
+  reply: (requestId: unknown) => unknown,
+) => {
   const { page, worker } = connectPorts();
   worker.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
     const request = readRequest(data);
@@ -44,8 +57,10 @@ const askLiar = (reply: (requestId: unknown) => unknown) => {
   });
   // It is there as soon as somebody listens.
   page.start = () => worker.postMessage([0]);
-  return askWorker("", protocolOver(page)).pipe(Effect.flip, Effect.runPromise);
+  return asked(protocolOver(page)).pipe(Effect.flip, Effect.runPromise);
 };
+const askLiar = (reply: (requestId: unknown) => unknown) =>
+  askLiarFor((protocol) => askWorker("", protocol), reply);
 
 describe("askWorker", () => {
   it("brings the text there, and what came of it back unchanged", async () => {
@@ -85,6 +100,53 @@ describe("askWorker", () => {
         const problem = await askLiar(() => ({ _tag: "Defect", defect }));
         expect(problem).toMatchObject({ kind: "failed", message: defect });
       }),
+    );
+  });
+});
+
+/** Asks a worker as it is in the seal. */
+const askReal = <A>(
+  asked: (
+    protocol: ReturnType<typeof protocolOver>,
+  ) => Effect.Effect<A, EffectProblem>,
+) => {
+  const { page, worker } = connectPorts();
+  const runner = BrowserWorkerRunner.layerMessagePort(worker);
+  return Effect.gen(function* () {
+    yield* Effect.forkScoped(Layer.launch(serverLayer(runner)));
+    return yield* Effect.result(asked(protocolOver(page)));
+  }).pipe(Effect.scoped, Effect.runPromise);
+};
+
+describe("askToDescribe and askToAct", () => {
+  it("bring there and back what the worker makes of an action", async () => {
+    expect(
+      await askReal((protocol) => askToDescribe(inBetween, protocol)),
+    ).toEqual(Effect.runSync(Effect.result(actionIn(inBetween))));
+    await fc.assert(
+      fc.asyncProperty(anyRequest, async (request) => {
+        expect(
+          await askReal((protocol) => askToAct(inBetween, request, protocol)),
+        ).toEqual(Effect.runSync(Effect.result(changesOf(inBetween, request))));
+      }),
+      { numRuns: 25 },
+    );
+  });
+
+  it("take no answer that leaves a photo out", async () => {
+    await fc.assert(
+      fc.asyncProperty(anyRequest, fc.nat(9), async (request, count) => {
+        fc.pre(count !== request.photos.length);
+        const value = Array.from({ length: count }, () => ({}));
+        const problem = await askLiarFor(
+          (protocol) => askToAct("", request, protocol),
+          (requestId) => ({
+            ...{ _tag: "Exit", requestId, exit: { _tag: "Success", value } },
+          }),
+        );
+        expect(problem).toBeInstanceOf(EffectProblem);
+      }),
+      { numRuns: 25 },
     );
   });
 });

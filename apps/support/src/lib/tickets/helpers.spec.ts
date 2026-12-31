@@ -9,7 +9,7 @@ import { Cause, Effect, Exit, Layer } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { accounts, users } from "../../schema";
-import { openDatabase } from "../database-fixture";
+import { openDatabase } from "../../testings/database";
 import { onlyHelper } from "./helpers";
 import { tellHelpers, tellOfAssigned, tellOfTicket, tellWriter } from "./told";
 

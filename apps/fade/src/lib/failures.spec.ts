@@ -3,9 +3,8 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { failureOf } from "./failures";
 import { ProjectGone } from "./projects/project-atoms";
-import { ReleaseEmpty } from "./releases/release-atoms";
 
-const failures = fc.constantFrom(new ProjectGone(), new ReleaseEmpty());
+const failures = fc.constant(new ProjectGone());
 
 describe("failureOf", () => {
   it("tells what failed, whatever else went wrong next to it", async () => {

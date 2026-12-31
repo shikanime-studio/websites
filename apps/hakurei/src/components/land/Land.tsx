@@ -34,7 +34,7 @@ const scenes: Record<Place, Picture> = {
 export function Land() {
   const words = useWords();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { isFirst, isLast, turn } = useTurns(scrollRef);
+  const turns = useTurns(scrollRef);
   return (
     <section aria-labelledby="land-title" className="land-roll" id="land">
       <div className="head">
@@ -53,42 +53,54 @@ export function Land() {
         <i className="roller" />
         <ol>
           {places.map((place) => (
-            <li key={place}>
-              <div className="slip">
-                <h3 className="written">{words[`land.${place}`]}</h3>
-                <p>{words[`land.${place}.about`]}</p>
-              </div>
-              <Scene
-                picture={scenes[place]}
-                sizes="(max-width: 52rem) 125vw, 107vh"
-              />
-            </li>
+            <Region key={place} place={place} />
           ))}
         </ol>
         <i className="roller" />
       </div>
-      <p className="turns" hidden={!useHydrated()}>
-        <button
-          className="key"
-          disabled={isFirst}
-          onClick={() => {
-            turn("back");
-          }}
-          type="button"
-        >
-          {words["land.previous"]}
-        </button>
-        <button
-          className="key"
-          disabled={isLast}
-          onClick={() => {
-            turn("onward");
-          }}
-          type="button"
-        >
-          {words["land.next"]}
-        </button>
-      </p>
+      <Turns {...turns} />
     </section>
+  );
+}
+
+function Region({ place }: { place: Place }) {
+  const words = useWords();
+  return (
+    <li>
+      <div className="slip">
+        <h3 className="written">{words[`land.${place}`]}</h3>
+        <p>{words[`land.${place}.about`]}</p>
+      </div>
+      <Scene picture={scenes[place]} sizes="(max-width: 52rem) 125vw, 107vh" />
+    </li>
+  );
+}
+
+/** The keys that unroll it, for who does not scroll. */
+function Turns({ isFirst, isLast, turn }: ReturnType<typeof useTurns>) {
+  const words = useWords();
+  return (
+    <p className="turns" hidden={!useHydrated()}>
+      <button
+        className="key"
+        disabled={isFirst}
+        onClick={() => {
+          turn("back");
+        }}
+        type="button"
+      >
+        {words["land.previous"]}
+      </button>
+      <button
+        className="key"
+        disabled={isLast}
+        onClick={() => {
+          turn("onward");
+        }}
+        type="button"
+      >
+        {words["land.next"]}
+      </button>
+    </p>
   );
 }

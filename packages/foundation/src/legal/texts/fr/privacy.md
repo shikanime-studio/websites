@@ -168,8 +168,10 @@ jusqu'à ce qu'un admin l'ait regardé.
 
 Reiya garde votre compte. Si vous l'y autorisez, il vous montre aussi vos
 sorties qui vont à une convention, et n'en garde une copie que sur votre
-appareil. Les autres ne gardent rien sur vous, à part les
-signalements ci-dessous.
+appareil. Le site montre votre photo dans son en-tête : il la demande à Accounts,
+et ne garde une copie de votre nom, de votre adresse et de votre photo que sur
+votre appareil. Links et Docs ne gardent rien sur vous, à part les signalements
+ci-dessous.
 
 ### Assistants
 

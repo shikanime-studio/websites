@@ -260,6 +260,12 @@
   outline-offset: -1px;
 }
 
+/* Someone's long address is cut short on a phone, and does not widen the menu
+   past the side of the window. */
+.astryx-dropdown-menu {
+  max-width: calc(100vw - 1rem);
+}
+
 /* Choices that don't fit beside each other go on in the next line. */
 .astryx-segmented-control {
   flex-wrap: wrap;
@@ -678,8 +684,9 @@ a.studio-cell:hover {
   min-width: var(--size-element-sm, 1.75rem);
 }
 
-/* Keys that are easy to touch need all of the narrowest phones. */
-@media (max-width: 359.98px) {
+/* Keys that are easy to touch need all of a narrow phone, once the warning sign
+   is there too. */
+@media (max-width: 379.98px) {
   .studio-header__actions,
   .studio-header__group {
     gap: 0;

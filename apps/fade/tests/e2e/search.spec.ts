@@ -70,13 +70,13 @@ test("photos, versions, steps and panels are found by name", async ({
     .toBeGreaterThan(width / 2);
 });
 
-const searchField = (page: Page) =>
+const field = (page: Page) =>
   page.getByRole("dialog", { name: "Search" }).getByRole("combobox");
 
 /** Types into the search without choosing anything. */
 async function lookFor(page: Page, query: string) {
   await page.keyboard.press("Control+k");
-  await searchField(page).fill(query);
+  await field(page).fill(query);
 }
 
 /** Whether the line on the page is around this, give or take its own room. */
@@ -112,9 +112,9 @@ test("a result is pointed at where it is, before and after it is chosen", async 
   await lookFor(page, "exposure");
   await expectPointed(page, slider(page, "Exposure"), "marked");
   // Behind a tab, and on another page.
-  await searchField(page).fill("grain size");
+  await field(page).fill("grain size");
   await expectPointed(page, groupTab(page, "Effects"), "marked");
-  await searchField(page).fill("export");
+  await field(page).fill("export");
   const exporting = page
     .getByRole("banner")
     .getByRole("link", { name: "Export", exact: true, includeHidden: true });
@@ -137,6 +137,16 @@ test("a result is pointed at where it is, before and after it is chosen", async 
   await search(page, "versions");
   const panel = page.getByRole("region", { name: "Versions", exact: true });
   await expectPointed(page, panel, "chosen");
+});
+
+test("asking for an edit is found in the Library, and opens in Edit", async ({
+  page,
+}) => {
+  await enter(page, "Library");
+  await search(page, "ask for an edit");
+  await expect(
+    page.getByRole("tab", { name: "Ask", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
 });
 
 test("nothing happens when the search is closed", async ({ page }) => {

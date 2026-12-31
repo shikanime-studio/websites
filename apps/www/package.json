@@ -21,9 +21,12 @@
   },
   "dependencies": {
     "@astryxdesign/core": "catalog:runtime",
+    "@effect/atom-react": "catalog:runtime",
+    "@shikanime-studio/accounts-sdk": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",
     "@shikanime-studio/offline": "workspace:*",
+    "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/telemetry": "workspace:*",
     "@tanstack/react-router": "catalog:runtime",
     "@tanstack/react-start": "catalog:runtime",

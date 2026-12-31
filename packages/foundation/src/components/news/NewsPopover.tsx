@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from "react";
-import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { BellIcon } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { PanelBubble } from "@shikanime-studio/design/panel-bubble";
 import { useRef } from "react";
 
 /** The bell, at one place in every header, and what it opens. */
@@ -56,7 +56,7 @@ export function NewsPopover({
         </header>
         {children}
       </div>
-      <Tooltip anchorRef={keyRef} content={words.news} />
+      <PanelBubble keyRef={keyRef} label={words.news} />
     </>
   );
 }

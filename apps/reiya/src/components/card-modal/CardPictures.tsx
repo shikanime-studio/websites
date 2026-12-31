@@ -29,18 +29,7 @@ export function CardPictures({
           <NoPicture title={title} className="aspect-3/2" />
         )}
         {images.map((image) => (
-          <div
-            key={image.src}
-            className="relative w-full overflow-hidden bg-body"
-          >
-            <img
-              src={image.src}
-              width={image.width}
-              height={image.height}
-              alt={title}
-              className="h-auto w-full object-contain"
-            />
-          </div>
+          <WholePicture key={image.src} image={image} title={title} />
         ))}
       </div>
 
@@ -61,6 +50,26 @@ export function CardPictures({
           variant="secondary"
         />
       </div>
+    </div>
+  );
+}
+
+function WholePicture({
+  image: { src, width, height },
+  title,
+}: {
+  image: Card["images"][number];
+  title: string;
+}) {
+  return (
+    <div className="relative w-full overflow-hidden bg-body">
+      <img
+        src={src}
+        width={width}
+        height={height}
+        alt={title}
+        className="h-auto w-full object-contain"
+      />
     </div>
   );
 }
