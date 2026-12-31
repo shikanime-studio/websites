@@ -2,9 +2,8 @@ import { Schema } from "effect";
 import { ProjectRoleSchema } from "./roles";
 
 /**
- * Projects, which the apps of the studio share: a name, its people, and what
- * each of them may do. What a project is about, and its files, belong to the
- * apps, which know it by its id.
+ * A project of Fade as its server knows it: a name, its people, and what each of
+ * them may do. Its photos and edits are files, in a box of its owner.
  */
 
 /** Everyone is known by their id in Accounts, the `accountId` of an app. */
@@ -44,7 +43,7 @@ export const ProjectWithPeopleSchema = Schema.Struct({
 export type ProjectWithPeople = typeof ProjectWithPeopleSchema.Type;
 
 /**
- * With an id of its own choice an app can ask again when no answer came, and
+ * With an id of its own choice a page can ask again when no answer came, and
  * still makes one project.
  */
 export const NewProjectSchema = Schema.Struct({
@@ -65,7 +64,7 @@ export class NotAllowedInProject extends Schema.TaggedError<NotAllowedInProject>
   {},
 ) {}
 
-/** Not in the project, or someone who does not use the app that asks. */
+/** They are not in the project. */
 export class PersonNotFound extends Schema.TaggedError<PersonNotFound>()(
   "PersonNotFound",
   {},

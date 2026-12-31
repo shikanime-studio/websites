@@ -16,7 +16,6 @@ import {
   ProjectWithPeopleSchema,
   TooMany,
 } from "./project";
-import { ProjectReleaseSchema, SentReleaseSchema } from "./releases";
 import { GivenRoleSchema, ProjectRoleSchema } from "./roles";
 import {
   MarketSchema,
@@ -62,8 +61,6 @@ const ProjectPageSchema = Schema.Struct({
   ...ProjectWithPeopleSchema.fields,
   role: ProjectRoleSchema,
   invited: Schema.Array(InvitedSchema),
-  /** What was sent of its photos and can still be had, the latest first. */
-  releases: Schema.Array(ProjectReleaseSchema),
   /** Which of its people is asking. */
   you: Schema.String,
 });
@@ -171,10 +168,6 @@ const people = RpcGroup.make(
   Rpc.make("deleteProject", {
     payload: Schema.Struct(inProject),
     error: ChangeError,
-  }),
-  Rpc.make("keepRelease", {
-    payload: Schema.Struct({ ...inProject, release: SentReleaseSchema }),
-    error: Schema.Union([ChangeError, TooMany]),
   }),
   Rpc.make("changeRole", {
     payload: Schema.Struct({ ...person, role: GivenRoleSchema }),

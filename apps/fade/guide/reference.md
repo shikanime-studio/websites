@@ -16,7 +16,7 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 | ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Crop                                  | Frame   | sides, shape, straightening, quarter turns, mirroring                                                                            |
 | Lens                                  | Frame   | distortion, dark corners and color fringes, from the RAW file's own data                                                         |
-| Retouch                               | Frame   | heals spots, finds [blemishes](./retouch-people.md#cover-blemishes-and-lint), copies another place over them, or [removes objects](./edit-photos.md#remove-an-object) |
+| Retouch                               | Frame   | heals spots, finds [blemishes](./retouch-people.md#cover-blemishes-and-lint), copies another place over them, or removes [objects](./edit-photos.md#remove-an-object) and [people in the background](./retouch-people.md#remove-people-in-the-background) |
 | Shape                                 | Frame   | [pushes, enlarges or shrinks](./edit-photos.md#change-a-shape-by-hand) what a stroke goes over                            |
 | Light                                 | Color   | exposure, contrast, highlights, shadows, whites, blacks                                                                          |
 | Color wheels                          | Color   | lift, gamma, gain and offset: a hue and a brightness for the blacks, what's between, the whites, and everything                  |
@@ -31,6 +31,8 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 | Whiten                                | Effects | [whiter eyes and teeth](./retouch-people.md#change-eyes-teeth-and-makeup)                                                 |
 | Recolor                               | Effects | [another color for hair or clothes](./retouch-people.md#change-the-color-of-hair-and-clothes)                             |
 | Makeup                                | Effects | [a color on lips, cheeks, eyelids or eyebrows](./retouch-people.md#change-eyes-teeth-and-makeup)                          |
+| Wig                                   | Effects | [less plastic shine and fewer loose strands](./retouch-people.md#fix-a-wig)                                                      |
+| Relight                               | Effects | [a lamp in the scene](./retouch-people.md#relight-the-scene), in front of people or behind them                                  |
 | Face shape                            | Effects | [the width of faces, and how large eyes, nose and mouth are](./retouch-people.md#change-the-shape-of-faces)               |
 | Body shape                            | Effects | [the width of shoulders, waist, hips, arms and legs](./retouch-people.md#change-the-shape-of-bodies)                      |
 | Backdrop                              | Effects | [a color, a photo or a blur](./retouch-people.md#change-the-backdrop) behind people                                       |

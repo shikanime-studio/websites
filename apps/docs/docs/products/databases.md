@@ -30,7 +30,6 @@ flowchart LR
     FA[account]
     FP[project]
     FM[project_member]
-    FR[project_release]
   end
   subgraph R["reiya"]
     RA[account]
@@ -55,7 +54,6 @@ flowchart LR
   UT -->|writer_account_id, helper_account_id| AU
   FA -->|account_id| AU
   FM -->|person_id| AU
-  FR -->|transfer_id| TT
   SF -->|project_id| FP
   TT -->|sent_with| AC
   SD -->|transfer_id| TT
@@ -64,8 +62,8 @@ flowchart LR
 
 The studio site, Links and Docs have no database. Fade's knows who is
 signed in, the projects that people share, and the effects and presets that they
-send to the marketplace. Photos and edits stay on the device or in the drive of
-Transfert.
+send to the marketplace. Photos and edits stay on the device or in a box of
+Boites.
 
 Projects were in Accounts before, and kept their ids.
 
@@ -100,9 +98,6 @@ which may be gone, so the code that reads it handles that.
 | `sortie_project.project_id` in Sorties    | `project.id` of Fade           | the row stays, and the link leads to a project without its shared part |
 | `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | they are not led to the project |
 | `project_member.person_id` in Fade | `user.id` of Accounts | the row stays, with the name that it was given |
-| `project_release.sender_id` in Fade | `user.id` of Accounts | the row stays, with the name that it was given |
-| `project_release.transfer_id` in Fade | `transfer.id` of Transfert | the row stays until the link would have ended, as Transfert doesn't tell |
-| `project.made_with` in Fade | `oauth_client.client_id` of Accounts | the project stays |
 | `transfer.sent_with` in Transfert          | `oauth_client.client_id` of Accounts | the transfer stays |
 | `news.client_id`, `muted_app.client_id` in Accounts | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |
 | `sortie_delivery.transfer_id` in Sorties | `transfer.id` of Transfert | the row stays, as Transfert doesn't tell |
@@ -219,10 +214,9 @@ gone. See [Boites architecture](./boites/architecture.md#the-data).
 
 | Table                | Holds                                             | Goes away                 |
 | -------------------- | ------------------------------------------------- | ------------------------- |
-| `project`            | a shared project: its name, and the app it is from | when its owner deletes it |
+| `project`            | a synced or shared project: its name             | when its owner deletes it |
 | `project_member`     | who is in it, and what they may do                | with `project`            |
 | `project_invitation` | an address that is invited                        | with `project`, or in 14 days |
-| `project_release`    | a link with finished photos that were sent from it | with `project`, or after the link ended |
 | `shared_module`      | an effect or a preset that someone shares, and whether it is still offered | with `user` |
 | `shared_module_version` | it as it was sent once, and what an admin said | with `shared_module`, or `user` |
 | `shared_module_report` | what someone found wrong with it, until an admin looked | with `shared_module`, or `user` |

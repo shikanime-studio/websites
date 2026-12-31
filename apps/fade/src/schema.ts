@@ -17,18 +17,16 @@ import {
 
 export { accounts, rateLimits, sessions, users, verifications };
 
-/** What people share: a name, and who may do what. Files are Transfert's. */
+/** What people share: a name, and who may do what. Its photos are in Boites. */
 export const projects = sqliteTable("project", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
-  /** The app that made it, by its id in Accounts, or null for Fade itself. */
-  madeWith: text("made_with"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
 
 /**
- * Who is in a project. Another app can put someone in who never opened Fade, so
- * they are known by their id in Accounts, and not by a row of `user`.
+ * Who is in a project, by their id in Accounts. Some never opened Fade, and have
+ * no row of `user`: other apps could put people in before.
  */
 export const projectMembers = sqliteTable(
   "project_member",
@@ -77,30 +75,6 @@ export const projectInvitations = sqliteTable(
     uniqueIndex("project_invitation_address").on(table.projectId, table.email),
     index("project_invitation_email").on(table.email),
   ],
-);
-
-/**
- * Photos of a project that were sent with a link. The photos are Transfert's,
- * under the same id, and the row goes once the link has ended.
- */
-export const projectReleases = sqliteTable(
-  "project_release",
-  {
-    projectId: text("project_id")
-      .notNull()
-      .references(() => projects.id, { onDelete: "cascade" }),
-    transferId: text("transfer_id").notNull(),
-    /** What the sender counts and calls it. */
-    number: integer("number").notNull(),
-    name: text("name"),
-    photoCount: integer("photo_count").notNull(),
-    /** Their id in Accounts, and their name while Fade knows no other. */
-    senderId: text("sender_id").notNull(),
-    senderName: text("sender_name").notNull(),
-    sentAt: integer("sent_at", { mode: "timestamp" }).notNull(),
-    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
-  },
-  (table) => [primaryKey({ columns: [table.projectId, table.transferId] })],
 );
 
 /**
@@ -197,7 +171,6 @@ export interface Schema extends Record<string, unknown> {
   projects: typeof projects;
   projectMembers: typeof projectMembers;
   projectInvitations: typeof projectInvitations;
-  projectReleases: typeof projectReleases;
   sharedModules: typeof sharedModules;
   sharedModuleVersions: typeof sharedModuleVersions;
   sharedModuleReports: typeof sharedModuleReports;

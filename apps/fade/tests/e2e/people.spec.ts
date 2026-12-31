@@ -207,7 +207,7 @@ test("it can be switched off, and says so where it is missed", async ({
   await expect(said(page)).toContainText("switched off");
   await expect(people(page).getByRole("combobox")).toBeDisabled();
   await expect(
-    people(page).getByRole("checkbox", { name: "Hair" }),
+    people(page).getByRole("checkbox", { name: "Hair", exact: true }),
   ).toBeDisabled();
   const told = await troubleWith(page, "This photo uses");
   await told.getByRole("button", { name: "Switch on" }).click();
@@ -230,9 +230,11 @@ test.describe("on a phone", () => {
     await expect(slider(page, "Exposure")).toBeVisible();
     await addStep(page, "People");
     await found(page);
-    await people(page).getByRole("checkbox", { name: "Hair" }).tap();
+    await people(page)
+      .getByRole("checkbox", { name: "Hair", exact: true })
+      .tap();
     await expect(
-      people(page).getByRole("checkbox", { name: "Hair" }),
+      people(page).getByRole("checkbox", { name: "Hair", exact: true }),
     ).not.toBeChecked();
     const width = await page.evaluate(
       () => document.documentElement.scrollWidth,

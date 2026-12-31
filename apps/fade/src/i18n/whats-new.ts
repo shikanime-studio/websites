@@ -1,9 +1,11 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
+import cosplay from "../../guide/images/cosplay.webp";
 import editing from "../../guide/images/editing.webp";
 import exporting from "../../guide/images/export.webp";
 import gradient from "../../guide/images/gradient.webp";
 import group from "../../guide/images/group.webp";
+import headToHead from "../../guide/images/head-to-head.webp";
 import libraryPanels from "../../guide/images/library-panels.webp";
 import library from "../../guide/images/library.webp";
 import modules from "../../guide/images/modules.webp";
@@ -49,6 +51,56 @@ export const changes: readonly Change[] = [
         en: "The bar over a photo, with the hand in use beside the arrow.",
         fr: "La barre sur une photo, avec la main active à côté de la flèche.",
         ja: "写真の上のバー。矢印の隣で手のひらが使われています。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Edits for cosplay photos",
+        text: "Press Add step, then Cosplay, to fix a wig or relight the scene. Heal spots has a button that removes people in the background. In Modules, press Cosplay for a glow on props, light rays, embers, mist and anime shading.",
+      },
+      fr: {
+        title: "Des retouches pour les photos de cosplay",
+        text: "Ajouter une étape, puis Cosplay, permet maintenant de corriger une perruque ou de rééclairer la scène. Un bouton de Corriger des défauts efface les personnes à l'arrière-plan. Dans Modules, Cosplay réunit une lueur pour les accessoires, des rayons de lumière, des braises, de la brume et un rendu d'anime.",
+      },
+      ja: {
+        title: "コスプレ写真のための補正",
+        text: "「ステップを追加」の「コスプレ」で、ウィッグを整えたり、シーンの光を作り直したりできます。「スポットを修正」には、背景の人物を消すボタンがあります。「モジュール」で「コスプレ」を押すと、小道具の光、光線、火の粉、霧、アニメ調の効果が見つかります。",
+      },
+    },
+    picture: {
+      src: cosplay,
+      alt: {
+        en: "The modules for cosplay, each shown on a photo of a figurine before and after",
+        fr: "Les modules pour le cosplay, chacun montré avant et après sur la photo d'une figurine",
+        ja: "コスプレ向けのモジュール。フィギュアの写真で、それぞれの前後を比べられる",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Put your photos against each other",
+        text: "The Library has three new views to choose photos. See them large, one at a time. Put two head to head, and the better one meets the next. Or see several at once and drop the weak ones. Press the icon beside the filter to change the view.",
+      },
+      fr: {
+        title: "Mettez vos photos face à face",
+        text: "La Galerie a trois nouvelles vues pour choisir vos photos. Regardez-les en grand, une par une. Mettez-en deux face à face, et la meilleure rencontre la suivante. Ou voyez-en plusieurs à la fois et écartez les moins bonnes. Appuyez sur l'icône à côté du filtre pour changer de vue.",
+      },
+      ja: {
+        title: "写真どうしを比べて選ぶ",
+        text: "ライブラリに、写真を選ぶための表示が3つ加わりました。1枚ずつ大きく見る、2枚を対決させて良いほうを次の写真と比べる、何枚かをまとめて見て弱い写真を外す、の3つです。フィルターの横のアイコンで切り替えます。",
+      },
+    },
+    picture: {
+      src: headToHead,
+      alt: {
+        en: "Two photos side by side in the Library, with Neither and Both under them",
+        fr: "Deux photos côte à côte dans la Galerie, avec Aucune et Les deux en dessous",
+        ja: "ライブラリで2枚の写真が並び、その下に「どちらも不採用」と「どちらも採用」がある",
       },
     },
   },
