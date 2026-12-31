@@ -17,7 +17,7 @@ test("someone who came along before is found by name, and anyone by address", as
   const outsider = `${(await generated("guest", word)).toLowerCase()}@example.org`;
   const host = await person(browser, hostName!);
   const friend = await person(browser, friendName!);
-  const link = await plan(host, { kind: "Outing", title: title! });
+  const link = await plan(host, { title: title! });
   await friend.page.goto(link);
   await whenAlive(friend.page);
   await friend.page.getByRole("button", { name: "Join", exact: true }).click();
@@ -62,7 +62,6 @@ test("nobody learns of people from the sorties of others", async ({
   const host = await person(browser, await generated("host", word));
   const friend = await person(browser, await generated("friend", word));
   const link = await plan(host, {
-    kind: "Outing",
     title: "Tea",
     guests: "hana@example.com",
   });

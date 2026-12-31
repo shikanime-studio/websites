@@ -4,7 +4,7 @@ import {
   formatDay,
   formatDuration,
   formatInterval,
-  formatShootDate,
+  formatSortieDate,
   formatTime,
   formatTimestamp,
 } from "./format";
@@ -52,15 +52,15 @@ const timesIn = (text: string) =>
 
 afterEach(() => vi.unstubAllEnvs());
 
-describe("formatShootDate", () => {
+describe("formatSortieDate", () => {
   it("shows the day and the time that were written, wherever it is read", async () => {
     await fc.assert(
       fc.property(reads, locales, styles, ({ wall, here }, locale, style) => {
         vi.stubEnv("TZ", here);
         const [date = "", time = ""] = wall.split("T");
-        const timed = formatShootDate(wall, locale, style);
+        const timed = formatSortieDate(wall, locale, style);
         expect(timesIn(timed)).toEqual([time]);
-        const whole = formatShootDate(date, locale, style);
+        const whole = formatSortieDate(date, locale, style);
         expect(timesIn(whole)).toEqual([]);
         for (const text of [timed, whole]) {
           expect(numbersIn(text)).toContain(Number(date.slice(8)));
@@ -73,7 +73,7 @@ describe("formatShootDate", () => {
     await fc.assert(
       fc.property(walls, locales, (wall, locale) => {
         const month = formatDay(wall.slice(0, 10), locale, { month: "long" });
-        expect(formatShootDate(wall, locale, "long")).toContain(month);
+        expect(formatSortieDate(wall, locale, "long")).toContain(month);
       }),
     );
   });
@@ -81,7 +81,7 @@ describe("formatShootDate", () => {
   it("leaves what is no date as it is", async () => {
     await fc.assert(
       fc.property(fc.stringMatching(/^[a-z -]*$/), locales, (text, locale) => {
-        expect(formatShootDate(text, locale)).toBe(text);
+        expect(formatSortieDate(text, locale)).toBe(text);
       }),
     );
   });

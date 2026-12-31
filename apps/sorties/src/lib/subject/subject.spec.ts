@@ -96,7 +96,6 @@ describe("draftFor", () => {
           asked._tag === "Success" && asked.success,
         );
         expect(taken).toMatchObject({
-          kind: "outing",
           subjects: [about],
           locationName: known.place ?? "",
           timezone: known.timezone ?? "Europe/Paris",

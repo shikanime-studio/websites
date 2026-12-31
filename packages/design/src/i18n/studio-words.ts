@@ -112,7 +112,7 @@ const en = {
   newsEmail: "By email",
   newsEmailRefused: "We can't send emails to your address yet.",
   newsEmailUnverified: "Your address has to be verified first.",
-  "news.sorties": "Requests, dates and photos",
+  "news.sorties": "Dates, files and who has arrived",
   "news.transfert": "When your files are downloaded",
   whatsNew: "News",
   whatsNewLede: "What you can do now, and what we are making for you.",
@@ -267,7 +267,7 @@ export const studioWords = {
     newsEmailRefused:
       "Nous ne pouvons pas encore envoyer d'e-mails à votre adresse.",
     newsEmailUnverified: "Votre adresse doit d'abord être vérifiée.",
-    "news.sorties": "Demandes, dates et photos",
+    "news.sorties": "Dates, fichiers et arrivées",
     "news.transfert": "Quand vos fichiers sont téléchargés",
     whatsNew: "Nouveautés",
     whatsNewLede:
@@ -414,7 +414,7 @@ export const studioWords = {
     newsEmail: "メール",
     newsEmailRefused: "このアドレスにはまだメールを送信できません。",
     newsEmailUnverified: "先にアドレスの確認が必要です。",
-    "news.sorties": "依頼、日程、写真",
+    "news.sorties": "日程、ファイル、到着",
     "news.transfert": "ファイルがダウンロードされたとき",
     whatsNew: "新着情報",
     whatsNewLede: "いまできるようになったことと、これからのご案内です。",

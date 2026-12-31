@@ -6,7 +6,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import * as schema from "../../schema";
 import { SITE } from "../config";
-import { Database, membersOf, statusOnceDated } from "../database";
+import { Database, membersOf } from "../database";
 import { sortieNews, Teller } from "../news/news";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../scopes";
 import { sortieBy } from "../sortie/find";
@@ -436,7 +436,6 @@ export const chooseDate = Effect.fnUntraced(function* (
       .update(schema.sorties)
       .set({
         startsLocal,
-        status: statusOnceDated(sortie.status),
         dateChosenAt: new Date(now),
         googleEventId: null,
         googleEventUrl: null,

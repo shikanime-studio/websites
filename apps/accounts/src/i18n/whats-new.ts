@@ -26,15 +26,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Choose your handle",
-        text: "One name for you in every app. Choose it in your profile. Your public page in Sorties is at this name.",
+        text: "One name for you in every app. Choose it in your profile.",
       },
       fr: {
         title: "Choisissez votre identifiant",
-        text: "Un seul nom pour vous dans toutes les apps. Choisissez-le dans votre profil. Votre page publique dans Sorties est à ce nom.",
+        text: "Un seul nom pour vous dans toutes les apps. Choisissez-le dans votre profil.",
       },
       ja: {
         title: "ユーザー名を決める",
-        text: "すべてのアプリで使う、あなただけの名前です。プロフィールで決められます。Sorties の公開ページのアドレスになります。",
+        text: "すべてのアプリで使う、あなただけの名前です。プロフィールで決められます。",
       },
     },
   },

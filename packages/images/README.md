@@ -104,6 +104,26 @@ const overlay = {
 | `sharpen` | sharpening, everywhere or on edges only |
 | `pixelSort` | sorts runs of pixels by brightness |
 
+### What is remembered
+
+A frame is not drawn from the start each time. While a slider moves, all that
+comes before it in the graph stays the same, so the engine keeps the last picture
+that did not change and goes on from there. That works inside a step with many
+edits too, and in the branches of a split.
+
+- A picture goes by what it is made of (`graph/memory.ts`): the photo, its frame,
+  and each edit up to there. No edit has to say what it made old. Undoing goes
+  back to a picture that is still there.
+- `graph/drawing.ts` finds the last picture that is kept, draws the rest, and
+  keeps the last one that the drawings before went through as well.
+- At most 256 MB of pictures are kept, and six large ones. The ones that were
+  not used for longest go first. An export lets go of all of them, and so does a
+  graphics card without room.
+- What follows the edit that changes is drawn again, as it starts from another
+  picture. So the first of many heavy edits is still the slowest to change.
+
+A drawing that says `once` keeps nothing.
+
 ### Writing a plugin
 
 A color plugin changes a pixel from its own color. All of them are fused into
@@ -135,7 +155,9 @@ than in an export. `scale` and `photo` say by how much, so that both look alike.
 
 The engine lays what a pass draws over the picture through the mask. A pass that
 has to know where that is, such as `backdrop.ts`, which must not mix people into
-the backdrop, calls `mask()` for a picture of it.
+the backdrop, calls `mask()` for a picture of it, and says so with
+`looksAtMask`. What a pass draws is remembered, so it may only go by what it is
+given: no clock, and nothing from an earlier drawing.
 
 An overlay can name another `picture`, and a pass is then given that. Load it as
 any photo, and say in the options of a drawing which name stands for which loaded

@@ -14,7 +14,7 @@ import { useWhy } from "./useWhy";
 const mode = { mode: "promiseExit" } as const;
 
 /** Says more of a sortie that exists, and whether that worked. */
-export function useDetailCalls({ id, token }: { id: string; token: string }) {
+export function useDetailCalls(token: string) {
   const t = useWords();
   const why = useWhy();
   const toast = useToast();
@@ -22,7 +22,7 @@ export function useDetailCalls({ id, token }: { id: string; token: string }) {
   const [isBusy, setIsBusy] = useState(false);
   const setNotes = useAtomSet(Client.mutation("setNotes"), mode);
   const setGuests = useAtomSet(Client.mutation("setGuests"), mode);
-  const reactivityKeys = [{ plan: [token] }, { sortie: [id] }, "sorties"];
+  const reactivityKeys = [{ plan: [token] }, "sorties"];
 
   const settle = async (
     call: Promise<Exit.Exit<void, CallError>>,

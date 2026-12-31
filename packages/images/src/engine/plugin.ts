@@ -271,7 +271,7 @@ export interface PassInput<P extends Params> {
    * How much of the drawing is let through where, from 0 to 1 in the first
    * channel, whatever the opacity. That is done afterwards for every plugin, so
    * only one that has to know what is around the mask needs it. It is drawn
-   * when it is asked for.
+   * when it is asked for, which only a plugin that `looksAtMask` may do.
    */
   readonly mask: () => WorkingTexture;
   /** The one that the overlay names, if it does and it is there. */
@@ -289,6 +289,11 @@ export interface PassPlugin<P extends Params = Params> extends PluginBase<P> {
   readonly reach?: (
     drawn: Pick<PassInput<P>, "params" | "photo" | "scale">,
   ) => Size;
+  /**
+   * Whether it asks for the mask. What it draws is otherwise kept while the mask
+   * is moved. It may go by nothing else than what `PassInput` gives it.
+   */
+  readonly looksAtMask?: true;
   /** Called once per device, the first time the effect is used. */
   readonly create: (root: TgpuRoot) => (pass: PassInput<P>) => void;
 }

@@ -1,11 +1,37 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 import chooseDate from "../../guide/images/choose-date.webp";
+import dateSet from "../../guide/images/date-set.webp";
 import join from "../../guide/images/join.webp";
 import plan from "../../guide/images/plan.webp";
 
 /** What changed in Sorties, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Every sortie works the same way",
+        text: "Choose a date and a place, see who is coming, find each other on the day, and send files. Everyone on a sortie can now send them. Photoshoots have become sorties like any other, with their people and their photos. Public pages and Edit in Fade are gone.",
+      },
+      fr: {
+        title: "Toutes les sorties fonctionnent pareil",
+        text: "Choisissez une date et un lieu, voyez qui vient, retrouvez-vous le jour J et envoyez des fichiers\u00A0: tous les participants peuvent maintenant en envoyer. Les shootings sont devenus des sorties comme les autres, avec leurs participants et leurs photos. Les pages publiques et Retoucher dans Fade ont disparu.",
+      },
+      ja: {
+        title: "どの予定も同じ使い方に",
+        text: "日程と場所を決めて、参加者を確かめ、当日に合流し、ファイルを送る。ファイルは参加者全員が送れるようになりました。撮影も、参加者と写真をそのままに、ほかと同じ予定になりました。公開ページと「Fade で編集」はなくなりました。",
+      },
+    },
+    picture: {
+      src: dateSet,
+      alt: {
+        en: "The page of a sortie, with its date and who is coming.",
+        fr: "La page d'une sortie, avec sa date et les participants.",
+        ja: "日程と参加者が表示された予定のページ。",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {
@@ -27,23 +53,6 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-30",
     words: {
       en: {
-        title: "Edit the photos of a sortie in Fade",
-        text: "Press Edit in Fade beside the photos you sent. They go in a project where they stay after the link has ended. Finished photos that you send from there show in Files, for everyone on the sortie.",
-      },
-      fr: {
-        title: "Retouchez les photos d'une sortie dans Fade",
-        text: "Appuyez sur Retoucher dans Fade à côté des photos que vous avez envoyées. Elles vont dans un projet où elles restent après la fin du lien. Les photos finies que vous envoyez de là apparaissent dans Fichiers, pour tous les participants.",
-      },
-      ja: {
-        title: "予定の写真を Fade で編集",
-        text: "送った写真の横にある「Fade で編集」を押すと、写真がプロジェクトに入り、リンクの期限が過ぎても残ります。そこから送った完成写真は「ファイル」に表示され、参加者全員が見られます。",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-30",
-    words: {
-      en: {
         title: "Everything on the page of a sortie",
         text: "Files, notes and finding each other are no longer folded away under More. Each part has an icon, and the agenda comes first when you look for a date.",
       },
@@ -54,23 +63,6 @@ export const changes: readonly Change[] = [
       ja: {
         title: "予定のページにすべてを表示",
         text: "ファイル、メモ、当日の地図は「その他」の中ではなく、ページにそのまま表示されます。項目ごとにアイコンがつき、日程を探すときは予定表が最初に出ます。",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-30",
-    words: {
-      en: {
-        title: "Your page uses your studio handle",
-        text: "The handle of your page is now the one of your account, the same in every app. Your page stays where it is until you change it in Accounts.",
-      },
-      fr: {
-        title: "Votre page utilise votre identifiant du studio",
-        text: "L'identifiant de votre page est maintenant celui de votre compte, le même dans toutes les apps. Votre page reste à la même adresse tant que vous ne le changez pas dans Accounts.",
-      },
-      ja: {
-        title: "ページのアドレスがアカウントのユーザー名に",
-        text: "ページのユーザー名は、すべてのアプリ共通のアカウントのユーザー名になりました。Accounts で変更するまで、ページのアドレスは変わりません。",
       },
     },
   },

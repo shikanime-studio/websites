@@ -1,16 +1,10 @@
 import { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
 import {
   AccountsAway,
-  AlreadyAnswered,
-  FadeAway,
-  FadeFull,
   Field,
-  InviteOver,
-  NoPhotographer,
   NotAllowed,
   NotConnected,
   NotOffered,
-  NotTakingRequests,
   SortieNotFound,
   StudioFull,
   SubjectAway,
@@ -29,15 +23,10 @@ const status = fc.option(fc.integer({ min: 400, max: 599 }));
 const failures = fc.oneof(
   fc.constantFrom(
     new AccountsAway({ cause: "down" }),
-    new AlreadyAnswered(),
-    new FadeAway({ cause: "down" }),
-    new FadeFull(),
-    new InviteOver(),
     new NobodyFound(),
     new NotAllowed(),
     new NotConnected(),
     new NotOffered(),
-    new NotTakingRequests(),
     new SubjectAway({ app: "reiya" }),
     new SortieNotFound(),
     new StudioFull(),
@@ -45,9 +34,6 @@ const failures = fc.oneof(
     new TransfertFull(),
   ),
   status.map((status) => new FileNotSent({ status })),
-  fc
-    .constantFrom("email" as const, "handle" as const)
-    .map((asked) => new NoPhotographer({ asked })),
   fc.constantFrom(...Field.literals).map((field) => new Unfit({ field })),
 );
 

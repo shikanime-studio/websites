@@ -1077,9 +1077,6 @@ importers:
       '@shikanime-studio/design':
         specifier: workspace:*
         version: link:../../packages/design
-      '@shikanime-studio/fade-sdk':
-        specifier: workspace:*
-        version: link:../../packages/fade-sdk
       '@shikanime-studio/flags':
         specifier: workspace:*
         version: link:../../packages/flags
@@ -2547,9 +2544,6 @@ importers:
       '@shikanime-studio/accounts-sdk':
         specifier: workspace:*
         version: link:../accounts-sdk
-      '@shikanime-studio/fade-sdk':
-        specifier: workspace:*
-        version: link:../fade-sdk
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../sdk

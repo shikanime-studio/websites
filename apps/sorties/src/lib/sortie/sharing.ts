@@ -1,10 +1,9 @@
-import type { SortieStatus } from "../../schema";
 import { readEach } from "@shikanime-studio/foundation/read-each";
 import { Day, Token } from "@shikanime-studio/std";
 import { Effect, Schema } from "effect";
 import { dateRange, instantAt } from "../planner/zone";
 
-/** A person invited to a shoot. The email is the identity; the name is paint. */
+/** A person invited to a sortie. The email is the identity; the name is paint. */
 export interface Guest {
   name: string;
   email: string;
@@ -13,7 +12,7 @@ export interface Guest {
 /** None of the signs that part an address from the next, or from a name. */
 const EMAIL_PATTERN = /^[^@\s,;<>]+@[^@\s.,;<>]+(?:\.[^@\s.,;<>]+)+$/;
 const INVITE_SPLIT_PATTERN = /[\n,;]+/;
-const SHOOTING_PATTERN = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?$/;
+const START_PATTERN = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?$/;
 const DASH_COLON = /[-:]/g;
 const MILLIS = /\.\d{3}Z$/;
 const DASHES = /-/g;
@@ -79,11 +78,11 @@ export const parseGuests: (kept: unknown) => Guest[] = readEach(
  * and returns the matching instant. A date without a time means 09:00 there,
  * which is early enough to be a placeholder and late enough not to be midnight.
  */
-export function shootingInstant(
+export function meetingInstant(
   startsLocal: string,
   timeZone: string,
 ): Date | null {
-  const match = SHOOTING_PATTERN.exec(startsLocal);
+  const match = START_PATTERN.exec(startsLocal);
   if (!match) {
     return null;
   }
@@ -117,7 +116,7 @@ function calendarRange(input: CalendarInput): {
   end: string;
   allDay: boolean;
 } {
-  const instant = shootingInstant(input.startsLocal, input.timeZone);
+  const instant = meetingInstant(input.startsLocal, input.timeZone);
   if (!instant) {
     return { start: "", end: "", allDay: false };
   }
@@ -135,7 +134,7 @@ const notesWithLink = ({ details, url }: CalendarInput): string =>
 
 /**
  * Google Calendar template link. Guests ride on the undocumented-but-stable
- * `add` parameter; Google sends the invitations when the photographer saves.
+ * `add` parameter; Google sends the invitations when the event is saved.
  */
 export function shareCalendarUrl(input: CalendarInput): string {
   const range = calendarRange(input);
@@ -219,92 +218,3 @@ export function buildIcs(input: CalendarInput, uid: string): string {
 
 /** Where who leaves a sortie from its files comes back to. */
 export const FILES_HASH = "#files";
-
-/** The words for who a shoot is by and for, and the names in them. */
-export function authorsOf({
-  photographerName,
-  clientName,
-}: {
-  photographerName: string;
-  clientName: string;
-}) {
-  return photographerName === clientName
-    ? ({
-        key: "sortie.bySelf",
-        names: { photographer: photographerName },
-      } as const)
-    : ({
-        key: "sortie.byShoot",
-        names: { photographer: photographerName, client: clientName },
-      } as const);
-}
-
-export type StageState = "done" | "current" | "upcoming";
-
-export type StageKey =
-  | "booked"
-  | "scheduled"
-  | "shoot"
-  | "processing"
-  | "preview"
-  | "delivered";
-
-export interface ProgressStage {
-  key: StageKey;
-  state: StageState;
-}
-
-/**
- * The public recap tells the truth with the data at hand: no timer ticks a
- * stage forward on its own beyond the shoot date and the photos that exist.
- */
-export function progressStages(input: {
-  status: SortieStatus;
-  startsLocal: string | null;
-  shootingInstant: Date | null;
-  photoCount: number;
-  now?: Date;
-}): ProgressStage[] {
-  const now = input.now ?? new Date();
-  const shootHappened = Boolean(
-    input.shootingInstant && input.shootingInstant.getTime() < now.getTime(),
-  );
-  const completed =
-    input.status === "completed" || input.status === "delivered";
-  const delivered = input.status === "delivered";
-  const steps: Array<Omit<ProgressStage, "state"> & { done: boolean }> = [
-    {
-      key: "booked",
-      done: true,
-    },
-    {
-      key: "scheduled",
-      done: Boolean(input.startsLocal),
-    },
-    {
-      key: "shoot",
-      done: completed || shootHappened,
-    },
-    {
-      key: "processing",
-      done: input.photoCount > 0 || delivered,
-    },
-    {
-      key: "preview",
-      done: input.photoCount > 0 || delivered,
-    },
-    {
-      key: "delivered",
-      done: delivered,
-    },
-  ];
-  const currentIndex = steps.findIndex((step) => !step.done);
-  return steps.map(({ done, ...stage }, index) => ({
-    ...stage,
-    state: done
-      ? "done"
-      : index === (currentIndex === -1 ? steps.length : currentIndex)
-        ? "current"
-        : "upcoming",
-  }));
-}

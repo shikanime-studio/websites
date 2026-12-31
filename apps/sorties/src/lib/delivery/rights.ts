@@ -1,16 +1,9 @@
 import type { Access } from "@shikanime-studio/sdk/scopes";
-import type { SortieRow } from "../database";
 import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import * as schema from "../../schema";
 import { Database } from "../database";
-
-/** Who may do what with the files of a sortie. */
-
-/** Everyone on an outing has photos to share. A shoot has a photographer. */
-export const maySend = (sortie: SortieRow, userId: string) =>
-  sortie.kind === "outing" || sortie.ledBy === userId;
 
 /** What someone allowed Sorties to do for them in another app, if they did. */
 export const permissionOf = Effect.fnUntraced(function* (

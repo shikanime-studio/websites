@@ -446,7 +446,6 @@ describe("choosing the date", () => {
     const [sortie] = await db.select().from(schema.sorties);
     expect(sortie).toMatchObject({
       startsLocal: "2026-06-03T14:30",
-      status: "scheduled",
       googleEventId: "event",
     });
     expect(world.told).toEqual([{ to: ["guest"], key: "status/1" }]);

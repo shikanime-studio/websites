@@ -1,12 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ShootPage } from "../../components/shoot/ShootPage";
-import { readPageSearch } from "../../lib/sortie/page-search";
+import { OldAddress } from "../../components/pages/OldAddress";
 
+/** Where people ran a sortie once. News and other apps still link to it. */
 export const Route = createFileRoute("/sorties/$id")({
-  validateSearch: readPageSearch,
-  component: RouteShoot,
+  component: RouteOldAddress,
 });
 
-function RouteShoot() {
-  return <ShootPage id={Route.useParams().id} />;
+function RouteOldAddress() {
+  return <OldAddress id={Route.useParams().id} />;
 }
