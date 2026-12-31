@@ -380,6 +380,10 @@ sequenceDiagram
 
 - One frame is drawn at a time. When edits come faster than that, only the
   newest is drawn.
+- Steps before the one that changes are not drawn again. The engine keeps the
+  last picture that stayed the same and goes on from there, also between the
+  edits of one step ("What is remembered" in
+  [`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images#what-is-remembered)).
 - On screen, only as many pixels are drawn as the window has. Up close, only the
   part in view.
 - The scopes are counted on the graphics card, for each frame, and only those

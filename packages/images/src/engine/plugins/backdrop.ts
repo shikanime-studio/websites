@@ -539,6 +539,7 @@ export const backdrop = definePassPlugin({
     },
   ],
   params,
+  looksAtMask: true,
   reach: ({ photo, params }) => {
     const { near, wide, far } = cellsOf(photo, params);
     const largest = Math.max(near, wide, params.keep > 0 ? far : 0);

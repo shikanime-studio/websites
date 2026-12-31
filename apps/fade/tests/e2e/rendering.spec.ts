@@ -12,6 +12,8 @@ import type { RafFixture } from "../../../../packages/images/src/codec/raf/raf-f
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
+import * as fc from "fast-check";
 import {
   buildRaf,
   XTrans,
@@ -825,5 +827,66 @@ test("branches start from the same picture, and are blended", async ({
         Math.abs(value - pixel(all, x + 10, y + 5)[i]!),
       ).toBeLessThanOrEqual(1),
     );
+  }
+});
+
+test("what is remembered of a photo looks like one that is drawn anew", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const mask: Overlay["mask"] = {
+    kind: "radial",
+    ...{ x: 0.4, y: 0.6, size: 0.5, softness: 0.5, inverted: false },
+  };
+  const spots = [
+    { x: 0.3, y: 0.45, fromX: 0.8, fromY: 0.7, size: 0.1, clone: false },
+  ];
+  const amounts = await generated(
+    "amounts of a drag",
+    fc.uniqueArray(
+      fc.integer({ min: 1, max: 10 }).map((amount) => amount / 10),
+      { minLength: 3, maxLength: 3 },
+    ),
+  );
+  const base = overlay({ light: { exposure: 0.4 }, noise: { brightness: 1 } });
+  const local = overlay({ color: { saturation: 0.5 } }, mask);
+  const sharp = (amount: number) =>
+    overlay({ presence: { clarity: 0.5 }, sharpen: { amount } }, mask);
+  /** One slider after the other, as they are dragged. */
+  const drags: Array<(amount: number) => Graph> = [
+    (amount) => [base, local, sharp(amount)],
+    (amount) => [base, { ...local, opacity: amount }, sharp(1)],
+    (amount) => [
+      overlay({ light: { exposure: amount }, noise: { brightness: 1 } }),
+      ...[local, sharp(1)],
+    ],
+    (amount) => [
+      base,
+      {
+        branches: [[sharp(amount)], [local], []],
+        ...{ blend: "mix", opacity: 0.8 },
+      },
+    ],
+    (amount) => [{ ...base, spots }, local, sharp(amount)],
+    (amount) => [overlay({ crop: { left: amount / 4 } }), base, local],
+  ];
+  const graphs = drags.flatMap((drag) => amounts.map(drag));
+  const file = bitmapFile(120, 90);
+  for (const view of [
+    undefined,
+    { scale: 1, left: 23, top: 31, width: 30, height: 20 },
+  ]) {
+    const session = await draw(page, file, "image/bmp", graphs, view);
+    test.skip(session === null, "This browser has no WebGPU device");
+    for (const [index, graph] of graphs.entries()) {
+      // By then, a drag goes on from what was kept.
+      if (index % amounts.length !== amounts.length - 1) continue;
+      const anew = await draw(page, file, "image/bmp", [graph], view);
+      const [frame] = anew!.frames as [Frame];
+      const kept: Frame = session!.frames[index]!;
+      expect([kept.width, kept.height]).toEqual([frame.width, frame.height]);
+      expect(worstOf(kept, frame, 0, 0), `${index}`).toBeLessThanOrEqual(1);
+    }
   }
 });

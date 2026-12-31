@@ -26,6 +26,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Sliders follow faster on photos with many steps",
+        text: "Fade remembers how your photo looks after each step. When you move a slider, only that edit and what comes after it are worked out again.",
+      },
+      fr: {
+        title: "Des curseurs plus rapides quand il y a beaucoup d'étapes",
+        text: "Fade se souvient de votre photo après chaque étape. Quand vous bougez un curseur, seules cette retouche et la suite sont recalculées.",
+      },
+      ja: {
+        title: "ステップが多い写真でもスライダーが速く反応",
+        text: "Fade は各ステップのあとの写真を覚えています。スライダーを動かすと、その編集と、それより後だけを計算し直します。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Arrange the Library like Edit",
         text: "The Library still starts as photos only. The icons at its right open what is known of a photo, its project, sorting and more, each as a panel that you can move, group and resize. The filter can stay open as a panel too. Layouts has two arrangements ready.",
       },

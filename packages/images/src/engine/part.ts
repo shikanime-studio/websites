@@ -101,6 +101,18 @@ export function reachOf(
   return reachOfSteps(planSteps(graph, plugins));
 }
 
+/** Pixels of a drawing. */
+const ReachStep = 64;
+
+/**
+ * A little further, so that a slider that changes how far an effect looks does
+ * not change with every step how large the drawing is.
+ */
+export const inSteps = ({ width, height }: Size): Size => ({
+  width: Math.ceil(width / ReachStep) * ReachStep,
+  height: Math.ceil(height / ReachStep) * ReachStep,
+});
+
 /** The framing that shows only an area of what this one does. */
 export function partOf(framing: Framing, area: Area, whole: Size): Framing {
   const width = area.width / whole.width;
