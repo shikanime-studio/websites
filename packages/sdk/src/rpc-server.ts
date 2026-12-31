@@ -1,9 +1,14 @@
+import type { OutOfCapacity } from "@shikanime-studio/std/out-of-capacity";
 import type { Rpc, RpcGroup } from "effect/rpc";
 import type { FromServerEncoded } from "effect/rpc/RpcMessage";
 import { effectTracing } from "@shikanime-studio/devtools/effect";
+import {
+  capacityAnswer,
+  capacityIn,
+} from "@shikanime-studio/std/out-of-capacity";
 import { hiddenDefect } from "@shikanime-studio/std/rpc";
-import { Effect, identity, Layer, Option, Tracer } from "effect";
-import { Headers, HttpTraceContext } from "effect/http";
+import { Clock, Effect, identity, Layer, Option, Tracer } from "effect";
+import { Headers, HttpServerResponse, HttpTraceContext } from "effect/http";
 import { toWebHandler } from "effect/http/HttpEffect";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 
@@ -22,10 +27,27 @@ const withoutDefects = (response: FromServerEncoded): FromServerEncoded => {
   return { ...response, exit: { _tag: "Failure", cause } };
 };
 
+/** What Cloudflare refused of this answer, when a free limit of it was reached. */
+const capacityOf = (
+  response: FromServerEncoded,
+  now: number,
+): OutOfCapacity | null => {
+  if (response._tag === "Defect") return capacityIn(response.defect, now);
+  if (response._tag !== "Exit" || response.exit._tag === "Success") return null;
+  for (const reason of response.exit.cause) {
+    const met = reason._tag === "Die" ? capacityIn(reason.defect, now) : null;
+    if (met !== null) return met;
+  }
+  return null;
+};
+
 /**
  * `RpcServer.toHttpEffect`, that keeps defects to itself. Only JSON can be
  * looked into. A service that answers in bytes, such as Boites, makes its calls
  * with `@shikanime-studio/std/rpc`.
+ *
+ * An answer that met a free limit of Cloudflare is none at all. Whoever asked
+ * keeps what they have, and sends their change again another time.
  */
 const toHttpEffect = Effect.fnUntraced(function* <Rpcs extends Rpc.Any>(
   group: RpcGroup.RpcGroup<Rpcs>,
@@ -34,16 +56,27 @@ const toHttpEffect = Effect.fnUntraced(function* <Rpcs extends Rpc.Any>(
     {},
   );
   const { contentType } = yield* RpcSerialization.RpcSerialization;
-  const shown = contentType.includes("json") ? withoutDefects : identity;
+  const isJson = contentType.includes("json");
+  const shown = isJson ? withoutDefects : identity;
+  let met: OutOfCapacity | null = null;
   yield* RpcServer.make(group).pipe(
     Effect.provideService(RpcServer.Protocol, {
       ...protocol,
       send: (client, response, transferables) =>
-        protocol.send(client, shown(response), transferables),
+        Effect.flatMap(Clock.currentTimeMillis, (now) => {
+          if (isJson) met ??= capacityOf(response, now);
+          return protocol.send(client, shown(response), transferables);
+        }),
     }),
     Effect.forkScoped,
   );
-  return yield* httpEffect;
+  return Effect.gen(function* () {
+    const answer = yield* httpEffect;
+    const now = yield* Clock.currentTimeMillis;
+    return met === null
+      ? answer
+      : HttpServerResponse.fromWeb(capacityAnswer(met, now));
+  });
 });
 
 /**
@@ -91,7 +124,7 @@ export function answerRpc<Rpcs extends Rpc.Any, E>(
     const services = yield* Layer.build(
       Layer.mergeAll(handlers, serialization, effectTracing),
     );
-    return yield* Effect.provide(toHttpEffect(group), services);
+    return yield* Effect.provide(Effect.flatten(toHttpEffect(group)), services);
   }).pipe(calledFrom(request));
   return toWebHandler(answer)(request);
 }

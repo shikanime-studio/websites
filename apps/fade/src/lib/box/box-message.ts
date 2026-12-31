@@ -1,5 +1,6 @@
 import type { MessageKey, Say } from "../../i18n/messages";
 import type { BoxState, BoxStopped } from "./box-atoms";
+import { capacityIn } from "@shikanime-studio/std/out-of-capacity";
 import { Match } from "effect";
 
 /** The words for what sync does, and for what it can't. */
@@ -31,7 +32,8 @@ const problemOf = Match.typeTags<BoxStopped, MessageKey>()({
   RpcClientError: () => "failed.engine",
   StudioFull: () => "sync.StudioFull",
   TooManyPixels: () => "failed.draw",
-  Unavailable: () => "sync.Unavailable",
+  Unavailable: (error) =>
+    capacityIn(error, Date.now()) ? "failed.outOfCapacity" : "sync.Unavailable",
   UnreadablePhoto: () => "sync.EditsUnreadable",
   WorkerError: () => "failed.engine",
   WrongSize: () => "sync.changed",

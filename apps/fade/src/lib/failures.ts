@@ -38,6 +38,7 @@ import type {
   ProjectGone,
 } from "./projects/project-atoms";
 import type { LogoUnchosen, WatermarkMissing } from "./watermark/watermark";
+import { capacityIn } from "@shikanime-studio/std/out-of-capacity";
 import { Cause, Match, Option } from "effect";
 
 /** An encoder has no room for so many pixels. */
@@ -125,7 +126,8 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   StudioFull: () => "sync.StudioFull",
   TooMany: () => "sharing.tooMany",
   TooManyPixels: () => "export.TooManyPixels",
-  Unavailable: () => "failed.away",
+  Unavailable: (error) =>
+    capacityIn(error, Date.now()) ? "failed.outOfCapacity" : "failed.away",
   UnreadablePhoto: () => "failed.unreadable",
   WorkerError: () => "failed.engine",
   WrongSize: () => "failed.changed",
