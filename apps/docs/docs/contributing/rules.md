@@ -12,8 +12,9 @@ its own.
 - **Commits** have a plain title with a capital letter, without a prefix such as
   `feat:`. The text says why, with the labels `Design:`, `Related:` and `Closes
   #`.
-- **`main`** takes only signed commits, in a line, through a pull request with
-  an approval. In some repositories, commits need a `Signed-off-by` line.
+- **`main`** takes only signed commits, in a line, through a pull request. Some
+  repositories ask for an [approval](./lifecycle.md#merge), and in some, commits
+  need a `Signed-off-by` line.
 
 ## Code
 
