@@ -12,12 +12,12 @@ import { TabBar } from "../navigation/TabBar";
 
 /** As the list has it, in the language of the page. */
 function entryOf(
-  { id, title, hint, lede, within, icon: Icon, opens }: SettingsSection,
+  { id, title, lede, within, icon: Icon, opens }: SettingsSection,
   search: string,
   t: Say,
 ): StudioSettingsEntry {
   const shown = {
-    ...{ id, title: t(title), hint: t(hint) },
+    ...{ id, title: t(title) },
     icon: <Icon size={16} strokeWidth={1.5} />,
   };
   return "page" in opens

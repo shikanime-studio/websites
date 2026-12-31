@@ -213,11 +213,13 @@ test("friends find a date that suits their calendars", async ({ browser }) => {
 
   // Someone with the link sees the plan, and nobody's address or calendar.
   await guest.page.goto(link);
-  // Who invites them comes first, and what is asked of them with it.
+  // Who invites them comes first, and the way to join with it.
   const invitation = guest.page.getByRole("region", {
     name: "Aiko invites you",
   });
-  await expect(invitation).toContainText("Join, and help find a date.");
+  await expect(
+    invitation.getByRole("button", { name: "Join", exact: true }),
+  ).toBeVisible();
   await expect(
     guest.page.getByRole("button", { name: "Connect my Google Calendar" }),
   ).toHaveCount(0);

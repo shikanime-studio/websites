@@ -15,7 +15,6 @@ export function ReopenFolder({
   return (
     <EmptyState
       title={t("reopen.title", { name })}
-      description={t("reopen.why")}
       icon={<FolderOpen className="h-16 w-16 opacity-30" />}
       actions={
         <Button

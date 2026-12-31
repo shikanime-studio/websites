@@ -42,7 +42,7 @@ function Elsewhere({ accountsSite }: { accountsSite: string }) {
   const words = useStudioWords();
   return [
     { name: words.newsDevice, hint: words.newsDeviceHint },
-    { name: words.newsEmail, hint: words.newsEmailHint },
+    { name: words.newsEmail },
   ].map(({ name, hint }) => (
     <StudioSetting hint={hint} key={name} name={name}>
       <Button

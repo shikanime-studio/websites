@@ -12,18 +12,11 @@ export function AuthorizedApps() {
   const t = useWords();
   const apps = getOrElse(useAtomSuspense(authorizedClientsAtom), () => []);
   return (
-    <SecurityCard
-      icon={SquareArrowOutUpRight}
-      title={t("apps")}
-      hint={t("security.appsHint")}
-    >
+    <SecurityCard icon={SquareArrowOutUpRight} title={t("apps")}>
       {apps.length === 0 ? (
         <div className="bg-body flex flex-col gap-1 px-4 py-3">
           <Text size="sm" weight="medium">
             {t("security.noApps")}
-          </Text>
-          <Text size="sm" color="secondary">
-            {t("security.noAppsHint")}
           </Text>
         </div>
       ) : (

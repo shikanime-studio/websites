@@ -1,7 +1,6 @@
 import type { Split } from "../../lib/edits/edit-graph";
 import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet } from "@effect/atom-react";
 import { BlendModes } from "@shikanime-studio/images";
 import { GitBranchPlus } from "lucide-react";
@@ -22,6 +21,7 @@ export function SplitControls({ split }: { split: Split }) {
         options={BlendModes.map((value) => ({
           value,
           label: t(`blend.${value}`),
+          description: t(`blend.${value}.hint`),
         }))}
         value={blend}
         onChange={(value) => {
@@ -30,7 +30,6 @@ export function SplitControls({ split }: { split: Split }) {
             dispatch({ _tag: "patchSplit", id, patch: { blend: mode } });
         }}
       />
-      <Text type="supporting">{t(`blend.${blend}.hint`)}</Text>
       <OpacitySlider
         value={opacity}
         onChange={(value) =>

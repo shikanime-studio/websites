@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 
 interface DetailRowProps {
   label: string;
-  value: string;
+  value?: string;
   to: "/settings/profile" | "/settings/security" | "/settings/usage";
   icon?: LucideIcon;
 }
@@ -24,9 +24,11 @@ export function DetailRow({ label, value, to, icon: Icon }: DetailRowProps) {
         <Text size="sm" weight="semibold">
           {label}
         </Text>
-        <Text size="sm" color="secondary" maxLines={1}>
-          {value}
-        </Text>
+        {value ? (
+          <Text size="sm" color="secondary" maxLines={1}>
+            {value}
+          </Text>
+        ) : null}
       </span>
       <ChevronRight
         size={18}

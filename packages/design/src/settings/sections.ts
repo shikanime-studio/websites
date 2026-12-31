@@ -4,8 +4,6 @@ interface Entry {
   /** Names it in the address: `/settings?section=drive`. */
   readonly id: string;
   readonly title: string;
-  /** What is in it, in a few words, for the list. */
-  readonly hint: string;
   /** A line drawing of 16 by 16. */
   readonly icon: ReactNode;
 }

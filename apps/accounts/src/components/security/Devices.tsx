@@ -25,7 +25,6 @@ export function Devices() {
     <SecurityCard
       icon={MonitorSmartphone}
       title={t("security.devices")}
-      hint={t("security.devicesHint")}
       action={others.length > 0 ? <SignOutOthers /> : null}
     >
       <Divider />

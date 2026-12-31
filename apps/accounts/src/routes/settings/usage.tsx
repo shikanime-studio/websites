@@ -31,7 +31,7 @@ function UsagePage() {
   const t = useWords();
   return (
     <PageShell>
-      <StudioPageHeader lede={t("usage.lead")} title={t("usage")} />
+      <StudioPageHeader title={t("usage")} />
       <div className="flex max-w-3xl flex-col gap-6">
         <Apps />
       </div>

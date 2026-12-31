@@ -45,10 +45,7 @@ export function CardRow({ atom }: { atom: typeof showcasesAtom }) {
               ))}
             </Carousel>
           ) : (
-            <EmptyState
-              title={t("featured.none")}
-              description={t("featured.noneHint")}
-            />
+            <EmptyState title={t("featured.none")} />
           )
         }
       </CardsOf>

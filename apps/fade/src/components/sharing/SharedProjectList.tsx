@@ -14,12 +14,7 @@ export function SharedProjectList() {
   const about = useSharedAbout();
   const projects = useAtomSuspense(projectsAtom).value;
   if (projects.length === 0) {
-    return (
-      <EmptyState
-        title={t("sharing.none")}
-        description={t("sharing.noneHint")}
-      />
-    );
+    return <EmptyState title={t("sharing.none")} />;
   }
   return (
     <Card padding={0}>

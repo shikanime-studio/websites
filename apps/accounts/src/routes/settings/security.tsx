@@ -20,7 +20,7 @@ function SecuritySettingsPage() {
   const t = useWords();
   return (
     <PageShell>
-      <StudioPageHeader lede={t("security.lead")} title={t("security")} />
+      <StudioPageHeader title={t("security")} />
       <div className="flex max-w-3xl flex-col gap-6">
         <Suspense fallback={<StudioContentLoading />}>
           <Devices />

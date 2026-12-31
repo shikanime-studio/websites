@@ -154,7 +154,7 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
 - **A new camera:** add its color matrix to `camera-color.ts` in
   `packages/images`.
 - **A new section in Settings:** write a component made of `StudioSettingsRows`,
-  and add it to `own-settings-sections.tsx` with its title, a hint, its icon,
+  and add it to `own-settings-sections.tsx` with its title, its icon,
   its group and its order. Lead to it with `sectionAddress` of
   `packages/design`.
 - **A new tool for assistants:** describe it in `packages/mcp`, in
