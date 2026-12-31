@@ -246,8 +246,9 @@ A press opens a photo in Edit, a tick chooses it. What comes up for the photos
 lies over the grid and takes no room from it, so no photo moves from under a
 finger.
 
-Each tool of the Library is a panel (`library-panels.ts`), in the same grid as
-those of Edit. They `startsIn: "asked"`, which is folded in any window until
+The photos are the panel that Edit has its preview in, under a tab of their own.
+Each tool of the Library is a panel beside it (`library-panels.ts`), in the same
+grid as those of Edit. They `startsIn: "asked"`, which is folded in any window until
 someone opens one. An open panel takes its room from the photos, and the first
 one in sight stays there. The filter is `within` the photos, as a menu, until it
 is made a panel. A phone has no panels: there the tools are the details, in the
@@ -796,7 +797,9 @@ and the page checks the range of each slider before anything changes.
 
 ## Asking for an edit
 
-The field under the photo is an assistant that lives in the page. It has three
+"Ask for an edit" is an assistant that lives in the page. Its field is a panel,
+and on a phone a bar under the photo. `AskMemory` holds the conversation, so an
+answer goes on while another tab is in front. It has three
 parts, and
 [`packages/harness`](https://github.com/shikanime-studio/websites/tree/main/packages/harness)
 holds the first two, so that other apps can have it as well.

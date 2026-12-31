@@ -1,17 +1,14 @@
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { useAtomMount, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { Interrupt } from "effect/reactivity/Atom";
 import { ArrowUp, Square } from "lucide-react";
 import { useState } from "react";
+import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
-import {
-  askAtom,
-  conversationAtom,
-  shownAskAtom,
-} from "../../lib/ask/ask-atoms";
+import { askAtom, shownAskAtom } from "../../lib/ask/ask-atoms";
 import { AskResult } from "./AskResult";
 
 interface AskFieldProps {
@@ -25,6 +22,11 @@ export function AskField({ about, whyNot }: AskFieldProps) {
   const t = useWords();
   const language = useLanguage();
   const [text, setText] = useState("");
+  // On the next visit it may be there already, and must not take the keys.
+  const isPhone = useIsPhone();
+  const [isAskedFor] = useState(
+    () => isPhone || document.activeElement !== document.body,
+  );
   const ask = useAtomSet(askAtom);
   const asked = useAtomValue(shownAskAtom);
   const isWorking = asked._tag === "Working";
@@ -33,7 +35,6 @@ export function AskField({ about, whyNot }: AskFieldProps) {
 
   return (
     <>
-      {canAsk && <Remembering />}
       <form
         className="flex items-center gap-2"
         onSubmit={(event) => {
@@ -45,7 +46,7 @@ export function AskField({ about, whyNot }: AskFieldProps) {
       >
         <div className="min-w-0 flex-1">
           <TextInput
-            hasAutoFocus
+            hasAutoFocus={isAskedFor}
             isDisabled={!canAsk}
             isLabelHidden
             label={t("ask")}
@@ -84,11 +85,4 @@ export function AskField({ about, whyNot }: AskFieldProps) {
       )}
     </>
   );
-}
-
-/** Keeps what was said as long as the field is open. */
-function Remembering() {
-  useAtomMount(conversationAtom(useLanguage()));
-  useAtomMount(askAtom);
-  return null;
 }

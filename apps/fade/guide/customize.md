@@ -11,15 +11,18 @@ the theme. To switch off the tools you don't need, see
 
 ## Arrange the panels
 
-**Edit** is made of panels: **Preview** with the photo, **Versions**, **Steps**,
-**Photos**, the scopes and the tools. Each has a tab with its name, and panels
-that share a space are tabs beside each other. Fade remembers how you arrange
-them, in the Library, in Edit and in Export each by itself.
+**Edit** is made of panels: **Preview** with the photo, **Versions**, **Ask**,
+**Steps**, **Photos**, the scopes and the tools. Each has a tab with its name,
+and panels that share a space are tabs beside each other. Fade remembers how you
+arrange them, in the Library, in Edit and in Export each by itself.
 
-The **Library** starts as photos only. Its panels wait as icons at the right:
-**Info**, **Camera**, **Project**, **Sort**, **Match colors** and **Copy
-edits**. Press one to open it beside the photos. The filter is a menu over the
-photos, and **Open Filter as a panel** keeps it open.
+**Export** has the kind of file, **More**, and **Save and send**, each as
+a panel.
+
+The **Library** starts with one panel, **Photos**. The others wait as icons at
+the right: **Info**, **Camera**, **Project**, **Sort**, **Match colors** and
+**Copy edits**. Press one to open it beside the photos. The filter is a menu
+over the photos, and **Open Filter as a panel** keeps it open.
 
 ![The Library, with the filter on the left, and Sort and Info on the right.](./images/library-panels.webp)
 

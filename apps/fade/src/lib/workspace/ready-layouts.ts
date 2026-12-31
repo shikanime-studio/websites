@@ -39,6 +39,7 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
         folded([
           "photos",
           "versions",
+          "ask",
           "steps",
           "histogram",
           "waveform",
@@ -55,7 +56,7 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
     startsIn: "wide",
     grid: line("column", [
       line("row", [
-        open(["versions"], 200),
+        open(["versions", "ask"], 200),
         line(
           "column",
           [open(["vectorscope"]), open(["waveform", "parade", "histogram"])],
@@ -73,7 +74,7 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
     title: "layout.retouch",
     startsIn: "medium",
     grid: line("row", [
-      open(["versions"], 220),
+      open(["versions", "ask"], 220),
       line("column", [
         previewPart,
         folded([
@@ -98,6 +99,7 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
       folded([
         "tools",
         "versions",
+        "ask",
         "steps",
         "histogram",
         "waveform",

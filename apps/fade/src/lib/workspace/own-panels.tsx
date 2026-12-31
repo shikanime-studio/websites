@@ -8,13 +8,20 @@ import {
   GalleryHorizontal,
   History,
   Image,
+  Send,
+  SlidersHorizontal,
+  WandSparkles,
   Workflow,
   Wrench,
 } from "lucide-react";
+import { AskPanel } from "../../components/ask/AskPanel";
 import { StepGraph } from "../../components/edits/StepGraph";
 import { VersionList } from "../../components/edits/VersionList";
 import { EffectCode } from "../../components/effects/EffectCode";
 import { ExportPanel } from "../../components/export/ExportPanel";
+import { FileChoices } from "../../components/export/FileChoices";
+import { RareChoices } from "../../components/export/RareChoices";
+import { SaveAndSend } from "../../components/export/SaveAndSend";
 import { GroupPanel } from "../../components/groups/GroupPanel";
 import { Filmstrip } from "../../components/photos/Filmstrip";
 import { PhotoGrid } from "../../components/photos/PhotoGrid";
@@ -99,7 +106,7 @@ export const ownPanels: readonly Panel[] = [
     title: "trouble",
     icon: Bug,
     side: "left",
-    places: ["library", "edit"],
+    places: ["library", "edit", "export"],
     order: 8,
     stretch: 50,
     width: 300,
@@ -120,7 +127,7 @@ export const ownPanels: readonly Panel[] = [
     places: ["edit", "export"],
     order: 10,
     stretch: 40,
-    width: 240,
+    width: 270,
     height: 240,
     startsIn: "wide",
     Show: () => (
@@ -128,6 +135,20 @@ export const ownPanels: readonly Panel[] = [
         <VersionList />
       </div>
     ),
+  },
+  {
+    id: "ask",
+    title: "panel.ask",
+    icon: WandSparkles,
+    tabOf: "versions",
+    side: "left",
+    places: ["edit", "export"],
+    order: 12,
+    stretch: 40,
+    width: 270,
+    height: 240,
+    startsIn: "asked",
+    Show: AskPanel,
   },
   {
     id: "steps",
@@ -200,7 +221,46 @@ export const ownPanels: readonly Panel[] = [
     width: 280,
     height: 320,
     startsIn: "any",
-    Show: () => <ExportPanel />,
+    Show: () => (
+      <ExportPanel>
+        <FileChoices />
+      </ExportPanel>
+    ),
+  },
+  {
+    id: "exportMore",
+    title: "panel.more",
+    icon: SlidersHorizontal,
+    tabOf: "export",
+    side: "right",
+    places: ["export"],
+    order: 56,
+    stretch: 50,
+    width: 280,
+    height: 320,
+    startsIn: "any",
+    Show: () => (
+      <ExportPanel>
+        <RareChoices />
+      </ExportPanel>
+    ),
+  },
+  {
+    id: "exportTo",
+    title: "export.to",
+    icon: Send,
+    side: "right",
+    places: ["export"],
+    order: 57,
+    stretch: 20,
+    width: 280,
+    height: 200,
+    startsIn: "any",
+    Show: () => (
+      <ExportPanel>
+        <SaveAndSend />
+      </ExportPanel>
+    ),
   },
   groupPanel("frame", 60),
   groupPanel("effects", 70),

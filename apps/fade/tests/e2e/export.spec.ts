@@ -16,6 +16,7 @@ import {
   list,
   openFolder,
   openOnPhone,
+  openPanel,
   photo,
   press,
   slider,
@@ -485,7 +486,7 @@ test("a file has the name, the sharpness and the camera data asked for", async (
   const tools = await openExport(page);
   await choose(page, "Format", "PNG");
   const plain = await download(page, "png");
-  await tools.getByRole("button", { name: "More options" }).click();
+  await openPanel(page, "More");
 
   await choose(page, "Sharpening", "High");
   const sharp = await download(page, "png");

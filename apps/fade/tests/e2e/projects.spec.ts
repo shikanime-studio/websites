@@ -129,7 +129,9 @@ test("a project leads from the projects to the Library, Edit and the export", as
   await expect(photo(page, second.name)).toBeVisible();
 
   await enter(page, "Export");
-  await expect(page.getByRole("group", { name: "Export tools" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Save and send" }),
+  ).toBeVisible();
 });
 
 test("one photo looks another way in each project", async ({ page }) => {

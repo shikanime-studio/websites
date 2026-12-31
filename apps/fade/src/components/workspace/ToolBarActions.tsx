@@ -45,7 +45,8 @@ export function ToolBarActions({
         />
       )}
       {!isPhone && <LayoutsButton />}
-      <AskButton />
+      {/* Elsewhere it is a panel. */}
+      {isPhone && <AskButton />}
       {(isPhone || !hasVersions) && (
         <StudioIconButton
           {...{ [KeyAttribute]: "versions" }}
