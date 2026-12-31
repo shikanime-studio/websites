@@ -124,7 +124,6 @@ export function ModelChoice() {
           </>
         )
       }
-      hint={t("ai.modelWhy")}
       name={t("ask.model")}
     >
       <Selector

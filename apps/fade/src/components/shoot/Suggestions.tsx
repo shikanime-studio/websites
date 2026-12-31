@@ -1,5 +1,4 @@
 import { Button } from "@astryxdesign/core/Button";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
 import {
@@ -49,7 +48,6 @@ export function Suggestions() {
           variant="secondary"
         />
       )}
-      <Text type="supporting">{t("suggest.how")}</Text>
     </div>
   );
 }

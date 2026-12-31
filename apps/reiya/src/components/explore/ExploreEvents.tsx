@@ -56,10 +56,7 @@ function Events() {
             ))}
           </div>
         ) : (
-          <EmptyState
-            title={t("explore.noEvents")}
-            description={t("explore.noEventsHint")}
-          />
+          <EmptyState title={t("explore.noEvents")} />
         )
       }
     </CardsOf>

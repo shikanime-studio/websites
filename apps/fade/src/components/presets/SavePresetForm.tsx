@@ -61,7 +61,7 @@ export function SavePresetForm({ id, onSaved }: SavePresetFormProps) {
       />
       <TextInput
         label={t("presets.group")}
-        description={t("presets.groupHint")}
+        isOptional
         value={group}
         width="100%"
         onChange={setGroup}

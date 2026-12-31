@@ -31,12 +31,9 @@ function LoginPage() {
       <Card padding={6}>
         <div className="flex flex-col items-center gap-6 text-center">
           <StudioMark size={56} />
-          <div className="flex flex-col gap-2">
-            <Heading level={1} type="display-3">
-              {t("login.title")}
-            </Heading>
-            <Text color="secondary">{t("login.body")}</Text>
-          </div>
+          <Heading level={1} type="display-3">
+            {t("login.title")}
+          </Heading>
           <GoogleButton onError={setError} />
           {error ? (
             <Text color="accent" size="sm" weight="semibold" role="alert">

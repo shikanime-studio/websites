@@ -11,7 +11,6 @@ const styles = stylex.create({
 interface SecurityCardProps {
   icon: LucideIcon;
   title: string;
-  hint: string;
   /** What can be done about all of it. */
   action?: ReactNode;
   children: ReactNode;
@@ -21,7 +20,6 @@ interface SecurityCardProps {
 export function SecurityCard({
   icon: Icon,
   title,
-  hint,
   action,
   children,
 }: SecurityCardProps) {
@@ -33,12 +31,7 @@ export function SecurityCard({
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-col gap-1">
-              <Text weight="semibold">{title}</Text>
-              <Text size="sm" color="secondary">
-                {hint}
-              </Text>
-            </div>
+            <Text weight="semibold">{title}</Text>
             {action}
           </div>
           {children}

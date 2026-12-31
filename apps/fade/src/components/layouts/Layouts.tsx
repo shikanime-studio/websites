@@ -31,18 +31,16 @@ export function Layouts({ onChoose }: { onChoose: () => void }) {
           <LayoutCard
             {...own}
             name={t("layout.own")}
-            hint={t("layout.ownHint")}
             onChoose={() => choose({ _tag: "reset", place })}
           />
         </li>
         {ready
           .filter(({ startsIn }) => hasRoomFor(startsIn))
-          .map(({ id, title, hint, grid, isUsed }) => (
+          .map(({ id, title, grid, isUsed }) => (
             <li key={id}>
               <LayoutCard
                 {...{ grid, isUsed }}
                 name={t(title)}
-                hint={t(hint)}
                 onChoose={() => choose({ _tag: "ready", place, id })}
               />
             </li>

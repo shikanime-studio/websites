@@ -81,7 +81,7 @@ function EmailSwitch({
 }) {
   const words = useStudioWords();
   return (
-    <StudioSetting hint={words.newsEmailHint} name={words.newsEmail}>
+    <StudioSetting name={words.newsEmail}>
       <Switch
         changeAction={(isOn) => onChoose?.(isOn)}
         {...(reason === undefined ? {} : { disabledMessage: reason })}

@@ -1,6 +1,5 @@
 import type { Picked } from "../../lib/projects/project-atoms";
 import { Button } from "@astryxdesign/core/Button";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { Suspense, useState } from "react";
@@ -31,10 +30,7 @@ export function ProjectSection() {
           <SourceList project={project} />
         </Suspense>
       ) : (
-        <div className="flex flex-col gap-4">
-          <Text>{t("project.notYet")}</Text>
-          <MakeProject />
-        </div>
+        <MakeProject />
       )}
     </CollapsibleSection>
   );

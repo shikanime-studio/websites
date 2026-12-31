@@ -12,7 +12,7 @@ export function SharedPage() {
   const t = useWords();
   return (
     <SharedFrame address="/shared">
-      <StudioPageHeader lede={t("sharing.lead")} title={t("sharing.title")} />
+      <StudioPageHeader title={t("sharing.title")} />
       <div className="flex max-w-3xl flex-col gap-6">
         <Suspense fallback={<Skeleton height={160} />}>
           <OpenInvitations />

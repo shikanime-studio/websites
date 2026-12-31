@@ -9,12 +9,9 @@ export function AppsView({ apps }: { apps: Apps }) {
   const t = useWords();
   return (
     <div className="flex flex-col gap-6">
-      <StudioPageHeader lede={t("apps.lead")} title={t("apps.title")} />
+      <StudioPageHeader title={t("apps.title")} />
       {apps.length === 0 ? (
-        <EmptyState
-          description={t("apps.nothingBody")}
-          title={t("apps.nothingTitle")}
-        />
+        <EmptyState title={t("apps.nothingTitle")} />
       ) : (
         <ul
           aria-label={t("apps.title")}

@@ -16,7 +16,7 @@ export function ProfilePage() {
   const t = useWords();
   return (
     <PageShell>
-      <StudioPageHeader lede={t("profile.lead")} title={t("details")} />
+      <StudioPageHeader title={t("details")} />
       <div className="flex max-w-3xl flex-col gap-6">
         <Suspense fallback={<StudioContentLoading />}>
           <PictureCard />

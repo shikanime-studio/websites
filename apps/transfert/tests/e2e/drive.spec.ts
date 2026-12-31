@@ -32,7 +32,7 @@ test("who is not signed in is asked to, and finds the way greyed", async ({
   await openDrive(page, "Sign in to open your drive");
   await page.goto("/");
   await expect(
-    page.getByText("Sign in with your Shikanime Studio account"),
+    page.getByText("Send files with a link. You choose when it ends."),
   ).toBeVisible();
   const way = page.getByRole("banner").getByRole("link", { name: "Drive" });
   await expect(way).toBeDisabled();
