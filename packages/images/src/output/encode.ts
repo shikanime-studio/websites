@@ -22,8 +22,8 @@ import { colorSpaces } from "./color-space";
 import { withGainMap } from "./gain-map";
 import { iccProfile } from "./icc";
 import { exifSegment, profileSegment, withSegments } from "./jpeg";
-import { pickChannels, toBytes, toDepth, toFileBytes } from "./pixels";
 import { encodeLayers } from "./photoshop";
+import { pickChannels, toBytes, toDepth, toFileBytes } from "./pixels";
 import { encodePng } from "./png";
 import { stepsPacket } from "./steps-packet";
 import { encodeTiff } from "./tiff";
@@ -66,11 +66,13 @@ export interface TakenLayer {
   >;
 }
 
+const opaque = /jpeg|raf/;
+
 /** A camera never writes a photo that one can see through, and a JPEG can't be. */
 export const canHaveOpacity = ({
   mimeType,
 }: Pick<ImageSource, "mimeType">): boolean =>
-  mimeType === undefined || !/jpeg|raf/.test(mimeType);
+  mimeType === undefined || !opaque.test(mimeType);
 
 type Failure = DrawFailed | OutOfGpuMemory | TooManyPixels;
 type Encode = (

@@ -1,17 +1,21 @@
-import type { OptionsConfig, TypedFlatConfigItem } from "@antfu/eslint-config";
-import antfu from "@antfu/eslint-config";
+import type { Linter } from "eslint";
 import pluginRouter from "@tanstack/eslint-plugin-router";
 import { directSetting } from "./direct-setting";
 import { iconTooltip } from "./icon-tooltip";
 import { leavingMarker } from "./leaving-marker";
+import { codeRules, componentRules } from "./lint-rules";
 import { namedFailure } from "./named-failure";
 
-type Lint = ReturnType<typeof antfu>;
+type Lint = Linter.Config[];
 
 /** What no workspace wants linted: installed, built and reported files. */
 const ignored = [
-  "node_modules/**",
-  "dist/**",
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/coverage/**",
+  "**/*.min.*",
+  "blob-report/**",
+  "build/**",
   ".output/**",
   ".tanstack/**",
   ".wrangler/**",
@@ -22,13 +26,13 @@ const ignored = [
 const nameOf = (
   files: string[],
   cases: Record<string, true>,
-): TypedFlatConfigItem => ({
+): Linter.Config => ({
   files,
   rules: { "unicorn/filename-case": ["error", { cases }] },
 });
 
 /** How files are called, by the folder they are in. See `AGENTS.md`. */
-const named: TypedFlatConfigItem[] = [
+const named: Linter.Config[] = [
   nameOf(["src/{lib,rpc,i18n,workers,data,scripts}/**/*.{ts,tsx}"], {
     kebabCase: true,
   }),
@@ -48,7 +52,7 @@ const MostBranches = 12;
 const LongestComponent = 150;
 
 /** One small component to a file, in the folder of its subject. */
-const components: TypedFlatConfigItem[] = [
+const components: Linter.Config[] = [
   {
     files: ["src/components/**/*.tsx"],
     ignores: ["**/*.spec.tsx"],
@@ -83,7 +87,7 @@ const components: TypedFlatConfigItem[] = [
  * An icon alone says too little: every key without words says what it does. And
  * what leaves the app is marked.
  */
-const says: TypedFlatConfigItem = {
+const says: Linter.Config = {
   files: ["src/**/*.tsx"],
   plugins: {
     studio: {
@@ -97,7 +101,7 @@ const says: TypedFlatConfigItem = {
  * What fails is never dropped unseen. A workspace takes this once it follows:
  * see "What goes wrong" in `AGENTS.md`.
  */
-export const failureLint: TypedFlatConfigItem = {
+export const failureLint: Linter.Config = {
   files: ["src/**/*.{ts,tsx}"],
   ignores: ["**/*.spec.ts", "**/*.spec.tsx", "**/*-fixture.ts"],
   plugins: { failures: { rules: { "named-failure": namedFailure } } },
@@ -105,39 +109,15 @@ export const failureLint: TypedFlatConfigItem = {
 };
 
 /** What an app is told where it runs goes through the Config of Effect. */
-const settings: TypedFlatConfigItem = {
+const settings: Linter.Config = {
   files: ["src/**/*.{ts,tsx}"],
   ignores: ["**/*.spec.ts", "**/*-fixture.ts"],
   plugins: { settings: { rules: { "direct-setting": directSetting } } },
   rules: { "settings/direct-setting": "error" },
 };
 
-const common: TypedFlatConfigItem[] = [
+const common: Linter.Config[] = [
   { ignores: ignored },
-  {
-    files: ["**/*.css", "**/*.json", "**/*.jsonc"],
-    rules: {
-      "format/prettier": "off",
-      "jsonc/sort-keys": "off",
-    },
-  },
-  {
-    // Markdown is formatted by rumdl in treefmt; Prettier disagrees with it
-    // about blank lines inside lists.
-    files: ["**/*.md"],
-    rules: { "format/prettier": "off" },
-  },
-  {
-    // Hex casing is style, not correctness, and the rule's configured value
-    // differs between the local and CI configs. Pick "off" so both agree.
-    files: ["**/*.ts", "**/*.tsx"],
-    rules: {
-      "unicorn/number-literal-case": "off",
-      // Its fix breaks the errors of Effect: it turns `extends
-      // Schema.TaggedError` into `extends new Schema.TaggedError`.
-      "unicorn/throw-new-error": "off",
-    },
-  },
   {
     // A cast says what something is without looking. What comes in is read
     // with a schema, and the rest is for the compiler to work out. Tests may
@@ -159,6 +139,10 @@ const common: TypedFlatConfigItem[] = [
       "no-restricted-syntax": [
         "error",
         {
+          selector: "MemberExpression[property.name='only']",
+          message: "The others would no longer run.",
+        },
+        {
           selector:
             "ExpressionStatement > CallExpression[callee.object.name='fc'][callee.property.name=/^(assert|check)$/]",
           message: "Await the property, or the test ends before it does.",
@@ -170,7 +154,7 @@ const common: TypedFlatConfigItem[] = [
 
 const restricted = (
   because: Record<string, string>,
-): NonNullable<TypedFlatConfigItem["rules"]> => ({
+): NonNullable<Linter.Config["rules"]> => ({
   "no-restricted-syntax": [
     "error",
     ...Object.entries(because).map(([selector, message]) => ({
@@ -181,7 +165,7 @@ const restricted = (
 });
 
 /** A package is written, and is used, like a package of Effect. */
-const effectStyle: TypedFlatConfigItem[] = [
+const effectStyle: Linter.Config[] = [
   nameOf(["src/**/*.{ts,tsx}"], { kebabCase: true }),
   {
     // A schema and its type share a name. The compiler refuses the rest.
@@ -214,31 +198,21 @@ const effectStyle: TypedFlatConfigItem[] = [
   },
 ];
 
-/** The options of a workspace whose components are written in React. */
-export const reactLint: OptionsConfig = {
-  jsx: { a11y: true },
-  react: { reactCompiler: true },
-};
+/** What a workspace adds whose components are written in React. */
+export const reactLint: Lint = componentRules;
 
 /** The rules every workspace starts from, then its own `more`. */
-export function studioLint(
-  options: OptionsConfig = {},
-  ...more: TypedFlatConfigItem[]
-): Lint {
-  return antfu(
-    { formatters: true, stylistic: false, ...options },
-    ...common,
-    ...more,
-  );
+export function studioLint(...more: Array<Linter.Config | Lint>): Lint {
+  return [...codeRules, ...common, ...more.flat()];
 }
 
 /** The rules of a package. See "Packages" in `AGENTS.md`. */
-export function packageLint(...more: TypedFlatConfigItem[]): Lint {
-  return studioLint({}, ...effectStyle, ...more);
+export function packageLint(...more: Linter.Config[]): Lint {
+  return studioLint(...effectStyle, ...more);
 }
 
 /** The rules of an app on TanStack Start. */
-export function appLint(...more: TypedFlatConfigItem[]): Lint {
+export function appLint(...more: Linter.Config[]): Lint {
   return studioLint(
     reactLint,
     {

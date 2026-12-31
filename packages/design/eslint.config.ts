@@ -1,30 +1,9 @@
-import antfu from "@antfu/eslint-config";
+// By its path: `config` is built on this package, so it can't be a dependency.
+import { codeRules, componentRules } from "../config/src/lint-rules";
 
-export default antfu(
-  {
-    formatters: true,
-    stylistic: false,
-    jsx: {
-      a11y: true,
-    },
-    react: {
-      reactCompiler: true,
-    },
-  },
-  {
-    ignores: [
-      "node_modules/**",
-      // Built by `astryx theme build`.
-      "src/theme/studio.css",
-      "src/theme/studio.js",
-      "src/theme/studio*.d.ts",
-    ],
-  },
-  {
-    files: ["**/*.css", "**/*.json"],
-    rules: {
-      "format/prettier": "off",
-      "jsonc/sort-keys": "off",
-    },
-  },
-);
+export default [
+  // Built from `studio.ts` by `pnpm build:theme`.
+  { ignores: ["src/theme/studio.js"] },
+  ...codeRules,
+  ...componentRules,
+];
