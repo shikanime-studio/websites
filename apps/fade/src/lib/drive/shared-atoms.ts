@@ -20,8 +20,8 @@ import { openedProjectAtom } from "../projects/project-atoms";
 import { destinationsOf, markSent } from "../projects/projects";
 import { changeProject, loadProject } from "../projects/projects-store";
 import { editsSavedAtom } from "../ui-atoms";
-import { stopsAll } from "./drive-export";
 import { sharedDrive } from "./drives";
+import { stopsAll } from "./folders";
 import { sendFinished } from "./send-back";
 
 /** The folders that people share in a project, and finished photos for them. */

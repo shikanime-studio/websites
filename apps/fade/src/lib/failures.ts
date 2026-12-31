@@ -1,3 +1,9 @@
+import type { AlreadyInProject } from "@shikanime-studio/fade-sdk/contract";
+import type {
+  NotAllowedInProject,
+  ProjectNotFound,
+  TooMany,
+} from "@shikanime-studio/fade-sdk/project";
 import type {
   DrawFailed,
   EffectTooSlow,
@@ -9,6 +15,7 @@ import type {
   XmpDamaged,
 } from "@shikanime-studio/images";
 import type { PeopleError } from "@shikanime-studio/people";
+import type { NotSignedIn } from "@shikanime-studio/sdk/session";
 import type { ReadError, WriteError } from "@shikanime-studio/vfs";
 import type {
   DeviceAway,
@@ -69,11 +76,17 @@ export type Failure =
   | ExportFailed
   | PeopleError.ModelUnavailable
   | PeopleError.FindFailed
+  | NotSignedIn
+  | AlreadyInProject
+  | NotAllowedInProject
+  | ProjectNotFound
+  | TooMany
   | RpcClientError
   | WorkerError;
 
 /** Why, and what helps. One without words does not compile. */
 const wordsOf = Match.typeTags<Failure, MessageKey>()({
+  AlreadyInProject: () => "sharing.alreadyIn",
   BadName: () => "failed.badName",
   Changed: () => "failed.changed",
   ConnectFailed: () => "drive.connectFailed",
@@ -94,19 +107,23 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   NoneFound: () => "failed.noneFound",
   EditsTooNew: () => "sync.EditsTooNew",
   EditsUnreadable: () => "sync.EditsUnreadable",
+  NotAllowedInProject: () => "box.denied",
   NotesDamaged: () => "rating.damaged",
   NotFound: () => "failed.notFound",
   NothingPicked: () => "project.gone",
+  NotSignedIn: () => "box.signedOut",
   NotOpen: () => "failed.engine",
   OutOfGpuMemory: () => "export.OutOfGpuMemory",
   PickFailed: () => "add.folderFailed",
   PictureMissing: () => "backdrop.missing",
   WatermarkMissing: () => "watermark.missing",
   ProjectGone: () => "failed.projectGone",
+  ProjectNotFound: () => "box.gone",
   PutBack: () => "rating.putBack",
   // Both are of the workers of this page, and not of a server.
   RpcClientError: () => "failed.engine",
   StudioFull: () => "sync.StudioFull",
+  TooMany: () => "sharing.tooMany",
   TooManyPixels: () => "export.TooManyPixels",
   Unavailable: () => "failed.away",
   UnreadablePhoto: () => "failed.unreadable",

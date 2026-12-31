@@ -26,9 +26,11 @@ export function ProjectSection() {
       icon={toolIcon("project")}
     >
       {project ? (
-        <Suspense fallback={<StudioLoading />}>
-          <SourceList project={project} />
-        </Suspense>
+        <div className="flex flex-col gap-4">
+          <Suspense fallback={<StudioLoading />}>
+            <SourceList project={project} />
+          </Suspense>
+        </div>
       ) : (
         <MakeProject />
       )}

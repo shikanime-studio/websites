@@ -724,7 +724,36 @@ The notes are the last part of the file. `changeTiffNotes` in
 the picture is, and can change them without touching it. A TIFF without notes was
 made by another app, so Fade leaves it alone.
 
-The files of a drive and the copies in the browser have no such file yet.
+The copies in the browser have no such file. A synced project has them in its box
+in Boites, with a small picture.
+
+## Sync and sharing
+
+Any project can be synced, and any synced project can be shared. Its files are in
+one box in the Boites of its owner, which has the id of the project.
+`src/lib/box` keeps the box and the project on a device the same, in rounds:
+after a change, and every 30 seconds while the page is seen.
+
+- **`compareBox` in `box-files.ts`** tells which photos came, went, or are still
+  to be sent. Each photo of the project remembers its file in the box, so what
+  has gone from there was removed by someone, and what the box never had is new.
+  An empty box takes nothing away.
+- **`box-sidecars.ts`** does the edits and the rating of each photo. They are in
+  the notes of `<name>.fade.tif`, as beside a photo on the computer. A write names
+  the revision that it read. Whoever comes second is refused, reads again and
+  merges, so two lines of edits both stay.
+- **The picture in it is small**, 1024 pixels at most, since a box shares its room
+  with everything else of its owner. It is drawn again only when the photo looks
+  different. For a rating, only the notes change. A device that can't draw edits
+  sends them with the photo as the camera made it.
+- **A rating** is compared with the one that both sides agreed on last, which is
+  kept in IndexedDB. So a star that someone takes away stays away.
+- **Who can only look** takes everything in and writes nothing.
+- Fade's server is asked for the role every five minutes, and again when Boites
+  refuses something, as it knows why.
+
+`box-round.spec.ts` plays random stories of three people against files in memory,
+and checks that all of them end up with the same photos, edits and stars.
 
 ## Rating and filtering
 
@@ -887,9 +916,12 @@ the reader. Photos and edits never go there.
 The devices of a person find each other there too, see
 [Folders of other devices](#folders-of-other-devices).
 
-It also keeps **shared projects**: their name, who is in them and in which role.
-The pages at `/shared` show them, make them and invite people, and ask the server
-at `/rpc`. The calls are in `src/rpc/contract.ts`.
+It also keeps **the projects that are synced or shared**: their name, who is in
+them and in which role. The page of all projects lists them with those of the
+device, by `src/lib/projects/project-entries.ts`, and the window **Share** invites
+people. Both ask the server at `/rpc`, with the calls of
+`packages/fade-sdk/src/contract.ts`. A project that was never synced or shared is
+not known there.
 
 An invitation is for an email address. Only who signs in with it finds it, once
 Accounts has checked it, and an answer removes the row. It ends after 14 days.
@@ -939,7 +971,7 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
 | `/modules/send`        | sharing one's own, and how what one sent fared; `?module=` chooses |
 | `/modules/review`      | what people sent and reported, for admins |
 | `/api/models/<id>`     | hands on a model that finds people             |
-| `/shared`, `/shared/<id>` | shared projects, their people and invitations |
+| `/shared`, `/shared/<id>` | lead to `/`, for links from before           |
 | `/rpc`                 | what these pages ask, for who is signed in     |
 | `/rpc/boites`          | a token for Boites, for a page of Fade         |
 | `/boites`              | the window where someone lets Fade use Boites  |
@@ -955,9 +987,9 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   Versions never change, so merging keeps them all. Of pins, notes and exports,
   which do change, the latest counts.
 - **A synced file says its format.** Fade leaves alone what a newer Fade wrote.
-- **Photos stay on the computer** unless a folder is synced, so there is little
-  to upload, pay for or leak. The other exception is an assistant that the user
-  connects: it gets previews, and its maker sees them.
+- **Photos stay on the computer** unless a project is synced or shared, so there
+  is little to upload, pay for or leak. The other exception is an assistant that
+  the user connects: it gets previews, and its maker sees them.
 - **Fade does not know where a photo is.** It reads a `Place` through the `Vfs`
   service of `packages/vfs`: a folder that the user picked, the browser's own
   storage, a folder of the drive, or a project made of those. Another place is
@@ -998,9 +1030,9 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   nothing of the app that made it, so any app can lead here with
   `/?shared=<id>`. It is a kind of source of its own: a Fade that does
   not know it must not look for the photos in the person's own drive.
-- **Edits are not synced with a shared project.** Two people would work in each
-  other's versions. What was sent, and the edits it was drawn with, is kept in
-  the project here, so another device sends a photo of its own.
+- **Edits don't go to a folder in Transfert.** What was sent there, and the edits
+  it was drawn with, is kept in the project here. To share edits, a project is
+  shared itself.
 - **Finished photos do not wait in the outbox.** To take its old place, a photo
   has to know which file that is, and who can still write is only known there.
 - **Synced edits do not wait in the browser's outbox.** Their sync has to hear
@@ -1016,8 +1048,7 @@ at `/rpc/projects`, for someone who allowed it in Accounts:
   the role of who asks, uses what the owner allowed, and hands the page a pass for
   that box: to look for a viewer, to change for the others. This is `openFiles`,
   in `src/lib/project-files/server.ts`, and `projectDrive` puts the files behind
-  the interface of a drive. No page uses it yet: the list of the project's photos
-  still comes from its folder in Transfert.
+  the interface of a drive.
 - **The owner allows it once, by letting Fade use Boites.** It holds while they
   are away. It ends when they take it back in Accounts, or when nobody used it for
   30 days. A pass that is out by then works for ten minutes at most.

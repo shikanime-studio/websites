@@ -183,8 +183,7 @@ it out, and export it again from there. To find it faster later,
 
 Press **Boites**. The first time, a window asks whether Fade may keep files
 there. If you use another [drive](./sync-drive.md), the button has its name. The
-photo goes in a folder **Exports**: beside the photos when their folder is in the
-drive, and in `Fade/Exports` when it isn't. It never replaces an earlier export.
+photo goes in the folder `Fade/Exports`. It never replaces an earlier export.
 
 When the drive doesn't answer, the export is kept in this browser, and Fade
 sends it once the drive is back and Fade is open. Until then, don't clear the

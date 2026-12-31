@@ -3,7 +3,7 @@ import { contentsOf } from "@shikanime-studio/vfs";
 import { FinishedFolder } from "@shikanime-studio/vfs/drive";
 import { Effect } from "effect";
 import { createFree } from "./drive-export";
-import { folderIn } from "./drive-sync";
+import { folderIn } from "./folders";
 
 /**
  * Puts a finished photo in the folder of a shared project. It takes the place of

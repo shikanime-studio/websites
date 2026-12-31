@@ -3,7 +3,6 @@ import type { ScopeId } from "../scopes/scopes";
 import type { Tool } from "./tools";
 import { crop } from "@shikanime-studio/images";
 import { CropSection } from "../../components/crop/CropSection";
-import { DriveSection } from "../../components/drive/DriveSection";
 import { CopySection } from "../../components/edits/CopySection";
 import { ModuleSection } from "../../components/edits/ModuleSection";
 import { PresetsSection } from "../../components/edits/PresetsSection";
@@ -76,11 +75,6 @@ export const ownTools: readonly Tool[] = [
   {
     ...{ id: "copy", label: "copy", workspaces: ["library"], order: 40 },
     render: () => <CopySection />,
-  },
-  {
-    ...{ id: "drive", label: "drive", workspaces: ["library"], order: 50 },
-    isForDrive: true,
-    render: () => <DriveSection />,
   },
   {
     ...{ id: "files", label: "info.files", workspaces: ["library"], order: 60 },

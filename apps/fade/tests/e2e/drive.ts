@@ -6,6 +6,7 @@ import {
   BoxAccess,
   BoxCaller,
   BoxRpcs,
+  DriveBox,
   layerBoxSerialization,
   RpcPath,
 } from "@shikanime-studio/boites-sdk/boxes";
@@ -35,6 +36,12 @@ interface Node {
   readonly bytes?: Buffer;
   readonly revision: string;
 }
+
+/** The folder that everything in a box is in. Each project has a box. */
+const Root = "root";
+const boxRoot = (box: string) => (box === DriveBox ? Root : `box ${box}`);
+const inBox = (box: string, folder: string) =>
+  folder === Root ? boxRoot(box) : folder;
 
 /** What comes before the question itself in an address. */
 const Before = /^.*\/api\/drive\//;
@@ -120,11 +127,20 @@ export class FakeDrive {
   /** How often each file was downloaded, by its path. */
   readonly downloads = new Map<string, number>();
 
+  /** What is in the box of a project, by the names of files. */
+  box(project: string): ReadonlyMap<string, Buffer> {
+    return new Map(
+      [...this.#nodes.values()].flatMap(({ folder, name, bytes }) =>
+        bytes && folder === boxRoot(project) ? [[name, bytes] as const] : [],
+      ),
+    );
+  }
+
   /** Puts a file there, as another device would, with the folders it is in. */
-  put(path: string, bytes: Buffer) {
+  put(path: string, bytes: Buffer, box: string = DriveBox) {
     const names = path.split("/");
     const name = names.pop()!;
-    let folder = "root";
+    let folder = boxRoot(box);
     for (const parent of names) {
       const found = [...this.#nodes].find(
         ([, node]) => node.folder === folder && node.name === parent,
@@ -217,17 +233,17 @@ export class FakeDrive {
       readRevision: () => Stream.die("Fade does not ask for this"),
       box: ({ box }) =>
         Effect.succeed({ id: box, storage: "studio", used: 0, quota: 1000 }),
-      list: ({ id }) =>
-        id === "root" || this.#nodes.has(id)
-          ? Effect.succeed(this.#within(id))
+      list: ({ box, id }) =>
+        id === Root || this.#nodes.has(id)
+          ? Effect.succeed(this.#within(inBox(box, id)))
           : Effect.fail(new NotFound({ id })),
       stat: ({ id }) => Effect.map(this.#find(id), () => this.#entry(id)),
       remove: ({ id }) => Effect.sync(() => void this.#nodes.delete(id)),
-      makeFolder: ({ folder, name }) =>
+      makeFolder: ({ box, folder, name }) =>
         Effect.suspend(() =>
-          this.#isTaken(folder, name)
+          this.#isTaken(inBox(box, folder), name)
             ? Effect.fail(new NameTaken({ name }))
-            : Effect.succeed(this.#makeFolder(folder, name)),
+            : Effect.succeed(this.#makeFolder(inBox(box, folder), name)),
         ),
       read: ({ id }) =>
         Stream.unwrap(
@@ -236,8 +252,12 @@ export class FakeDrive {
             return Stream.fromIterable(partsOf(node.bytes ?? Buffer.of()));
           }),
         ),
-      begin: ({ id, what }) =>
+      begin: ({ box, id, what: asked }) =>
         Effect.sync(() => {
+          const what =
+            asked.kind === "create"
+              ? { ...asked, folder: inBox(box, asked.folder) }
+              : asked;
           this.#uploads.set(id, { what, parts: [] });
           return { kind: "open", arrived: [], together: 4 } as const;
         }),
@@ -259,7 +279,8 @@ export class FakeDrive {
 
   #pathOf({ folder, name }: Node): string {
     const parent = this.#nodes.get(folder);
-    return parent ? `${this.#pathOf(parent)}/${name}` : name;
+    if (parent) return `${this.#pathOf(parent)}/${name}`;
+    return folder === Root ? name : `${folder}/${name}`;
   }
 
   #next = () => `n${++this.#count}`;

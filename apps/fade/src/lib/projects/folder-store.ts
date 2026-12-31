@@ -1,7 +1,5 @@
-import type { DatabaseFailed } from "../database";
 import type { Drives } from "../drive/drives";
 import type { KeptPlace, Place } from "./place";
-import { readEach } from "@shikanime-studio/foundation/read-each";
 import { Effect, Option, Schema } from "effect";
 import { makeDatabase } from "../database";
 import {
@@ -130,28 +128,6 @@ export const loadFolder = (
  */
 export const askForFolder = (place: Place): Effect.Effect<boolean> =>
   isReadable(place, "requestPermission");
-
-/** A place on this device that is kept the same as a folder of the drive. */
-const SyncedPlaceSchema = Schema.Struct({
-  kept: KeptPlaceSchema,
-  /** The id of the folder in the drive. */
-  folder: Schema.String,
-  /** The id of the drive. The studio's, where nothing is said. */
-  kind: Schema.optional(Schema.String),
-});
-export type SyncedPlace = typeof SyncedPlaceSchema.Type;
-const readSynced = readEach(SyncedPlaceSchema);
-
-const SyncedKey = "synced";
-
-export const loadSynced: Effect.Effect<readonly SyncedPlace[], DatabaseFailed> =
-  Effect.map(
-    ask("handles", "readonly", (store) => store.get(SyncedKey)),
-    readSynced,
-  );
-
-export const saveSynced = (synced: readonly SyncedPlace[]) =>
-  ask("handles", "readwrite", (store) => store.put(synced, SyncedKey));
 
 const isHandle = (kept: KeptPlace): kept is FileSystemDirectoryHandle =>
   kept instanceof FileSystemDirectoryHandle;
