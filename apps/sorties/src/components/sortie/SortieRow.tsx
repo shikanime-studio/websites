@@ -11,7 +11,7 @@ export function SortieRow({ sortie }: { sortie: Sortie }) {
 
   return (
     <Link
-      className="flex items-center justify-between gap-4 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--studio-signal-ink)]"
+      className="flex items-center justify-between gap-4 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-text-accent)]"
       params={{ token: sortie.shareToken }}
       search={{}}
       to="/s/$token"

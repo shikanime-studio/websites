@@ -19,7 +19,7 @@ export function ProfileCard({
         <div className="@container min-w-0 flex-1">
           <Handle handle={handle} />
           <p
-            className="mt-2 text-sm text-balance text-(--studio-muted) break-keep"
+            className="mt-2 text-sm leading-5 md:text-base md:leading-5 text-balance text-secondary break-keep"
             lang={profile.mottoLanguage}
           >
             {profile.motto.map((part) => (

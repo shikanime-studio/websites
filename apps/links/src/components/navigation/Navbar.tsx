@@ -1,4 +1,5 @@
 import type { Language } from "@shikanime-studio/design/i18n";
+import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { StudioApps, StudioMark, studioSite } from "@shikanime-studio/design";
 import { StudioSettingsPanel } from "@shikanime-studio/design/settings";
 import { useLocation } from "@tanstack/react-router";
@@ -19,14 +20,15 @@ export function Navbar({
     <header className="studio-header">
       <div className="studio-shell studio-header__bar">
         <div className="studio-brand">
-          <a
-            aria-label={studioSite.name}
-            className="studio-brand__home"
-            data-bubble={studioSite.name}
-            href={studioSite.href}
-          >
-            <StudioMark app={name} size={24} />
-          </a>
+          <Tooltip content={studioSite.name}>
+            <a
+              aria-label={studioSite.name}
+              className="studio-brand__home"
+              href={studioSite.href}
+            >
+              <StudioMark app={name} size={24} />
+            </a>
+          </Tooltip>
           <StudioApps current={name} />
         </div>
         <div className="studio-header__actions">

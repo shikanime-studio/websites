@@ -10,7 +10,7 @@
   background: var(--night);
   color: #fff;
 
-  > a,
+  .name,
   .sections a {
     display: inline-flex;
     align-items: center;
@@ -35,12 +35,12 @@
 
   /* The shared settings, in the colours of the beam. */
   .settings {
-    --studio-canvas: var(--night);
-    --studio-surface: #2a1f47;
-    --studio-ink: #fff;
-    --studio-muted: var(--night-soft);
-    --studio-hairline: #453868;
-    --studio-outline: #8c7fb0;
+    --color-background-body: var(--night);
+    --color-background-muted: #2a1f47;
+    --color-text-primary: #fff;
+    --color-text-secondary: var(--night-soft);
+    --color-border: #453868;
+    --color-border-emphasized: #8c7fb0;
 
     display: flex;
     gap: 0.25rem;

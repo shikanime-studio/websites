@@ -1,13 +1,5 @@
 @import "@shikanime-studio/design/styles.css";
 
-:root {
-  color-scheme: light dark;
-}
-
-body {
-  margin: 0;
-}
-
 /* What fills a window has no edge of its own. The rest gets some room. */
 .stage {
   padding: 1.5rem;

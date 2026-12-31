@@ -33,4 +33,3 @@ StudioIconButton
 - A tap does what the key does, and shows no bubble. So what someone on a phone
   has to know is in words on the page, or behind [Explain](./explain.md).
 - An icon that isn't a key goes in Astryx's `Tooltip`.
-- On a site without Astryx, `data-bubble="Settings"` on the key does the same.

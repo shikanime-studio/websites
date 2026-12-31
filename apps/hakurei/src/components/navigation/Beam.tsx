@@ -1,3 +1,4 @@
+import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { pathIn } from "@shikanime-studio/design/i18n/paths";
 import { RouterLink } from "@shikanime-studio/design/router";
@@ -19,13 +20,11 @@ export function Beam() {
   const home = pathIn(language, "/");
   return (
     <header className="beam">
-      <RouterLink
-        className="name written"
-        data-bubble={shared.home}
-        href={home}
-      >
-        {game}
-      </RouterLink>
+      <Tooltip content={shared.home}>
+        <RouterLink className="name written" href={home}>
+          {game}
+        </RouterLink>
+      </Tooltip>
       <nav aria-label={words.sections} className="sections">
         {sections.map((section) => (
           <RouterLink href={`${home}#${section}`} key={section}>

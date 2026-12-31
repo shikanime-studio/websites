@@ -50,7 +50,7 @@ export function EditTabs() {
             key={id}
             {...{ [GroupTabAttribute]: id }}
             aria-expanded={id === workspace}
-            className="text-secondary aria-expanded:text-primary flex h-10 min-w-0 flex-auto cursor-pointer items-center justify-center gap-1.5 font-mono text-xs uppercase -outline-offset-2 select-none focus-visible:outline-2 disabled:cursor-default disabled:opacity-40 aria-expanded:shadow-[inset_0_2px_0_var(--studio-signal)]"
+            className="text-secondary aria-expanded:text-primary flex h-10 min-w-0 flex-auto cursor-pointer items-center justify-center gap-1.5 font-mono text-xs uppercase -outline-offset-2 select-none focus-visible:outline-2 disabled:cursor-default disabled:opacity-40 aria-expanded:shadow-[inset_0_2px_0_var(--color-accent)]"
             disabled={!selectedFile}
             onClick={() => select(id)}
             type="button"

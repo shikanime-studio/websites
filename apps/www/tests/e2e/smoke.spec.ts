@@ -89,7 +89,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/");
     const header = (await page.getByRole("banner").boundingBox())!.height;
-    const tops = await page.locator("main > section").evaluateAll((sections) =>
+    const tops = await page.locator("main section").evaluateAll((sections) =>
       sections.map((section) => {
         const { top, height: tall } = section.getBoundingClientRect();
         return { top: top + scrollY, tall };
@@ -150,9 +150,7 @@ for (const { theme, ground } of [
     page,
   }) => {
     const shown = () =>
-      page.evaluate(
-        () => getComputedStyle(document.documentElement).backgroundColor,
-      );
+      page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       await page.goto("/", { waitUntil: "networkidle" });

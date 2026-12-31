@@ -43,7 +43,7 @@
 }
 
 .prose a {
-  color: var(--studio-signal-ink);
+  color: var(--color-text-accent);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -69,7 +69,7 @@
 }
 
 .prose li::marker {
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
 }
 
 .prose li + li,
@@ -80,7 +80,7 @@
 /* Mostly pictures of an app, whose ground is that of the page. */
 .prose img {
   height: auto;
-  border: 1px solid var(--studio-hairline);
+  border: 1px solid var(--color-border);
 }
 
 .prose :is(a, p) > img {
@@ -89,26 +89,26 @@
 
 .prose blockquote {
   padding-left: 1.25rem;
-  border-left: 2px solid var(--studio-signal);
+  border-left: 2px solid var(--color-accent);
 }
 
 .prose code {
-  font-family: var(--studio-font-mono);
+  font-family: var(--font-family-code);
   font-size: 0.875em;
 }
 
 .prose :not(pre) > code {
   padding: 0.125em 0.375em;
-  border-radius: var(--studio-radius);
-  background: var(--studio-surface);
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
 }
 
 .prose pre {
   overflow-x: auto;
   padding: 1rem;
-  border: 1px solid var(--studio-hairline);
+  border: 1px solid var(--color-border);
   /* Over the ground that the colors of the code bring along. */
-  background: var(--studio-surface) !important;
+  background: var(--color-background-muted) !important;
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -125,7 +125,7 @@
 
 .prose :is(th, td) {
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--studio-hairline);
+  border: 1px solid var(--color-border);
   text-align: left;
   vertical-align: top;
 }
@@ -143,7 +143,7 @@
 
   .prose .reference-table tr {
     padding-block: 0.5rem;
-    border: 1px solid var(--studio-hairline);
+    border: 1px solid var(--color-border);
   }
 
   .prose .reference-table tr + tr {
@@ -168,9 +168,9 @@
 }
 
 .prose th {
-  background: var(--studio-surface);
-  color: var(--studio-muted);
-  font-family: var(--studio-font-mono);
+  background: var(--color-background-muted);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-code);
   font-size: 0.8125rem;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -207,30 +207,30 @@
 .diagram {
   overflow-x: auto;
   padding: 1rem;
-  border: 1px solid var(--studio-hairline);
+  border: 1px solid var(--color-border);
 }
 
 /* The names on the left are those of beautiful-mermaid. */
 .diagram svg {
-  --_text: var(--studio-ink);
-  --_text-sec: var(--studio-muted);
-  --_text-muted: var(--studio-muted);
-  --_text-faint: var(--studio-muted);
-  --_line: var(--studio-muted);
-  --_arrow: var(--studio-ink);
-  --_node-fill: var(--studio-surface);
-  --_node-stroke: var(--studio-outline);
-  --_group-fill: var(--studio-canvas);
-  --_group-hdr: var(--studio-surface);
-  --_inner-stroke: var(--studio-hairline);
-  --_key-badge: var(--studio-hairline);
+  --_text: var(--color-text-primary);
+  --_text-sec: var(--color-text-secondary);
+  --_text-muted: var(--color-text-secondary);
+  --_text-faint: var(--color-text-secondary);
+  --_line: var(--color-text-secondary);
+  --_arrow: var(--color-text-primary);
+  --_node-fill: var(--color-background-muted);
+  --_node-stroke: var(--color-border-emphasized);
+  --_group-fill: var(--color-background-body);
+  --_group-hdr: var(--color-background-muted);
+  --_inner-stroke: var(--color-border);
+  --_key-badge: var(--color-border);
 
   display: block;
   overflow: visible;
   max-width: 100%;
   height: auto;
   margin-inline: auto;
-  font-family: var(--studio-font-sans);
+  font-family: var(--font-family-body);
 }
 
 .diagram [font-size="11"] {
@@ -240,6 +240,6 @@
 /* The words between two of a sequence may be wider than the way between them. */
 .diagram .message text {
   paint-order: stroke;
-  stroke: var(--studio-canvas);
+  stroke: var(--color-background-body);
   stroke-width: 6px;
 }

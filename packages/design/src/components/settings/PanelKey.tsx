@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { Tooltip } from "@astryxdesign/core/Tooltip";
+import { useEffect, useRef } from "react";
+import { replayFocus } from "./replay-focus";
 
 /** The header stays from page to page, and what leads to one is done with it. */
 const closeBehindLinks = (panel: HTMLElement) => {
@@ -26,13 +29,18 @@ export function PanelKey({
   icon: ReactNode;
   children: ReactNode;
 }) {
+  const keyRef = useRef<HTMLButtonElement>(null);
+  useEffect(
+    () => (keyRef.current ? replayFocus(keyRef.current) : undefined),
+    [],
+  );
   return (
     <>
       <button
         aria-label={label}
         className="studio-settings-key"
-        data-bubble={label}
         popoverTarget={id}
+        ref={keyRef}
         type="button"
       >
         {icon}
@@ -46,6 +54,7 @@ export function PanelKey({
       >
         {children}
       </section>
+      <Tooltip anchorRef={keyRef} content={label} />
     </>
   );
 }

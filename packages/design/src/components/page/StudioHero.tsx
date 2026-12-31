@@ -30,7 +30,7 @@ export function StudioHero({ children, figure }: StudioHeroProps) {
               <circle cx="60" cy="60" r="18" />
               <path d="M60 0V120M0 60H120" />
               <rect
-                fill="var(--studio-signal)"
+                fill="var(--color-accent)"
                 height="6"
                 stroke="none"
                 width="6"

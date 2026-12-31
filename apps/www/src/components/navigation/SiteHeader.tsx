@@ -1,4 +1,5 @@
 import type { Language } from "@shikanime-studio/design/i18n/languages";
+import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { StudioApps, StudioMark } from "@shikanime-studio/design";
 import { studioSite } from "@shikanime-studio/design/apps";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
@@ -33,14 +34,15 @@ export function SiteHeader({ language }: { language: Language }) {
       <header className="studio-header">
         <div className="studio-shell studio-header__bar">
           <div className="studio-brand">
-            <RouterLink
-              aria-label={studioSite.name}
-              className="studio-brand__home"
-              data-bubble={shared.home}
-              href={home}
-            >
-              <StudioMark size={24} />
-            </RouterLink>
+            <Tooltip content={shared.home}>
+              <RouterLink
+                aria-label={studioSite.name}
+                className="studio-brand__home"
+                href={home}
+              >
+                <StudioMark size={24} />
+              </RouterLink>
+            </Tooltip>
             <StudioApps current={studioSite.name} />
           </div>
           <nav aria-label={words.sections} className="studio-header__links">

@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
-import { InternationalizationProvider } from "@astryxdesign/core/i18n";
 import { StudioWrittenHead } from "@shikanime-studio/design";
 import { studioSite } from "@shikanime-studio/design/apps";
-import { followBubbles } from "@shikanime-studio/design/bubbles";
 import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
 import { studioHead } from "@shikanime-studio/foundation/head";
 import { usePageLanguage } from "@shikanime-studio/foundation/use-page-language";
-import { registerWorker } from "@shikanime-studio/offline/register";
+import { StudioWrittenRoot } from "@shikanime-studio/foundation/written-root";
 import {
   createRootRoute,
   HeadContent,
@@ -14,7 +12,6 @@ import {
   Scripts,
   useLocation,
 } from "@tanstack/react-router";
-import { useEffect } from "react";
 import appCss from "../assets/global.css?url";
 import { NotFound } from "../components/pages/NotFound";
 import { studio } from "../lib/addresses";
@@ -33,12 +30,10 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   const language = usePageLanguage(studio);
-  useEffect(registerWorker, []);
-  useEffect(followBubbles, []);
   return (
-    <InternationalizationProvider locale={language}>
+    <StudioWrittenRoot language={language}>
       <Outlet />
-    </InternationalizationProvider>
+    </StudioWrittenRoot>
   );
 }
 
@@ -46,7 +41,11 @@ function RootDocument({ children }: { children: ReactNode }) {
   const path = useLocation({ select: ({ pathname }) => pathname });
   return (
     // The browser puts the chosen theme on it before React is there.
-    <html lang={usePageLanguage(studio)} suppressHydrationWarning>
+    <html
+      data-astryx-theme="studio"
+      lang={usePageLanguage(studio)}
+      suppressHydrationWarning
+    >
       <head>
         <StudioWrittenHead
           name={studioSite.name}

@@ -1,7 +1,7 @@
 /* The drawings of a page, in the studio's lines and its one color. */
 .drawing {
   padding: 1.25rem 1rem;
-  border: 1px solid var(--studio-hairline);
+  border: 1px solid var(--color-border);
 }
 
 .drawing svg {
@@ -19,65 +19,65 @@
 
 .drawing figcaption {
   margin-top: 1rem;
-  color: var(--studio-muted);
+  color: var(--color-text-secondary);
   font-size: 0.875rem;
   text-align: center;
   text-wrap: balance;
 }
 
 .drawing text {
-  fill: var(--studio-ink);
+  fill: var(--color-text-primary);
   font-size: 13px;
 }
 
 .drawing .drawing__note {
-  fill: var(--studio-muted);
+  fill: var(--color-text-secondary);
   font-size: 12px;
 }
 
 .drawing .drawing__on-core {
-  fill: var(--studio-on-signal);
+  fill: var(--color-on-accent);
   font-weight: 600;
 }
 
 .drawing__core {
-  fill: var(--studio-signal);
+  fill: var(--color-accent);
 }
 
 .drawing__shape {
-  fill: var(--studio-canvas);
-  stroke: var(--studio-outline);
+  fill: var(--color-background-body);
+  stroke: var(--color-border-emphasized);
 }
 
 .drawing__area {
-  fill: var(--studio-surface);
-  stroke: var(--studio-hairline);
+  fill: var(--color-background-muted);
+  stroke: var(--color-border);
 }
 
 .drawing__line {
   fill: none;
-  stroke: var(--studio-outline);
+  stroke: var(--color-border-emphasized);
 }
 
 .cube {
-  stroke: var(--studio-canvas);
+  stroke: var(--color-background-body);
   stroke-linejoin: round;
 }
 
 .cube__top {
-  fill: var(--studio-signal);
+  fill: var(--color-accent);
 }
 
 .cube__left {
-  fill: color-mix(in oklab, var(--studio-signal), black 18%);
+  fill: color-mix(in oklab, var(--color-accent), black 18%);
 }
 
 .cube__right {
-  fill: color-mix(in oklab, var(--studio-signal), black 36%);
+  fill: color-mix(in oklab, var(--color-accent), black 36%);
 }
 
 .cube[data-state="off"] {
-  stroke: var(--studio-outline);
+  stroke: var(--color-border-emphasized);
   stroke-dasharray: 3 3;
 }
 
@@ -104,7 +104,7 @@
 
 /* The line runs behind the logos, from one to the next. */
 .timeline__step:not(:last-child) {
-  background: linear-gradient(var(--studio-hairline), var(--studio-hairline))
+  background: linear-gradient(var(--color-border), var(--color-border))
     calc(2rem - 0.5px) 4.5rem / 1px calc(100% - 5rem) no-repeat;
 }
 
@@ -122,9 +122,9 @@
 }
 
 .timeline__logo path {
-  fill: var(--studio-signal);
+  fill: var(--color-accent);
 }
 
 .timeline__logo path[data-built="false"] {
-  fill: var(--studio-hairline);
+  fill: var(--color-border);
 }

@@ -1,11 +1,16 @@
 /*
  * The studio design layer.
  *
- * Every app built with Astryx imports this file first, and renders inside
+ * Every app and every site imports this file first, and renders inside
  * `<Theme theme={studioTheme}>`. Layer order, Astryx, Tailwind, the page shell
  * and the header band all live here so a change made once reaches every app.
+ *
+ * Colours, fonts, corners and speeds are Astryx's own variables, which
+ * `theme/studio.ts` fills in. The few that begin with `--studio-` are what
+ * Astryx has no word for.
  */
-@import "./tokens.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 
 @layer reset, theme, base, astryx-base, astryx-theme, components, utilities, product;
 
@@ -43,13 +48,13 @@
  * ------------------------------------------------------------------------- */
 
 @theme inline {
-  --default-transition-duration: var(--studio-motion-change);
-  --default-transition-timing-function: var(--studio-motion-ease);
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--ease-standard);
 
-  --animate-fade-in: studio-arrive var(--studio-motion-arrive)
-    var(--studio-motion-ease);
-  --animate-sheet-in: studio-sheet-in var(--studio-motion-arrive)
-    var(--studio-motion-ease);
+  --animate-fade-in: studio-arrive var(--duration-medium-min)
+    var(--ease-standard);
+  --animate-sheet-in: studio-sheet-in var(--duration-medium-min)
+    var(--ease-standard);
 }
 
 @keyframes studio-sheet-in {
@@ -60,27 +65,27 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Names from before `tokens.css`, for the apps that still use them.
+ * Measures
  * ------------------------------------------------------------------------- */
 
 :root {
-  --studio-surface-muted: var(--studio-surface);
-  --studio-ink-soft: var(--studio-muted);
-  --studio-line: var(--studio-hairline);
-  --studio-line-strong: var(--studio-outline);
+  /* One page measure and one reading measure. */
+  --studio-page: 72rem;
+  --studio-measure: 68ch;
 
-  --studio-accent: var(--studio-signal);
-  --studio-accent-ink: var(--studio-signal-ink);
-  --studio-accent-muted: var(--color-accent-muted);
-  --studio-on-accent: var(--studio-on-signal);
+  /* One height for the bars, in every app. */
+  --studio-header-height: 48px;
+  --studio-path-height: 40px;
+  --studio-tabs-height: 56px;
+}
 
-  --studio-radius-card: var(--radius-container);
-  --studio-radius-pill: var(--radius-element);
-  --studio-radius-control: var(--radius-element);
-
-  /* One colour is the signal. What used to be sky or sun is a grey now. */
-  --studio-sky: var(--studio-hairline);
-  --studio-sun: var(--studio-surface);
+/* What is timed by Astryx's speeds is there at once for those who ask for less
+   motion. */
+@media (prefers-reduced-motion: reduce) {
+  [data-astryx-theme="studio"] {
+    --duration-fast: 0.01ms;
+    --duration-medium-min: 0.01ms;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -114,15 +119,23 @@ html {
   }
 }
 
-body {
-  background-color: var(--color-background-body);
-  color: var(--color-text-primary);
-  font-family: var(--font-family-body);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-}
+/* In a layer, so that a site with a look of its own can say otherwise. */
+@layer base {
+  body {
+    background-color: var(--color-background-body);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
 
-::selection {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-outline-color);
+    outline-offset: 2px;
+  }
 }

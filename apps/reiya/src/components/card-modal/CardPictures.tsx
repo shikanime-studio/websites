@@ -45,7 +45,7 @@ export function CardPictures({
       </div>
 
       <div
-        className={`absolute right-6 bottom-6 z-30 transition duration-(--studio-motion-arrive) ${
+        className={`absolute right-6 bottom-6 z-30 transition duration-(--duration-medium-min) ${
           isFar
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-10 opacity-0"

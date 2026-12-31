@@ -1,3 +1,4 @@
+import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { StudioApps, StudioMark } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
@@ -18,14 +19,15 @@ export function SiteHeader({
     <header className="studio-header">
       <div className="studio-shell studio-header__bar">
         <div className="studio-brand">
-          <RouterLink
-            aria-label={docsSite.name}
-            className="studio-brand__home"
-            data-bubble={words.home}
-            href="/"
-          >
-            <StudioMark app="Docs" size={24} />
-          </RouterLink>
+          <Tooltip content={words.home}>
+            <RouterLink
+              aria-label={docsSite.name}
+              className="studio-brand__home"
+              href="/"
+            >
+              <StudioMark app="Docs" size={24} />
+            </RouterLink>
+          </Tooltip>
           <StudioApps current="Docs" />
         </div>
         <nav aria-label="Main" className="studio-header__links">

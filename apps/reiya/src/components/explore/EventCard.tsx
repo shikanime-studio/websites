@@ -29,7 +29,7 @@ export function EventCard({
             src={image.src}
             width={image.width}
             height={image.height}
-            className="h-full w-full object-cover transition duration-(--studio-motion-arrive) group-hover:scale-105"
+            className="h-full w-full object-cover transition duration-(--duration-medium-min) group-hover:scale-105"
             alt={title}
           />
           <div className="absolute top-2 left-2 bg-body/90 p-1">

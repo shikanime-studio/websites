@@ -4,16 +4,16 @@ The studio's design system: an instrument panel. Warm matte greys carry the
 frame, 1px hairlines divide it, and one signal orange says what is on, what is
 chosen, and what to press.
 
-It comes in two halves. The tokens and parts are plain CSS, for any site. The
-theme gives the same look to [Astryx](https://github.com/facebook/astryx), for
-the apps.
+It is a theme of [Astryx](https://github.com/facebook/astryx), with the parts
+that Astryx has no component for. Every app and every site takes it the same
+way. Colours, fonts, corners and speeds are Astryx's own CSS variables. Only the
+measures that it has no word for begin with `--studio-`.
 
 ## What is shared
 
 | Layer    | File                   | Owns                                                        |
 | -------- | ---------------------- | ----------------------------------------------------------- |
 | Colour   | `src/theme/palette.ts` | Every colour, in light and dark. The one place to change it |
-| Tokens   | `src/tokens.css`       | Colours, fonts, corners and measures, as `--studio-*`       |
 | Parts    | `src/parts.css`        | Keys, labels, lights, grids, readouts, header               |
 | Text     | `src/prose.css`        | Written pages, with `.prose`: Docs, and the guides of apps  |
 | Reading  | `src/reading.css`      | What `StudioReading` puts around them: the lists of pages   |
@@ -62,8 +62,8 @@ component live, with its options, and says when to use it.
   orange, the rest are lines (`studio-step`, `studio-step-number`).
 - **Motion is mechanical.** A key goes down by 1px. A light pulses only on what
   runs right now. Everything stops for those who ask for less motion.
-- **Two speeds.** What changes in its place takes `--studio-motion-change`, and
-  what comes in takes `--studio-motion-arrive`. They are Astryx's own
+- **Two speeds.** What changes in its place takes `--duration-fast`, and
+  what comes in takes `--duration-medium-min`. They are Astryx's own
   `--duration-fast` and `--duration-medium-min`.
 - **Labels are true.** A number, a state or a version on the panel is a real
   one.
@@ -84,26 +84,6 @@ The studio has its cubes (`src/mark.ts`), and each product a mark of its own
 
 [`icons`](../icons) draws the icons of the apps from them.
 
-## On a site without Astryx
-
-```css
-@import "@shikanime-studio/design/tokens.css";
-@import "@shikanime-studio/design/parts.css" layer(components);
-
-:root {
-  color-scheme: light dark;
-}
-```
-
-```html
-<p class="studio-label">Capabilities</p>
-<h2 class="studio-title">Modular systems</h2>
-<a class="studio-key studio-key--signal" href="/start">Start</a>
-```
-
-Light and dark follow `color-scheme`. `studio-inverse` keeps a part of the page
-dark in both.
-
 ## In an app
 
 ```css
@@ -118,6 +98,12 @@ import { studioTheme } from "@shikanime-studio/design/theme";
 </html>;
 <Theme theme={studioTheme}>…</Theme>;
 ```
+
+`StudioDocument` and `StudioRoot` of `packages/foundation` do both. A site whose
+pages are written when it is built has `StudioWrittenRoot` instead, and takes
+`@shikanime-studio/design/written.css` after `styles.css`: a paragraph then has
+the size of what it stands in. A part that is dark in both modes is in a
+`<Theme mode="dark">` of its own.
 
 ```tsx
 <StudioHeader
@@ -460,9 +446,6 @@ before `react()` in `vite.config.ts`, and in `vitest.config.ts` when its tests
 render components. In development the rules come from `/virtual:stylex.css`,
 which the root route links to.
 
-The studio site, Links and the pages of Docs are made of plain elements, and use
-none of Astryx's components. They take `tokens.css` and `parts.css`.
-
 ## Keys without words
 
 Every icon that stands alone says in a bubble what it does, under a mouse and
@@ -484,8 +467,6 @@ that has its words only where there is room gives `isIconOnly`:
   `tooltip`.
 - An icon that is not a key, such as a mark on a photo, goes in Astryx's
   `Tooltip`. One beside its own words is `aria-hidden` and needs none.
-- On a site without Astryx, `data-bubble="Settings"` on the key does the same.
-  `followBubbles` of `@shikanime-studio/design/bubbles` does it.
 - A tap does what the key does, and shows no bubble. What a phone needs to know
   is in words on the page, or behind a `StudioExplain`.
 

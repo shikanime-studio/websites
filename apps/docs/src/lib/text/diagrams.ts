@@ -3,8 +3,8 @@ import { renderMermaidSVG } from "beautiful-mermaid";
 
 /** Only names of our tokens, so a diagram follows the page to dark and back. */
 const look = {
-  bg: "var(--studio-canvas)",
-  fg: "var(--studio-ink)",
+  bg: "var(--color-background-body)",
+  fg: "var(--color-text-primary)",
   transparent: true,
   padding: 8,
 };

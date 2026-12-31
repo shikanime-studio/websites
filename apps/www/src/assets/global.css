@@ -1,31 +1,4 @@
-@layer theme, base, components, utilities;
-
-@import "tailwindcss";
-@import "@shikanime-studio/design/tokens.css";
-@import "@shikanime-studio/design/parts.css" layer(components);
-@import "@shikanime-studio/design/prose.css" layer(components);
-@import "@shikanime-studio/design/reading.css" layer(components);
+@import "@shikanime-studio/design/styles.css";
+@import "@shikanime-studio/design/written.css";
+@import "@shikanime-studio/foundation/styles.css";
 @import "./site.css";
-
-:root {
-  color-scheme: light dark;
-}
-
-@layer base {
-  html {
-    background: var(--studio-canvas);
-    color: var(--studio-ink);
-    font-family: var(--studio-font-sans);
-    -webkit-font-smoothing: antialiased;
-  }
-
-  ::selection {
-    background: var(--studio-signal);
-    color: var(--studio-on-signal);
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--studio-signal-ink);
-    outline-offset: 2px;
-  }
-}

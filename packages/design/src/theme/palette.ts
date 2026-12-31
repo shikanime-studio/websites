@@ -5,8 +5,8 @@ export type Pair = readonly [light: string, dark: string];
  * The studio's colours: warm matte greys that carry the frame, and one signal
  * orange for state, focus and the main action.
  *
- * `studio.ts` gives them to Astryx, and `tokens.css` to the sites that have no
- * Astryx. A test keeps the two the same.
+ * `studio.ts` gives them to Astryx, and everything else takes them from its
+ * variables.
  */
 export const palette = {
   /** The ground of a page. */
