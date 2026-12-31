@@ -5,14 +5,14 @@ import {
   lookFor,
   testStudioSearch,
 } from "@shikanime-studio/config/studio-search";
-import { add, newFiles, newNames } from "./new-files";
+import { add, newFiles, newNames } from "../testings/new-files";
 import {
   filesIn,
   makeFolder,
   openFiles,
   openFolder,
   signInWithRoom,
-} from "./people";
+} from "../testings/people";
 
 testStudioSearch("/guide");
 
