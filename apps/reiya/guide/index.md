@@ -45,8 +45,8 @@ open item are in the address too, and are still there after a refresh.
 
 To open one thing from any page, press the magnifier at the top, or `Ctrl`+`K`
 (`⌘`+`K` on a Mac), and write a part of its name. It finds pages and settings
-too, and a line shows where they are. The last result looks in all of Reiya. On a
-phone, press the name of the app, then **Search**.
+too, and a line shows where they are. The last result looks in all of Reiya.
+On a phone, press the name of the app, then **Search**.
 
 ## Ask an assistant
 
