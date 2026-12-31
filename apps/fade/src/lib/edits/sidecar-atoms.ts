@@ -13,6 +13,7 @@ import { withRoom } from "@shikanime-studio/images";
 import { Effect, Result, Stream } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
+import { PAGE_POLICY } from "../config";
 import { drawPhoto } from "../export/draw-photo";
 import { settledOptionsAtom } from "../export/export-atoms";
 import { editedKeysAtom } from "../library/edited-atoms";
@@ -194,16 +195,13 @@ const forEach = <A>(
     { concurrency },
   );
 
-/** Drawing takes seconds of the graphics card, so not while someone edits. */
-const Rest = "5 seconds";
-
 const editedKeyAtom = make((get) => get(activeEditsAtom)?.key);
 
 /** Waits until edits are stored, and answers with whose they are. */
 const storedAfter = (registry: AtomRegistry, last: number) =>
   toStream(registry, storedAtom).pipe(
     Stream.filter(({ count }) => count !== last),
-    Stream.debounce(Rest),
+    Stream.debounce(PAGE_POLICY.rest.sidecars),
     // Or until someone goes on to another photo.
     Stream.merge(
       toStream(registry, editedKeyAtom).pipe(

@@ -1,9 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useDuration } from "../../hooks/useDuration";
 import { useWords } from "../../i18n/messages";
+import { PAGE_POLICY } from "../../lib/config";
 import { framePaths, lastFrames } from "../../lib/troubleshooting/graphs";
 import { paceOf } from "../../lib/troubleshooting/record";
-import { FewestFrames } from "../../lib/troubleshooting/signs";
 import { recordAtom } from "../../lib/troubleshooting/troubleshooting-atoms";
 import { BadMark } from "./BadMark";
 import { Bars } from "./Bars";
@@ -15,7 +15,10 @@ export function DragPace() {
   const duration = useDuration();
   const { drags } = useAtomValue(recordAtom);
   const pace = paceOf(drags);
-  const { fine, slow } = framePaths(lastFrames(drags));
+  const { fine, slow } = framePaths(
+    lastFrames(drags, PAGE_POLICY.record),
+    PAGE_POLICY.record,
+  );
   const frames =
     pace && t("trouble.frames", { count: Math.round(pace.framesPerSecond) });
   const longest =
@@ -40,7 +43,11 @@ export function DragPace() {
         )}
       </div>
       <div className="text-secondary flex h-5 items-center text-xs">
-        <BadMark label={t("trouble.slower", { count: FewestFrames })} />
+        <BadMark
+          label={t("trouble.slower", {
+            count: PAGE_POLICY.record.fewestFrames,
+          })}
+        />
       </div>
     </TroublePart>
   );

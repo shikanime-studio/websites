@@ -4,6 +4,7 @@ import type {
 } from "@shikanime-studio/fade-sdk/shared-module";
 import type { Database } from "@shikanime-studio/platform";
 import type { SQLWrapper } from "drizzle-orm";
+import type { MarketPolicy } from "../policy";
 import {
   SharedModuleNotFound,
   UnfitPictures,
@@ -19,9 +20,6 @@ import {
 import { idOfContents, pictureTypeOf } from "../backdrops/picture-contents";
 
 /** The pictures that shared effects draw with, in Fade's database. */
-
-/** Bytes of pictures that one person shares. The database is small and free. */
-export const MostSharedBytes = 10_000_000;
 
 const naming = alias(versions, "naming");
 const kept = alias(pictures, "kept");
@@ -81,8 +79,12 @@ export const checkPictures = Effect.fnUntraced(function* ({
 /** Whether someone has room for these, next to all that they share. */
 export const hasRoom = (
   db: Database.Db,
-  user: string,
-  sent: readonly SentPicture[],
+  {
+    user,
+    pictures: sent = [],
+    mostPictureBytes,
+  }: Pick<NewVersion, "pictures"> &
+    Pick<MarketPolicy, "mostPictureBytes"> & { readonly user: string },
 ) => {
   const taken = db
     .select({ bytes: sql`coalesce(sum(length(${kept.contents})), 0)` })
@@ -92,7 +94,7 @@ export const hasRoom = (
   const more = sent.reduce((bytes, { contents }) => bytes + contents.length, 0);
   return more === 0
     ? sql`true`
-    : sql`(${taken}) + ${more} <= ${MostSharedBytes}`;
+    : sql`(${taken}) + ${more} <= ${mostPictureBytes}`;
 };
 
 /** Keeps one next to the version that names it, if that was sent. */

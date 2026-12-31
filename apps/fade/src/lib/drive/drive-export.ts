@@ -1,14 +1,12 @@
 import type { Vfs } from "@shikanime-studio/vfs";
 import { contentsOf, freeName } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
+import { PAGE_POLICY } from "../config";
 import { plainName } from "../projects/place";
 import { folderIn, Home } from "./folders";
 
 /** Apart from the photos, so that they do not show up between them. */
 const Exports = "Exports";
-/** Another device may take the same name in the meantime. */
-const Attempts = 5;
-
 /** Makes a file in a folder, under this name or one like it that is free. */
 export const createFree = Effect.fnUntraced(function* (
   drive: typeof Vfs.Service,
@@ -30,7 +28,7 @@ export const createFree = Effect.fnUntraced(function* (
     });
   });
   return yield* Effect.retry(save, {
-    times: Attempts,
+    times: PAGE_POLICY.effort.overtaken,
     while: ({ _tag }) => _tag === "NameTaken",
   });
 });

@@ -2,20 +2,15 @@ import type { Planned } from "./run-action";
 import { Effect, Semaphore } from "effect";
 import { setIdleTTL } from "effect/reactivity/Atom";
 import { getResult, mount } from "effect/reactivity/AtomRegistry";
+import { PAGE_POLICY } from "../config";
 import { drawnGraph } from "../edits/edit-graph";
 import { openPhotoAtom } from "../photos/photo-atoms";
 import { engineRuntime } from "../photos/photo-engine";
 
 /** What photos look like before and after what is planned for them. */
 
-/** Sharp on dense screens, in a row of them. */
-const LongEdge = 480;
-
 /** Each photo is a large file, and a phone has no memory for a row of them. */
 const oneAtATime = Semaphore.makeUnsafe(1);
-
-/** For who scrolls back. */
-const Rest = "1 minute";
 
 const drawBoth = (planned: Planned) =>
   engineRuntime
@@ -29,7 +24,7 @@ const drawBoth = (planned: Planned) =>
           photo
             .render({
               overlays: drawnGraph(graph),
-              options: { longEdge: LongEdge },
+              options: { longEdge: PAGE_POLICY.edge.planned },
             })
             .pipe(Effect.map(({ bitmap }) => bitmap));
         const before = yield* draw(planned.before);
@@ -43,7 +38,7 @@ const drawBoth = (planned: Planned) =>
         ),
       ),
     )
-    .pipe(setIdleTTL(Rest));
+    .pipe(setIdleTTL(PAGE_POLICY.kept.planned));
 
 const pictures = new WeakMap<Planned, ReturnType<typeof drawBoth>>();
 

@@ -3,6 +3,7 @@ import type { FileItem } from "./fs";
 import { Effect, Equal, Semaphore } from "effect";
 import { family, make, withEquality } from "effect/reactivity/Atom";
 import { getResult } from "effect/reactivity/AtomRegistry";
+import { PAGE_POLICY } from "../config";
 import { drawnGraph, graphUpTo } from "../edits/edit-graph";
 import { activeEditsAtom, PhotoNodeId, stackAtom } from "../edits/edits-atoms";
 import { usesPeople } from "../people/people";
@@ -12,12 +13,6 @@ import { openPhotoAtom } from "./photo-atoms";
 import { engineRuntime } from "./photo-engine";
 
 /** What the photo looks like at each step of its graph, and in each version. */
-
-/** Sharp on dense screens, and small enough to be drawn in between frames. */
-const LongEdge = 160;
-
-/** While a slider is dragged, only the photo itself is drawn. */
-const Rest = "300 millis";
 
 /** The photo on screen goes first, so these never crowd the worker. */
 const oneAtATime = Semaphore.makeUnsafe(1);
@@ -59,11 +54,14 @@ const previewsOf = (
       Effect.gen(function* () {
         const overlays = get(drawnAtom(id));
         const activeKey = get(activeKeyAtom);
-        const options = { longEdge: LongEdge, ...get(drawnWithAtom) };
+        const options = {
+          longEdge: PAGE_POLICY.edge.step,
+          ...get(drawnWithAtom),
+        };
         const { photo, key } = yield* get.result(openPhotoAtom(item));
         // The edits of this photo, once they have loaded.
         if (!overlays || activeKey !== key) return null;
-        yield* Effect.sleep(Rest);
+        yield* Effect.sleep(PAGE_POLICY.rest.previews);
         if (usesPeople(overlays)) {
           // Finding them takes long, and the other steps don't wait for it.
           yield* Effect.ignore(getResult(get.registry, knownPeopleAtom(item)), {

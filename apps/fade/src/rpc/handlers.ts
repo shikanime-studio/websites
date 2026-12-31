@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import { createAuth } from "../lib/auth";
 import { BOITES_SITE } from "../lib/config";
+import { decided } from "../lib/decided";
 import { adminOnly, isAdmin } from "../lib/market/admins";
 import {
   acceptVersion,
@@ -21,6 +22,7 @@ import {
 } from "../lib/market/market-store";
 import { sendVersion } from "../lib/market/send-version";
 import { openPicture } from "../lib/market/version-pictures";
+import { filesPolicy, marketPolicy, sharingPolicy } from "../lib/policy";
 import { openFiles } from "../lib/project-files/server";
 import {
   acceptInvitation,
@@ -77,10 +79,19 @@ export const handlersLayer = FadeRpcs.toLayer({
     }),
   openFiles: ({ project }) =>
     Effect.flatMap(asking, ({ db, who }) =>
-      openFiles({ db, auth: createAuth, site: BOITES_SITE }, who, project),
+      Effect.flatMap(decided(filesPolicy), (policy) =>
+        openFiles(
+          { db, auth: createAuth, site: BOITES_SITE, ...policy },
+          who,
+          project,
+        ),
+      ),
     ),
   makeProject: (made) =>
-    Effect.flatMap(asking, ({ db, who }) => makeProject(db, who, made)),
+    Effect.gen(function* () {
+      const { db, who } = yield* asking;
+      return yield* makeProject(db, who, made, yield* decided(sharingPolicy));
+    }),
   renameProject: ({ project, name }) =>
     Effect.flatMap(asking, ({ db, who }) =>
       renameProject(db, who, project, name),
@@ -100,7 +111,11 @@ export const handlersLayer = FadeRpcs.toLayer({
       removePerson(db, who, project, who.person),
     ),
   invite: ({ project, ...invited }) =>
-    Effect.flatMap(asking, ({ db, who }) => invite(db, who, project, invited)),
+    Effect.gen(function* () {
+      const { db, who } = yield* asking;
+      const policy = yield* decided(sharingPolicy);
+      return yield* invite(db, who, project, invited, policy);
+    }),
   cancelInvitation: ({ invitation }) =>
     Effect.flatMap(asking, ({ db, who }) =>
       cancelInvitation(db, who, invitation),
@@ -108,9 +123,11 @@ export const handlersLayer = FadeRpcs.toLayer({
   listInvitations: () =>
     Effect.flatMap(asking, ({ db, who }) => listInvitations(db, who)),
   acceptInvitation: ({ invitation }) =>
-    Effect.flatMap(asking, ({ db, who }) =>
-      acceptInvitation(db, who, invitation),
-    ),
+    Effect.gen(function* () {
+      const { db, who } = yield* asking;
+      const policy = yield* decided(sharingPolicy);
+      return yield* acceptInvitation(db, who, invitation, policy);
+    }),
   declineInvitation: ({ invitation }) =>
     Effect.flatMap(asking, ({ db, who }) =>
       declineInvitation(db, who, invitation),
@@ -120,7 +137,11 @@ export const handlersLayer = FadeRpcs.toLayer({
   openPicture: ({ picture }) => openPicture(openDatabase(), picture),
   countAdded: ({ module }) => countAdded(openDatabase(), module),
   sendModule: (version) =>
-    Effect.flatMap(asking, ({ db, who }) => sendVersion(db, who.user, version)),
+    Effect.gen(function* () {
+      const { db, who } = yield* asking;
+      const policy = yield* decided(marketPolicy);
+      return yield* sendVersion(db, who.user, version, policy);
+    }),
   listSentModules: () =>
     Effect.flatMap(asking, ({ db, who }) => listSent(db, who.user)),
   leaveMarket: ({ module }) =>

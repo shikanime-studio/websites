@@ -2,7 +2,7 @@ import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { Finding } from "../compatibility/checks";
 import type { Feature } from "../compatibility/features";
 import type { Facts } from "./report";
-import { Effect, Equal } from "effect";
+import { Duration, Effect, Equal } from "effect";
 import { getOrElse, isSuccess } from "effect/reactivity/AsyncResult";
 import {
   keepAlive,
@@ -13,6 +13,7 @@ import {
 import { findingAtom } from "../compatibility/compatibility-atoms";
 import { Features } from "../compatibility/features";
 import { reportOf } from "../compatibility/report";
+import { PAGE_POLICY } from "../config";
 import { stepsIn } from "../edits/edit-graph";
 import { activeEditsAtom, stackAtom } from "../edits/edits-atoms";
 import { ownEffectsAtom } from "../effects/own-effect-atoms";
@@ -30,9 +31,6 @@ export const isTroubleshootingAtom = writable(
     ctx.set(settingActionAtom, { _tag: "set", id: "troubleshooting", value }),
 );
 
-/** How often it is read while someone looks: a slider draws far more often. */
-const LookEvery = 500;
-
 /** The record as it is, and nothing to do for it while nobody looks. */
 export const recordAtom = make((get) => {
   const { record, listen } = recorder();
@@ -41,7 +39,7 @@ export const recordAtom = make((get) => {
     timer ??= setTimeout(() => {
       timer = undefined;
       get.setSelf(record());
-    }, LookEvery);
+    }, Duration.toMillis(PAGE_POLICY.round.record));
   });
   get.addFinalizer(() => {
     stop();
@@ -50,9 +48,6 @@ export const recordAtom = make((get) => {
   return record();
 });
 
-/** Work that hangs says nothing, so somebody has to look at the clock. */
-const LookAgainEvery = 5000;
-
 const clockAtom = (every: number) =>
   make((get) => {
     const timer = setInterval(() => get.setSelf(Date.now()), every);
@@ -60,7 +55,7 @@ const clockAtom = (every: number) =>
     return Date.now();
   });
 
-const nowAtom = clockAtom(LookAgainEvery);
+const nowAtom = clockAtom(Duration.toMillis(PAGE_POLICY.round.stuck));
 
 /** What the graph of the last minute ends at, while someone looks at it. */
 export const secondAtom = clockAtom(1000);
@@ -70,10 +65,14 @@ export const restartedAtom = keepAlive(make(0));
 
 /** What is wrong right now. */
 export const signsAtom = make((get) =>
-  signsOf(get(recordAtom), {
-    ...{ now: get(nowAtom), loaded: performance.timeOrigin },
-    restarted: get(restartedAtom),
-  }),
+  signsOf(
+    get(recordAtom),
+    {
+      ...{ now: get(nowAtom), loaded: performance.timeOrigin },
+      restarted: get(restartedAtom),
+    },
+    PAGE_POLICY.record,
+  ),
 ).pipe(withEquality(Equal.equals));
 
 export const clearRecordAtom = writable(

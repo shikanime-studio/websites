@@ -1,6 +1,5 @@
+import type { RecordPolicy } from "../policy";
 import type { Drag, Past, RecordOfFade } from "./record";
-import { MostGaps } from "./record";
-import { FewestFrames } from "./signs";
 
 /** What the graphs draw, as paths in a box of 100 by 100. Pure. */
 
@@ -99,17 +98,18 @@ export function workAt(
 }
 
 /** The longest that a frame may take before a drag looks like pictures. */
-export const LongestFrame = 1000 / FewestFrames;
-
-/** What is over it is cut off. In milliseconds. */
-const TallestFrame = LongestFrame * 2;
+export const longestFrame = ({
+  fewestFrames,
+}: Pick<RecordPolicy, "fewestFrames">): number => 1000 / fewestFrames;
 
 /** Fewer than these are not stretched over all of the graph. */
 const FewestBars = 40;
 
 /** The last frames of the last drags, the newest last. */
-export const lastFrames = (drags: readonly Drag[]): readonly number[] =>
-  drags.flatMap(({ gaps }) => gaps).slice(-MostGaps);
+export const lastFrames = (
+  drags: readonly Drag[],
+  { gaps: most }: Pick<RecordPolicy, "gaps">,
+): readonly number[] => drags.flatMap(({ gaps }) => gaps).slice(-most);
 
 export interface FramePaths {
   readonly fine: string;
@@ -117,13 +117,19 @@ export interface FramePaths {
 }
 
 /** A bar for each frame, as tall as it took long. The limit is halfway. */
-export function framePaths(frames: readonly number[]): FramePaths {
+export function framePaths(
+  frames: readonly number[],
+  policy: Pick<RecordPolicy, "fewestFrames">,
+): FramePaths {
+  const longest = longestFrame(policy);
+  // What is over it is cut off.
+  const tallest = longest * 2;
   const wide = Full / Math.max(FewestBars, frames.length);
   const barsOf = (isSlow: boolean) =>
     frames
       .map((took, i) => {
-        if (took > LongestFrame !== isSlow) return "";
-        const tall = Math.max(0.02, share(took / TallestFrame)) * Full;
+        if (took > longest !== isSlow) return "";
+        const tall = Math.max(0.02, share(took / tallest)) * Full;
         return box(i * wide, Full - tall, wide * 0.7, tall);
       })
       .join("");

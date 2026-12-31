@@ -1,3 +1,4 @@
+import type { RecordPolicy } from "../policy";
 import { Option, Schema } from "effect";
 
 /** Something that went wrong, as it is listed and stored. */
@@ -90,19 +91,17 @@ const isSame = (a: Trouble, b: Trouble): boolean =>
   a.said === b.said &&
   a.where === b.where;
 
-/** Older ones are forgotten, as one that repeats can go on for hours. */
-export const MostTroubles = 50;
-
 /** The last one first. The same again is counted, not listed twice. */
 export function withTrouble(
   troubles: readonly Trouble[],
   next: Trouble,
+  { troubles: most }: Pick<RecordPolicy, "troubles">,
 ): readonly Trouble[] {
   const [last, ...rest] = troubles;
   if (last && isSame(last, next)) {
     return [{ ...next, times: last.times + next.times }, ...rest];
   }
-  return [next, ...troubles].slice(0, MostTroubles);
+  return [next, ...troubles].slice(0, most);
 }
 
 const Stored = Schema.fromJsonString(Schema.Array(TroubleSchema));

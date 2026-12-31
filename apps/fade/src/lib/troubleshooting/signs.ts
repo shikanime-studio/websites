@@ -1,5 +1,7 @@
+import type { RecordPolicy } from "../policy";
 import type { RecordOfFade } from "./record";
 import type { Trouble } from "./trouble";
+import { Duration } from "effect";
 import { oldestOf, paceOf } from "./record";
 
 /**
@@ -75,25 +77,28 @@ const EngineWork: ReadonlySet<string> = new Set([
   ...["exif", "gpu", "load", "render", "thumbnail"],
 ]);
 
-/** Longer than a large photo takes on a slow phone. In milliseconds. */
-export const StuckAfter = 20_000;
-/** Fewer frames a second than this look like a row of pictures. */
-export const FewestFrames = 20;
 /** The last drags say how it is now. */
 const LastDrags = 3;
 
-function stuckOf({ running }: RecordOfFade, { now }: Times): readonly Sign[] {
+function stuckOf(
+  { running }: RecordOfFade,
+  { now }: Times,
+  { stuckAfter }: Pick<RecordPolicy, "stuckAfter">,
+): readonly Sign[] {
   const oldest = oldestOf(
     new Map([...running].filter(([, { name }]) => EngineWork.has(name))),
   );
-  return oldest && now - oldest.since >= StuckAfter
+  return oldest && now - oldest.since >= Duration.toMillis(stuckAfter)
     ? [{ kind: "stuck", since: oldest.since }]
     : [];
 }
 
-function slowOf({ drags }: RecordOfFade): readonly Sign[] {
+function slowOf(
+  { drags }: RecordOfFade,
+  { fewestFrames }: Pick<RecordPolicy, "fewestFrames">,
+): readonly Sign[] {
   const pace = paceOf(drags.slice(-LastDrags));
-  return pace && pace.framesPerSecond < FewestFrames ? [{ kind: "slow" }] : [];
+  return pace && pace.framesPerSecond < fewestFrames ? [{ kind: "slow" }] : [];
 }
 
 /** Each kind once, the last one first. */
@@ -115,10 +120,11 @@ function wrongOf(troubles: readonly Trouble[], clock: Times): readonly Sign[] {
 export const signsOf = (
   record: RecordOfFade,
   times: Times,
+  policy: Pick<RecordPolicy, "stuckAfter" | "fewestFrames">,
 ): readonly Sign[] => [
-  ...stuckOf(record, times),
+  ...stuckOf(record, times, policy),
   ...wrongOf(record.troubles, times),
-  ...slowOf(record),
+  ...slowOf(record, policy),
 ];
 
 /** What puts it right, where one press can. */

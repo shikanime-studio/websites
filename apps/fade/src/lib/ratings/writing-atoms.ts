@@ -7,6 +7,7 @@ import type { DrawSmall, WriteFailure } from "./write-files";
 import { PhotoReader } from "@shikanime-studio/images/reader";
 import { Effect, Option } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
+import { PAGE_POLICY } from "../config";
 import { galleryFilesAtom } from "../photos/gallery-files-atom";
 import { fileAtom } from "../photos/photo-atoms";
 import { engineRuntime } from "../photos/photo-engine";
@@ -129,9 +130,6 @@ const writeWaiting = (registry: AtomRegistry) =>
     ),
   );
 
-/** A photo gets stars, then a flag: both go in the file at once. */
-const Rest = "1 second";
-
 const addWaiting = (
   registry: AtomRegistry,
   photos: ReadonlyArray<Omit<Waiting, "isBlocked">>,
@@ -195,7 +193,7 @@ const keepChangesAtom = keepAlive(
         );
         if (photos.length === 0) return;
         addWaiting(registry, photos);
-        yield* Effect.sleep(Rest);
+        yield* Effect.sleep(PAGE_POLICY.rest.ratings);
         yield* writeWaiting(registry);
       },
       Effect.catch((error) =>

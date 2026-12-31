@@ -2,8 +2,8 @@ import type { Size, Stroke } from "@shikanime-studio/images";
 import type { Region } from "./region";
 import { Model, type PictureModel } from "@shikanime-studio/harness";
 import { Effect } from "effect";
+import { PAGE_POLICY } from "../config";
 import { shiftAll, shiftOf } from "./blend";
-import { fillPolicy } from "./policy";
 import { isOtherShape } from "./region";
 
 /** The pictures that a model is sent and gives back, on canvases. */
@@ -28,7 +28,7 @@ const fileOf = Effect.fnUntraced(function* (
   canvas: OffscreenCanvas,
   type: "image/jpeg" | "image/png",
 ): Effect.fn.Return<PictureModel.Picture, Model.ModelFailed> {
-  const { quality } = fillPolicy;
+  const { quality } = PAGE_POLICY.fill;
   const bytes = yield* Effect.tryPromise({
     try: async () =>
       (await canvas.convertToBlob({ type, quality })).arrayBuffer(),
@@ -113,7 +113,7 @@ export const fitted = Effect.fnUntraced(function* (
     }),
     (bitmap) => Effect.sync(() => bitmap.close()),
   );
-  if (isOtherShape(photo, made, fillPolicy)) {
+  if (isOtherShape(photo, made, PAGE_POLICY.fill)) {
     return yield* failed("unreadable", "The answer has another shape");
   }
   const small = yield* canvasOf(photo);
@@ -122,7 +122,7 @@ export const fitted = Effect.fnUntraced(function* (
   const whole = yield* canvasOf(made);
   whole.context.drawImage(made, 0, 0);
   const pixels = pixelsOf(whole.context, made);
-  shiftAll(pixels.data, shiftOf(photo.data, data, mask.data, fillPolicy));
+  shiftAll(pixels.data, shiftOf(photo.data, data, mask.data, PAGE_POLICY.fill));
   whole.context.putImageData(pixels, 0, 0);
   const kept = yield* fileOf(whole.canvas, "image/jpeg");
   return new Blob([new Uint8Array(kept.bytes)], { type: kept.type });

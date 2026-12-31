@@ -1,6 +1,7 @@
 import type { NewVersion } from "@shikanime-studio/fade-sdk/shared-module";
 import type { Database } from "@shikanime-studio/platform";
 import type { SQL } from "drizzle-orm";
+import type { MarketPolicy } from "../policy";
 import {
   AlreadyOnMarket,
   SharedModuleNotFound,
@@ -29,12 +30,7 @@ import {
  * statement says itself whether it may be done, so all of them are, or none.
  */
 
-/** The most that one person shares. */
-export const MostShared = 50;
-/** How often one module can be sent. */
-export const MostVersions = 200;
-
-interface Sending extends NewVersion {
+interface Sending extends NewVersion, MarketPolicy {
   readonly user: string;
   /** In seconds. */
   readonly now: number;
@@ -64,25 +60,24 @@ const mayGoOn = (db: Database.Db, sending: Sending): SQL => {
     sending.audience === "link" ? sql`not (${isOffered(db)})` : sql`true`;
   return sql`exists (select 1 from ${shared}
       where ${isTheirs(sending)} and ${isFree})
-    and (${times}) < ${MostVersions}
-    and ${hasRoom(db, sending.user, sending.pictures ?? [])}`;
+    and (${times}) < ${sending.mostVersions}
+    and ${hasRoom(db, sending)}`;
 };
 
 /** The first time, while they have room for one more. */
-const addModule = (
-  db: Database.Db,
-  { module, user, content, now, pictures = [] }: Sending,
-) =>
-  db
+const addModule = (db: Database.Db, sending: Sending) => {
+  const { module, user, content, now } = sending;
+  return db
     .insert(shared)
     .select(
       // The columns come in the order of the table.
       sql`select ${module}, ${user}, ${content._tag}, 0, ${now}, null, null,
           null, null
         where (select count(*) from ${shared} where user_id = ${user})
-          < ${MostShared} and ${hasRoom(db, user, pictures)}`,
+          < ${sending.mostShared} and ${hasRoom(db, sending)}`,
     )
     .onConflictDoNothing();
+};
 
 /** What the new one takes the place of. One that waits goes on without a link. */
 const replaces = {
@@ -183,6 +178,7 @@ export const sendVersion = Effect.fnUntraced(function* (
   db: Database.Db,
   user: string,
   version: NewVersion,
+  policy: MarketPolicy,
 ) {
   const { content, module } = version;
   // They go on the photos of others.
@@ -194,7 +190,7 @@ export const sendVersion = Effect.fnUntraced(function* (
   }
   yield* checkPictures(version);
   const now = Math.floor((yield* Clock.currentTimeMillis) / 1000);
-  const sending = { ...version, user, now };
+  const sending = { ...version, ...policy, user, now };
   const [, , made] = yield* Effect.promise(() =>
     db.batch([
       addModule(db, sending),

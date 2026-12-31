@@ -4,7 +4,7 @@ import type { CurveId } from "./curve-picks";
 import type { DraftCommand, EditCommand } from "./edit-commands";
 import type { Branch, Graph, Layer, Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
-import { Effect, Equal, Result } from "effect";
+import { Duration, Effect, Equal, Result } from "effect";
 import {
   family,
   keepAlive,
@@ -12,6 +12,7 @@ import {
   withEquality,
   writable,
 } from "effect/reactivity/Atom";
+import { PAGE_POLICY } from "../config";
 import { withoutCut } from "../crop/crop";
 import { findPlugin } from "../plugins/plugins";
 import { lookWith } from "../presets/look-of-photo";
@@ -236,9 +237,6 @@ const blankStepAtom = make((get): Layer | null => {
 /** Whether the brush is over the photo. */
 export const isBrushOverPhotoAtom = make(false);
 
-/** How long the photo shows what a step covers, once that has changed. */
-const GlanceTime = 1500;
-
 const lastGlanceAtom = make<{ readonly id: string } | null>(null);
 
 /** The step whose area is shown for a moment: nothing points at it. */
@@ -246,7 +244,10 @@ export const glancedStepAtom = writable(
   (get): string | null => {
     const last = get(lastGlanceAtom);
     if (!last) return null;
-    const timer = setTimeout(() => get.setSelf(null), GlanceTime);
+    const timer = setTimeout(
+      () => get.setSelf(null),
+      Duration.toMillis(PAGE_POLICY.kept.glance),
+    );
     get.addFinalizer(() => clearTimeout(timer));
     return last.id;
   },

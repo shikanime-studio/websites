@@ -111,7 +111,7 @@ All paths are in
 | `src/lib/retouch/bystanders.ts` | strokes over the people in the background |
 | `src/lib/retouch/removal-atoms.ts` | removing an object, and covering it with what is around |
 | `src/lib/fill/fill-atoms.ts` | filling a painted part with what a model makes |
-| `src/lib/fill/policy.ts` | how much of the photo is sent, how large, and to which model first |
+| `src/lib/policy.ts` | the times, sizes and limits that Fade decides, each with its variable |
 | `src/lib/fill/region.ts` | which part of the photo that is. Pure |
 | `src/lib/fill/pictures.ts` | the pictures that are sent, and the one that comes back |
 | `src/lib/reshape/reshape.ts`     | strokes that bend a photo, as data. Pure            |

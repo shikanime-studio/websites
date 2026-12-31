@@ -5,6 +5,7 @@ import type { Point } from "../photos/zoom";
 import { inputOf, paramValues, rangeOf } from "@shikanime-studio/images";
 import { Effect } from "effect";
 import { make } from "effect/reactivity/Atom";
+import { PAGE_POLICY } from "../config";
 import {
   curveOf,
   graphBefore,
@@ -44,9 +45,6 @@ export const isPickingAtom = make((get) => {
 const visibleSteps = (graph: Graph) =>
   filterSteps(graph, (step) => step.visible);
 
-/** Large enough to tell colors apart, and small enough to even out noise. */
-const PickLongEdge = 1024;
-
 function pixelsOf(bitmap: ImageBitmap): Uint8ClampedArray {
   const { width, height } = bitmap;
   const context = new OffscreenCanvas(width, height).getContext("2d")!;
@@ -74,7 +72,7 @@ const colorsBefore = Effect.fnUntraced(function* (
   const { photo } = yield* get.result(openPhotoAtom(item));
   const { bitmap } = yield* photo.render({
     overlays: inputOf(drawnGraph(graph), place),
-    options: { longEdge: PickLongEdge },
+    options: { longEdge: PAGE_POLICY.edge.colors },
   });
   const size = { width: bitmap.width, height: bitmap.height };
   return colorsNear(pixelsOf(bitmap), size, places);
