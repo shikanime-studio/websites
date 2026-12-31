@@ -62,50 +62,69 @@
         git-hooks.flakeModule
         treefmt-nix.flakeModule
       ];
-      perSystem = { inputs', pkgs, ... }: {
-        devenv.shells.default = {
-          imports = [
-            devlib.devenvModules.git
-            devlib.devenvModules.javascript
-            devlib.devenvModules.nix
-            devlib.devenvModules.shell
-          ];
-          gitignore = {
-            content = [
-              ".alchemy/"
-              "apps/fade/.tanstack"
-              "blob-report"
-              "playwright-report"
-              "test-results"
+      perSystem =
+        {
+          lib,
+          pkgs,
+          self',
+          ...
+        }:
+        {
+          checks =
+            let
+              inherit (self'.legacyPackages) tests;
+              apps = removeAttrs tests.browser (
+                lib.filter (name: lib.hasPrefix "fade" name && name != "fade-short") (lib.attrNames tests.browser)
+              );
+            in
+            {
+              unit-tests = tests.unit;
+            }
+            # They run in NixOS, for which a Mac needs a builder with Linux.
+            // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
+              lib.mapAttrs' (name: lib.nameValuePair "browser-tests-${name}") apps
+            );
+          devenv.shells.default = {
+            imports = [
+              devlib.devenvModules.git
+              devlib.devenvModules.javascript
+              devlib.devenvModules.nix
+              devlib.devenvModules.shell
             ];
-            templates = [ "repo:shikanime-labs/gitignore/refs/heads/main/Wrangler.gitignore" ];
-          };
-          treefmt.config = {
-            programs = {
-              sqlfluff = {
-                dialect = "sqlite";
-                enable = true;
-              };
-              sqlfluff-lint.enable = true;
-              wgslfmt.enable = true;
-            };
-            settings.formatter.autocorrect.options =
-              let
-                json = pkgs.formats.json { };
-                # Between two placeholders, it can't tell that a text is
-                # Japanese, and would make its comma an English one.
-                configFile = json.generate "autocorrect.json" { rules.halfwidth-punctuation = 0; };
-              in
-              [
-                "--config"
-                "${configFile}"
+            gitignore = {
+              content = [
+                ".alchemy/"
+                "apps/fade/.tanstack"
+                "blob-report"
+                "playwright-report"
+                "test-results"
               ];
+              templates = [ "repo:shikanime-labs/gitignore/refs/heads/main/Wrangler.gitignore" ];
+            };
+            treefmt.config = {
+              programs = {
+                sqlfluff = {
+                  dialect = "sqlite";
+                  enable = true;
+                };
+                sqlfluff-lint.enable = true;
+                wgslfmt.enable = true;
+              };
+              settings.formatter.autocorrect.options =
+                let
+                  json = pkgs.formats.json { };
+                  # Between two placeholders, it can't tell that a text is
+                  # Japanese, and would make its comma an English one.
+                  configFile = json.generate "autocorrect.json" { rules.halfwidth-punctuation = 0; };
+                in
+                [
+                  "--config"
+                  "${configFile}"
+                ];
+            };
           };
+          legacyPackages.tests = pkgs.callPackage ./pkgs/tests { };
         };
-        legacyPackages.tests = pkgs.callPackage ./pkgs/tests {
-          inherit (inputs'.devlib.legacyPackages) testers;
-        };
-      };
       systems = [
         "x86_64-linux"
         "aarch64-linux"

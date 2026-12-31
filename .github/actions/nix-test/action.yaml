@@ -1,0 +1,65 @@
+name: Nix test
+description: Run a test of the flake, and keep its report
+inputs:
+  cachix-auth-token:
+    default: ""
+    description: Lets the others know that it passed, so that they don't run it
+    required: false
+  installable:
+    description: What to build, such as .#checks.x86_64-linux.unit-tests
+    required: true
+  name:
+    description: What to call the report
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: shikanime-labs/actions/nix/setup@v9
+      with:
+        # The browser tests run in NixOS containers, with user IDs of their own.
+        extra-config: |
+          auto-allocate-uids = true
+          experimental-features = nix-command flakes auto-allocate-uids cgroups
+          extra-system-features = uid-range
+    - name: Fetch the dependencies
+      # There are nearly a thousand. One that hangs is stopped, and asked again.
+      run: |
+        for attempt in 1 2 3; do
+          nix build --accept-flake-config --keep-going --max-silent-time 60 \
+            --no-link .#tests.dependencies && break
+        done
+      shell: bash
+    - env:
+        INSTALLABLE: ${{ inputs.installable }}
+      name: Test
+      run: |
+        nix build --accept-flake-config --print-build-logs --keep-failed \
+          "$INSTALLABLE"
+      shell: bash
+    - env:
+        CACHIX_AUTH_TOKEN: ${{ inputs.cachix-auth-token }}
+      if: ${{ inputs.cachix-auth-token != '' }}
+      name: Remember that it passed
+      continue-on-error: true
+      run: |
+        nix run --accept-flake-config --inputs-from . nixpkgs#cachix -- \
+          push shikanime-studio "$(readlink --canonicalize result)"
+      shell: bash
+    - if: ${{ !cancelled() }}
+      name: Bring the report out of the build
+      run: |
+        if [ -d result/playwright-report ]; then
+          cp --recursive --dereference result/playwright-report .
+        elif [ ! -e result ]; then
+          sudo cp --recursive \
+            /nix/var/nix/builds/*/build/playwright-report . || true
+          sudo chown --recursive "$USER" playwright-report || true
+        fi
+      shell: bash
+    - if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v7
+      with:
+        if-no-files-found: ignore
+        name: ${{ inputs.name }}
+        path: playwright-report
+        retention-days: 7
