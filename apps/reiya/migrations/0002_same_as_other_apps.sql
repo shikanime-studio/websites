@@ -3,14 +3,12 @@ CREATE TABLE `category` (
     `name` text NOT NULL,
     `icon` text NOT NULL
 );
---> statement-breakpoint
 INSERT INTO `category` (`id`, `name`, `icon`)
 SELECT
     CAST(`id` AS text) AS `id`,
     `name`,
     `icon`
 FROM `categories`;
---> statement-breakpoint
 CREATE TABLE `maker` (
     `id` text PRIMARY KEY NOT NULL,
     `name` text NOT NULL,
@@ -25,7 +23,6 @@ CREATE TABLE `maker` (
     `created_at` integer NOT NULL,
     `updated_at` integer NOT NULL
 );
---> statement-breakpoint
 INSERT INTO `maker` (
     `id`,
     `name`,
@@ -54,7 +51,6 @@ SELECT
     `created_at`,
     `updated_at`
 FROM `makers`;
---> statement-breakpoint
 CREATE TABLE `license` (
     `id` text PRIMARY KEY NOT NULL,
     `name` text NOT NULL,
@@ -63,7 +59,6 @@ CREATE TABLE `license` (
     `image_width` integer DEFAULT 0 NOT NULL,
     `image_height` integer DEFAULT 0 NOT NULL
 );
---> statement-breakpoint
 INSERT INTO `license` (
     `id`, `name`, `description`, `image_url`, `image_width`, `image_height`
 )
@@ -75,7 +70,6 @@ SELECT
     `image_width`,
     `image_height`
 FROM `licenses`;
---> statement-breakpoint
 CREATE TABLE `character` (
     `id` text PRIMARY KEY NOT NULL,
     `name` text NOT NULL,
@@ -84,7 +78,6 @@ CREATE TABLE `character` (
     `image_width` integer DEFAULT 0 NOT NULL,
     `image_height` integer DEFAULT 0 NOT NULL
 );
---> statement-breakpoint
 INSERT INTO `character` (
     `id`, `name`, `description`, `image_url`, `image_width`, `image_height`
 )
@@ -96,7 +89,6 @@ SELECT
     `image_width`,
     `image_height`
 FROM `characters`;
---> statement-breakpoint
 CREATE TABLE `event` (
     `id` text PRIMARY KEY NOT NULL,
     `slug` text NOT NULL,
@@ -116,7 +108,6 @@ CREATE TABLE `event` (
     `created_at` integer NOT NULL,
     `updated_at` integer NOT NULL
 );
---> statement-breakpoint
 INSERT INTO `event` (
     `id`,
     `slug`,
@@ -155,7 +146,6 @@ SELECT
     `created_at`,
     `updated_at`
 FROM `events`;
---> statement-breakpoint
 CREATE TABLE `item` (
     `id` text PRIMARY KEY NOT NULL,
     `name` text NOT NULL,
@@ -171,7 +161,6 @@ CREATE TABLE `item` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE SET NULL
 );
---> statement-breakpoint
 INSERT INTO `item` (
     `id`,
     `name`,
@@ -196,7 +185,6 @@ SELECT
     `created_at`,
     `updated_at`
 FROM `items`;
---> statement-breakpoint
 CREATE TABLE `user_maker` (
     `user_id` text NOT NULL,
     `maker_id` text NOT NULL,
@@ -209,14 +197,12 @@ CREATE TABLE `user_maker` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 INSERT INTO `user_maker` (`user_id`, `maker_id`, `created_at`)
 SELECT
     `user_id`,
     CAST(`maker_id` AS text) AS `maker_id`,
     COALESCE(UNIXEPOCH(`created_at`), 0) AS `created_at`
 FROM `users_to_makers`;
---> statement-breakpoint
 CREATE TABLE `user_license` (
     `user_id` text NOT NULL,
     `license_id` text NOT NULL,
@@ -229,14 +215,12 @@ CREATE TABLE `user_license` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 INSERT INTO `user_license` (`user_id`, `license_id`, `created_at`)
 SELECT
     `user_id`,
     CAST(`license_id` AS text) AS `license_id`,
     COALESCE(UNIXEPOCH(`created_at`), 0) AS `created_at`
 FROM `users_to_licenses`;
---> statement-breakpoint
 CREATE TABLE `user_character` (
     `user_id` text NOT NULL,
     `character_id` text NOT NULL,
@@ -249,14 +233,12 @@ CREATE TABLE `user_character` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 INSERT INTO `user_character` (`user_id`, `character_id`, `created_at`)
 SELECT
     `user_id`,
     CAST(`character_id` AS text) AS `character_id`,
     COALESCE(UNIXEPOCH(`created_at`), 0) AS `created_at`
 FROM `users_to_characters`;
---> statement-breakpoint
 CREATE TABLE `event_maker` (
     `event_id` text NOT NULL,
     `maker_id` text NOT NULL,
@@ -268,13 +250,11 @@ CREATE TABLE `event_maker` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 INSERT INTO `event_maker` (`event_id`, `maker_id`)
 SELECT
     CAST(`event_id` AS text) AS `event_id`,
     CAST(`maker_id` AS text) AS `maker_id`
 FROM `events_to_makers`;
---> statement-breakpoint
 CREATE TABLE `item_license` (
     `item_id` text NOT NULL,
     `license_id` text NOT NULL,
@@ -286,13 +266,11 @@ CREATE TABLE `item_license` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 INSERT INTO `item_license` (`item_id`, `license_id`)
 SELECT
     CAST(`item_id` AS text) AS `item_id`,
     CAST(`license_id` AS text) AS `license_id`
 FROM `items_to_licenses`;
---> statement-breakpoint
 CREATE TABLE `vote` (
     `id` text PRIMARY KEY NOT NULL,
     `user_id` text NOT NULL,
@@ -307,7 +285,6 @@ CREATE TABLE `vote` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 INSERT INTO `vote` (
     `id`, `user_id`, `item_id`, `type`, `created_at`, `updated_at`
 )
@@ -319,7 +296,6 @@ SELECT
     COALESCE(UNIXEPOCH(`created_at`), 0) AS `created_at`,
     COALESCE(UNIXEPOCH(`updated_at`), 0) AS `updated_at`
 FROM `votes`;
---> statement-breakpoint
 CREATE TABLE `notification` (
     `id` text PRIMARY KEY NOT NULL,
     `user_id` text,
@@ -334,7 +310,6 @@ CREATE TABLE `notification` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 INSERT INTO `notification` (
     `id`,
     `user_id`,
@@ -357,33 +332,18 @@ SELECT
     CASE WHEN `is_read` THEN `created_at` END AS `read_at`,
     `created_at`
 FROM `notifications`;
---> statement-breakpoint
 CREATE UNIQUE INDEX `category_name_unique` ON `category` (`name`);
---> statement-breakpoint
 CREATE UNIQUE INDEX `event_slug_unique` ON `event` (`slug`);
---> statement-breakpoint
 DROP TABLE `notifications`;
---> statement-breakpoint
 DROP TABLE `votes`;
---> statement-breakpoint
 DROP TABLE `items_to_licenses`;
---> statement-breakpoint
 DROP TABLE `events_to_makers`;
---> statement-breakpoint
 DROP TABLE `users_to_characters`;
---> statement-breakpoint
 DROP TABLE `users_to_licenses`;
---> statement-breakpoint
 DROP TABLE `users_to_makers`;
---> statement-breakpoint
 DROP TABLE `items`;
---> statement-breakpoint
 DROP TABLE `events`;
---> statement-breakpoint
 DROP TABLE `characters`;
---> statement-breakpoint
 DROP TABLE `licenses`;
---> statement-breakpoint
 DROP TABLE `makers`;
---> statement-breakpoint
 DROP TABLE `categories`;

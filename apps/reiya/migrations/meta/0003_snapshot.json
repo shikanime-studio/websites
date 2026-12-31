@@ -103,12 +103,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -145,9 +141,7 @@
       "indexes": {
         "category_name_unique": {
           "name": "category_name_unique",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true
         }
       },
@@ -234,12 +228,8 @@
           "name": "event_maker_event_id_event_id_fk",
           "tableFrom": "event_maker",
           "tableTo": "event",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -247,22 +237,15 @@
           "name": "event_maker_maker_id_maker_id_fk",
           "tableFrom": "event_maker",
           "tableTo": "maker",
-          "columnsFrom": [
-            "maker_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["maker_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "event_maker_event_id_maker_id_pk": {
-          "columns": [
-            "event_id",
-            "maker_id"
-          ],
+          "columns": ["event_id", "maker_id"],
           "name": "event_maker_event_id_maker_id_pk"
         }
       },
@@ -397,9 +380,7 @@
       "indexes": {
         "event_slug_unique": {
           "name": "event_slug_unique",
-          "columns": [
-            "slug"
-          ],
+          "columns": ["slug"],
           "isUnique": true
         }
       },
@@ -432,12 +413,8 @@
           "name": "item_series_item_id_item_id_fk",
           "tableFrom": "item_series",
           "tableTo": "item",
-          "columnsFrom": [
-            "item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -445,22 +422,15 @@
           "name": "item_series_series_id_series_id_fk",
           "tableFrom": "item_series",
           "tableTo": "series",
-          "columnsFrom": [
-            "series_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["series_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "item_series_item_id_series_id_pk": {
-          "columns": [
-            "item_id",
-            "series_id"
-          ],
+          "columns": ["item_id", "series_id"],
           "name": "item_series_item_id_series_id_pk"
         }
       },
@@ -549,12 +519,8 @@
           "name": "item_category_id_category_id_fk",
           "tableFrom": "item",
           "tableTo": "category",
-          "columnsFrom": [
-            "category_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["category_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -562,12 +528,8 @@
           "name": "item_maker_id_maker_id_fk",
           "tableFrom": "item",
           "tableTo": "maker",
-          "columnsFrom": [
-            "maker_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["maker_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -830,9 +792,7 @@
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         }
       },
@@ -841,12 +801,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -887,12 +843,8 @@
           "name": "user_character_user_id_user_id_fk",
           "tableFrom": "user_character",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -900,22 +852,15 @@
           "name": "user_character_character_id_character_id_fk",
           "tableFrom": "user_character",
           "tableTo": "character",
-          "columnsFrom": [
-            "character_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["character_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "user_character_user_id_character_id_pk": {
-          "columns": [
-            "user_id",
-            "character_id"
-          ],
+          "columns": ["user_id", "character_id"],
           "name": "user_character_user_id_character_id_pk"
         }
       },
@@ -954,12 +899,8 @@
           "name": "user_maker_user_id_user_id_fk",
           "tableFrom": "user_maker",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -967,22 +908,15 @@
           "name": "user_maker_maker_id_maker_id_fk",
           "tableFrom": "user_maker",
           "tableTo": "maker",
-          "columnsFrom": [
-            "maker_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["maker_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "user_maker_user_id_maker_id_pk": {
-          "columns": [
-            "user_id",
-            "maker_id"
-          ],
+          "columns": ["user_id", "maker_id"],
           "name": "user_maker_user_id_maker_id_pk"
         }
       },
@@ -1021,12 +955,8 @@
           "name": "user_series_user_id_user_id_fk",
           "tableFrom": "user_series",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1034,22 +964,15 @@
           "name": "user_series_series_id_series_id_fk",
           "tableFrom": "user_series",
           "tableTo": "series",
-          "columnsFrom": [
-            "series_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["series_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "user_series_user_id_series_id_pk": {
-          "columns": [
-            "user_id",
-            "series_id"
-          ],
+          "columns": ["user_id", "series_id"],
           "name": "user_series_user_id_series_id_pk"
         }
       },
@@ -1112,9 +1035,7 @@
       "indexes": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },
@@ -1229,12 +1150,8 @@
           "name": "vote_user_id_user_id_fk",
           "tableFrom": "vote",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1242,12 +1159,8 @@
           "name": "vote_item_id_item_id_fk",
           "tableFrom": "vote",
           "tableTo": "item",
-          "columnsFrom": [
-            "item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }

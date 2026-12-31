@@ -120,7 +120,10 @@ in `src/rules`, as short rules of our own:
 
 Slow regular expressions are found by CodeQL, on GitHub.
 
-It reads code only. `nix fmt` looks after Markdown, JSON, YAML and CSS.
+It reads code only. `nix fmt` looks after the layout of every file, those that a
+tool writes too: run it after `drizzle-kit generate` or `pnpm build:theme`. A
+file is never left out. Where the formatter and a tool disagree, set the tool,
+as `studioApp` does for the route tree.
 
 ## Without a connection
 

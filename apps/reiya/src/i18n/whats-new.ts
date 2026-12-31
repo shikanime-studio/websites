@@ -43,7 +43,7 @@ export const changes: readonly Change[] = [
       alt: {
         en: "The page of a convention, with two sorties of the reader under it",
         fr: "La page d'une convention, avec deux sorties de la personne qui lit",
-        ja: "自分の予定が2件表示されたイベントのページ",
+        ja: "自分の予定が 2 件表示されたイベントのページ",
       },
     },
   },

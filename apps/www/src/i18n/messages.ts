@@ -182,7 +182,7 @@ export const messages: Catalogs<keyof typeof en> = {
     "contact.title": "ご連絡ください",
     "contact.lead":
       "ご質問、あなたの夢、うまく動かないこと。何でもお寄せください。",
-    "contact.careers": "私たちと一緒に働きませんか?",
+    "contact.careers": "私たちと一緒に働きませんか？",
     "contact.careersLink": "LinkedIn で採用情報を見る",
     legal: "規約とプライバシー",
     "legal.terms": "利用規約",
@@ -191,7 +191,7 @@ export const messages: Catalogs<keyof typeof en> = {
     "lost.title": "404 • アニメの中で迷子",
     "lost.kicker": "信号なし",
     "lost.heading": "このページはアニメのサブクエストに出かけました。",
-    "lost.lead": "第12話までには戻ると約束していました。",
+    "lost.lead": "第 12 話までには戻ると約束していました。",
     "lost.home": "ホームへ戻る",
     "Fade.audience": "フォトグラファー",
     "Fade.description":
@@ -210,7 +210,7 @@ export const messages: Catalogs<keyof typeof en> = {
       "フォルダとファイルを、どの端末からでも。ご自身の Google ドライブにも保存できます。",
     "Links.audience": "リンクをまとめたいすべての人",
     "Links.description":
-      "すべてのリンクと次の予定を1ページに。QRコードで見せられます。",
+      "すべてのリンクと次の予定を 1 ページに。QR コードで見せられます。",
     "Accounts.audience": "私たちのアプリを使うすべての人",
     "Accounts.description":
       "すべてのアプリで使えるひとつのアカウント。ログインは一度だけ。",

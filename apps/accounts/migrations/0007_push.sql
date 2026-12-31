@@ -14,9 +14,6 @@ CREATE TABLE `push_device` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `push_device_endpoint` ON `push_device` (`endpoint`);
---> statement-breakpoint
 CREATE INDEX `push_device_user` ON `push_device` (`user_id`);
---> statement-breakpoint
 CREATE INDEX `push_device_session` ON `push_device` (`session_id`);

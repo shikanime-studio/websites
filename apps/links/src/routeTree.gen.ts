@@ -8,290 +8,290 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as HandleRouteImport } from './routes/$handle'
-import { Route as R404RouteImport } from './routes/404'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as WhatsNewRouteImport } from './routes/whats-new'
-import { Route as LanguageHandleRouteImport } from './routes/$language/$handle'
-import { Route as ApiFailuresRouteImport } from './routes/api/failures'
-import { Route as GuideSplatRouteImport } from './routes/guide/$'
-import { Route as LegalPageRouteImport } from './routes/legal/$page'
-import { Route as RpcIndexRouteImport } from './routes/rpc/index'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as IndexRouteImport } from "./routes/index";
+import { Route as HandleRouteImport } from "./routes/$handle";
+import { Route as R404RouteImport } from "./routes/404";
+import { Route as SettingsRouteImport } from "./routes/settings";
+import { Route as SignInFailedRouteImport } from "./routes/sign-in-failed";
+import { Route as SitemapDotxmlRouteImport } from "./routes/sitemap[.]xml";
+import { Route as WhatsNewRouteImport } from "./routes/whats-new";
+import { Route as LanguageHandleRouteImport } from "./routes/$language/$handle";
+import { Route as ApiFailuresRouteImport } from "./routes/api/failures";
+import { Route as GuideSplatRouteImport } from "./routes/guide/$";
+import { Route as LegalPageRouteImport } from "./routes/legal/$page";
+import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
+import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$";
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const HandleRoute = HandleRouteImport.update({
-  id: '/$handle',
-  path: '/$handle',
+  id: "/$handle",
+  path: "/$handle",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const R404Route = R404RouteImport.update({
-  id: '/404',
-  path: '/404',
+  id: "/404",
+  path: "/404",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+  id: "/settings",
+  path: "/settings",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SignInFailedRoute = SignInFailedRouteImport.update({
-  id: '/sign-in-failed',
-  path: '/sign-in-failed',
+  id: "/sign-in-failed",
+  path: "/sign-in-failed",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
+  id: "/sitemap.xml",
+  path: "/sitemap.xml",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const WhatsNewRoute = WhatsNewRouteImport.update({
-  id: '/whats-new',
-  path: '/whats-new',
+  id: "/whats-new",
+  path: "/whats-new",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const LanguageHandleRoute = LanguageHandleRouteImport.update({
-  id: '/$language/$handle',
-  path: '/$language/$handle',
+  id: "/$language/$handle",
+  path: "/$language/$handle",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiFailuresRoute = ApiFailuresRouteImport.update({
-  id: '/api/failures',
-  path: '/api/failures',
+  id: "/api/failures",
+  path: "/api/failures",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GuideSplatRoute = GuideSplatRouteImport.update({
-  id: '/guide/$',
-  path: '/guide/$',
+  id: "/guide/$",
+  path: "/guide/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const LegalPageRoute = LegalPageRouteImport.update({
-  id: '/legal/$page',
-  path: '/legal/$page',
+  id: "/legal/$page",
+  path: "/legal/$page",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcIndexRoute = RpcIndexRouteImport.update({
-  id: '/rpc/',
-  path: '/rpc/',
+  id: "/rpc/",
+  path: "/rpc/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
+  id: "/api/auth/$",
+  path: "/api/auth/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/$handle': typeof HandleRoute
-  '/404': typeof R404Route
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/$language/$handle': typeof LanguageHandleRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/rpc/': typeof RpcIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
+  "/": typeof IndexRoute;
+  "/$handle": typeof HandleRoute;
+  "/404": typeof R404Route;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/sitemap.xml": typeof SitemapDotxmlRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/$language/$handle": typeof LanguageHandleRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/rpc/": typeof RpcIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/$handle': typeof HandleRoute
-  '/404': typeof R404Route
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/$language/$handle': typeof LanguageHandleRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/rpc': typeof RpcIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
+  "/": typeof IndexRoute;
+  "/$handle": typeof HandleRoute;
+  "/404": typeof R404Route;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/sitemap.xml": typeof SitemapDotxmlRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/$language/$handle": typeof LanguageHandleRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/rpc": typeof RpcIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/$handle': typeof HandleRoute
-  '/404': typeof R404Route
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/$language/$handle': typeof LanguageHandleRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/rpc/': typeof RpcIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
+  __root__: typeof rootRouteImport;
+  "/": typeof IndexRoute;
+  "/$handle": typeof HandleRoute;
+  "/404": typeof R404Route;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/sitemap.xml": typeof SitemapDotxmlRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/$language/$handle": typeof LanguageHandleRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/rpc/": typeof RpcIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    | '/'
-    | '/$handle'
-    | '/404'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/sitemap.xml'
-    | '/whats-new'
-    | '/$language/$handle'
-    | '/api/failures'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/rpc/'
-    | '/api/auth/$'
-  fileRoutesByTo: FileRoutesByTo
+    | "/"
+    | "/$handle"
+    | "/404"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/sitemap.xml"
+    | "/whats-new"
+    | "/$language/$handle"
+    | "/api/failures"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/rpc/"
+    | "/api/auth/$";
+  fileRoutesByTo: FileRoutesByTo;
   to:
-    | '/'
-    | '/$handle'
-    | '/404'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/sitemap.xml'
-    | '/whats-new'
-    | '/$language/$handle'
-    | '/api/failures'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/rpc'
-    | '/api/auth/$'
+    | "/"
+    | "/$handle"
+    | "/404"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/sitemap.xml"
+    | "/whats-new"
+    | "/$language/$handle"
+    | "/api/failures"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/rpc"
+    | "/api/auth/$";
   id:
-    | '__root__'
-    | '/'
-    | '/$handle'
-    | '/404'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/sitemap.xml'
-    | '/whats-new'
-    | '/$language/$handle'
-    | '/api/failures'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/rpc/'
-    | '/api/auth/$'
-  fileRoutesById: FileRoutesById
+    | "__root__"
+    | "/"
+    | "/$handle"
+    | "/404"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/sitemap.xml"
+    | "/whats-new"
+    | "/$language/$handle"
+    | "/api/failures"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/rpc/"
+    | "/api/auth/$";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  HandleRoute: typeof HandleRoute
-  R404Route: typeof R404Route
-  SettingsRoute: typeof SettingsRoute
-  SignInFailedRoute: typeof SignInFailedRoute
-  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  WhatsNewRoute: typeof WhatsNewRoute
-  LanguageHandleRoute: typeof LanguageHandleRoute
-  ApiFailuresRoute: typeof ApiFailuresRoute
-  GuideSplatRoute: typeof GuideSplatRoute
-  LegalPageRoute: typeof LegalPageRoute
-  RpcIndexRoute: typeof RpcIndexRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  IndexRoute: typeof IndexRoute;
+  HandleRoute: typeof HandleRoute;
+  R404Route: typeof R404Route;
+  SettingsRoute: typeof SettingsRoute;
+  SignInFailedRoute: typeof SignInFailedRoute;
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
+  WhatsNewRoute: typeof WhatsNewRoute;
+  LanguageHandleRoute: typeof LanguageHandleRoute;
+  ApiFailuresRoute: typeof ApiFailuresRoute;
+  GuideSplatRoute: typeof GuideSplatRoute;
+  LegalPageRoute: typeof LegalPageRoute;
+  RpcIndexRoute: typeof RpcIndexRoute;
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute;
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/$handle': {
-      id: '/$handle'
-      path: '/$handle'
-      fullPath: '/$handle'
-      preLoaderRoute: typeof HandleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/404': {
-      id: '/404'
-      path: '/404'
-      fullPath: '/404'
-      preLoaderRoute: typeof R404RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-in-failed': {
-      id: '/sign-in-failed'
-      path: '/sign-in-failed'
-      fullPath: '/sign-in-failed'
-      preLoaderRoute: typeof SignInFailedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/whats-new': {
-      id: '/whats-new'
-      path: '/whats-new'
-      fullPath: '/whats-new'
-      preLoaderRoute: typeof WhatsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/$language/$handle': {
-      id: '/$language/$handle'
-      path: '/$language/$handle'
-      fullPath: '/$language/$handle'
-      preLoaderRoute: typeof LanguageHandleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/failures': {
-      id: '/api/failures'
-      path: '/api/failures'
-      fullPath: '/api/failures'
-      preLoaderRoute: typeof ApiFailuresRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/guide/$': {
-      id: '/guide/$'
-      path: '/guide/$'
-      fullPath: '/guide/$'
-      preLoaderRoute: typeof GuideSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/$page': {
-      id: '/legal/$page'
-      path: '/legal/$page'
-      fullPath: '/legal/$page'
-      preLoaderRoute: typeof LegalPageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/': {
-      id: '/rpc/'
-      path: '/rpc'
-      fullPath: '/rpc/'
-      preLoaderRoute: typeof RpcIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+    "/": {
+      id: "/";
+      path: "/";
+      fullPath: "/";
+      preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/$handle": {
+      id: "/$handle";
+      path: "/$handle";
+      fullPath: "/$handle";
+      preLoaderRoute: typeof HandleRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/404": {
+      id: "/404";
+      path: "/404";
+      fullPath: "/404";
+      preLoaderRoute: typeof R404RouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/settings": {
+      id: "/settings";
+      path: "/settings";
+      fullPath: "/settings";
+      preLoaderRoute: typeof SettingsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sign-in-failed": {
+      id: "/sign-in-failed";
+      path: "/sign-in-failed";
+      fullPath: "/sign-in-failed";
+      preLoaderRoute: typeof SignInFailedRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sitemap.xml": {
+      id: "/sitemap.xml";
+      path: "/sitemap.xml";
+      fullPath: "/sitemap.xml";
+      preLoaderRoute: typeof SitemapDotxmlRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/whats-new": {
+      id: "/whats-new";
+      path: "/whats-new";
+      fullPath: "/whats-new";
+      preLoaderRoute: typeof WhatsNewRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/$language/$handle": {
+      id: "/$language/$handle";
+      path: "/$language/$handle";
+      fullPath: "/$language/$handle";
+      preLoaderRoute: typeof LanguageHandleRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/failures": {
+      id: "/api/failures";
+      path: "/api/failures";
+      fullPath: "/api/failures";
+      preLoaderRoute: typeof ApiFailuresRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/guide/$": {
+      id: "/guide/$";
+      path: "/guide/$";
+      fullPath: "/guide/$";
+      preLoaderRoute: typeof GuideSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/legal/$page": {
+      id: "/legal/$page";
+      path: "/legal/$page";
+      fullPath: "/legal/$page";
+      preLoaderRoute: typeof LegalPageRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/": {
+      id: "/rpc/";
+      path: "/rpc";
+      fullPath: "/rpc/";
+      preLoaderRoute: typeof RpcIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/auth/$": {
+      id: "/api/auth/$";
+      path: "/api/auth/$";
+      fullPath: "/api/auth/$";
+      preLoaderRoute: typeof ApiAuthSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
@@ -309,17 +309,17 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPageRoute: LegalPageRoute,
   RpcIndexRoute: RpcIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
-}
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();
 
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
+import type { getRouter } from "./router.tsx";
+import type { startInstance } from "./start.ts";
+declare module "@tanstack/react-start" {
   interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+    ssr: true;
+    router: Awaited<ReturnType<typeof getRouter>>;
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>;
   }
 }

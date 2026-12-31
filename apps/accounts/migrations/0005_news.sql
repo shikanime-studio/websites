@@ -6,7 +6,6 @@ CREATE TABLE `muted_news` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 CREATE TABLE `news` (
     `id` text PRIMARY KEY NOT NULL,
     `user_id` text NOT NULL,
@@ -20,11 +19,8 @@ CREATE TABLE `news` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `news_key` ON `news` (`user_id`, `app`, `key`);
---> statement-breakpoint
 CREATE INDEX `news_told` ON `news` (`user_id`, `told_at`);
---> statement-breakpoint
 -- Lets the apps that are registered already tell news, in their own name.
 UPDATE `oauth_client` SET
     `client_credentials_scopes` = '["accounts.notify"]',

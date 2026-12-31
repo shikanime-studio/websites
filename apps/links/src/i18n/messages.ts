@@ -137,17 +137,17 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
   },
   ja: {
     "app.title": "Links",
-    "app.description": "すべてのリンクと次の予定を、1つのページにまとめます。",
-    "landing.kicker": "1つのページ、1つのアドレス",
-    "landing.title": "すべてのリンクを1つのページに。",
+    "app.description": "すべてのリンクと次の予定を、1 つのページにまとめます。",
+    "landing.kicker": "1 つのページ、1 つのアドレス",
+    "landing.title": "すべてのリンクを 1 つのページに。",
     "landing.body":
-      "サイト、プロフィール、次の予定を、1つのアドレスにまとめましょう。",
+      "サイト、プロフィール、次の予定を、1 つのアドレスにまとめましょう。",
     "landing.signIn": "ページを作る",
     "landing.addTitle": "リンクを追加",
     "landing.addBody": "アドレスを貼るだけで、名前とマークが付きます。",
     "landing.sortieTitle": "予定を載せる",
     "landing.sortieBody": "予定には日付が付き、終わるとページから消えます。",
-    "landing.shareTitle": "1つのアドレスを共有",
+    "landing.shareTitle": "1 つのアドレスを共有",
     "landing.shareBody":
       "ページのアドレスは、どのアプリでも同じあなたのユーザー名です。",
     "own.title": "あなたのページ",
@@ -155,7 +155,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "own.copy": "アドレスをコピー",
     "own.copied": "コピーしました",
     "own.notCopied": "コピーできませんでした",
-    "code.title": "QRコード",
+    "code.title": "QR コード",
     "code.save": "画像として保存",
     "code.noPicture": "このブラウザでは画像を作成できませんでした。",
     "own.chooseHandle": "ユーザー名を選ぶ",
@@ -185,7 +185,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.removeBody": "ページから消えます。あとでまた追加できます。",
     "sortie.over": "終了しました。あなたにだけ表示されています。",
     "refused.alreadyThere": "このリンクはすでにページにあります。",
-    "refused.pageFull": "1つのページに載せられるリンクは{most}件までです。",
+    "refused.pageFull": "1 つのページに載せられるリンクは{most}件までです。",
     "refused.noLink": "このリンクはもうありません。",
     "refused.noSortie": "このリンクの予定はありません。",
     "refused.sortiesAway":
@@ -194,7 +194,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "lost.title": "404 • ポータル違い",
     "lost.kicker": "見つかりません",
     // It may only break where the blank without a width is.
-    "lost.heading": "ポータルの\u200B調整ミスです。",
+    "lost.heading": "ポータルの\u{200B}調整ミスです。",
     "lost.lead":
       "虚無が「やり直し」と言っています。下から安定した世界線を選んでください。",
     "lost.site": "メインサイト",

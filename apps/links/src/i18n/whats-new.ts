@@ -18,7 +18,7 @@ export const changes: readonly Change[] = [
       },
       ja: {
         title: "自分のリンクページを作れます",
-        text: "ログインして「リンクを追加」を押し、アドレスを貼り付けます。ページのアドレスはあなたのユーザー名です。QRコードを見せれば相手のスマホで開け、画像としても保存できます。",
+        text: "ログインして「リンクを追加」を押し、アドレスを貼り付けます。ページのアドレスはあなたのユーザー名です。QR コードを見せれば相手のスマホで開け、画像としても保存できます。",
       },
     },
     picture: {
@@ -26,7 +26,7 @@ export const changes: readonly Change[] = [
       alt: {
         en: "The QR code of a page, over its address and a key to save it",
         fr: "Le QR code d'une page, au-dessus de son adresse et d'un bouton pour l'enregistrer",
-        ja: "ページのQRコード。下にアドレスと保存ボタン",
+        ja: "ページの QR コード。下にアドレスと保存ボタン",
       },
     },
   },
@@ -51,7 +51,7 @@ export const changes: readonly Change[] = [
       alt: {
         en: "A page with three links, the last one to a picnic in Sorties",
         fr: "Une page avec trois liens, le dernier vers un pique-nique dans Sorties",
-        ja: "3つのリンクがあるページ。最後は Sorties のピクニックの予定",
+        ja: "3 つのリンクがあるページ。最後は Sorties のピクニックの予定",
       },
     },
   },

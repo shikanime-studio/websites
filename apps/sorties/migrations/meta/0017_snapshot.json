@@ -103,12 +103,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -152,25 +148,18 @@
       "indexes": {
         "character_name": {
           "name": "character_name",
-          "columns": [
-            "name",
-            "series_id"
-          ],
+          "columns": ["name", "series_id"],
           "isUnique": true
         },
         "character_name_alone": {
           "name": "character_name_alone",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true,
           "where": "series_id is null"
         },
         "character_series": {
           "name": "character_series",
-          "columns": [
-            "series_id"
-          ],
+          "columns": ["series_id"],
           "isUnique": false
         }
       },
@@ -179,12 +168,8 @@
           "name": "character_series_id_series_id_fk",
           "tableFrom": "character",
           "tableTo": "series",
-          "columnsFrom": [
-            "series_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["series_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -266,9 +251,7 @@
       "indexes": {
         "photographer_profile_handle": {
           "name": "photographer_profile_handle",
-          "columns": [
-            "handle"
-          ],
+          "columns": ["handle"],
           "isUnique": true
         }
       },
@@ -277,12 +260,8 @@
           "name": "photographer_profile_user_id_user_id_fk",
           "tableFrom": "photographer_profile",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -357,9 +336,7 @@
       "indexes": {
         "series_name": {
           "name": "series_name",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true
         }
       },
@@ -431,9 +408,7 @@
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         }
       },
@@ -442,12 +417,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -488,12 +459,8 @@
           "name": "sortie_attendee_sortie_id_sortie_id_fk",
           "tableFrom": "sortie_attendee",
           "tableTo": "sortie",
-          "columnsFrom": [
-            "sortie_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sortie_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -501,22 +468,15 @@
           "name": "sortie_attendee_user_id_user_id_fk",
           "tableFrom": "sortie_attendee",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "sortie_attendee_sortie_id_user_id_pk": {
-          "columns": [
-            "sortie_id",
-            "user_id"
-          ],
+          "columns": ["sortie_id", "user_id"],
           "name": "sortie_attendee_sortie_id_user_id_pk"
         }
       },
@@ -565,9 +525,7 @@
       "indexes": {
         "sortie_busy_time_calendar": {
           "name": "sortie_busy_time_calendar",
-          "columns": [
-            "calendar_id"
-          ],
+          "columns": ["calendar_id"],
           "isUnique": false
         }
       },
@@ -576,12 +534,8 @@
           "name": "sortie_busy_time_calendar_id_sortie_calendar_id_fk",
           "tableFrom": "sortie_busy_time",
           "tableTo": "sortie_calendar",
-          "columnsFrom": [
-            "calendar_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["calendar_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -632,10 +586,7 @@
       "indexes": {
         "sortie_calendar_user": {
           "name": "sortie_calendar_user",
-          "columns": [
-            "sortie_id",
-            "user_id"
-          ],
+          "columns": ["sortie_id", "user_id"],
           "isUnique": true
         }
       },
@@ -644,12 +595,8 @@
           "name": "sortie_calendar_sortie_id_sortie_id_fk",
           "tableFrom": "sortie_calendar",
           "tableTo": "sortie",
-          "columnsFrom": [
-            "sortie_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sortie_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -657,12 +604,8 @@
           "name": "sortie_calendar_user_id_user_id_fk",
           "tableFrom": "sortie_calendar",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -720,18 +663,12 @@
       "indexes": {
         "sortie_cast_user": {
           "name": "sortie_cast_user",
-          "columns": [
-            "sortie_id",
-            "role",
-            "user_id"
-          ],
+          "columns": ["sortie_id", "role", "user_id"],
           "isUnique": true
         },
         "sortie_cast_sortie": {
           "name": "sortie_cast_sortie",
-          "columns": [
-            "sortie_id"
-          ],
+          "columns": ["sortie_id"],
           "isUnique": false
         }
       },
@@ -740,12 +677,8 @@
           "name": "sortie_cast_sortie_id_sortie_id_fk",
           "tableFrom": "sortie_cast",
           "tableTo": "sortie",
-          "columnsFrom": [
-            "sortie_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sortie_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -753,12 +686,8 @@
           "name": "sortie_cast_user_id_user_id_fk",
           "tableFrom": "sortie_cast",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -799,12 +728,8 @@
           "name": "sortie_character_sortie_id_sortie_id_fk",
           "tableFrom": "sortie_character",
           "tableTo": "sortie",
-          "columnsFrom": [
-            "sortie_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sortie_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -812,22 +737,15 @@
           "name": "sortie_character_character_id_character_id_fk",
           "tableFrom": "sortie_character",
           "tableTo": "character",
-          "columnsFrom": [
-            "character_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["character_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "sortie_character_sortie_id_character_id_pk": {
-          "columns": [
-            "sortie_id",
-            "character_id"
-          ],
+          "columns": ["sortie_id", "character_id"],
           "name": "sortie_character_sortie_id_character_id_pk"
         }
       },
@@ -904,16 +822,12 @@
       "indexes": {
         "sortie_delivery_transfer": {
           "name": "sortie_delivery_transfer",
-          "columns": [
-            "transfer_id"
-          ],
+          "columns": ["transfer_id"],
           "isUnique": true
         },
         "sortie_delivery_sortie": {
           "name": "sortie_delivery_sortie",
-          "columns": [
-            "sortie_id"
-          ],
+          "columns": ["sortie_id"],
           "isUnique": false
         }
       },
@@ -922,12 +836,8 @@
           "name": "sortie_delivery_sortie_id_sortie_id_fk",
           "tableFrom": "sortie_delivery",
           "tableTo": "sortie",
-          "columnsFrom": [
-            "sortie_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sortie_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -935,12 +845,8 @@
           "name": "sortie_delivery_sent_by_user_id_fk",
           "tableFrom": "sortie_delivery",
           "tableTo": "user",
-          "columnsFrom": [
-            "sent_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sent_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1019,16 +925,12 @@
       "indexes": {
         "sortie_invite_token": {
           "name": "sortie_invite_token",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         },
         "sortie_invite_sortie": {
           "name": "sortie_invite_sortie",
-          "columns": [
-            "sortie_id"
-          ],
+          "columns": ["sortie_id"],
           "isUnique": false
         }
       },
@@ -1037,12 +939,8 @@
           "name": "sortie_invite_sortie_id_sortie_id_fk",
           "tableFrom": "sortie_invite",
           "tableTo": "sortie",
-          "columnsFrom": [
-            "sortie_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sortie_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1050,12 +948,8 @@
           "name": "sortie_invite_created_by_user_id_fk",
           "tableFrom": "sortie_invite",
           "tableTo": "user",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1120,9 +1014,7 @@
       "indexes": {
         "sortie_photo_sortie": {
           "name": "sortie_photo_sortie",
-          "columns": [
-            "sortie_id"
-          ],
+          "columns": ["sortie_id"],
           "isUnique": false
         }
       },
@@ -1131,12 +1023,8 @@
           "name": "sortie_photo_sortie_id_sortie_id_fk",
           "tableFrom": "sortie_photo",
           "tableTo": "sortie",
-          "columnsFrom": [
-            "sortie_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sortie_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1144,12 +1032,8 @@
           "name": "sortie_photo_uploaded_by_user_id_fk",
           "tableFrom": "sortie_photo",
           "tableTo": "user",
-          "columnsFrom": [
-            "uploaded_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["uploaded_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1204,12 +1088,8 @@
           "name": "sortie_project_sortie_id_sortie_id_fk",
           "tableFrom": "sortie_project",
           "tableTo": "sortie",
-          "columnsFrom": [
-            "sortie_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sortie_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1217,12 +1097,8 @@
           "name": "sortie_project_created_by_user_id_fk",
           "tableFrom": "sortie_project",
           "tableTo": "user",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1426,23 +1302,17 @@
       "indexes": {
         "sortie_led_by": {
           "name": "sortie_led_by",
-          "columns": [
-            "led_by"
-          ],
+          "columns": ["led_by"],
           "isUnique": false
         },
         "sortie_requested_by": {
           "name": "sortie_requested_by",
-          "columns": [
-            "requested_by"
-          ],
+          "columns": ["requested_by"],
           "isUnique": false
         },
         "sortie_share_token": {
           "name": "sortie_share_token",
-          "columns": [
-            "share_token"
-          ],
+          "columns": ["share_token"],
           "isUnique": true
         }
       },
@@ -1451,12 +1321,8 @@
           "name": "sortie_led_by_user_id_fk",
           "tableFrom": "sortie",
           "tableTo": "user",
-          "columnsFrom": [
-            "led_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["led_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1464,12 +1330,8 @@
           "name": "sortie_requested_by_user_id_fk",
           "tableFrom": "sortie",
           "tableTo": "user",
-          "columnsFrom": [
-            "requested_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["requested_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1534,9 +1396,7 @@
       "indexes": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },

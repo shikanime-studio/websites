@@ -100,7 +100,7 @@ describe("search, in other languages", () => {
 
   it("reads a comma, and the wide digits of a Japanese keyboard", () => {
     expect(found("temperature 0,5")).toEqual([["Température", 0.5]]);
-    expect(found("露光量　０．５")).toEqual([["露光量", 0.5]]);
+    expect(found("露光量\u3000\uFF10\uFF0E\uFF15")).toEqual([["露光量", 0.5]]);
   });
 });
 

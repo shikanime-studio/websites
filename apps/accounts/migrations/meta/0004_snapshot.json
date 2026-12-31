@@ -120,12 +120,8 @@
           "onUpdate": "no action",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ]
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"]
         }
       }
     },
@@ -307,12 +303,8 @@
           "onUpdate": "no action",
           "tableFrom": "oauth_access_token",
           "tableTo": "oauth_client",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "client_id"
-          ]
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["client_id"]
         },
         "oauth_access_token_session_id_session_id_fk": {
           "name": "oauth_access_token_session_id_session_id_fk",
@@ -320,12 +312,8 @@
           "onUpdate": "no action",
           "tableFrom": "oauth_access_token",
           "tableTo": "session",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ]
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"]
         },
         "oauth_access_token_user_id_user_id_fk": {
           "name": "oauth_access_token_user_id_user_id_fk",
@@ -333,21 +321,15 @@
           "onUpdate": "no action",
           "tableFrom": "oauth_access_token",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ]
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"]
         }
       },
       "indexes": {
         "oauth_access_token_token_unique": {
           "name": "oauth_access_token_token_unique",
           "isUnique": true,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       }
     },
@@ -619,21 +601,15 @@
           "onUpdate": "no action",
           "tableFrom": "oauth_client",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ]
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"]
         }
       },
       "indexes": {
         "oauth_client_client_id_unique": {
           "name": "oauth_client_client_id_unique",
           "isUnique": true,
-          "columns": [
-            "client_id"
-          ]
+          "columns": ["client_id"]
         }
       }
     },
@@ -711,12 +687,8 @@
           "onUpdate": "no action",
           "tableFrom": "oauth_client_resource",
           "tableTo": "oauth_client",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "client_id"
-          ]
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["client_id"]
         },
         "oauth_client_resource_resource_id_oauth_resource_id_fk": {
           "name": "oauth_client_resource_resource_id_oauth_resource_id_fk",
@@ -724,12 +696,8 @@
           "onUpdate": "no action",
           "tableFrom": "oauth_client_resource",
           "tableTo": "oauth_resource",
-          "columnsFrom": [
-            "resource_id"
-          ],
-          "columnsTo": [
-            "id"
-          ]
+          "columnsFrom": ["resource_id"],
+          "columnsTo": ["id"]
         }
       }
     },
@@ -811,12 +779,8 @@
           "onUpdate": "no action",
           "tableFrom": "oauth_consent",
           "tableTo": "oauth_client",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "client_id"
-          ]
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["client_id"]
         },
         "oauth_consent_user_id_user_id_fk": {
           "name": "oauth_consent_user_id_user_id_fk",
@@ -824,12 +788,8 @@
           "onUpdate": "no action",
           "tableFrom": "oauth_consent",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ]
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"]
         }
       }
     },
@@ -973,12 +933,8 @@
           "onUpdate": "no action",
           "tableFrom": "oauth_refresh_token",
           "tableTo": "oauth_client",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "client_id"
-          ]
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["client_id"]
         },
         "oauth_refresh_token_session_id_session_id_fk": {
           "name": "oauth_refresh_token_session_id_session_id_fk",
@@ -986,12 +942,8 @@
           "onUpdate": "no action",
           "tableFrom": "oauth_refresh_token",
           "tableTo": "session",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ]
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"]
         },
         "oauth_refresh_token_user_id_user_id_fk": {
           "name": "oauth_refresh_token_user_id_user_id_fk",
@@ -999,21 +951,15 @@
           "onUpdate": "no action",
           "tableFrom": "oauth_refresh_token",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ]
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"]
         }
       },
       "indexes": {
         "oauth_refresh_token_token_unique": {
           "name": "oauth_refresh_token_token_unique",
           "isUnique": true,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       }
     },
@@ -1137,9 +1083,7 @@
         "oauth_resource_identifier_unique": {
           "name": "oauth_resource_identifier_unique",
           "isUnique": true,
-          "columns": [
-            "identifier"
-          ]
+          "columns": ["identifier"]
         }
       }
     },
@@ -1265,21 +1209,15 @@
           "onUpdate": "no action",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ]
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"]
         }
       },
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
           "isUnique": true,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       }
     },
@@ -1372,9 +1310,7 @@
         "user_email_unique": {
           "name": "user_email_unique",
           "isUnique": true,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       }
     },
@@ -1493,16 +1429,12 @@
       "indexes": {
         "project_invitation_project": {
           "name": "project_invitation_project",
-          "columns": [
-            "project_id"
-          ],
+          "columns": ["project_id"],
           "isUnique": false
         },
         "project_invitation_email": {
           "name": "project_invitation_email",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": false
         }
       },
@@ -1511,12 +1443,8 @@
           "name": "project_invitation_project_id_project_id_fk",
           "tableFrom": "project_invitation",
           "tableTo": "project",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1524,12 +1452,8 @@
           "name": "project_invitation_inviter_id_user_id_fk",
           "tableFrom": "project_invitation",
           "tableTo": "user",
-          "columnsFrom": [
-            "inviter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["inviter_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1580,25 +1504,18 @@
       "indexes": {
         "project_member_once": {
           "name": "project_member_once",
-          "columns": [
-            "project_id",
-            "user_id"
-          ],
+          "columns": ["project_id", "user_id"],
           "isUnique": true
         },
         "project_member_owner": {
           "name": "project_member_owner",
-          "columns": [
-            "project_id"
-          ],
+          "columns": ["project_id"],
           "isUnique": true,
           "where": "\"project_member\".\"role\" = 'owner'"
         },
         "project_member_user": {
           "name": "project_member_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -1607,12 +1524,8 @@
           "name": "project_member_project_id_project_id_fk",
           "tableFrom": "project_member",
           "tableTo": "project",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1620,12 +1533,8 @@
           "name": "project_member_user_id_user_id_fk",
           "tableFrom": "project_member",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1690,9 +1599,7 @@
       "indexes": {
         "project_slug_unique": {
           "name": "project_slug_unique",
-          "columns": [
-            "slug"
-          ],
+          "columns": ["slug"],
           "isUnique": true
         }
       },

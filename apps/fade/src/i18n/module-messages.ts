@@ -582,7 +582,7 @@ export const moduleMessages = {
     "param.crop.right": "右を切り抜く",
     "param.crop.bottom": "下を切り抜く",
     "param.crop.angle": "傾き補正",
-    "param.crop.turns": "90度回転",
+    "param.crop.turns": "90 度回転",
     "param.crop.mirrored": "左右反転",
     "module.grain": "粒子",
     "param.grain.amount": "粒子",
@@ -675,7 +675,7 @@ export const moduleMessages = {
     "group.Backdrop": "背景",
     "group.Photo": "写真",
     "module.noise": "ノイズ軽減",
-    "hint.noise": "100%表示で確認してください。縮小表示では細部が見えません。",
+    "hint.noise": "100% 表示で確認してください。縮小表示では細部が見えません。",
     "param.noise.brightness": "輝度ノイズ",
     "param.noise.color": "カラーノイズ",
     "module.pixelSort": "ピクセルソート",
@@ -688,7 +688,7 @@ export const moduleMessages = {
     "param.presence.dehaze": "かすみの除去",
     "module.sharpen": "シャープ",
     "hint.sharpen":
-      "100%表示で確認してください。縮小表示では細部が見えません。",
+      "100% 表示で確認してください。縮小表示では細部が見えません。",
     "param.sharpen.amount": "シャープ",
     "param.sharpen.radius": "半径",
     "param.sharpen.masking": "輪郭のみ",
@@ -709,7 +709,7 @@ export const moduleMessages = {
     "control.Highlights": "ハイライト",
     "module.channels": "RGB ミキサー",
     "hint.channels":
-      "赤、緑、青に各チャンネルをどれだけ混ぜるかを決めます。合計が1なら、グレーはグレーのままです。",
+      "赤、緑、青に各チャンネルをどれだけ混ぜるかを決めます。合計が 1 なら、グレーはグレーのままです。",
     "module.wheels": "カラーホイール",
     "hint.wheels":
       "リフトは黒、ゲインは白、ガンマはその間、オフセットは全体を動かします。",
