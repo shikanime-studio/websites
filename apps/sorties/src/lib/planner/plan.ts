@@ -1,6 +1,7 @@
 import type { Place } from "@shikanime-studio/sorties-sdk/contract";
-import type { SortieRow } from "../database";
-import type { Interval } from "./planner";
+import type { Member, SortieRow } from "../database";
+import type { CalendarEvent, LinkedAccount } from "./calendar";
+import type { Interval, SeenInterval } from "./planner";
 import { NotAllowed, NotOffered } from "@shikanime-studio/sorties-sdk/contract";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { Clock, Effect } from "effect";
@@ -12,6 +13,13 @@ import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../scopes";
 import { sortieBy } from "../sortie/find";
 import { parseGuests } from "../sortie/sharing";
 import { Calendar } from "./calendar";
+import {
+  markFailed,
+  readBusyTimes,
+  readCalendars,
+  saveBusy,
+  toInterval,
+} from "./kept-calendars";
 import { clashes, isInWindow, windowSpan } from "./planner";
 import { instantAt, wallTime } from "./zone";
 
@@ -66,16 +74,6 @@ const accountsWith = Effect.fnUntraced(function* (
   );
 });
 
-type Busy = Pick<
-  typeof schema.sortieBusyTimes.$inferSelect,
-  "startsAt" | "endsAt"
->;
-
-const toInterval = ({ startsAt, endsAt }: Busy): Interval => ({
-  startsAt: startsAt.getTime(),
-  endsAt: endsAt.getTime(),
-});
-
 const spanOf = (sortie: SortieRow): Interval | null =>
   sortie.windowStartsOn
     ? windowSpan(sortie.windowStartsOn, sortie.windowDays, sortie.timezone)
@@ -95,6 +93,84 @@ const visitorPlan = {
   guests: [],
 };
 
+/** What of the sortie anyone with the link sees of its date. */
+const datesOf = (sortie: SortieRow) => ({
+  windowStartsOn: sortie.windowStartsOn,
+  windowDays: sortie.windowDays,
+  durationMinutes: sortie.durationMinutes,
+  timezone: sortie.timezone,
+  startsLocal: sortie.startsLocal,
+});
+
+type KeptCalendar = Effect.Success<ReturnType<typeof readCalendars>>[number];
+
+const stateOf = (isLinked: boolean, calendar: KeptCalendar | undefined) => {
+  if (!isLinked) return "unshared";
+  if (calendar?.failedAt) return "failed";
+  return calendar?.readAt ? "read" : "waiting";
+};
+
+const bare = ({ startsAt, endsAt }: Interval): Interval => ({
+  startsAt,
+  endsAt,
+});
+
+/** What came into someone's calendar after the date was chosen. */
+const clashesWith = (sortie: SortieRow, busy: readonly SeenInterval[]) => {
+  const time = timeOf(sortie);
+  return time && sortie.dateChosenAt
+    ? clashes({
+        sortie: time,
+        chosenAt: sortie.dateChosenAt.getTime(),
+        hasEvent: sortie.googleEventId !== null,
+        busy,
+      }).map(bare)
+    : [];
+};
+
+/** Everyone who takes part, with what their calendar says. */
+const peopleOf = Effect.fnUntraced(function* (
+  sortie: SortieRow,
+  members: readonly Member[],
+  me: Member,
+) {
+  const ids = members.map(({ id }) => id);
+  const linked = yield* accountsWith(FREE_BUSY_SCOPE, ids);
+  const [calendars, busyTimes] = yield* Effect.all(
+    [readCalendars(sortie.id), readBusyTimes(sortie.id)],
+    { concurrency: "unbounded" },
+  );
+  return members.map(({ id, name }) => {
+    const isLinked = linked.has(id);
+    const calendar = calendars.find(({ userId }) => userId === id);
+    const busy =
+      isLinked && calendar?.readAt
+        ? busyTimes
+            .filter(({ calendarId }) => calendarId === calendar.id)
+            .map((each) => ({
+              ...toInterval(each),
+              firstSeenAt: each.firstSeenAt.getTime(),
+            }))
+        : [];
+    return {
+      id,
+      name,
+      isMe: id === me.id,
+      calendar: stateOf(isLinked, calendar),
+      busy: busy.map(bare),
+      clashes: clashesWith(sortie, busy),
+    } as const;
+  });
+});
+
+/** Those who were invited and did not join yet. */
+const awaited = (sortie: SortieRow, members: readonly Member[]) => {
+  const joined = new Set(members.map(({ email }) => email.toLowerCase()));
+  return parseGuests(sortie.guests).filter(
+    ({ email }) => !joined.has(email.toLowerCase()),
+  );
+};
+
 /**
  * Where finding a date stands. Someone who only has the link sees that a date
  * is being looked for; whose calendar says what is for those who take part.
@@ -105,175 +181,44 @@ export const getPlan = Effect.fnUntraced(function* (
 ) {
   const db = yield* Database;
   const sortie = yield* sortieBy(token);
-  const common = {
-    windowStartsOn: sortie.windowStartsOn,
-    windowDays: sortie.windowDays,
-    durationMinutes: sortie.durationMinutes,
-    timezone: sortie.timezone,
-    startsLocal: sortie.startsLocal,
-  };
   const members = yield* Effect.promise(() => membersOf(db, sortie));
   const me = members.find((member) => member.id === viewerId);
-  if (!me) return { ...common, ...visitorPlan, googleEventUrl: null };
-
-  const ids = members.map((member) => member.id);
-  const linked = yield* accountsWith(FREE_BUSY_SCOPE, ids);
+  if (!me) return { ...datesOf(sortie), ...visitorPlan, googleEventUrl: null };
   const writers = yield* accountsWith(EVENTS_SCOPE, [me.id]);
-  const [calendars, busy] = yield* Effect.promise(() =>
-    Promise.all([
-      db
-        .select()
-        .from(schema.sortieCalendars)
-        .where(eq(schema.sortieCalendars.sortieId, sortie.id)),
-      db
-        .select({
-          calendarId: schema.sortieBusyTimes.calendarId,
-          startsAt: schema.sortieBusyTimes.startsAt,
-          endsAt: schema.sortieBusyTimes.endsAt,
-          firstSeenAt: schema.sortieBusyTimes.firstSeenAt,
-        })
-        .from(schema.sortieBusyTimes)
-        .innerJoin(
-          schema.sortieCalendars,
-          eq(schema.sortieCalendars.id, schema.sortieBusyTimes.calendarId),
-        )
-        .where(eq(schema.sortieCalendars.sortieId, sortie.id)),
-    ]),
-  );
-
-  const time = timeOf(sortie);
-  const people = members.map((member) => {
-    const calendar = calendars.find((each) => each.userId === member.id);
-    const isRead = linked.has(member.id) && calendar?.readAt;
-    const intervals = isRead
-      ? busy
-          .filter((each) => each.calendarId === calendar.id)
-          .map(({ firstSeenAt, ...each }) => ({
-            ...toInterval(each),
-            firstSeenAt: firstSeenAt.getTime(),
-          }))
-      : [];
-    return {
-      id: member.id,
-      name: member.name,
-      isMe: member.id === me.id,
-      calendar: !linked.has(member.id)
-        ? ("unshared" as const)
-        : calendar?.failedAt
-          ? ("failed" as const)
-          : isRead
-            ? ("read" as const)
-            : ("waiting" as const),
-      busy: intervals.map(({ startsAt, endsAt }) => ({ startsAt, endsAt })),
-      clashes:
-        time && sortie.dateChosenAt
-          ? clashes({
-              sortie: time,
-              chosenAt: sortie.dateChosenAt.getTime(),
-              hasEvent: sortie.googleEventId !== null,
-              busy: intervals,
-            }).map(({ startsAt, endsAt }) => ({ startsAt, endsAt }))
-          : [],
-    };
-  });
-  const joined = new Set(members.map((member) => member.email.toLowerCase()));
   return {
-    ...common,
+    ...datesOf(sortie),
     viewer: me.standing,
     canWriteEvent: writers.has(me.id),
     googleEventUrl: sortie.googleEventUrl,
-    people,
-    guests: parseGuests(sortie.guests).filter(
-      (guest) => !joined.has(guest.email.toLowerCase()),
-    ),
+    people: yield* peopleOf(sortie, members, me),
+    guests: awaited(sortie, members),
   };
 });
 
-/** On whole seconds, as it is kept, and never shorter than it was. */
-const toBusy = ({ startsAt, endsAt }: Interval): Busy => ({
-  startsAt: new Date(Math.floor(startsAt / 1000) * 1000),
-  endsAt: new Date(Math.ceil(endsAt / 1000) * 1000),
-});
+/** Reads one calendar and keeps it. Answers what is wrong with it, if any. */
+const readOne = Effect.fnUntraced(
+  function* (
+    sortieId: string,
+    account: LinkedAccount,
+    span: Interval,
+    now: Date,
+  ) {
+    const calendar = yield* Calendar;
+    const busy = yield* calendar.busy(account, span);
+    yield* saveBusy(sortieId, account.userId, busy, now);
+    return null;
+  },
+  (reading, sortieId, { userId }, _span, now) =>
+    Effect.catchTag(reading, "CalendarUnavailable", ({ trouble, cause }) =>
+      Effect.logWarning("A calendar could not be read", trouble, cause).pipe(
+        Effect.andThen(markFailed(sortieId, userId, now)),
+        Effect.as(trouble),
+      ),
+    ),
+);
 
-/** Keeps what was already known, so that a busy time is new only once. */
-const saveBusy = Effect.fnUntraced(function* (
-  sortieId: string,
-  userId: string,
-  busy: readonly Interval[],
-  now: Date,
-) {
-  const db = yield* Database;
-  yield* Effect.promise(async () => {
-    const [calendar] = await db
-      .insert(schema.sortieCalendars)
-      .values({ sortieId, userId, readAt: now, failedAt: null })
-      .onConflictDoUpdate({
-        target: [
-          schema.sortieCalendars.sortieId,
-          schema.sortieCalendars.userId,
-        ],
-        set: { readAt: now, failedAt: null },
-      })
-      .returning({ id: schema.sortieCalendars.id });
-    if (!calendar) return;
-    const known = await db
-      .select()
-      .from(schema.sortieBusyTimes)
-      .where(eq(schema.sortieBusyTimes.calendarId, calendar.id));
-    const keyOf = ({ startsAt, endsAt }: Busy) =>
-      `${String(startsAt.getTime())}-${String(endsAt.getTime())}`;
-    const current = new Map(
-      busy.map(toBusy).map((each) => [keyOf(each), each]),
-    );
-    const gone = known.filter((each) => !current.has(keyOf(each)));
-    for (const each of known) current.delete(keyOf(each));
-    // D1 takes 100 values at most in one statement.
-    for (const some of chunks(gone, 90)) {
-      await db.delete(schema.sortieBusyTimes).where(
-        inArray(
-          schema.sortieBusyTimes.id,
-          some.map((each) => each.id),
-        ),
-      );
-    }
-    for (const some of chunks([...current.values()], 20)) {
-      await db.insert(schema.sortieBusyTimes).values(
-        some.map(({ startsAt, endsAt }) => ({
-          calendarId: calendar.id,
-          startsAt,
-          endsAt,
-          firstSeenAt: now,
-        })),
-      );
-    }
-  });
-});
-
-function chunks<T>(items: readonly T[], size: number): T[][] {
-  return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
-    items.slice(index * size, (index + 1) * size),
-  );
-}
-
-const markFailed = Effect.fnUntraced(function* (
-  sortieId: string,
-  userId: string,
-  now: Date,
-) {
-  const db = yield* Database;
-  yield* Effect.promise(() =>
-    db
-      .insert(schema.sortieCalendars)
-      .values({ sortieId, userId, failedAt: now })
-      .onConflictDoUpdate({
-        target: [
-          schema.sortieCalendars.sortieId,
-          schema.sortieCalendars.userId,
-        ],
-        set: { failedAt: now },
-      }),
-  );
-});
+const isFresh = ({ failedAt, readAt }: KeptCalendar, now: number) =>
+  failedAt === null && readAt !== null && now - readAt.getTime() < FRESH_MS;
 
 /**
  * Reads the calendars that were linked, unless they were just read. One that
@@ -285,8 +230,6 @@ export const refreshPlan = Effect.fnUntraced(function* (
   viewerId: string,
   force: boolean,
 ) {
-  const db = yield* Database;
-  const calendar = yield* Calendar;
   const { sortie, members } = yield* asMember(token, viewerId);
   const span = spanOf(sortie);
   if (!span) return { trouble: null };
@@ -295,48 +238,19 @@ export const refreshPlan = Effect.fnUntraced(function* (
     FREE_BUSY_SCOPE,
     members.map((member) => member.id),
   );
-  const read = yield* Effect.promise(() =>
-    db
-      .select()
-      .from(schema.sortieCalendars)
-      .where(eq(schema.sortieCalendars.sortieId, sortie.id)),
-  );
+  const read = yield* readCalendars(sortie.id);
   const fresh = new Set(
-    read
-      .filter(
-        (each) =>
-          each.failedAt === null &&
-          each.readAt !== null &&
-          now - each.readAt.getTime() < FRESH_MS,
-      )
-      .map((each) => each.userId),
+    read.filter((each) => isFresh(each, now)).map(({ userId }) => userId),
   );
-  const found = yield* Effect.forEach(
-    [...linked.values()].filter(
-      (account) => force || !fresh.has(account.userId),
-    ),
+  const troubles = yield* Effect.forEach(
+    [...linked.values()].filter(({ userId }) => force || !fresh.has(userId)),
     (account) =>
-      calendar.busy(account, span).pipe(
-        Effect.flatMap((busy) =>
-          saveBusy(sortie.id, account.userId, busy, new Date(now)),
-        ),
-        Effect.as(null),
-        Effect.catchTag("CalendarUnavailable", ({ trouble, cause }) =>
-          Effect.logWarning(
-            "A calendar could not be read",
-            trouble,
-            cause,
-          ).pipe(
-            Effect.andThen(
-              markFailed(sortie.id, account.userId, new Date(now)),
-            ),
-            Effect.as(account.userId === viewerId ? trouble : null),
-          ),
-        ),
+      Effect.map(readOne(sortie.id, account, span, new Date(now)), (trouble) =>
+        account.userId === viewerId ? trouble : null,
       ),
     { concurrency: 4 },
   );
-  return { trouble: found.find((trouble) => trouble !== null) ?? null };
+  return { trouble: troubles.find((trouble) => trouble !== null) ?? null };
 });
 
 /** Starts looking for a date, or looks in other days. */
@@ -399,93 +313,128 @@ const FARTHEST_MS = 2 * 366 * 24 * 60 * 60_000;
 const isWithinReach = (startsAt: number, now: number): boolean =>
   startsAt >= now && startsAt < now + FARTHEST_MS;
 
+interface Choice {
+  readonly token: string;
+  readonly startsAt: number;
+  readonly writeEvent: boolean;
+}
+
+/** Has the calendars read around a date of their own, on any other day. */
+const lookAround = (
+  viewerId: string,
+  { token, startsAt }: Choice,
+  sortie: SortieRow,
+  windowStartsOn: string,
+) => {
+  const { windowDays, durationMinutes, timezone } = sortie;
+  return isInWindow(startsAt, windowStartsOn, windowDays, timezone)
+    ? Effect.void
+    : setWindow(viewerId, {
+        token,
+        windowStartsOn: wallTime(startsAt, timezone).slice(0, 10),
+        windowDays,
+        durationMinutes,
+      });
+};
+
+/** Keeps the date, without the event that was written for an earlier one. */
+const keepDate = Effect.fnUntraced(function* (
+  { id }: SortieRow,
+  startsLocal: string,
+) {
+  const db = yield* Database;
+  const now = new Date(yield* Clock.currentTimeMillis);
+  yield* Effect.promise(async () => {
+    await db
+      .update(schema.sorties)
+      .set({
+        startsLocal,
+        dateChosenAt: now,
+        googleEventId: null,
+        googleEventUrl: null,
+        updatedAt: now,
+      })
+      .where(eq(schema.sorties.id, id));
+  });
+});
+
+const eventOf = (
+  sortie: SortieRow,
+  startsAt: number,
+  others: readonly Member[],
+): CalendarEvent => {
+  const invited = [...others, ...parseGuests(sortie.guests)];
+  return {
+    title: sortie.title,
+    details: [sortie.description, `${SITE}/s/${sortie.shareToken}`]
+      .filter(Boolean)
+      .join("\n\n"),
+    location: sortie.locationName ?? sortie.locationAddress ?? "",
+    timeZone: sortie.timezone,
+    startsAt,
+    endsAt: startsAt + sortie.durationMinutes * 60_000,
+    guests: [...new Set(invited.map(({ email }) => email.toLowerCase()))],
+  };
+};
+
+/** Writes the event in the calendar of `viewerId`, and says whether it is. */
+const writeEvent = Effect.fnUntraced(
+  function* (viewerId: string, { id }: SortieRow, event: CalendarEvent) {
+    const db = yield* Database;
+    const calendar = yield* Calendar;
+    const accounts = yield* accountsWith(EVENTS_SCOPE, [viewerId]);
+    const account = accounts.get(viewerId);
+    if (!account) return "failed" as const;
+    const written = yield* calendar.create(account, event);
+    yield* Effect.promise(() =>
+      db
+        .update(schema.sorties)
+        .set({ googleEventId: written.id, googleEventUrl: written.link })
+        .where(eq(schema.sorties.id, id)),
+    );
+    return "written" as const;
+  },
+  Effect.catchTag("CalendarUnavailable", ({ trouble, cause }) =>
+    Effect.as(
+      Effect.logWarning("An event could not be written", trouble, cause),
+      "failed" as const,
+    ),
+  ),
+);
+
 /**
  * Settles the date. The date is kept even when the event cannot be written,
  * and the answer says so.
  */
 export const chooseDate = Effect.fnUntraced(function* (
   viewerId: string,
-  input: { token: string; startsAt: number; writeEvent: boolean },
+  input: Choice,
 ) {
-  const db = yield* Database;
-  const calendar = yield* Calendar;
   const { sortie, members } = yield* asOwner(input.token, viewerId);
   const now = yield* Clock.currentTimeMillis;
   if (!sortie.windowStartsOn || !isWithinReach(input.startsAt, now)) {
     return yield* new NotOffered();
   }
+  yield* lookAround(viewerId, input, sortie, sortie.windowStartsOn);
   const startsLocal = wallTime(input.startsAt, sortie.timezone);
-  // A date of their own can be on any day: the calendars are read around it.
-  if (
-    !isInWindow(
-      input.startsAt,
-      sortie.windowStartsOn,
-      sortie.windowDays,
-      sortie.timezone,
-    )
-  ) {
-    yield* setWindow(viewerId, {
-      token: input.token,
-      windowStartsOn: startsLocal.slice(0, 10),
-      windowDays: sortie.windowDays,
-      durationMinutes: sortie.durationMinutes,
-    });
-  }
-  yield* Effect.promise(async () => {
-    await db
-      .update(schema.sorties)
-      .set({
-        startsLocal,
-        dateChosenAt: new Date(now),
-        googleEventId: null,
-        googleEventUrl: null,
-        updatedAt: new Date(now),
-      })
-      .where(eq(schema.sorties.id, sortie.id));
-  });
+  yield* keepDate(sortie, startsLocal);
+  const others = members.filter(({ id }) => id !== viewerId);
   const tell = yield* Teller;
   yield* tell(
-    members.flatMap(({ id }) => (id === viewerId ? [] : [id])),
+    others.map(({ id }) => id),
     sortieNews("sortie_scheduled", { ...sortie, startsLocal }),
   );
-  // An event written for an earlier date stays in the calendar.
-  const leftEvent = sortie.googleEventId !== null;
-  if (!input.writeEvent) return { event: "none" as const, leftEvent };
-
-  const account = (yield* accountsWith(EVENTS_SCOPE, [viewerId])).get(viewerId);
-  if (!account) return { event: "failed" as const, leftEvent };
-  const emails = [
-    ...members
-      .filter((member) => member.id !== viewerId)
-      .map((member) => member.email),
-    ...parseGuests(sortie.guests).map((guest) => guest.email),
-  ].map((email) => email.toLowerCase());
-  return yield* calendar
-    .create(account, {
-      title: sortie.title,
-      details: [sortie.description, `${SITE}/s/${sortie.shareToken}`]
-        .filter(Boolean)
-        .join("\n\n"),
-      location: sortie.locationName ?? sortie.locationAddress ?? "",
-      timeZone: sortie.timezone,
-      startsAt: input.startsAt,
-      endsAt: input.startsAt + sortie.durationMinutes * 60_000,
-      guests: [...new Set(emails)],
-    })
-    .pipe(
-      Effect.flatMap((event) =>
-        Effect.promise(() =>
-          db
-            .update(schema.sorties)
-            .set({ googleEventId: event.id, googleEventUrl: event.link })
-            .where(eq(schema.sorties.id, sortie.id)),
-        ),
-      ),
-      Effect.as({ event: "written" as const, leftEvent }),
-      Effect.catchTag("CalendarUnavailable", () =>
-        Effect.succeed({ event: "failed" as const, leftEvent }),
-      ),
-    );
+  return {
+    event: input.writeEvent
+      ? yield* writeEvent(
+          viewerId,
+          sortie,
+          eventOf(sortie, input.startsAt, others),
+        )
+      : ("none" as const),
+    // An event written for an earlier date stays in the calendar.
+    leftEvent: sortie.googleEventId !== null,
+  };
 });
 
 /** Takes someone off a sortie, with everything their calendar told it. */

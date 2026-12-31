@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import * as fc from "fast-check";
 import { beforeAll, describe, expect, it } from "vitest";
 import { encodeAvifWith } from "./avif";
-import { programAt } from "./programs-fixture";
+import { programAt } from "./testings/programs";
 
 let program: WebAssembly.Module;
 let decode: (file: Uint8Array) => ImageData;

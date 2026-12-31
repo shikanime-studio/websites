@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
 import * as fc from "fast-check";
-import { makeQuickly, person, plan, whenAlive } from "./people";
-import { agreeToBeFound, allow, studioPerson } from "./studio-people";
+import { makeQuickly, person, plan } from "../testings/people";
+import { agreeToBeFound, allow, studioPerson } from "../testings/studio-people";
 
 const PHONE = { width: 390, height: 844 };
 const word = fc.stringMatching(/^[A-Z][a-z]{5,10}$/);

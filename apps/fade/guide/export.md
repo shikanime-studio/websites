@@ -15,8 +15,8 @@ changed.
 2. Choose the [format](#choose-a-format).
 3. Choose the [size](#choose-the-size), or leave it full.
 4. Under **Export to**, press where it goes: **This device**,
-   [**Boites**](#export-to-boites) or
-   [**A Transfert link**](#send-photos-with-a-link).
+   [**Boites**](#export-to-boites), [**A Transfert link**](#send-photos-with-a-link)
+   or [**A sortie**](#send-photos-to-a-sortie).
 
 The file keeps the camera, the lens and the exposure, except in a WebP. It
 leaves out where the photo was taken.
@@ -125,8 +125,7 @@ These are under **More**, a tab beside **Export**. On a phone they are under it.
 - **File name:** write what you like. `{name}` is the name of the photo,
   `{number}` counts the photos of one export, and `{date}` is today. The panel
   shows what the first file will be called. Several photos are numbered if
-  nothing else tells them apart. Photos sent to a shared project keep their own
-  name.
+  nothing else tells them apart.
 - **Sharpening** makes edges clearer in the file. Use **Low** or **Standard**
   for screens, and **High** for print. The preview doesn't show it.
 - **Resolution** tells a print program how large the photo is on paper. It
@@ -171,6 +170,23 @@ Anyone with the link can download the photos until it ends. In Transfert you can
 [change or delete it](https://transfert.shikanime.studio/guide/manage-links).
 All the files of one link can be 100 MB together, and at most 50. Photos that you
 don't send are gone from Transfert after a day.
+
+## Send photos to a sortie
+
+Everyone on a [sortie](https://sorties.shikanime.studio/guide) gets the photos
+there, and is told once.
+
+1. Choose the photos, or leave it at the one on screen.
+2. Press **Export**, then **A sortie**. The first time, press
+   **Connect Sorties**: a window asks whether Fade may send to your sorties.
+3. Choose the sortie. The one nearest to today is chosen already.
+4. Press **Send**. Closing the window before the end sends nothing.
+
+If Sorties may not use Transfert for you yet, Fade says so. Press **Open the
+sortie**, allow it under **Files**, then come back and press **Send** again.
+
+At most 50 photos go at a time, and 100 MB together. They are deleted
+[after seven days](https://sorties.shikanime.studio/guide/share-files).
 
 ## Find an export again
 

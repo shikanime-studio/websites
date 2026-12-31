@@ -9,7 +9,48 @@ import { isRefused } from "../../lib/failures";
 import { Client } from "../../rpc/client";
 import { useWhy } from "../useWhy";
 
+interface Progress {
+  readonly done: number;
+  readonly total: number;
+}
+
 /** Begins a delivery, sends each file, and says that they are all there. */
+function useDeliver(token: string, onProgress: (progress: Progress) => void) {
+  const start = useAtomSet(Client.mutation("startDelivery"), {
+    mode: "promiseExit",
+  });
+  const finish = useAtomSet(Client.mutation("finishDelivery"), {
+    mode: "promiseExit",
+  });
+  return async (
+    files: readonly File[],
+  ): Promise<Exit.Exit<void, CallError>> => {
+    const deliveries = { deliveries: [token] };
+    const total = files.length;
+    onProgress({ done: 1, total });
+    const begun = await start({
+      payload: {
+        token,
+        files: files.map(({ name, size }) => ({ name, size })),
+      },
+      reactivityKeys: [deliveries],
+    });
+    if (Exit.isFailure(begun)) return begun;
+    const { id } = begun.value;
+    const sent = await Effect.runPromiseExit(
+      sendFiles(id, files, (position) => {
+        onProgress({ done: position + 1, total });
+      }),
+    );
+    if (Exit.isFailure(sent)) return sent;
+    return finish({
+      payload: { id },
+      reactivityKeys: [deliveries, "sorties"],
+    });
+  };
+}
+
+/** Sends files to a sortie, and says how that goes and how it went. */
 export function useSendFiles({
   token,
   limits,
@@ -23,41 +64,8 @@ export function useSendFiles({
   const t = useWords();
   const why = useWhy();
   const toast = useToast();
-  const [sending, setSending] = useState<{
-    done: number;
-    total: number;
-  } | null>(null);
-  const start = useAtomSet(Client.mutation("startDelivery"), {
-    mode: "promiseExit",
-  });
-  const finish = useAtomSet(Client.mutation("finishDelivery"), {
-    mode: "promiseExit",
-  });
-
-  const deliver = async (
-    files: readonly File[],
-  ): Promise<Exit.Exit<void, CallError>> => {
-    const deliveries = { deliveries: [token] };
-    const begun = await start({
-      payload: {
-        token,
-        files: files.map(({ name, size }) => ({ name, size })),
-      },
-      reactivityKeys: [deliveries],
-    });
-    if (Exit.isFailure(begun)) return begun;
-    const { id } = begun.value;
-    const sent = await Effect.runPromiseExit(
-      sendFiles(id, files, (position) => {
-        setSending({ done: position + 1, total: files.length });
-      }),
-    );
-    if (Exit.isFailure(sent)) return sent;
-    return finish({
-      payload: { id },
-      reactivityKeys: [deliveries, "sorties"],
-    });
-  };
+  const [sending, setSending] = useState<Progress | null>(null);
+  const deliver = useDeliver(token, setSending);
 
   async function send(input: File | File[] | null) {
     const files = [input ?? []].flat();
@@ -70,7 +78,6 @@ export function useSendFiles({
       });
       return;
     }
-    setSending({ done: 1, total: files.length });
     const exit = await deliver(files);
     setSending(null);
     if (Exit.isSuccess(exit)) {

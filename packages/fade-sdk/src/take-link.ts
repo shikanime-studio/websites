@@ -1,13 +1,6 @@
 /**
- * Where Fade takes in the photos of a link. With a shared project they go in
- * the one that this device has for it, and else in one of their own.
+ * Where Fade takes in the photos of a link, in a project of their own. Coming
+ * back with the same link opens that one.
  */
-export const takeLinkUrl = (
-  fade: string,
-  transfer: string,
-  project: string | null,
-): string =>
-  `${fade}/?${new URLSearchParams({
-    link: transfer,
-    ...(project === null ? {} : { shared: project }),
-  }).toString()}`;
+export const takeLinkUrl = (fade: string, transfer: string): string =>
+  `${fade}/?${new URLSearchParams({ link: transfer }).toString()}`;

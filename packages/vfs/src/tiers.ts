@@ -47,12 +47,8 @@ const filesIn = (place: Place) =>
 const isFull = (error: unknown): boolean => error instanceof Full;
 const isNameTaken = (error: unknown): boolean => error instanceof NameTaken;
 
-/** The copies of one tier, from the one that was not used for longest. */
-const openShelf = Effect.fnUntraced(function* ({
-  place,
-  room,
-  isLending,
-}: Tier) {
+/** The copies of a tier in memory, from the one not used for longest. */
+const copiesOf = Effect.fnUntraced(function* ({ place, room }: Tier) {
   const found = yield* Effect.orElseSucceed(filesIn(place), () => []);
   const copies = new Map(
     [...found]
@@ -79,8 +75,26 @@ const openShelf = Effect.fnUntraced(function* ({
   });
   yield* makeRoom(0);
 
+  return {
+    ...{ copies, held, drop, makeRoom },
+    /** Keeps room for a copy before it is there, so that others leave it. */
+    reserve: (name: string, size: number) => {
+      used += size;
+      held.add(name);
+    },
+    giveUp: (name: string, size: number) => {
+      used -= size;
+      held.delete(name);
+    },
+  };
+});
+
+type Copies = Effect.Success<ReturnType<typeof copiesOf>>;
+
+/** Takes a copy out for reading. */
+const takeFrom = ({ place, isLending }: Tier, { copies, held, drop }: Copies) =>
   /** Nothing when there is no copy, or none that can be read. */
-  const take = Effect.fnUntraced(function* (name: string, size?: number) {
+  Effect.fnUntraced(function* (name: string, size?: number) {
     const copy = copies.get(name);
     if (!copy) return null;
     // A page that closed while it was written left an empty one.
@@ -100,55 +114,49 @@ const openShelf = Effect.fnUntraced(function* ({
     return file;
   });
 
-  const put = Effect.fnUntraced(function* <E>(
-    name: string,
-    contents: Contents<E>,
-  ) {
+/** What another page has made in the meantime, if it is the same. */
+const sameIn = <E>(place: Place, name: string, size: number, error: E) =>
+  Effect.flatMap(filesIn(place), (files) => {
+    const other = files.find((file) => file.name === name);
+    return other?.size === size ? Effect.succeed(other) : Effect.fail(error);
+  });
+
+/** Puts a copy where there is room for it. */
+const putInto = (
+  { place, room }: Tier,
+  { copies, makeRoom, reserve, giveUp }: Copies,
+) =>
+  Effect.fnUntraced(function* <E>(name: string, contents: Contents<E>) {
     const { size } = contents;
     if (size > room) return yield* new Full();
     yield* makeRoom(size);
     const create = place.create({ folder: place.root, name, ...contents });
-    // Taken before it is there, so that others leave it its room.
-    used += size;
-    held.add(name);
+    reserve(name, size);
     const copy = yield* create.pipe(
       // The browser has less room than that.
       Effect.catchIf(isFull, () => Effect.andThen(makeRoom(size, 0), create)),
-      Effect.catchIf(isNameTaken, (error) =>
-        // Another page has made it in the meantime.
-        Effect.flatMap(filesIn(place), (files) => {
-          const other = files.find((file) => file.name === name);
-          return other?.size === size
-            ? Effect.succeed(other)
-            : Effect.fail(error);
-        }),
-      ),
-      Effect.onError(() =>
-        Effect.sync(() => {
-          used -= size;
-          held.delete(name);
-        }),
-      ),
+      Effect.catchIf(isNameTaken, (error) => sameIn(place, name, size, error)),
+      Effect.onError(() => Effect.sync(() => giveUp(name, size))),
     );
     copies.set(name, copy);
   });
 
-  const letGo = (name: string) => void held.delete(name);
-  return { take, put, drop, room, letGo };
+const openShelf = Effect.fnUntraced(function* (tier: Tier) {
+  const kept = yield* copiesOf(tier);
+  return {
+    take: takeFrom(tier, kept),
+    put: putInto(tier, kept),
+    drop: kept.drop,
+    room: tier.room,
+    letGo: (name: string) => void kept.held.delete(name),
+  };
 });
 
-/**
- * Copies of contents, in several places from the fastest to the slowest. What
- * is asked for comes from the first that has it. What none has is fetched into
- * the slowest, which has the most room, and goes up when it is asked for again
- * and small. Nothing that goes wrong with a copy is a reason to fail.
- *
- * A name stands for one content for ever: put its revision in it.
- */
-export const makeTiers = Effect.fnUntraced(function* (
-  tiers: ReadonlyArray<Effect.Effect<Tier, ReadError>>,
-) {
-  const opened = yield* Effect.forEach(tiers, (tier) =>
+type Shelf = Effect.Success<ReturnType<typeof openShelf>>;
+
+/** The shelves of all tiers that can be used in this browser. */
+const openShelves = (tiers: ReadonlyArray<Effect.Effect<Tier, ReadError>>) =>
+  Effect.forEach(tiers, (tier) =>
     tier.pipe(
       Effect.flatMap(openShelf),
       Effect.map((shelf) => [shelf]),
@@ -156,12 +164,11 @@ export const makeTiers = Effect.fnUntraced(function* (
         Effect.as(Effect.logWarning("No copies are kept here:", error), []),
       ),
     ),
-  );
-  const shelves = opened.flat();
-  const inTurn = turnsByName();
-  const downloads = yield* Semaphore.make(Downloads);
+  ).pipe(Effect.map((opened) => opened.flat()));
 
-  const look = Effect.fnUntraced(function* (name: string, size?: number) {
+/** The first copy there is, which goes up to the faster tiers if small. */
+const lookIn = (shelves: readonly Shelf[]) =>
+  Effect.fnUntraced(function* (name: string, size?: number) {
     for (const [index, shelf] of shelves.entries()) {
       const file = yield* shelf.take(name, size);
       if (!file) continue;
@@ -175,7 +182,9 @@ export const makeTiers = Effect.fnUntraced(function* (
     return null;
   });
 
-  const fetch = Effect.fnUntraced(function* <E, R>(
+/** Takes contents from where they come, into the slowest tier with room. */
+const fetchInto = (shelves: readonly Shelf[]) =>
+  Effect.fnUntraced(function* <E, R>(
     name: string,
     contents: Effect.Effect<Contents<E>, E, R>,
   ) {
@@ -197,6 +206,23 @@ export const makeTiers = Effect.fnUntraced(function* (
     const chunks = yield* Stream.runCollect(measured(given));
     return new File(chunks, name);
   });
+
+/**
+ * Copies of contents, in several places from the fastest to the slowest. What
+ * is asked for comes from the first that has it. What none has is fetched into
+ * the slowest, which has the most room, and goes up when it is asked for again
+ * and small. Nothing that goes wrong with a copy is a reason to fail.
+ *
+ * A name stands for one content for ever: put its revision in it.
+ */
+export const makeTiers = Effect.fnUntraced(function* (
+  tiers: ReadonlyArray<Effect.Effect<Tier, ReadError>>,
+) {
+  const shelves = yield* openShelves(tiers);
+  const look = lookIn(shelves);
+  const fetch = fetchInto(shelves);
+  const inTurn = turnsByName();
+  const downloads = yield* Semaphore.make(Downloads);
 
   return {
     /** Removes the copy with this name. */

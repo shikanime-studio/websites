@@ -1,3 +1,4 @@
+import type { Delivery } from "../../lib/types";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioPanel } from "@shikanime-studio/design";
 import { getOrElse } from "effect/reactivity/AsyncResult";
@@ -11,6 +12,42 @@ import { Connect } from "./Connect";
 import { DeliveryRow } from "./DeliveryRow";
 import { SendFiles } from "./SendFiles";
 
+/** Shows the part that was asked for, which was not there yet at first. */
+function useShownOnceFound(isFound: boolean) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const isAsked = useHash() === FILES_HASH;
+  useEffect(() => {
+    if (isAsked && isFound) hostRef.current?.scrollIntoView();
+  }, [isAsked, isFound]);
+  return hostRef;
+}
+
+interface ListProps {
+  token: string;
+  deliveries: readonly Delivery[];
+  onRefused: () => void;
+}
+
+function DeliveryList({ deliveries, onRefused, token }: ListProps) {
+  const t = useWords();
+  if (deliveries.length === 0) return null;
+  return (
+    <>
+      <ul className="flex flex-col">
+        {deliveries.map((delivery) => (
+          <DeliveryRow
+            delivery={delivery}
+            key={delivery.id}
+            onRefused={onRefused}
+            token={token}
+          />
+        ))}
+      </ul>
+      <p className="text-secondary text-xs">{t("files.who")}</p>
+    </>
+  );
+}
+
 /**
  * The files of a sortie, sent with Transfert for a week. For the people who are
  * on it: to anyone else the server does not say that there are any.
@@ -20,52 +57,30 @@ export function FilesPanel({ token }: { token: string }) {
   const found = getOrElse(useAtomValue(deliveriesAtom(token)), () => null);
   // What was allowed may have been taken back in Accounts since.
   const [isRefused, setIsRefused] = useState(false);
-  // The browser looked for this part before it was there.
-  const hostRef = useRef<HTMLDivElement>(null);
-  const isAsked = useHash() === FILES_HASH;
-  const isFound = found !== null;
-  useEffect(() => {
-    if (isAsked && isFound) hostRef.current?.scrollIntoView();
-  }, [isAsked, isFound]);
+  const hostRef = useShownOnceFound(found !== null);
   if (!found) return null;
   const { isConnected, deliveries } = found;
-  const isEmpty = deliveries.length === 0;
+  const count = deliveries.length;
+  const onRefused = () => {
+    setIsRefused(true);
+  };
 
   return (
     <div className="scroll-mt-32" ref={hostRef}>
       <StudioPanel
         icon={<Files />}
         aside={
-          isEmpty ? null : (
-            <span className="studio-label">{deliveries.length}</span>
-          )
+          count === 0 ? null : <span className="studio-label">{count}</span>
         }
         label={t("files.title")}
       >
-        {isEmpty ? null : (
-          <ul className="flex flex-col">
-            {deliveries.map((delivery) => (
-              <DeliveryRow
-                delivery={delivery}
-                key={delivery.id}
-                onRefused={() => {
-                  setIsRefused(true);
-                }}
-                token={token}
-              />
-            ))}
-          </ul>
-        )}
-        {isEmpty ? null : (
-          <p className="text-secondary text-xs">{t("files.who")}</p>
-        )}
+        <DeliveryList
+          deliveries={deliveries}
+          onRefused={onRefused}
+          token={token}
+        />
         {isConnected && !isRefused ? (
-          <SendFiles
-            onRefused={() => {
-              setIsRefused(true);
-            }}
-            token={token}
-          />
+          <SendFiles onRefused={onRefused} token={token} />
         ) : (
           <Connect
             access="transfert"

@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { dayFromNow, makeQuickly, person, setOwnDate } from "./people";
+import {
+  dayFromNow,
+  makeQuickly,
+  person,
+  setOwnDate,
+} from "../testings/people";
 
 /** What a calendar gets of a sortie. */
 

@@ -109,93 +109,99 @@ const Created = Schema.Struct({
 
 const iso = (instant: number) => new Date(instant).toISOString();
 
-/** Google Calendar at `api`, with the access tokens that `tokenOf` finds. */
-export const googleCalendar = (options: {
+interface GoogleOptions {
   readonly api: string;
   readonly tokenOf: (account: LinkedAccount) => Promise<string>;
-}) =>
-  Layer.effect(
-    Calendar,
+}
+
+/** Asks Google something in the name of `account`, and reads the answer. */
+const posting =
+  ({ api, tokenOf }: GoogleOptions, client: HttpClient.HttpClient) =>
+  <S extends Schema.Top>(
+    account: LinkedAccount,
+    path: string,
+    body: unknown,
+    answer: S,
+  ) =>
     Effect.gen(function* () {
-      const http = (yield* HttpClient.HttpClient).pipe(
-        HttpClient.mapRequest(
-          HttpClientRequest.prependUrl(`${options.api}/calendar/v3`),
+      const token = yield* Effect.tryPromise({
+        try: () => tokenOf(account),
+        catch: (cause) =>
+          new CalendarUnavailable({ trouble: "expired", cause }),
+      });
+      const response = yield* client.execute(
+        HttpClientRequest.post(`${api}/calendar/v3${path}`).pipe(
+          HttpClientRequest.bearerToken(token),
+          HttpClientRequest.setBody(HttpBody.jsonUnsafe(body)),
         ),
       );
-      const post = <S extends Schema.Top>(
-        account: LinkedAccount,
-        path: string,
-        body: unknown,
-        answer: S,
-      ) =>
-        Effect.gen(function* () {
-          const token = yield* Effect.tryPromise({
-            try: () => options.tokenOf(account),
-            catch: (cause) =>
-              new CalendarUnavailable({ trouble: "expired", cause }),
-          });
-          const response = yield* http.execute(
-            HttpClientRequest.post(path).pipe(
-              HttpClientRequest.bearerToken(token),
-              HttpClientRequest.setBody(HttpBody.jsonUnsafe(body)),
-            ),
-          );
-          if (response.status < 200 || response.status >= 300) {
-            return yield* Effect.flatMap(refusal(response), Effect.fail);
-          }
-          return yield* HttpClientResponse.schemaBodyJson(answer)(response);
-        }).pipe(
-          Effect.timeout("10 seconds"),
-          Effect.mapError((cause) =>
-            cause instanceof CalendarUnavailable
-              ? cause
-              : new CalendarUnavailable({ trouble: "unreachable", cause }),
-          ),
-        );
+      if (response.status < 200 || response.status >= 300) {
+        return yield* Effect.flatMap(refusal(response), Effect.fail);
+      }
+      return yield* HttpClientResponse.schemaBodyJson(answer)(response);
+    }).pipe(
+      Effect.timeout("10 seconds"),
+      Effect.mapError((cause) =>
+        cause instanceof CalendarUnavailable
+          ? cause
+          : new CalendarUnavailable({ trouble: "unreachable", cause }),
+      ),
+    );
+type Post = ReturnType<typeof posting>;
 
-      return Calendar.of({
-        busy: Effect.fnUntraced(function* (account, span) {
-          const answer = yield* post(
-            account,
-            "/freeBusy",
-            {
-              timeMin: iso(span.startsAt),
-              timeMax: iso(span.endsAt),
-              items: [{ id: "primary" }],
-            },
-            FreeBusy,
-          );
-          const { errors = [], busy = [] } = answer.calendars.primary;
-          if (errors.length > 0) {
-            return yield* new CalendarUnavailable({
-              trouble: "unreachable",
-              cause: errors,
-            });
-          }
-          return busy.map(({ start, end }) => ({
-            startsAt: Date.parse(start),
-            endsAt: Date.parse(end),
-          }));
-        }),
-        create: Effect.fnUntraced(function* (account, event) {
-          const answer = yield* post(
-            account,
-            "/calendars/primary/events?sendUpdates=all",
-            {
-              summary: event.title,
-              description: event.details,
-              location: event.location,
-              start: {
-                dateTime: iso(event.startsAt),
-                timeZone: event.timeZone,
-              },
-              end: { dateTime: iso(event.endsAt), timeZone: event.timeZone },
-              attendees: event.guests.map((email) => ({ email })),
-            },
-            Created,
-          );
-          return { id: answer.id, link: answer.htmlLink ?? null };
-        }),
+const readBusy = (post: Post) =>
+  Effect.fnUntraced(function* (account: LinkedAccount, span: Interval) {
+    const answer = yield* post(
+      account,
+      "/freeBusy",
+      {
+        timeMin: iso(span.startsAt),
+        timeMax: iso(span.endsAt),
+        items: [{ id: "primary" }],
+      },
+      FreeBusy,
+    );
+    const { errors = [], busy = [] } = answer.calendars.primary;
+    if (errors.length > 0) {
+      return yield* new CalendarUnavailable({
+        trouble: "unreachable",
+        cause: errors,
       });
+    }
+    return busy.map(({ start, end }) => ({
+      startsAt: Date.parse(start),
+      endsAt: Date.parse(end),
+    }));
+  });
+
+/** An event as Google takes it. */
+const eventBody = (event: CalendarEvent) => ({
+  summary: event.title,
+  description: event.details,
+  location: event.location,
+  start: { dateTime: iso(event.startsAt), timeZone: event.timeZone },
+  end: { dateTime: iso(event.endsAt), timeZone: event.timeZone },
+  attendees: event.guests.map((email) => ({ email })),
+});
+
+const createEvent =
+  (post: Post) => (account: LinkedAccount, event: CalendarEvent) =>
+    Effect.map(
+      post(
+        account,
+        "/calendars/primary/events?sendUpdates=all",
+        eventBody(event),
+        Created,
+      ),
+      ({ id, htmlLink }) => ({ id, link: htmlLink ?? null }),
+    );
+
+/** Google Calendar at `api`, with the access tokens that `tokenOf` finds. */
+export const googleCalendar = (options: GoogleOptions) =>
+  Layer.effect(
+    Calendar,
+    Effect.map(HttpClient.HttpClient, (client) => {
+      const post = posting(options, client);
+      return Calendar.of({ busy: readBusy(post), create: createEvent(post) });
     }),
   ).pipe(Layer.provide(FetchHttpClient.layer));

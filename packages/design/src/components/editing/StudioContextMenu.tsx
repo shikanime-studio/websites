@@ -1,5 +1,10 @@
 import type { ContextMenuOption } from "@astryxdesign/core/ContextMenu";
-import type { MouseEvent, PointerEvent, ReactNode } from "react";
+import type {
+  MouseEvent,
+  PointerEvent,
+  ReactNode,
+  SyntheticEvent,
+} from "react";
 import { ContextMenu } from "@astryxdesign/core/ContextMenu";
 import { useRef, useState } from "react";
 
@@ -43,18 +48,15 @@ function itemAfterClosing(item: Item): Item {
   };
 }
 
-/**
- * What a right click offers, with the menu key and a finger that stays as well.
- * It is a shorter way to what can also be found on the page, never the only one.
- */
-export function StudioContextMenu({
-  label,
-  items,
-  aim,
-  finger = "opens",
-  isFilling = false,
-  children,
-}: StudioContextMenuProps) {
+const stop = (event: SyntheticEvent) => event.stopPropagation();
+
+interface Asking {
+  aim: StudioContextMenuProps["aim"] | undefined;
+  finger: "opens" | "ignored";
+}
+
+/** Tells a finger from a mouse, and which press asks for the menu. */
+function useAsked({ aim, finger }: Asking) {
   // Nobody has to wait for the items of a menu that is closed.
   const [state, setState] = useState<"closed" | "asked">("closed");
   const isTouchedRef = useRef(false);
@@ -79,25 +81,42 @@ export function StudioContextMenu({
     }
     setState("asked");
   };
+  return {
+    isAsked: state === "asked",
+    close: () => setState("closed"),
+    presses: {
+      onContextMenu: ask,
+      onPointerCancelCapture: lift,
+      onPointerDownCapture: touch,
+      onPointerUpCapture: lift,
+      ...(finger === "ignored" && { onTouchStart: stop }),
+    },
+  };
+}
+
+/**
+ * What a right click offers, with the menu key and a finger that stays as well.
+ * It is a shorter way to what can also be found on the page, never the only one.
+ */
+export function StudioContextMenu({
+  label,
+  items,
+  aim,
+  finger = "opens",
+  isFilling = false,
+  children,
+}: StudioContextMenuProps) {
+  const { isAsked, close, presses } = useAsked({ aim, finger });
   return (
     <ContextMenu
       {...(isFilling && { "data-studio-filling": true })}
       label={label}
-      items={state === "asked" ? items.map(afterClosing) : []}
+      items={isAsked ? items.map(afterClosing) : []}
       onOpenChange={(isOpen) => {
-        if (!isOpen) setState("closed");
+        if (!isOpen) close();
       }}
     >
-      <div
-        className="studio-context-menu"
-        onContextMenu={ask}
-        onPointerCancelCapture={lift}
-        onPointerDownCapture={touch}
-        onPointerUpCapture={lift}
-        onTouchStart={(event) => {
-          if (finger === "ignored") event.stopPropagation();
-        }}
-      >
+      <div className="studio-context-menu" {...presses}>
         {children}
       </div>
     </ContextMenu>

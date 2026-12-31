@@ -4,12 +4,12 @@ import { FaceParts } from "@shikanime-studio/images/people";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { facePlaces, lookAt, lookAtFace, scene } from "../../testings/scene";
 import { areaOf } from "./clip";
 import { areaOfFace, findFaces, placeIn } from "./faces";
 import { findPeople } from "./find-people";
 import { featuresOfFace, outlinesOfFace } from "./outlines";
 import { emptyMap, mapSizeOf } from "./part-map";
-import { facePlaces, lookAt, lookAtFace, scene } from "./scene-fixture";
 
 const number = (min: number, max: number) =>
   fc.double({ min, max, noNaN: true });

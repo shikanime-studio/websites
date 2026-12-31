@@ -4,14 +4,14 @@ import { Option } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { baseName } from "../photos/fs";
+import { BoxKind } from "./place";
 import {
   addPhotos,
   countPhotos,
   createProject,
-  destinationsOf,
+  isFormer,
   isUnopened,
   keptOf,
-  markSent,
   projectForLink,
   projectFrom,
   projectKey,
@@ -215,114 +215,40 @@ describe("a project", () => {
 });
 
 describe("the photos of links", () => {
-  const taking = fc.record({
-    link: fc.constantFrom("one", "two", "three"),
-    shared: fc.option(fc.constantFrom("p", "q")),
-  });
-
-  it("go in one project for each shared one, and never twice", async () => {
+  it("go in one project for each link, and never twice", async () => {
     await fc.assert(
-      fc.property(fc.array(taking), (steps) => {
+      fc.property(fc.array(fc.constantFrom("a", "b", "c")), (links) => {
         const stamp = counter();
-        let projects: readonly Project[] = [];
-        const taken = new Set<string>();
-        for (const step of steps) {
-          const found = projectForLink(projects, step);
-          const { link, shared } = step;
-          const isThere =
-            shared === null
-              ? [...taken].some((one) => one.startsWith(`${link}/`))
-              : taken.has(`${link}/${shared}`);
-          expect(found?.isTaken ?? false).toBe(isThere);
-          if (isThere) continue;
-          taken.add(`${link}/${shared}`);
-          const before = found?.project ?? createProject(link, stamp);
-          const after = withLink(before, step);
-          expect(Option.getOrThrow(projectFrom(after))).toEqual(after);
-          projects = [after, ...projects.filter(({ id }) => id !== after.id)];
+        const projects = new Map<string, Project>();
+        for (const link of links) {
+          const found = projectForLink([...projects.values()], link);
+          expect(found).toBe(projects.get(link) ?? null);
+          const project = withLink(found ?? createProject(link, stamp), link);
+          expect(Option.getOrThrow(projectFrom(project))).toEqual(project);
+          projects.set(link, project);
         }
-        const known = projects.flatMap(({ shared }) => shared ?? []);
-        expect(new Set(known).size).toBe(known.length);
       }),
     );
   });
 });
 
-describe("where finished photos go", () => {
-  const shared = fc.option(fc.constantFrom("p", "q"), { nil: undefined });
-  const made = fc
-    .array(fc.tuple(shared, fc.integer({ min: 1, max: 3 })), { maxLength: 5 })
-    .map((parts) => {
-      const stamp = counter();
-      return parts.reduce(
-        (project, [shared, count], index) => {
-          const id = `s${index}`;
-          const kept =
-            shared === undefined
-              ? "browser"
-              : { drive: "root", kind: "studio" as const, shared, name: id };
-          const files = Array.from({ length: count }, (_, at) => ({
-            ...{ file: `${id}/${at}`, fileName: `${id} ${at}.jpg`, size: 1 },
-          }));
-          return addPhotos(project, sourceOf(id, id, kept), files, stamp);
-        },
-        createProject("p", stamp),
-      );
-    });
-  const sharedOf = (project: Project, source: string) => {
-    const kept = keptOf(project.sources.find(({ id }) => id === source)!);
-    return kept && kept !== "browser" && "shared" in kept
-      ? kept.shared
-      : undefined;
-  };
-
-  it("is where they are from, or the only shared project there is", async () => {
-    await fc.assert(
-      fc.property(made, (project) => {
-        const to = destinationsOf(project);
-        const all = new Set(
-          project.sources.flatMap(({ id }) => sharedOf(project, id) ?? []),
-        );
-        for (const { id, source } of project.photos) {
-          const [only] = all;
-          const wanted =
-            sharedOf(project, source) ?? (all.size === 1 ? only : undefined);
-          expect(to.get(id)?.shared).toBe(wanted);
-        }
-      }),
-    );
+describe("a source in the drive that Transfert had", () => {
+  const folder = { drive: "root", name: "shoot" };
+  const source = (kind: string, data: unknown) => ({
+    ...{ id: "one", name: "shoot", kind, data },
   });
 
-  it("is remembered for each type, and forgotten for another project", async () => {
-    const send = fc.record({
-      to: fc.constantFrom("p", "q"),
-      type: fc.constantFrom("image/jpeg", "image/png"),
-      file: fc.string(),
-    });
+  it("is told from every other one", async () => {
     await fc.assert(
-      fc.property(made, fc.array(send), fc.nat(), (project, sends, at) => {
-        const photo = project.photos[at % Math.max(1, project.photos.length)];
-        if (!photo) return;
-        const after = sends.reduce(
-          (before, { to, type, file }) =>
-            markSent(before, photo.id, {
-              ...{ to, at: 1, drawn: [], files: { [type]: file } },
-            }),
-          project,
+      fc.property(fc.string(), fc.string(), (shared, kind) => {
+        expect(isFormer(source("shared", { ...folder, shared }))).toBe(true);
+        expect(isFormer(source("drive", folder))).toBe(true);
+        expect(isFormer(source("drive", { ...folder, kind }))).toBe(
+          kind === "studio",
         );
-        expect(Option.getOrThrow(projectFrom(after))).toEqual(after);
-        const others = (one: Project) =>
-          one.photos.filter(({ id }) => id !== photo.id);
-        expect(others(after)).toEqual(others(project));
-        const last = sends.at(-1);
-        const since = sends.slice(
-          sends.map(({ to }) => to === last?.to).lastIndexOf(false) + 1,
-        );
-        const files = Object.fromEntries(
-          since.map(({ type, file }) => [type, file]),
-        );
-        const sent = after.photos.find(({ id }) => id === photo.id)?.sent;
-        expect(sent?.files).toEqual(last ? files : undefined);
+        expect(isFormer(sourceOf("one", "Photos", "browser"))).toBe(false);
+        const box = { ...folder, kind: BoxKind, shared };
+        expect(isFormer(sourceOf("one", "Boites", box))).toBe(false);
       }),
     );
   });

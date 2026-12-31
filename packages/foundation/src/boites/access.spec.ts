@@ -8,13 +8,14 @@ import {
 import { Effect, Exit, Layer } from "effect";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AccountsAway, NotAllowed } from "../access/contract";
 import {
   boitesAccess,
   boitesPerson,
   boitesToken,
   forgetBoitesAccess,
 } from "./access";
-import { AccountsAway, BoitesAccessRpcs, NotAllowed } from "./contract";
+import { BoitesAccessRpcs } from "./contract";
 
 const user = { id: "me", name: "Me", email: "me@example.com", image: null };
 type Answer = Access | "NotAllowed" | "NotSignedIn" | "AccountsAway";

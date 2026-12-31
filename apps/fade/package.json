@@ -43,6 +43,7 @@
     "@shikanime-studio/plugins": "workspace:*",
     "@shikanime-studio/preview": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
+    "@shikanime-studio/sorties-sdk": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "@shikanime-studio/telemetry": "workspace:*",
     "@shikanime-studio/transfert-sdk": "workspace:*",

@@ -6,7 +6,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as Conversation from "./conversation";
 import { ModelFailed } from "./model";
-import { scripted } from "./model-fixture";
+import { scripted } from "./testings/model";
 import { Refused } from "./tool";
 
 const Names = ["light", "color", "grain"] as const;

@@ -86,14 +86,11 @@ const refusal = Effect.fnUntraced(function* (answer: Response, id: string) {
     : unavailable(`Google Drive answered ${status} ${reasons.join()}`);
 });
 
-export function makeGoogleContents({
+/** The ways to ask Google, with a token that is asked for before each request. */
+function callsWith({
   token,
-  url = GoogleSite,
   fetch = globalThis.fetch,
-}: GoogleContentsOptions) {
-  const files = `${url}/drive/v3/files`;
-  const fileUrl = (id: string) => `${files}/${encodeURIComponent(id)}`;
-
+}: Pick<GoogleContentsOptions, "token" | "fetch">) {
   const send = (address: string, init: RequestInit) =>
     Effect.tryPromise({
       try: (signal) => fetch(address, { ...init, signal }),
@@ -118,38 +115,32 @@ export function makeGoogleContents({
     askToWrite(address, id, init).pipe(
       Effect.catchTag("Full", (full) => Effect.fail(unavailable(full))),
     );
-  const read =
-    <A>(schema: Schema.ConstraintDecoder<A>) =>
-    (answer: Response) =>
-      Effect.tryPromise(() => answer.json()).pipe(
-        Effect.flatMap(Schema.decodeUnknownEffect(schema)),
-        Effect.mapError(unavailable),
-      );
-  /** For what is not about one file. */
-  const askAll = (path: string) =>
-    ask(`${url}/drive/v3/${path}`, Root).pipe(
-      Effect.catchTag("NotFound", (gone) => Effect.fail(unavailable(gone))),
+  return { send, ask, askToWrite };
+}
+type Calls = ReturnType<typeof callsWith>;
+
+const read =
+  <A>(schema: Schema.ConstraintDecoder<A>) =>
+  (answer: Response) =>
+    Effect.tryPromise(() => answer.json()).pipe(
+      Effect.flatMap(Schema.decodeUnknownEffect(schema)),
+      Effect.mapError(unavailable),
     );
 
-  const isThere = (id: string): Effect.Effect<boolean, Unavailable> =>
-    patiently(
-      Effect.flatMap(
-        ask(`${fileUrl(id)}?fields=trashed`, id),
-        read(StateSchema),
-      ),
-    ).pipe(
-      Effect.map(({ trashed }) => !trashed),
-      Effect.catchTag("NotFound", () => Effect.succeed(false)),
-    );
+/** What is gone is the upload, and not what it was for. */
+const lostUpload = (answer: Response, id: string) =>
+  Effect.map(refusal(answer, id), (error) =>
+    error._tag === "NotFound"
+      ? unavailable("Google Drive forgot the upload")
+      : error,
+  );
 
-  /** What is gone is the upload, and not what it was for. */
-  const lostUpload = (answer: Response, id: string) =>
-    Effect.map(refusal(answer, id), (error) =>
-      error._tag === "NotFound"
-        ? unavailable("Google Drive forgot the upload")
-        : error,
-    );
-
+/** Gets ready for uploads, and gives them up. */
+function uploadsTo(
+  url: string,
+  token: GoogleContentsOptions["token"],
+  { send }: Calls,
+) {
   /**
    * Gets ready for a file. Answers the address for its bytes, which is a secret
    * of its own, or null when the file is there. `NotFound` is for the folder.
@@ -180,6 +171,43 @@ export function makeGoogleContents({
     return session ?? (yield* unavailable("No place to upload"));
   });
 
+  return {
+    begin,
+
+    /** Ends an upload that is not whole. What is whole already stays. */
+    forget: (session: string): Effect.Effect<void> =>
+      Effect.ignore(send(session, { method: "DELETE" })),
+  };
+}
+
+/** Sends the bytes of a whole file at once. */
+function wholeFilesTo(
+  { send }: Calls,
+  { begin }: Pick<ReturnType<typeof uploadsTo>, "begin">,
+) {
+  return {
+    /** `NotFound` is for the folder. */
+    put: Effect.fnUntraced(function* ({ body, ...file }: NewGoogleContents) {
+      const { size, folder } = file;
+      const session = yield* begin(file);
+      if (session === null) return;
+      const range = size === 0 ? "*" : `0-${size - 1}`;
+      // Straight through, as a server has no room for a whole file.
+      const init: RequestInit & { duplex: "half" } = {
+        method: "PUT",
+        headers: { "content-range": `bytes ${range}/${size}` },
+        body: size === 0 ? null : body,
+        duplex: "half",
+      };
+      const answer = yield* send(session, init);
+      if (answer.ok || answer.status === Exists) return;
+      return yield* Effect.flatMap(lostUpload(answer, folder), Effect.fail);
+    }),
+  };
+}
+
+/** Sends the bytes of a file in parts. */
+function partsWith({ send }: Calls) {
   /** Sends bytes, or none to only ask. Answers how many arrived in all. */
   const sendTo = Effect.fnUntraced(function* (
     session: string,
@@ -228,59 +256,26 @@ export function makeGoogleContents({
     return yield* unavailable("Google Drive waits for other bytes");
   });
 
-  return {
-    /** What is used of the whole drive, and all it holds, or null without limit. */
-    room: patiently(
-      Effect.flatMap(askAll("about?fields=storageQuota"), read(AboutSchema)),
-    ).pipe(
-      Effect.map(({ storageQuota: { usage, limit = null } }) => ({
-        used: usage,
-        limit,
-      })),
-    ),
+  return { sendPart };
+}
 
-    newId: patiently(
-      Effect.flatMap(askAll("files/generateIds?count=1"), read(IdsSchema)),
-    ).pipe(Effect.map(({ ids }) => ids[0])),
+type FileUrl = (id: string) => string;
 
-    isThere,
-
-    makeFolder: (
-      folder: string,
-      name: string,
-    ): Effect.Effect<string, FullError | NotFoundError | Unavailable> =>
-      askToWrite(`${files}?fields=id`, folder, {
-        method: "POST",
-        body: JSON.stringify({ name, parents: [folder], mimeType: FolderType }),
-      }).pipe(
-        Effect.flatMap(read(MadeSchema)),
-        Effect.map(({ id }) => id),
+/** Whether a file is there, its bytes, and its way to the bin. */
+function keptFiles(fileUrl: FileUrl, { ask }: Calls) {
+  const isThere = (id: string): Effect.Effect<boolean, Unavailable> =>
+    patiently(
+      Effect.flatMap(
+        ask(`${fileUrl(id)}?fields=trashed`, id),
+        read(StateSchema),
       ),
+    ).pipe(
+      Effect.map(({ trashed }) => !trashed),
+      Effect.catchTag("NotFound", () => Effect.succeed(false)),
+    );
 
-    begin,
-    sendPart,
-
-    /** Ends an upload that is not whole. What is whole already stays. */
-    forget: (session: string): Effect.Effect<void> =>
-      Effect.ignore(send(session, { method: "DELETE" })),
-
-    /** `NotFound` is for the folder. */
-    put: Effect.fnUntraced(function* ({ body, ...file }: NewGoogleContents) {
-      const { size, folder } = file;
-      const session = yield* begin(file);
-      if (session === null) return;
-      const range = size === 0 ? "*" : `0-${size - 1}`;
-      // Straight through, as a server has no room for a whole file.
-      const init: RequestInit & { duplex: "half" } = {
-        method: "PUT",
-        headers: { "content-range": `bytes ${range}/${size}` },
-        body: size === 0 ? null : body,
-        duplex: "half",
-      };
-      const answer = yield* send(session, init);
-      if (answer.ok || answer.status === Exists) return;
-      return yield* Effect.flatMap(lostUpload(answer, folder), Effect.fail);
-    }),
+  return {
+    isThere,
 
     /** What its owner put in the bin of Google is gone here too. */
     read: Effect.fnUntraced(function* (
@@ -317,6 +312,63 @@ export function makeGoogleContents({
         Effect.asVoid,
         Effect.catchTag("NotFound", () => Effect.void),
       ),
+  };
+}
+
+/** What is asked of the drive as a whole. */
+function driveOf(url: string, { ask }: Calls) {
+  /** For what is not about one file. */
+  const askAll = (path: string) =>
+    ask(`${url}/drive/v3/${path}`, Root).pipe(
+      Effect.catchTag("NotFound", (gone) => Effect.fail(unavailable(gone))),
+    );
+
+  return {
+    /** What is used of the whole drive, and all it holds, or null without limit. */
+    room: patiently(
+      Effect.flatMap(askAll("about?fields=storageQuota"), read(AboutSchema)),
+    ).pipe(
+      Effect.map(({ storageQuota: { usage, limit = null } }) => ({
+        used: usage,
+        limit,
+      })),
+    ),
+
+    newId: patiently(
+      Effect.flatMap(askAll("files/generateIds?count=1"), read(IdsSchema)),
+    ).pipe(Effect.map(({ ids }) => ids[0])),
+  };
+}
+
+const makeFolderIn =
+  (files: string, { askToWrite }: Calls) =>
+  (
+    folder: string,
+    name: string,
+  ): Effect.Effect<string, FullError | NotFoundError | Unavailable> =>
+    askToWrite(`${files}?fields=id`, folder, {
+      method: "POST",
+      body: JSON.stringify({ name, parents: [folder], mimeType: FolderType }),
+    }).pipe(
+      Effect.flatMap(read(MadeSchema)),
+      Effect.map(({ id }) => id),
+    );
+
+export function makeGoogleContents({
+  token,
+  url = GoogleSite,
+  fetch,
+}: GoogleContentsOptions) {
+  const calls = callsWith({ token, ...(fetch && { fetch }) });
+  const files = `${url}/drive/v3/files`;
+  const uploads = uploadsTo(url, token, calls);
+  return {
+    ...driveOf(url, calls),
+    ...keptFiles((id) => `${files}/${encodeURIComponent(id)}`, calls),
+    ...uploads,
+    ...wholeFilesTo(calls, uploads),
+    ...partsWith(calls),
+    makeFolder: makeFolderIn(files, calls),
   };
 }
 

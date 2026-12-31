@@ -1,7 +1,7 @@
 import type { FindCaller } from "@shikanime-studio/sdk/caller";
 import type { Subject } from "@shikanime-studio/sdk/subjects";
 import type { SortieLine } from "@shikanime-studio/sorties-sdk/about";
-import type { Db } from "../database";
+import type { Db, SortieRow } from "../database";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { SubjectAppSchema } from "@shikanime-studio/sdk/subjects";
@@ -28,13 +28,39 @@ class SortiesServer extends Context.Service<
   SortiesServerOptions
 >()("@shikanime-studio/sorties/SortiesServer") {}
 
-/** The sorties about this that someone is on, as `membersOf` has it. */
+/** Whether someone is on a sortie, as `membersOf` has it. */
+const isOn = (db: Db, userId: string) => {
+  const { sorties, sortieAttendees, sortieCast } = schema;
+  const isIn = (table: typeof sortieAttendees | typeof sortieCast) =>
+    exists(
+      db
+        .select()
+        .from(table)
+        .where(and(eq(table.sortieId, sorties.id), eq(table.userId, userId))),
+    );
+  return or(
+    eq(sorties.ledBy, userId),
+    eq(sorties.requestedBy, userId),
+    isIn(sortieAttendees),
+    isIn(sortieCast),
+  );
+};
+
+const lineOf = async (db: Db, sortie: SortieRow): Promise<SortieLine> => ({
+  title: sortie.title,
+  path: `/s/${sortie.shareToken}`,
+  startsLocal: sortie.startsLocal,
+  place: sortie.locationName,
+  peopleCount: (await membersOf(db, sortie)).length,
+});
+
+/** The sorties about this that someone is on. */
 export async function sortiesAbout(
   db: Db,
   userId: string,
   { app, key }: Subject,
 ): Promise<SortieLine[]> {
-  const { sorties, sortieAttendees, sortieCast, sortieSubjects } = schema;
+  const { sorties, sortieSubjects } = schema;
   const rows = await db
     .select({ sortie: sorties })
     .from(sortieSubjects)
@@ -43,46 +69,13 @@ export async function sortiesAbout(
       and(
         eq(sortieSubjects.app, app),
         eq(sortieSubjects.key, key),
-        or(
-          eq(sorties.ledBy, userId),
-          eq(sorties.requestedBy, userId),
-          exists(
-            db
-              .select()
-              .from(sortieAttendees)
-              .where(
-                and(
-                  eq(sortieAttendees.sortieId, sorties.id),
-                  eq(sortieAttendees.userId, userId),
-                ),
-              ),
-          ),
-          exists(
-            db
-              .select()
-              .from(sortieCast)
-              .where(
-                and(
-                  eq(sortieCast.sortieId, sorties.id),
-                  eq(sortieCast.userId, userId),
-                ),
-              ),
-          ),
-        ),
+        isOn(db, userId),
       ),
     )
     // Without a date they come last, as SQLite has nothing before anything.
     .orderBy(desc(sorties.startsLocal), desc(sorties.updatedAt))
     .limit(MostSorties);
-  return Promise.all(
-    rows.map(async ({ sortie }) => ({
-      title: sortie.title,
-      path: `/s/${sortie.shareToken}`,
-      startsLocal: sortie.startsLocal,
-      place: sortie.locationName,
-      peopleCount: (await membersOf(db, sortie)).length,
-    })),
-  );
+  return Promise.all(rows.map(({ sortie }) => lineOf(db, sortie)));
 }
 
 const Access = Layer.effect(
