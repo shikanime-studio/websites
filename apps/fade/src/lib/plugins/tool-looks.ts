@@ -55,9 +55,10 @@ export const toolLooks: Readonly<Record<string, ToolLook>> = {
   },
   vignette: { tags: ["light", "film"], shown: { amount: -0.7 } },
   whiten: { tags: ["people", "light"] },
-  recolor: { tags: ["people", "color"] },
-  makeup: { tags: ["people", "color"] },
+  recolor: { tags: ["cosplay", "people", "color"] },
+  makeup: { tags: ["cosplay", "people", "color"] },
   skin: { tags: ["people", "detail"] },
+  wig: { tags: ["cosplay", "people", "detail"] },
   noise: { tags: ["detail"], shown: { brightness: 0.6, color: 0.6 } },
   presence: {
     tags: ["detail", "light"],
@@ -66,5 +67,9 @@ export const toolLooks: Readonly<Record<string, ToolLook>> = {
   sharpen: { tags: ["detail"], shown: { amount: 1, radius: 2 } },
   pixelSort: { tags: ["glitch"], shown: { length: 0.4, low: 0.2, high: 0.9 } },
   backdrop: { tags: ["people"] },
+  relight: {
+    tags: ["cosplay", "light"],
+    shown: { strength: 0.8, darken: 0.5, richness: 0.6 },
+  },
   grain: { tags: ["film", "detail"], shown: { amount: 0.8, size: 0.5 } },
 };

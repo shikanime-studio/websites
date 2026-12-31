@@ -36,6 +36,7 @@ behind the name **Fade**.
 - [Ask for an edit](./ask.md): say what you want, and have the sliders moved
 - [Retouch people](./retouch-people.md): skin, eyes, teeth, makeup, hair, faces,
   the shape of bodies, and what is behind them
+- [Edit cosplay photos](./cosplay.md): wigs, glowing props, light and passers-by
 - [Remove an object](./edit-photos.md#remove-an-object), such as a cable
   or a passer-by
 - [Change a shape by hand](./edit-photos.md#change-a-shape-by-hand), such

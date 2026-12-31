@@ -28,13 +28,16 @@ describe("usesPeople", () => {
           graph = [{ branches, blend: "mix", opacity: 1 }];
         }
         expect(usesPeople(graph)).toBe(
-          list.some((kind) => maskKindOf(kind) === "people"),
+          list.some(
+            // A lamp falls on people, though its step is for the whole photo.
+            (kind) => maskKindOf(kind) === "people" || kind === "relight",
+          ),
         );
       }),
     );
   });
 
-  it("is so when a face or a body is changed, whatever the mask", async () => {
+  it("is so when a module looks at people, whatever the mask", async () => {
     const amounts = fc.double({ min: -1, max: 1, noNaN: true });
     await fc.assert(
       fc.property(fc.constantFrom(...plugins), amounts, (plugin, amount) => {
@@ -43,7 +46,8 @@ describe("usesPeople", () => {
         const isChanged = isActive(plugin, modules);
         const graph: Graph = [{ modules, mask: { kind: "all" }, opacity: 1 }];
         const isShape = plugin.kind === "shape";
-        expect(usesPeople(graph)).toBe(isShape && isChanged);
+        const looks = plugin.kind === "pass" && plugin.looksAtPeople === true;
+        expect(usesPeople(graph)).toBe((isShape || looks) && isChanged);
         // Their model is not downloaded for anything else.
         const isOfBodies = isShape && plugin.of === "bodies";
         expect(usesBodies(graph)).toBe(isOfBodies && isChanged);

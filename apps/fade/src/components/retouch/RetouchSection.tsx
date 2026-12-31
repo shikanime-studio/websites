@@ -16,6 +16,7 @@ import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { Slider } from "../controls/Slider";
 import { BlemishFinder } from "./BlemishFinder";
+import { BystanderRemover } from "./BystanderRemover";
 import { KindChoice } from "./KindChoice";
 
 /** Dust, blemishes and whatever else should not have been there. */
@@ -46,6 +47,7 @@ export function RetouchSection() {
         {isRetouching && (
           <>
             <BlemishFinder />
+            <BystanderRemover />
             <KindChoice />
             <Slider
               label={t("retouch.size")}

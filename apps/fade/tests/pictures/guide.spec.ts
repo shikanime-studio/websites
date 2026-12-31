@@ -391,6 +391,20 @@ test("a group of one's own", async ({ page }) => {
   await shoot(Guide, page, "group", [dialog]);
 });
 
+test("the modules for cosplay", async ({ page }) => {
+  await openFolder(page, [dancer]);
+  await settled(page, dancer.name);
+  await openPlugins(page);
+  await page.getByRole("button", { name: "Cosplay", exact: true }).click();
+  const cards = page.getByRole("list", { name: "Modules" });
+  await expect
+    .poll(() => cards.locator("canvas").count(), { timeout: 60000 })
+    .toBeGreaterThan(5);
+  await rest(page);
+  await page.waitForTimeout(6000);
+  await shoot(Guide, page, "cosplay");
+});
+
 test("the modules", async ({ page }) => {
   await openFolder(page, [dancer]);
   await settled(page, dancer.name);

@@ -571,6 +571,10 @@ drawing refers to. While it is loaded, or when it is missing, the plain backdrop
 is drawn, but an export waits for it, and fails without it. A module can draw
 with a picture when it has a control of the kind `picture`.
 
+A module can also look at the people without having them in its mask, as the lamp
+of **Relight** does. The map of them is blurred, and its slopes are taken for
+which way each part of them faces. All else is a wall behind.
+
 How they are found is in the README of
 [`packages/people`](https://github.com/shikanime-studio/websites/tree/main/packages/people).
 
@@ -599,12 +603,25 @@ sequenceDiagram
 - A place counts as strange if few pixels right beside the object have its
   colors, and strange places are avoided. Else a backdrop next to a person would
   soon go on into them, because plain places fit anything.
+- A long object is cut into parts for that, each with what is beside it. Around
+  someone who stands on a floor it is rare, but not at their feet.
 - Neighboring squares overlap. How light each is gets worked out for all of them
   at once, so that a backdrop that gets darker goes on doing so.
 - There is no model, so nothing is downloaded, and nothing leaves the device. The
   models at hand were too large, or their makers don't allow commercial use.
 - Edits with a removal have a newer format. An older Fade leaves them alone,
   rather than showing a smear of one copied place.
+
+### People in the background
+
+One button removes them all, as one step. Everyone who covers less than a third
+of what the largest person does counts as background, by the map of who is where.
+
+- Each of them becomes a stroke of the brush, as one painted by hand
+  (`lib/retouch/bystanders.ts`). It goes through them line by line, over the gap
+  between their legs and a little below their feet, where the shadow is.
+- It keeps away from who stays, and nobody's pixels are copied over a hole. So a
+  thin rim can be left of someone right behind the costume.
 
 ## Changing a shape
 

@@ -14,7 +14,7 @@ To get there, press **Modules** at the top of the window. On a phone, press
 
 ## Find a module
 
-Type in the search field, or press tags such as **Color**, **Film** or
+Type in the search field, or press tags such as **Color**, **Cosplay** or
 **People**. With several tags you see the modules that have all of them. A tag
 is grey when nothing in the list has it.
 

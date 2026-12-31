@@ -28,6 +28,9 @@ device of yours, or let an assistant see them.
 - Shaping by hand: a stroke pushes, enlarges or shrinks what is under it.
 - Masks of the people in a photo: one or all of them, by skin, hair, clothes or
   backdrop. They are found on your own device.
+- Removing everyone in the background with one press.
+- Wigs without plastic shine and loose strands, and a lamp that lights the scene
+  again.
 - Skin retouching: smoothing that keeps texture, an even tone, less shine,
   softer lines, and blemishes and lint that are found and covered.
 - The shape of faces with sliders, for everyone or one person: width, jaw, chin,

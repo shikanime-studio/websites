@@ -15,9 +15,11 @@ import {
   PhotoParts,
   presence,
   recolor,
+  relight,
   skin,
   slidersOf,
   whiten,
+  wig,
 } from "@shikanime-studio/images";
 import { Equal, Schema } from "effect";
 import { findPlugin } from "../plugins/plugins";
@@ -625,7 +627,8 @@ export const RetouchKinds = [
   ...(["skin", "undereyes", "blush", "contour"] as const),
   ...(["eyes", "eyecolor", "eyeliner", "eyeshadow", "brows"] as const),
   ...(["teeth", "lips", "haircolor", "clothescolor"] as const),
-  ...(["faceshape", "bodyshape", "backdrop", "blur"] as const),
+  ...(["wigshine", "flyaways", "hairline"] as const),
+  ...(["faceshape", "bodyshape", "backdrop", "blur", "relight"] as const),
 ] as const;
 
 /** Those for a part of the photo that someone chooses. */
@@ -685,6 +688,11 @@ const newMasks = {
   bodyshape: everyones("body", "clothes"),
   backdrop: everyones("backdrop"),
   blur: everyones("backdrop"),
+  wigshine: everyones("hair"),
+  // Strands are in front of the backdrop as often as they are found.
+  flyaways: everyones("hair", "backdrop"),
+  hairline: everyones("hairline"),
+  relight: { kind: "all" },
   range: { kind: "all" },
   whole: { kind: "all" },
 } satisfies Record<NewLayerKind, Mask>;
@@ -726,6 +734,12 @@ const newModules: Partial<Record<NewLayerKind, ModuleSettings>> = {
   clothescolor: { [recolor.id]: { amount: 0.8, hue: 0.6 } },
   backdrop: { [backdrop.id]: { fill: 1, glow: 0.5 } },
   blur: { [backdrop.id]: { blur: 0.5 } },
+  wigshine: { [wig.id]: { shine: 1 } },
+  flyaways: { [wig.id]: { strands: 1 } },
+  hairline: { [skin.id]: { smooth: 0.7, even: 0.8, lines: 0.7 } },
+  relight: {
+    [relight.id]: { strength: 0.35, darken: 0.4, front: 0.3 },
+  },
 };
 
 function numbered(graph: Graph, base: string, first: number): string {
