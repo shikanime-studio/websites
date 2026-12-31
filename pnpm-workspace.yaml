@@ -110,6 +110,8 @@ overrides:
   "@better-auth/core": 1.7.16
   "@better-auth/utils": 0.5.1
   sharp: ^0.35.5
+  "drizzle-kit>esbuild": ^0.28.2
+  "drizzle-kit>@esbuild-kit/esm-loader": "-"
   "shell-quote@<1.11.0": ^1.11.0
   "tinypool@<2.1.1": ^2.1.2
   "seroval": 1.6.11
