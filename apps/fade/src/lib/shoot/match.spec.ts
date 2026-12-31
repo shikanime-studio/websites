@@ -4,9 +4,14 @@ import { applyPlugin } from "@shikanime-studio/images/testings/plugin";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import {
+  anyTiles,
+  drawPicture,
+  fullTiles,
+  tiled,
+} from "../../testings/picture";
 import { createEdits, history, setParam, systemStamp } from "../edits/edits";
 import { farFrom, lightOf, matchLight, moveTo, placesOf } from "./match";
-import { anyTiles, drawPicture, fullTiles, tiled } from "./picture-fixture";
 
 /** A pixel for each tile. More of the same change nothing but the time. */
 const Side = 4;

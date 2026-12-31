@@ -1,4 +1,5 @@
 import type { GivenRole } from "@shikanime-studio/fade-sdk/roles";
+import type { Invited } from "../../lib/box/box-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
@@ -14,12 +15,8 @@ import { RoleSelector } from "./RoleSelector";
 
 const readEmail = Schema.decodeOption(EmailSchema);
 
-/**
- * Invites an address to the open project. Only the owner can, and the others
- * see that.
- */
-export function InviteSomeone({ isOwner }: { isOwner: boolean }) {
-  const t = useWords();
+/** Sends an invitation, and tells whether it could. */
+function useInvite() {
   const why = useWhy();
   const toast = useToast();
   // Boites may ask in a window, which has to open at the press.
@@ -27,19 +24,33 @@ export function InviteSomeone({ isOwner }: { isOwner: boolean }) {
   const [{ waiting: isInviting }, invite] = useAtom(inviteAtom, {
     mode: "promiseExit",
   });
+  const send = async (who: Invited): Promise<boolean> => {
+    const exit = await invite(who);
+    if (Exit.isSuccess(exit)) return true;
+    if (!Cause.hasInterruptsOnly(exit.cause)) {
+      toast({ body: why(exit.cause), type: "error" });
+    }
+    return false;
+  };
+  return { send, isInviting };
+}
+
+/**
+ * Invites an address to the open project. Only the owner can, and the others
+ * see that.
+ */
+export function InviteSomeone({ isOwner }: { isOwner: boolean }) {
+  const t = useWords();
+  const { send, isInviting } = useInvite();
   const [written, setWritten] = useState("");
   const [role, setRole] = useState<GivenRole>("editor");
   const [isWrong, setIsWrong] = useState(false);
 
-  const send = async () => {
+  const invite = async () => {
     const email = Option.getOrNull(readEmail(written));
     setIsWrong(email === null);
     if (email === null || isInviting) return;
-    const exit = await invite({ email, role });
-    if (Exit.isSuccess(exit)) setWritten("");
-    else if (!Cause.hasInterruptsOnly(exit.cause)) {
-      toast({ body: why(exit.cause), type: "error" });
-    }
+    if (await send({ email, role })) setWritten("");
   };
 
   return (
@@ -54,7 +65,7 @@ export function InviteSomeone({ isOwner }: { isOwner: boolean }) {
           setWritten(value);
           setIsWrong(false);
         }}
-        onEnter={() => void send()}
+        onEnter={() => void invite()}
         {...(isWrong && {
           status: { type: "error", message: t("sharing.badEmail") },
         })}
@@ -72,7 +83,7 @@ export function InviteSomeone({ isOwner }: { isOwner: boolean }) {
           variant="primary"
           isLoading={isInviting}
           isDisabled={!isOwner || !written.trim()}
-          onClick={() => void send()}
+          onClick={() => void invite()}
         />
       </div>
     </div>

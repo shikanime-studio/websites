@@ -8,7 +8,7 @@ import {
   press,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 const name = "_DSC0385.JPG";
 

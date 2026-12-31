@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
+import { button, graph } from "../testings/controls";
 import {
   addStep,
   changeStep,
@@ -15,7 +16,7 @@ import {
   settled,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Each edit as a step of the graph, with its name and its picture. */
 
@@ -24,9 +25,6 @@ const names = fc
   .stringMatching(/^[A-Z][a-z]{3,9}$/)
   .map((text) => `My ${text}`);
 
-const button = (page: Page, name: string) =>
-  page.getByRole("button", { name, exact: true });
-const graph = (page: Page) => page.getByRole("list", { name: "Graph" });
 const nameField = (page: Page) =>
   page.getByRole("textbox", { name: "Step name" });
 
@@ -333,7 +331,7 @@ test("the next node of the graph is a step to add, of a part or as a retouch", a
   await button(page, "Add step").click();
   await expect(menu).toHaveText([
     ...["Whole photo", "Linear gradient", "Radial gradient", "Brush"],
-    ...["People", "Color range", "Split", "Retouch people", "Cosplay"],
+    ...["People", "Color range", "Split", "Fill", "Retouch people", "Cosplay"],
   ]);
   await expect(menu.last()).toBeInViewport({ ratio: 1 });
   // All of them are seen at once, or the end of the list would look like the last.

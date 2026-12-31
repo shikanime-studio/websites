@@ -1,6 +1,12 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { colorsAt, fixture, openFolder, photo, versions } from "./folder";
+import {
+  colorsAt,
+  fixture,
+  openFolder,
+  photo,
+  versions,
+} from "../testings/folder";
 
 /** Covering spots of a photo. */
 

@@ -10,9 +10,9 @@ description:
 1. Create `src/routes/<path>.tsx`. A page below another goes in its folder:
    `src/routes/settings/profile.tsx`.
 2. Copy the smallest page that is like yours:
-   `apps/support/src/routes/tickets/$id.tsx` shows one thing,
-   `apps/reiya/src/routes/explore.tsx` has a search and can be found by search
-   engines.
+   `apps/reiya/src/routes/events/$slug.tsx` shows one thing,
+   `apps/reiya/src/routes/explore.tsx` has a search. Search engines can find
+   both.
 3. Keep the route short. What it shows is a component in `src/components`.
 4. Add its words to `src/i18n/messages.ts`, in `en`, `fr` and `ja`. Give it a
    title of its own, with `pageHead`.
@@ -28,7 +28,7 @@ import * as Address from "@shikanime-studio/foundation/address";
 import { pageHead } from "@shikanime-studio/foundation/head";
 import { createFileRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
-import { TicketSearch } from "../components/search/TicketSearch";
+import { LinkSearch } from "../components/search/LinkSearch";
 import { useWords, wordIn } from "../i18n/messages";
 
 export const Route = createFileRoute("/search")({
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/search")({
     Schema.Struct({ q: Address.orNothing(Address.text) }),
   ),
   component: SearchPage,
-  head: () => pageHead(wordIn(currentLanguage(), "search.title"), "Support"),
+  head: () => pageHead(wordIn(currentLanguage(), "search.title"), "Links"),
 });
 
 function SearchPage() {
@@ -45,7 +45,7 @@ function SearchPage() {
   return (
     <PageShell>
       <StudioPageHeader title={t("search.title")} />
-      <TicketSearch query={q} />
+      <LinkSearch query={q} />
     </PageShell>
   );
 }

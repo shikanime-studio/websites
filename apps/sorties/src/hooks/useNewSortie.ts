@@ -1,5 +1,4 @@
 import type { SortieDraft } from "../lib/draft";
-import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { Exit, Result } from "effect";
@@ -10,7 +9,7 @@ import { useChange } from "../lib/outbox";
 import { firstWindow } from "../lib/planner/planner";
 import { hasTitle, readDraft } from "../lib/sortie/request";
 import { createShareToken } from "../lib/sortie/sharing";
-import { useWhy } from "./useWhy";
+import { useSettle } from "./useSettle";
 
 const STUDIO_ZONE = "Europe/Paris";
 const never = () => () => {};
@@ -37,9 +36,7 @@ function useOpenMade() {
 /** The sortie someone is making on the start page. */
 export function useNewSortie() {
   const t = useWords();
-  const why = useWhy();
   const openMade = useOpenMade();
-  const toast = useToast();
   const perform = useChange();
   const timezone = useTimeZone();
 
@@ -49,7 +46,7 @@ export function useNewSortie() {
   };
   const [firstDays] = useState(() => firstWindow(STUDIO_ZONE, Date.now()));
   const [isAttempted, setIsAttempted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { isBusy: isSubmitting, settle } = useSettle();
   /** Said once someone has tried to send it. */
   const titleStatus = isAttempted &&
     !hasTitle(draft) && {
@@ -62,18 +59,11 @@ export function useNewSortie() {
     const asked = readDraft(draft, firstDays, timezone);
     // The field says what is wrong with it.
     if (Result.isFailure(asked)) return;
-    setIsSubmitting(true);
     const shareToken = createShareToken();
-    const exit = await perform({
-      _tag: "createSortie",
-      ...asked.success,
-      shareToken,
-    });
-    setIsSubmitting(false);
-    if (Exit.isFailure(exit)) {
-      toast({ body: why(exit.cause), type: "error" });
-      return;
-    }
+    const exit = await settle(
+      perform({ _tag: "createSortie", ...asked.success, shareToken }),
+    );
+    if (Exit.isFailure(exit)) return;
     setDraft(EMPTY_SORTIE);
     setIsAttempted(false);
     await openMade(shareToken, exit.value === "waiting");

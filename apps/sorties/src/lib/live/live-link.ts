@@ -14,6 +14,7 @@ import {
 import { RpcClient, RpcSerialization } from "effect/rpc";
 import { layerWebSocket } from "effect/socket/Socket";
 import { RESEND_MS, SEND_MS } from "./share";
+import { Link } from "./watching";
 
 export interface LiveLink {
   /** The address of the room, `wss:` and all. */
@@ -27,8 +28,7 @@ export interface LiveLink {
   /** Whether a position was shared before, that may still be there. */
   readonly hasStopped: boolean;
   readonly onPeople: (people: readonly LivePerson[]) => void;
-  /** Whether what is shown is what the server knows. */
-  readonly onState: (state: "live" | "lost") => void;
+  readonly onState: (link: Link) => void;
   /** Who shares is not on the sortie, or no longer. */
   readonly onRefused: () => void;
 }
@@ -66,7 +66,7 @@ const connected = Effect.fnUntraced(function* ({
   const watching = Stream.runForEach(call("watchPeople", undefined), (people) =>
     Effect.sync(() => {
       onPeople(people);
-      onState("live");
+      onState(Link.Live());
     }),
   );
   const sharing = mine
@@ -101,7 +101,7 @@ export const keepLive = (link: LiveLink) => {
     Effect.scoped,
     // Even a socket that closed in good order was lost: the page is still open.
     Effect.andThen(Effect.fail("lost" as const)),
-    Effect.tapCause(() => Effect.sync(() => link.onState("lost"))),
+    Effect.tapCause(() => Effect.sync(() => link.onState(Link.Lost()))),
     Effect.sandbox,
     Effect.retry(again),
     Effect.ignore({ log: true }),

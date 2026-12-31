@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { Color } from "./folder";
+import type { Color } from "../testings/folder";
 import { expect, test } from "@playwright/test";
 import {
   addStep,
@@ -11,7 +11,7 @@ import {
   press,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Painting where an overlay shows. */
 

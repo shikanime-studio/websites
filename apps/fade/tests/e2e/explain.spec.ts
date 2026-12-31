@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { enter, fixture, openFolder, openPanel } from "./folder";
+import { enter, fixture, openFolder, openPanel } from "../testings/folder";
 
 /** Finding out what a tool is for, by mouse, keyboard and finger. */
 

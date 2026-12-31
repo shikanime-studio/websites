@@ -2,8 +2,14 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { bitmapFile } from "./chart";
-import { fixture, goToPlace, openFolder, photo, press } from "./folder";
+import { bitmapFile } from "../testings/chart";
+import {
+  fixture,
+  goToPlace,
+  openFolder,
+  photo,
+  press,
+} from "../testings/folder";
 
 /** Looking at a photo from closer by, down to its single pixels. */
 

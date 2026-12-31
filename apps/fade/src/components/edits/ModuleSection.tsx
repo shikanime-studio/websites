@@ -1,5 +1,6 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { madeControlOf } from "@shikanime-studio/images";
 import { use } from "react";
 import { useModuleWords } from "../../i18n/module-words";
 import { AloneContext } from "../../lib/alone-context";
@@ -9,6 +10,7 @@ import { plugins } from "../../lib/plugins/plugins";
 import { settingActionAtom, settingsAtom } from "../../lib/settings";
 import { workspaceOf } from "../../lib/workspace/workspaces";
 import { Section } from "../controls/CollapsibleSection";
+import { FillControls } from "../fill/FillControls";
 import { ModuleControls } from "./ModuleControls";
 
 /**
@@ -27,7 +29,12 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
   const isAlone = use(AloneContext);
   if (!layer) return null;
 
-  if (isAlone) return <ModuleControls plugin={plugin} {...layer} />;
+  const controls = madeControlOf(plugin) ? (
+    <FillControls picture={layer.picture} />
+  ) : (
+    <ModuleControls plugin={plugin} {...layer} />
+  );
+  if (isAlone) return controls;
   return (
     <Section
       title={modules.label(plugin)}
@@ -41,7 +48,7 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
         })
       }
     >
-      <ModuleControls plugin={plugin} {...layer} />
+      {controls}
     </Section>
   );
 }

@@ -161,6 +161,44 @@ function photosIn(project: Project, { known }: Compared): readonly BoxPhoto[] {
   return Array.from(groups, ([base, files]) => ({ base, files, key: base }));
 }
 
+type RatedAs = (keys: readonly string[]) => string;
+
+/** Those photos, under the keys that their ratings are kept by. */
+const ratedPhotosIn = (
+  project: Project,
+  entries: readonly Entry[],
+  ratedAs: RatedAs,
+) =>
+  photosIn(project, compareBox(project, entries)).map((photo): BoxPhoto => ({
+    ...photo,
+    key: ratedAs(photo.files.map(({ key }) => key)),
+  }));
+
+/** Has the TIFFs beside the photos say the same as this device. */
+const syncSidecars = Effect.fnUntraced(function* <R>(
+  box: Box,
+  photos: readonly BoxPhoto[],
+  entries: readonly Entry[],
+  memory: Memory,
+  local: Local<R>,
+) {
+  const files = new Map(
+    entries.flatMap((entry) =>
+      entry.kind === "file" ? [[entry.name, entry] as const] : [],
+    ),
+  );
+  return yield* forEachPhoto(
+    photos,
+    ({ files }) => files[0]?.fileName ?? "",
+    4,
+    (photo) =>
+      syncSidecar(
+        ...([box, photo, files.get(sidecarName(photo.base))] as const),
+        ...([memory, local] as const),
+      ),
+  );
+});
+
 /** What happened in a round, and whether there is nothing left to do. */
 export interface Done {
   readonly problems: readonly Problem[];
@@ -172,7 +210,7 @@ export const syncRound = Effect.fnUntraced(function* <R>(
   box: Box,
   local: Local<R>,
   memory: Memory,
-  ratedAs: (keys: readonly string[]) => string,
+  ratedAs: RatedAs,
 ) {
   const { vfs, mayChange } = box;
   let entries = yield* vfs.list(vfs.root);
@@ -194,28 +232,8 @@ export const syncRound = Effect.fnUntraced(function* <R>(
 
   const now = yield* local.change((project) => project);
   if (Option.isNone(now)) return null;
-  const project = now.value;
-  const files = new Map(
-    entries.flatMap((entry) =>
-      entry.kind === "file" ? [[entry.name, entry] as const] : [],
-    ),
-  );
-  const photos = photosIn(project, compareBox(project, entries)).map(
-    (photo): BoxPhoto => ({
-      ...photo,
-      key: ratedAs(photo.files.map(({ key }) => key)),
-    }),
-  );
-  const others = yield* forEachPhoto(
-    photos,
-    ({ files }) => files[0]?.fileName ?? "",
-    4,
-    (photo) =>
-      syncSidecar(
-        ...([box, photo, files.get(sidecarName(photo.base))] as const),
-        ...([memory, local] as const),
-      ),
-  );
+  const photos = ratedPhotosIn(now.value, entries, ratedAs);
+  const others = yield* syncSidecars(box, photos, entries, memory, local);
   return {
     problems: [...problems, ...others],
     isAll: problems.length === 0,

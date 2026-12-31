@@ -17,7 +17,7 @@ import {
 import { answererAtom } from "./ask-model";
 import { eraseOldKeys, oldKeysPlace } from "./old-keys";
 
-vi.mock("../database", () => import("../database-fixture"));
+vi.mock("../database", () => import("../../testings/database"));
 
 const starts = {
   openrouter: "sk-or-v1-",

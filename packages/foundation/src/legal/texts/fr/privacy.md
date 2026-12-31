@@ -141,6 +141,16 @@ voit vos sorties que si vous l'y autorisez, et n'en garde pas la liste. Trouver
 les visages et les personnes dans une photo se fait sur votre appareil, et
 n'identifie personne.
 
+Si vous vous connectez chez OpenRouter ou Hugging Face pour y utiliser un modèle
+d'IA, ce dont il a besoin va directement de votre navigateur à cette entreprise,
+avec votre propre compte et selon ses conditions, et jamais à nous. Quand vous
+demandez une retouche, ce sont vos mots et la position des curseurs. Quand vous
+changez un effet, ce sont vos mots et l'effet. Quand vous remplissez une partie
+d'une photo avec l'IA, ce sont vos mots, cette partie et un peu de la photo autour,
+envoyés à OpenRouter quand vous appuyez sur le bouton. Nous demandons qu'ils ne
+soient transmis qu'à des entreprises qui disent ne rien en garder. L'accès à votre
+compte reste dans votre navigateur, chiffré.
+
 Pour les photos d'un dossier de votre ordinateur, Fade enregistre aussi la photo
 finie et vos retouches dans un fichier à côté de chaque photo, si vous
 l'autorisez à modifier le dossier. La personne à qui vous donnez ce fichier peut
@@ -203,17 +213,15 @@ réglages d'une app, et vous pouvez l'arrêter au même endroit.
 
 ### Support
 
-Quand vous nous envoyez un avis, depuis n'importe quelle app, il devient un ticket
-dans Support. Le ticket garde ce que vous et nous y écrivons, l'app dont il
-s'agit, la date de chaque message et le nom de la personne qui s'en occupe. Si
-vous êtes connecté, il est lié à votre compte, avec votre nom, pour que vous
-puissiez lire notre réponse. Accounts donne pour cela votre nom et votre adresse
-e-mail à Support, et l'ajoute aux apps que vous laissez utiliser votre compte.
-Sinon, il ne garde votre adresse e-mail que si vous la laissez pour recevoir une
-réponse. Seuls vous, les administrateurs et les personnes du studio chargées de
-répondre le lisent. Vous voyez le nom de la personne qui répond. Un ticket est
-effacé un an après son dernier changement, à l'ouverture d'un prochain ticket. Si
-vous vous connectez à Support, il garde la copie de votre nom, de votre adresse
+Quand vous nous écrivez dans Support, cela devient un ticket. Le ticket garde ce
+que vous et nous y écrivons, l'app dont il s'agit, la date de chaque message et
+le nom de la personne qui s'en occupe. Si vous êtes connecté, il est lié à votre
+compte, avec votre nom, pour que vous puissiez lire notre réponse. Sinon, il ne
+garde votre adresse e-mail que si vous la laissez pour recevoir une réponse.
+Seuls vous, les administrateurs et les personnes du studio chargées de répondre
+le lisent. Vous voyez le nom de la personne qui répond. Un ticket est effacé un
+an après son dernier changement, à l'ouverture d'un prochain ticket. Si vous
+vous connectez à Support, il garde la copie de votre nom, de votre adresse
 e-mail et de votre photo.
 
 ### Quand quelque chose casse

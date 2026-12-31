@@ -62,6 +62,12 @@ const setting = fc
       .map((value) => ({ module, param, value })),
   );
 
+/** Where a picture lies, mostly on the photo. */
+const area = fc.record({
+  ...{ left: fc.constantFrom(0, 0.25), top: fc.constantFrom(0, 0.5, 2) },
+  ...{ width: fc.constantFrom(0.25, 1), height: fc.constant(0.5) },
+});
+
 const draftCommand: fc.Arbitrary<DraftCommand> = fc.oneof(
   fc
     .tuple(id, setting)
@@ -135,6 +141,12 @@ const draftCommand: fc.Arbitrary<DraftCommand> = fc.oneof(
     id,
   }),
   fc.record({ _tag: fc.constant("moveStep" as const), id, after: id }),
+  fc.record({
+    ...{ _tag: fc.constant("fillLayer" as const), layer: id },
+    filling: fc.option(
+      fc.record({ picture: fc.constant("1".repeat(32)), area }),
+    ),
+  }),
 );
 const command: fc.Arbitrary<EditCommand> = fc.oneof(
   { weight: 4, arbitrary: draftCommand },
@@ -243,6 +255,39 @@ describe("run", () => {
           createEdits(stamp),
         );
         expect(patched.draft).toEqual(createEdits(stamps()).draft);
+      }),
+    );
+  });
+
+  it("fills what is painted, until it is taken away again", async () => {
+    const pictureId = fc.stringMatching(/^[0-9a-f]{32}$/);
+    await fc.assert(
+      fc.property(pictureId, area, (picture, place) => {
+        fc.pre(place.top <= 1);
+        const stamp = stamps();
+        const does = (edits: PhotoEdits, next: EditCommand) =>
+          Result.getOrThrow(run(edits, next, stamp));
+        const painted = does(createEdits(stamp), {
+          ...{ _tag: "addLayer", kind: "aifill", id: "a" },
+        });
+        const fill = {
+          _tag: "fillLayer",
+          layer: "a",
+          filling: { picture, area: place },
+        } as const;
+        const edited = does(does(painted, fill), {
+          ...{ _tag: "adjust", layer: "a", module: "light" },
+          ...{ param: "exposure", value: 1 },
+        });
+        expect(drawnGraph(edited.draft)[1]).toMatchObject({ picture });
+        const [, freed] = drawnGraph(
+          does(edited, { ...fill, filling: null }).draft,
+        );
+        expect(freed).not.toHaveProperty("picture");
+        expect(freed).toMatchObject({ modules: { light: { exposure: 1 } } });
+        // The whole photo is nothing that anyone painted.
+        const whole = run(edited, { ...fill, layer: GlobalLayerId }, stamp);
+        expect(Result.isFailure(whole)).toBe(true);
       }),
     );
   });

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
-import { colorChart } from "./chart";
+import { colorChart } from "../testings/chart";
 import {
   addFolder,
   colorsAt,
@@ -15,8 +15,8 @@ import {
   slider,
   tick,
   wav,
-} from "./folder";
-import { lensRaf } from "./raf";
+} from "../testings/folder";
+import { lensRaf } from "../testings/raf";
 
 /** What the Library says of a file, and which files it can show. */
 

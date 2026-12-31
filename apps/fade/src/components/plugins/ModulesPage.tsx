@@ -1,3 +1,4 @@
+import type { ShownModule } from "../../hooks/plugins/useModules";
 import type { ModuleTag } from "../../lib/plugins/module-tags";
 import type { ModulesAsked } from "./ModuleFrame";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -15,11 +16,13 @@ import { ModuleFrame } from "./ModuleFrame";
 import { ModuleTagFilter } from "./ModuleTagFilter";
 import { TriedOn } from "./TriedOn";
 
-/** All that Fade is made of, and all that there is to add to it. */
-export function ModulesPage({ asked }: { asked: ModulesAsked }) {
-  const t = useWords();
+interface ModulesPageProps {
+  asked: ModulesAsked;
+}
+
+/** What the list is narrowed to, kept in the address. */
+function useNarrowing({ asked }: ModulesPageProps) {
   const navigate = useNavigate();
-  const modules = useModules();
   const { workspace, tags = [] } = asked;
   // The address follows a moment later, and must not take back what was typed.
   const [find, setFind] = useState(asked.find ?? "");
@@ -36,7 +39,14 @@ export function ModulesPage({ asked }: { asked: ModulesAsked }) {
       resetScroll: false,
     });
   };
-  const found = useFoundModules(modules, { find, tags });
+  return { find, tags, ask };
+}
+
+/** All that Fade is made of, and all that there is to add to it. */
+export function ModulesPage({ asked }: ModulesPageProps) {
+  const t = useWords();
+  const { find, tags, ask } = useNarrowing({ asked });
+  const found = useFoundModules(useModules(), { find, tags });
   return (
     <ModuleFrame asked={asked}>
       <StudioPageHeader title={t("plugins")} lede={t("plugins.why")} />
@@ -60,29 +70,47 @@ export function ModulesPage({ asked }: { asked: ModulesAsked }) {
           <p role="status">{t("plugins.notFound", { query: find })}</p>
         )}
         <TriedOn />
-        <ul
-          aria-label={t("plugins")}
-          className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] items-start gap-3 p-0 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]"
-        >
-          {found.map((shown) => (
-            <ModuleCard key={shown.module.id} asked={asked} shown={shown} />
-          ))}
-        </ul>
-        <div className="flex flex-wrap items-center gap-x-2">
-          <p className="studio-setting__hint m-0">{t("plugins.marketWhy")}</p>
-          <Link
-            className="flex min-h-11 items-center text-sm underline sm:min-h-0"
-            search={{ workspace }}
-            to="/modules/send"
-          >
-            {t("plugins.send")}
-          </Link>
-          <ReviewLink workspace={workspace} />
-        </div>
+        <ModuleCards asked={asked} found={found} />
+        <ToMarket asked={asked} />
         <div className="studio-settings">
           <DrivePlugins />
         </div>
       </div>
     </ModuleFrame>
+  );
+}
+
+function ModuleCards({
+  asked,
+  found,
+}: ModulesPageProps & { found: readonly ShownModule[] }) {
+  const t = useWords();
+  return (
+    <ul
+      aria-label={t("plugins")}
+      className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] items-start gap-3 p-0 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]"
+    >
+      {found.map((shown) => (
+        <ModuleCard key={shown.module.id} asked={asked} shown={shown} />
+      ))}
+    </ul>
+  );
+}
+
+/** The way to send a module of one's own to everyone. */
+function ToMarket({ asked: { workspace } }: ModulesPageProps) {
+  const t = useWords();
+  return (
+    <div className="flex flex-wrap items-center gap-x-2">
+      <p className="studio-setting__hint m-0">{t("plugins.marketWhy")}</p>
+      <Link
+        className="flex min-h-11 items-center text-sm underline sm:min-h-0"
+        search={{ workspace }}
+        to="/modules/send"
+      >
+        {t("plugins.send")}
+      </Link>
+      <ReviewLink workspace={workspace} />
+    </div>
   );
 }

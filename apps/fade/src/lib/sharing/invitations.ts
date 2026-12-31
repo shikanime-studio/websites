@@ -74,6 +74,72 @@ const isIn = async (db: Database.Db, project: string, email: string) => {
   return found.length > 0;
 };
 
+/** What someone is invited to, by whom, and when. */
+interface Inviting {
+  readonly guest: Guest;
+  readonly project: string;
+  readonly email: string;
+  readonly role: GivenRole;
+  readonly now: number;
+}
+
+const mayInvite: ProjectAction = { invitation: ["create"] };
+const seconds = (at: number) => Math.floor(at / 1000);
+
+const dropExpired = (db: Database.Db, { project, now }: Inviting) =>
+  db
+    .delete(projectInvitations)
+    .where(
+      and(
+        eq(projectInvitations.projectId, project),
+        lte(projectInvitations.expiresAt, new Date(now)),
+      ),
+    );
+
+/** Whether they may, and there are not too many for others already. */
+const hasRoomFor = (db: Database.Db, { guest, project, email }: Inviting) =>
+  and(
+    eq(projects.id, project),
+    allowed(db, guest, project, mayInvite),
+    lt(
+      sql`(select count(*) from ${projectInvitations} as waiting
+        where waiting.project_id = ${project}
+          and waiting.email <> ${email})`,
+      MostInvitations,
+    ),
+  );
+
+const insertInvitation = (db: Database.Db, inviting: Inviting) => {
+  const { guest, email, role, now } = inviting;
+  return db
+    .insert(projectInvitations)
+    .select(
+      db
+        .select({
+          id: sql`${crypto.randomUUID()}`.as("id"),
+          projectId: projects.id,
+          email: sql`${email}`.as("email"),
+          role: sql`${role}`.as("role"),
+          invitedBy: sql`${guest.user}`.as("invited_by"),
+          createdAt: sql`${seconds(now)}`.as("created_at"),
+          expiresAt: sql`${seconds(now + InvitationMs)}`.as("expires_at"),
+        })
+        .from(projects)
+        .where(hasRoomFor(db, inviting)),
+    )
+    .onConflictDoUpdate({
+      target: [projectInvitations.projectId, projectInvitations.email],
+      set: {
+        id: sql`excluded.id`,
+        role: sql`excluded.role`,
+        invitedBy: sql`excluded.invited_by`,
+        createdAt: sql`excluded.created_at`,
+        expiresAt: sql`excluded.expires_at`,
+      },
+    })
+    .returning({ id: projectInvitations.id });
+};
+
 /** An invitation again, for the same address, takes the place of the first. */
 export const invite = Effect.fnUntraced(function* (
   db: Database.Db,
@@ -81,66 +147,18 @@ export const invite = Effect.fnUntraced(function* (
   project: string,
   invited: { readonly email: string; readonly role: GivenRole },
 ) {
-  const action: ProjectAction = { invitation: ["create"] };
-  yield* refusal(db, guest, project, action);
+  yield* refusal(db, guest, project, mayInvite);
   const email = invited.email.toLowerCase();
   if (yield* Effect.promise(() => isIn(db, project, email))) {
     return yield* new AlreadyInProject();
   }
-  const now = Date.now();
-  const seconds = (at: number) => Math.floor(at / 1000);
+  const { role } = invited;
+  const inviting = { guest, project, email, role, now: Date.now() };
   const [, made] = yield* Effect.promise(() =>
-    db.batch([
-      db
-        .delete(projectInvitations)
-        .where(
-          and(
-            eq(projectInvitations.projectId, project),
-            lte(projectInvitations.expiresAt, new Date(now)),
-          ),
-        ),
-      db
-        .insert(projectInvitations)
-        .select(
-          db
-            .select({
-              id: sql`${crypto.randomUUID()}`.as("id"),
-              projectId: projects.id,
-              email: sql`${email}`.as("email"),
-              role: sql`${invited.role}`.as("role"),
-              invitedBy: sql`${guest.user}`.as("invited_by"),
-              createdAt: sql`${seconds(now)}`.as("created_at"),
-              expiresAt: sql`${seconds(now + InvitationMs)}`.as("expires_at"),
-            })
-            .from(projects)
-            .where(
-              and(
-                eq(projects.id, project),
-                allowed(db, guest, project, action),
-                lt(
-                  sql`(select count(*) from ${projectInvitations} as waiting
-                    where waiting.project_id = ${project}
-                      and waiting.email <> ${email})`,
-                  MostInvitations,
-                ),
-              ),
-            ),
-        )
-        .onConflictDoUpdate({
-          target: [projectInvitations.projectId, projectInvitations.email],
-          set: {
-            id: sql`excluded.id`,
-            role: sql`excluded.role`,
-            invitedBy: sql`excluded.invited_by`,
-            createdAt: sql`excluded.created_at`,
-            expiresAt: sql`excluded.expires_at`,
-          },
-        })
-        .returning({ id: projectInvitations.id }),
-    ]),
+    db.batch([dropExpired(db, inviting), insertInvitation(db, inviting)]),
   );
   if (made.length > 0) return;
-  yield* refusal(db, guest, project, action);
+  yield* refusal(db, guest, project, mayInvite);
   return yield* new TooMany();
 });
 
@@ -225,65 +243,67 @@ export const declineInvitation = Effect.fnUntraced(function* (
   if (gone.length === 0) return yield* new InvitationNotFound();
 });
 
+/** Puts them in the project, if there is room in it and for them. */
+const joinInvited = (db: Database.Db, guest: Guest, invitation: string) =>
+  db
+    .insert(projectMembers)
+    .select(
+      db
+        .select({
+          projectId: projectInvitations.projectId,
+          personId: sql`${guest.person}`.as("person_id"),
+          name: users.name,
+          image: users.image,
+          role: sql`${projectInvitations.role}`.as("role"),
+          joinedAt: sql`unixepoch()`.as("joined_at"),
+        })
+        .from(projectInvitations)
+        .innerJoin(users, eq(users.id, guest.user))
+        .where(
+          and(
+            mineAndOpen(db, guest, invitation),
+            lt(
+              sql`(select count(*) from ${projectMembers} as inside
+                where inside.project_id = ${projectInvitations.projectId})`,
+              MostPeople,
+            ),
+            lt(
+              sql`(select count(*) from ${projectMembers} as inside
+                where inside.person_id = ${guest.person})`,
+              MostProjects,
+            ),
+          ),
+        ),
+    )
+    .onConflictDoNothing();
+
+/** Removes the invitation, once they are in the project. */
+const removeAccepted = (db: Database.Db, guest: Guest, invitation: string) => {
+  const membership = db
+    .select({ one: sql`1` })
+    .from(projectMembers)
+    .where(
+      and(
+        eq(projectMembers.projectId, projectInvitations.projectId),
+        eq(projectMembers.personId, guest.person),
+      ),
+    );
+  return db
+    .delete(projectInvitations)
+    .where(and(mineAndOpen(db, guest, invitation), exists(membership)))
+    .returning({ id: projectInvitations.id });
+};
+
 /** Puts them in the project and removes the invitation, or does neither. */
 export const acceptInvitation = Effect.fnUntraced(function* (
   db: Database.Db,
   guest: Guest,
   invitation: string,
 ) {
-  const isMine = mineAndOpen(db, guest, invitation);
   const [, gone] = yield* Effect.promise(() =>
     db.batch([
-      db
-        .insert(projectMembers)
-        .select(
-          db
-            .select({
-              projectId: projectInvitations.projectId,
-              personId: sql`${guest.person}`.as("person_id"),
-              name: users.name,
-              image: users.image,
-              role: sql`${projectInvitations.role}`.as("role"),
-              joinedAt: sql`unixepoch()`.as("joined_at"),
-            })
-            .from(projectInvitations)
-            .innerJoin(users, eq(users.id, guest.user))
-            .where(
-              and(
-                isMine,
-                lt(
-                  sql`(select count(*) from ${projectMembers} as inside
-                    where inside.project_id = ${projectInvitations.projectId})`,
-                  MostPeople,
-                ),
-                lt(
-                  sql`(select count(*) from ${projectMembers} as inside
-                    where inside.person_id = ${guest.person})`,
-                  MostProjects,
-                ),
-              ),
-            ),
-        )
-        .onConflictDoNothing(),
-      db
-        .delete(projectInvitations)
-        .where(
-          and(
-            isMine,
-            exists(
-              db
-                .select({ one: sql`1` })
-                .from(projectMembers)
-                .where(
-                  and(
-                    eq(projectMembers.projectId, projectInvitations.projectId),
-                    eq(projectMembers.personId, guest.person),
-                  ),
-                ),
-            ),
-          ),
-        )
-        .returning({ id: projectInvitations.id }),
+      joinInvited(db, guest, invitation),
+      removeAccepted(db, guest, invitation),
     ]),
   );
   if (gone.length > 0) return;

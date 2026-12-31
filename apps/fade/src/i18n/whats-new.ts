@@ -3,6 +3,7 @@ import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 import cosplay from "../../guide/images/cosplay.webp";
 import editing from "../../guide/images/editing.webp";
 import exporting from "../../guide/images/export.webp";
+import fill from "../../guide/images/fill.webp";
 import gradient from "../../guide/images/gradient.webp";
 import group from "../../guide/images/group.webp";
 import headToHead from "../../guide/images/head-to-head.webp";
@@ -34,6 +35,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Fill a part of a photo",
+        text: "Press Add step, then Fill. Paint over a part, say what should be there or leave it empty to remove what you painted, and press the button Fill. The assistant uses a model at OpenRouter, and you pay there with your own account. Fade says who gets that part of the photo and what it costs.",
+      },
+      fr: {
+        title: "Remplissez une partie d'une photo",
+        text: "Appuyez sur Ajouter une étape, puis sur Remplir. Peignez une partie, dites ce qui doit s'y trouver, ou n'écrivez rien pour enlever ce que vous avez peint, puis appuyez sur le bouton Remplir. L'assistant utilise un modèle chez OpenRouter, et vous le payez là-bas avec votre propre compte. Fade dit qui reçoit cette partie de la photo et ce que cela coûte.",
+      },
+      ja: {
+        title: "写真の一部を塗りつぶす",
+        text: "「ステップを追加」から「塗りつぶす」を選びます。変えたい部分を塗り、そこに置くものを書いて「塗りつぶす」ボタンを押します。空欄のままなら、塗ったものを消します。アシスタントは OpenRouter のモデルを使い、料金はご自分のアカウントで支払います。写真のその部分を誰が受け取り、いくらかかるかは、押す前に表示されます。",
+      },
+    },
+    picture: {
+      src: fill,
+      alt: {
+        en: "A photo with a painted part beside the figure, and the tool with the words “a paper lantern” and the button Fill",
+        fr: "Une photo avec une partie peinte à côté du personnage, et l'outil avec les mots « a paper lantern » et le bouton Remplir",
+        ja: "人物の横を塗った写真と、「a paper lantern」と書いたツール、「塗りつぶす」ボタン",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

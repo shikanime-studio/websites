@@ -169,76 +169,112 @@ const add = (
   });
 };
 
+const ownBy = (registry: AtomRegistry, key: string) =>
+  registry.get(ownEffectsAtom).find((own) => own.key === key);
+
+/** Makes an effect of the marketplace one of theirs, if it is not yet. */
+const install = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  { id, source }: Listed,
+) {
+  const isHere = registry
+    .get(ownEffectsAtom)
+    .some(({ origin }) => origin?.id === id);
+  if (!isHere) yield* add(registry, source, { id, source });
+});
+
+const updateFrom = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  key: string,
+  listed: Listed,
+) {
+  const own = ownBy(registry, key);
+  if (!own) return;
+  const source = sourceForUpdate(own, listed.source);
+  const origin = { id: listed.id, source: listed.source };
+  registry.set(makeEffectAtom(key), { source, isTyped: false });
+  yield* update(registry, key, (own) => ({ ...own, source, origin }));
+});
+
+const bring = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  { key, source, addedAt, origin }: DriveEffect,
+) {
+  if (ownBy(registry, key)) return;
+  // Its id stays, since the edits of the other device have it.
+  yield* put(registry, {
+    ...{ key, source, addedAt, inDrive: source },
+    ...(origin && { origin }),
+  });
+});
+
+const take = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  { key, source, origin }: DriveEffect,
+) {
+  registry.set(makeEffectAtom(key), { source, isTyped: false });
+  yield* update(registry, key, ({ origin: _, ...own }) => ({
+    ...{ ...own, source, inDrive: source },
+    ...(origin && { origin }),
+  }));
+});
+
+/** Keeps what an ask made, in place of the effect that it changed if any. */
+const keep = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  { _tag, ...made }: Extract<EffectAction, { _tag: "keep" }>,
+) {
+  const { key, source } = made;
+  if (!ownBy(registry, key)) {
+    yield* put(registry, { ...made, addedAt: Date.now() });
+    return;
+  }
+  registry.set(makeEffectAtom(key), { source, isTyped: false });
+  yield* update(registry, key, (own) => ({ ...own, ...made }));
+});
+
+/** What is wrong with an effect is not kept, so it is made again. */
+function makeAgain(registry: AtomRegistry, key: string, isToOpen: boolean) {
+  const own = ownBy(registry, key);
+  if (!own) return;
+  if (isToOpen) registry.set(openEffectAtom, key);
+  registry.set(makeEffectAtom(key), { source: own.source, isTyped: false });
+}
+
+const remove = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  key: string,
+) {
+  registry.set(
+    changedEffectsAtom,
+    registry.get(ownEffectsAtom).filter((own) => own.key !== key),
+  );
+  yield* Effect.catch(forgetOwnEffect(key), logFailure);
+});
+
 /** Every change of the effects that people added goes through here. */
 export const effectActionAtom = engineRuntime.fn(
   Effect.fnUntraced(function* (action: EffectAction, { registry }: FnContext) {
     yield* effectsLoaded(registry);
     switch (action._tag) {
       case "add": {
-        const key = yield* add(
-          registry,
-          action.source.slice(0, MostSource + 1),
-        );
-        registry.set(openEffectAtom, key);
+        const source = action.source.slice(0, MostSource + 1);
+        registry.set(openEffectAtom, yield* add(registry, source));
         return;
       }
-      case "keep": {
-        const { _tag, ...made } = action;
-        const { key, source } = made;
-        const isHere = registry
-          .get(ownEffectsAtom)
-          .some((one) => one.key === key);
-        if (!isHere) {
-          yield* put(registry, { ...made, addedAt: Date.now() });
-          return;
-        }
-        registry.set(makeEffectAtom(key), { source, isTyped: false });
-        return yield* update(registry, key, (own) => ({ ...own, ...made }));
-      }
-      case "install": {
-        const { id, source } = action.listed;
-        const isHere = registry
-          .get(ownEffectsAtom)
-          .some(({ origin }) => origin?.id === id);
-        if (!isHere) yield* add(registry, source, { id, source });
-        return;
-      }
-      case "update": {
-        const { key, listed } = action;
-        const own = registry.get(ownEffectsAtom).find((one) => one.key === key);
-        if (!own) return;
-        const source = sourceForUpdate(own, listed.source);
-        const origin = { id: listed.id, source: listed.source };
-        registry.set(makeEffectAtom(key), { source, isTyped: false });
-        return yield* update(registry, key, (own) => ({
-          ...{ ...own, source, origin },
-        }));
-      }
-      case "bring": {
-        const { key, source, addedAt, origin } = action.theirs;
-        const isHere = registry
-          .get(ownEffectsAtom)
-          .some((one) => one.key === key);
-        if (isHere) return;
-        // Its id stays, since the edits of the other device have it.
-        yield* put(registry, {
-          ...{ key, source, addedAt, inDrive: source },
-          ...(origin && { origin }),
-        });
-        return;
-      }
-      case "take": {
-        const { key, source, origin } = action.theirs;
-        registry.set(makeEffectAtom(key), { source, isTyped: false });
-        return yield* update(registry, key, ({ origin: _, ...own }) => ({
-          ...{ ...own, source, inDrive: source },
-          ...(origin && { origin }),
-        }));
-      }
+      case "keep":
+        return yield* keep(registry, action);
+      case "install":
+        return yield* install(registry, action.listed);
+      case "update":
+        return yield* updateFrom(registry, action.key, action.listed);
+      case "bring":
+        return yield* bring(registry, action.theirs);
+      case "take":
+        return yield* take(registry, action.theirs);
       case "seen": {
         const { key, source } = action;
-        const own = registry.get(ownEffectsAtom).find((one) => one.key === key);
-        if (own?.inDrive === source) return;
+        if (ownBy(registry, key)?.inDrive === source) return;
         return yield* update(registry, key, (own) => ({
           ...{ ...own, inDrive: source },
         }));
@@ -249,25 +285,11 @@ export const effectActionAtom = engineRuntime.fn(
         return yield* update(registry, key, (own) => ({ ...own, source }));
       }
       case "open":
-      case "retry": {
-        const { key } = action;
-        const own = registry.get(ownEffectsAtom).find((one) => one.key === key);
-        if (!own) return;
-        if (action._tag === "open") registry.set(openEffectAtom, key);
-        // What is wrong with it is not kept.
-        registry.set(makeEffectAtom(key), {
-          ...{ source: own.source, isTyped: false },
-        });
+      case "retry":
+        makeAgain(registry, action.key, action._tag === "open");
         return;
-      }
-      case "remove": {
-        const { key } = action;
-        registry.set(
-          changedEffectsAtom,
-          registry.get(ownEffectsAtom).filter((own) => own.key !== key),
-        );
-        return yield* Effect.catch(forgetOwnEffect(key), logFailure);
-      }
+      case "remove":
+        return yield* remove(registry, action.key);
     }
   }),
   { concurrent: true },

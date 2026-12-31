@@ -4,7 +4,7 @@ import type {
   SharedWords,
 } from "@shikanime-studio/fade-sdk/shared-module";
 // @vitest-environment node
-import type { TestDatabase, TestPerson } from "../sharing/projects-fixture";
+import type { TestDatabase, TestPerson } from "../../testings/projects";
 import { LookTags } from "@shikanime-studio/effects/tags";
 import {
   Audiences,
@@ -15,7 +15,7 @@ import {
 import { Effect, Result, Schema } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { openDatabase } from "../sharing/projects-fixture";
+import { openDatabase } from "../../testings/projects";
 import {
   acceptVersion,
   countAdded,

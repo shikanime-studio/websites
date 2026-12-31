@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyGraph } from "../../testings/graph";
 import { drawnGraph } from "../edits/edit-graph";
-import { anyGraph } from "../edits/graph-fixture";
 import { namedSteps } from "./layered-file";
 
 describe("namedSteps", () => {

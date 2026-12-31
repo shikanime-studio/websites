@@ -8,7 +8,7 @@ import {
   Plan,
   Sortie,
 } from "@shikanime-studio/sorties-sdk/contract";
-import { flow, Schema } from "effect";
+import { Effect, flow, Schema } from "effect";
 import {
   family,
   setIdleTTL,
@@ -16,7 +16,7 @@ import {
   withReactivity,
   withServerValueInitial,
 } from "effect/reactivity/Atom";
-import { kept } from "../rpc/client";
+import { Client, kept } from "../rpc/client";
 
 /**
  * On the screen at once when its page is opened again, from memory for a while
@@ -50,6 +50,17 @@ export const planAtom = family((token: string) =>
   kept(Copies.device.of(["getPlan", token], Plan), (client) =>
     client("getPlan", { token }),
   ).pipe(withReactivity([{ plan: [token] }]), revalidated),
+);
+
+/** Has the calendars read again: all of them when it is set to true. */
+export const freshPlanAtom = family((token: string) =>
+  Client.runtime.fn(
+    (force: boolean) =>
+      Effect.flatMap(Client, (client) =>
+        client("refreshPlan", { token, force }),
+      ),
+    { reactivityKeys: [{ plan: [token] }] },
+  ),
 );
 
 export const deliveriesAtom = family((token: string) =>

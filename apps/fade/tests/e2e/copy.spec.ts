@@ -1,5 +1,5 @@
-import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { button, listedPhoto } from "../testings/controls";
 import {
   addStep,
   enter,
@@ -12,16 +12,11 @@ import {
   slider,
   tick,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Taking the edits of one photo to others. */
 
 const names = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"] as const;
-
-const button = (page: Page, name: string) =>
-  page.getByRole("button", { name, exact: true });
-const inFilmstrip = (page: Page, name: string) =>
-  button(page, `Select ${name}`);
 
 test("edits are copied to several photos at once, and can be undone", async ({
   page,
@@ -37,9 +32,9 @@ test("edits are copied to several photos at once, and can be undone", async ({
   await button(page, "Copy edits").click();
 
   // The one on screen, and all up to the last.
-  await inFilmstrip(page, names[2]).click({ modifiers: ["Shift"] });
+  await listedPhoto(page, names[2]).click({ modifiers: ["Shift"] });
   for (const name of names) {
-    await expect(inFilmstrip(page, name)).toHaveAttribute(
+    await expect(listedPhoto(page, name)).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -65,12 +60,12 @@ test("edits are copied to several photos at once, and can be undone", async ({
     await expect(versions(page).first()).toContainText("Paste edits");
   }
   // Looking at one of them does not leave the others.
-  await expect(inFilmstrip(page, names[0])).toHaveAttribute(
+  await expect(listedPhoto(page, names[0])).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   await page.keyboard.press("Escape");
-  await expect(inFilmstrip(page, names[0])).toHaveAttribute(
+  await expect(listedPhoto(page, names[0])).toHaveAttribute(
     "aria-pressed",
     "false",
   );
@@ -103,8 +98,8 @@ test("the keyboard copies and pastes, with what is asked for", async ({
   // Chosen one by one, and let go again.
   await enterLibrary(page, "Copy edits");
   await expect(button(page, "Paste edits on 1 photo")).toBeEnabled();
-  await inFilmstrip(page, names[0]).click({ modifiers: ["Control"] });
+  await listedPhoto(page, names[0]).click({ modifiers: ["Control"] });
   await expect(button(page, "Paste edits on 2 photos")).toBeEnabled();
-  await inFilmstrip(page, names[0]).click({ modifiers: ["Control"] });
+  await listedPhoto(page, names[0]).click({ modifiers: ["Control"] });
   await expect(button(page, "Paste edits on 1 photo")).toBeEnabled();
 });

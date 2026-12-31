@@ -25,7 +25,6 @@ export function AskForm({
   onAsk,
   onStop,
 }: AskFormProps) {
-  const t = useWords();
   const [text, setText] = useState("");
   const wanted = text.trim();
   return (
@@ -52,25 +51,37 @@ export function AskForm({
         />
       </div>
       {isWorking ? (
-        <StudioIconButton
-          key="stop"
-          icon={<Square aria-hidden className="h-4 w-4" />}
-          label={t("ask.stop")}
-          onClick={onStop}
-          size="sm"
-          variant="secondary"
-        />
+        <StopKey key="stop" onStop={onStop} />
       ) : (
-        <StudioIconButton
-          key="send"
-          icon={<ArrowUp aria-hidden className="h-4.5 w-4.5" />}
-          isDisabled={!canAsk || wanted === ""}
-          label={t("ask.send")}
-          size="sm"
-          type="submit"
-          variant="primary"
-        />
+        <SendKey key="send" isDisabled={!canAsk || wanted === ""} />
       )}
     </form>
+  );
+}
+
+function StopKey({ onStop }: { onStop: () => void }) {
+  const t = useWords();
+  return (
+    <StudioIconButton
+      icon={<Square aria-hidden className="h-4 w-4" />}
+      label={t("ask.stop")}
+      onClick={onStop}
+      size="sm"
+      variant="secondary"
+    />
+  );
+}
+
+function SendKey({ isDisabled }: { isDisabled: boolean }) {
+  const t = useWords();
+  return (
+    <StudioIconButton
+      icon={<ArrowUp aria-hidden className="h-4.5 w-4.5" />}
+      isDisabled={isDisabled}
+      label={t("ask.send")}
+      size="sm"
+      type="submit"
+      variant="primary"
+    />
   );
 }

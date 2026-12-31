@@ -11,15 +11,31 @@ import { driveFolderListAtom } from "../../lib/drive/drive-atoms";
 import { FolderListing } from "./FolderListing";
 import { FolderPath } from "./FolderPath";
 
-/** The folders below another one, down to the one that is chosen. */
-export function FolderPicker({
-  drive,
-  title,
-  top,
-  above,
-  onClose,
-  onPick,
+function ChooseKey({
+  list,
+  onChoose,
 }: {
+  readonly list: ReturnType<typeof driveFolderListAtom>;
+  readonly onChoose: () => Promise<void>;
+}) {
+  const t = useWords();
+  const found = AsyncResult.getOrElse(useAtomValue(list), () => null);
+  const [isPicking, setIsPicking] = useState(false);
+  return (
+    <Button
+      variant="primary"
+      label={t("drive.chooseThis")}
+      isDisabled={!found || found.count === 0}
+      isLoading={isPicking}
+      onClick={() => {
+        setIsPicking(true);
+        return onChoose();
+      }}
+    />
+  );
+}
+
+interface FolderPickerProps {
   readonly drive: Drive;
   readonly title: string;
   /** The folder to begin with. */
@@ -28,14 +44,21 @@ export function FolderPicker({
   readonly above?: { readonly name: string; readonly open: () => void };
   readonly onClose: () => void;
   readonly onPick: (folder: DriveFolder) => Promise<void>;
-}) {
-  const t = useWords();
+}
+
+/** The folders below another one, down to the one that is chosen. */
+export function FolderPicker({
+  drive,
+  title,
+  top,
+  above,
+  onClose,
+  onPick,
+}: FolderPickerProps) {
   const [path, setPath] = useState<readonly DriveFolder[]>([top]);
-  const [isPicking, setIsPicking] = useState(false);
   const folder = path.at(-1) ?? top;
   const { kind, shared } = top;
   const list = driveFolderListAtom({ kind, shared, folder: folder.drive });
-  const found = AsyncResult.getOrElse(useAtomValue(list), () => null);
 
   return (
     <Layout
@@ -61,16 +84,9 @@ export function FolderPicker({
       }
       footer={
         <LayoutFooter>
-          <Button
-            variant="primary"
-            label={t("drive.chooseThis")}
-            isDisabled={!found || found.count === 0}
-            isLoading={isPicking}
-            onClick={async () => {
-              setIsPicking(true);
-              await onPick(folder);
-              onClose();
-            }}
+          <ChooseKey
+            list={list}
+            onChoose={() => onPick(folder).then(onClose)}
           />
         </LayoutFooter>
       }

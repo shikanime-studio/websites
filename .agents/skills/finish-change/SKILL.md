@@ -13,10 +13,10 @@ Do all of it, in this order.
    again.
 
    ```sh
-   pnpm -C apps/support check
-   pnpm -C apps/support lint
-   pnpm -C apps/support test
-   pnpm -C apps/support test:e2e
+   pnpm -C apps/links check
+   pnpm -C apps/links lint
+   pnpm -C apps/links test
+   pnpm -C apps/links test:e2e
    ```
 
    After a change in `packages/`, also check who uses it:
@@ -46,9 +46,9 @@ Do all of it, in this order.
 5. **Commit** on a branch, never on `main`.
 
    ```text
-   Show when a ticket was answered
+   Show when a link was added
 
-   People could not tell a new answer from an old one.
+   People could not tell a new link from an old one.
 
    Design:
 

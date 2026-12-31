@@ -14,19 +14,19 @@ import { useStepChanges } from "./useStepChanges";
 const iconClass = "h-4 w-4";
 
 /** Astryx ends a menu after 300 pixels, a bit before the last of these lines. */
-export const AddMenuStyle = { maxHeight: "clamp(12rem, 50dvh, 20rem)" };
+export const AddMenuStyle = { maxHeight: "clamp(12rem, 50dvh, 22.5rem)" };
 
 /** The lines of a menu that adds a step or a split after another, or last. */
 export function useAddOptions(after?: string): DropdownMenuOption[] {
   const t = useWords();
-  const { cosplay, places, retouches, split } = useAddedSteps(after);
+  const { cosplay, made, places, retouches, split } = useAddedSteps(after);
   return [
     {
       ...{ type: "section", id: "places", title: t("graph.places") },
       items: menuOf(places),
     },
     { type: "divider" },
-    ...menuOf([split]),
+    ...menuOf([split, ...made]),
     {
       ...{ id: "retouch", label: t("graph.retouch") },
       icon: <ScanFace className={iconClass} />,

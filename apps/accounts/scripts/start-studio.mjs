@@ -27,7 +27,6 @@ const known = {
   links: {},
   reiya: { uses: ["sorties"], prepare: ["db:seed"] },
   fade: { uses: ["files", "sorties-files"] },
-  support: { own: ["roles"] },
 };
 const clients = Object.fromEntries(
   Object.entries(known).filter(([app]) => wanted(app)),

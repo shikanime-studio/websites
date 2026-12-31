@@ -113,6 +113,77 @@ interface Listing {
   readonly linked?: ListedPlugin | undefined;
 }
 
+/**
+ * The addresses of modules that are here. Two devices can bring the same one,
+ * and each has its own.
+ */
+function createAddresses(presets: readonly Preset[]) {
+  // Their author shares them under the id that they have here.
+  const taken = new Set(
+    presets.flatMap(({ id, origin }) => (origin === undefined ? [id] : [])),
+  );
+  return {
+    isTaken: (id: string) => taken.has(id),
+    take: (origin: string | undefined, key: string): string => {
+      const id = origin === undefined || taken.has(origin) ? key : origin;
+      taken.add(id);
+      return id;
+    },
+  };
+}
+
+type Addresses = ReturnType<typeof createAddresses>;
+type Market = readonly ListedPlugin[];
+
+const effectModule =
+  ({ take }: Addresses, market: Market) =>
+  (effect: OwnEffect): EffectModule => {
+    const origin = effect.origin?.id;
+    const listed = market.filter(isEffect).find(({ id }) => id === origin);
+    return {
+      ...{ _tag: "effect", id: take(origin, effect.key), effect, listed },
+      switchId: effect.effect?.declaration.id,
+      tags: ["added", ...(listed?.tags ?? [])],
+    };
+  };
+
+/** Those that people save are only among the presets. */
+const presetModule =
+  ({ take }: Addresses, market: Market) =>
+  (preset: Preset): readonly PresetModule[] => {
+    const { id, origin } = preset;
+    if (origin === undefined) return [];
+    const listed = market.filter(isPreset).find((one) => one.id === origin);
+    return [
+      {
+        ...{ _tag: "preset", id: take(origin, id), preset, listed },
+        switchId: presetSwitch(preset),
+        tags: ["added", ...(listed?.tags ?? []), "preset"],
+      },
+    ];
+  };
+
+const actionModule =
+  ({ take }: Addresses, market: Market) =>
+  (action: OwnAction): ActionModule => {
+    const id = take(undefined, action.id);
+    const listed = market.filter(isAction).find((one) => one.id === id);
+    return {
+      ...{ _tag: "action", id, switchId: actionSwitch(action), action, listed },
+      tags: ["added", ...(listed?.tags ?? []), "action"],
+    };
+  };
+
+const newModule = (listed: ListedPlugin): NewModule => ({
+  ...{ _tag: "new", id: listed.id, listed },
+  tags: [
+    "new",
+    ...listed.tags,
+    ...(isPreset(listed) ? (["preset"] as const) : []),
+    ...(isAction(listed) ? (["action"] as const) : []),
+  ],
+});
+
 /** Each once, whatever someone added. */
 export function listModules({
   actions = [],
@@ -127,48 +198,12 @@ export function listModules({
     linked && !listed.some(({ id }) => id === linked.id)
       ? [...listed, linked]
       : listed;
-  // Their author shares them under the id that they have here.
-  const taken = new Set(
-    presets.flatMap(({ id, origin }) => (origin === undefined ? [id] : [])),
-  );
-  /** Two devices can bring the same effect, and each has an address. */
-  const addressOf = (origin: string | undefined, key: string): string => {
-    const id = origin === undefined || taken.has(origin) ? key : origin;
-    taken.add(id);
-    return id;
-  };
-  const effectModules = effects.map((effect): EffectModule => {
-    const origin = effect.origin?.id;
-    const listed = market.filter(isEffect).find(({ id }) => id === origin);
-    return {
-      ...{ _tag: "effect", id: addressOf(origin, effect.key), effect, listed },
-      switchId: effect.effect?.declaration.id,
-      tags: ["added", ...(listed?.tags ?? [])],
-    };
-  });
-  const presetModules = presets.flatMap((preset): readonly PresetModule[] => {
-    const { id, origin } = preset;
-    // Those that people save are only among the presets.
-    if (origin === undefined) return [];
-    const listed = market.filter(isPreset).find((one) => one.id === origin);
-    return [
-      {
-        ...{ _tag: "preset", id: addressOf(origin, id), preset, listed },
-        switchId: presetSwitch(preset),
-        tags: ["added", ...(listed?.tags ?? []), "preset"],
-      },
-    ];
-  });
-  const actionModules = actions.map((action): ActionModule => {
-    const { id } = action;
-    const listed = market.filter(isAction).find((one) => one.id === id);
-    taken.add(id);
-    return {
-      ...{ _tag: "action", id, switchId: actionSwitch(action), action, listed },
-      tags: ["added", ...(listed?.tags ?? []), "action"],
-    };
-  });
-  const added = [...effectModules, ...presetModules, ...actionModules];
+  const addresses = createAddresses(presets);
+  const added = [
+    ...effects.map(effectModule(addresses, market)),
+    ...presets.flatMap(presetModule(addresses, market)),
+    ...actions.map(actionModule(addresses, market)),
+  ];
   /** A preset of one's own has no page, so its link shows what others see. */
   const isLinked = (id: string): boolean =>
     id === linked?.id && !added.some((one) => one.id === id);
@@ -177,16 +212,8 @@ export function listModules({
     ...toolModules,
     ...ownPresetModules,
     ...market
-      .filter(({ id }) => !taken.has(id) || isLinked(id))
-      .map((listed): NewModule => ({
-        ...{ _tag: "new", id: listed.id, listed },
-        tags: [
-          "new",
-          ...listed.tags,
-          ...(isPreset(listed) ? (["preset"] as const) : []),
-          ...(isAction(listed) ? (["action"] as const) : []),
-        ],
-      })),
+      .filter(({ id }) => !addresses.isTaken(id) || isLinked(id))
+      .map(newModule),
     ...parts,
   ];
 }

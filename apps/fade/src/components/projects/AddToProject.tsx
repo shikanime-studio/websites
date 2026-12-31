@@ -1,3 +1,4 @@
+import type { Picked } from "../../lib/projects/project-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
@@ -14,57 +15,79 @@ import { AddPhotos } from "./AddPhotos";
 
 /** Asks where more photos of the open project come from. */
 export function AddToProject() {
-  const t = useWords();
-  const isPhone = useIsPhone();
   const project = useAtomValue(openedProjectAtom);
   const { add, isAdding } = useAddPhotos();
   const [shown, show] = useWindowInAddress("modal");
-  const isOpen = shown === "add" && project !== null;
-  const common = {
-    icon: <Plus aria-hidden className="h-4 w-4" />,
-    isDisabled: !project || isAdding,
-    label: t("add"),
-    onClick: () => show("add"),
-    size: "sm" as const,
-    variant: "secondary" as const,
-  };
   return (
     <>
-      {isPhone ? <StudioIconButton {...common} /> : <Button {...common} />}
-      <Dialog
-        aria-label={t("add")}
-        isOpen={isOpen}
-        onOpenChange={(open) => (open ? null : show(null))}
-        purpose="info"
-        width={420}
-      >
-        <Layout
-          header={
-            <DialogHeader
-              title={t("add")}
-              onOpenChange={(open) => (open ? null : show(null))}
-            />
-          }
-          content={
-            <LayoutContent>
-              <div className="flex flex-col gap-3">
-                {/* Closed, it would still put what can't be used here behind the
-                    warning sign. */}
-                {isOpen && (
-                  <AddPhotos
-                    isDisabled={isAdding}
-                    onPick={(picked) => {
-                      show(null);
-                      void add(picked);
-                    }}
-                  />
-                )}
-                <Text type="supporting">{t("add.copies")}</Text>
-              </div>
-            </LayoutContent>
-          }
-        />
-      </Dialog>
+      <AddKey isDisabled={!project || isAdding} onAsk={() => show("add")} />
+      <WhereFrom
+        isAdding={isAdding}
+        isOpen={shown === "add" && project !== null}
+        onClose={() => show(null)}
+        onPick={(picked) => {
+          show(null);
+          void add(picked);
+        }}
+      />
     </>
+  );
+}
+
+function AddKey({
+  isDisabled,
+  onAsk,
+}: {
+  isDisabled: boolean;
+  onAsk: () => void;
+}) {
+  const t = useWords();
+  const common = {
+    icon: <Plus aria-hidden className="h-4 w-4" />,
+    ...{ label: t("add"), isDisabled, onClick: onAsk },
+    ...{ size: "sm" as const, variant: "secondary" as const },
+  };
+  return useIsPhone() ? (
+    <StudioIconButton {...common} />
+  ) : (
+    <Button {...common} />
+  );
+}
+
+function WhereFrom({
+  isAdding,
+  isOpen,
+  onClose,
+  onPick,
+}: {
+  isAdding: boolean;
+  isOpen: boolean;
+  onClose: () => void;
+  onPick: (picked: Picked) => void;
+}) {
+  const t = useWords();
+  const onOpenChange = (open: boolean) => (open ? null : onClose());
+  return (
+    <Dialog
+      aria-label={t("add")}
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      purpose="info"
+      width={420}
+    >
+      <Layout
+        header={<DialogHeader title={t("add")} onOpenChange={onOpenChange} />}
+        content={
+          <LayoutContent>
+            <div className="flex flex-col gap-3">
+              {/* Closed, it would still put what can't be used here behind the
+                  warning sign. */}
+              {isOpen && <AddPhotos isDisabled={isAdding} onPick={onPick} />}
+              <Text type="supporting">{t("add.copies")}</Text>
+            </div>
+          </LayoutContent>
+        }
+      />
+    </Dialog>
   );
 }
