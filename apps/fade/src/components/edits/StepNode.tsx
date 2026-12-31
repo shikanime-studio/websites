@@ -51,7 +51,7 @@ export function StepNode({
     <div
       className={`bg-card flex h-full items-center border ${
         isSelected ? "border-accent-bg" : "border-border"
-      } ${visible ? "" : "opacity-50"}`}
+      } ${visible ? "" : "opacity-70"}`}
     >
       {renamed === id ? (
         <>

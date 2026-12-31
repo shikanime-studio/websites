@@ -12,7 +12,13 @@ export function CardDetails({ card }: { card: Card }) {
   const tag = formattingTag[useLanguage()];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 pt-2 pb-8 md:px-8">
+    <section
+      aria-label={card.title}
+      className="flex flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 pt-2 pb-8 md:px-8"
+      // What scrolls has to take the keyboard, and it may hold no key.
+      // eslint-disable-next-line a11y/plain-tabindex
+      tabIndex={0}
+    >
       <div className="text-sm text-secondary">{t("card.kind")}</div>
 
       <div className="flex flex-col gap-2">
@@ -32,6 +38,6 @@ export function CardDetails({ card }: { card: Card }) {
       </div>
 
       <CardDescription />
-    </div>
+    </section>
   );
 }

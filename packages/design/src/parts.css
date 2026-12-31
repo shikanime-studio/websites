@@ -217,7 +217,8 @@
  * ------------------------------------------------------------------------- */
 
 /* A light on the panel. On is orange, off is grey, and it only blinks on what
-   is running right now. */
+   is running right now. It rests after two blinks: what moves for more than
+   five seconds needs a way to stop it (WCAG 2.2.2). */
 .studio-led {
   display: inline-block;
   flex-shrink: 0;
@@ -332,11 +333,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .studio-led--pulse {
-    animation: studio-led 2.2s infinite ease-in-out;
+    animation: studio-led 2.2s 2 ease-in-out;
   }
 
   .studio-reticle {
-    animation: studio-turn 48s linear infinite;
+    animation: studio-turn 4.8s ease-out;
   }
 }
 
@@ -353,8 +354,8 @@
 }
 
 @keyframes studio-turn {
-  to {
-    transform: rotate(360deg);
+  from {
+    transform: rotate(-36deg);
   }
 }
 
@@ -561,6 +562,30 @@ a.studio-cell:hover {
   border-bottom: 1px solid var(--color-border);
   background: color-mix(in srgb, var(--color-background-body) 90%, transparent);
   backdrop-filter: blur(4px);
+}
+
+/* Out of sight until the keyboard is on it, over the logo then. */
+.studio-skip {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 0.25rem);
+  left: max(1rem, env(safe-area-inset-left));
+  z-index: 1;
+}
+
+.studio-skip:not(:focus) {
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* All of the page has the focus then, and a line around it would say nothing. */
+main:focus {
+  outline: none;
 }
 
 .studio-header__bar {

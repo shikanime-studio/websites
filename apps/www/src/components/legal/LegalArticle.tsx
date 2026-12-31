@@ -1,4 +1,5 @@
 import type { OpenLegalPage } from "@shikanime-studio/foundation/legal";
+import { PageId } from "@shikanime-studio/design";
 import { legalPath } from "@shikanime-studio/design/legal";
 import { LegalReading } from "@shikanime-studio/foundation/legal/reading";
 import { SiteHeader } from "../navigation/SiteHeader";
@@ -9,7 +10,7 @@ export function LegalArticle(open: OpenLegalPage) {
   return (
     <>
       <SiteHeader language={language} />
-      <main className="studio-frame__page">
+      <main id={PageId} className="studio-frame__page">
         <LegalReading {...open} pathOf={(page) => legalPath(page, language)} />
       </main>
     </>

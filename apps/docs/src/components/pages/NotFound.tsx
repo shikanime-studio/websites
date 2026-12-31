@@ -1,11 +1,11 @@
-import { StudioKicker } from "@shikanime-studio/design";
+import { PageId, StudioKicker } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { docsSite } from "../../lib/site";
 
 /** What stands at an address that has no page. */
 export function NotFound() {
   return (
-    <main className="studio-frame__page lost">
+    <main id={PageId} className="studio-frame__page lost">
       <title>{`Page not found | ${docsSite.name}`}</title>
       <meta content={docsSite.description} name="description" />
       <div className="studio-shell lost__words">

@@ -1,4 +1,7 @@
+import type { StudioWord } from "@shikanime-studio/design/i18n";
 import { fontLinks } from "@shikanime-studio/design/fonts";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
 
 type Tags = Record<string, string>[];
 
@@ -51,3 +54,18 @@ export function studioHead(
     scripts: stylex.scripts,
   };
 }
+
+/**
+ * What a tab calls a page inside an app. Its own name comes first, so that tabs
+ * and a screen reader tell one page from another (WCAG 2.4.2).
+ */
+export const pageTitle = (page: string, app: string) => `${page} - ${app}`;
+
+/** The `head` of a page inside an app. */
+export const pageHead = (page: string, app: string) => ({
+  meta: [{ title: pageTitle(page, app) }],
+});
+
+/** `pageHead` for a page that every app has, by the word for it. */
+export const studioPageHead = (page: StudioWord, app: string) =>
+  pageHead(studioWords[currentLanguage()][page], app);

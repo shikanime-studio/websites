@@ -1,3 +1,4 @@
+import { studioPageHead } from "@shikanime-studio/foundation/head";
 import { AppSettings } from "@shikanime-studio/foundation/settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
@@ -11,6 +12,7 @@ import { settingsSearch } from "../lib/settings-search";
 export const Route = createFileRoute("/settings")({
   validateSearch: Schema.toStandardSchemaV1(settingsSearch),
   component: SettingsPage,
+  head: () => studioPageHead("settings", "Boites"),
 });
 
 function SettingsPage() {

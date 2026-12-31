@@ -1,4 +1,6 @@
 import type { Spot } from "@shikanime-studio/guide";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
 import * as Pages from "@shikanime-studio/guide/pages";
 import { Effect, Option } from "effect";
 
@@ -15,9 +17,10 @@ export const readGuide = (path: string) =>
     onSome: (page) => Pages.read(page),
   });
 
-/** What the browser calls a page of the guide. */
+/** What the browser calls a page of the guide. The first has the app's name. */
 export const titleOf = (path: string, app: string): string =>
   Option.match(Pages.find(path), {
     onNone: () => app,
-    onSome: ({ title }) => (title === app ? app : `${title} - ${app}`),
+    onSome: ({ title }) =>
+      `${title === app ? studioWords[currentLanguage()].guide : title} - ${app}`,
   });

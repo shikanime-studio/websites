@@ -9,11 +9,7 @@ export function testOwnLogo(address: string) {
     await page.goto(address);
     const tab = await page.request.get("/icon.svg");
     expect(tab.ok()).toBe(true);
-    const drawn = page
-      .getByRole("banner")
-      .getByRole("link")
-      .first()
-      .locator("path");
+    const drawn = page.locator(".studio-brand__home path");
     await expect(drawn).toHaveCount(1);
     const mark = (await drawn.getAttribute("d"))!;
     expect(await tab.text()).toContain(`d="${mark}"`);

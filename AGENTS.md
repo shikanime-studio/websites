@@ -270,6 +270,15 @@ pressed. A person may be reading it, or have a finger over it.
 late answers. `expectSteady` of `packages/config/src/steady-page.ts` does so for
 pages behind a sign-in.
 
+### For everyone
+
+Every app keeps to the European rules for accessibility: WCAG 2.2, level AA.
+"Accessibility" in the design system of the docs
+(`apps/docs/docs/design/foundations/accessibility.md`) says what that asks of a
+part. `testOnPhones` checks the pages that it is given. `expectAccessible` and
+`expectKeyboard` of `packages/config/src/accessible-page.ts` check a window or a
+page behind a sign-in.
+
 ### What the screen says
 
 A page has its titles, its labels and what belongs to the person. A line that

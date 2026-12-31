@@ -1,4 +1,5 @@
 import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { studioPageHead } from "@shikanime-studio/foundation/head";
 import { AppSettings } from "@shikanime-studio/foundation/settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { DeviceNews } from "../components/preferences/DeviceNews";
@@ -9,6 +10,7 @@ import { SITE } from "../lib/config";
 /** Not under `/settings`, which is the account, for who is signed in. */
 export const Route = createFileRoute("/preferences")({
   component: PreferencesPage,
+  head: () => studioPageHead("settings", "Accounts"),
 });
 
 function PreferencesPage() {

@@ -9,11 +9,13 @@ import {
 import { Selector } from "@astryxdesign/core/Selector";
 import { useAtomValue } from "@effect/atom-react";
 import { PageShell, StudioPath } from "@shikanime-studio/design";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { pageHead } from "@shikanime-studio/foundation/head";
 import { TicketState, Whose } from "@shikanime-studio/support-sdk/contract";
 import { createFileRoute, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { TicketList } from "../components/tickets/TicketList";
-import { useWords } from "../i18n/messages";
+import { useWords, wordIn } from "../i18n/messages";
 import { ticketsAtom } from "../rpc/client";
 
 const isState = Schema.is(TicketState);
@@ -33,6 +35,7 @@ export const Route = createFileRoute("/inbox")({
   // Read with the cookies of the browser.
   ssr: "data-only",
   component: Inbox,
+  head: () => pageHead(wordIn(currentLanguage(), "inbox.title"), "Support"),
 });
 
 /**

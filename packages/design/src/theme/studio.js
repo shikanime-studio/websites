@@ -475,6 +475,16 @@ export const studioTheme = {
         color: "var(--color-text-primary)",
       },
     },
+    "avatar-fallback": {
+      base: {
+        color: "var(--color-text-primary)",
+      },
+    },
+    "segmented-control": {
+      base: {
+        backgroundColor: "var(--color-background-muted)",
+      },
+    },
     "segmented-control-item": {
       base: {
         fontFamily: "var(--font-family-code)",
@@ -482,6 +492,14 @@ export const studioTheme = {
         letterSpacing: "0.08em",
         textTransform: "uppercase",
         fontSize: "13px",
+      },
+    },
+    selector: {
+      "disabled:disabled": {
+        ":focus-within": {
+          outline: "2px solid var(--focus-outline-color)",
+          outlineOffset: "2px",
+        },
       },
     },
     tab: {
