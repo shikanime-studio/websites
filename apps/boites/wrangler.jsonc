@@ -38,10 +38,7 @@
       "bucket_name": "boites",
     },
   ],
-  // What everyone can keep together, 1 GiB. R2 is free up to 10 GB for all apps,
-  // so it grows to 8 GiB once the buckets of Transfert and Sorties are empty.
   "vars": {
-    "STUDIO_ROOM_BYTES": 1073741824,
     // Boites' own client of Google, in the same project there as Transfert's, so
     // that the files that one made stay in reach. It is no secret.
     "GOOGLE_CLIENT_ID": "822479462122-lrvf87c8kmfvhmi00fjl05o3u4ken13r.apps.googleusercontent.com",

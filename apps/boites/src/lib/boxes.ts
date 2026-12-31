@@ -275,7 +275,7 @@ export const quotaWithCredit = Effect.fnUntraced(function* (
   const free = yield* quotaFor(store, box);
   if (box.room === "none") return free;
   const paid = yield* store.creditRoomOf(box.owner);
-  return Math.max(free, Math.min(free + paid, store.mostOfAll));
+  return Math.max(free, Math.min(free + paid, yield* store.mostOfAll));
 });
 
 /** For who has a pass: what the owner keeps elsewhere is not their business. */

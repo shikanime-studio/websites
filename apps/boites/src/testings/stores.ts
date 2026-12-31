@@ -36,7 +36,7 @@ export const storeOf = (
   storages: { studio: r2Storage(env.BUCKET), google, ownOf },
   quotaOf: () => Effect.succeed(quota),
   creditRoomOf: () => Effect.succeed(creditRoom),
-  mostOfAll,
+  mostOfAll: Effect.succeed(mostOfAll),
 });
 
 let people = 0;
