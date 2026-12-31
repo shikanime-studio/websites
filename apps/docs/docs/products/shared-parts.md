@@ -48,6 +48,7 @@ flowchart LR
 | `packages/people`        | finds the people in a photo, and what of them is where                                       | Fade                                                              |
 | `packages/guide`         | brings the guide of an app into it, from Markdown                                            | Accounts, Fade, Links, Reiya, Sorties, Transfert         |
 | `packages/preview`       | shows files of any kind                                                                      | Fade, Transfert                                                   |
+| `packages/platform` | what an app needs of where it runs: a database, whoever has it | Fade, Links, soon every app with a database |
 | `packages/plugins`       | starts and stops the parts of an app while it runs                                           | Fade, soon                                                        |
 | `packages/flags`         | turns a feature on or off without a new deployment, and says what the plan of someone allows | every app with an API                                             |
 | `packages/email`         | writes an email and sends it once                                                            | Accounts, Transfert                                               |

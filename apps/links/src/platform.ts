@@ -1,6 +1,5 @@
-import type { Schema } from "./schema";
+import { openD1 } from "@shikanime-studio/platform/cloudflare";
 import { env } from "cloudflare:workers";
-import { drizzle } from "drizzle-orm/d1";
 
 /**
  * All that Links has from Cloudflare, under names that say what it is for.
@@ -13,7 +12,7 @@ export { tracing } from "cloudflare:workers";
 export const told: object = env;
 
 /** The database of this app. */
-export const openDatabase = () => drizzle<Schema>(env.DB);
+export const openDatabase = () => openD1(env.DB);
 
 /** How often something may be asked. */
 export const paces = {

@@ -104,7 +104,7 @@ What several tests need is written once, in a `testings` folder: `src/testings`
 for the tests beside the code, `tests/testings` for those of Playwright. A
 module there is named after what it gives (`people.ts`, `tokens.ts`). What a
 second workspace needs goes to `src/testings` of `packages/config`, with an
-entry of its own: `databaseInMemory`, `changeRows`. What one test needs stays in
+entry of its own: `migrated`, `changeRows`. What one test needs stays in
 it.
 
 Older helpers are a `<module>-fixture.ts` beside their module, until their

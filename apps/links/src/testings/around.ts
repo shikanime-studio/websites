@@ -1,10 +1,9 @@
 import type { Invitation } from "@shikanime-studio/sorties-sdk/invitation";
-import type { Db } from "../lib/links/database";
 import { Handles } from "@shikanime-studio/accounts-sdk/handles";
+import { Database } from "@shikanime-studio/platform";
 import { AppAway } from "@shikanime-studio/sdk/ask";
 import { Invitations } from "@shikanime-studio/sorties-sdk/invitation";
 import { Effect, Layer, Option } from "effect";
-import { Database } from "../lib/links/database";
 import { accounts, users } from "../schema";
 import { openDatabase } from "./database";
 
@@ -56,7 +55,7 @@ const sortiesOf = (around: Around) =>
       ),
   });
 
-async function arrive(db: Db, people: readonly string[]) {
+async function arrive(db: Database.Db, people: readonly string[]) {
   const times = { createdAt: new Date(0), updatedAt: new Date(0) };
   await db.insert(users).values(
     people.map((id) => ({
@@ -80,12 +79,12 @@ export async function linksWith(
   const db = openDatabase();
   await arrive(db, people);
   const world = Layer.mergeAll(
-    Layer.succeed(Database, db),
+    Layer.succeed(Database.Database, db),
     handlesOf(around),
     sortiesOf(around),
   );
   const run = <A, E>(
-    effect: Effect.Effect<A, E, Database | Handles | Invitations>,
+    effect: Effect.Effect<A, E, Database.Database | Handles | Invitations>,
   ) => Effect.runPromise(Effect.provide(effect, world));
   return { around, run };
 }
