@@ -194,6 +194,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Find people who agreed to it by their name, to invite them",
     "scope.sorties.about.read":
       "See your sorties about what this app shows, such as a convention",
+    "scope.sorties.files.send":
+      "See which sorties you are on, and send files to everyone on them",
     "scope.boites.files": "Keep your files, and open them",
     "preferences.pushFailed":
       "This browser refused to sign up for notifications. They may be switched off in its settings.",
@@ -398,6 +400,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Trouver par leur nom les personnes qui l'ont accepté, pour les inviter",
     "scope.sorties.about.read":
       "Voir vos sorties liées à ce que montre cette app, comme une convention",
+    "scope.sorties.files.send":
+      "Voir à quelles sorties vous participez, et envoyer des fichiers à leurs participants",
     "scope.boites.files": "Conserver vos fichiers et les ouvrir",
     "preferences.pushFailed":
       "Ce navigateur a refusé de s'abonner aux notifications. Elles sont peut-être désactivées dans ses réglages.",
@@ -597,6 +601,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.accounts.people.find": "同意した人を名前で探し、招待する",
     "scope.sorties.about.read":
       "このアプリのイベントなどについての、あなたの予定を見る",
+    "scope.sorties.files.send":
+      "あなたが参加する予定を見て、参加者全員にファイルを送る",
     "scope.boites.files": "あなたのファイルを保管し、開く",
     "preferences.pushFailed":
       "このブラウザーは通知の登録を拒否しました。ブラウザーの設定で無効になっている可能性があります。",

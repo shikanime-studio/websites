@@ -70,6 +70,7 @@ named after the app and what it lets others do.
 | `fade.projects.read`   | see the projects that a person shares in Fade        | Transfert     |
 | `fade.projects.make`   | make projects in Fade, and see and change those      | Sorties       |
 | `sorties.about.read` | see the sorties of a person that are about a thing of that app | Reiya |
+| `sorties.files.send` | see which sorties a person is on, and send files to everyone on one | No app yet |
 
 - It is asked apart from signing in, when someone first needs it.
 - The token names the one app it is for, and is refused by the others. It lasts
