@@ -3,7 +3,7 @@ import { StudioIconButton } from "@shikanime-studio/design";
 import { useAppHotkeys, useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { History, Search } from "lucide-react";
 import { useIsPhone } from "../../hooks/useIsPhone";
-import { usePanels } from "../../hooks/workspace/usePanels";
+import { useModal } from "../../hooks/useModal";
 import { useWords } from "../../i18n/messages";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { KeyAttribute } from "../../lib/pointing/whereabouts";
@@ -12,18 +12,11 @@ import { AskButton } from "../ask/AskButton";
 import { LayoutsButton } from "../layouts/LayoutsButton";
 
 /** The keys of the editor, as far as the window has room for them. */
-export function ToolBarActions({
-  onVersionsClick,
-}: {
-  onVersionsClick: () => void;
-}) {
+export function ToolBarActions() {
   const t = useWords();
   const hasEdits = !useAtomValue(isLoadingEditsAtom);
   const isPhone = useIsPhone();
-  const { panels, isShown } = usePanels();
-  const hasVersions = panels.some(
-    (panel) => panel.id === "versions" && isShown(panel),
-  );
+  const { setModal } = useModal();
   const openSearch = useAtomSet(isSearchingAtom);
   const { hotkey } = useAppHotkeys().search;
   const format = useFormatForDisplay();
@@ -45,15 +38,15 @@ export function ToolBarActions({
         />
       )}
       {!isPhone && <LayoutsButton />}
-      {/* Elsewhere it is a panel. */}
+      {/* Elsewhere these are panels. */}
       {isPhone && <AskButton />}
-      {(isPhone || !hasVersions) && (
+      {isPhone && (
         <StudioIconButton
           {...{ [KeyAttribute]: "versions" }}
           icon={<History />}
           label={t("panel.versions")}
           isDisabled={!hasEdits}
-          onClick={onVersionsClick}
+          onClick={() => setModal("versions")}
           size="sm"
           variant="ghost"
         />
