@@ -76,7 +76,9 @@ test("a page leads to its own file, to change it", async ({ page }) => {
 });
 
 test("a link in a page leads to the page it names", async ({ page }) => {
-  const { path } = await generated("The page", anyPage(/\]\(\.{1,2}\//));
+  // A link to a folder leads to GitHub, and only one to a file to a page.
+  const toFile = /\]\(\.{1,2}\/[^)#]*\.md/;
+  const { path } = await generated("The page", anyPage(toFile));
   await page.goto(addressOf(path));
   const links = page.locator(".prose a[href^='/']");
   const count = await links.count();
