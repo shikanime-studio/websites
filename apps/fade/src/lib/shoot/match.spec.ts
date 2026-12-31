@@ -1,6 +1,6 @@
 import type { Places } from "./match";
 import { color, light } from "@shikanime-studio/images";
-import { applyPlugin } from "@shikanime-studio/images/plugin-fixture";
+import { applyPlugin } from "@shikanime-studio/images/testings/plugin";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";

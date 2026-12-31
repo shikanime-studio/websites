@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { studioHead } from "./head";
+import { pageHead, studioHead } from "./head";
 
 const tags = fc.array(
   fc.dictionary(fc.constantFrom("name", "content", "rel", "href"), fc.string()),
@@ -36,6 +36,18 @@ describe("the head of an app", () => {
           given.links,
         );
         expect(meta.slice(meta.length - given.meta.length)).toEqual(given.meta);
+      }),
+    );
+  });
+});
+
+describe("the head of a page", () => {
+  it("says the page first, and then the app", async () => {
+    await fc.assert(
+      fc.property(fc.string(), fc.string(), (title, app) => {
+        const [tag] = pageHead(title, app).meta;
+        expect(tag?.title.startsWith(title)).toBe(true);
+        expect(tag?.title.endsWith(app)).toBe(true);
       }),
     );
   });

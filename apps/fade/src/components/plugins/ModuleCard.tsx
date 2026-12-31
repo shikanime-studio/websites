@@ -44,7 +44,7 @@ export function ModuleCard({ shown, asked }: ModuleCardProps) {
         />
       )}
       <div className="flex flex-col gap-1 px-2 py-1.5">
-        <div className={`flex items-center gap-2 ${isOff ? "opacity-60" : ""}`}>
+        <div className={`flex items-center gap-2 ${isOff ? "opacity-80" : ""}`}>
           <Icon aria-hidden className="h-4 w-4 shrink-0" />
           <Link
             className="focus-visible:after:ring-primary min-w-0 truncate font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2"

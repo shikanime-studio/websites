@@ -1,9 +1,6 @@
-import type { RafFixture } from "../../../../packages/images/src/codec/raf/raf-fixture";
+import type { RafFixture } from "@shikanime-studio/images/testings/raf";
 import { expect, test } from "@playwright/test";
-import {
-  buildRaf,
-  XTrans,
-} from "../../../../packages/images/src/codec/raf/raf-fixture";
+import { buildRaf, XTrans } from "@shikanime-studio/images/testings/raf";
 import {
   colorsAt,
   enter,

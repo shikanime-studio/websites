@@ -50,9 +50,11 @@ export function StudioApps({
 /** The name of the app, which is the key to the list. */
 function AppsKey({ current }: { current: string }) {
   const words = useStudioWords();
+  // All that is shown, for who says the name of a key to press it.
+  const name = current === studioSite.name ? current : `Shikanime ${current}`;
   return (
     <button
-      aria-label={`${current}: ${words.changeApp}`}
+      aria-label={`${name}: ${words.changeApp}`}
       className="studio-apps__key"
       popoverTarget="studio-apps"
       type="button"

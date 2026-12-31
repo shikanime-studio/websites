@@ -34,7 +34,7 @@ const nameOf = (files: string[], way: Case): Linter.Config => ({
   rules: { "files/name": ["error", way] },
 });
 
-/** How files are called, by the folder they are in. See `AGENTS.md`. */
+/** How files are called, by the folder they are in. See `apps/AGENTS.md`. */
 const named: Linter.Config[] = [
   nameOf(
     ["src/{lib,rpc,i18n,workers,data,scripts,testings}/**/*.{ts,tsx}"],
@@ -78,7 +78,8 @@ const components: Linter.Config[] = [
         "error",
         {
           selector: "Program",
-          message: "Put it in the folder of its subject, as AGENTS.md says.",
+          message:
+            "Put it in the folder of its subject. See .claude/skills/add-component/SKILL.md.",
         },
       ],
     },
@@ -109,7 +110,7 @@ const says: Linter.Config = {
 
 /**
  * What fails is never dropped unseen. A workspace takes this once it follows:
- * see "What goes wrong" in `AGENTS.md`.
+ * see the skill `handle-errors`.
  */
 export const failureLint: Linter.Config = {
   files: ["src/**/*.{ts,tsx}"],
@@ -120,7 +121,7 @@ export const failureLint: Linter.Config = {
 
 /**
  * What an app decides stands in one place. A workspace takes this once it
- * follows: see "What an app decides" in `AGENTS.md`.
+ * follows: see the skill `add-setting`.
  */
 export const choicesLint: Linter.Config = {
   files: ["src/**/*.{ts,tsx}"],
@@ -131,7 +132,7 @@ export const choicesLint: Linter.Config = {
 
 /**
  * One file knows who runs an app. An app takes this once it follows: see "Where
- * an app runs" in `AGENTS.md`.
+ * an app runs" in `.claude/skills/add-setting/SKILL.md`.
  */
 export const platformLint: Linter.Config = {
   files: ["src/**/*.{ts,tsx}"],
@@ -238,7 +239,7 @@ export function studioLint(...more: Array<Linter.Config | Lint>): Lint {
   return [...codeRules, ...common, ...more.flat()];
 }
 
-/** The rules of a package. See "Packages" in `AGENTS.md`. */
+/** The rules of a package. See the skill `write-package`. */
 export function packageLint(...more: Linter.Config[]): Lint {
   return studioLint(...effectStyle, ...more);
 }

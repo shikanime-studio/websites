@@ -656,12 +656,25 @@
       color: var(--color-text-primary);
     }
 
+    .astryx-avatar-fallback {
+      color: var(--color-text-primary);
+    }
+
+    .astryx-segmented-control {
+      background-color: var(--color-background-muted);
+    }
+
     .astryx-segmented-control-item {
       font-family: var(--font-family-code);
       font-weight: 500;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       font-size: 13px;
+    }
+
+    .astryx-selector.disabled:focus-within {
+      outline: 2px solid var(--focus-outline-color);
+      outline-offset: 2px;
     }
 
     .astryx-tab {

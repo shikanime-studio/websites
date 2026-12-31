@@ -12,7 +12,7 @@ export const directSetting: Rule.RuleModule = {
     schema: [],
     messages: {
       direct:
-        "Read it with Config, in src/lib/config.ts or src/lib/secrets.ts. See “Settings and secrets” in AGENTS.md.",
+        "Read it with Config, in src/lib/config.ts or src/lib/secrets.ts. See .claude/skills/add-setting/SKILL.md.",
     },
   },
   create: (context) => {

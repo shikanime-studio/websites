@@ -15,11 +15,11 @@ import {
 import { RpcServer } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { anyPeople } from "../engine/graph/people-fixture";
 import { DrawFailed } from "../errors";
+import { anyPeople } from "../testings/people";
+import { connectPorts } from "../testings/port";
 import { ImageRpcs } from "./contract";
 import { PhotoEngine } from "./photo-engine";
-import { connectPorts } from "./port-fixture";
 
 const source = { file: new File([], "photo.jpg"), mimeType: "image/jpeg" };
 

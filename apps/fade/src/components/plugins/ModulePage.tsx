@@ -3,6 +3,7 @@ import type { ModulesAsked } from "./ModuleFrame";
 import { StudioPageHeader } from "@shikanime-studio/design";
 import { useDraft } from "../../hooks/making/useMaking";
 import { useModules } from "../../hooks/plugins/useModules";
+import { useTabTitle } from "../../hooks/plugins/useTabTitle";
 import { useWords } from "../../i18n/messages";
 import { subjectOf } from "../../lib/making/drafts";
 import { triedOf } from "../../lib/plugins/modules";
@@ -37,6 +38,7 @@ export function ModulePage({ id, asked }: ModulePageProps) {
 
 function Shown({ shown, asked }: { shown: ShownModule; asked: ModulesAsked }) {
   const { module, name, stopped } = shown;
+  useTabTitle(name);
   const draft = useDraft(module.id);
   const tried = draft?.tried ?? triedOf(module);
   // Nobody makes more of one that the studio stopped.

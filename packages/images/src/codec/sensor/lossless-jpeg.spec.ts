@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { buildLosslessJpeg } from "../../testings/lossless-jpeg";
 import { readLosslessJpeg } from "./lossless-jpeg";
-import { buildLosslessJpeg } from "./lossless-jpeg-fixture";
 
 /** All bits of a value are used, so that every difference can come up. */
 const picture = fc

@@ -1,4 +1,5 @@
-import { Effect, ErrorReporter, Exit, Schema, Tracer } from "effect";
+import type { WorkerTracing } from "./internal/worker-tracer";
+import { Effect, ErrorReporter, Exit, Schema, Struct, Tracer } from "effect";
 import * as fc from "fast-check";
 import { expect, it, vi } from "vitest";
 import { layerWorker } from "./telemetry";
@@ -9,9 +10,13 @@ class NameTaken extends Schema.TaggedError<NameTaken>()("NameTaken", {
 }) {}
 
 /** What a Worker would have logged and traced while this ran. */
-async function watch(effect: Effect.Effect<unknown, unknown>) {
+async function watch(
+  effect: Effect.Effect<unknown, unknown>,
+  given?: WorkerTracing,
+) {
   const lines: { by: string; line: unknown }[] = [];
-  const { tracing, spans, request } = tracingInMemory();
+  const { spans, request, ...inMemory } = tracingInMemory();
+  const tracing = given ?? inMemory.tracing;
   const spies = (["debug", "info", "warn", "error"] as const).map((by) =>
     vi.spyOn(console, by).mockImplementation((line: unknown) => {
       lines.push({ by, line });
@@ -255,6 +260,25 @@ it("marks the request of a page that failed, and no other", async () => {
         const isWrong = level === "error";
         expect(request.status).toBe(isWrong ? "error" : "unset");
         expect(request.exceptions).toHaveLength(isWrong ? 1 : 0);
+      },
+    ),
+  );
+});
+
+it("still logs, and fails nothing, where a runtime knows no active span", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.constantFrom(...levels),
+      names,
+      async ([by, log], word) => {
+        const { tracing } = tracingInMemory();
+        const older = Struct.omit(tracing, ["getActiveSpan"]);
+        const { exit, lines } = await watch(
+          log(word, new Error(word)).pipe(Effect.withSpan(word)),
+          older as WorkerTracing,
+        );
+        expect(Exit.isSuccess(exit)).toBe(true);
+        expect(lines).toMatchObject([{ by, line: { level: by } }]);
       },
     ),
   );

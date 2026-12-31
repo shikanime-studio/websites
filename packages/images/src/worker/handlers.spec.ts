@@ -4,7 +4,7 @@ import { RpcTest } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { ModelTagId } from "../codec/exif/exif";
-import { buildTiff } from "../codec/exif/exif-fixture";
+import { buildTiff } from "../testings/exif";
 import { ImageRpcs } from "./contract";
 import { Darkroom } from "./darkroom";
 import { handlersLayer } from "./handlers";

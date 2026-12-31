@@ -4,6 +4,7 @@ import { Schema } from "effect";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { anyPlace, anyReshape, anyReshapeStroke } from "../../testings/reshape";
 import { ReshapeStrokeSchema } from "../graph/overlay";
 import {
   addMoves,
@@ -16,7 +17,6 @@ import {
   sourceOf,
   takenPlaceOf,
 } from "./reshape";
-import { anyPlace, anyReshape, anyReshapeStroke } from "./reshape-fixture";
 
 const side = fc.integer({ min: 400, max: 4000 });
 const photos = fc.record({ width: side, height: side });

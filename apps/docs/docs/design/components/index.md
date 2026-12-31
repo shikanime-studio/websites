@@ -20,6 +20,7 @@ with its code, its options, and when to use it. Import them from
 | [Hero](./hero.md) | the opening of a front page |
 | [Panel](./panel.md) | one part of a page, with its label |
 | [Tiles](./tiles.md) | panels that people drag, fold and resize |
+| [Graph](./graph.md) | steps with branches, which people move |
 | [Facts](./facts.md) | what is known of a thing, line by line |
 | [Cells](./cells.md) | a title and a few words each, side by side |
 | [Status](./status.md) | a light, and the word for it |

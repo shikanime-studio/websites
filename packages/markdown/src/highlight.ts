@@ -2,9 +2,19 @@ import type { HastPluginDefinition } from "satteri";
 import { Effect } from "effect";
 import { bundledLanguages, codeToHast, codeToHtml } from "shiki";
 
-/** Both at once: the browser takes the one of the page's theme. */
+/** The studio's own grey for text, as that of comments is too faint. */
+const grey = "var(--color-text-secondary)";
+
+/**
+ * Both at once: the browser takes the one of the page's theme. The usual light
+ * one is too faint on the ground of the studio's code (WCAG AA).
+ */
 const colors = {
-  themes: { light: "github-light", dark: "github-dark" },
+  themes: { light: "github-light-high-contrast", dark: "github-dark" },
+  colorReplacements: {
+    "github-light-high-contrast": { "#66707b": grey },
+    "github-dark": { "#6a737d": grey },
+  },
   defaultColor: "light-dark()",
 } as const;
 

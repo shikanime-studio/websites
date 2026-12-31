@@ -23,6 +23,8 @@ in takes `animate-fade-in`, and what rises from the foot of a phone takes
 ## Rules
 
 - Never add a `duration-*` with a number.
-- Only blink what is running right now.
+- Only blink what is running right now, and only twice.
+- What moves by itself rests within five seconds, unless it says that one has to
+  wait. See [Accessibility](./accessibility.md).
 - Everything stops for people who ask their device for less motion. The
   variables do it, so use them.

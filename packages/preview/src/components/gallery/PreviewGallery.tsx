@@ -12,6 +12,10 @@ const styles = stylex.create({
   button: { backgroundColor: "rgb(0 0 0 / 50%)" },
 });
 
+/** What is written on a picture: the name of the file, and its size. */
+const captionOf = ({ name, size }: PreviewFile, locale: string) =>
+  `${name} · ${FileSize.format(size, locale)}`;
+
 interface PreviewGalleryProps {
   files: readonly PreviewFile[];
   /** Wire it to the state of a `PreviewLightbox` over the same files. */
@@ -43,14 +47,14 @@ export function PreviewGallery({
         // eslint-disable-next-line react/index-key
         <li className="relative" key={index}>
           <button
-            aria-label={words.previewOf(file.name)}
+            aria-label={words.previewOf(captionOf(file, locale))}
             className="bg-surface relative block aspect-square w-full cursor-pointer overflow-hidden"
             onClick={() => onOpen(index)}
             type="button"
           >
             <FileThumbnail file={file} />
-            <span className="absolute inset-x-0 bottom-0 truncate bg-black/50 px-1.5 py-1 text-left text-xs text-white">
-              {`${file.name} · ${FileSize.format(file.size, locale)}`}
+            <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-1.5 py-1 text-left text-xs text-white">
+              {captionOf(file, locale)}
             </span>
           </button>
           {onRemove ? (

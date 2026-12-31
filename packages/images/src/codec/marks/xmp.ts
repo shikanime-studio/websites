@@ -239,90 +239,129 @@ interface Around {
   readonly names: Names;
 }
 
+type Reading = {
+  -readonly [Key in keyof Omit<XmpPacket, "written" | "end">]: XmpPacket[Key];
+} & { readonly written: Map<string, Written> };
+
+/** Two apps would each go by another one, so nothing is said twice. */
+function say({ written }: Reading, name: string, value: Written) {
+  if (written.has(name)) throw damaged(`"${name}" is said twice`);
+  written.set(name, value);
+}
+
+const isDescription = (name: string, outer: Around | undefined) =>
+  name === `${Rdf}Description` && outer?.name === `${Rdf}RDF`;
+
+/** Whether what is next in these tags is a value about the file. */
+const holdsValues = (around: readonly Around[]) =>
+  isDescription(around.at(-1)?.name ?? "", around.at(-2));
+
+/** The attributes of a tag by their full names. */
+const namedAttributesOf = ({ tag, names }: Around) =>
+  Array.from(
+    tag.attributes,
+    ([key, attribute]) =>
+      // Without a prefix it belongs to its tag, and to no namespace.
+      [key.includes(":") ? fullName(names, key) : key, attribute] as const,
+  );
+
+/** Keeps where the first description is, which new values are put in. */
+function holdIn(reading: Reading, { tag, names }: Around) {
+  if (reading.opening !== null) return;
+  const { start, end, name, kind } = tag;
+  reading.opening = start + 1 + name.length;
+  reading.names = names;
+  reading.holder = { start, end, name, isEmpty: kind === "empty" };
+}
+
+function sayAttributes(
+  reading: Reading,
+  attributes: ReturnType<typeof namedAttributesOf>,
+) {
+  for (const [key, { value, raw, start, end }] of attributes) {
+    const isProperty = !key.startsWith(Rdf) && !key.startsWith(Xmlns);
+    if (!isProperty || !key.includes(":")) continue;
+    say(reading, key, {
+      ...{ kind: "attribute", value, raw },
+      whole: { start, end },
+    });
+  }
+}
+
+/** The value between two tags. With a tag inside it is a list or a structure. */
+function elementBetween(xml: string, opened: Tag, closed: Tag): Written {
+  const raw = { start: opened.end, end: closed.start };
+  const text = xml.slice(raw.start, raw.end);
+  const isPlain = !text.includes("<");
+  return {
+    ...{ kind: "element", raw: isPlain ? raw : null },
+    whole: { start: opened.start, end: closed.end },
+    value: isPlain ? unescape(text.trim()) : "",
+  };
+}
+
+function readOpening(reading: Reading, around: Around[], tag: Tag) {
+  const outer = around.at(-1);
+  const names = namesIn(outer?.names ?? KnownNames, tag);
+  const opened: Around = { tag, name: fullName(names, tag.name), names };
+  const attributes = namedAttributesOf(opened);
+  if (isDescription(opened.name, outer)) {
+    holdIn(reading, opened);
+    sayAttributes(reading, attributes);
+  }
+  if (tag.kind === "empty") {
+    const { start, end } = tag;
+    const value = { kind: "element", raw: null, value: "" } as const;
+    if (holdsValues(around)) {
+      say(reading, opened.name, { ...value, whole: { start, end } });
+    }
+    return;
+  }
+  if (around.length === Deepest) throw damaged("It is too deep");
+  around.push(opened);
+}
+
+function readClosing(
+  reading: Reading,
+  around: Around[],
+  xml: string,
+  tag: Tag,
+) {
+  const opened = around.pop();
+  if (opened?.tag.name !== tag.name) {
+    throw damaged(`"${tag.name}" ends where it did not start`);
+  }
+  if (!holdsValues(around)) return;
+  say(reading, opened.name, elementBetween(xml, opened.tag, tag));
+}
+
 function read(xml: string): XmpPacket {
   if (xml.length > Longest) throw damaged("It is too long");
-  const written = new Map<string, Written>();
-  const say = (name: string, value: Written) => {
-    // Two apps would each go by another one.
-    if (written.has(name)) throw damaged(`"${name}" is said twice`);
-    written.set(name, value);
+  const reading: Reading = {
+    ...{ written: new Map(), opening: null },
+    ...{ holder: null, names: KnownNames },
   };
-  let opening: XmpPacket["opening"] = null;
-  let holder: Holder | null = null;
-  let openingNames = KnownNames;
   /** The tags around, from the outside. */
   const around: Around[] = [];
-  let hasRoot = false;
-  let [first, last] = [0, 0];
-
+  let first: number | undefined;
+  let last = 0;
   for (const tag of tagsOf(xml)) {
-    if (!hasRoot) first = tag.start;
     last = tag.end;
     if (tag.kind === "close") {
-      const opened = around.pop();
-      if (opened?.tag.name !== tag.name) {
-        throw damaged(`"${tag.name}" ends where it did not start`);
-      }
-      const isValue =
-        around.at(-1)?.name === `${Rdf}Description` &&
-        around.at(-2)?.name === `${Rdf}RDF`;
-      if (isValue) {
-        const raw = { start: opened.tag.end, end: tag.start };
-        const text = xml.slice(raw.start, raw.end);
-        // With a tag inside it is a list or a structure.
-        const isPlain = !text.includes("<");
-        say(opened.name, {
-          ...{ kind: "element", raw: isPlain ? raw : null },
-          whole: { start: opened.tag.start, end: tag.end },
-          value: isPlain ? unescape(text.trim()) : "",
-        });
-      }
+      readClosing(reading, around, xml, tag);
       continue;
     }
-    const outer = around.at(-1);
-    if (!outer && hasRoot) throw damaged("It ends more than once");
-    hasRoot = true;
-    const names = namesIn(outer?.names ?? KnownNames, tag);
-    const name = fullName(names, tag.name);
-    const attributes = Array.from(
-      tag.attributes,
-      ([key, attribute]) =>
-        // Without a prefix it belongs to its tag, and to no namespace.
-        [key.includes(":") ? fullName(names, key) : key, attribute] as const,
-    );
-    if (name === `${Rdf}Description` && outer?.name === `${Rdf}RDF`) {
-      if (opening === null) {
-        opening = tag.start + 1 + tag.name.length;
-        openingNames = names;
-        const { start, end } = tag;
-        const isEmpty = tag.kind === "empty";
-        holder = { start, end, name: tag.name, isEmpty };
-      }
-      for (const [key, { value, raw, start, end }] of attributes) {
-        const isProperty = !key.startsWith(Rdf) && !key.startsWith(Xmlns);
-        if (!isProperty || !key.includes(":")) continue;
-        say(key, { kind: "attribute", value, raw, whole: { start, end } });
-      }
+    if (around.length === 0 && first !== undefined) {
+      throw damaged("It ends more than once");
     }
-    if (tag.kind === "empty") {
-      const isValue =
-        outer?.name === `${Rdf}Description` &&
-        around.at(-2)?.name === `${Rdf}RDF`;
-      if (isValue) {
-        const { start, end } = tag;
-        const whole = { start, end };
-        say(name, { kind: "element", raw: null, whole, value: "" });
-      }
-      continue;
-    }
-    if (around.length === Deepest) throw damaged("It is too deep");
-    around.push({ tag, name, names });
+    first ??= tag.start;
+    readOpening(reading, around, tag);
   }
   if (around.length > 0) throw damaged("It ends too early");
-  if (!hasRoot) throw damaged("There is nothing in it");
+  if (first === undefined) throw damaged("There is nothing in it");
   const outside = xml.slice(0, first) + xml.slice(last);
   if (!isRoom(outside)) throw damaged("There is text around it");
-  return { written, opening, holder, names: openingNames, end: last };
+  return { ...reading, end: last };
 }
 
 /** All that is needed to change a packet without writing it anew. */

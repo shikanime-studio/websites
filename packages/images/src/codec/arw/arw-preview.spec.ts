@@ -1,10 +1,10 @@
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { buildTiff, wrapJpeg } from "../exif/exif-fixture";
+import { buildArw } from "../../testings/arw";
+import { buildTiff, wrapJpeg } from "../../testings/exif";
 import { JpegDataView } from "../img";
 import { readRawPreview } from "../preview";
-import { buildArw } from "./arw-fixture";
 
 const Orientation = 0x0112;
 const photo = {

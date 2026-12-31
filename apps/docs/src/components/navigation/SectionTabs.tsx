@@ -17,7 +17,7 @@ export function SectionTabs({
       {tabs.map(({ path, label, short, icon }) => (
         <RouterLink
           aria-current={path === section ? "page" : undefined}
-          aria-label={label}
+          aria-label={short ? `${short}: ${label}` : label}
           className="studio-tab"
           href={addressOf(path)}
           key={path}

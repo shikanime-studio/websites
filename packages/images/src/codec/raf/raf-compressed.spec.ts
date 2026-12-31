@@ -1,6 +1,8 @@
-import type { CompressedFixture } from "./raf-compressed-fixture";
+import type { CompressedFixture } from "../../testings/raf-compressed";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { XTrans } from "../../testings/raf";
+import { compressPixels } from "../../testings/raf-compressed";
 import { patternOf } from "../sensor/sensor";
 import {
   guessEven,
@@ -11,8 +13,6 @@ import {
   readCompressedPixels,
   XTransOrder,
 } from "./raf-compressed";
-import { compressPixels } from "./raf-compressed-fixture";
-import { XTrans } from "./raf-fixture";
 
 const viewOf = ({ buffer, byteOffset, byteLength }: Uint8Array) =>
   new DataView(buffer, byteOffset, byteLength);

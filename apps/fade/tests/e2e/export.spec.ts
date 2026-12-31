@@ -2,9 +2,9 @@ import type { Locator, Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { readLayers } from "@shikanime-studio/images/testings/photoshop";
+import { readTiff } from "@shikanime-studio/images/testings/tiff";
 import * as fc from "fast-check";
-import { readLayers } from "../../../../packages/images/src/output/photoshop-fixture";
-import { readTiff } from "../../../../packages/images/src/output/tiff-fixture";
 import { bitmapFile } from "./chart";
 import {
   addStep,

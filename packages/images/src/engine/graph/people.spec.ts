@@ -2,6 +2,7 @@ import type { PhotoPart } from "./people";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyPeople } from "../../testings/people";
 import {
   coverOfPeople,
   FaceParts,
@@ -11,7 +12,6 @@ import {
   outlinesOf,
   PhotoParts,
 } from "./people";
-import { anyPeople } from "./people-fixture";
 
 const someParts = fc.subarray([...PhotoParts]);
 const anyone = fc.option(fc.nat({ max: 5 }));

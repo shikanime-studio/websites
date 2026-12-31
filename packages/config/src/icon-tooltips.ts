@@ -77,8 +77,8 @@ export function testIconTooltips(...addresses: readonly string[]) {
   }) => {
     await page.goto(addresses[0] ?? "/");
     const bubble = page.getByRole("tooltip").filter({ visible: true });
-    // The logo is the first thing in the header of every app.
-    const logo = page.getByRole("banner").getByRole("link").first();
+    // The first leads past the header, and the logo comes next.
+    const logo = page.getByRole("banner").getByRole("link").nth(1);
     await expect(async () => {
       await logo.blur();
       await page.keyboard.press("Tab");
