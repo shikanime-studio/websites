@@ -247,7 +247,7 @@ const en = {
   "failed.transfertFull":
     "Your transfers hold as much as they can. Remove some, or wait for some to expire.",
   "failed.studioFull":
-    "Transfert is full at the moment. Try again in a few days, when older links have expired.",
+    "The service is out of capacity. Try again in a few days, when older links have expired.",
   "failed.unfit.guests":
     "Invite at most 20 people, each with a full email address.",
   "failed.unfit.other":
@@ -516,7 +516,7 @@ const fr: Record<keyof typeof en, string> = {
   "failed.transfertFull":
     "Vos envois ont atteint leur limite. Retirez-en, ou attendez qu'ils expirent.",
   "failed.studioFull":
-    "Transfert est plein pour le moment. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
+    "Le service est saturé. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
   "failed.unfit.guests":
     "Invitez 20 personnes au plus, chacune avec une adresse e-mail complète.",
   "failed.unfit.other":
@@ -779,7 +779,7 @@ const ja: Record<keyof typeof en, string> = {
   "failed.transfertFull":
     "送信中のファイルが上限に達しています。取り消すか、期限切れをお待ちください。",
   "failed.studioFull":
-    "現在、Transfert の容量がいっぱいです。古いリンクの期限が切れる数日後にもう一度お試しください。",
+    "サービスの容量が上限に達しています。古いリンクの期限が切れる数日後にもう一度お試しください。",
   "failed.unfit.guests":
     "招待は 20 人までです。それぞれ正しいメールアドレスを入力してください。",
   "failed.unfit.other":

@@ -38,7 +38,8 @@ const module = (page: Page, name: string) =>
   page
     .getByRole("list", { name: "Modules" })
     .getByRole("listitem", { name, exact: true });
-const sent = (page: Page) => page.getByRole("list", { name: "What you sent" });
+const sent = (page: Page) =>
+  page.getByRole("list", { name: "What you shared" });
 const checks = (page: Page) =>
   page.getByRole("list", { name: "Checked just now" });
 
@@ -52,6 +53,9 @@ async function signIn(page: Page, name: string) {
     page.getByRole("banner").getByRole("button", { name }),
   ).toBeVisible();
 }
+
+const forEveryone = (page: Page) =>
+  page.getByRole("radio", { name: /^The marketplace/ }).check();
 
 /** Someone else, on another device. */
 async function visitor(browser: Browser) {
@@ -81,8 +85,10 @@ test("an effect is shared, looked at, added by others, and stopped", async ({
       await page.goto("/modules");
       await page.getByRole("link", { name: "Share your own" }).click();
       // Everyone sees the page, and what is needed to send.
+      await forEveryone(page);
       await expect(button(page, "Send for review")).toBeDisabled();
       await signIn(page, person.name);
+      await forEveryone(page);
       await expect(
         page.getByRole("textbox", { name: /^Your name/ }),
       ).toHaveValue(person.name);
@@ -220,6 +226,126 @@ test("an effect is shared, looked at, added by others, and stopped", async ({
   }
 });
 
+test("an effect is given to a friend by its link", async ({
+  browser,
+  context,
+  page,
+}) => {
+  const { person, first, second, about, tag, reason } = await generated(
+    "a case",
+    cases,
+  );
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const accounts = await answerForAccounts(person, "admin");
+  try {
+    let link = "";
+    await test.step("its author shares it, without a tag or a review", async () => {
+      await openFolder(page, [camera]);
+      await enter(page, "Effects");
+      await button(page, "Add effect").click();
+      await page.getByRole("menuitem", { name: "Example: halftone" }).click();
+      await expect(page.getByText("The effect is this code.")).toBeVisible();
+      await page.goto("/modules/send");
+      await signIn(page, person.name);
+      await page
+        .getByRole("textbox", { name: "Name", exact: true })
+        .fill(first);
+      await page.getByRole("textbox", { name: /^What it does/ }).fill(about);
+      await button(page, "Share").click();
+      await expect(sent(page)).toContainText("Anyone with the link can add");
+      await sent(page)
+        .getByRole("button", { name: `Link to ${first}` })
+        .click();
+      await expect(sent(page)).toContainText("Copied!");
+      link = await page.evaluate(() => navigator.clipboard.readText());
+    });
+
+    const friend = await visitor(browser);
+    const opened = friend.getByRole("article");
+    await test.step("a friend tries it and adds it", async () => {
+      await friend.goto("/modules");
+      await expect(module(friend, first)).toHaveCount(0);
+      await friend.goto(link);
+      await expect(opened).toContainText("Not reviewed");
+      await expect(opened).toContainText(about);
+      await expect(opened).toContainText(`By ${person.name}`);
+      await expect(opened.getByRole("slider").first()).toBeVisible();
+      await button(friend, `Add ${first}`).click();
+      await expect(friend.getByRole("switch")).toBeChecked();
+      await friend.reload();
+      await expect(friend.getByRole("switch")).toBeChecked();
+      await expect(opened).toContainText("Not reviewed");
+    });
+
+    await test.step("a friend reports it, and an admin can look at it", async () => {
+      await friend
+        .getByRole("banner")
+        .getByRole("button", { name: "Sign in" })
+        .click();
+      await opened.getByRole("button", { name: /^Report/ }).click();
+      const words = friend.getByRole("dialog");
+      await words.getByRole("textbox", { name: "What is wrong" }).fill(reason);
+      await words.getByRole("button", { name: /^Report/ }).click();
+      await expect(words).toBeHidden();
+      await page.goto("/modules/review");
+      const one = page
+        .getByRole("list", { name: "Reported" })
+        .getByRole("listitem")
+        .filter({ hasText: reason });
+      await expect(one.getByRole("link", { name: first })).toHaveAttribute(
+        "href",
+        new URL(link).pathname,
+      );
+      await one.getByRole("button", { name: /^Nothing/ }).click();
+      await expect(one).toHaveCount(0);
+    });
+
+    await test.step("on the marketplace, its link stays the same", async () => {
+      await page.goto("/modules/send");
+      await page
+        .getByRole("textbox", { name: "Name", exact: true })
+        .fill(second);
+      await forEveryone(page);
+      await page
+        .getByRole("group", { name: "Tags" })
+        .getByRole("button", { name: tagName(tag), exact: true })
+        .click();
+      await button(page, "Send for review").click();
+      await expect(sent(page)).toContainText("The link leads to version 1.");
+      await page.goto("/modules/review");
+      const waiting = page.getByRole("listitem", { name: second, exact: true });
+      await waiting.getByRole("link", { name: second }).click();
+      await button(page, `Accept ${second}`).click();
+      await expect(waiting).toHaveCount(0);
+      await friend.goto(link);
+      await expect(opened).toContainText(`By ${person.name}`);
+      await expect(opened).not.toContainText("Not reviewed");
+      await page.goto("/modules/send");
+      await expect(
+        page.getByRole("radio", { name: /^Anyone with the link/ }),
+      ).toBeDisabled();
+    });
+
+    await test.step("its author takes it away", async () => {
+      await button(page, `Take ${second} away`).click();
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: `Take ${second} away` })
+        .click();
+      await expect(sent(page)).toContainText("You took it away.");
+      const late = await visitor(browser);
+      await late.goto(link);
+      await expect(late.getByText("There is no module here")).toBeVisible();
+      await friend.reload();
+      await expect(friend.getByRole("switch")).toBeChecked();
+      await late.context().close();
+    });
+    await friend.context().close();
+  } finally {
+    accounts.close();
+  }
+});
+
 test.describe("on a phone", () => {
   test.use(phone());
 
@@ -254,6 +380,7 @@ test.describe("on a phone", () => {
       await choose(page, "What you share", `${second}, a preset`);
       await expect(page).toHaveURL(new RegExp(presets[1]!.id));
       await page.reload();
+      await forEveryone(page);
       await page.getByRole("textbox", { name: /^What it does/ }).fill(about);
       await page
         .getByRole("group", { name: "Tags" })
@@ -269,6 +396,16 @@ test.describe("on a phone", () => {
         .getByRole("button", { name: `Take ${second} away` })
         .click();
       await expect(sent(page)).toContainText("You took it away.");
+
+      // By link it needs no tag, and its author sees what others see.
+      await page.getByRole("radio", { name: /^Anyone with the link/ }).check();
+      await button(page, "Share").click();
+      await expect(sent(page)).toContainText("Anyone with the link can add");
+      await page.goto(`/modules/${presets[1]!.id}`);
+      const opened = page.getByRole("article", { name: second });
+      await expect(opened).toContainText("Not reviewed");
+      await expect(button(page, `Add ${second}`)).toBeVisible();
+      await expectFitForPhone(page);
 
       // They are no admin, so what others sent is not for them.
       await page.goto("/modules/review");

@@ -3,8 +3,10 @@ import type { AccountsClient } from "@shikanime-studio/sdk/accounts-client";
 import type { Access } from "@shikanime-studio/sdk/scopes";
 import type { StudioUser } from "@shikanime-studio/sdk/session";
 import type { Settings } from "@shikanime-studio/std";
+import type { OutOfCapacity } from "@shikanime-studio/std/out-of-capacity";
 import type { BetterAuthPlugin } from "better-auth";
 import type { DB } from "better-auth/adapters/drizzle";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { i18n } from "@better-auth/i18n";
 import { en, fr, ja } from "@better-auth/i18n/locales";
 import { languageCookieName } from "@shikanime-studio/design/i18n/cookie";
@@ -22,7 +24,12 @@ import {
   Visited,
   Visitor,
 } from "@shikanime-studio/sdk/session";
+import {
+  capacityAnswer,
+  capacityIn,
+} from "@shikanime-studio/std/out-of-capacity";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { isAPIError } from "better-auth/api";
 import { genericOAuth } from "better-auth/plugins";
 import { Effect, Layer, Redacted } from "effect";
 import { signInFailedPage } from "../failure-code";
@@ -152,6 +159,32 @@ function withRetryAfter(answer: Response): Response {
   return new Response(answer.body, { status: 429, headers });
 }
 
+/** What one request to Better Auth met, which its answer does not say. */
+const meeting = new AsyncLocalStorage<{ met: OutOfCapacity | null }>();
+
+/** What Better Auth logs by itself without this, and what is noted here. */
+function noteFailure(
+  error: unknown,
+  { logger }: { logger: { error: (message: string, error: unknown) => void } },
+): void {
+  const isRefusal =
+    isAPIError(error) && error.status !== "INTERNAL_SERVER_ERROR";
+  if (isRefusal) return;
+  logger.error(error instanceof Error ? error.name : "", error);
+  const met = capacityIn(error, Date.now());
+  const place = meeting.getStore();
+  if (place && met) place.met = met;
+}
+
+/** Answers with `ask`, or says that the service is out of capacity. */
+async function orCapacity(ask: () => Promise<Response>): Promise<Response> {
+  const place: { met: OutOfCapacity | null } = { met: null };
+  const answer = await meeting.run(place, ask);
+  return answer.status >= 500 && place.met !== null
+    ? capacityAnswer(place.met, Date.now())
+    : answer;
+}
+
 /**
  * What a sign-in server of the studio is told, whichever way people sign in.
  * With `accounts`, they come in with their account of the Accounts Center.
@@ -193,7 +226,10 @@ export function studioAuth<
     baseURL: site,
     // Better Auth's own page is in English only. Every app has this one, which
     // is `SignInFailed`.
-    onAPIError: { errorURL: `${site}${signInFailedPage}` },
+    onAPIError: {
+      errorURL: `${site}${signInFailedPage}`,
+      onError: noteFailure,
+    },
     advanced: {
       cookiePrefix: cookiePrefixOf(site),
       ipAddress,
@@ -218,7 +254,7 @@ export interface AuthServer {
  */
 export function studioIdentity(connect: () => AuthServer) {
   const answer = async ({ request }: { request: Request }) =>
-    withRetryAfter(await connect().handler(request));
+    withRetryAfter(await orCapacity(() => connect().handler(request)));
 
   /** Who sent these headers, or null for someone who is not signed in. */
   const userOf = async (headers: Headers): Promise<StudioUser | null> => {
@@ -227,7 +263,13 @@ export function studioIdentity(connect: () => AuthServer) {
   };
 
   const asking = (headers: Readonly<Record<string, string>>) =>
-    Effect.tryPromise(() => userOf(new Headers(Object.entries(headers))));
+    Effect.tryPromise(() => userOf(new Headers(Object.entries(headers)))).pipe(
+      // They may well be signed in: this is not for them to put right.
+      Effect.tapError((error) => {
+        const met = capacityIn(error, Date.now());
+        return met === null ? Effect.void : Effect.die(met);
+      }),
+    );
 
   return {
     /** For the route `/api/auth/$`. */

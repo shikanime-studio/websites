@@ -73,6 +73,7 @@ true, so a change to that in any app comes with a change to the page.
 | `src/routes/`                              | the addresses: the page and the legal pages in each language |
 | `src/data/pages.ts`                        | every page that the build writes                             |
 | `src/data/sections.ts`                     | the sections that the header leads to                        |
+| `src/platform.ts` | all that comes from Cloudflare |
 | `src/i18n/messages.ts`                     | the texts in English, French and Japanese                    |
 | `src/components/navigation/SiteHeader.tsx` | the header                                                   |
 | `src/hooks/useSectionOnShow.ts`            | the section on show                                          |

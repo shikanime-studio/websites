@@ -1,4 +1,5 @@
 import type {
+  HastParentContent,
   HastPluginDefinition,
   HastPluginInput,
   MdastPluginInput,
@@ -60,15 +61,35 @@ export const frontOf = Effect.fnUntraced(function* (
 export const titleOf = (source: string): string | undefined =>
   heading.exec(source.replace(front, ""))?.[1];
 
-/** Gives each heading an id of its own, and remembers it. */
+const tableBox = (name = "Table"): HastParentContent => ({
+  type: "element",
+  tagName: "div",
+  properties: {
+    className: ["prose__table"],
+    role: "group",
+    ariaLabel: name,
+    tabIndex: 0,
+  },
+  children: [],
+});
+
+/**
+ * Gives each heading an id of its own, and remembers it. A table comes in a box
+ * that scrolls when it is too wide, also with a keyboard, so it needs a name:
+ * that of the heading above it.
+ */
 function namedHeadings() {
   const idOf = headingIds();
   const headings: Heading[] = [];
   const plugin: HastPluginDefinition = {
     name: "heading-ids",
     element: {
-      filter: levels,
+      filter: [...levels, "table"],
       visit(node, context) {
+        if (node.tagName === "table") {
+          context.wrapNode(node, tableBox(headings.at(-1)?.text));
+          return;
+        }
         const text = context.textContent(node);
         const id = idOf(text);
         headings.push({ depth: levels.indexOf(node.tagName) + 1, id, text });

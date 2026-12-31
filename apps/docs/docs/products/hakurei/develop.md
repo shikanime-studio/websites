@@ -57,6 +57,7 @@ page.
 | `src/components/terms/`    | what the game promises                        |
 | `src/components/closing/`  | the state of the game, and the notices        |
 | `src/assets/parts/`        | the styles of each of these                   |
+| `src/platform.ts` | all that comes from Cloudflare |
 | `src/lib/danmaku.ts`       | the shapes and the paths of the bullets       |
 | `src/lib/duel.ts`          | the rules of the turn                         |
 

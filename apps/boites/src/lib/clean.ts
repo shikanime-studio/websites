@@ -1,27 +1,18 @@
 import type { Unavailable } from "@shikanime-studio/vfs";
 import type { Store } from "./store";
 import { and, isNotNull, isNull, lt, sql } from "drizzle-orm";
-import { Effect } from "effect";
+import { Duration, Effect } from "effect";
 import { boxes, entries, uploads } from "../schema";
 import { attempt } from "./attempt";
-import { DaysInBin } from "./bin/days-left";
 import { dropUnneeded, eraseDropped } from "./contents";
-import { asKept, Day } from "./store";
+import { asKept } from "./store";
 import { eraseGivenUp } from "./uploads";
 
-/** After this an upload was given up. */
-export const UPLOAD_DAYS = 2;
-/** How long an upload that arrived is remembered, to be asked for again. */
-export const ARRIVED_DAYS = 30;
-
-/** A Worker has a time to live. What is left waits for the next day. */
-const Rounds = 20;
-
-/** Again until nothing is left. */
-const untilNone = (some: Effect.Effect<number, Unavailable>) =>
+/** Again until nothing is left, or for that many rounds. */
+const untilNone = (some: Effect.Effect<number, Unavailable>, rounds: number) =>
   Effect.gen(function* () {
     let total = 0;
-    for (let round = 0; round < Rounds; round++) {
+    for (let round = 0; round < rounds; round++) {
       const done = yield* some;
       if (done === 0) break;
       total += done;
@@ -31,10 +22,10 @@ const untilNone = (some: Effect.Effect<number, Unavailable>) =>
 
 /** Once a day: what was deleted long ago, given up, or is needed no more. */
 export const clean = Effect.fnUntraced(function* (store: Store) {
-  const { db } = store;
+  const { db, policy } = store;
   const now = Date.now();
-  const ago = (days: number) => new Date(now - days * Day);
-  const old = sql`deleted_at < ${asKept(now - DaysInBin * Day)}`;
+  const before = (span: Duration.Duration) => now - Duration.toMillis(span);
+  const old = sql`deleted_at < ${asKept(before(policy.binKeptFor))}`;
   yield* attempt(() =>
     db.batch([
       db
@@ -44,7 +35,7 @@ export const clean = Effect.fnUntraced(function* (store: Store) {
           and(
             isNull(uploads.finishedAt),
             isNull(uploads.cancelledAt),
-            lt(uploads.createdAt, ago(UPLOAD_DAYS)),
+            lt(uploads.createdAt, new Date(before(policy.uploadGivenUpAfter))),
           ),
         ),
       db
@@ -52,7 +43,7 @@ export const clean = Effect.fnUntraced(function* (store: Store) {
         .where(
           and(
             isNotNull(uploads.finishedAt),
-            lt(uploads.finishedAt, ago(ARRIVED_DAYS)),
+            lt(uploads.finishedAt, new Date(before(policy.uploadKeptFor))),
           ),
         ),
       // Devices that have not heard of these by now have to start again.
@@ -67,7 +58,7 @@ export const clean = Effect.fnUntraced(function* (store: Store) {
     ]),
   );
   return {
-    uploads: yield* untilNone(eraseGivenUp(store)),
-    contents: yield* untilNone(eraseDropped(store)),
+    uploads: yield* untilNone(eraseGivenUp(store), policy.cleaningRounds),
+    contents: yield* untilNone(eraseDropped(store), policy.cleaningRounds),
   };
 });

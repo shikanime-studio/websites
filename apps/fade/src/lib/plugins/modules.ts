@@ -109,6 +109,8 @@ interface Listing {
   readonly presets?: readonly Preset[];
   readonly parts?: readonly PartModule[];
   readonly market?: readonly ListedPlugin[];
+  /** One that someone has the link of. */
+  readonly linked?: ListedPlugin | undefined;
 }
 
 /**
@@ -188,19 +190,30 @@ export function listModules({
   effects = [],
   presets = [],
   parts = [],
-  market = listedPlugins,
+  market: listed = listedPlugins,
+  linked,
 }: Listing): readonly Module[] {
+  // The marketplace has the last word on what it has too.
+  const market =
+    linked && !listed.some(({ id }) => id === linked.id)
+      ? [...listed, linked]
+      : listed;
   const addresses = createAddresses(presets);
-  const here = [
+  const added = [
     ...effects.map(effectModule(addresses, market)),
     ...presets.flatMap(presetModule(addresses, market)),
     ...actions.map(actionModule(addresses, market)),
   ];
+  /** A preset of one's own has no page, so its link shows what others see. */
+  const isLinked = (id: string): boolean =>
+    id === linked?.id && !added.some((one) => one.id === id);
   return [
-    ...here,
+    ...added,
     ...toolModules,
     ...ownPresetModules,
-    ...market.filter(({ id }) => !addresses.isTaken(id)).map(newModule),
+    ...market
+      .filter(({ id }) => !addresses.isTaken(id) || isLinked(id))
+      .map(newModule),
     ...parts,
   ];
 }
