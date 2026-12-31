@@ -1,10 +1,10 @@
 import type { KnownPerson } from "@shikanime-studio/sorties-sdk/contract";
-import type { Db } from "../database";
 import type { PeoplePolicy } from "../policy";
+import { Database } from "@shikanime-studio/platform";
 import { and, desc, eq, ne, or } from "drizzle-orm";
 import { Effect } from "effect";
 import * as schema from "../../schema";
-import { added, Database } from "../database";
+import { added } from "../database";
 import { parseGuests } from "../sortie/sharing";
 
 type Known = typeof KnownPerson.Type;
@@ -21,7 +21,7 @@ const isRunBy = (userId: string) =>
 
 /** Those with an account who are on the sorties that `userId` runs. */
 const joinedOn = (
-  db: Db,
+  db: Database.Db,
   table: typeof schema.sortieAttendees | typeof schema.sortieCast,
   { userId, mostLookedAt }: Looking,
 ) =>
@@ -40,7 +40,7 @@ const joinedOn = (
     .orderBy(desc(added(table)))
     .limit(mostLookedAt);
 
-const invitedTo = (db: Db, { userId, mostLookedAt }: Looking) =>
+const invitedTo = (db: Database.Db, { userId, mostLookedAt }: Looking) =>
   db
     .select({ guests: schema.sorties.guests })
     .from(schema.sorties)
@@ -79,7 +79,7 @@ export const knownPeople = Effect.fnUntraced(function* (
   userId: string,
   policy: PeoplePolicy,
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const looking = { userId, ...policy };
   const [[me], attendees, cast, invited] = yield* Effect.promise(() =>
     Promise.all([

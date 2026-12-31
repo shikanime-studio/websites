@@ -1,13 +1,14 @@
 import type { Seated } from "./live-answers";
 import { refusalOfSocket } from "@shikanime-studio/std/web-socket";
-import { DurableObject, env } from "cloudflare:workers";
+// eslint-disable-next-line platform/host-import -- The room is a part of the host.
+import { DurableObject } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { Effect, Layer, ManagedRuntime, Option } from "effect";
+import { askRoom, openDatabase } from "../../platform";
 import * as schema from "../../schema";
 import { identity } from "../auth";
 import { LIVE_POLICY, PAGE_POLICY } from "../config";
 import { membersOf } from "../database";
-import { createD1Database } from "../db";
 import { decided } from "../decided";
 import { Teller } from "../news/news";
 import { tell } from "../news/tell";
@@ -20,7 +21,7 @@ import { LiveRoom, makeRoom } from "./room";
 const policy = Effect.runSync(decided(roomPolicy));
 
 const sortieOf = async (token: string) => {
-  const [sortie] = await createD1Database()
+  const [sortie] = await openDatabase()
     .select()
     .from(schema.sorties)
     .where(eq(schema.sorties.shareToken, token))
@@ -38,7 +39,7 @@ async function seatedBy(
     sortieOf(token),
   ]);
   if (!user || !sortie) return null;
-  const members = await membersOf(createD1Database(), sortie);
+  const members = await membersOf(openDatabase(), sortie);
   const others = members.flatMap(({ id }) => (id === user.id ? [] : [id]));
   return others.length < members.length ? { user, sortie, others } : null;
 }
@@ -104,5 +105,5 @@ export async function answerLive(request: Request): Promise<Response | null> {
   // An object is made for whatever is asked, so it has to be a real sortie.
   const sortie = await sortieOf(token.value);
   if (!sortie) return new Response(null, { status: 404 });
-  return env.LIVE_POSITIONS.getByName(sortie.id).fetch(request);
+  return askRoom(sortie.id, request);
 }

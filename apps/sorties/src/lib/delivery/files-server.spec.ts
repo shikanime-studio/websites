@@ -1,6 +1,7 @@
 // @vitest-environment node
 import type { Caller } from "@shikanime-studio/sdk/caller";
 import type { SentFile } from "@shikanime-studio/transfert-sdk/transfer";
+import { Database } from "@shikanime-studio/platform";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import {
@@ -15,7 +16,6 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { openDatabase } from "../../testings/database";
-import { Database } from "../database";
 import { Teller } from "../news/news";
 import { FILES_HASH } from "../sortie/sharing";
 import { answerFiles } from "./files-server";
@@ -98,7 +98,7 @@ async function studio(
   /** Who was told, each time. */
   const told: Array<readonly string[]> = [];
   const services = Layer.mergeAll(
-    Layer.succeed(Database, db),
+    Layer.succeed(Database.Database, db),
     Layer.succeed(Teller, (to) =>
       Effect.sync(() => {
         told.push(to);
