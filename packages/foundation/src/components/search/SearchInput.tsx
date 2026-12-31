@@ -2,19 +2,25 @@ import {
   CommandPaletteInput,
   useCommandPaletteContext,
 } from "@astryxdesign/core/CommandPalette";
-import { useEffect, useRef, useState } from "react";
-import { useWords } from "../../i18n/messages";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 /**
  * Where the search is typed. It looks for the next thing once it has found the
  * last one: looking at every key piles up updates in the palette, until React
  * drops one, and a letter with it.
  */
-export function SearchInput() {
-  const t = useWords();
+export function SearchInput({
+  hint,
+  known,
+}: {
+  hint: string;
+  /** All that can be found now, to look again once there is more of it. */
+  known: string;
+}) {
   const context = useCommandPaletteContext();
   const [typed, setTyped] = useState("");
   const isTakenRef = useRef(false);
+  const searchedRef = useRef(known);
   const isBehind = context?.isBusy || context?.search !== typed;
 
   useEffect(() => {
@@ -31,9 +37,18 @@ export function SearchInput() {
     context.onClose();
   }, [context, typed]);
 
+  const lookAgain = useEffectEvent(() => {
+    context?.setSearch(context.search);
+  });
+  useEffect(() => {
+    if (searchedRef.current === known || context?.isBusy) return;
+    searchedRef.current = known;
+    lookAgain();
+  }, [known, context?.isBusy]);
+
   return (
     <CommandPaletteInput
-      placeholder={t("search.hint")}
+      placeholder={hint}
       value={typed}
       onValueChange={(value) => {
         setTyped(value);

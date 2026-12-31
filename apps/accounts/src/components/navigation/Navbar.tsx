@@ -3,6 +3,7 @@ import { useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useOwnDevice } from "../../hooks/useOwnDevice";
 import { usePages } from "../../hooks/usePages";
 import { SITE } from "../../lib/config";
+import { SearchedAccount } from "../search/SearchedAccount";
 
 export function Navbar() {
   useOwnDevice();
@@ -14,6 +15,7 @@ export function Navbar() {
       accountsSite={SITE}
       app="accounts"
       home={home}
+      searched={SearchedAccount}
       links={pages}
       onAccount={() => void navigate({ to: "/settings" })}
       settings="/preferences"

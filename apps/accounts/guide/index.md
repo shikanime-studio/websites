@@ -31,6 +31,13 @@ An app reads your name, your picture and your email. The first time, Accounts
 asks whether the app may. An app that wants to do something in another one for
 you, such as sending files, asks for that apart.
 
+## Find anything
+
+Press the magnifier at the top, or `Ctrl`+`K` (`⌘`+`K` on a Mac), and write a
+part of a name. It finds a page, a setting or a part of your account, such as
+where you're signed in. A line on the page shows where it is. `Enter` takes you
+there. On a phone, press the name of the app, then **Search**.
+
 ## Good to know
 
 - There is no password to choose. Google is the only way in.

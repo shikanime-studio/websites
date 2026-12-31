@@ -68,7 +68,7 @@ export const ShortcutNames: Readonly<Record<ShortcutId, MessageKey>> = {
   pick: "rating.pick",
   reject: "rating.reject",
   unmark: "shortcut.unmark",
-  search: "fade.search",
+  search: "shortcut.search",
   chooseAll: "chosen.all",
   copyEdits: "copy",
   pasteEdits: "copy.pasteEdits",

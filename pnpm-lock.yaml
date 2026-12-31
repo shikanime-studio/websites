@@ -1997,6 +1997,9 @@ importers:
       '@shikanime-studio/vfs':
         specifier: workspace:*
         version: link:../vfs
+      '@tanstack/react-hotkeys':
+        specifier: catalog:runtime
+        version: 1.1.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@tanstack/react-router':
         specifier: catalog:runtime
         version: 1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8)

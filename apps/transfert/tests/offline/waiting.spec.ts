@@ -7,6 +7,7 @@ import {
   someoneNew,
   visit,
 } from "@shikanime-studio/config/offline-tests";
+import { expectPointed, goTo } from "@shikanime-studio/config/studio-search";
 import { limits } from "@shikanime-studio/flags/plans";
 import * as fc from "fast-check";
 import { run, server } from "./people";
@@ -165,6 +166,12 @@ test("a connection that goes in the middle loses nothing", async ({
   await expect(
     page.getByRole("button", { name: `Copy the link to ${first}` }),
   ).toHaveCount(0);
+
+  // The server knows of it by now, and the search shows where it waits.
+  await page.reload();
+  await goTo(page, first, first);
+  const row = waitingIn(page).locator("[data-link]");
+  await expectPointed(page, row, "chosen");
 
   isLost = false;
   await page.reload();

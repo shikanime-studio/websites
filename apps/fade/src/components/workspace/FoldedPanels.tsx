@@ -16,7 +16,7 @@ import {
 } from "../../hooks/workspace/useTabScroll";
 import { useWords } from "../../i18n/messages";
 import { useTitles } from "../../i18n/titles";
-import { FoldedAttribute } from "../../lib/pointing/whereabouts";
+import { FoldedAttribute } from "../../lib/pointing/marks";
 import { hasRoomForNames, nameIn } from "../../lib/workspace/panel-atoms";
 
 /** A folded space: a title in a column, and in a row an icon for each panel. */

@@ -693,6 +693,17 @@ a.studio-cell:hover {
   }
 }
 
+/* On a phone the search is behind the app's name. */
+.studio-header__search {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .studio-header__search {
+    display: contents;
+  }
+}
+
 .studio-header__menu {
   display: flex;
   align-items: center;
@@ -1069,6 +1080,16 @@ a.studio-cell:hover {
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
+}
+
+/* One that does something, and leads nowhere. */
+button.studio-apps__link {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
 .studio-apps__link + .studio-apps__link {

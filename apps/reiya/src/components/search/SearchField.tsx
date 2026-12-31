@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 
 /** Searches everything, and shows what the address already searches for. */
-export function SearchField({ size = "md" }: { size?: "sm" | "md" }) {
+export function SearchField() {
   const t = useWords();
   const navigate = useNavigate();
   const searched = useRouterState({
@@ -45,7 +45,6 @@ export function SearchField({ size = "md" }: { size?: "sm" | "md" }) {
         label={t("search.label")}
         onChange={setQuery}
         placeholder={t("search.placeholder")}
-        size={size}
         startIcon={<Search aria-hidden className="size-4" />}
         value={query}
         width="100%"

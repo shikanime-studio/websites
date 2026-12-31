@@ -35,6 +35,13 @@ A sortie is over once its date has passed. Nobody has to say so.
 Google only tells Sorties *when* someone is busy, not why. Leaving a sortie
 deletes what was read for it.
 
+## Find anything
+
+Press the magnifier at the top, or `Ctrl`+`K` (`⌘`+`K` on a Mac), and write a
+part of a name. It finds a sortie, a page or a setting. A line on the page shows
+where it is. `Enter` takes you there. On a phone, press the name of the app,
+then **Search**.
+
 ## Notifications
 
 The bell tells you about dates and files of your sorties, and about

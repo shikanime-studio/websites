@@ -1,7 +1,12 @@
-import type { Box, Point } from "../workspace/grid-boxes";
+import type { Box } from "./whereabouts";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { shared } from "./whereabouts";
+
+interface Point {
+  readonly x: number;
+  readonly y: number;
+}
 
 const boxes: fc.Arbitrary<Box> = fc.record({
   left: fc.integer({ min: -50, max: 50 }),

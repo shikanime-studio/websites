@@ -5,7 +5,7 @@ import { WandSparkles } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { isAskOpenAtom } from "../../lib/ask/ask-atoms";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
-import { KeyAttribute } from "../../lib/pointing/whereabouts";
+import { KeyAttribute } from "../../lib/pointing/marks";
 
 /**
  * Opens the field to ask for an edit in, and closes it again. A phone has no

@@ -1,6 +1,8 @@
+import type { Whereabouts } from "@shikanime-studio/foundation/pointing";
 import type { PreviewFile } from "@shikanime-studio/preview";
 import type { Found } from "../search/names";
 import type { ShownFile } from "./folder";
+import { page } from "@shikanime-studio/foundation/pointing";
 import { isWaiting } from "@shikanime-studio/vfs";
 
 /** Whether a file or folder waits on this device, and Boites has it not. */
@@ -45,3 +47,18 @@ export function previewOf(file: ShownFile, held?: File): PreviewFile {
     downloadUrl: address,
   };
 }
+
+/** Marks a file on the page by what Boites calls it, for the search to point at. */
+export const EntryAttribute = "data-entry";
+
+/** Where on the page something is: itself, or the folder that leads to it. */
+export const whereabouts = ({ entry, path }: Found): Whereabouts => {
+  const way = path.map(({ id }) => id);
+  return [
+    entry.kind === "folder"
+      ? page(folderAddress([...way, entry.id]))
+      : { by: EntryAttribute, id: entry.id },
+    ...way.map((_, at) => page(folderAddress(way.slice(0, way.length - at)))),
+    page("/"),
+  ];
+};

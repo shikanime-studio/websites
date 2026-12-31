@@ -6,8 +6,9 @@ position: 2
 
 The bar on top of every app has one order: the logo, the name of the app and its
 pages. Then come the keys, in groups: the app's own, what the studio has to tell
-([the warning sign](./attention.md) while something is wrong, and the bell), how
-it looks and works (theme, language, settings), and who is signed in.
+([the warning sign](./attention.md) while something is wrong, the search and
+the bell), how it looks and works (theme, language, settings), and who is
+signed in.
 
 ```example
 StudioHeader
@@ -34,6 +35,9 @@ StudioHeader
 - Give it the same `links` on every page, so that nothing moves or goes away.
 - It adds the key of the settings itself. It opens the theme, the language and
   the way to all settings, so neither has a key of its own.
+- `search` adds the key of the search. On a phone there is no room for it, so it
+  is the first line behind the name of the app. `AppHeader` brings the search
+  itself: an app only says what can be found in it.
 - Every icon in it is 16 px, whatever size it was given.
 - It adds **Home** itself, so `links` never has the first page.
 - The name of the app opens the list of all apps, from
