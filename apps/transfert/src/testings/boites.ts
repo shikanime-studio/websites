@@ -26,6 +26,8 @@ export class TestBoites {
   isAway = false;
   /** What it keeps, by the id that it was asked with. */
   readonly kept = new Map<string, readonly string[]>();
+  /** What was erased for good, by its id. */
+  readonly erased: (string | undefined)[] = [];
   readonly #box = crypto.randomUUID();
   readonly #sizes: ReadonlyMap<string, number>;
 
@@ -76,6 +78,12 @@ export class TestBoites {
             ? Effect.succeed({ token: `pass-${id}`, lasts: 1000 })
             : Effect.fail(new Denied()),
         ),
+      ),
+    erase: ({ id }) =>
+      this.#answer(
+        Effect.sync(() => {
+          this.erased.push(id);
+        }),
       ),
     letGo: ({ id }) =>
       this.#answer(

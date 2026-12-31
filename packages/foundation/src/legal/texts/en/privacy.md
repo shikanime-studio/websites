@@ -85,9 +85,12 @@ you added and used, and when, until your account is deleted.
   open the link sees them.
 - Photos that you bring from Fade to send, in your browser alone, until you send
   them or for a day. After that they are erased the next time you open Transfert.
-- Copies of the files that you choose from [Boites](#boites) to send, as of any
-  other file. Transfert only opens your files there once you let it, and changes
+- Which files you choose from [Boites](#boites) to send. They stay in Boites,
+  which keeps them as they were until the link ends, also if you change or delete
+  them. Transfert only opens your files there once you let it, and changes
   nothing in them.
+- Files from your device that are more than 100 MiB together are kept in your
+  Boites in place of Transfert, once you let it, until the link ends.
 - The email addresses that you have a link sent to, until the link is gone. Each
   gets your name, your address, the name and the message of the link, and no word
   of the others. Only you see the list.

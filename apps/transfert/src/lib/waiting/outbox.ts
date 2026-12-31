@@ -92,7 +92,7 @@ const server: TransferServer = {
 const sending = Effect.runSync(
   SubscriptionRef.make<SendingProgress | null>(null),
 );
-const report = (progress: SendingProgress) =>
+export const report = (progress: SendingProgress) =>
   Effect.runSync(SubscriptionRef.set(sending, progress));
 
 /** How far the files are that were sent last, or null before any were. */
@@ -113,11 +113,14 @@ export const outbox = studioOutbox({
   session,
 });
 
-/** For a browser that keeps nothing: sent now, or not at all. */
-export const sendNowAtom = runtime.fn<{
-  transfer: SendFilesType;
-  files: readonly Blob[];
-}>()(({ transfer, files }) =>
+interface SentNow {
+  readonly transfer: SendFilesType;
+  /** Those of the device. */
+  readonly files: readonly Blob[];
+}
+
+/** Sent now, or not at all. */
+export const sendNow = ({ transfer, files }: SentNow) =>
   sendFiles(
     server,
     () => Effect.succeed(files),
@@ -126,5 +129,7 @@ export const sendNowAtom = runtime.fn<{
     Effect.catchTag("NoAnswer", () => Effect.fail(new ChangeLost())),
     Effect.andThen(invalidate([transfersKey])),
     Effect.as("sent" as const),
-  ),
-);
+  );
+
+/** For a browser that keeps nothing. */
+export const sendNowAtom = runtime.fn<SentNow>()(sendNow);

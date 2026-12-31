@@ -67,14 +67,12 @@ function SentFiles({
 
 /** Picks files, says what they are, sends them, then gives the link to them. */
 export function TransfertForm({
-  maxBytes,
   arrived,
 }: {
-  maxBytes: number;
   /** What another app handed over to be sent. */
   arrived: Handed | null;
 }) {
-  const form = useTransfertForm(maxBytes, arrived);
+  const form = useTransfertForm(arrived);
   const { phase, picked, draft, handed, add } = form;
   const isChoosing = phase._tag === "Idle" || phase._tag === "Chosen";
   const isOver = useDroppedFiles((files) => {
@@ -90,7 +88,6 @@ export function TransfertForm({
           <ChosenFiles
             draft={draft}
             files={picked}
-            maxBytes={maxBytes}
             onAdd={add}
             onDraft={form.setDraft}
             onRemove={form.remove}

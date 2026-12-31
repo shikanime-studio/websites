@@ -226,6 +226,15 @@ sequenceDiagram
 - **A zip is made here**, so it has a limit: 100 MiB, and 40 files from Boites.
   Past that, the files are saved one by one.
 
+### Large files of the device
+
+What is chosen on the device and is more than 100 MiB together goes the same way.
+The page puts it in a folder of the sender's Boites, makes the link, and erases
+the folder, also when the link could not be made. Boites then has the files for
+the link alone, and frees their room once it ends. They go at once or not at all,
+as the browser may have no room to keep them until there is a connection. See
+`src/lib/boites/passing.ts`.
+
 Letting go and showing files are asked in the name of Transfert itself, with the
 permission `boites.own`.
 
