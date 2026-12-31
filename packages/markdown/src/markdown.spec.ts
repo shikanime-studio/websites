@@ -50,6 +50,22 @@ describe("a page", () => {
     );
   });
 
+  it("has each table in a box that a keyboard can scroll, named by the heading above", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.array(words, { minLength: 1 }), async (titles) => {
+        const { html } = await render(
+          titles
+            .map((title) => `## ${title}\n\n| ${title} |\n| --- |\n| one |\n`)
+            .join("\n"),
+        );
+        const boxes = html.matchAll(
+          /<div class="prose__table" role="group" aria-label="([^"]*)" tabindex="0">\s*<table>/g,
+        );
+        expect(Array.from(boxes, ([, name]) => name)).toEqual(titles);
+      }),
+    );
+  });
+
   it("is summed up by its first paragraph, without its marks", async () => {
     await fc.assert(
       fc.asyncProperty(words, words, words, async (title, first, second) => {
