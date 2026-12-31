@@ -380,6 +380,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Makeup: "Makeup hue",
       "Face shape": "Jaw width",
       "Body shape": "Hip width",
+      Fill: "Paint a part to fill",
       Backdrop: "Darker below",
       "Noise reduction": "Color noise",
       Presence: "Clarity",
