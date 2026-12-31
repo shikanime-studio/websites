@@ -2,7 +2,6 @@ import type { Scope } from "effect";
 import type { TgpuRoot, TgpuTextureView } from "typegpu";
 import type { LensProfile } from "../codec/sensor/lens-profile";
 import type { Drawing } from "../output/drawing";
-import type { Resize } from "../output/resize";
 import type { AddedEffect } from "./added/added-effect";
 import type { Chosen } from "./chosen-plugins";
 import type { Painter } from "./graph/drawing";
@@ -32,7 +31,6 @@ import {
   NoGpu,
   OutOfGpuMemory,
 } from "../errors";
-import { longEdgeOf } from "../output/resize";
 import { addedIn, toRenderPlugin, trialsOf } from "./added/added-effect";
 import { choosePlugins } from "./chosen-plugins";
 import { createDrawing } from "./graph/drawing";
@@ -166,7 +164,8 @@ export interface LayerDrawing {
 
 /** How a photo is drawn for a file. */
 export interface DeliverOptions extends DrawnWith {
-  readonly resize: Resize;
+  /** The most pixels that it may have along its longest side. */
+  readonly longEdge: number;
 }
 
 export interface RenderOptions extends DrawnWith {
@@ -640,10 +639,9 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
   function plan(
     photo: LoadedPhoto,
     asked: Graph,
-    options: DrawnWith & Pick<RenderOptions, "view">,
-    longEdgeFor: (size: Size) => number,
+    options: DeliverOptions & Pick<RenderOptions, "view">,
   ) {
-    const { view } = options;
+    const { view, longEdge } = options;
     const chosen = choose(asked, options);
     const { graph, plugins } = chosen;
     const frame = framingOf(graph, plugins, photo);
@@ -652,7 +650,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       : fitSize(
           frame.size.width,
           frame.size.height,
-          Math.min(longEdgeFor(frame.size), largestSide),
+          Math.min(longEdge, largestSide),
         );
     const area = clampArea(view ?? { left: 0, top: 0, ...whole }, whole);
     const scale = whole.width / frame.size.width;
@@ -680,11 +678,8 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     asked: Graph,
     options: RenderOptions,
   ): Promise<Frame> {
-    const { longEdge, histogram, scopes = [], maskOf } = options;
-    const { chosen, area, placement } = plan(
-      ...([photo, asked, options] as const),
-      () => longEdge,
-    );
+    const { histogram, scopes = [], maskOf } = options;
+    const { chosen, area, placement } = plan(photo, asked, options);
     const { graph, plugins } = chosen;
     const { whole, area: drawn } = placement;
     const { width, height } = area;
@@ -741,12 +736,10 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
   async function drawKept(
     photo: LoadedPhoto,
     asked: Graph,
-    { resize, ...options }: DeliverOptions,
+    options: DeliverOptions,
     layer?: DrawnLayer,
   ) {
-    const { chosen, placement } = plan(photo, asked, options, (size) =>
-      longEdgeOf(size, resize),
-    );
+    const { chosen, placement } = plan(photo, asked, options);
     // A file takes far more memory than the screen.
     memory.forget();
     pool.resize(placement.whole.width, placement.whole.height);

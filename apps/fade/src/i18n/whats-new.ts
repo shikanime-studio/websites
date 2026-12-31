@@ -24,6 +24,7 @@ import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
 import hand from "../../whats-new/images/hand.webp";
 import layers from "../../whats-new/images/layers.webp";
+import size from "../../whats-new/images/size.webp";
 import sortie from "../../whats-new/images/sortie.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
@@ -133,6 +134,31 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Choose the size of an export with one press",
+        text: "In Export, press Full, 2048 or 1080, or type how many pixels the longest side should have. More options are back under it, in the same panel.",
+      },
+      fr: {
+        title: "Choisissez la taille d'un export d'une pression",
+        text: "Dans Export, appuyez sur Max, 2048 ou 1080, ou écrivez combien de pixels doit avoir le grand côté. Plus d'options est de retour juste en dessous, dans le même panneau.",
+      },
+      ja: {
+        title: "書き出しのサイズをワンタップで",
+        text: "「書き出し」で「原寸」「2048」「1080」のどれかを押すか、長辺のピクセル数を入力します。「その他のオプション」は、すぐ下の同じパネルに戻りました。",
+      },
+    },
+    picture: {
+      src: size,
+      alt: {
+        en: "Export, with 2048 chosen as the size, and More options under it",
+        fr: "L'export, avec 2048 choisi comme taille, et Plus d'options en dessous",
+        ja: "書き出し。サイズに2048が選ばれ、その下に「その他のオプション」",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Your edits save themselves beside your photos",
         text: "When you edit a photo from a folder on your computer, Fade saves the finished photo as a TIFF beside it. Other apps can open that file. Copy the folder to another computer, make a project of it in Fade, and all your edits are there too.",
       },
@@ -218,15 +244,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Everything around the photo is a panel",
-        text: "Ask has a tab beside Versions, so the photo keeps its size when you open it. In the Library, the photos have a tab too. Export has three panels: the kind of file, more options, and Export to. Drag any of them where you like it.",
+        text: "Ask has a tab beside Versions, so the photo keeps its size when you open it. In the Library, the photos have a tab too. Export has two panels: the kind of file, and Export to. Drag any of them where you like it.",
       },
       fr: {
         title: "Tout autour de la photo est un panneau",
-        text: "Demander a son onglet à côté des versions : la photo garde sa taille quand vous l'ouvrez. Dans la Galerie, les photos ont aussi leur onglet. L'export a trois panneaux : le type de fichier, plus d'options, et Exporter vers. Faites glisser chacun où vous voulez.",
+        text: "Demander a son onglet à côté des versions : la photo garde sa taille quand vous l'ouvrez. Dans la Galerie, les photos ont aussi leur onglet. L'export a deux panneaux : le type de fichier, et Exporter vers. Faites glisser chacun où vous voulez.",
       },
       ja: {
         title: "写真のまわりはすべてパネルに",
-        text: "「依頼」は「バージョン」の横のタブになり、開いても写真の大きさは変わりません。ライブラリの写真にもタブがつきました。書き出しは、ファイルの種類、その他のオプション、「書き出し先」の3つのパネルです。どれも好きな場所へドラッグできます。",
+        text: "「依頼」は「バージョン」の横のタブになり、開いても写真の大きさは変わりません。ライブラリの写真にもタブがつきました。書き出しは、ファイルの種類と「書き出し先」の2つのパネルです。どれも好きな場所へドラッグできます。",
       },
     },
     picture: {

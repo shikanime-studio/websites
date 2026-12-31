@@ -124,6 +124,18 @@ test("the hand beside the arrow", async ({ page }) => {
   await shoot(FadeNews, page, "hand");
 });
 
+test("the sizes in Export", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await enter(page, "Export");
+  await page.getByRole("radio", { name: "2048" }).click();
+  await page
+    .getByRole("button", { name: "More options" })
+    .scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "size");
+});
+
 test("the page of Halation", async ({ page }) => {
   await page.setViewportSize(Wide);
   await page.goto("/modules/halation");
