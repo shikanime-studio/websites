@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
-import { person, whenAlive } from "./people";
+import { makeQuickly, person, whenAlive } from "./people";
 
 const TITLES = {
   English: "A date everyone has free.",
@@ -55,20 +55,15 @@ test("a language that was chosen stays, on every page and after a refresh", asyn
   await whenAlive(page);
   await expect(title(page, TITLES.Français)).toBeVisible();
   await expect(page.getByRole("button", { name: "Réglages" })).toBeVisible();
-  await page.goto("/profile");
+  await page.goto("/settings");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   expect(errors).toEqual([]);
 });
 
-test("the pages that were in English only are translated", async ({
-  browser,
-}) => {
+test("the page of a sortie is translated too", async ({ browser }) => {
   const { page } = await person(browser, "Nao");
-  await page.goto("/profile");
-  await whenAlive(page);
+  await makeQuickly(page, "Lanterns");
   await chooseInNavbar(page, "日本語");
-  await expect(title(page, "あなたのページ")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "プロフィールを保存" }),
-  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "ファイル" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "メモ" })).toBeVisible();
 });

@@ -10,7 +10,6 @@ import {
   runtime,
   withServerValue,
 } from "effect/reactivity/Atom";
-import { SORTIE_ROLES } from "./cast";
 import { Place } from "./place/place";
 
 /**
@@ -51,7 +50,6 @@ const Days = Schema.Struct({
 });
 
 export const SortieDraftSchema = Schema.Struct({
-  kind: Schema.Literals(["shoot", "outing"]),
   title: Schema.String,
   /** Only what it is about has days of its own. */
   days: Schema.NullOr(Days),
@@ -64,20 +62,14 @@ export const SortieDraftSchema = Schema.Struct({
       timezone: Schema.NullOr(Schema.String),
     }),
   ),
-  /** Asked from their page. */
-  photographer: Schema.NullOr(
-    Schema.Struct({ handle: Schema.String, name: Schema.String }),
-  ),
 });
 export type SortieDraft = typeof SortieDraftSchema.Type;
 
 export const EMPTY_SORTIE: SortieDraft = {
-  kind: "outing",
   title: "",
   days: null,
   place: null,
   about: null,
-  photographer: null,
 };
 
 /** Its place and its days came with it. */
@@ -87,49 +79,16 @@ export const withoutSubject = {
   days: null,
 } satisfies Partial<SortieDraft>;
 
-export const withoutShoot = {
-  kind: "outing",
-  photographer: null,
-} satisfies Partial<SortieDraft>;
-
 export const sortieDraftAtom = draftAtom(
   "sortie",
   SortieDraftSchema,
   EMPTY_SORTIE,
 );
 
-export const ProfileDraftSchema = Schema.Struct({
-  headline: Schema.String,
-  bio: Schema.String,
-  location: Schema.String,
-  instagram: Schema.String,
-  acceptRequests: Schema.Boolean,
-  links: Schema.Array(
-    Schema.Struct({ label: Schema.String, url: Schema.String }),
-  ),
-});
-export type ProfileDraft = typeof ProfileDraftSchema.Type;
-
-export const EMPTY_PROFILE: ProfileDraft = {
-  headline: "",
-  bio: "",
-  location: "",
-  instagram: "",
-  acceptRequests: true,
-  links: [],
-};
-
-/** Null while the profile is as it was saved. */
-export const profileDraftAtom = draftAtom(
-  "profile",
-  Schema.NullOr(ProfileDraftSchema),
-  null,
-);
-
 /** What a form holds. Null while it is as it was saved. */
 export type Kept<A> = { readonly value: A } | null;
 
-/** The draft of one form, for each sortie by its link or its number. */
+/** The draft of one form, for each sortie by its link. */
 const formDraft = <S extends Schema.ConstraintCodec<any, any>>(
   form: string,
   value: S,
@@ -150,25 +109,6 @@ const Time = Schema.String.pipe(
 
 /** What is typed on the page of a sortie, whichever form is open. */
 export const formDrafts = {
-  cast: formDraft(
-    "cast",
-    Schema.Struct({
-      characters: Schema.mutable(
-        Schema.Array(
-          Schema.Struct({ name: Schema.String, series: Schema.String }),
-        ),
-      ),
-      cast: Schema.mutable(
-        Schema.Array(
-          Schema.Struct({
-            id: Schema.String,
-            role: Schema.Literals(SORTIE_ROLES),
-            name: Schema.String,
-          }),
-        ),
-      ),
-    }),
-  ),
   days: formDraft("days", Days),
   guests: formDraft(
     "guests",

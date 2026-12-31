@@ -1,47 +1,27 @@
 import type {
-  MyProfileType,
   PlanType,
   SortieType,
 } from "@shikanime-studio/sorties-sdk/contract";
-import type { SortieStatus } from "./sortie/sortie";
 import {
   CreateSortieInput,
-  SaveProfileInput,
-  StatusInput,
   TokenInput,
   WindowInput,
 } from "@shikanime-studio/sorties-sdk/contract";
-import { Schema, SchemaTransformation } from "effect";
-
-/** Ids were numbers once, and a change with one may still wait on a device. */
-const KeptId = Schema.Union([
-  Schema.String,
-  Schema.Number.pipe(
-    Schema.decodeTo(
-      Schema.String,
-      SchemaTransformation.transform({ decode: String, encode: Number }),
-    ),
-  ),
-]);
+import { Schema } from "effect";
 
 /**
  * What can be changed without a connection. The server makes the same of each
- * whether it gets it once or twice. A date, an invitation and a photo are not
- * here: those need an answer.
+ * whether it gets it once or twice. A date and files are not here: those need
+ * an answer.
  */
 export const Change = Schema.Union([
   Schema.TaggedStruct("createSortie", {
     ...CreateSortieInput.fields,
     shareToken: Schema.String,
   }),
-  Schema.TaggedStruct("changeSortieStatus", {
-    ...StatusInput.fields,
-    id: KeptId,
-  }),
   Schema.TaggedStruct("setWindow", WindowInput.fields),
   Schema.TaggedStruct("joinSharedSortie", TokenInput.fields),
   Schema.TaggedStruct("leaveSortie", TokenInput.fields),
-  Schema.TaggedStruct("saveMyProfile", SaveProfileInput.fields),
 ]);
 export type ChangeType = (typeof Change)["Type"];
 type Of<Tag extends ChangeType["_tag"]> = Extract<ChangeType, { _tag: Tag }>;
@@ -63,11 +43,9 @@ const lastOf = <Tag extends ChangeType["_tag"]>(
 /** Whether a change is about a sortie that the server knows. */
 export function isAboutSortie(
   change: ChangeType,
-  { id, shareToken }: { id: string; shareToken: string },
+  { shareToken }: { shareToken: string },
 ): boolean {
   switch (change._tag) {
-    case "changeSortieStatus":
-      return change.id === id;
     case "setWindow":
     case "joinSharedSortie":
     case "leaveSortie":
@@ -82,14 +60,10 @@ export function touchedBy(change: ChangeType): readonly unknown[] {
   switch (change._tag) {
     case "createSortie":
       return ["sorties"];
-    case "changeSortieStatus":
-      return [{ sortie: [change.id] }, "sorties"];
     case "setWindow":
     case "joinSharedSortie":
     case "leaveSortie":
       return [{ plan: [change.token] }, "sorties"];
-    case "saveMyProfile":
-      return ["myProfile"];
   }
 }
 
@@ -106,13 +80,6 @@ export const newSorties = (changes: Changes): Of<"createSortie">[] =>
  * To have a change on top of an answer that has it already changes nothing.
  */
 
-export const statusWith = (
-  { id, status }: { id: string; status: SortieStatus },
-  changes: Changes,
-): SortieStatus =>
-  lastOf("changeSortieStatus", changes, (change) => change.id === id)?.status ??
-  status;
-
 const isMembership = (
   change: ChangeType,
 ): change is Of<"joinSharedSortie"> | Of<"leaveSortie"> =>
@@ -128,15 +95,10 @@ const lastMove = (token: string, changes: Changes) =>
 export const sortiesWith = (
   sorties: readonly SortieType[],
   changes: Changes,
-): SortieType[] => {
-  const known = sorties.map((sortie) => ({
-    ...sortie,
-    status: statusWith(sortie, changes),
-  }));
-  return known.filter(
+): SortieType[] =>
+  sorties.filter(
     ({ shareToken }) => lastMove(shareToken, changes) !== "leaveSortie",
   );
-};
 
 export function planWith(
   token: string,
@@ -166,14 +128,4 @@ export function planWith(
         }
       : {}),
   };
-}
-
-export function profileWith(
-  profile: MyProfileType,
-  changes: Changes,
-): MyProfileType {
-  const saved = lastOf("saveMyProfile", changes);
-  if (!saved) return profile;
-  const { _tag, ...fields } = saved;
-  return { ...profile, ...fields };
 }

@@ -123,7 +123,7 @@ describe("the sorties about something in another app", () => {
               ? [
                   {
                     title: each.title,
-                    path: `/sorties/s${at}`,
+                    path: `/s/s${at}`,
                     startsLocal: each.date,
                     place: each.place,
                     peopleCount: onIt(each).size,

@@ -3,7 +3,6 @@ import {
   NameSearch,
   NobodyFound,
 } from "@shikanime-studio/accounts-sdk/people";
-import { ProjectId } from "@shikanime-studio/fade-sdk/project";
 import { SignedIn, Visited } from "@shikanime-studio/sdk/session";
 import {
   SubjectAppSchema,
@@ -18,11 +17,7 @@ import { Rpc, RpcGroup } from "effect/rpc";
 
 /** What the server can find wrong with what someone filled in. */
 export const Field = Schema.Literals([
-  "email",
   "guests",
-  "handle",
-  "links",
-  "names",
   "notes",
   "title",
   // Too long, mostly.
@@ -33,30 +28,6 @@ export const Field = Schema.Literals([
 export class Unfit extends Schema.TaggedError<Unfit>()("Unfit", {
   field: Field,
 }) {}
-
-/** Nobody has the page, or the address, that a request was for. */
-export class NoPhotographer extends Schema.TaggedError<NoPhotographer>()(
-  "NoPhotographer",
-  { asked: Schema.Literals(["handle", "email"]) },
-) {}
-
-/** This photographer takes no requests at the moment. */
-export class NotTakingRequests extends Schema.TaggedError<NotTakingRequests>()(
-  "NotTakingRequests",
-  {},
-) {}
-
-/** The invitation has ended, was taken back, or is for another sortie. */
-export class InviteOver extends Schema.TaggedError<InviteOver>()(
-  "InviteOver",
-  {},
-) {}
-
-/** Who asked and who answers saw the sortie at a different point. */
-export class AlreadyAnswered extends Schema.TaggedError<AlreadyAnswered>()(
-  "AlreadyAnswered",
-  {},
-) {}
 
 /** The app with what a sortie is about did not answer, or not with a card. */
 export class SubjectAway extends Schema.TaggedError<SubjectAway>()(
@@ -106,23 +77,8 @@ export class TransfertAway extends Schema.TaggedError<TransfertAway>()(
   { cause: Schema.Defect() },
 ) {}
 
-/** Fade did not answer, or not in a way that makes sense. */
-export class FadeAway extends Schema.TaggedError<FadeAway>()("FadeAway", {
-  cause: Schema.Defect(),
-}) {}
-
-/** This person is in as many projects of Fade as they can be. */
-export class FadeFull extends Schema.TaggedError<FadeFull>()("FadeFull", {}) {}
-
-export const Kind = Schema.Literals(["shoot", "outing"]);
-export const Role = Schema.Literals(["photographer", "cosplayer", "assistant"]);
-export const Status = Schema.Literals([
-  "requested",
-  "accepted",
-  "scheduled",
-  "completed",
-  "delivered",
-]);
+/** What a sortie is by now, which its date says. */
+export const Status = Schema.Literals(["planning", "scheduled", "over"]);
 
 export const Guest = Schema.Struct({
   name: Schema.String,
@@ -131,13 +87,9 @@ export const Guest = Schema.Struct({
 
 export const Sortie = Schema.Struct({
   id: Schema.String,
-  kind: Kind,
   title: Schema.String,
   description: Schema.NullOr(Schema.String),
   status: Status,
-  ledBy: Schema.String,
-  requestedBy: Schema.String,
-  characterNames: Schema.NullOr(Schema.String),
   startsLocal: Schema.NullOr(Schema.String),
   timezone: Schema.String,
   shareToken: Schema.String,
@@ -148,66 +100,17 @@ export const Sortie = Schema.Struct({
   locationAddress: Schema.NullOr(Schema.String),
   locationLat: Schema.NullOr(Schema.Number),
   locationLng: Schema.NullOr(Schema.Number),
-  deliveryReadyAt: Schema.NullOr(Schema.Date),
   createdAt: Schema.Date,
   updatedAt: Schema.Date,
 });
 export type SortieType = (typeof Sortie)["Type"];
 
-export const PhotoItem = Schema.Struct({
-  id: Schema.String,
-  contentType: Schema.String,
-  size: Schema.Number,
-  createdAt: Schema.Date,
-});
+/** A photo from when Sorties kept some itself. */
 export const SharedPhotoItem = Schema.Struct({
   id: Schema.String,
   contentType: Schema.String,
   size: Schema.Number,
 });
-
-export const CharacterRef = Schema.Struct({
-  id: Schema.String,
-  name: Schema.String,
-  series: Schema.NullOr(Schema.String),
-});
-export type CharacterRefType = (typeof CharacterRef)["Type"];
-export const CastMember = Schema.Struct({
-  id: Schema.String,
-  role: Role,
-  name: Schema.String,
-});
-export type CastMemberType = (typeof CastMember)["Type"];
-export const InviteLink = Schema.Struct({
-  id: Schema.String,
-  sortieId: Schema.String,
-  token: Schema.String,
-  role: Role,
-  label: Schema.NullOr(Schema.String),
-  expiresAt: Schema.NullOr(Schema.Date),
-  revokedAt: Schema.NullOr(Schema.Date),
-  createdBy: Schema.String,
-  createdAt: Schema.Date,
-});
-export type InviteLinkType = (typeof InviteLink)["Type"];
-
-export const SortieDetail = Schema.Struct({
-  ...Sortie.fields,
-  /** Uploads photos and moves the shoot forward. */
-  isPhotographer: Schema.Boolean,
-  isOwner: Schema.Boolean,
-  photos: Schema.Array(PhotoItem),
-  /** The names of who joined by the link. */
-  subjects: Schema.Array(SubjectSchema),
-  attendees: Schema.Array(Schema.String),
-  characters: Schema.Array(CharacterRef),
-  /** Whoever joined with an account is there by their own choice. */
-  cast: Schema.Array(
-    Schema.Struct({ ...CastMember.fields, hasAccount: Schema.Boolean }),
-  ),
-  invites: Schema.Array(InviteLink),
-});
-export type SortieDetailType = (typeof SortieDetail)["Type"];
 
 /** Someone whom who asks can invite again, by the address that they gave. */
 export const KnownPerson = Schema.Struct({
@@ -225,11 +128,9 @@ export const StudioPerson = Schema.Struct({
 /** The public recap. Anyone with the link can read it, so it has no emails. */
 export const SharedSortie = Schema.Struct({
   id: Schema.String,
-  kind: Kind,
   title: Schema.String,
   description: Schema.NullOr(Schema.String),
   status: Status,
-  characterNames: Schema.NullOr(Schema.String),
   startsLocal: Schema.NullOr(Schema.String),
   timezone: Schema.String,
   locationName: Schema.NullOr(Schema.String),
@@ -240,68 +141,13 @@ export const SharedSortie = Schema.Struct({
   subjects: Schema.Array(SubjectSchema),
   windowStartsOn: Schema.NullOr(Schema.String),
   durationMinutes: Schema.Number,
+  /** Who runs it. */
+  organiserName: Schema.String,
+  /** Everyone else with an account who is on it. */
   attendees: Schema.Array(Schema.String),
-  characters: Schema.Array(CharacterRef),
-  cast: Schema.Array(CastMember),
-  photographerName: Schema.String,
-  clientName: Schema.String,
   photos: Schema.Array(SharedPhotoItem),
 });
 export type SharedSortieType = (typeof SharedSortie)["Type"];
-
-export const ProfileLink = Schema.Struct({
-  label: Schema.String,
-  url: Schema.String,
-});
-
-export const PublicProfile = Schema.Struct({
-  name: Schema.String,
-  image: Schema.NullOr(Schema.String),
-  handle: Schema.String,
-  headline: Schema.NullOr(Schema.String),
-  bio: Schema.NullOr(Schema.String),
-  location: Schema.NullOr(Schema.String),
-  instagram: Schema.NullOr(Schema.String),
-  links: Schema.Array(ProfileLink),
-  acceptRequests: Schema.Boolean,
-  plans: Schema.Array(
-    Schema.Struct({
-      id: Schema.String,
-      title: Schema.String,
-      characterNames: Schema.NullOr(Schema.String),
-      startsLocal: Schema.NullOr(Schema.String),
-      timezone: Schema.String,
-      locationName: Schema.NullOr(Schema.String),
-      status: Schema.String,
-    }),
-  ),
-  past: Schema.Array(
-    Schema.Struct({
-      id: Schema.String,
-      title: Schema.String,
-      characterNames: Schema.NullOr(Schema.String),
-      startsLocal: Schema.NullOr(Schema.String),
-      locationName: Schema.NullOr(Schema.String),
-      photoCount: Schema.Number,
-    }),
-  ),
-});
-export type PublicProfileType = (typeof PublicProfile)["Type"];
-
-export const MyProfile = Schema.Struct({
-  /** The one in Accounts, or null until they choose one there. */
-  handle: Schema.NullOr(Schema.String),
-  headline: Schema.String,
-  bio: Schema.String,
-  location: Schema.String,
-  instagram: Schema.String,
-  links: Schema.Array(ProfileLink),
-  acceptRequests: Schema.Boolean,
-  name: Schema.String,
-});
-export type MyProfileType = (typeof MyProfile)["Type"];
-
-export const Ok = Schema.Struct({ ok: Schema.Literal(true) });
 
 const Interval = Schema.Struct({
   startsAt: Schema.Number,
@@ -367,31 +213,11 @@ export const Delivery = Schema.Struct({
 });
 export type DeliveryType = (typeof Delivery)["Type"];
 
-/** Whether someone can make the project of a sortie, or has to allow it first. */
-export const Making = Schema.Literals(["ready", "unconnected", "none"]);
-export type MakingType = (typeof Making)["Type"];
-
 export const Deliveries = Schema.Struct({
-  canSend: Schema.Boolean,
+  /** Whether who asks lets Sorties send files in their name. */
   isConnected: Schema.Boolean,
   deliveries: Schema.Array(Delivery),
-  /** The project in Fade with its photos, for who is in it. */
-  project: Schema.NullOr(ProjectId),
-  making: Making,
 });
-
-/** Finished photos that were sent from the project, behind one link. */
-export const Release = Schema.Struct({
-  /** Of the transfer. */
-  id: Schema.String,
-  number: Schema.Number,
-  name: Schema.NullOr(Schema.String),
-  photos: Schema.Number,
-  sender: Schema.String,
-  expiresAt: Schema.Date,
-  url: Schema.String,
-});
-export type ReleaseType = (typeof Release)["Type"];
 
 /** Accounts did not answer, or not in a way that makes sense. */
 export class AccountsAway extends Schema.TaggedError<AccountsAway>()(
@@ -430,13 +256,9 @@ export const CreateSortieInput = Schema.Struct({
    * twice is still one.
    */
   shareToken: Schema.optional(Schema.String),
-  kind: Kind,
   window: Schema.optional(Window),
   title: Schema.String,
   description: Schema.String,
-  photographerEmail: Schema.optional(Schema.String),
-  /** The end of the address of their page. It goes before an email. */
-  photographerHandle: Schema.optional(Schema.String),
   startsLocal: Schema.optional(Schema.String),
   locationName: Schema.String,
   locationAddress: Schema.String,
@@ -450,26 +272,6 @@ export const CreateSortieInput = Schema.Struct({
   ),
 });
 export type CreateSortieInputType = (typeof CreateSortieInput)["Type"];
-
-/** What is photographed, and who is named for it: once the shoot exists. */
-export const ShootInput = Schema.Struct({
-  sortieId: Schema.String,
-  characters: Schema.Array(
-    Schema.Struct({ name: Schema.String, series: Schema.String }),
-  ),
-  cast: Schema.Array(Schema.Struct({ role: Role, name: Schema.String })),
-});
-
-export const SaveProfileInput = Schema.Struct({
-  headline: Schema.String,
-  bio: Schema.String,
-  location: Schema.String,
-  instagram: Schema.String,
-  links: Schema.Array(ProfileLink),
-  acceptRequests: Schema.Boolean,
-});
-
-export const StatusInput = Schema.Struct({ id: Schema.String, status: Status });
 
 /** The end of a sortie's link. */
 export const TokenInput = Schema.Struct({ token: Schema.String });
@@ -489,23 +291,10 @@ const mine = RpcGroup.make(
   Rpc.make("listSorties", {
     success: Schema.Array(Sortie),
   }),
-  Rpc.make("getSortie", {
-    payload: Schema.Struct({ id: Schema.String }),
-    success: SortieDetail,
-    error: SortieNotFound,
-  }),
   Rpc.make("createSortie", {
     payload: CreateSortieInput,
     success: Sortie,
-    error: Schema.Union([Unfit, NoPhotographer, NotTakingRequests]),
-  }),
-  Rpc.make("saveMyProfile", {
-    payload: SaveProfileInput,
-    success: Schema.Void,
     error: Unfit,
-  }),
-  Rpc.make("getMyProfile", {
-    success: MyProfile,
   }),
   Rpc.make("joinSharedSortie", {
     payload: TokenInput,
@@ -536,10 +325,6 @@ const mine = RpcGroup.make(
       guests: Schema.Array(Guest),
     }),
     error: Schema.Union([SortieNotFound, NotAllowed, Unfit]),
-  }),
-  Rpc.make("setShoot", {
-    payload: ShootInput,
-    error: Schema.Union([SortieNotFound, Unfit]),
   }),
   Rpc.make("chooseDate", {
     payload: Schema.Struct({
@@ -585,18 +370,6 @@ const mine = RpcGroup.make(
     payload: Schema.Struct({ id: Schema.String }),
     error: Schema.Union([NotAllowed, NotConnected, TransfertAway]),
   }),
-  /** Makes the project in Fade for files that were sent, if there is none. */
-  Rpc.make("makeProject", {
-    payload: Schema.Struct({ delivery: Schema.String }),
-    success: Schema.Struct({ project: ProjectId }),
-    error: Schema.Union([NotAllowed, NotConnected, FadeFull, FadeAway]),
-  }),
-  /** The latest first. */
-  Rpc.make("listReleases", {
-    payload: TokenInput,
-    success: Schema.Array(Release),
-    error: Schema.Union([SortieNotFound, NotAllowed, FadeAway]),
-  }),
   Rpc.make("listKnownPeople", { success: Schema.Array(KnownPerson) }),
   Rpc.make("findPeople", {
     payload: Schema.Struct({ name: NameSearch }),
@@ -608,41 +381,6 @@ const mine = RpcGroup.make(
     payload: Schema.Struct({ person: FoundPersonSchema.fields.id }),
     success: Guest,
     error: Schema.Union([NotConnected, AccountsAway, NobodyFound]),
-  }),
-  Rpc.make("searchCharacters", {
-    payload: Schema.Struct({ query: Schema.String }),
-    success: Schema.Array(CharacterRef),
-  }),
-  Rpc.make("createInvite", {
-    payload: Schema.Struct({
-      sortieId: Schema.String,
-      role: Role,
-      label: Schema.optional(Schema.String),
-      days: Schema.optional(Schema.Number),
-    }),
-    success: InviteLink,
-    error: Schema.Union([SortieNotFound, Unfit]),
-  }),
-  Rpc.make("revokeInvite", {
-    payload: Schema.Struct({
-      sortieId: Schema.String,
-      inviteId: Schema.String,
-    }),
-    success: Ok,
-    error: Schema.Union([SortieNotFound, InviteOver]),
-  }),
-  Rpc.make("joinByInvite", {
-    payload: Schema.Struct({
-      shareToken: Schema.String,
-      inviteToken: Schema.String,
-    }),
-    success: Schema.Struct({ role: Role, name: Schema.String }),
-    error: Schema.Union([SortieNotFound, InviteOver]),
-  }),
-  Rpc.make("changeSortieStatus", {
-    payload: StatusInput,
-    success: Sortie,
-    error: Schema.Union([SortieNotFound, AlreadyAnswered]),
   }),
 ).middleware(SignedIn);
 
@@ -666,10 +404,6 @@ export class SortiesRpcs extends mine.add(
     }),
     success: Schema.NullOr(SubjectCardSchema),
     error: SubjectAway,
-  }),
-  Rpc.make("getPublicProfile", {
-    payload: Schema.Struct({ handle: Schema.String }),
-    success: Schema.NullOr(PublicProfile),
   }),
   Rpc.make("getFlags", {
     success: Flags,

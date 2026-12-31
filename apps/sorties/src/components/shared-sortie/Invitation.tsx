@@ -7,12 +7,10 @@ import { JoinControls } from "../sortie/JoinControls";
 /** Who invites a guest, and the one thing asked of them: to say yes. */
 export function Invitation({
   sortie,
-  invite,
   isSignedIn,
   standing,
 }: {
   sortie: SharedSortie;
-  invite: string | undefined;
   isSignedIn: boolean;
   standing: Plan["viewer"];
 }) {
@@ -20,15 +18,9 @@ export function Invitation({
   return (
     <StudioPanel
       icon={<MailOpen />}
-      label={
-        // The link of a shoot may come from its client as well.
-        sortie.kind === "outing"
-          ? t("join.by", { name: sortie.photographerName })
-          : t("join.byNobody")
-      }
+      label={t("join.by", { name: sortie.organiserName })}
     >
       <JoinControls
-        invite={invite}
         isOver={false}
         isSignedIn={isSignedIn}
         sortie={sortie}

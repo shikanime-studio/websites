@@ -11,12 +11,10 @@ import { useWhy } from "../useWhy";
 
 /** Begins a delivery, sends each file, and says that they are all there. */
 export function useSendFiles({
-  sortieId,
   token,
   limits,
   onRefused,
 }: {
-  sortieId: string;
   token: string;
   /** What to name when there are too many files, or one is too large. */
   limits: { count: number; size: string };
@@ -57,7 +55,7 @@ export function useSendFiles({
     if (Exit.isFailure(sent)) return sent;
     return finish({
       payload: { id },
-      reactivityKeys: [deliveries, { sortie: [String(sortieId)] }, "sorties"],
+      reactivityKeys: [deliveries, "sorties"],
     });
   };
 

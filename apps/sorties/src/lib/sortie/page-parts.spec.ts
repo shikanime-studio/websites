@@ -1,36 +1,12 @@
-import type { SortieStatus } from "../types";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { pageOrder, sharedParts, shootParts } from "./page-parts";
-import { SORTIE_STATUSES } from "./sortie";
+import { pageOrder, sharedParts } from "./page-parts";
 
 const viewer = fc.constantFrom("visitor", "member", "owner");
 const moment = fc.constantFrom("before", "day", "after");
-const shoot = fc.record({
-  moment,
-  status: fc.constantFrom<SortieStatus>(...SORTIE_STATUSES),
-  photoCount: fc.nat({ max: 3 }),
-  isOwner: fc.boolean(),
-});
 const shared = fc.record({
   moment,
   standing: viewer,
-  isInvited: fc.boolean(),
-});
-
-describe("shootParts", () => {
-  it("has photos when there are some, and a step when it was asked for", async () => {
-    await fc.assert(
-      fc.property(shoot, (of) => {
-        expect(shootParts(of)).toEqual({
-          photos: of.photoCount > 0,
-          nextStep: of.status === "requested",
-          positions: of.moment !== "after",
-          invites: of.isOwner,
-        });
-      }),
-    );
-  });
 });
 
 describe("sharedParts", () => {
@@ -49,15 +25,16 @@ describe("sharedParts", () => {
     );
   });
 
-  it("asks nothing of who is on it, but to take a role", async () => {
+  it("asks nothing of who is on it, who sees the files", async () => {
     await fc.assert(
       fc.property(
         shared,
         fc.constantFrom("member", "owner"),
         (of, standing) => {
           const has = sharedParts({ ...of, standing });
-          expect(has.answer).toBe(of.isInvited && of.moment !== "after");
+          expect(has.answer).toBe(false);
           expect(has.files).toBe(true);
+          expect(has.positions).toBe(of.moment !== "after");
         },
       ),
     );
@@ -74,13 +51,12 @@ describe("sharedParts", () => {
   });
 });
 
-/** All there are, without the answer that a request waits for. */
-const PARTS = 11;
+/** All there are. */
+const PARTS = 10;
 
 describe("pageOrder", () => {
   const asked = fc.record({
     moment,
-    isAsked: fc.boolean(),
     isUnsent: fc.boolean(),
   });
 
@@ -89,9 +65,7 @@ describe("pageOrder", () => {
       fc.property(asked, (of) => {
         const order = pageOrder(of);
         expect(new Set(order).size).toBe(order.length);
-        const rest = order.filter((name) => name !== "nextStep");
-        expect(rest.length).toBe(PARTS);
-        expect(order.length - rest.length).toBe(of.isAsked ? 1 : 0);
+        expect(order.length).toBe(PARTS);
       }),
     );
   });
@@ -100,9 +74,9 @@ describe("pageOrder", () => {
     await fc.assert(
       fc.property(asked, (of) => {
         const read = pageOrder(of).filter((name) =>
-          ["whenWhere", "people", "notes", "invites"].includes(name),
+          ["whenWhere", "people", "notes", "subjects"].includes(name),
         );
-        expect(read).toEqual(["whenWhere", "people", "notes", "invites"]);
+        expect(read).toEqual(["whenWhere", "people", "notes", "subjects"]);
       }),
     );
   });
@@ -111,11 +85,10 @@ describe("pageOrder", () => {
     await fc.assert(
       fc.property(asked, (of) => {
         const order = pageOrder(of);
-        // A guest is asked before anything else, once it is accepted.
-        expect(order.indexOf("answer")).toBe(of.isAsked ? 1 : 0);
-        const first = order.filter((name) => name !== "answer")[0];
-        if (of.isAsked) expect(first).toBe("nextStep");
-        else if (of.moment === "day") expect(first).toBe("positions");
+        // A guest is asked before anything else.
+        expect(order[0]).toBe("answer");
+        const first = order[1];
+        if (of.moment === "day") expect(first).toBe("positions");
         else if (of.moment === "after") expect(first).toBe("photos");
         else expect(first).toBe(of.isUnsent ? "link" : "whenWhere");
       }),

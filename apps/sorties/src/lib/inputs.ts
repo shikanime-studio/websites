@@ -1,9 +1,5 @@
-import { HandleSchema } from "@shikanime-studio/accounts-sdk/handle";
-import { readEach } from "@shikanime-studio/foundation/read-each";
 import {
   CreateSortieInput,
-  ProfileLink,
-  Role,
   Unfit,
 } from "@shikanime-studio/sorties-sdk/contract";
 import { Coordinates } from "@shikanime-studio/std";
@@ -21,7 +17,7 @@ import {
  * this says what may be in them, and tidies them.
  */
 
-const { isBetween, isMaxLength, isMinLength, isPattern, makeFilter } = Schema;
+const { isMaxLength, isMinLength, isPattern, makeFilter } = Schema;
 
 const EMAIL =
   /^(?:[\w'+-]+\.)*[\w'+-]*[\w+-]@(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/i;
@@ -59,8 +55,6 @@ export const NewSortie = Schema.Struct({
   shareToken: Schema.optional(ShareToken),
   title: line(120).check(isMinLength(1)),
   description: Notes,
-  photographerEmail: Schema.optional(Email),
-  photographerHandle: Schema.optional(HandleSchema),
   startsLocal: Schema.optional(
     Schema.Trim.check(
       isPattern(DATE_AND_TIME, {
@@ -79,52 +73,6 @@ export const NewSortie = Schema.Struct({
     ),
   ),
   guests: Guests,
-});
-
-export const Shoot = Schema.Struct({
-  sortieId: Id,
-  characters: Schema.Array(
-    Schema.Struct({ name: line(80), series: line(80) }),
-  ).check(isMaxLength(8)),
-  cast: Schema.Array(Schema.Struct({ role: Role, name: line(80) })).check(
-    isMaxLength(12),
-  ),
-});
-
-export const LinkUrl = line(300).check(
-  makeFilter((url) => URL.canParse(url) || "Expected a link"),
-);
-
-export const Profile = Schema.Struct({
-  headline: line(120),
-  bio: line(400),
-  location: line(120),
-  instagram: line(64),
-  links: Schema.Array(
-    Schema.Struct({
-      ...ProfileLink.fields,
-      label: line(60),
-      url: LinkUrl,
-    }),
-  ).check(isMaxLength(8)),
-  acceptRequests: Schema.Boolean,
-});
-
-/** The links kept with a profile. One that cannot be read is left out. */
-export const parseLinks: (kept: unknown) => (typeof ProfileLink.Type)[] =
-  readEach(ProfileLink);
-
-/** Part of the name of a character. */
-export const CharacterQuery = line(80);
-
-export const NewInvite = Schema.Struct({
-  sortieId: Id,
-  role: Role,
-  label: line(80).pipe(Schema.withDecodingDefaultType(Effect.succeed(""))),
-  /** How long it can be used. For 0, until it is revoked. */
-  days: Schema.Int.check(isBetween({ minimum: 0, maximum: 365 })).pipe(
-    Schema.withDecodingDefaultType(Effect.succeed(0)),
-  ),
 });
 
 /** "48.85,2.35" */
@@ -148,12 +96,7 @@ export const PlaceQuery = line(120).check(isMinLength(3));
 const FIELDS = new Map<unknown, typeof Unfit.Type.field>([
   ["title", "title"],
   ["description", "notes"],
-  ["photographerEmail", "email"],
-  ["photographerHandle", "handle"],
   ["guests", "guests"],
-  ["links", "links"],
-  ["characters", "names"],
-  ["cast", "names"],
 ]);
 
 const issuesOf = SchemaIssue.makeFormatterStandardSchemaV1();

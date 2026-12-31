@@ -10,7 +10,6 @@ export type Dated = Pick<
   SharedSortie,
   | "title"
   | "description"
-  | "characterNames"
   | "locationName"
   | "locationAddress"
   | "timezone"
@@ -32,7 +31,7 @@ export function AddToCalendar({
   if (!startsLocal) return null;
   const google = shareCalendarUrl({
     title: sortie.title,
-    details: sortie.description ?? sortie.characterNames ?? "",
+    details: sortie.description ?? "",
     location: sortie.locationName ?? sortie.locationAddress ?? "",
     startsLocal,
     timeZone: sortie.timezone,

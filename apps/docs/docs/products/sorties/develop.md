@@ -43,7 +43,6 @@ only, `/api/auth/sign-up/email` makes an account with a password.
 | `VITE_SITE`              | build, optional      | the address of the site                     |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts                     |
 | `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert                    |
-| `VITE_FADE_SITE`         | build, optional      | the address of Fade                         |
 | `VITE_REIYA_SITE`        | build, optional      | the address of Reiya                        |
 | `VITE_GOOGLE_API`        | development only     | a stand-in for Google                       |
 
@@ -75,17 +74,14 @@ the map costs too much.
 | ----------------- | ---------------------------------------------- |
 | `/`               | the landing page, or the question that makes a sortie and your list. The search is in `?q=`, the step in `?status=` |
 | `/new`            | what older links open. It leads to `/`         |
-| `/sorties/$id`    | run one                                        |
-| `/s/$token`       | the shared link                                |
-| `/profile`        | edit your public page                          |
-| `/$photographer`  | a public page                                  |
+| `/s/$token`       | a sortie, for everyone. Who runs it changes it there |
+| `/sorties/$id`    | what older links open. It leads to `/s/$token` |
 
 ### API
 
 | Route                                                  | What it does                          |
 | ------------------------------------------------------ | ------------------------------------- |
 | `/api/places`                                          | finds places by name, or names a position |
-| `/api/sorties/$id/photos/$photoId`                     | a photo, for who takes part           |
 | `/api/share/$token/photos/$photoId`                    | a photo, for who has the link         |
 | `/api/deliveries/$delivery/$position`                  | a file on its way to Transfert        |
 | `/api/share/$token/calendar`                           | the date as an `.ics` file            |
@@ -97,7 +93,7 @@ Everything else is an RPC, listed in `packages/sorties-sdk/src/contract.ts`.
 
 | Path                  | What it holds                                              |
 | --------------------- | ---------------------------------------------------------- |
-| `src/lib/sortie/sortie.ts`   | kinds, steps, and which step can follow which              |
+| `src/lib/sortie/sortie.ts`   | what a sortie can be, and where it is on a map              |
 | `src/lib/planner/planner.ts`  | finding a date. Pure: it reads no clock and no calendar    |
 | `src/lib/planner/calendar.ts` | Google Calendar, as a service that tests replace           |
 | `src/lib/planner/zone.ts`     | time on the clock of a place, and instants                 |
@@ -106,11 +102,10 @@ Everything else is an RPC, listed in `packages/sorties-sdk/src/contract.ts`.
 | `src/lib/sortie/page-parts.ts` | the order in which a page is read                |
 | `src/lib/sortie/details.ts` | the notes and the guests, changed on its page          |
 | `src/lib/planner/plan.ts` | the planner's requests                                     |
-| `src/lib/delivery/`   | the files of a sortie, and its project in Fade             |
-| `src/lib/sortie/new-sortie.ts` | making a sortie, and asking a photographer |
-| `src/lib/sortie/one-sortie.ts` | a sortie for who is on it, and the answer to a request |
-| `src/lib/sortie/joining.ts` | links and invitations |
-| `src/lib/profile/save-profile.ts` | the page of a photographer |
+| `src/lib/delivery/`   | the files of a sortie                                      |
+| `src/lib/sortie/new-sortie.ts` | making a sortie |
+| `src/lib/sortie/shown.ts` | sorties as their pages have them, for who is on one and for who has its link |
+| `src/lib/sortie/joining.ts` | joining by the link |
 | `src/lib/failures.ts` | the words for each error that the server can give |
 | `src/rpc/handlers.ts` | the other requests                                         |
 | `src/lib/subject/`    | what a sortie is about: kept, and the sortie that its card starts |
@@ -154,8 +149,6 @@ Browsers see the key, so this is what protects it. Set
   by themselves.
 - A Worker can't reach itself through its own address. On the server, loaders
   call the handlers directly (`src/rpc/client.ts`).
-- A new page at the top level needs its name in `reservedHandles`, or a
-  photographer can take it as a handle.
 - Nothing reads or writes the table `notification`. Sorties tells people through
   Accounts (`src/lib/news/`).
 - Drafts hold the addresses of guests. Keep them in `sessionStorage`, and clear

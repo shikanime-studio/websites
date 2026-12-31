@@ -59,49 +59,6 @@ export function linkCalendar(
   );
 }
 
-/** Saves the public page of someone. */
-export async function savePage({ page }: Person, headline: string) {
-  await page.goto("/profile");
-  await whenAlive(page);
-  await page.getByLabel("Headline").fill(headline);
-  await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Saved.")).toBeVisible();
-}
-
-/**
- * Saves a page at a handle, which it returns. These people are not in Accounts,
- * so theirs is as those from before Accounts kept handles.
- */
-export async function publish(
-  someone: Person,
-  headline = "Portraits",
-): Promise<string> {
-  await savePage(someone, headline);
-  const handle = randomUUID().slice(0, 13);
-  execFileSync(
-    "pnpm",
-    [
-      ...["exec", "wrangler", "d1", "execute", "sorties", "--local"],
-      "--command",
-      `UPDATE photographer_profile SET handle = '${handle}'
-       WHERE user_id = (SELECT id FROM user WHERE email = '${someone.email}')`,
-    ],
-    { stdio: "pipe" },
-  );
-  return handle;
-}
-
-/**
- * From the page behind the link to the page of the shoot. The first one stays
- * on screen until the other is there, so its link has to be gone: both pages
- * have the same parts.
- */
-export async function openShoot(page: Page) {
-  const open = page.getByRole("link", { name: "Open the shoot" });
-  await open.click();
-  await expect(open).toHaveCount(0);
-}
-
 /** The date `days` from now, as a sortie in Paris has it. */
 export function dayFromNow(days: number): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(
@@ -134,17 +91,9 @@ export async function whenAlive(page: Page) {
 export const SHARED = /\/s\/[0-9a-f]{24}$/;
 
 /** Makes a sortie on the start page, and ends on its link. */
-export async function makeQuickly(
-  page: Page,
-  title: string,
-  kind: "Shoot" | "Outing" = "Outing",
-  asks?: string,
-) {
-  await page.goto(
-    kind === "Shoot" ? `/?kind=shoot${asks ? `&for=${asks}` : ""}` : "/",
-  );
+export async function makeQuickly(page: Page, title: string) {
+  await page.goto("/");
   await whenAlive(page);
-  if (kind === "Shoot") await expect(page).toHaveURL("/");
   await page.getByLabel("Title").fill(title);
   await page.getByRole("button", { name: "Get the link" }).click();
   await page.waitForURL(SHARED);
@@ -168,6 +117,21 @@ function write(statement: string) {
   );
 }
 
+const ID = /"id": "([^"]+)"/;
+
+/** What its address was before every page of one was behind its link. */
+export function idOfSortie(title: string): string {
+  const answer = execFileSync(
+    "pnpm",
+    [
+      ...["exec", "wrangler", "d1", "execute", "sorties", "--local", "--json"],
+      ...["--command", `select id from sortie where title = '${title}'`],
+    ],
+    { encoding: "utf8", stdio: "pipe" },
+  );
+  return ID.exec(answer)?.[1] ?? "";
+}
+
 /** The day is over: nobody can choose a date that has passed. */
 export function letItPass(title: string) {
   write(
@@ -175,14 +139,22 @@ export function letItPass(title: string) {
   );
 }
 
-/** A photo and a project, from when a sortie could keep files itself. */
-export function keepFromBefore(title: string, project: string) {
+/**
+ * What a photoshoot was, from when Sorties had those: two people run it, one
+ * has a role on it, and it keeps a photo itself.
+ */
+export function makePhotoshoot(title: string, client: Person, cast: Person) {
   const sortie = `from sortie where title = '${title}'`;
   write(
     `insert into sortie_photo (id, sortie_id, object_key, content_type, size_bytes, uploaded_by, created_at) select '${randomUUID()}', id, 'gone', 'image/webp', 1, led_by, 1 ${sortie}`,
   );
+  const idOf = ({ email }: Person) =>
+    `(select id from user where email = '${email}')`;
   write(
-    `insert into sortie_project (sortie_id, project_id, created_by, created_at) select id, '${project}', led_by, 1 ${sortie}`,
+    `insert into sortie_cast (id, sortie_id, user_id, role, display_name, created_at) select '${randomUUID()}', id, ${idOf(cast)}, 'cosplayer', '${cast.name}', 1 ${sortie}`,
+  );
+  write(
+    `update sortie set kind = 'shoot', status = 'delivered', requested_by = ${idOf(client)} where title = '${title}'`,
   );
 }
 
@@ -213,15 +185,9 @@ export async function setOwnDate(page: Page, day: string, time: string) {
 /** Makes a sortie as someone would, and returns the link to send around. */
 export async function plan(
   { page }: Person,
-  sortie: {
-    kind: "Shoot" | "Outing";
-    title: string;
-    guests?: string;
-    /** The handle of who is asked to take the photos. */
-    asks?: string;
-  },
+  sortie: { title: string; guests?: string },
 ): Promise<string> {
-  await makeQuickly(page, sortie.title, sortie.kind, sortie.asks);
+  await makeQuickly(page, sortie.title);
   if (sortie.guests) {
     await page.getByRole("button", { name: "Invite people" }).click();
     await page
@@ -232,9 +198,6 @@ export async function plan(
     // The form closes by changing the address, which would stop another visit.
     await expect(save).toBeHidden();
     await expect(page.getByText(sortie.guests).first()).toBeVisible();
-  }
-  if (sortie.asks) {
-    await expect(page.getByText("Requested").first()).toBeVisible();
   }
   return page.url();
 }

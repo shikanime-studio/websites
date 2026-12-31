@@ -126,51 +126,61 @@ test("a sortie made without a connection is sent once there is one", async ({
 });
 
 test("a change that is refused later can be given up", async ({
+  browser,
   context,
   page,
 }) => {
   const sortie = await newSortie();
-  const { shareToken } = await someoneWith(context, sortie, server);
-  await visit(page);
-  await page.getByRole("link", { name: sortie.title }).click();
-  const accept = page.getByRole("button", { name: "Accept the request" });
-  await expect(accept).toBeVisible();
+  const { shareToken } = await someoneWith(
+    await browser.newContext(),
+    sortie,
+    server,
+  );
+  await someoneWith(context, await newSortie(), server);
+  await visit(page, `/s/${shareToken}`);
+  const join = page.getByRole("button", { name: "Join", exact: true });
+  await expect(join).toBeVisible();
 
   await goOffline(context);
-  await accept.click();
-  await expect(accept).toHaveCount(0);
+  await join.click();
+  await expect(join).toHaveCount(0);
   const waiting = page.getByText("Waiting to be sent");
   await expect(waiting).toBeVisible();
 
-  // It went further from another device.
-  onServer(
-    `update sortie set status = 'delivered' where share_token = '${shareToken}'`,
-  );
+  // It is gone by then.
+  onServer(`delete from sortie where share_token = '${shareToken}'`);
   await context.setOffline(false);
   const refused = await troubleWith(page, "The server refused this change.");
-  await expect(refused).toContainText("Accept the request");
+  await expect(refused).toContainText("Join");
   await expect(refused).toBeInViewport({ ratio: 1 });
   await expect(waiting).toHaveCount(0);
 
   // It is told again until someone decides.
-  await page.reload();
+  await page.goto("/");
   const again = await troubleWith(page, "The server refused this change.");
   await again.getByRole("button", { name: "Discard" }).click();
   await expect(again).toHaveCount(0);
 });
 
-test("what is not sent yet can be taken back", async ({ context, page }) => {
-  const sortie = await newSortie();
-  await someoneWith(context, sortie, server);
-  await visit(page);
-  await page.getByRole("link", { name: sortie.title }).click();
-  const accept = page.getByRole("button", { name: "Accept the request" });
-  await expect(accept).toBeVisible();
+test("what is not sent yet can be taken back", async ({
+  browser,
+  context,
+  page,
+}) => {
+  const { shareToken } = await someoneWith(
+    await browser.newContext(),
+    await newSortie(),
+    server,
+  );
+  await someoneWith(context, await newSortie(), server);
+  await visit(page, `/s/${shareToken}`);
+  const join = page.getByRole("button", { name: "Join", exact: true });
+  await expect(join).toBeVisible();
 
   await goOffline(context);
-  await accept.click();
-  await expect(accept).toHaveCount(0);
+  await join.click();
+  await expect(join).toHaveCount(0);
   await page.getByRole("button", { name: "Discard" }).click();
-  await expect(accept).toBeVisible();
+  await expect(join).toBeVisible();
   await expect(page.getByText("Waiting to be sent")).toHaveCount(0);
 });

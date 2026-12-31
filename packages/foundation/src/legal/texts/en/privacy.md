@@ -53,18 +53,16 @@ that after 30 days, the next time that it sends one.
 
 ### Sorties
 
-- What you write in a plan: its title, text, date, place, characters, and the
-  names and email addresses of the guests.
-- Who joined, and the photos of a shoot. Anyone who has the link of a plan sees
-  its date, place, names and photos.
+- What you write in a plan: its title, text, date, place, and the names and
+  email addresses of the guests.
+- Who joined. Anyone who has the link of a plan sees its date, place and names.
 - When you invite people again, Sorties can suggest the guests of the plans you
   ran before. Only you see them.
-- The photographer's page, if you make one, with a copy of your handle. It is
-  public.
-- If you edit the photos of a plan in Fade: which project it is, and that it's
-  yours. Fade gets the title of the plan as its name. What you send from that
-  project shows on the plan, for its people, with your name. If the plan had a
-  shared folder before, also who Sorties put in it.
+- From when Sorties had photoshoots, until the end of December 2026: their
+  characters, roles and invitations, and the photographer's page, which nobody
+  sees any more. Also their photos, which anyone who has the link of the plan
+  sees, and which project in Fade had them, with who Sorties put in it. Nothing
+  is added to it.
 - When you are busy, if you connect your Google Calendar. See
   [Google](#google-calendar-and-drive).
 - Where you are, only while you share your position. Everyone who has the link

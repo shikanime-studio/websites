@@ -107,7 +107,6 @@ which may be gone, so the code that reads it handles that.
 | `transfer.sent_with` in Transfert          | `oauth_client.client_id` of Accounts | the transfer stays |
 | `news.client_id`, `muted_app.client_id` in Accounts | `oauth_client.client_id`, in the same database but without a foreign key | news goes after three months, the choice stays |
 | `sortie_delivery.transfer_id` in Sorties | `transfer.id` of Transfert | the row stays, as Transfert doesn't tell |
-| `photographer_profile.handle` in Sorties  | `user.username` of Accounts, as a copy | Accounts decides: the copy counts while it doesn't answer, or for someone with no handle there |
 | `sortie_subject.subject_key` in Sorties | `event.slug` of Reiya, where `client_id` is `reiya` | the sortie opens, and says that Reiya does not have it any more |
 
 How each is asked for:
@@ -259,20 +258,20 @@ See [Reiya architecture](./reiya/architecture.md#the-data).
 
 | Table                  | Holds                             | Points at                                  |
 | ---------------------- | --------------------------------- | ------------------------------------------ |
-| `sortie`               | a shoot or an outing              | `user`, as who leads and who asked         |
+| `sortie`               | a sortie                          | `user`, as who runs it                     |
 | `sortie_subject`       | what it is about, in another app  | `sortie`                                   |
 | `sortie_attendee`      | who joined by the link            | `sortie`, `user`                           |
-| `sortie_cast`          | who is on the call sheet          | `sortie`, `user` when they have an account |
-| `sortie_invite`        | a link that gives a role          | `sortie`, `user`                           |
-| `sortie_photo`         | photos from before Transfert      | `sortie`, `user`                           |
-| `sortie_character`     | who is photographed               | `sortie`, `character`                      |
-| `character`            | a character                       | `series`, when it has one                  |
-| `series`               | the work that it comes from       |                                            |
+| `sortie_cast`          | who is on the call sheet, from before | `sortie`, `user` when they have an account |
+| `sortie_invite`        | a link that gives a role, from before | `sortie`, `user`                           |
+| `sortie_photo`         | photos from before Transfert | `sortie`, `user`                           |
+| `sortie_character`     | who is photographed, from before | `sortie`, `character`                      |
+| `character`            | a character, from before | `series`, when it has one                  |
+| `series`               | the work that it comes from, from before |                                            |
 | `sortie_calendar`      | when a calendar was read          | goes with `sortie`; `user`                 |
 | `sortie_busy_time`     | a busy time                       | goes with `sortie_calendar`                |
 | `sortie_delivery`      | files sent with Transfert         | goes with `sortie`; `user`                 |
-| `sortie_project`       | its project in Fade               | goes with `sortie`; `user`                 |
-| `photographer_profile` | the public page of a photographer | `user`                                     |
+| `sortie_project`       | its project in Fade, from before | goes with `sortie`; `user`                 |
+| `photographer_profile` | the public page of a photographer, from before | `user`                                     |
 
 See [Sorties architecture](./sorties/architecture.md#the-data).
 

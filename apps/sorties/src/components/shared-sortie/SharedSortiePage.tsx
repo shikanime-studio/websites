@@ -10,13 +10,7 @@ import { SharedHeader } from "./SharedHeader";
 import { SharedParts } from "./SharedParts";
 
 /** The page behind the link of a sortie, for whoever has it. */
-export function SharedSortiePage({
-  sortie: read,
-  invite,
-}: {
-  sortie: SharedSortie;
-  invite: string | undefined;
-}) {
+export function SharedSortiePage({ sortie: read }: { sortie: SharedSortie }) {
   const { plan, isKnown } = usePlan(read.shareToken);
   // Choosing the date in the planner changes the plan before this sortie.
   const sortie = useAsOfNow({
@@ -27,20 +21,12 @@ export function SharedSortiePage({
     <>
       <SortiePath current={sortie.title} />
       <PageShell>
-        <SharedHeader
-          isOnIt={(plan?.viewer ?? "visitor") !== "visitor"}
-          sortie={sortie}
-        />
+        <SharedHeader sortie={sortie} />
         <WaitingNote
           isAbout={(change) => isAboutSortie(change, sortie)}
           outbox={outbox}
         />
-        <SharedParts
-          invite={invite}
-          isKnown={isKnown}
-          plan={plan}
-          sortie={sortie}
-        />
+        <SharedParts isKnown={isKnown} plan={plan} sortie={sortie} />
       </PageShell>
     </>
   );

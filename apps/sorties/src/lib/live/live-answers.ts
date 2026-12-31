@@ -32,7 +32,8 @@ export class LiveSeat extends Context.Service<
 
 /** Without a date, whoever sets out is on their way. */
 const isForToday = (sortie: SortieRow, now: number) =>
-  sortie.startsLocal === null || momentOf(sortie, now) === "day";
+  sortie.startsLocal === null ||
+  momentOf({ ...sortie, status: "scheduled" }, now) === "day";
 
 /**
  * What the others hear about, for this position: that someone shares it, or

@@ -2,7 +2,7 @@ import type { NewSortie } from "../../lib/changes";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { WaitingNote } from "@shikanime-studio/foundation/waiting-note";
 import { useWords } from "../../i18n/messages";
-import { formatShootDate } from "../../lib/format";
+import { formatSortieDate } from "../../lib/format";
 import { outbox } from "../../lib/outbox";
 
 /** A sortie that is not sent yet, and so has no page to open. */
@@ -15,14 +15,14 @@ export function NewSortieRow({ sortie }: { sortie: NewSortie }) {
         <span className="flex min-w-0 flex-col gap-1">
           <span className="truncate font-semibold">{sortie.title}</span>
           <span className="text-secondary truncate text-sm">
-            {[t(`kind.${sortie.kind}`), sortie.locationName]
+            {[t("status.planning"), sortie.locationName]
               .filter(Boolean)
               .join(" · ")}
           </span>
         </span>
         <span className="text-secondary shrink-0 font-mono text-xs">
           {sortie.startsLocal
-            ? formatShootDate(sortie.startsLocal, lang)
+            ? formatSortieDate(sortie.startsLocal, lang)
             : t(sortie.window ? "home.lookingForDate" : "home.dateTbd")}
         </span>
       </div>

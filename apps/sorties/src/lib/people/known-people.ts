@@ -10,8 +10,8 @@ const SORTIES = 200;
 
 /**
  * Whom `userId` can invite again: those who joined the sorties they run, and
- * the guests they invited to them. Who asked for a shoot, or was asked for
- * one, is left out, as the two do not see each other's address.
+ * the guests they invited to them. When two run one, which was a photoshoot
+ * then, each is left out for the other: they do not see each other's address.
  */
 export const knownPeople = Effect.fnUntraced(function* (userId: string) {
   const db = yield* Database;
