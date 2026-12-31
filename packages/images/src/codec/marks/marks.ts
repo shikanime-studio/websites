@@ -26,7 +26,6 @@ export const RatingPercentTagId = 0x4749;
 const Xmp = "http://ns.adobe.com/xap/1.0/";
 const DynamicMedia = "http://ns.adobe.com/xmp/1.0/DynamicMedia/";
 export const RatingName = `${Xmp}Rating`;
-export const PickName = `${DynamicMedia}pick`;
 export const GoodName = `${DynamicMedia}good`;
 /** What Windows shows in place of stars, where it wrote that before. */
 const Microsoft = "http://ns.microsoft.com/photo/1.0/";
@@ -42,12 +41,7 @@ const wholeStars = (value: number): StarCount | undefined => {
 /** The standard has this in the place of stars. */
 const Rejected = -1;
 
-/** As Lightroom Classic writes it since 13.2. */
-const FlagsByPick: ReadonlyMap<string, Flag> = new Map([
-  ["1", "picked"],
-  ["0", "unmarked"],
-  ["-1", "rejected"],
-]);
+/** The standard knows good and bad takes. One without a word is unmarked. */
 const FlagsByGood: ReadonlyMap<string, Flag> = new Map([
   ["true", "picked"],
   ["false", "rejected"],
@@ -64,9 +58,7 @@ const marks = (
 function marksIn(values: ReadonlyMap<string, string>): Marks {
   const written = values.get(RatingName);
   const rating = written ? Number(written) : Number.NaN;
-  const flag =
-    FlagsByPick.get(values.get(PickName) ?? "") ??
-    FlagsByGood.get(values.get(GoodName)?.toLowerCase() ?? "");
+  const flag = FlagsByGood.get(values.get(GoodName)?.toLowerCase() ?? "");
   // Whoever writes this does not know the flag, and may have left an old one.
   if (rating === Rejected) return marks(undefined, "rejected");
   return marks(wholeStars(rating), flag);
@@ -92,7 +84,6 @@ export function marksOfExif(tags: ReadonlyMap<number, unknown>): Marks {
 /** As Windows writes it. */
 export const percentOf = (stars: StarCount): number => Percents[stars - 1] ?? 0;
 
-const Picks = { picked: "1", unmarked: "0", rejected: "-1" } as const;
 const Goods = { picked: "True", unmarked: null, rejected: "False" } as const;
 
 /** What to write in XMP for marks to change, where these values are now. */
@@ -117,10 +108,7 @@ export function valuesOfMarks(
       : [{ ...windows, name: "Rating", value: `${percentOf(stars)}` }]),
     ...(flag === undefined
       ? []
-      : [
-          { ...media, name: "pick", value: Picks[flag] },
-          { ...media, name: "good", value: Goods[flag] },
-        ]),
+      : [{ ...media, name: "good", value: Goods[flag] }]),
   ];
 }
 

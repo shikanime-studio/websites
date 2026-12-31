@@ -44,12 +44,14 @@ device of yours, or let an assistant see them.
   them.
 - Photos get stars and marks with one key or tap. The library is filtered,
   and ordered by those, by name, by edits and by what was found.
-  They are kept in the photo itself, or in an `.xmp` file beside a RAW, where
-  Lightroom and other apps read and write them too.
+  They are kept in the photo itself, where other apps find them too, or in a
+  TIFF beside a RAW.
 - Color wheels, an RGB mixer, and curves over tones, hues and saturation.
 - Every effect and color tool is a plugin that can be switched off.
 - Effects of your own, written in TypeScript while the photo follows. They are
   sealed off: all they can do is change how photos look.
+- Every edited photo of a folder on the computer is saved by itself as a TIFF
+  beside the original, with all its edits in it. They go where the folder goes.
 - Every edit is a version. Go back to any of them, or fork from it. Pin those
   that matter, and write notes on them. The version you exported says when.
 - Fade starts with your projects. After a refresh the same project, photo and

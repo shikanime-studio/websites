@@ -31,7 +31,7 @@ const from = (id: string): Source => sourceOf(id, id, "browser");
 const fileName = fc
   .tuple(
     fc.constantFrom("a", "a (2)", "a (3)", "b", "b.c"),
-    fc.constantFrom(".jpg", ".raf", ".xmp", ""),
+    fc.constantFrom(".jpg", ".raf", ".fade.tif", ""),
   )
   .map((parts) => parts.join(""));
 const file = fileName.map((name): NewPhoto => ({

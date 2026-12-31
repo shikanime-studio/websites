@@ -6,6 +6,7 @@ import { editsSavedAtom } from "../ui-atoms";
 import { createEdits, shownVersion, systemStamp } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
 import { EditsStore } from "./edits-store";
+import { noteStored } from "./stored-atoms";
 
 /** Two changes of a stored photo at once would each lose the other. */
 const oneAtATime = Semaphore.makeUnsafe(1);
@@ -47,6 +48,7 @@ export const changeEdits = <E>(
     if (edits === before) return edits;
     yield* store.save(key, edits);
     registry.update(editsSavedAtom, (count) => count + 1);
+    noteStored(registry, key);
     // It may have been opened before this was saved, and not have it.
     const { id } = shownVersion(edits);
     const active = activeHere();

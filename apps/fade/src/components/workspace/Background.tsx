@@ -5,6 +5,7 @@ import { ownAssistantToolsAtom } from "../../lib/assistant/assistant-tools";
 import { sendWaitingAtom, syncAtom } from "../../lib/drive/drive-atoms";
 import { sendEffectsAtom } from "../../lib/drive/drive-effects-atoms";
 import { editSessionAtom } from "../../lib/edits/edit-session";
+import { keepBesideAtom } from "../../lib/edits/sidecar-atoms";
 import { editTogetherAtom } from "../../lib/edits/together-atoms";
 import { keepOldReleasesAtom } from "../../lib/projects/old-releases-atoms";
 import {
@@ -16,7 +17,7 @@ import { resumeWritingAtom } from "../../lib/ratings/writing-atoms";
 import { AssistantExport } from "../assistant/AssistantExport";
 import { DriveStopped } from "../attention/DriveStopped";
 import { LeftOutEffects } from "../attention/LeftOutEffects";
-import { RatingsNotWritten } from "../attention/RatingsNotWritten";
+import { NotInFiles } from "../attention/NotInFiles";
 import { DeviceDoor } from "../devices/DeviceDoor";
 
 /**
@@ -29,6 +30,7 @@ export function Background() {
   useAtomMount(assistantLinkAtom);
   useAtomMount(editSessionAtom);
   useAtomMount(editTogetherAtom);
+  useAtomMount(keepBesideAtom);
   useAtomMount(syncAtom);
   useAtomMount(sendWaitingAtom);
   useAtomMount(sendEffectsAtom);
@@ -42,7 +44,7 @@ export function Background() {
       <AssistantExport />
       <DriveStopped />
       <LeftOutEffects />
-      <RatingsNotWritten />
+      <NotInFiles />
       <DeviceDoor />
     </>
   );
