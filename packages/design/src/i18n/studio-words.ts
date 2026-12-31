@@ -130,6 +130,11 @@ const en = {
   feedbackSent: "Thank you. It reached us.",
   feedbackSentKnown:
     "Thank you. It reached us, and we may answer you by email.",
+  feedbackSentTicket: "Thank you. It reached us. We answer in your ticket.",
+  feedbackTicket: "Open the ticket",
+  feedbackAgain: "Write another",
+  feedbackSenderUnknown:
+    "Accounts did not say who you are, so nothing was sent. Try again in a moment.",
   feedbackFull: "We got more than we can read today. Try again tomorrow.",
   "purpose.Shikanime Studio": "The studio",
   "purpose.Fade": "Photo editing",
@@ -287,6 +292,12 @@ export const studioWords = {
     feedbackSent: "Merci. Nous l'avons bien reçu.",
     feedbackSentKnown:
       "Merci. Nous l'avons bien reçu, et nous vous répondrons peut-être par e-mail.",
+    feedbackSentTicket:
+      "Merci. Nous l'avons bien reçu. Nous répondons dans votre ticket.",
+    feedbackTicket: "Ouvrir le ticket",
+    feedbackAgain: "Écrire un autre message",
+    feedbackSenderUnknown:
+      "Accounts n'a pas dit qui vous êtes : rien n'est parti. Réessayez dans un instant.",
     feedbackFull:
       "Nous en avons reçu plus que nous ne pouvons en lire aujourd'hui. Réessayez demain.",
     "purpose.Shikanime Studio": "Le studio",
@@ -433,6 +444,12 @@ export const studioWords = {
     feedbackSent: "ありがとうございます。届きました。",
     feedbackSentKnown:
       "ありがとうございます。届きました。メールで返信することがあります。",
+    feedbackSentTicket:
+      "ありがとうございます。届きました。返信はチケットに届きます。",
+    feedbackTicket: "チケットを開く",
+    feedbackAgain: "もう一件書く",
+    feedbackSenderUnknown:
+      "Accounts でご本人を確認できず、送信されませんでした。少し待ってからもう一度お試しください。",
     feedbackFull:
       "今日は読みきれないほど届いています。明日もう一度お試しください。",
     "purpose.Shikanime Studio": "スタジオ",

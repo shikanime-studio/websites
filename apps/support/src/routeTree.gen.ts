@@ -17,9 +17,12 @@ import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
 import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as ApiFailuresRouteImport } from './routes/api/failures'
 import { Route as GuideSplatRouteImport } from './routes/guide/$'
+import { Route as InboxIndexRouteImport } from './routes/inbox/index'
+import { Route as InboxIdRouteImport } from './routes/inbox/$id'
 import { Route as LegalPageRouteImport } from './routes/legal/$page'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
 import { Route as RpcFeedbackRouteImport } from './routes/rpc/feedback'
+import { Route as TicketsIdRouteImport } from './routes/tickets/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -62,6 +65,16 @@ const GuideSplatRoute = GuideSplatRouteImport.update({
   path: '/guide/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InboxIndexRoute = InboxIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InboxRoute,
+} as any)
+const InboxIdRoute = InboxIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => InboxRoute,
+} as any)
 const LegalPageRoute = LegalPageRouteImport.update({
   id: '/legal/$page',
   path: '/legal/$page',
@@ -77,6 +90,11 @@ const RpcFeedbackRoute = RpcFeedbackRouteImport.update({
   path: '/rpc/feedback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TicketsIdRoute = TicketsIdRouteImport.update({
+  id: '/tickets/$id',
+  path: '/tickets/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -86,28 +104,33 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/404': typeof R404Route
-  '/inbox': typeof InboxRoute
+  '/inbox': typeof InboxRouteWithChildren
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
+  '/inbox/$id': typeof InboxIdRoute
   '/legal/$page': typeof LegalPageRoute
   '/rpc/feedback': typeof RpcFeedbackRoute
+  '/tickets/$id': typeof TicketsIdRoute
+  '/inbox/': typeof InboxIndexRoute
   '/rpc/': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/404': typeof R404Route
-  '/inbox': typeof InboxRoute
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
+  '/inbox/$id': typeof InboxIdRoute
   '/legal/$page': typeof LegalPageRoute
   '/rpc/feedback': typeof RpcFeedbackRoute
+  '/tickets/$id': typeof TicketsIdRoute
+  '/inbox': typeof InboxIndexRoute
   '/rpc': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -115,14 +138,17 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/404': typeof R404Route
-  '/inbox': typeof InboxRoute
+  '/inbox': typeof InboxRouteWithChildren
   '/settings': typeof SettingsRoute
   '/sign-in-failed': typeof SignInFailedRoute
   '/whats-new': typeof WhatsNewRoute
   '/api/failures': typeof ApiFailuresRoute
   '/guide/$': typeof GuideSplatRoute
+  '/inbox/$id': typeof InboxIdRoute
   '/legal/$page': typeof LegalPageRoute
   '/rpc/feedback': typeof RpcFeedbackRoute
+  '/tickets/$id': typeof TicketsIdRoute
+  '/inbox/': typeof InboxIndexRoute
   '/rpc/': typeof RpcIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -137,22 +163,27 @@ export interface FileRouteTypes {
     | '/whats-new'
     | '/api/failures'
     | '/guide/$'
+    | '/inbox/$id'
     | '/legal/$page'
     | '/rpc/feedback'
+    | '/tickets/$id'
+    | '/inbox/'
     | '/rpc/'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/404'
-    | '/inbox'
     | '/settings'
     | '/sign-in-failed'
     | '/whats-new'
     | '/api/failures'
     | '/guide/$'
+    | '/inbox/$id'
     | '/legal/$page'
     | '/rpc/feedback'
+    | '/tickets/$id'
+    | '/inbox'
     | '/rpc'
     | '/api/auth/$'
   id:
@@ -165,8 +196,11 @@ export interface FileRouteTypes {
     | '/whats-new'
     | '/api/failures'
     | '/guide/$'
+    | '/inbox/$id'
     | '/legal/$page'
     | '/rpc/feedback'
+    | '/tickets/$id'
+    | '/inbox/'
     | '/rpc/'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
@@ -174,7 +208,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R404Route: typeof R404Route
-  InboxRoute: typeof InboxRoute
+  InboxRoute: typeof InboxRouteWithChildren
   SettingsRoute: typeof SettingsRoute
   SignInFailedRoute: typeof SignInFailedRoute
   WhatsNewRoute: typeof WhatsNewRoute
@@ -182,6 +216,7 @@ export interface RootRouteChildren {
   GuideSplatRoute: typeof GuideSplatRoute
   LegalPageRoute: typeof LegalPageRoute
   RpcFeedbackRoute: typeof RpcFeedbackRoute
+  TicketsIdRoute: typeof TicketsIdRoute
   RpcIndexRoute: typeof RpcIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -244,6 +279,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuideSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/inbox/': {
+      id: '/inbox/'
+      path: '/'
+      fullPath: '/inbox/'
+      preLoaderRoute: typeof InboxIndexRouteImport
+      parentRoute: typeof InboxRoute
+    }
+    '/inbox/$id': {
+      id: '/inbox/$id'
+      path: '/$id'
+      fullPath: '/inbox/$id'
+      preLoaderRoute: typeof InboxIdRouteImport
+      parentRoute: typeof InboxRoute
+    }
     '/legal/$page': {
       id: '/legal/$page'
       path: '/legal/$page'
@@ -265,6 +314,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RpcFeedbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tickets/$id': {
+      id: '/tickets/$id'
+      path: '/tickets/$id'
+      fullPath: '/tickets/$id'
+      preLoaderRoute: typeof TicketsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -275,10 +331,22 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface InboxRouteChildren {
+  InboxIdRoute: typeof InboxIdRoute
+  InboxIndexRoute: typeof InboxIndexRoute
+}
+
+const InboxRouteChildren: InboxRouteChildren = {
+  InboxIdRoute: InboxIdRoute,
+  InboxIndexRoute: InboxIndexRoute,
+}
+
+const InboxRouteWithChildren = InboxRoute._addFileChildren(InboxRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R404Route: R404Route,
-  InboxRoute: InboxRoute,
+  InboxRoute: InboxRouteWithChildren,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
   WhatsNewRoute: WhatsNewRoute,
@@ -286,6 +354,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuideSplatRoute: GuideSplatRoute,
   LegalPageRoute: LegalPageRoute,
   RpcFeedbackRoute: RpcFeedbackRoute,
+  TicketsIdRoute: TicketsIdRoute,
   RpcIndexRoute: RpcIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }

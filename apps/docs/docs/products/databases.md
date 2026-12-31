@@ -44,6 +44,7 @@ flowchart LR
   end
   subgraph U["support"]
     UA[account]
+    UT[ticket]
   end
   BU -->|id| AU
   BA -->|account_id| AU
@@ -52,6 +53,7 @@ flowchart LR
   TA -->|account_id| AU
   RA -->|account_id| AU
   UA -->|account_id| AU
+  UT -->|writer_account_id, helper_account_id| AU
   FA -->|account_id| AU
   FM -->|person_id| AU
   FR -->|transfer_id| TT
@@ -96,6 +98,7 @@ which may be gone, so the code that reads it handles that.
 | ------------------------------------------ | ------------------------------ | -------------------------- |
 | `account.account_id` in Boites, Fade, Reiya, Sorties, Support and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts | the app keeps its own row of the person |
 | `person.id` in Boites                      | `user.id` of Accounts          | the row and the files stay |
+| `ticket.writer_account_id`, `ticket.helper_account_id` in Support | `user.id` of Accounts | the ticket stays, with the name they had |
 | `box.made_with` in Boites                  | `oauth_client.client_id` of Accounts | the box stays, and no other app opens it |
 | `sortie_project.project_id` in Sorties    | `project.id` of Fade           | the row stays, and the link leads to a project without its shared part |
 | `sortie_project.members` in Sorties       | `user.id` of Accounts, in JSON | they are not led to the project |
@@ -278,9 +281,10 @@ See [Sorties architecture](./sorties/architecture.md#the-data).
 
 ### Support
 
-| Table      | Holds                                                     |
-| ---------- | --------------------------------------------------------- |
-| `feedback` | what someone wrote about an app, and where to answer them |
+| Table            | Holds                                                   | Points at |
+| ---------------- | ------------------------------------------------------- | --------- |
+| `ticket`         | what someone wrote about, its state, who looks after it |           |
+| `ticket_message` | one message of a ticket                                 | `ticket`  |
 
 `sent_from` names an app of the studio in words, not its client in Accounts. See
 [Support architecture](./support/architecture.md#the-data).

@@ -4,7 +4,7 @@ import {
 } from "@shikanime-studio/config/offline-tests";
 
 opensOffline({
-  "/": "Tell us what you think",
+  "/": "How can we help?",
   "/settings": "Settings",
   "/guide": "Support",
   "/legal/privacy": "Privacy",

@@ -369,8 +369,10 @@ How to write one is in `.claude/skills/whats-new/SKILL.md`.
 ### Feedback
 
 On the same page people say what they think of the app. `WhatsNew` has the form,
-`./feedback`, for the `app` that it is given. Support keeps what they send, and
-tells the admins of the studio. It works for who is not signed in too.
+`./feedback`, for the `app` that it is given. Support makes a ticket of it.
+Who is signed in is known by their account, which Accounts vouches for, and reads
+the answer in the ticket. Who isn't can leave an email address. Once it is sent,
+only the message is left of the form.
 
 ## The legal pages
 

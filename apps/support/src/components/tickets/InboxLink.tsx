@@ -4,14 +4,10 @@ import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { partAtom } from "../../rpc/client";
 
-/** The way to what people wrote, for who looks after the studio. */
+/** The way to everyone's tickets, for who may treat them. */
 export function InboxLink() {
   const t = useWords();
   const part = getOrElse(useAtomValue(partAtom), () => "visitor");
-  if (part !== "admin") return null;
-  return (
-    <div>
-      <Button href="/inbox" label={t("home.inbox")} variant="secondary" />
-    </div>
-  );
+  if (part !== "helper") return null;
+  return <Button href="/inbox" label={t("home.inbox")} variant="secondary" />;
 }

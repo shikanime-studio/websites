@@ -1,7 +1,7 @@
 import type { AccountsClient } from "@shikanime-studio/sdk/accounts-client";
 import type { RpcClient } from "effect/rpc";
 import type { RpcClientError } from "effect/rpc/RpcClientError";
-import type { Role } from "./role";
+import type { Role, StudioRight } from "./role";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { ownToken } from "@shikanime-studio/sdk/own-token";
@@ -9,7 +9,7 @@ import { ownScopes } from "@shikanime-studio/sdk/scopes";
 import { Context, Effect, Layer, Schema } from "effect";
 import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
 import { PersonId } from "./people";
-import { RoleSchema } from "./role";
+import { RoleSchema, StudioRightSchema } from "./role";
 
 /**
  * What someone is in the studio, for the server of an app that keeps some of
@@ -23,14 +23,26 @@ export class RolesAccess extends RpcMiddleware.Service<RolesAccess>()(
   { error: NotAuthorized },
 ) {}
 
+/** Someone whose role allows them something. */
+export const Allowed = Schema.Struct({ id: PersonId, name: Schema.String });
+export type AllowedType = (typeof Allowed)["Type"];
+
 /** Where Accounts answers the call below. */
 export const rolesPath = "/rpc/roles";
 
 export class RolesRpcs extends RpcGroup.make(
   /** Who is banned or not there is a `user`, who may do nothing special. */
   Rpc.make("roleOf", { payload: { person: PersonId }, success: RoleSchema }),
-  /** The ids of all admins, to tell them something. */
-  Rpc.make("listAdmins", { success: Schema.Array(PersonId) }),
+  /** Whether their role allows something. No one else has to know the roles. */
+  Rpc.make("may", {
+    payload: { person: PersonId, right: StudioRightSchema },
+    success: Schema.Boolean,
+  }),
+  /** All whose role allows something, to tell them or to choose one. */
+  Rpc.make("whoMay", {
+    payload: { right: StudioRightSchema },
+    success: Schema.Array(Allowed),
+  }),
 ).middleware(RolesAccess) {}
 
 /** The roles that people have, who are known by their id in Accounts. */
@@ -38,7 +50,13 @@ export class Roles extends Context.Service<
   Roles,
   {
     readonly roleOf: (person: string) => Effect.Effect<Role, AppAway>;
-    readonly admins: Effect.Effect<readonly string[], AppAway>;
+    readonly may: (
+      person: string,
+      right: StudioRight,
+    ) => Effect.Effect<boolean, AppAway>;
+    readonly whoMay: (
+      right: StudioRight,
+    ) => Effect.Effect<readonly AllowedType[], AppAway>;
   }
 >()("@shikanime-studio/accounts-sdk/Roles") {}
 
@@ -70,8 +88,11 @@ export const layer = (accounts: AccountsClient) => {
     roleOf: Effect.fn("Roles.roleOf")((person: string) =>
       ask((accounts) => accounts.roleOf({ person })),
     ),
-    admins: ask((accounts) => accounts.listAdmins()).pipe(
-      Effect.withSpan("Roles.admins"),
+    may: Effect.fn("Roles.may")((person: string, right: StudioRight) =>
+      ask((accounts) => accounts.may({ person, right })),
+    ),
+    whoMay: Effect.fn("Roles.whoMay")((right: StudioRight) =>
+      ask((accounts) => accounts.whoMay({ right })),
     ),
   });
 };

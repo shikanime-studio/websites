@@ -1,11 +1,16 @@
+import type { Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
+import { developmentSite } from "@shikanime-studio/design/ports";
+import { formOf, write } from "../../../support/tests/e2e/writing";
+import { changeDatabase } from "../e2e/local-database";
 import { enterApp, person } from "../studio/people";
 
-/** The pictures of Transfert's news, taken from Transfert itself. */
+/** The pictures of the news of Transfert and Support, taken from there. */
 
 const News = new URL("../../../transfert/whats-new/", import.meta.url);
+const SupportNews = new URL("../../../support/whats-new/", import.meta.url);
 
 const photo = fileURLToPath(
   new URL("../../../fade/tests/e2e/fixtures/_DSC0385.JPG", import.meta.url),
@@ -31,4 +36,63 @@ test("who gets a link by email", async ({ browser }) => {
     field.scrollIntoView({ block: "center", behavior: "instant" });
   });
   await shoot(News, page, "emails");
+});
+
+const support = developmentSite("support");
+
+/** Opens a ticket on Support's first page. */
+async function openTicket(page: Page, about: string, message: string) {
+  await page.goto(`${support}/?about=${about}`);
+  await write(page, message);
+  await formOf(page).send.click();
+  await expect(formOf(page).arrived).toBeVisible();
+}
+
+test("a ticket and its answer", async ({ browser }) => {
+  const look = {
+    viewport: { width: 1280, height: 800 },
+    deviceScaleFactor: 2,
+  };
+  const email = `${crypto.randomUUID()}@example.com`;
+  const sora = await person(browser, { ...look, name: "Sora", email });
+  await changeDatabase("node", [
+    "scripts/give-role.mjs",
+    ...["--email", email, "--role", "support", "--local"],
+  ]);
+  await enterApp(sora, "support");
+
+  const mika = await person(browser, {
+    ...{ ...look, name: "Mika" },
+    // They have an address that nobody else can have.
+    email: `mika-${crypto.randomUUID().slice(0, 4)}@example.com`,
+  });
+  await enterApp(mika, "support");
+  const { page } = mika;
+  await openTicket(page, "sorties", "Can a sortie have two meeting places?");
+  await openTicket(
+    page,
+    "fade",
+    "The crop forgets the ratio I chose.\nI have to pick 4:5 again for each photo.",
+  );
+
+  const theirs = sora.page.getByRole("main");
+  await sora.page.goto(`${support}/inbox`);
+  await theirs
+    .getByRole("link", { name: /^The crop forgets/ })
+    .first()
+    .click();
+  await theirs
+    .getByRole("textbox", { name: /^Your answer/ })
+    .fill(
+      "Thank you, Mika. That is a fault of ours. We are mending it, and I will tell you here once it is out.",
+    );
+  await theirs.getByRole("button", { name: "Send" }).click();
+  await expect(theirs.getByRole("log")).toContainText("Thank you, Mika");
+
+  await page.goto(support);
+  const main = page.getByRole("main");
+  await main.getByRole("link", { name: /^The crop forgets/ }).click();
+  await expect(main.getByRole("log")).toContainText("Thank you, Mika");
+  await page.setViewportSize({ width: 900, height: 680 });
+  await shoot(SupportNews, page, "ticket");
 });

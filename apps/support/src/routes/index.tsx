@@ -1,5 +1,6 @@
 import type { SiteName } from "@shikanime-studio/sdk/site";
 import { Selector } from "@astryxdesign/core/Selector";
+import { useAtomRefresh } from "@effect/atom-react";
 import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
 import {
   PageShell,
@@ -13,9 +14,11 @@ import { publicHome } from "@shikanime-studio/foundation/public-page";
 import { FeedbackApp } from "@shikanime-studio/support-sdk/feedback";
 import { createFileRoute } from "@tanstack/react-router";
 import { Schema, Struct } from "effect";
-import { InboxLink } from "../components/feedback/InboxLink";
+import { InboxLink } from "../components/tickets/InboxLink";
+import { OwnTickets } from "../components/tickets/OwnTickets";
 import { useWords, wordIn } from "../i18n/messages";
 import { SITE } from "../lib/config";
+import { ownTicketsAtom } from "../rpc/client";
 
 const isSubject = Schema.is(FeedbackApp);
 const online = new Set<string>(studioApps.map(({ name }) => name));
@@ -46,28 +49,37 @@ function HomePage() {
   const t = useWords();
   const { about = "support" } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const readOwn = useAtomRefresh(ownTicketsAtom);
   return (
     <PageShell>
-      <StudioPageHeader title={t("home.title")} />
-      <div className="flex max-w-xl flex-col gap-8">
-        <InboxLink />
-        <Selector
-          label={t("home.about")}
-          onChange={(next) =>
-            void navigate({
-              search:
-                isSubject(next) && next !== "support" ? { about: next } : {},
-              replace: true,
-            })
-          }
-          options={subjects.map((app) => ({
-            label: subjectOf(app),
-            value: app,
-          }))}
-          value={about}
-          width="100%"
-        />
-        <Feedback app={about} supportSite={SITE} />
+      <StudioPageHeader actions={<InboxLink />} title={t("home.title")} />
+      <div className="grid items-start grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2">
+        <Feedback
+          app={about}
+          ask={t("home.ask")}
+          onSent={readOwn}
+          sendLabel={t("home.send")}
+          supportSite={SITE}
+          title={t("home.new")}
+        >
+          <Selector
+            label={t("home.about")}
+            onChange={(next) =>
+              void navigate({
+                search:
+                  isSubject(next) && next !== "support" ? { about: next } : {},
+                replace: true,
+              })
+            }
+            options={subjects.map((app) => ({
+              label: subjectOf(app),
+              value: app,
+            }))}
+            value={about}
+            width="100%"
+          />
+        </Feedback>
+        <OwnTickets />
       </div>
     </PageShell>
   );

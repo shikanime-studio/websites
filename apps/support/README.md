@@ -1,13 +1,13 @@
 # Support
 
-Where people tell the studio what they think of its apps, and where its admins
-read and answer it.
+Where people write to the studio about its apps, and get their answer.
 
 **Address:** <https://support.shikanime.studio>
 
-- A form for the whole studio or one app, which every other app can show too.
-- No account needed. Who wants an answer leaves an email address.
-- A page for admins of Accounts, with a line in the bell when someone writes.
+- What someone writes, here or in any other app, is a ticket: a conversation with
+  a state and someone who looks after it.
+- No account needed. Who has none leaves an email address for an answer.
+- An inbox for who has the role for it in Accounts. The bell tells both sides.
 - In English, French and Japanese.
 
 ## Run it
@@ -31,5 +31,5 @@ the browser tests do, use `node scripts/start-studio.mjs support` in
 - [Using Support](./guide/index.md)
 - [Developing it](../docs/docs/products/support/develop.md): settings, where
   things are, going live
-- [Architecture](../docs/docs/products/support/architecture.md): the way of
-  feedback, the data, who may read it
+- [Architecture](../docs/docs/products/support/architecture.md): the way of a
+  ticket, the data, who may read it

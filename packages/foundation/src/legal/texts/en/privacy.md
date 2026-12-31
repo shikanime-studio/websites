@@ -163,12 +163,17 @@ you enter its code in the settings of an app, and you can stop it there.
 
 ### Support
 
-When you send us feedback, from any app, Support keeps what you wrote, which app
-it is about and when you sent it. It keeps your email address only if you leave
-it there for an answer, and nothing that ties the message to your account. Only
-the studio's admins read it. It is erased after a year, the next time that
-someone sends feedback. If you sign in to Support, it keeps the copy of your
-name, email address and picture.
+When you send us feedback, from any app, it becomes a ticket in Support. The
+ticket keeps what you and we write in it, which app it is about, when each
+message was sent, and who looks after it. If you are signed in, it is tied to
+your account, with your name, so that you can read our answer. Accounts tells
+Support your name and email address for that, and lists Support among the apps
+that you let use your account. If you aren't, it keeps your email address only if
+you leave it there for an answer. Only you and the people of the studio whose
+role is to answer, or who are admins, read it. You see the name of who answers.
+A ticket is erased a year after its last change, the next time that someone opens
+one. If you sign in to Support, it keeps the copy of your name, email address and
+picture.
 
 ### When something breaks
 
@@ -265,7 +270,7 @@ and `studio-measuring`, are no longer used, and end within a year.
 
 - **Your account and plans**: until you ask us to delete them.
 - **Files**: as said under Transfert and Boites.
-- **Feedback**: a year, as said under Support.
+- **Tickets and feedback**: a year after the last change, as said under Support.
 - **Technical logs and reports of errors**: up to seven days.
 - **Earlier recordings of visits**: 30 days for what can be played back, and
   up to five years for the rest.
