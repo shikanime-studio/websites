@@ -7,6 +7,7 @@ import { GlobalLayerId } from "../../lib/edits/edits";
 import { editActionAtom, isMaskShownAtom } from "../../lib/edits/edits-atoms";
 import { MaskControls } from "../masks/MaskControls";
 import { RangeControls } from "../masks/RangeControls";
+import { AreaChoice } from "./AreaChoice";
 import { OpacitySlider } from "./OpacitySlider";
 
 /** How strongly a step works, and where. */
@@ -26,6 +27,7 @@ export function LayerControls({ layer }: { layer: Layer }) {
         value={opacity}
         onChange={(value) => change({ opacity: value })}
       />
+      <AreaChoice />
       {(mask.kind !== "all" || range) && (
         <Switch
           label={t("step.showMask")}

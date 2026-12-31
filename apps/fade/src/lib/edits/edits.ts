@@ -525,7 +525,7 @@ const updateStep = (
   ),
 });
 
-const updateLayer = (
+export const updateLayer = (
   edits: PhotoEdits,
   layerId: string,
   update: (layer: Layer) => Layer,
@@ -638,6 +638,8 @@ export const PlaceKinds = [
   "range",
 ] as const;
 
+export type PlaceKind = (typeof PlaceKinds)[number];
+
 export const NewLayerKinds = [...PlaceKinds, ...RetouchKinds] as const;
 export type NewLayerKind = (typeof NewLayerKinds)[number];
 
@@ -691,6 +693,9 @@ const newMasks = {
 export const maskKindOf = (kind: NewLayerKind): Mask["kind"] =>
   newMasks[kind].kind;
 
+/** The mask that a new step of this kind starts with. */
+export const newMaskOf = (kind: NewLayerKind): Mask => newMasks[kind];
+
 /** What a new step does from the start. Most do nothing yet. */
 const newModules: Partial<Record<NewLayerKind, ModuleSettings>> = {
   skin: { [skin.id]: { smooth: 0.5, even: 0.3 } },
@@ -730,6 +735,10 @@ function numbered(graph: Graph, base: string, first: number): string {
   return `${base} ${number}`;
 }
 
+/** The name of a new step for this part of the photo, with a free number. */
+export const numberedName = (graph: Graph, kind: string): string =>
+  numbered(graph, title(kind), 1);
+
 /** A name that no step has: this one, or with the first number that is free. */
 export const freeName = (graph: Graph, wanted: string): string =>
   stepsIn(graph).some(({ name }) => name === wanted)
@@ -742,9 +751,7 @@ const nameOfNew = (
   kind: string,
   wanted: string | undefined,
 ): string =>
-  wanted === undefined
-    ? numbered(draft, title(kind), 1)
-    : freeName(draft, wanted);
+  wanted === undefined ? numberedName(draft, kind) : freeName(draft, wanted);
 
 /** What a new step can be told to be, instead of the usual. */
 interface NewStep {

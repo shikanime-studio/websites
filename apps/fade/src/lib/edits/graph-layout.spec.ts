@@ -1,4 +1,4 @@
-import type { Place } from "./graph-layout";
+import type { Place, Point } from "./graph-layout";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { nodeOf, placesIn, stepsIn } from "./edit-graph";
@@ -94,6 +94,33 @@ describe("layoutGraph", () => {
           expect(slot.x).toBeLessThan(width + metrics.gap.x);
           expect(slot.y).toBeGreaterThanOrEqual(0);
           expect(slot.y + slot.height).toBeLessThanOrEqual(height);
+        }
+      }),
+    );
+  });
+
+  it("offers a place on each wire, but where one is shown already", async () => {
+    await fc.assert(
+      fc.property(anyGraph, (graph) => {
+        const { nodes, between } = layoutGraph(graph, metrics);
+        const empty = new Set(
+          nodes.filter(({ kind }) => kind === "branch").map(({ id }) => id),
+        );
+        const last = graph.at(-1)!.id;
+        expect(between.map(({ after }) => after).sort()).toEqual(
+          placesIn(graph)
+            .filter((id) => id !== last && !empty.has(id))
+            .sort(),
+        );
+        const covers =
+          ({ x, y }: Point) =>
+          (node: Place) =>
+            x > node.x &&
+            x < node.x + node.width &&
+            y > node.y &&
+            y < node.y + node.height;
+        for (const place of between) {
+          expect(nodes.some(covers(place))).toBe(false);
         }
       }),
     );

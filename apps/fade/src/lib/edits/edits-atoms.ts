@@ -224,6 +224,38 @@ export const pointedStepAtom = make<string | null>(null);
 /** The step that was changed since it was chosen, also if to nothing again. */
 const triedStepAtom = keepAlive(make<string | null>(null));
 
+/** The chosen step, if it changes nothing yet: there is nothing to see of it. */
+const blankStepAtom = make((get): Layer | null => {
+  const layer = get(selectedLayerAtom);
+  // A slider that only passes its middle is no reason to say so again.
+  return layer &&
+    Object.keys(layer.modules).length === 0 &&
+    get(triedStepAtom) !== layer.id
+    ? layer
+    : null;
+});
+
+/** Whether the brush is over the photo. */
+export const isBrushOverPhotoAtom = make(false);
+
+/** How long the photo shows what a step covers, once that has changed. */
+const GlanceTime = 1500;
+
+const lastGlanceAtom = make<{ readonly id: string } | null>(null);
+
+/** The step whose area is shown for a moment: nothing points at it. */
+export const glancedStepAtom = writable(
+  (get): string | null => {
+    const last = get(lastGlanceAtom);
+    if (!last) return null;
+    const timer = setTimeout(() => get.setSelf(null), GlanceTime);
+    get.addFinalizer(() => clearTimeout(timer));
+    return last.id;
+  },
+  (ctx, id: string | null) =>
+    ctx.set(lastGlanceAtom, id === null ? null : { id }),
+);
+
 /** Whether a step is chosen that changes a part of the photo. */
 export const hasMaskAtom = make((get) => {
   const layer = get(selectedLayerAtom);
@@ -232,16 +264,17 @@ export const hasMaskAtom = make((get) => {
 
 /** The overlay whose mask is asked for. The one that is pointed at goes first. */
 const revealedLayerAtom = make((get): Layer | null => {
-  const pointed = get(pointedStepAtom);
+  const pointed = get(pointedStepAtom) ?? get(glancedStepAtom);
   const step = pointed === null ? undefined : nodeOf(get(stackAtom), pointed);
   if (step && "modules" in step && isMasked(step)) return step;
   const layer = get(selectedLayerAtom);
   if (!layer || !isMasked(layer)) return null;
-  // Until it changes the photo, there would be nothing to see of it. A slider
-  // that only passes its middle is no reason to show it again.
-  const isBlank =
-    Object.keys(layer.modules).length === 0 && get(triedStepAtom) !== layer.id;
-  return isBlank || get(isMaskShownAtom) ? layer : null;
+  // What is painted has no other mark, until the step does something.
+  const isPainted =
+    get(isBrushOverPhotoAtom) &&
+    layer.mask.kind === "brush" &&
+    get(blankStepAtom) !== null;
+  return isPainted || get(isMaskShownAtom) ? layer : null;
 });
 
 /** Which of the overlays that are drawn to show the mask of. */
@@ -470,6 +503,37 @@ const runCommandAtom = writable(
   },
 );
 
+/**
+ * The step whose area a command sets or changes. Not one that starts with a
+ * range: the color to pick for it must be seen as it is.
+ */
+function areaSetBy(command: EditCommand, chosen: string): string | null {
+  switch (command._tag) {
+    case "patchLayer":
+      return command.patch.mask || command.patch.range ? command.id : null;
+    case "addLayer":
+      return command.kind === "range" ? null : chosen;
+    case "placeLayer":
+      return command.area === "range" ? null : chosen;
+    default:
+      return null;
+  }
+}
+
+/**
+ * Shows for a moment where a step works once that has changed, if there is
+ * nothing else to see of it.
+ */
+const glanceAfterAtom = writable(
+  () => null,
+  (ctx, command: EditCommand) => {
+    const blank = ctx.get(blankStepAtom);
+    if (blank && areaSetBy(command, blank.id) === blank.id) {
+      ctx.set(glancedStepAtom, blank.id);
+    }
+  },
+);
+
 /** Whether the frame of the crop stays: any other edit is seen without it. */
 const keepsCrop = (action: EditAction, graph: Graph): boolean =>
   action._tag === "crop" ||
@@ -496,6 +560,9 @@ export const editActionAtom = writable(
       ctx.get(stackAtom),
       ctx.get(selectedLayerAtom),
     );
-    for (const command of wanted) ctx.set(runCommandAtom, command);
+    for (const command of wanted) {
+      ctx.set(runCommandAtom, command);
+      ctx.set(glanceAfterAtom, command);
+    }
   },
 );

@@ -10,6 +10,7 @@ import {
   skin,
   whiten,
 } from "@shikanime-studio/images";
+import { Split } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { NewLayerKinds, PlaceKinds, RetouchKinds } from "../../lib/edits/edits";
 import {
@@ -60,14 +61,27 @@ function useAdd(after: string | undefined) {
   });
 }
 
-/**
- * The steps to add in a branch or after the last one, for a menu that says above
- * them what they are.
- */
-export function useAddedSteps(branch: string | undefined) {
+/** Branches side by side, to fill, after a step or the last. */
+function useAddSplit(after: string | undefined): MenuAction {
   const t = useWords();
-  const add = useAdd(branch);
+  const isDisabled = useAtomValue(isLoadingEditsAtom);
+  const dispatch = useAtomSet(editActionAtom);
   return {
+    ...{ icon: Split, isDisabled, label: t("graph.split") },
+    run: () => dispatch({ _tag: "addSplit", ...(after && { after }) }),
+  };
+}
+
+/**
+ * What to add after a step, in a branch or after the last one, for a menu that
+ * says above it what it is.
+ */
+export function useAddedSteps(after: string | undefined) {
+  const t = useWords();
+  const add = useAdd(after);
+  const split = useAddSplit(after);
+  return {
+    split,
     places: PlaceKinds.map((kind) => ({
       ...add(kind),
       label: t(`graph.part.${kind}`),

@@ -1,10 +1,9 @@
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
-import { Plus, ScanFace } from "lucide-react";
+import { Plus } from "lucide-react";
 import { memo } from "react";
-import { useAddedSteps } from "../../hooks/edits/useStepActions";
+import { useAddOptions } from "../../hooks/edits/useStepOptions";
 import { useIsSmall } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
-import { menuOf } from "../../lib/menu";
 
 interface AddStepProps {
   /** What the step follows: the last one, unless it goes in an empty branch. */
@@ -23,7 +22,7 @@ interface AddStepProps {
 export const AddStep = memo(({ branch }: AddStepProps) => {
   const t = useWords();
   const isSquare = useIsSmall() && !branch;
-  const { places, retouches } = useAddedSteps(branch?.id);
+  const options = useAddOptions(branch?.id);
   return (
     <DropdownMenu
       button={{
@@ -42,18 +41,7 @@ export const AddStep = memo(({ branch }: AddStepProps) => {
       placement="above"
       alignment="end"
       {...(branch && { onClick: branch.onChoose })}
-      items={[
-        {
-          ...{ type: "section", id: "places", title: t("graph.places") },
-          items: menuOf(places),
-        },
-        { type: "divider" },
-        {
-          ...{ id: "retouch", label: t("graph.retouch") },
-          icon: <ScanFace className="h-4 w-4" />,
-          items: menuOf(retouches),
-        },
-      ]}
+      items={options}
     />
   );
 });

@@ -1,5 +1,6 @@
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useEffect, useRef } from "react";
+import { isBrushOverPhotoAtom } from "../../lib/edits/edits-atoms";
 import { shownHeightAtom } from "../../lib/photos/zoom-atoms";
 
 interface BrushRingProps {
@@ -12,6 +13,7 @@ interface BrushRingProps {
 export function BrushRing({ size, softness }: BrushRingProps) {
   const ringRef = useRef<HTMLDivElement>(null);
   const height = useAtomValue(shownHeightAtom);
+  const setIsOver = useAtomSet(isBrushOverPhotoAtom);
 
   // Follows the pointer without drawing the page again for each move.
   useEffect(() => {
@@ -22,17 +24,20 @@ export function BrushRing({ size, softness }: BrushRingProps) {
       const { left, top } = stage.getBoundingClientRect();
       ring.style.translate = `${clientX - left}px ${clientY - top}px`;
       ring.style.visibility = "visible";
+      setIsOver(true);
     };
     const onLeave = () => {
       ring.style.visibility = "hidden";
+      setIsOver(false);
     };
     stage.addEventListener("pointermove", onMove);
     stage.addEventListener("pointerleave", onLeave);
     return () => {
       stage.removeEventListener("pointermove", onMove);
       stage.removeEventListener("pointerleave", onLeave);
+      setIsOver(false);
     };
-  }, []);
+  }, [setIsOver]);
 
   const outer = (size * height * 2) / devicePixelRatio;
   const inner = outer * (1 - softness);

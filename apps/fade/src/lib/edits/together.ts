@@ -40,6 +40,8 @@ export function withIds(command: EditCommand, stamp: Stamp): EditCommand {
     case "addBranch":
     case "applyPreset":
       return { ...command, id: command.id ?? stamp.id() };
+    case "placeLayer":
+      return { ...command, to: command.to ?? stamp.id() };
     case "addSplit":
       return {
         ...command,

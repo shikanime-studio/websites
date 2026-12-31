@@ -2,6 +2,7 @@ import type { ShapedStep } from "../../lib/masks/shape-atoms";
 import type { ShapeView } from "../../lib/masks/shape-view";
 import type { ShapedMask } from "../../lib/masks/shapes";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useShapeHint } from "../../hooks/masks/useScopeHint";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
@@ -50,9 +51,14 @@ function ChosenShape({ step, view }: { step: ShapedStep; view: ShapeView }) {
   const onChange = (next: ShapedMask) =>
     dispatch({ _tag: "patchLayer", id, patch: { mask: next } });
   const shape = { view, onChange };
+  const hint = useShapeHint(id);
   return (
     // The sliders of the step do the same by keyboard.
-    <g role="img" aria-label={t("step.shape", { name: nameOf(name) })}>
+    <g
+      {...hint}
+      role="img"
+      aria-label={t("step.shape", { name: nameOf(name) })}
+    >
       {mask.kind === "radial" ? (
         <RadialShape mask={mask} {...shape} />
       ) : (

@@ -368,8 +368,7 @@ test("a lens is corrected for the whole photo only", async ({ page }) => {
     return lit > 5 && lit > kept + 5;
   });
   const lit = await settled(page);
-  // Another overlay has no lens of its own, and leaves this one be. What it covers
-  // is red until it changes something.
+  // Another overlay has no lens of its own, and leaves this one be.
   await enter(page, "Color");
   await addStep(page, "Linear gradient");
   // Its name says it is not of the step, as that of the others does.
@@ -382,14 +381,13 @@ test("a lens is corrected for the whole photo only", async ({ page }) => {
     page.getByRole("button", { name: "Light: Linear 1", exact: true }),
   ).toBeVisible();
   await expect(slider(page, "Exposure")).toBeVisible();
-  await shows(page, (now) => !same(now, lit));
-  const covered = await settled(page);
   await enter(page, "Frame");
   await expect(slider(page, "Dark corners")).toHaveAttribute(
     "aria-valuenow",
     "1",
   );
-  expect(await settled(page)).toEqual(covered);
+  // What the step covers was red for a moment.
+  await shows(page, (now) => same(now, lit));
 });
 
 test("grain roughens the photo, as strong as its slider says", async ({

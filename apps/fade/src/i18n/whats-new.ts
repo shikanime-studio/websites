@@ -15,6 +15,7 @@ import retouchPeople from "../../guide/images/retouch-people.webp";
 import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
+import steps from "../../guide/images/steps.webp";
 import boites from "../../whats-new/images/boites.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import layers from "../../whats-new/images/layers.webp";
@@ -22,6 +23,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Arrange your edits in steps, like layers",
+        text: "A step now works like a layer: all that you change goes into the step you chose, and no new step appears by itself. You decide how to arrange them. Press the plus between two steps to add another there, or change Applies to, and a radial gradient becomes the whole photo or one person, with its edits kept.",
+      },
+      fr: {
+        title: "Organisez vos retouches en étapes, comme des calques",
+        text: "Une étape fonctionne maintenant comme un calque : tout ce que vous changez va dans l'étape choisie, et aucune étape n'apparaît d'elle-même. C'est vous qui les organisez. Appuyez sur le plus entre deux étapes pour en ajouter une à cet endroit, ou changez S'applique à : un dégradé radial devient toute la photo ou une seule personne, et garde ses retouches.",
+      },
+      ja: {
+        title: "編集をレイヤーのようにステップで整理",
+        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。並べ方は自由です。ステップの間の「＋」でその場所に追加でき、「適用範囲」を変えれば、円形グラデーションを編集はそのままで写真全体や1人だけに切り替えられます。",
+      },
+    },
+    picture: {
+      src: steps,
+      alt: {
+        en: "The steps of a photo as a graph, with a split and a plus on each wire",
+        fr: "Les étapes d'une photo en graphe, avec une division et un plus sur chaque lien",
+        ja: "写真のステップのグラフ。分岐があり、線の上に「＋」が並ぶ",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {
@@ -86,31 +112,6 @@ export const changes: readonly Change[] = [
         en: "The search for exposure, with an orange line around the Exposure slider at the side.",
         fr: "La recherche d'exposition, avec une ligne orange autour du curseur Exposition sur le côté.",
         ja: "露出を検索した画面。横の露出スライダーがオレンジ色の線で囲まれている。",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-31",
-    words: {
-      en: {
-        title: "Several edits in one step",
-        text: "A step now works like a layer: all that you change goes into the step you chose, and no new step appears by itself. To keep edits apart, press Add step, then Whole photo, or choose a part of the photo.",
-      },
-      fr: {
-        title: "Plusieurs retouches dans une étape",
-        text: "Une étape fonctionne maintenant comme un calque : tout ce que vous changez va dans l'étape choisie, et aucune étape n'apparaît d'elle-même. Pour séparer des retouches, appuyez sur Ajouter une étape, puis sur Toute la photo, ou choisissez une partie de la photo.",
-      },
-      ja: {
-        title: "ひとつのステップに複数の編集",
-        text: "ステップがレイヤーのように使えるようになりました。変更はすべて選んだステップに入り、ステップが勝手に増えることはありません。編集を分けたいときは「ステップを追加」から「写真全体」か、写真の一部を選んでください。",
-      },
-    },
-    picture: {
-      src: editing,
-      alt: {
-        en: "Fade with a photo open, and its steps under it",
-        fr: "Fade avec une photo ouverte, et ses étapes en dessous",
-        ja: "写真を開いた Fade。写真の下にステップが並ぶ",
       },
     },
   },

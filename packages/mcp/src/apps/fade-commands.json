@@ -909,6 +909,41 @@
         "_tag": {
           "type": "string",
           "enum": [
+            "placeLayer"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "area": {
+          "type": "string",
+          "enum": [
+            "whole",
+            "linear",
+            "radial",
+            "brush",
+            "people",
+            "range"
+          ]
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "_tag",
+        "id",
+        "area"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
+          "enum": [
             "addSplit"
           ]
         },

@@ -112,9 +112,14 @@ that there is one mask to change.
    a linear or radial gradient, a mask that you paint by hand, the
    [people](./retouch-people.md) in the photo, or a
    [color range](#edit-only-some-colors).
-2. Paint it on the photo, or [pull at its shape](#place-a-gradient). Until the
-   step changes something, a red veil shows what it covers.
+2. Paint it on the photo, or [pull at its shape](#place-a-gradient). A red veil
+   shows for a moment what the step covers.
 3. Use any tool. It changes that part, and nothing else.
+
+You can choose another part at any time: change **Applies to** in the settings
+of the step, or in its menu. A radial gradient can become the whole photo, or
+only one person. What the step does and the name that you gave it stay. If you
+do that to **Global**, what it does goes into a new step.
 
 ### Place a gradient
 
@@ -136,7 +141,9 @@ The other gradients show as a dot in a ring. Click one to choose its step.
 
 ### See what a step covers
 
-- Rest the mouse on a step in the graph, or on its dot on the photo.
+- Rest the mouse on a step in the graph, or on its dot or its shape on the
+  photo. The red veil goes when the mouse does.
+- With a finger, tap the step, or pull at its shape.
 - To keep the red veil on for the chosen step, press `o`, or switch on **Show
   mask** in its settings.
 
@@ -145,15 +152,19 @@ rest in gray. A step without a mask covers all of the photo, and shows nothing.
 
 ### Arrange steps
 
-- To rename, move, split or remove a step, right-click it, or press the three
-  dots on the chosen one.
+- To rename, move, split or remove a step, or to change where it works,
+  right-click it, or press the three dots on the chosen one.
 - To give a step another name, you can also double-click it, or press `F2`. Enter
   keeps the name, and `Escape` leaves the old one.
 - Drag a step to another place, also into a branch or out of it. A line shows
   where it goes. Let go away from the graph, or press `Escape`, and it stays
   where it was. **Move earlier** and **Move later** do the same, one place at a
   time.
-- Drag the background to move the graph itself.
+- **To add a step in between**, rest the mouse on the graph, and press the plus
+  on the wire where you want it. On a phone, choose the step before, then **Add
+  after this** in its menu. Both can also add a split.
+- Drag the background to move the graph itself. Double-click it to go to the
+  last step.
 - The eye hides a step, or a whole split, without losing it.
 - **Split** gives the chosen step a second branch beside it. Both start from the
   same picture. Where they meet, choose how they become one: **Add** all that
