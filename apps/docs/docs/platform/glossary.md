@@ -42,6 +42,7 @@ Look up the names and the words that these pages use.
 | Word               | Meaning                                                                            |
 | ------------------ | ---------------------------------------------------------------------------------- |
 | **Worker**         | a program that runs on Cloudflare; each app is one                                 |
+| **Workers Builds** | builds and deploys an app at Cloudflare when `main` changes                        |
 | **D1**, **R2**     | Cloudflare's database and file storage                                             |
 | **OpenID Connect** | the standard with which an app asks Accounts or Authelia who someone is            |
 | **Effect**         | the TypeScript library that the apps use for server calls and state                |

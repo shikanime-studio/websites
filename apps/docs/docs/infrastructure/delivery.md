@@ -10,7 +10,7 @@ at Git and change themselves, so nothing outside needs a key to them.
 ```mermaid
 flowchart LR
   PR[Pull request] -->|checks, review| M[main]
-  M -->|websites| GD[GitHub Actions] --> CF[Cloudflare]
+  M -->|websites| CF[Cloudflare]
   M -->|manifests| FX[Flux] --> CL[Clusters]
   M -->|machines| CO[comin] --> HO[Machines]
   M -->|tailnet| GA[GitHub Actions] --> TS[Tailscale]
@@ -18,12 +18,12 @@ flowchart LR
 
 | Repository   | Who applies it                    | How often it looks      |
 | ------------ | --------------------------------- | ----------------------- |
-| `websites`   | a GitHub Action                   | at each merge, and every hour |
+| `websites`   | Cloudflare, for each web app      | at each merge           |
 | `manifests`  | Flux, in each cluster             | every minute            |
 | `machines`   | comin, on each machine            | every ten minutes       |
 | `tailnet`    | a GitHub Action                   | at each merge           |
 
-How the web apps are compared with Git is in
+How the web apps are built is in
 [Hosting on Cloudflare](../products/cloudflare.md#how-a-merge-goes-live).
 
 ## When a change doesn't arrive
@@ -48,6 +48,6 @@ inputs. They go through the same checks as any other change.
 
 ## Cloud resources
 
-Buckets, web databases, repository rules and Google Cloud projects are described
+Buckets, web databases, the builds of web apps, repository rules and Google Cloud projects are described
 with Alchemy, and applied by hand. See [Change cloud
 resources](./guides/change-cloud-resources.md).

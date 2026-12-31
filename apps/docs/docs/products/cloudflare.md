@@ -30,7 +30,7 @@ flowchart LR
 | [Studio site](./www/index.md)     | TanStack Start | none        | none        | deployed             |
 | [Links](./links/index.md)         | TanStack Start | none        | none        | deployed             |
 | [Docs](./docs/index.md)           | TanStack Start | none        | none        | deployed             |
-| [Hakurei](./hakurei/index.md)     | TanStack Start | none        | none        | by hand, with Alchemy |
+| [Hakurei](./hakurei/index.md)     | TanStack Start | none        | none        | deployed             |
 
 ## How a merge goes live
 
@@ -41,24 +41,24 @@ sequenceDiagram
   participant C as Cloudflare
   P->>G: types, lint, tests, build
   Note over P: approved and merged
-  P->>G: main changed, or an hour went by
-  G->>C: which commit is live, and which migrations?
-  G->>C: build and deploy the apps that are behind
+  P->>C: main changed
+  C->>C: build the apps that the change is in
+  C->>C: does the live database have every migration?
+  C->>C: deploy
 ```
 
-What is live follows `main`, through `deploy.yaml`, a GitHub Action:
+Cloudflare builds and deploys from `main`, with Workers Builds:
 
-- It looks after each merge and once an hour, so a deploy that failed, or an
-  older version that someone chose at Cloudflare, is put right by itself
-- Each version is tagged with the last commit that changes the app. Only an app
-  whose live version has another tag is built and deployed
-- When several changes are merged meanwhile, they go live together
-- An app whose live database waits for a migration is held back, with a warning
-  on the run. It goes live within an hour after the migration is applied
+- An app is built when its folder changes, or a package that it uses. A change
+  of only its tests builds nothing
+- An app whose live database waits for a migration is held back: its build
+  fails, and says which one. Start the build again once it is applied
+- Other branches aren't built. The free plan has 3,000 minutes a month, and
+  builds one app at a time
 
-GitHub Actions costs nothing in a public repository. Workers Builds builds one
-app at a time, with 3,000 free minutes a month, which isn't enough for
-all of them. Hakurei is still deployed with Alchemy.
+`alchemy.run.ts` sets this up for every app with a `wrangler.jsonc`, from
+`packages/config/src/app-builds.ts`. When an app starts to use another package,
+or is new, [apply it again](../infrastructure/guides/change-cloud-resources.md#change-the-builds-of-the-web-apps).
 
 To deploy an app yourself, or to go back, see
 [Deploy a web app](../contributing/deploy-a-web-app.md).
@@ -69,7 +69,7 @@ To deploy an app yourself, or to go back, see
   The address is created when the app is deployed.
 - **`alchemy.run.ts`**, at the root of the repository: the databases themselves,
   in Western Europe, the rule that holds back an address that floods the APIs,
-  and the whole Worker of the site of Hakurei. See
+  and the builds that deploy each app. See
   [Cloud](../infrastructure/cloud.md).
 - **Secrets** are set with `wrangler secret put`, and are never in Git.
 

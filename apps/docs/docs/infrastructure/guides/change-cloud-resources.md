@@ -32,8 +32,20 @@ by hand: a merge doesn't change them. Which repository has which is in
    pnpm alchemy deploy --stage prod
    ```
 
-   In `websites`, this also builds and deploys the site of Hakurei. To deploy
-   [only the site](../../products/hakurei/develop.md#deploy), name it.
-
 > **Caution:** Read the plan before you apply it. A resource that's replaced or
 > deleted takes its data with it.
+
+## Change the builds of the web apps
+
+This is in `websites`. `--include` leaves the databases and the rules alone:
+
+```sh
+pnpm alchemy deploy --stage prod --include 'builds/*' --dry-run
+pnpm alchemy deploy --stage prod --include 'builds/*'
+```
+
+A new app needs its Worker first, so
+[deploy it by hand](../../contributing/deploy-a-web-app.md#deploy-by-hand) once.
+When a build needs a value that Cloudflare doesn't have yet, such as
+`VITE_PUBLIC_GOOGLE_MAPS_KEY` of Sorties, the command says so. Have it in your
+environment that one time.

@@ -32,7 +32,8 @@ config files, as its tools look for them, but each holds only what is its own.
 
 `scripts/pending-migrations.ts` is `pnpm db:pending` in every app with a
 database. It fails while the live database waits for a migration.
-`scripts/apps-behind.ts` compares `main` with what is live, for `deploy.yaml`.
+`src/app-builds.ts` says how Cloudflare builds each app, and which changes start
+a build. `alchemy.run.ts` sets that up.
 
 ## A new app
 

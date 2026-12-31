@@ -29,15 +29,11 @@ This is for when a merge can't do it. In the app's folder:
 
 3. Open the app, and see that it works.
 
-The site of [Hakurei](../products/hakurei/index.md) isn't deployed by a merge.
-It's in `alchemy.run.ts`, so it's
-[deployed with Alchemy](../products/hakurei/develop.md#deploy).
-
 ## Change a database
 
 The tables are described with Drizzle, and each change is a file in
 `migrations/`. A deployment never applies them. An app isn't deployed while one
-waits, and the run of **Deploy** on GitHub says which.
+waits: its build at Cloudflare fails, and says which.
 
 1. Change `src/schema.ts`, and make the migration:
 
@@ -57,9 +53,8 @@ waits, and the run of **Deploy** on GitHub says which.
    pnpm db:migrate:remote
    ```
 
-4. If the app was held back, open
-   [Deploy](https://github.com/shikanime-studio/websites/actions/workflows/deploy.yaml)
-   and press **Run workflow**, or wait: it runs every hour.
+4. If the app was held back, open its Worker at Cloudflare, then the newest build
+   under **Deployments**, and press **Retry build**.
 
 A migration that drops something goes in a pull request of its own, after the
 code that no longer uses it is live.
@@ -75,7 +70,7 @@ value. The names are on the app's **Develop** page.
 ## Go back
 
 Revert the commit. An earlier version that you choose at Cloudflare helps at
-once, but `main` is deployed again within the hour. For
+once, but the next merge that changes the app deploys `main` again. For
 machines and clusters, see
 [Roll back a change](../infrastructure/guides/roll-back.md).
 

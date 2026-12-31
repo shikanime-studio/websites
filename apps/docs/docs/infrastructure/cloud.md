@@ -27,7 +27,7 @@ The studio rents what it can't, or shouldn't, run itself.
 | the rate limiting rule of `shikanime.studio`      | Alchemy, in `websites`                         |
 | the buckets for backups                           | Alchemy, in `manifests`                        |
 | rules and secrets of GitHub repositories, the Google Cloud projects | Alchemy, in `machines`       |
-| the site of Hakurei, with its name                | Alchemy, in `websites`                         |
+| the builds that deploy the web apps               | Alchemy, in `websites`                         |
 | the name of any other web app                     | the app, when it's deployed                    |
 | the names of the services                         | external-dns                                   |
 | the machines of `shana`                           | Cluster API                                    |
