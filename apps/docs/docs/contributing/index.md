@@ -45,7 +45,8 @@ flowchart LR
    an app, [tell them](#tell-people-what-changed).
 4. Run `nix fmt`, then the tests of the repository.
 5. Open a pull request. Say why, what changes, and how you checked it.
-6. Merge once the [checks](./ci.md) are green and it's approved.
+6. Merge once the [checks](./ci.md) are green, and it's approved where the
+   repository [asks for it](./lifecycle.md#merge).
 7. See that it works where it runs. A merge is the
    [deployment](../infrastructure/delivery.md), and a green check doesn't prove
    it.
@@ -96,6 +97,6 @@ there first. Its number becomes the number of the proposal.
 
 ## What's next
 
+- [Development lifecycle](./lifecycle.md): what happens at each step, and why
 - [Contribution rules](./rules.md): commits, tests and code
 - [Write documentation](./documentation.md)
-- [Deploy a web app](./deploy-a-web-app.md)
