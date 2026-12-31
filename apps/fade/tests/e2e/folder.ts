@@ -371,7 +371,7 @@ export const versions = (page: Page) =>
 
 const Parts = [
   ...["Whole photo", "Linear gradient", "Radial gradient", "Brush"],
-  ...["People", "Color range"],
+  ...["People", "Color range", "Fill with the assistant"],
 ];
 
 const Cosplay = [

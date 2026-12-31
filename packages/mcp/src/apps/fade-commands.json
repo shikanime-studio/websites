@@ -131,6 +131,56 @@
       "properties": {
         "_tag": {
           "type": "string",
+          "enum": ["fillLayer"]
+        },
+        "layer": {
+          "type": "string"
+        },
+        "filling": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "picture": {
+                  "type": "string"
+                },
+                "area": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "number"
+                    },
+                    "top": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    },
+                    "height": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["left", "top", "width", "height"],
+                  "additionalProperties": true
+                }
+              },
+              "required": ["picture", "area"],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["_tag", "layer", "filling"],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "_tag": {
+          "type": "string",
           "enum": ["reshape"]
         },
         "strokes": {
@@ -285,7 +335,8 @@
             "wigshine",
             "flyaways",
             "hairline",
-            "relight"
+            "relight",
+            "aifill"
           ]
         },
         "mask": {

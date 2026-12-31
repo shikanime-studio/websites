@@ -1,5 +1,6 @@
 import type { Graph, RenderPlugin } from "@shikanime-studio/images";
 import {
+  madeControlOf,
   overlaysOf,
   paramValues,
   pictureControlOf,
@@ -32,7 +33,7 @@ export function picturesIn(
   plugins: readonly RenderPlugin[],
 ): readonly string[] {
   const drawing = plugins.flatMap((plugin) => {
-    const control = pictureControlOf(plugin);
+    const control = pictureControlOf(plugin) ?? madeControlOf(plugin);
     return control ? [{ plugin, amount: control.amount }] : [];
   });
   const shown = overlaysOf(graph).flatMap(({ modules, picture }) =>

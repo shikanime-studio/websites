@@ -808,6 +808,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.wigshine": "Wig shine {number}",
     "step.flyaways": "Loose strands {number}",
     "step.hairline": "Hairline {number}",
+    "step.aifill": "Fill {number}",
     "step.relight": "Relight {number}",
     "step.contour": "Contour {number}",
     "step.faceshape": "Face shape {number}",
@@ -901,6 +902,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.wigshine": "Fix wig shine",
     "graph.flyaways": "Remove loose strands",
     "graph.hairline": "Blend the hairline",
+    "graph.aifill": "Fill with the assistant",
     "graph.relight": "Relight the scene",
     "graph.contour": "Add contour",
     "graph.faceshape": "Change the shape of faces",
@@ -972,6 +974,38 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.note": "Note on {version}",
     "version.noteDone": "Close the note on {version}",
     "version.notePlaceholder": "What makes it matter?",
+    "fill.start": "Paint a part to fill",
+    "fill.wanted": "What should be there",
+    "fill.example": "Empty: remove it",
+    "fill.do": "Fill",
+    "fill.remove": "Take the fill away",
+    "fill.working": "Filling. This can take a minute.",
+    "fill.sent":
+      "The painted part and what is around it are sent to OpenRouter, for {model}, and only to companies that keep nothing.",
+    "fill.price": "About {price} each time.",
+    "fill.priceUnknown": "OpenRouter says the price after each fill.",
+    "fill.cost": "This one cost {price}.",
+    "fill.signIn":
+      "The assistant does this with a model at OpenRouter. You pay there with your own account, often one to ten cents each time.",
+    "fill.noModels": "OpenRouter did not say which models it has.",
+    "fill.hurdle.unpainted": "Paint over what to replace first.",
+    "fill.hurdle.inverted":
+      "Turn the mask back first: only what is painted can be filled.",
+    "fill.hurdle.otherPicture":
+      "This step already draws with another picture. Add a step for this one.",
+    "fill.missing":
+      "What fills this part isn't on this device. Fill it again here, or open the photo where you made it.",
+    "fill.failed": "The fill could not be drawn or kept on this device.",
+    "fill.ended.unpaid":
+      "OpenRouter wants credit first: more than $1 in your account there.",
+    "fill.ended.missing":
+      "No company that keeps nothing runs this model now. Choose another one.",
+    "fill.ended.unreadable":
+      "What came back does not fit the photo. Try again, or choose another model.",
+    "fill.ended.tooLong":
+      "That was too much for the model. Paint a smaller part, or say less.",
+    "fill.ended.broken":
+      "The model did not take this. Say it in other words, or choose another model.",
     "backdrop.choose": "Choose a photo",
     "backdrop.other": "Choose another",
     "backdrop.remove": "Remove the photo",
@@ -1254,7 +1288,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.signInWhy.openrouter":
       "Hundreds of models of many companies. Some are free, up to a daily limit.",
     "ask.signInWhy.huggingface":
-      "Open models. An account comes with a small credit each month.",
+      "Open models. Only a paid plan there comes with a small credit each month.",
     "ask.isInBody":
       "Your photos are still open where you began, so you can close this page and ask there.",
     "ask.goOnHere": "Go on here",
@@ -2144,6 +2178,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.wigshine": "Brillant de la perruque {number}",
     "step.flyaways": "Mèches folles {number}",
     "step.hairline": "Lisière {number}",
+    "step.aifill": "Remplissage {number}",
     "step.relight": "Rééclairage {number}",
     "step.contour": "Contouring {number}",
     "step.faceshape": "Forme du visage {number}",
@@ -2237,6 +2272,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.wigshine": "Corriger le brillant de la perruque",
     "graph.flyaways": "Enlever les mèches folles",
     "graph.hairline": "Fondre la lisière de la perruque",
+    "graph.aifill": "Remplir avec l'assistant",
     "graph.relight": "Rééclairer la scène",
     "graph.contour": "Ajouter un contouring",
     "graph.faceshape": "Changer la forme des visages",
@@ -2311,6 +2347,39 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.note": "Note sur {version}",
     "version.noteDone": "Fermer la note sur {version}",
     "version.notePlaceholder": "Pourquoi compte-t-elle ?",
+    "fill.start": "Peindre une partie à remplir",
+    "fill.wanted": "Ce qui doit s'y trouver",
+    "fill.example": "Vide : l'enlever",
+    "fill.do": "Remplir",
+    "fill.remove": "Retirer le remplissage",
+    "fill.working": "Remplissage en cours. Cela peut prendre une minute.",
+    "fill.sent":
+      "La partie peinte et ce qui l'entoure sont envoyés à OpenRouter, pour {model}, et seulement à des entreprises qui ne gardent rien.",
+    "fill.price": "Environ {price} à chaque fois.",
+    "fill.priceUnknown": "OpenRouter donne le prix après chaque remplissage.",
+    "fill.cost": "Celui-ci a coûté {price}.",
+    "fill.signIn":
+      "L'assistant s'en charge avec un modèle chez OpenRouter. Vous le payez là-bas avec votre propre compte, souvent entre un et dix centimes à chaque fois.",
+    "fill.noModels": "OpenRouter n'a pas dit quels modèles il propose.",
+    "fill.hurdle.unpainted": "Peignez d'abord sur ce qu'il faut remplacer.",
+    "fill.hurdle.inverted":
+      "Remettez d'abord le masque à l'endroit : seul ce qui est peint peut être rempli.",
+    "fill.hurdle.otherPicture":
+      "Cette étape dessine déjà avec une autre image. Ajoutez une étape pour celle-ci.",
+    "fill.missing":
+      "Ce qui remplit cette partie n'est pas sur cet appareil. Remplissez-la à nouveau ici, ou ouvrez la photo là où vous l'avez fait.",
+    "fill.failed":
+      "Le remplissage n'a pas pu être dessiné ou gardé sur cet appareil.",
+    "fill.ended.unpaid":
+      "OpenRouter demande d'abord du crédit : plus de 1 $ sur votre compte là-bas.",
+    "fill.ended.missing":
+      "Aucune entreprise qui ne garde rien ne propose ce modèle en ce moment. Choisissez-en un autre.",
+    "fill.ended.unreadable":
+      "Ce qui est revenu ne correspond pas à la photo. Réessayez, ou choisissez un autre modèle.",
+    "fill.ended.tooLong":
+      "C'était trop pour le modèle. Peignez une partie plus petite, ou dites-en moins.",
+    "fill.ended.broken":
+      "Le modèle n'a pas accepté cette demande. Dites-le autrement, ou choisissez un autre modèle.",
     "backdrop.choose": "Choisir une photo",
     "backdrop.other": "En choisir une autre",
     "backdrop.remove": "Retirer la photo",
@@ -2599,7 +2668,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.signInWhy.openrouter":
       "Des centaines de modèles de nombreuses entreprises. Certains sont gratuits, jusqu'à une limite par jour.",
     "ask.signInWhy.huggingface":
-      "Des modèles ouverts. Un compte donne un petit crédit chaque mois.",
+      "Des modèles ouverts. Seul un abonnement payant donne un petit crédit chaque mois.",
     "ask.isInBody":
       "Vos photos sont toujours ouvertes là où vous avez commencé : vous pouvez fermer cette page et continuer là-bas.",
     "ask.goOnHere": "Continuer ici",
@@ -3459,6 +3528,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.wigshine": "ウィッグのテカリ {number}",
     "step.flyaways": "はみ出た毛 {number}",
     "step.hairline": "生え際 {number}",
+    "step.aifill": "塗りつぶし {number}",
     "step.relight": "ライティング {number}",
     "step.contour": "シェーディング {number}",
     "step.faceshape": "顔の形 {number}",
@@ -3552,6 +3622,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.wigshine": "ウィッグのテカリを抑える",
     "graph.flyaways": "はみ出た毛を消す",
     "graph.hairline": "生え際をなじませる",
+    "graph.aifill": "アシスタントで塗りつぶす",
     "graph.relight": "シーンの光を作り直す",
     "graph.contour": "シェーディングを追加",
     "graph.faceshape": "顔の形を変える",
@@ -3623,6 +3694,38 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.note": "{version}のメモ",
     "version.noteDone": "{version}のメモを閉じる",
     "version.notePlaceholder": "このバージョンのポイントは？",
+    "fill.start": "塗りつぶす部分を塗る",
+    "fill.wanted": "そこに置くもの",
+    "fill.example": "空欄なら消します",
+    "fill.do": "塗りつぶす",
+    "fill.remove": "塗りつぶしを外す",
+    "fill.working": "塗りつぶしています。1 分ほどかかることがあります。",
+    "fill.sent":
+      "塗った部分とその周りは、{model} のために OpenRouter に送られ、何も保存しない会社だけに渡ります。",
+    "fill.price": "1 回およそ {price} です。",
+    "fill.priceUnknown": "料金は塗りつぶすたびに OpenRouter から知らされます。",
+    "fill.cost": "今回の料金は {price} でした。",
+    "fill.signIn":
+      "アシスタントが OpenRouter のモデルで作ります。料金はご自分のアカウントでそちらに支払い、1 回 1 〜 10 セントほどです。",
+    "fill.noModels": "OpenRouter からモデルの一覧を取得できませんでした。",
+    "fill.hurdle.unpainted": "先に、置き換える部分を塗ってください。",
+    "fill.hurdle.inverted":
+      "先にマスクの反転を戻してください。塗りつぶせるのは塗った部分だけです。",
+    "fill.hurdle.otherPicture":
+      "このステップは別の画像を使っています。新しいステップを追加してください。",
+    "fill.missing":
+      "この部分の画像はこの端末にありません。ここでもう一度塗りつぶすか、作った端末で写真を開いてください。",
+    "fill.failed": "この端末で塗りつぶしを描画または保存できませんでした。",
+    "fill.ended.unpaid":
+      "先に OpenRouter のアカウントに 1 ドルを超えるクレジットが必要です。",
+    "fill.ended.missing":
+      "何も保存しない会社で、今このモデルを動かしているところはありません。別のモデルを選んでください。",
+    "fill.ended.unreadable":
+      "届いた画像が写真に合いません。もう一度試すか、別のモデルを選んでください。",
+    "fill.ended.tooLong":
+      "モデルには多すぎました。塗る部分を小さくするか、言葉を短くしてください。",
+    "fill.ended.broken":
+      "モデルが受け付けませんでした。別の言葉にするか、別のモデルを選んでください。",
     "backdrop.choose": "写真を選ぶ",
     "backdrop.other": "別の写真を選ぶ",
     "backdrop.remove": "写真を外す",
@@ -3907,7 +4010,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.signInWhy.openrouter":
       "多くの会社の数百のモデル。1 日の上限まで無料のモデルもあります。",
     "ask.signInWhy.huggingface":
-      "公開されているモデル。アカウントには毎月少額のクレジットが付きます。",
+      "公開されているモデル。毎月少額のクレジットが付くのは有料プランだけです。",
     "ask.isInBody":
       "写真は元の画面で開いたままです。このページを閉じて、そちらで続けられます。",
     "ask.goOnHere": "ここで続ける",

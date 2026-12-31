@@ -6,6 +6,7 @@ import type {
 } from "@shikanime-studio/images";
 import type { Branch, Graph, Layer, Split, Step } from "./edit-graph";
 import {
+  aiFill,
   backdrop,
   crop,
   everyColor,
@@ -261,11 +262,34 @@ interface Place {
   readonly in?: string;
 }
 
+/** Whether a picture covers a part of the photo there. */
+export function isFilled({ modules }: Pick<Layer, "modules">): boolean {
+  const { amount = 0 } = modules[aiFill.id] ?? {};
+  return amount > 0;
+}
+
+/** Whether an overlay draws with a photo, which leaves no room for a fill. */
+export const hasOtherPicture = (
+  layer: Pick<Layer, "modules"> & { readonly picture?: string | undefined },
+): boolean => layer.picture !== undefined && !isFilled(layer);
+
+/** A new picture on the same place is another fill, and no other photo. */
+function changesOfPicture(old: Layer, now: Layer, place: Place) {
+  const isChanged = now.picture !== old.picture;
+  if (!isFilled(old) && !isFilled(now)) {
+    return when(isChanged, { kind: "picture", ...place });
+  }
+  const isSaid = !same(now.modules[aiFill.id], old.modules[aiFill.id]);
+  return when(isChanged && !isSaid, {
+    ...{ kind: "module", module: aiFill.id, ...place },
+  });
+}
+
 /** What only an overlay has. */
 const changesOfLayer = (old: Layer, now: Layer, place: Place) => [
   ...when(!same(now.mask, old.mask), { kind: "mask", ...place }),
   ...when(!same(now.range, old.range), { kind: "range", ...place }),
-  ...when(now.picture !== old.picture, { kind: "picture", ...place }),
+  ...changesOfPicture(old, now, place),
   ...when(!same(now.spots ?? [], old.spots ?? []), { kind: "heal" }),
   ...when(!same(now.reshape ?? [], old.reshape ?? []), { kind: "reshape" }),
 ];
@@ -577,11 +601,15 @@ export const setParam = (
     modules: withParam(layer.modules, module, param, value),
   }));
 
-/** Settings that can go on any photo: a crop is of the one it was made for. */
+/** Whether a module is made for one photo, as its crop and what fills it are. */
+export const isForOne = (module: string): boolean => {
+  const kind = findPlugin(module)?.kind;
+  return kind === "frame" || kind === "patch";
+};
+
+/** Settings that can go on any photo. */
 export const lookOf = (modules: ModuleSettings): ModuleSettings =>
-  Object.fromEntries(
-    Object.entries(modules).filter(([id]) => findPlugin(id)?.kind !== "frame"),
-  );
+  Object.fromEntries(Object.entries(modules).filter(([id]) => !isForOne(id)));
 
 /** What a masked overlay can use: the whole photo was taken with one lens. */
 const localLookOf = (modules: ModuleSettings): ModuleSettings =>
@@ -591,7 +619,7 @@ const localLookOf = (modules: ModuleSettings): ModuleSettings =>
     ),
   );
 
-/** Give an overlay this look, in place of its own. Its crop stays. */
+/** Give an overlay this look, in place of its own. What is of this photo stays. */
 export const setModules = (
   edits: PhotoEdits,
   layerId: string,
@@ -622,6 +650,40 @@ export const patchLayer = (
     return { ...patched, mask, ...(range && { range }) };
   });
 
+/** Where a made picture lies on the photo, in fractions of it. */
+export interface Filling {
+  readonly picture: string;
+  readonly area: {
+    readonly left: number;
+    readonly top: number;
+    readonly width: number;
+    readonly height: number;
+  };
+}
+
+/** The same overlay without what fills it. */
+export function unfilled(layer: Layer): Layer {
+  if (!isFilled(layer)) return layer;
+  const { picture: _, ...others } = layer;
+  const { [aiFill.id]: __, ...modules } = layer.modules;
+  return { ...others, modules };
+}
+
+/** Cover what an overlay's mask shows with a picture made for that, or no more. */
+export const fillLayer = (
+  edits: PhotoEdits,
+  layerId: string,
+  filling: Filling | null,
+): PhotoEdits =>
+  updateLayer(edits, layerId, (filled) => {
+    const layer = unfilled(filled);
+    if (!filling) return layer;
+    const { picture, area } = filling;
+    const lies = { [aiFill.id]: { amount: 1, ...area } };
+    const modules = { ...layer.modules, ...withoutDefaults(lies) };
+    return { ...layer, picture, modules };
+  });
+
 /** Steps that retouch what a mask of people finds. */
 export const RetouchKinds = [
   ...(["skin", "undereyes", "blush", "contour"] as const),
@@ -634,6 +696,9 @@ export const RetouchKinds = [
 export const CosplayKinds = [
   ...(["wigshine", "flyaways", "hairline", "relight"] as const),
 ] as const;
+
+/** Those that a model makes, on a server. */
+export const MadeKinds = ["aifill"] as const;
 
 /** Those for a part of the photo that someone chooses. */
 export const PlaceKinds = [
@@ -651,6 +716,7 @@ export const NewLayerKinds = [
   ...PlaceKinds,
   ...RetouchKinds,
   ...CosplayKinds,
+  ...MadeKinds,
 ] as const;
 export type NewLayerKind = (typeof NewLayerKinds)[number];
 
@@ -677,6 +743,7 @@ const newMasks = {
     inverted: false,
   },
   brush: { kind: "brush", strokes: [], inverted: false },
+  aifill: { kind: "brush", strokes: [], inverted: false },
   // All of everyone.
   people: everyones(...PhotoParts.filter((part) => part !== "backdrop")),
   skin: everyones("face", "body"),

@@ -19,11 +19,14 @@ export function PictureControl({
   plugin,
   layer,
   picture,
+  whyNot,
 }: {
   readonly plugin: RenderPlugin;
   /** The overlay that names it. */
   readonly layer: string;
   readonly picture: string | undefined;
+  /** Why none can be chosen here, if that is so. */
+  readonly whyNot?: string | undefined;
 }) {
   const t = useWords();
   const dispatch = useAtomSet(editActionAtom);
@@ -38,11 +41,13 @@ export function PictureControl({
         {picture !== undefined && <PictureThumb key={picture} id={picture} />}
         <Button
           icon={<ImagePlus className="h-4 w-4" />}
+          isDisabled={whyNot !== undefined}
           isLoading={chosen.waiting}
           label={t(
             picture === undefined ? "backdrop.choose" : "backdrop.other",
           )}
           onClick={pick}
+          {...(whyNot !== undefined && { tooltip: whyNot })}
           size="sm"
           variant="secondary"
         />
@@ -60,7 +65,9 @@ export function PictureControl({
           />
         )}
       </div>
-      {picture !== undefined && <MissingText key={picture} id={picture} />}
+      {picture !== undefined && (
+        <MissingPicture key={picture} id={picture} missing="backdrop.missing" />
+      )}
       {AsyncResult.isFailure(chosen) && !chosen.waiting && (
         <div role="alert">
           <Text type="supporting">{t("backdrop.failed")}</Text>
@@ -87,13 +94,19 @@ function PictureThumb({ id }: { readonly id: string }) {
 }
 
 /** Edits come from other devices too, and pictures stay where they are. */
-function MissingText({ id }: { readonly id: string }) {
+export function MissingPicture({
+  id,
+  missing,
+}: {
+  readonly id: string;
+  readonly missing: "backdrop.missing" | "fill.missing";
+}) {
   const t = useWords();
   const result = useAtomValue(pictureUrlAtom(id));
   if (!AsyncResult.isFailure(result) || result.waiting) return null;
   return (
     <div role="status">
-      <Text type="supporting">{t("backdrop.missing")}</Text>
+      <Text type="supporting">{t(missing)}</Text>
     </div>
   );
 }

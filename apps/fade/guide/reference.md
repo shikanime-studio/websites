@@ -36,6 +36,7 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 | Face shape                            | Effects | [the width of faces, and how large eyes, nose and mouth are](./retouch-people.md#change-the-shape-of-faces)               |
 | Body shape                            | Effects | [the width of shoulders, waist, hips, arms and legs](./retouch-people.md#change-the-shape-of-bodies)                      |
 | Backdrop                              | Effects | [a color, a photo or a blur](./retouch-people.md#change-the-backdrop) behind people                                       |
+| Assistant fill                          | Effects | puts something else where you paint, or [takes away what is there](./edit-photos.md#fill-a-part), with a model at OpenRouter |
 | Vignette, Grain                       | Effects | effects of a lens and of film                                                                                                    |
 | Noise reduction, Presence, Sharpening | Effects | detail, clarity and dehaze                                                                                                       |
 | Pixel sort                            | Effects | sorts runs of pixels by brightness                                                                                               |

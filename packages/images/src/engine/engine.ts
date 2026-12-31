@@ -59,6 +59,7 @@ import {
   toShaderFraming,
 } from "./passes/framing";
 import { createLensReader, LensSchema, toShaderLens } from "./passes/lens";
+import { createPatchStage, patchesOf } from "./passes/patch";
 import { createReshapeStage, takenPointOf } from "./passes/reshape";
 import { createRetouchStage, storedPlaceOf } from "./passes/retouch";
 import { checkPlugins, compareStages, isActive, WorkingFormat } from "./plugin";
@@ -366,6 +367,7 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
   let demosaic: ReturnType<typeof createDemosaicStage> | undefined;
   let readDrawing: ReturnType<typeof createDeliverStage> | undefined;
   const retouch = createRetouchStage(root, reshape);
+  let patch: ReturnType<typeof createPatchStage> | undefined;
   const pool = createTexturePool(root);
   const memory = createMemory<WorkingTexture>({
     limits: PicturesKept,
@@ -511,6 +513,11 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       photo,
     );
 
+    const patches = patchesOf(overlays, plugins).flatMap(({ index, area }) => {
+      const picture = pictureOf(overlays[index]!);
+      return picture ? [{ index, area, picture }] : [];
+    });
+
     /** The photo in its frame, with its spots healed. */
     const intoFrame = (output: WorkingTexture) => {
       /** Where a step in the upright photo goes in the one stored. */
@@ -550,10 +557,26 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
       );
     };
 
+    /** The same with parts of it covered, each through its own mask. */
+    const intoPatched = (output: WorkingTexture) => {
+      patch ??= createPatchStage(root, reshape);
+      let below = pool.take();
+      intoFrame(below);
+      for (const [at, { index, area, picture }] of patches.entries()) {
+        const covered = pool.take();
+        const next = at === patches.length - 1 ? output : pool.take();
+        const drawn = { framing, photo, drawnWidth: width };
+        patch(drawn, area, picture, { below, output: covered });
+        develop.composite(below, covered, next, index);
+        [below, covered].forEach(pool.release);
+        below = next;
+      }
+    };
+
     const painter: Painter<WorkingTexture> = {
       take: pool.take,
       release: pool.release,
-      frame: intoFrame,
+      frame: patches.length > 0 ? intoPatched : intoFrame,
       color: develop.draw,
       cover: develop.cover,
       composite: develop.composite,
@@ -588,6 +611,10 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
         identityOf(photo.view),
         photo.people ? identityOf(photo.people) : null,
         ...[frame, whole, area, scale, spots],
+        ...patches.map(({ index, area, picture }) => {
+          const { mask, range, opacity } = overlays[index]!;
+          return [area, identityOf(picture.view), mask, range, opacity];
+        }),
       ]),
       pictureOf: (overlay) => {
         const picture = pictureOf(overlay);
@@ -816,7 +843,9 @@ function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
     return layersOf(
       graph,
       plugins,
-      (steps) => framingOf(steps, plugins, photo).bent?.moves.length ?? 0,
+      (steps) =>
+        (framingOf(steps, plugins, photo).bent?.moves.length ?? 0) +
+        patchesOf(overlaysOf(steps), plugins).length,
     );
   }
 
