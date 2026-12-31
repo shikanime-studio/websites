@@ -27,12 +27,16 @@ its own.
 - **What someone looks at** is in the address of the page: what is open over it,
   a tab, a filter or a search. A refresh, the back button and a sent link then
   show the same. Names of people and files, email addresses and messages never
-  are. "What the address says" in the `AGENTS.md` of `websites` has the details.
+  are. The skill
+  [add-page](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/add-page/SKILL.md)
+  has the details.
 - **Packages** of `websites` feel native where they are used. What our own code
   uses looks like [Effect](https://effect.website): one module for each concept,
   used as `OpenList.make`, with typed errors and no promises. What another tool
   uses looks like that tool's own: a Vite plugin in `./vite`, a component for a
-  page. "Packages" in its `AGENTS.md` has the details.
+  page. The skill
+  [write-package](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/write-package/SKILL.md)
+  has the details.
 - **Secrets** are never written in clear. See
   [Identity and secrets](../infrastructure/identity-secrets.md#secrets).
 

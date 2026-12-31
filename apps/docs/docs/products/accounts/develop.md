@@ -118,7 +118,7 @@ are there:
 - Handles are Better Auth's `username` plugin, without its sign-in and its open
   check of what is free. `closedHandlePaths` in `src/lib/handles/` closes both.
 - A new page at the top level of an app that has pages of people needs its name
-  in `reservedHandles`, in `packages/foundation`.
+  in `reservedHandles`, in `packages/accounts-sdk`.
 - The provider keeps the scopes of a token as text inside JSON. Read them with
   the schema in `src/lib/news.ts`.
 - On `localhost` every port shares its cookies, so in development the apps name
