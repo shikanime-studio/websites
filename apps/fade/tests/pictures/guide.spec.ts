@@ -119,6 +119,19 @@ test("a preset that is pointed at, on the sliders", async ({ page }) => {
   await shoot(Guide, page, "preset-sliders");
 });
 
+test("two photos head to head", async ({ page }) => {
+  await openFolder(page, shootOfThree);
+  await enter(page, "Library");
+  await button(page, "Grid").click();
+  await page.getByRole("menuitemradio", { name: "Head to head" }).click();
+  await expect(
+    page.getByRole("button", { name: /is better$/ }).getByRole("img"),
+  ).toHaveCount(2);
+  await page.waitForTimeout(3000);
+  await rest(page);
+  await shoot(Guide, page, "head-to-head");
+});
+
 test("the library", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await enter(page, "Library");
