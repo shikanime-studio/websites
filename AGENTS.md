@@ -21,7 +21,7 @@ workspace monorepo.
   - `reiya` — Merch/community site (`https://reiya.shikanime.studio`)
   - `sorties` — Going out together, planned on one link
     (`https://sorties.shikanime.studio`)
-  - `boites` — Keeps people's files, for its page and the other apps. Not live yet
+  - `boites` — Keeps people's files, for its page and the other apps
     (`https://boites.shikanime.studio`)
   - `support` — Where people say what they think of the apps. Not live yet
     (`https://support.shikanime.studio`)

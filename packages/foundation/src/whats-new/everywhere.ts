@@ -1,5 +1,6 @@
 import type { Change } from "./change";
 import apps from "./images/apps.webp";
+import boites from "./images/boites.webp";
 import feedback from "./images/feedback.webp";
 import leaving from "./images/leaving.webp";
 import look from "./images/look.webp";
@@ -8,6 +9,31 @@ import settings from "./images/settings.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Boites is in the list of apps",
+        text: "Press the name of the app at the top to open Boites, where your folders and files are, on every device.",
+      },
+      fr: {
+        title: "Boites est dans la liste des apps",
+        text: "Appuyez sur le nom de l'app, en haut, pour ouvrir Boites : vos dossiers et vos fichiers y sont, sur chaque appareil.",
+      },
+      ja: {
+        title: "アプリの一覧に Boites が加わりました",
+        text: "画面上のアプリの名前を押すと、Boites を開けます。フォルダとファイルを、どの端末からでも使えます。",
+      },
+    },
+    picture: {
+      src: boites,
+      alt: {
+        en: "The list behind the name of the app, with Boites after Transfert",
+        fr: "La liste derrière le nom de l'app, avec Boites après Transfert",
+        ja: "アプリの名前から開く一覧。Transfert の次に Boites があります",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {
