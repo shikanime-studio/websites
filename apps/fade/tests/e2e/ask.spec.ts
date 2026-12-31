@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import type { Answer } from "../testings/browser-model";
 import { expect, test } from "@playwright/test";
+import { trouble } from "@shikanime-studio/config/attention";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { giveModel, takeModel } from "../testings/browser-model";
@@ -25,6 +26,8 @@ const amount = fc.integer({ min: 20, max: 80 }).map((cents) => cents / 100);
 const bar = (page: Page) => page.getByRole("region", { name: /^Ask/ });
 const field = (page: Page) =>
   bar(page).getByRole("textbox", { name: "Ask for an edit" });
+const toSettings = (page: Page) =>
+  bar(page).getByRole("link", { name: "Set up in the settings" });
 
 const result = (page: Page) =>
   bar(page).getByRole("status", { name: "Result" });
@@ -88,17 +91,29 @@ for (const [device, viewport] of [
       await expect.poll(() => picture(page, camera.name)).toBe(before);
     });
 
-    test("without a model, the field is there and says why it is off", async ({
+    test("without a model, the field is greyed and leads to the settings", async ({
       page,
     }) => {
       await takeModel(page);
       await openFolder(page, [camera]);
       await openAsk(page);
       await expect(field(page)).toBeDisabled();
-      await expect(
-        bar(page).getByText("This browser has no assistant"),
-      ).toBeVisible();
       await expect(bar(page)).toBeInViewport({ ratio: 1 });
+      await expect(
+        bar(page).getByRole("link", { name: /^Sign in/ }),
+      ).toHaveCount(0);
+      await bar(page).getByRole("button", { name: "Not set up" }).click();
+      const why = page.getByRole("dialog", { name: "The assistant isn't" });
+      await expect(why).toContainText("This browser has no assistant");
+      await page.keyboard.press("Escape");
+      // Nothing is broken, so the header doesn't warn.
+      await expect(trouble(page, "assistant")).toHaveCount(0);
+
+      await toSettings(page).click();
+      await expect(
+        page.getByRole("link", { name: "Sign in with OpenRouter" }),
+      ).toBeVisible();
+      await page.goBack();
       const close = device === "phone" ? "Close" : "Hide Ask";
       await bar(page).getByRole("button", { name: close }).click();
       await expect(bar(page)).toHaveCount(0);
@@ -112,9 +127,11 @@ test("a model that is not here yet is only downloaded when told to", async ({
   await giveModel(page, { state: "downloadable", answers: [] });
   await openFolder(page, [camera]);
   await openAsk(page);
-  await expect(field(page)).toHaveCount(0);
-  await bar(page).getByRole("button", { name: "Download the model" }).click();
-  await expect(bar(page).getByRole("progressbar")).toBeVisible();
+  await expect(field(page)).toBeDisabled();
+  await toSettings(page).click();
+  await page.getByRole("button", { name: "Download the model" }).click();
+  await expect(page.getByRole("progressbar")).toBeVisible();
+  await page.goBack();
   await expect(field(page)).toBeEnabled();
 });
 

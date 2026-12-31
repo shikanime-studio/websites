@@ -1,5 +1,6 @@
 import type { ExifTagEntry } from "../codec/exif/exif";
 import type { ImageSource } from "../codec/source";
+import type { Shortfall } from "../engine/photo-source";
 import type { UnreadablePhoto } from "../errors";
 import * as WorkerService from "@shikanime-studio/std/worker-service";
 import { Context, Effect, Layer } from "effect";
@@ -23,6 +24,13 @@ export class PhotoReader extends Context.Service<
       source: Picked,
       longEdge: number,
     ) => Effect.Effect<Blob, NotRead>;
+    /**
+     * Why a RAW photo will be shown with less than its file holds, as far as
+     * that can be told before it is opened.
+     */
+    readonly shortfall: (
+      source: Picked,
+    ) => Effect.Effect<Shortfall | null, NotRead>;
   }
 >()("@shikanime-studio/images/reader/PhotoReader") {
   static readonly make = (spawn: WorkerService.Options["spawn"]) =>
@@ -35,6 +43,7 @@ export class PhotoReader extends Context.Service<
           exif: (source) => ask((reader) => reader.exif(source)),
           thumbnail: (source, longEdge) =>
             ask((reader) => reader.thumbnail({ ...source, longEdge })),
+          shortfall: (source) => ask((reader) => reader.shortfall(source)),
         }),
     );
 

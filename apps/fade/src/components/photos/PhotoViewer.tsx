@@ -6,7 +6,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { whyPlain } from "../../lib/photos/draw-reason";
 import { drawingAtom } from "../../lib/photos/photo-atoms";
-import { LesserPhoto } from "../attention/LesserPhoto";
+import { PhotoTrouble } from "../attention/PhotoTrouble";
 import { EditedPhoto } from "./EditedPhoto";
 import { PlainPhoto } from "./PlainPhoto";
 import { WholeWindow } from "./WholeWindow";
@@ -16,12 +16,9 @@ export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
   const t = useWords();
   const drawing = useAtomValue(drawingAtom(fileItem));
   const bitmap = AsyncResult.isSuccess(drawing) ? drawing.value.bitmap : null;
-  const shortfall = AsyncResult.isSuccess(drawing)
-    ? drawing.value.shortfall
-    : undefined;
   return (
     <>
-      {shortfall && <LesserPhoto name={fileItem.name} shortfall={shortfall} />}
+      <PhotoTrouble fileItem={fileItem} />
       {AsyncResult.match(drawing, {
         onInitial: () => (
           <StudioLoading label={t("photos.loading")} size="lg" />

@@ -18,10 +18,7 @@ export function FaultMarks({
   const findings = useAtomValue(findingsAtom(fileItem.key));
   if (!findings) return null;
   return (
-    <span
-      id={id}
-      className="pointer-events-none absolute bottom-1 left-1 flex gap-1"
-    >
+    <span id={id} className="flex gap-1">
       {faultsOf(findings).map(({ words, Icon }) => (
         <Tooltip key={words} content={t(words)}>
           <span className="pointer-events-auto flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white">

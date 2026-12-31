@@ -96,11 +96,18 @@ async function play(context: BrowserContext, make?: PictureMaker) {
   return { key, sent };
 }
 
+const fill = (page: Page) =>
+  page.locator("form").getByRole("button", { name: "Fill", exact: true });
+
+/** In the settings, where the greyed tool leads. */
 const signIn = async (page: Page) => {
+  await expect(fill(page)).toBeDisabled();
+  await page.getByRole("link", { name: "Set up in the settings" }).click();
   const opened = page.waitForEvent("popup");
   await page.getByRole("link", { name: "Sign in with OpenRouter" }).click();
   const other = await opened;
   if (!other.isClosed()) await other.waitForEvent("close");
+  await page.goBack();
 };
 
 async function paint(page: Page) {
@@ -114,8 +121,6 @@ async function paint(page: Page) {
   await page.mouse.up();
 }
 
-const fill = (page: Page) =>
-  page.locator("form").getByRole("button", { name: "Fill", exact: true });
 const wanted = (page: Page) =>
   page.getByRole("textbox", { name: "What should be there" });
 const picturesAsked = (sent: readonly Sent[]) =>

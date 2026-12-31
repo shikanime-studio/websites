@@ -221,16 +221,24 @@ const ThumbnailLongEdge = 240;
 /** For who scrolls back. Thumbnails are small, and take long to make. */
 const ThumbnailRest = "5 minutes";
 
-/** What a photo looks like in a list. The nearest to the screen come first. */
-export const thumbnailAtom = family((item: FileItem) =>
+/**
+ * What a photo looks like in a list, or why that can't be told. The nearest to
+ * the screen come first.
+ */
+export const madeThumbnailAtom = family((item: FileItem) =>
   engineRuntime
     .atom((get) =>
-      smallPhoto(item, ThumbnailLongEdge).pipe(
-        inTurn(item, get.registry),
-        Effect.orElseSucceed(() => null),
-      ),
+      smallPhoto(item, ThumbnailLongEdge).pipe(inTurn(item, get.registry)),
     )
     .pipe(setIdleTTL(ThumbnailRest)),
+);
+
+/** The same, and nothing for a photo that can't be read. */
+export const thumbnailAtom = family((item: FileItem) =>
+  make((get) => {
+    const made = get(madeThumbnailAtom(item));
+    return AsyncResult.isFailure(made) ? AsyncResult.success(null) : made;
+  }),
 );
 
 const PlainLongEdge = 2048;

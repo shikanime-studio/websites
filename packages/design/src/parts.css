@@ -2357,11 +2357,20 @@ body:has(.studio-one-tap[aria-hidden="false"]) .studio-install {
 
 .studio-off__label {
   display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
   max-width: 100%;
 }
 
-/* Quiet, as the one warning sign is in the header. The whole height is for a
-   finger, and only the label is seen. */
+/* A place to put it right is as high as the label, for a finger. */
+.studio-off__label > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+}
+
+/* The whole height is for a finger, and only the label is seen. */
 .studio-off__key {
   display: inline-flex;
   align-items: center;
@@ -2380,6 +2389,9 @@ body:has(.studio-one-tap[aria-hidden="false"]) .studio-install {
 }
 
 .studio-off__key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   padding: 0.125rem 0.375rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-element);
@@ -2390,7 +2402,8 @@ body:has(.studio-one-tap[aria-hidden="false"]) .studio-install {
 }
 
 @media (pointer: fine) {
-  .studio-off__key {
+  .studio-off__key,
+  .studio-off__label > a {
     min-height: 1.75rem;
   }
 }

@@ -1,15 +1,15 @@
-import type { FillHurdle } from "../../lib/fill/fill-atoms";
+import type { ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
-import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Eraser } from "lucide-react";
 import { useIsPhone } from "../../hooks/useIsPhone";
+import { useWorkspaceSearch } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { accountAtom } from "../../lib/ask/accounts";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { fillStepAtom } from "../../lib/fill/fill-atoms";
 import { LayerIcons } from "../../lib/icons";
-import { SignInButton } from "../ask/SignInButton";
+import { NotSetUp } from "../ask/NotSetUp";
 import { MissingPicture } from "../backdrops/PictureControl";
 import { BrushControls } from "../masks/BrushControls";
 import { FillForm } from "./FillForm";
@@ -21,11 +21,21 @@ export function FillControls({ picture }: { picture: string | undefined }) {
   const step = useAtomValue(fillStepAtom);
   // Wide windows have the brush beside this, with the step.
   const isPhone = useIsPhone();
-  if (!step) return <StartButton />;
+  if (!step) {
+    return (
+      <WithAccount>
+        <StartButton />
+      </WithAccount>
+    );
+  }
   return (
     <div className="flex flex-col gap-2 max-md:portrait:gap-4">
-      {isPhone && <BrushControls />}
-      <Filling id={step.id} hurdle={step.hurdle} />
+      <WithAccount>
+        <div className="flex flex-col gap-2 max-md:portrait:gap-4">
+          {isPhone && <BrushControls />}
+          <FillForm key={step.id} layer={step.id} hurdle={step.hurdle} />
+        </div>
+      </WithAccount>
       {step.isFilled && picture !== undefined && (
         <>
           <MissingPicture key={picture} id={picture} missing="fill.missing" />
@@ -51,17 +61,15 @@ function StartButton() {
   );
 }
 
-function Filling({ id, hurdle }: { id: string; hurdle: FillHurdle | null }) {
+/** Greys what needs a model, until one is signed in where it is. */
+function WithAccount({ children }: { children: ReactNode }) {
   const t = useWords();
-  const account = useAtomValue(accountAtom("openrouter"));
-  if (account) return <FillForm key={id} layer={id} hurdle={hurdle} />;
+  const search = useWorkspaceSearch();
+  if (useAtomValue(accountAtom("openrouter"))) return children;
   return (
-    <>
-      <Text type="supporting">{t("fill.signIn")}</Text>
-      <div>
-        <SignInButton provider="openrouter" variant="primary" />
-      </div>
-    </>
+    <NotSetUp help={t("fill.signIn")} search={search} what={t("fill.noModel")}>
+      {children}
+    </NotSetUp>
   );
 }
 

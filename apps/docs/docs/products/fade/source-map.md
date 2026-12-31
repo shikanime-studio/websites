@@ -39,6 +39,7 @@ All paths are in
 | `src/lib/edits/together-atoms.ts` | changing the chosen photos, and undoing that as one |
 | `src/lib/photos/chosen-atoms.ts`  | choosing several photos                             |
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
+| `src/lib/photos/file-trouble.ts`  | what is wrong with a photo, and the words for it    |
 | `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
 | `src/lib/photos/step-preview-atoms.ts` | the photo at each step and in each version    |

@@ -36,6 +36,14 @@ const RawTypes: Readonly<Record<string, string>> = {
   rw2: "image/x-panasonic-rw2",
 };
 
+const UnreadTypes = new Set(Object.values(RawTypes));
+
+/** Whether it is a photo of a camera whose files nothing here can read. */
+export const isUnreadRaw = ({
+  mimeType,
+}: Pick<FileItem, "mimeType">): boolean =>
+  mimeType !== undefined && UnreadTypes.has(mimeType);
+
 /** Files opened at once to tell their type. */
 const Concurrency = 16;
 

@@ -21,14 +21,17 @@ export interface CompressedHeader {
 }
 
 const Signature = 0x4953;
-const HeaderLength = 16;
+export const CompressedHeaderLength = 16;
 const StripWidth = 768;
 const GroupHeight = 6;
 const XTransType = 16;
 
 /** What is in front of compressed pixels; `null` when they are not. */
 export function readCompressedHeader(data: DataView): CompressedHeader | null {
-  if (data.byteLength < HeaderLength || data.getUint16(0) !== Signature) {
+  if (
+    data.byteLength < CompressedHeaderLength ||
+    data.getUint16(0) !== Signature
+  ) {
     return null;
   }
   const [bits, height] = [data.getUint8(4), data.getUint16(5)];
@@ -426,7 +429,7 @@ function precisionsOf(
     known.set(base, precision);
     return precision;
   };
-  const basesAt = HeaderLength + alignTo16(strips * 4);
+  const basesAt = CompressedHeaderLength + alignTo16(strips * 4);
   const basesLength = alignTo16(height / GroupHeight);
   return {
     fine: isLossless ? [] : [0, 1, 2].map(precisionWith),
@@ -444,7 +447,7 @@ function precisionsOf(
 function* stripsOf(data: DataView, strips: number, start: number) {
   let at = start;
   for (let strip = 0; strip < strips; strip++) {
-    const length = data.getUint32(HeaderLength + strip * 4);
+    const length = data.getUint32(CompressedHeaderLength + strip * 4);
     if (length === 0 || at + length > data.byteLength) {
       throw new RangeError("A strip is missing");
     }

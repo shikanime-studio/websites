@@ -4,8 +4,8 @@ position: 18
 
 # Off
 
-What can't be used now stays in its place, greyed, with a short label that says
-why. The label opens what is missing and what helps.
+What can't be used now stays in its place, greyed, with a warning sign and a
+short label that says why. The label opens what is missing and what helps.
 
 ```example
 StudioOff tall
@@ -27,12 +27,17 @@ with `needing` of [`packages/foundation`](../../../../../packages/foundation/REA
 tool names its need. The greyed look, the label and the line behind [the warning
 sign](./attention.md) all follow from that.
 
+What only waits to be set up is not wrong, so the header says nothing of it: it
+is a `StudioOff` with a `link`, such as `NotSetUp` in Fade.
+
 ## What it says
 
 1. **`label`**: why, in two or three words: "Not in this browser".
 2. **`what`** doesn't work, as a sentence: "Photos can't be exported."
 3. **`help`**: why, and what helps. Name a way that works on the same device
    first.
+4. **`link`**, if it is put right elsewhere, such as in the settings. It stands
+   beside the label, one press away. Don't put a button for it in each tool.
 
 ## Options
 
