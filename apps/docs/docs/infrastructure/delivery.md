@@ -10,7 +10,7 @@ at Git and change themselves, so nothing outside needs a key to them.
 ```mermaid
 flowchart LR
   PR[Pull request] -->|checks, review| M[main]
-  M -->|websites| CF[Cloudflare]
+  M -->|websites, every two hours| CF[Cloudflare]
   M -->|manifests| FX[Flux] --> CL[Clusters]
   M -->|machines| CO[comin] --> HO[Machines]
   M -->|tailnet| GA[GitHub Actions] --> TS[Tailscale]
@@ -18,7 +18,7 @@ flowchart LR
 
 | Repository   | Who applies it                    | How often it looks      |
 | ------------ | --------------------------------- | ----------------------- |
-| `websites`   | Cloudflare, for each web app      | at each merge           |
+| `websites`   | Cloudflare, for each web app      | every two hours         |
 | `manifests`  | Flux, in each cluster             | every minute            |
 | `machines`   | comin, on each machine            | every ten minutes       |
 | `tailnet`    | a GitHub Action                   | at each merge           |

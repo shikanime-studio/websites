@@ -41,21 +41,26 @@ sequenceDiagram
   participant C as Cloudflare
   P->>G: types, lint, tests, build
   Note over P: approved and merged
-  P->>C: main changed
+  Note over G: every two hours
+  G->>C: live moves up to main
   C->>C: build the apps that the change is in
   C->>C: apply new migrations to the live database
   C->>C: deploy
 ```
 
-Cloudflare builds and deploys from `main`, with Workers Builds:
+Every two hours, `live.yaml` on GitHub moves the branch `live` up to `main`.
+Cloudflare builds and deploys from `live`, with Workers Builds:
 
+- A round brings all merges since the last one, in one build for each app. A
+  build for each merge would need more than the free 3,000 minutes a month
+- To go live at once, start `live.yaml` by hand
 - An app is built when its folder changes, or a package that it uses. A change
   of only its tests builds nothing
 - An app with a database gets its new migrations first, in the same build. When
   one fails, the app isn't deployed
 - The builds of an app run one after another. Those of several apps can run at
   the same time
-- Other branches aren't built. The free plan has 3,000 minutes a month
+- Other branches aren't built, nor are pull requests
 
 `alchemy.run.ts` sets this up for every app with a `wrangler.jsonc`, from
 `packages/config/src/app-builds.ts`. When an app starts to use another package,

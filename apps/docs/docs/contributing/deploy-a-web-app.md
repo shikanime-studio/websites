@@ -4,8 +4,8 @@ position: 5
 
 # Deploy a web app
 
-Web apps are deployed when a change is merged. This guide is for changes to a
-database, for deploying one yourself, and for going back.
+Web apps are deployed from `main` every two hours. This guide is for changes to
+a database, for deploying one yourself, and for going back.
 
 ## Before you begin
 
@@ -32,7 +32,7 @@ This is for when a merge can't do it. In the app's folder:
 ## Change a database
 
 The tables are described with Drizzle, and each change is a file in
-`migrations/`. After a merge, Cloudflare applies the new ones to the live
+`migrations/`. In the next round, Cloudflare applies the new ones to the live
 database, and then deploys the app, in one build. The builds of an app run one
 after another.
 
@@ -77,8 +77,9 @@ value. The names are on the app's **Develop** page.
 ## Go back
 
 Revert the commit. An earlier version that you choose at Cloudflare helps at
-once, but the next merge that changes the app deploys `main` again. For
-machines and clusters, see
+once, but the next round that changes the app deploys `main` again. To have the
+revert online at once, start `live.yaml` on GitHub. For machines and clusters,
+see
 [Roll back a change](../infrastructure/guides/roll-back.md).
 
 ## What's next

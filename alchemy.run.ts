@@ -9,7 +9,7 @@ import { buildOf } from "./packages/config/src/app-builds.ts";
 import { appsIn, workspacesIn } from "./packages/config/src/apps.ts";
 
 // What surrounds the apps: their databases, the flood rule, and the builds that
-// Cloudflare runs to deploy each app after a merge. The apps themselves, with
+// Cloudflare runs to deploy each app. The apps themselves, with
 // their addresses and DNS records, come from their `wrangler.jsonc`, and those
 // builds apply their migrations. This is deployed by hand, part by part.
 //
@@ -23,6 +23,9 @@ const repository = {
   repoId: "679750878",
   repoName: "websites",
 };
+
+/** It follows `main` in rounds: see `.github/workflows/live.yaml`. */
+const branch = "live";
 
 /** It may deploy Workers, and change databases, for their migrations. */
 const buildToken = "Workers Builds - 2025-12-02 20:16";
@@ -107,6 +110,7 @@ export default Alchemy.Stack(
       AppBuilds(app.name, {
         app: app.name,
         repository,
+        branch,
         buildToken,
         variables: variables[app.name] ?? [],
         ...buildOf(app, workspaces),
