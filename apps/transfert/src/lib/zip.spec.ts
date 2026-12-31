@@ -1,6 +1,6 @@
-import * as fc from "fast-check";
 // @vitest-environment node
-import { strFromU8, unzipSync } from "fflate";
+import { unzipped } from "@shikanime-studio/std/unzipped";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { zipOf } from "./zip";
 
@@ -37,7 +37,7 @@ describe("a zip of files", () => {
           const there = files.flatMap(({ name, chunks }) =>
             chunks ? [{ name, bytes: joined(chunks) }] : [],
           );
-          const unpacked = Object.entries(unzipSync(bytes));
+          const unpacked = [...unzipped(bytes)];
           expect(unpacked.map(([, held]) => [...held])).toEqual(
             there.map(({ bytes }) => bytes),
           );
@@ -67,7 +67,7 @@ describe("a zip of files", () => {
       { name: "endless", open: () => Promise.resolve(endless) },
     ]).getReader();
     const { value = new Uint8Array() } = await reader.read();
-    expect(strFromU8(value.slice(0, 2))).toBe("PK");
+    expect(new TextDecoder().decode(value.slice(0, 2))).toBe("PK");
     await reader.cancel();
     expect(read).toBeLessThan(5);
   });

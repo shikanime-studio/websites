@@ -1,5 +1,5 @@
-import type { Picture } from "vite-imagetools";
 import type { Place } from "../../lib/places";
+import type { Picture } from "../pictures/Scene";
 import { useHydrated } from "@tanstack/react-router";
 import { useRef } from "react";
 import bamboo from "../../assets/scenes/bamboo.webp?w=960;1600&format=avif;webp&as=picture";
