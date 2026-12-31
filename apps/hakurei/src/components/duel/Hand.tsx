@@ -11,15 +11,7 @@ function saidOf(turn: Turn): Word {
   return isFar ? "duel.far" : "duel.how";
 }
 
-/** What can be done in this turn, and what came of it. */
-export function Hand({
-  turn,
-  isReady,
-  again,
-  onCast,
-  onEnd,
-  onAgain,
-}: {
+interface HandProps {
   turn: Turn;
   isReady: boolean;
   /** The key that is there once the turn is over. */
@@ -27,7 +19,11 @@ export function Hand({
   onCast: () => void;
   onEnd: () => void;
   onAgain: () => void;
-}) {
+}
+
+/** What can be done in this turn, and what came of it. */
+export function Hand(props: HandProps) {
+  const { turn, isReady, again, onCast, onEnd, onAgain } = props;
   const words = useWords();
   const isOver = turn.answer !== undefined;
   return (
@@ -42,14 +38,7 @@ export function Hand({
       <p className="said" role="status">
         {words[saidOf(turn)]}
       </p>
-      <p className="left">
-        <span>
-          <b>{turn.points}</b> {words["duel.ap"]}
-        </span>
-        <span>
-          <b>{turn.steps}</b> {words["duel.mp"]}
-        </span>
-      </p>
+      <Left turn={turn} />
       <button
         className="key key--paper"
         disabled={!canCast(turn)}
@@ -73,5 +62,20 @@ export function Hand({
         {words["duel.again"]}
       </button>
     </form>
+  );
+}
+
+/** What is left to spend in this turn. */
+function Left({ turn }: { turn: Turn }) {
+  const words = useWords();
+  return (
+    <p className="left">
+      <span>
+        <b>{turn.points}</b> {words["duel.ap"]}
+      </span>
+      <span>
+        <b>{turn.steps}</b> {words["duel.mp"]}
+      </span>
+    </p>
   );
 }

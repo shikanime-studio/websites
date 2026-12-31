@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { name } from "./addresses-fixture";
+import { name } from "../testings/addresses";
 import { brokenLinks } from "./broken-links";
 
 const html = (part: string, links: string[]) =>

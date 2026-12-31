@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { developmentSite } from "@shikanime-studio/design/ports";
-import { formOf, write } from "../../../support/tests/e2e/writing";
+import { formOf, write } from "../../../support/tests/testings/writing";
 import { FakeBoites } from "../../../transfert/tests/e2e/boites";
 import { enterApp, person } from "../testings/people";
 import { giveRole } from "../testings/scripts";

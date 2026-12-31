@@ -1,7 +1,11 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
-import { formOf, sentence, write } from "../../../support/tests/e2e/writing";
+import {
+  formOf,
+  sentence,
+  write,
+} from "../../../support/tests/testings/writing";
 import {
   enterApp,
   menuOf,

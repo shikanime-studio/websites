@@ -11,7 +11,7 @@ import { Cause, Effect, Exit } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { tickets } from "../../schema";
-import { openDatabase } from "../database-fixture";
+import { openDatabase } from "../../testings/database";
 import {
   answerTicket,
   assignTicket,
@@ -78,13 +78,147 @@ const step = fc.oneof(
   }),
 );
 
+/** What a ticket should be. */
 interface Kept {
-  id: string;
-  writer: Writer;
-  state: "open" | "answered" | "closed";
-  helper: { id: string; name: string } | null;
-  said: string[];
-  changedAt: number;
+  readonly id: string;
+  readonly writer: Writer;
+  readonly state: "open" | "answered" | "closed";
+  readonly helper: { readonly id: string; readonly name: string } | null;
+  readonly said: readonly string[];
+  readonly changedAt: number;
+}
+
+type Step = typeof step extends fc.Arbitrary<infer T> ? T : never;
+type StepOf<Tag extends Step["_tag"]> = Extract<Step, { _tag: Tag }>;
+type Database = ReturnType<typeof openDatabase>;
+
+async function open(db: Database, { written }: StepOf<"Open">, now: number) {
+  const id = await run(openTicket(db, written, new Date(now)));
+  return {
+    id,
+    writer: written.writer,
+    state: "open",
+    helper: null,
+    said: [written.message],
+    changedAt: now,
+  } satisfies Kept;
+}
+
+async function help(
+  db: Database,
+  one: Kept,
+  { helper, message }: StepOf<"Help">,
+  now: number,
+): Promise<Kept> {
+  const opened = { id: one.id, as: "helper" } as const;
+  const failure = await failureOf(
+    answerTicket(db, opened, { author: helper, message }, new Date(now)),
+  );
+  // An answer to who has no account would reach nobody.
+  if (one.writer._tag === "Stranger") {
+    expect(failure).toBeInstanceOf(NoAccount);
+    return one;
+  }
+  expect(failure).toBeNull();
+  return {
+    ...one,
+    said: [...one.said, message],
+    state: "answered",
+    helper: one.helper ?? helper,
+    changedAt: now,
+  };
+}
+
+const isOf = ({ writer }: Kept, person: string) =>
+  writer._tag === "Account" && writer.id === person;
+
+async function write(
+  db: Database,
+  one: Kept,
+  { person, message }: StepOf<"Write">,
+  now: number,
+): Promise<Kept> {
+  const opened: Opened = { id: one.id, as: "writer", writer: person.id };
+  const failure = await failureOf(
+    answerTicket(db, opened, { author: person, message }, new Date(now)),
+  );
+  if (!isOf(one, person.id)) {
+    expect(failure).toBeInstanceOf(NoTicket);
+    return one;
+  }
+  expect(failure).toBeNull();
+  const said = [...one.said, message];
+  return { ...one, said, state: "open", changedAt: now };
+}
+
+/** Does it, and gives what the ticket should be after it. */
+async function take(
+  db: Database,
+  one: Kept,
+  each: Exclude<Step, { _tag: "Open" }>,
+  now: number,
+): Promise<Kept> {
+  switch (each._tag) {
+    case "Help":
+      return help(db, one, each, now);
+    case "Write":
+      return write(db, one, each, now);
+    case "Settle": {
+      const { state } = each;
+      const opened = { id: one.id, as: "helper" } as const;
+      await run(settleTicket(db, opened, state, new Date(now)));
+      return { ...one, state, changedAt: now };
+    }
+    case "Assign":
+      await run(assignTicket(db, one.id, each.helper));
+      return { ...one, helper: each.helper };
+  }
+}
+
+/** Takes all the steps, a second apart. Gives the tickets as they should be. */
+async function takeAll(db: Database, steps: readonly Step[]) {
+  const kept: Kept[] = [];
+  for (const [index, each] of steps.entries()) {
+    const now = start + index * second;
+    if (each._tag === "Open") {
+      kept.push(await open(db, each, now));
+      continue;
+    }
+    const one = kept[each.nth];
+    if (one) kept[each.nth] = await take(db, one, each, now);
+  }
+  return kept;
+}
+
+async function expectRead(
+  db: Database,
+  { id, state, helper, changedAt, said }: Kept,
+) {
+  const { ticket } = await run(readTicket(db, { id, as: "helper" }));
+  expect(ticket).toMatchObject({ state, helper, changedAt });
+  expect(ticket.messages.map(({ message }) => message)).toEqual(said);
+  expect(ticket.title).toBe(titleOf(said[0] ?? ""));
+}
+
+const idsOf = (all: ReadonlyArray<{ readonly id: string }>) =>
+  all.map(({ id }) => id);
+
+/** Each list has the tickets that belong in it, the last changed first. */
+async function expectListed(db: Database, kept: readonly Kept[]) {
+  const newest = [...kept].sort((a, b) => b.changedAt - a.changedAt);
+  for (const state of ["open", "answered", "closed"] as const) {
+    for (const helper of [undefined, null, "hal"] as const) {
+      const isListed = (one: Kept) =>
+        one.state === state &&
+        (helper === undefined || (one.helper?.id ?? null) === helper);
+      expect(idsOf(await listAll(db, { state, helper }))).toEqual(
+        idsOf(newest.filter(isListed)),
+      );
+    }
+  }
+  expect(idsOf(await listOwn(db, "ann"))).toEqual(
+    idsOf(newest.filter((one) => isOf(one, "ann"))),
+  );
 }
 
 describe("the tickets of Support", () => {
@@ -92,106 +226,9 @@ describe("the tickets of Support", () => {
     await fc.assert(
       fc.asyncProperty(fc.array(step, { maxLength: 20 }), async (steps) => {
         const db = openDatabase();
-        const kept: Kept[] = [];
-        for (const [index, each] of steps.entries()) {
-          const now = start + index * second;
-          const at = new Date(now);
-          if (each._tag === "Open") {
-            const id = await run(openTicket(db, each.written, at));
-            kept.push({
-              ...{ id, writer: each.written.writer, state: "open" },
-              ...{ helper: null, changedAt: now },
-              said: [each.written.message],
-            });
-            continue;
-          }
-          const one = kept[each.nth];
-          if (!one) continue;
-          const asHelper = { id: one.id, as: "helper" } as const;
-          switch (each._tag) {
-            case "Help": {
-              const failure = await failureOf(
-                answerTicket(
-                  db,
-                  asHelper,
-                  { author: each.helper, message: each.message },
-                  at,
-                ),
-              );
-              // An answer to who has no account would reach nobody.
-              if (one.writer._tag === "Stranger") {
-                expect(failure).toBeInstanceOf(NoAccount);
-                break;
-              }
-              expect(failure).toBeNull();
-              one.said.push(each.message);
-              one.state = "answered";
-              one.helper ??= each.helper;
-              one.changedAt = now;
-              break;
-            }
-            case "Write": {
-              const { person, message } = each;
-              const opened: Opened = {
-                ...{ id: one.id, as: "writer" },
-                writer: person.id,
-              };
-              const failure = await failureOf(
-                answerTicket(db, opened, { author: person, message }, at),
-              );
-              const isTheirs =
-                one.writer._tag === "Account" && one.writer.id === person.id;
-              if (!isTheirs) {
-                expect(failure).toBeInstanceOf(NoTicket);
-                break;
-              }
-              expect(failure).toBeNull();
-              one.said.push(message);
-              one.state = "open";
-              one.changedAt = now;
-              break;
-            }
-            case "Settle":
-              await run(settleTicket(db, asHelper, each.state, at));
-              one.state = each.state;
-              one.changedAt = now;
-              break;
-            case "Assign":
-              await run(assignTicket(db, one.id, each.helper));
-              one.helper = each.helper;
-          }
-        }
-        for (const one of kept) {
-          const { ticket } = await run(
-            readTicket(db, { id: one.id, as: "helper" }),
-          );
-          const { state, helper, changedAt } = one;
-          expect(ticket).toMatchObject({ state, helper, changedAt });
-          expect(ticket.messages.map(({ message }) => message)).toEqual(
-            one.said,
-          );
-          expect(ticket.title).toBe(titleOf(one.said[0] ?? ""));
-        }
-        const newest = [...kept].sort((a, b) => b.changedAt - a.changedAt);
-        const idsWhere = (is: (one: Kept) => boolean) =>
-          newest.filter(is).map(({ id }) => id);
-        for (const state of ["open", "answered", "closed"] as const) {
-          for (const helper of [undefined, null, "hal"] as const) {
-            const found = await listAll(db, { state, helper });
-            expect(found.map(({ id }) => id)).toEqual(
-              idsWhere(
-                (one) =>
-                  one.state === state &&
-                  (helper === undefined || (one.helper?.id ?? null) === helper),
-              ),
-            );
-          }
-        }
-        expect((await listOwn(db, "ann")).map(({ id }) => id)).toEqual(
-          idsWhere(
-            ({ writer }) => writer._tag === "Account" && writer.id === "ann",
-          ),
-        );
+        const kept = await takeAll(db, steps);
+        for (const one of kept) await expectRead(db, one);
+        await expectListed(db, kept);
       }),
       { numRuns: 60 },
     );
