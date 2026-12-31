@@ -1,5 +1,5 @@
 import { test as setup } from "@playwright/test";
-import { person, plan } from "./people";
+import { person, plan } from "../testings/people";
 
 /** The first visit to a new dev server, which is slow. No test is about this. */
 setup("the dev server compiles the app", async ({ browser }) => {

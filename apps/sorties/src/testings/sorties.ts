@@ -1,8 +1,8 @@
 import { Cause, Effect, Exit, Layer, Option } from "effect";
-import * as schema from "../../schema";
-import { Database } from "../database";
-import { openDatabase } from "../database-fixture";
-import { Teller } from "../news/news";
+import { Database } from "../lib/database";
+import { Teller } from "../lib/news/news";
+import * as schema from "../schema";
+import { openDatabase } from "./database";
 
 export const TOKEN = "0123456789abcdef01234567";
 export const NOW = new Date("2026-06-01T08:00:00Z");

@@ -11,8 +11,8 @@ import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
+import { openDatabase } from "../../testings/database";
 import { Database } from "../database";
-import { openDatabase } from "../database-fixture";
 import { Teller } from "../news/news";
 import {
   fillDelivery,

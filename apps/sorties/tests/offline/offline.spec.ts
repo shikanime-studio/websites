@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { Sortie } from "./people";
+import type { Sortie } from "../testings/someone-with";
 import { expect, test } from "@playwright/test";
 import { trouble, troubleWith } from "@shikanime-studio/config/attention";
 import {
@@ -10,7 +10,7 @@ import {
 } from "@shikanime-studio/config/offline-tests";
 import * as fc from "fast-check";
 import offline from "../../playwright.offline.config";
-import { onServer, someoneWith } from "./people";
+import { onServer, someoneWith } from "../testings/someone-with";
 
 const words = fc
   .array(fc.stringMatching(/^[A-Z][a-z]{2,8}$/), { minLength: 2, maxLength: 4 })
@@ -148,7 +148,7 @@ test("a change that is refused later can be given up", async ({
   await expect(waiting).toBeVisible();
 
   // It is gone by then.
-  onServer(`delete from sortie where share_token = '${shareToken}'`);
+  await onServer(`delete from sortie where share_token = '${shareToken}'`);
   await context.setOffline(false);
   const refused = await troubleWith(page, "The server refused this change.");
   await expect(refused).toContainText("Join");

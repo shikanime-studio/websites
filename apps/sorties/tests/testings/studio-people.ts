@@ -1,11 +1,11 @@
 import type { Browser, Page } from "@playwright/test";
 import type { Person } from "./people";
-import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
+import { changeRows } from "@shikanime-studio/config/local-database";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
 import { developmentSite } from "@shikanime-studio/design/ports";
-import { whenAlive } from "./people";
 
 const accounts = developmentSite("accounts");
 
@@ -33,14 +33,9 @@ export async function studioPerson(
     },
   );
   expect(answer.status(), await answer.text()).toBe(200);
-  execFileSync(
-    "pnpm",
-    [
-      ...["exec", "wrangler", "d1", "execute", "accounts", "--local"],
-      "--command",
-      `update user set email_verified = 1 where email = '${email}'`,
-    ],
-    { cwd: "../accounts", stdio: "pipe" },
+  await changeRows(
+    "accounts",
+    `update user set email_verified = 1 where email = '${email}'`,
   );
 
   const page = await context.newPage();
@@ -77,14 +72,8 @@ export async function agreeToBeFound(page: Page) {
 }
 
 /** Makes the tokens that Sorties holds old, so that it has to ask for new ones. */
-export function expireTokens() {
-  execFileSync(
-    "pnpm",
-    [
-      ...["exec", "wrangler", "d1", "execute", "sorties", "--local"],
-      "--command",
-      "update account set access_token_expires_at = 0 where provider_id = 'accounts-transfert'",
-    ],
-    { stdio: "pipe" },
+export const expireTokens = () =>
+  changeRows(
+    "sorties",
+    "update account set access_token_expires_at = 0 where provider_id = 'accounts-transfert'",
   );
-}

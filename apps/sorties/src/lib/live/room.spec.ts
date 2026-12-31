@@ -4,7 +4,7 @@ import { Effect, Fiber, Stream } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { position } from "./live-fixture";
+import { position } from "../../testings/places";
 import { makeRoom } from "./room";
 import { LIVE_MS } from "./share";
 

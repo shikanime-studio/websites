@@ -3,8 +3,8 @@ import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
+import { openDatabase } from "../../testings/database";
 import { Database } from "../database";
-import { openDatabase } from "../database-fixture";
 import { knownPeople } from "./known-people";
 
 const PEOPLE = ["ana", "bo", "chi", "dee"] as const;

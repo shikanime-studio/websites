@@ -1,8 +1,12 @@
 import type { Browser, Page } from "@playwright/test";
-import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import {
+  askDatabase,
+  changeRows,
+} from "@shikanime-studio/config/local-database";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../../src/lib/scopes";
 import { tokenBusy } from "./google";
 
@@ -32,30 +36,20 @@ export async function person(
   return { name, email, page };
 }
 
+/** Puts in the database what no page can. */
+const write = (statement: string) => changeRows("sorties", statement);
+
 /** Links a Google Calendar that is busy at these hours, in UTC, every day. */
 export function linkCalendar(
   { email }: Person,
   hours: string,
   { canWrite = false } = {},
 ) {
-  const scope = [FREE_BUSY_SCOPE, ...(canWrite ? [EVENTS_SCOPE] : [])].join(
-    ",",
-  );
+  const scopes = [FREE_BUSY_SCOPE, ...(canWrite ? [EVENTS_SCOPE] : [])];
   const id = randomUUID();
-  execFileSync(
-    "pnpm",
-    [
-      "exec",
-      "wrangler",
-      "d1",
-      "execute",
-      "sorties",
-      "--local",
-      "--command",
-      `INSERT INTO account (id, account_id, provider_id, user_id, access_token, scope, created_at, updated_at)
-       SELECT '${id}', '${id}', 'google', id, '${tokenBusy(hours)}', '${scope}', 0, 0 FROM user WHERE email = '${email}'`,
-    ],
-    { stdio: "pipe" },
+  return write(
+    `insert into account (id, account_id, provider_id, user_id, access_token, scope, created_at, updated_at)
+       select '${id}', '${id}', 'google', id, '${tokenBusy(hours)}', '${scopes.join(",")}', 0, 0 from user where email = '${email}'`,
   );
 }
 
@@ -64,27 +58,6 @@ export function dayFromNow(days: number): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(
     Date.now() + days * 24 * 60 * 60 * 1000,
   );
-}
-
-/**
- * A click before the page is alive does nothing, and gives no error. The first
- * page of a new development server takes its time: the app is compiled then.
- */
-export async function whenAlive(page: Page) {
-  await expect
-    .poll(
-      () =>
-        page
-          .evaluate(() =>
-            [...document.querySelectorAll("button")].some((button) =>
-              Object.keys(button).some((key) => key.startsWith("__reactProps")),
-            ),
-          )
-          // The page was left, or a new server loads it again.
-          .catch(() => false),
-      { timeout: 20_000 },
-    )
-    .toBe(true);
 }
 
 /** Where the page of a sortie is, for whoever has its link. */
@@ -105,55 +78,39 @@ export async function makeQuickly(page: Page, title: string) {
 const dayBefore = (days: number) =>
   new Date(Date.now() - days * 24 * 60 * 60_000).toISOString().slice(0, 10);
 
-/** Puts in the database what no page can. */
-function write(statement: string) {
-  execFileSync(
-    "pnpm",
-    [
-      ...["exec", "wrangler", "d1", "execute", "sorties", "--local"],
-      ...["--command", statement],
-    ],
-    { stdio: "pipe" },
-  );
-}
-
 const ID = /"id": "([^"]+)"/;
 
 /** What its address was before every page of one was behind its link. */
-export function idOfSortie(title: string): string {
-  const answer = execFileSync(
-    "pnpm",
-    [
-      ...["exec", "wrangler", "d1", "execute", "sorties", "--local", "--json"],
-      ...["--command", `select id from sortie where title = '${title}'`],
-    ],
-    { encoding: "utf8", stdio: "pipe" },
-  );
-  return ID.exec(answer)?.[1] ?? "";
+export async function idOfSortie(title: string): Promise<string> {
+  const asked = `select id from sortie where title = '${title}'`;
+  return ID.exec(await askDatabase("sorties", asked))?.[1] ?? "";
 }
 
 /** The day is over: nobody can choose a date that has passed. */
-export function letItPass(title: string) {
+export const letItPass = (title: string) =>
   write(
     `update sortie set starts_local = '${dayBefore(2)}T14:30' where title = '${title}'`,
   );
-}
 
 /**
  * What a photoshoot was, from when Sorties had those: two people run it, one
  * has a role on it, and it keeps a photo itself.
  */
-export function makePhotoshoot(title: string, client: Person, cast: Person) {
+export async function makePhotoshoot(
+  title: string,
+  client: Person,
+  cast: Person,
+) {
   const sortie = `from sortie where title = '${title}'`;
-  write(
+  await write(
     `insert into sortie_photo (id, sortie_id, object_key, content_type, size_bytes, uploaded_by, created_at) select '${randomUUID()}', id, 'gone', 'image/webp', 1, led_by, 1 ${sortie}`,
   );
   const idOf = ({ email }: Person) =>
     `(select id from user where email = '${email}')`;
-  write(
+  await write(
     `insert into sortie_cast (id, sortie_id, user_id, role, display_name, created_at) select '${randomUUID()}', id, ${idOf(cast)}, 'cosplayer', '${cast.name}', 1 ${sortie}`,
   );
-  write(
+  await write(
     `update sortie set kind = 'shoot', status = 'delivered', requested_by = ${idOf(client)} where title = '${title}'`,
   );
 }

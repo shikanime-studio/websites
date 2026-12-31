@@ -1,8 +1,9 @@
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { whenAlive } from "@shikanime-studio/config/when-alive";
 import * as fc from "fast-check";
-import { signIn, whenAlive } from "../testings/sign-in";
+import { signIn } from "../testings/sign-in";
 import { test } from "../testings/without-google";
 
 const handles = fc.stringMatching(/^[a-z0-9]{12}$/);

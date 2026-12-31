@@ -78,9 +78,11 @@ const touched = Effect.fnUntraced(function* (
   registry.update(assistantChangesAtom, (count) => count + 1);
 });
 
-export const answersFor = (
+type Answers = AnswersOf<typeof tools, Needs>;
+
+const readingAnswers = (
   registry: AtomRegistry,
-): AnswersOf<typeof tools, Needs> => ({
+): Pick<Answers, "get_sortie" | "list_sorties"> => ({
   list_sorties: () =>
     readNow(registry, sortiesAtom).pipe(
       Effect.map((all) => ({ value: { sorties: all.map(outlineOf) } })),
@@ -113,7 +115,11 @@ export const answersFor = (
       },
     };
   }),
+});
 
+const creatingAnswers = (
+  registry: AtomRegistry,
+): Pick<Answers, "create_sortie"> => ({
   create_sortie: Effect.fnUntraced(function* (asked) {
     const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
     const usual = firstWindow(timeZone, yield* Clock.currentTimeMillis);
@@ -134,45 +140,58 @@ export const answersFor = (
     yield* touched(registry, made);
     return { value: outlineOf(made) };
   }),
+});
 
-  set_notes: Effect.fnUntraced(function* ({ sortie: id, notes }) {
+const changingAnswers = (
+  registry: AtomRegistry,
+): Pick<Answers, "set_days" | "set_notes" | "set_place"> => {
+  /** Has one of the user's sorties changed by its token. */
+  const changing = Effect.fnUntraced(function* <
+    A,
+    E extends { readonly _tag: string },
+    R,
+  >(id: string, change: (token: string) => Effect.Effect<A, E, R>) {
     const sortie = yield* sortieOf(registry, id);
-    const client = yield* Client;
-    yield* client("setNotes", { token: sortie.shareToken, notes }).pipe(
-      Effect.mapError(failed),
-    );
+    yield* change(sortie.shareToken).pipe(Effect.mapError(failed));
     yield* touched(registry, sortie);
-    return { value: { sortie: id, notes } };
-  }),
+  });
+  return {
+    set_notes: Effect.fnUntraced(function* ({ sortie, notes }) {
+      const client = yield* Client;
+      yield* changing(sortie, (token) => client("setNotes", { token, notes }));
+      return { value: { sortie, notes } };
+    }),
+    set_place: Effect.fnUntraced(function* ({ sortie, place }) {
+      const client = yield* Client;
+      yield* changing(sortie, (token) =>
+        client("setPlace", { token, ...placeNamed(place) }),
+      );
+      return { value: { sortie, place } };
+    }),
+    set_days: Effect.fnUntraced(function* ({
+      sortie,
+      firstDay,
+      days,
+      minutes,
+    }) {
+      const client = yield* Client;
+      yield* changing(sortie, (token) =>
+        client("setWindow", {
+          token,
+          windowStartsOn: firstDay,
+          windowDays: days,
+          durationMinutes: minutes,
+        }),
+      );
+      return { value: { sortie, firstDay, days, minutes } };
+    }),
+  };
+};
 
-  set_place: Effect.fnUntraced(function* ({ sortie: id, place }) {
-    const sortie = yield* sortieOf(registry, id);
-    const client = yield* Client;
-    yield* client("setPlace", {
-      token: sortie.shareToken,
-      ...placeNamed(place),
-    }).pipe(Effect.mapError(failed));
-    yield* touched(registry, sortie);
-    return { value: { sortie: id, place } };
-  }),
-
-  set_days: Effect.fnUntraced(function* ({
-    sortie: id,
-    firstDay,
-    days,
-    minutes,
-  }) {
-    const sortie = yield* sortieOf(registry, id);
-    const client = yield* Client;
-    yield* client("setWindow", {
-      token: sortie.shareToken,
-      windowStartsOn: firstDay,
-      windowDays: days,
-      durationMinutes: minutes,
-    }).pipe(Effect.mapError(failed));
-    yield* touched(registry, sortie);
-    return { value: { sortie: id, firstDay, days, minutes } };
-  }),
+export const answersFor = (registry: AtomRegistry): Answers => ({
+  ...readingAnswers(registry),
+  ...creatingAnswers(registry),
+  ...changingAnswers(registry),
 });
 
 export const answerAssistant = (registry: AtomRegistry) =>
