@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { useInstall } from "../../hooks/plugins/useInstall";
 import { useWords } from "../../i18n/messages";
 import { switchPluginAtom } from "../../lib/plugins/switch-atoms";
+import { AddAction } from "../actions/AddAction";
 
 interface ModuleSwitchProps {
   shown: ShownModule;
@@ -20,13 +21,17 @@ export function ModuleSwitch({ shown, isMain = false }: ModuleSwitchProps) {
   const switchModule = useAtomSet(switchPluginAtom);
   const { module, name, isOff, stopped } = shown;
   if (module._tag === "new") {
+    const { listed } = module;
+    if (listed._tag === "action") {
+      return <AddAction isMain={isMain} listed={listed} />;
+    }
     return (
       <Button
         icon={<Plus className="h-4 w-4" />}
         label={t("plugins.add", { name })}
         size="sm"
         variant={isMain ? "primary" : "secondary"}
-        onClick={() => install(module.listed)}
+        onClick={() => install(listed)}
       >
         {t("plugins.addShort")}
       </Button>

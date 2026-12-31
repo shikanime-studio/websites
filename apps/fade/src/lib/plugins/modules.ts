@@ -1,4 +1,5 @@
 import type {
+  ListedAction,
   ListedEffect,
   ListedPlugin,
   ListedPreset,
@@ -6,11 +7,13 @@ import type {
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { LucideIcon } from "lucide-react";
 import type { MessageKey } from "../../i18n/messages";
+import type { OwnAction } from "../actions/own-actions";
 import type { OwnEffect } from "../effects/own-effects";
 import type { Preset } from "../presets/presets";
 import type { ModuleTag } from "./module-tags";
 import type { Tried } from "./tried";
 import { listedPlugins } from "@shikanime-studio/effects/listed";
+import { actionSwitch } from "../actions/own-actions";
 import { builtinPresets, presetSwitch } from "../presets/presets";
 import { plugins } from "./plugins";
 import { toolLooks } from "./tool-looks";
@@ -62,6 +65,13 @@ export interface EffectModule extends Here {
   readonly listed: ListedEffect | undefined;
 }
 
+/** What someone lets change the edits of photos. */
+export interface ActionModule extends Here {
+  readonly _tag: "action";
+  readonly action: OwnAction;
+  readonly listed: ListedAction | undefined;
+}
+
 /** One of the marketplace that is not here. */
 export interface NewModule extends Base {
   readonly _tag: "new";
@@ -73,6 +83,7 @@ export type Module =
   | PartModule
   | PresetModule
   | EffectModule
+  | ActionModule
   | NewModule;
 
 const toolModules = plugins.map((plugin): ToolModule => ({
@@ -87,10 +98,13 @@ const ownPresetModules = builtinPresets.map((preset): PresetModule => ({
 
 const isEffect = (listed: ListedPlugin): listed is ListedEffect =>
   listed._tag === "effect";
+const isAction = (listed: ListedPlugin): listed is ListedAction =>
+  listed._tag === "action";
 const isPreset = (listed: ListedPlugin): listed is ListedPreset =>
   listed._tag === "preset";
 
 interface Listing {
+  readonly actions?: readonly OwnAction[];
   readonly effects?: readonly OwnEffect[];
   readonly presets?: readonly Preset[];
   readonly parts?: readonly PartModule[];
@@ -99,6 +113,7 @@ interface Listing {
 
 /** Each once, whatever someone added. */
 export function listModules({
+  actions = [],
   effects = [],
   presets = [],
   parts = [],
@@ -136,9 +151,19 @@ export function listModules({
       },
     ];
   });
+  const actionModules = actions.map((action): ActionModule => {
+    const { id } = action;
+    const listed = market.filter(isAction).find((one) => one.id === id);
+    taken.add(id);
+    return {
+      ...{ _tag: "action", id, switchId: actionSwitch(action), action, listed },
+      tags: ["added", ...(listed?.tags ?? []), "action"],
+    };
+  });
   return [
     ...effectModules,
     ...presetModules,
+    ...actionModules,
     ...toolModules,
     ...ownPresetModules,
     ...market
@@ -149,6 +174,7 @@ export function listModules({
           "new",
           ...listed.tags,
           ...(isPreset(listed) ? (["preset"] as const) : []),
+          ...(isAction(listed) ? (["action"] as const) : []),
         ],
       })),
     ...parts,
@@ -162,7 +188,8 @@ const isLook = ({ _tag }: Module): boolean => _tag !== "part";
 export function triedOf(module: Module): Tried | undefined {
   switch (module._tag) {
     case "new":
-      return module.listed;
+      // One photo can't show what is done to several.
+      return isAction(module.listed) ? undefined : module.listed;
     case "tool": {
       const { id, plugin } = module;
       const shown = toolLooks[id]?.shown;
@@ -179,6 +206,7 @@ export function triedOf(module: Module): Tried | undefined {
       const { id } = effect.declaration;
       return { _tag: "own", id, effect, ...(shown && { shown }) };
     }
+    case "action":
     case "part":
       return undefined;
   }
