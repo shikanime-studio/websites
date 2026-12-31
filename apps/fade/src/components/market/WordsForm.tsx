@@ -1,4 +1,7 @@
-import type { SharedWords } from "@shikanime-studio/fade-sdk/shared-module";
+import type {
+  Audience,
+  SharedWords,
+} from "@shikanime-studio/fade-sdk/shared-module";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
@@ -8,12 +11,13 @@ import { useId } from "react";
 import { useWords } from "../../i18n/messages";
 
 interface WordsFormProps {
+  audience: Audience;
   words: SharedWords;
   onChange: (words: SharedWords) => void;
 }
 
 /** What a module is called, by whom, what it does, and how it is found. */
-export function WordsForm({ words, onChange }: WordsFormProps) {
+export function WordsForm({ audience, words, onChange }: WordsFormProps) {
   const t = useWords();
   const hint = useId();
   const { name, author, about, tags } = words;
@@ -51,7 +55,7 @@ export function WordsForm({ words, onChange }: WordsFormProps) {
         className="flex flex-col gap-1"
       >
         <span id={hint} className="studio-setting__hint">
-          {t("market.tagsHint")}
+          {t(audience === "link" ? "market.tagsHintLink" : "market.tagsHint")}
         </span>
         <div className="flex flex-wrap gap-1">
           {LookTags.map((tag) => {

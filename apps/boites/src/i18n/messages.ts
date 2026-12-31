@@ -113,7 +113,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.full":
       "There is not enough room left. Delete something, and empty the bin.",
     "problem.studioFull":
-      "The studio's storage is full, so nobody can add files for now.",
+      "The service is out of capacity, so nobody can add files for now.",
     "problem.insideItself": "A folder can't go into itself.",
     "problem.nameTaken": "There is already something called “{name}”.",
     "problem.noRoomHere": "There is not enough room on this device.",
@@ -244,7 +244,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.full":
       "Il n'y a plus assez de place. Supprimez quelque chose, puis videz la corbeille.",
     "problem.studioFull":
-      "L'espace du studio est plein : personne ne peut ajouter de fichiers pour l'instant.",
+      "Le service est saturé : personne ne peut ajouter de fichiers pour l'instant.",
     "problem.insideItself": "Un dossier ne peut pas aller dans lui-même.",
     "problem.nameTaken": "Il y a déjà quelque chose qui s'appelle « {name} ».",
     "problem.noRoomHere": "Il n'y a pas assez de place sur cet appareil.",
@@ -368,7 +368,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "problem.full":
       "空き容量が足りません。何かを削除して、ゴミ箱を空にしてください。",
     "problem.studioFull":
-      "スタジオのストレージがいっぱいのため、今は誰もファイルを追加できません。",
+      "サービスの容量が上限に達しているため、今は誰もファイルを追加できません。",
     "problem.insideItself": "フォルダをそのフォルダ自身には移動できません。",
     "problem.nameTaken": "「{name}」という名前はすでに使われています。",
     "problem.noRoomHere": "この端末の空き容量が足りません。",

@@ -12,9 +12,6 @@ import { toEntry } from "./entries";
  * of its last one.
  */
 
-/** Entries in one answer. */
-export const PageLength = 500;
-
 /** How far a device got: the last entry it heard of, and what was forgotten. */
 interface Cursor {
   readonly change: number;
@@ -89,8 +86,8 @@ export const changesSince = Effect.fnUntraced(function* (
   store: Store,
   { id: boxId }: OpenBox,
   since: string | undefined,
-  length = PageLength,
 ): Effect.fn.Return<Changes, Effect.Error<ReturnType<typeof attempt>>> {
+  const length = store.policy.mostChanges;
   const last = since === undefined ? null : readCursor(since);
   if (since !== undefined && last === null) return { kind: "reset" };
   const { forgotten, rows } = yield* readSince(store, boxId, last, length + 1);

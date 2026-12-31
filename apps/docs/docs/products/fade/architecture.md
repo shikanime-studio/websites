@@ -1034,14 +1034,23 @@ not known there.
 An invitation is for an email address. Only who signs in with it finds it, once
 Accounts has checked it, and an answer removes the row. It ends after 14 days.
 
-It keeps **what people share on the marketplace** too, in `src/lib/market`. A
-module keeps its id, and each time it is sent is a new version. An admin accepts
-one version, the one that they saw, and it never changes after that. A version
-that nobody looks at any more loses its code. Whether someone is an admin is
-asked of Accounts each time, and nothing happens while Accounts is away. The
-server reads the settings of a preset, but never runs an effect: that is made in
-the seal, on the device of who sends, reviews or adds it. Only the number of
-times that a module was added is counted.
+It keeps **what people share** too, in `src/lib/market`. A module keeps its id,
+and each time it is sent is a new version, for one of two audiences:
+
+- **The marketplace.** An admin accepts one version, the one that they saw, and
+  it never changes after that.
+- **Who has the link**, which is the address `/modules/<id>`. The version is
+  there at once, and the page says **Not reviewed**, as nobody at the studio
+  looked at it. A newer one takes its place. It is on no list, but it can be
+  reported and stopped like the others. Once the marketplace has a version, the
+  link leads to that, and there is no other one behind it.
+
+A version that nobody looks at any more loses its code. Whether someone is an
+admin is asked of Accounts each time, and nothing happens while Accounts is
+away. The server reads the settings of a preset, but never runs an effect: that
+is made in the seal, on the device of who sends, reviews or adds it. This is why
+an effect that nobody looked at can do no more than one that was accepted. Only
+the number of times that a module was added is counted.
 
 Another app leads here with `/?link=<transfer>`. Fade copies the photos into the
 browser's storage, into a project of their own. A link that was taken in before
@@ -1062,7 +1071,7 @@ other app reaches projects.
 | `/projects`            | leads to `/`, for links from before            |
 | `/settings`            | settings; the photos and an assistant go on    |
 | `/modules`             | all modules, on, off or to add; `?tags=` and `?find=` narrow the list |
-| `/modules/<id>`        | what one does to the open photo, and its switch |
+| `/modules/<id>`        | what one does to the open photo, and its switch. The link to one that is shared |
 | `/modules/send`        | sharing one's own, and how what one sent fared; `?module=` chooses |
 | `/modules/review`      | what people sent and reported, for admins |
 | `/api/models/<id>`     | hands on a model that finds people             |

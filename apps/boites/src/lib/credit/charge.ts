@@ -5,18 +5,15 @@ import { Clock, Effect } from "effect";
 import { people } from "../../schema";
 import { attempt } from "../attempt";
 
-/** A Worker of the free plan can ask others 50 things each time it runs. */
-const Most = 20;
-
 /** Who may keep more than is free, those with the most first. */
-const listLargest = ({ db }: Store) =>
+const listLargest = ({ db, policy }: Store) =>
   attempt(() =>
     db
       .select({ person: people.id, used: people.usedBytes })
       .from(people)
       .where(gt(people.usedBytes, 0))
       .orderBy(desc(people.usedBytes))
-      .limit(Most),
+      .limit(policy.mostCharged),
   );
 
 /** Takes a day of what someone keeps past what is free. Says whether it did. */

@@ -12,9 +12,7 @@ import {
 import { Context, Effect, Layer, Scope } from "effect";
 import { self } from "../../rpc/client";
 import { session } from "../auth-client";
-
-/** Bytes that the copies take in this browser. */
-const Room = 4 * 1024 ** 3;
+import { PAGE_POLICY } from "../config";
 
 const whoAsks = Effect.mapError(
   session.whoAsks,
@@ -27,7 +25,7 @@ const open = (owner: string) =>
     const scope = yield* Scope.make();
     const context = yield* Layer.buildWithScope(Files.layer(self), scope);
     const far = Context.get(context, Vfs);
-    const tiers = yield* makeTiers([copiesTier(owner, Room)]);
+    const tiers = yield* makeTiers([copiesTier(owner, PAGE_POLICY.copiesRoom)]);
     const near = yield* openNear({ far, name: owner, tiers });
     return onlyFor(owner, whoAsks, near);
   });

@@ -1,6 +1,7 @@
 import type { BoxState } from "./box-atoms";
 import { languages } from "@shikanime-studio/design/i18n";
 import { FilesAway } from "@shikanime-studio/fade-sdk/project";
+import { OutOfCapacity } from "@shikanime-studio/std/out-of-capacity";
 import { Denied, Full, Unavailable } from "@shikanime-studio/vfs";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -12,7 +13,14 @@ const says = languages.map(({ code }) => hookIn(code, useWords));
 const Synced: BoxState = {
   ...{ isSynced: true, sending: null, problems: [], stopped: null },
 };
-const lacksNetwork = [new Unavailable({ message: "" }), new FilesAway()];
+const noCapacity = new Unavailable({
+  message: new OutOfCapacity({ until: 0 }).message,
+});
+const lacksNetwork = [
+  new Unavailable({ message: "" }),
+  new FilesAway(),
+  noCapacity,
+];
 const needsSomeone = [new Full(), new Denied()];
 
 describe("what sync says", () => {
@@ -32,6 +40,16 @@ describe("what sync says", () => {
         },
       ),
     );
+  });
+
+  it("tells a service without capacity from a lack of network", () => {
+    for (const say of says) {
+      const [full, away] = [noCapacity, new FilesAway()].map((stopped) =>
+        boxStatus({ ...Synced, stopped }, say),
+      );
+      expect(full).toBe(say("failed.outOfCapacity"));
+      expect(full).not.toBe(away);
+    }
   });
 
   it("asks for help only where time does not solve it", () => {

@@ -1,6 +1,7 @@
 import type { Review } from "@shikanime-studio/fade-sdk/shared-module";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet } from "@effect/atom-react";
+import { Link } from "@tanstack/react-router";
 import { useChange } from "../../hooks/sharing/useChange";
 import { useWords } from "../../i18n/messages";
 import { Market } from "../../lib/market/market-atoms";
@@ -26,7 +27,13 @@ export function ReportedModules({ reported }: Pick<Review, "reported">) {
             className="border-border flex flex-wrap items-center gap-3 border-b py-2"
           >
             <div className="min-w-0 flex-1 basis-60">
-              <p className="m-0 font-medium">{name}</p>
+              <Link
+                className="flex min-h-11 items-center font-medium underline sm:min-h-0"
+                params={{ module }}
+                to="/modules/$module"
+              >
+                {name}
+              </Link>
               <p className="studio-setting__hint m-0 wrap-anywhere whitespace-pre-line">
                 {reasons.join("\n")}
               </p>

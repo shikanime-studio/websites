@@ -240,6 +240,9 @@ Once a day, at 3:17 UTC, Boites also:
 - forgets the uploads that arrived 30 days ago,
 - takes a day of what people keep [past what is free](#past-what-is-free).
 
+These times and the other limits are in `src/lib/policy.ts`. See
+[Change a limit](./develop.md#change-a-limit).
+
 ## What's next
 
 - [API](./api.md)

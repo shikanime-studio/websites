@@ -2,6 +2,7 @@ import { siteConfig } from "@shikanime-studio/sdk/site";
 import { Settings } from "@shikanime-studio/std";
 import { GoogleSite } from "@shikanime-studio/vfs/google";
 import { Config, Effect } from "effect";
+import { pagePolicy } from "./policy";
 
 const setting = Settings.from(import.meta.env);
 const siteOf = (...site: Parameters<typeof siteConfig>) =>
@@ -10,6 +11,11 @@ const siteOf = (...site: Parameters<typeof siteConfig>) =>
 export const SITE = siteOf("boites", "VITE_SITE");
 
 export const ACCOUNTS_SITE = siteOf("accounts", "VITE_ACCOUNTS_SITE");
+
+/** What the pages follow. The Worker is of the same build, and has it too. */
+export const PAGE_POLICY = Effect.runSync(
+  Settings.decided(import.meta.env)(pagePolicy),
+);
 
 /** The browser tests stand in for Google here. */
 export const GOOGLE_API = import.meta.env.DEV

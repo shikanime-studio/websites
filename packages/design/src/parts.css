@@ -1245,6 +1245,35 @@ button.studio-apps__link {
   border-top: 1px solid var(--color-border);
 }
 
+/* A key among the links, which looks like them. */
+.studio-choice--key {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  background: none;
+  font-family: inherit;
+  text-align: start;
+}
+
+.studio-choice--told {
+  padding: 0.625rem 1rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.875rem;
+}
+
+.studio-choice--told > p {
+  margin: 0;
+}
+
+.studio-choice--told > p:first-child {
+  font-weight: 500;
+}
+
+.studio-choice--told > p + p {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+}
+
 .studio-choices {
   min-width: 0;
   margin: 0;
@@ -1754,6 +1783,43 @@ button.studio-apps__link {
 }
 
 /* ---------------------------------------------------------------------------
+ * Talking with the studio
+ * ------------------------------------------------------------------------- */
+
+.studio-community {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  scroll-margin-top: calc(var(--studio-header-height) + 1rem);
+}
+
+/* Beside the news, it is a card like the roadmap. */
+.studio-news-page__side .studio-community {
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-background-body);
+}
+
+.studio-community__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.studio-community__text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.studio-community__text a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------------------------------------------------------------------------
  * Saying what one thinks of an app
  * ------------------------------------------------------------------------- */
 
@@ -1762,13 +1828,6 @@ button.studio-apps__link {
   flex-direction: column;
   gap: 0.75rem;
   scroll-margin-top: calc(var(--studio-header-height) + 1rem);
-}
-
-/* Beside the news, it is a card like the roadmap. */
-.studio-news-page__side .studio-feedback {
-  padding: 1.25rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-background-body);
 }
 
 .studio-feedback__title {
@@ -1863,6 +1922,46 @@ button.studio-apps__link {
   .studio-one-tap {
     top: 72px;
     bottom: auto;
+    left: auto;
+    width: 400px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * The invitation to install the app
+ * ------------------------------------------------------------------------- */
+
+/* The sign-in with one tap comes first. */
+.studio-install {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(env(safe-area-inset-bottom) + var(--studio-tabs-height) + 1rem);
+  left: 1rem;
+  /* Over the tabs, and under the header with what it opens. */
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.5rem 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-background-body);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 20%);
+  color: var(--color-text-primary);
+}
+
+.studio-install__words {
+  flex: 1;
+  min-width: 0;
+}
+
+body:has(.studio-one-tap[aria-hidden="false"]) .studio-install {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  /* The first button of a page is often in the corner above. */
+  .studio-install {
+    bottom: 1rem;
     left: auto;
     width: 400px;
   }

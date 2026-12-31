@@ -21,7 +21,7 @@ const tokenFor = ({ id, userId }: Permission) =>
   });
 
 /** The Google Drive of someone, or null for who connected none. */
-export const googleOf = (store: Pick<Store, "db">, person: string) =>
+export const googleOf = (store: Pick<Store, "db" | "policy">, person: string) =>
   Effect.map(findGoogle(store, person), (permission) =>
     permission === null
       ? null

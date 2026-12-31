@@ -1,6 +1,6 @@
 import type { Changes } from "@shikanime-studio/boites-sdk/boxes";
 import type { Platform } from "../testings/platform";
-import { Effect } from "effect";
+import { Duration, Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
@@ -17,7 +17,6 @@ import { clean } from "./clean";
 import { readRevision } from "./contents";
 import { list, makeFolder, move, remove } from "./entries";
 import { keep, letGo } from "./keeps";
-import { Day } from "./store";
 import { begin, fill, finish } from "./uploads";
 
 vi.setConfig({ testTimeout: 240_000 });
@@ -63,6 +62,15 @@ const command = fc.oneof(
   },
 );
 
+const Day = Duration.toMillis("1 day");
+const span = fc.integer({ min: 1, max: 40 }).map(Duration.days);
+const policy = fc.record({
+  mostChanges: fc.integer({ min: 1, max: 3 }),
+  binKeptFor: span,
+  uploadGivenUpAfter: span,
+  uploadKeptFor: span,
+});
+
 /** What a device knows of the box, from the changes alone. */
 class Device {
   readonly known = new Map<string, unknown>();
@@ -89,10 +97,10 @@ it("tells every device the truth, and has what is needed and no more", async () 
   await fc.assert(
     fc.asyncProperty(
       fc.array(command, { maxLength: 25 }),
-      fc.integer({ min: 1, max: 3 }),
-      async (commands, page) => {
+      policy,
+      async (commands, policy) => {
         vi.useFakeTimers({ toFake: ["Date"] });
-        const { store, box } = await newBox(platform);
+        const { store, box } = await newBox(platform, { policy });
         const devices = [new Device(), new Device()];
         const kept = new Map<string, { revision: string; bytes: number[] }>();
         const written = new Map<string, number[]>();
@@ -122,7 +130,7 @@ it("tells every device the truth, and has what is needed and no more", async () 
             yield* finish(store, box, id);
           });
         const ask = (device: Device) =>
-          Effect.map(changesSince(store, box, device.since, page), (news) => {
+          Effect.map(changesSince(store, box, device.since), (news) => {
             device.hear(news);
             return news.kind === "reset" || news.more === "yes";
           });
@@ -234,7 +242,7 @@ it("tells every device the truth, and has what is needed and no more", async () 
             }
             // After a while without news, only what is needed is left.
             for (const id of kept.keys()) yield* letGo(store, box, id);
-            vi.setSystemTime(Date.now() + 31 * Day);
+            vi.setSystemTime(Date.now() + 41 * Day);
             yield* clean(store);
             expect(yield* Effect.promise(() => objects(platform))).toEqual(
               yield* Effect.promise(() => needed(platform)),

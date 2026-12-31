@@ -1,9 +1,16 @@
 import type { useStudioWords } from "@shikanime-studio/design/i18n";
+import type { Language } from "@shikanime-studio/design/i18n/languages";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
+import { findInside } from "@shikanime-studio/std/inside";
+import {
+  capacityIn,
+  OutOfCapacity,
+} from "@shikanime-studio/std/out-of-capacity";
 import { Cause, Effect, Match, Option, Schema } from "effect";
 import { RpcClientError } from "effect/rpc/RpcClientError";
+import { capacityWords } from "./capacity-words";
 import { ChangeFailed, ChangeLost } from "./failed-change";
 
 /** Better Auth did not answer at all. */
@@ -29,6 +36,7 @@ const CommonError = Schema.Union([
   NotSignedIn,
   NotAuthorized,
   TooFast,
+  OutOfCapacity,
   AuthAway,
   AuthRefused,
   ChangeFailed,
@@ -45,6 +53,7 @@ export type StudioWords = ReturnType<typeof useStudioWords>;
 /** What the page knows, next to the error. */
 export interface Reader {
   readonly words: StudioWords;
+  readonly language: Language;
   readonly isOnline: boolean;
 }
 
@@ -64,6 +73,14 @@ const refused = (
   return status === 429 ? words.failedTooFast : words.failedUnknown;
 };
 
+const isTooFast = Schema.is(TooFast);
+
+/** No answer to a call, or one of what stands in front of the app. */
+const notCalled = (reader: Reader, error: RpcClientError): string =>
+  findInside(error, (inside) => (isTooFast(inside) ? inside : null)) === null
+    ? away(reader, error.reason._tag === "RpcClientDefect")
+    : reader.words.failedTooFast;
+
 const commonWords = (reader: Reader) =>
   Match.typeTags<Common, string>()({
     AuthAway: () => away(reader, false),
@@ -73,8 +90,8 @@ const commonWords = (reader: Reader) =>
     NoSuchElementError: () => away(reader, false),
     NotAuthorized: () => reader.words.failedNotAllowed,
     NotSignedIn: () => reader.words.failedNotSignedIn,
-    RpcClientError: ({ reason }) =>
-      away(reader, reason._tag === "RpcClientDefect"),
+    OutOfCapacity: (met) => capacityWords(met, reader.language),
+    RpcClientError: (error) => notCalled(reader, error),
     TooFast: () => reader.words.failedTooFast,
   });
 
@@ -84,6 +101,9 @@ const commonWords = (reader: Reader) =>
  * `own` has the words for each error that only this feature has. Written with
  * `Match.typeTags`, it does not compile while one is missing. A defect is a
  * mistake of ours, which nobody can be told more about: it is logged.
+ *
+ * Where a free limit of Cloudflare was reached, that is all there is to say,
+ * whichever error it came in.
  */
 export function toWords<E>(
   cause: Cause.Cause<E | Common>,
@@ -92,6 +112,8 @@ export function toWords<E>(
 ): string {
   const error = Option.getOrNull(Cause.findErrorOption(cause));
   if (error === null) return reader.words.failedUnknown;
+  const met = capacityIn(error, Date.now());
+  if (met !== null) return capacityWords(met, reader.language);
   return isCommon(error) ? commonWords(reader)(error) : own(error);
 }
 
@@ -126,14 +148,15 @@ export const askAuth = <A>(ask: () => Promise<AuthAnswer<A>>) =>
       error === null
         ? Effect.succeed(data)
         : Effect.fail(
-            new AuthRefused({
-              status: error.status ?? 0,
-              code: error.code ?? null,
-              words:
-                typeof error.originalMessage === "string"
-                  ? (error.message ?? null)
-                  : null,
-            }),
+            capacityIn(error, Date.now()) ??
+              new AuthRefused({
+                status: error.status ?? 0,
+                code: error.code ?? null,
+                words:
+                  typeof error.originalMessage === "string"
+                    ? (error.message ?? null)
+                    : null,
+              }),
           ),
     ),
   );

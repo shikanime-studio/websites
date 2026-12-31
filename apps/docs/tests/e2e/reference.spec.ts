@@ -132,6 +132,6 @@ test("a library has its page, with what it gives", async ({ page }) => {
     .getByRole("link", { name: "Reference" })
     .click();
   await expect(
-    page.locator("#reference ~ table").first().getByRole("row").nth(1),
+    page.locator("#reference ~ .prose__table").first().getByRole("row").nth(1),
   ).toBeInViewport();
 });

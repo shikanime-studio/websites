@@ -2,8 +2,9 @@ import type { Duration } from "effect";
 import type { Rpc, RpcGroup } from "effect/rpc";
 import type { RpcClientError } from "effect/rpc/RpcClientError";
 import { Effect, identity, Layer, Schema } from "effect";
-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
+import { HttpClient, HttpClientRequest } from "effect/http";
 import { RpcClient, RpcSerialization } from "effect/rpc";
+import { hearingClient } from "./hearing-client";
 
 /** The other app took too long, or said what is not in its contract. */
 export class AppAway extends Schema.TaggedError<AppAway>()("AppAway", {
@@ -42,9 +43,7 @@ export const askApp = <Rpcs extends Rpc.Any, A, E>(
         transformClient: HttpClient.mapRequest(
           token === undefined ? identity : HttpClientRequest.bearerToken(token),
         ),
-      }).pipe(
-        Layer.provide([FetchHttpClient.layer, RpcSerialization.layerJson]),
-      ),
+      }).pipe(Layer.provide([hearingClient, RpcSerialization.layerJson])),
     ),
     // What does not fit the contract comes as a defect.
     Effect.catchDefect((cause) => Effect.fail(new AppAway({ cause }))),
