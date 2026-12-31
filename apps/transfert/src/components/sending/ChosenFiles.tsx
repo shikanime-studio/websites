@@ -3,6 +3,7 @@ import type { ChosenFile } from "../../lib/boites/picking";
 import type { Phase, Problem } from "../../lib/phase";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
+import { StudioFilePicker } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { Allow } from "@shikanime-studio/foundation/access/allow";
 import { boitesPermission } from "@shikanime-studio/foundation/boites/permission";
@@ -17,7 +18,6 @@ import { useWords } from "../../i18n/messages";
 import { canSend } from "../../lib/phase";
 import { MAX_UPLOAD_SIZE } from "../../lib/transfert";
 import { FromBoites } from "../boites/FromBoites";
-import { FilePicker } from "./FilePicker";
 import { PickedFiles } from "./PickedFiles";
 
 interface ChosenFilesProps {
@@ -120,7 +120,12 @@ export function ChosenFiles({
     <div className="flex w-full flex-col gap-4">
       <Total files={files} />
       <PickedFiles onRemove={onRemove} picked={files} />
-      <FilePicker label={t("send.more")} onPick={onAdd} variant="secondary" />
+      <StudioFilePicker
+        width="100%"
+        label={t("send.more")}
+        onPick={onAdd}
+        variant="secondary"
+      />
       <FromBoites onPick={onAdd} />
       <DraftFields draft={draft} onDraft={onDraft} />
       <Button
