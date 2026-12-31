@@ -23,7 +23,9 @@ const people = fc.uniqueArray(
   { minLength: 2, maxLength: 4 },
 );
 
-const to = (page: Page) => page.getByLabel("Email it to", { exact: true });
+const to = (page: Page) => page.getByRole("textbox", { name: "Email it to" });
+const added = (page: Page) =>
+  page.getByRole("list", { name: "Gets the email" }).getByRole("listitem");
 const emails = (page: Page) => page.getByRole("list", { name: "Emails" });
 const send = (page: Page) =>
   page.getByRole("button", { name: "Send", exact: true });
@@ -35,7 +37,15 @@ test("a link is emailed as it is made, and the list says to how many", async ({
   await signIn(page);
   await openSending(page);
   await choose(page, await generated("The files", smallFiles(1, 3)));
-  await to(page).fill([first, ...others].join(", "));
+  // Each is added, but for the last: it counts as it is.
+  for (const one of others) {
+    await to(page).fill(one);
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(to(page)).toBeFocused();
+    await expect(to(page)).toHaveValue("");
+  }
+  await expect(added(page)).toHaveText(others);
+  await to(page).fill(first!);
   await expectFitForPhone(page);
   await send(page).click();
   await expect(ready(page)).toBeVisible();
@@ -63,13 +73,22 @@ test("what is no address is named before anything is sent", async ({
   await signIn(page);
   await openSending(page);
   await choose(page, await generated("The files", smallFiles(1, 1)));
-  await to(page).fill(`${right!} ${wrong}`);
+  await to(page).fill(right!);
+  await to(page).press("Enter");
+  await to(page).fill(wrong);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await to(page).press("Enter");
   await expect(
     page.getByRole("alert").getByText(`${wrong} is not an email address.`),
   ).toBeVisible();
   await expect(send(page)).toBeDisabled();
-  await to(page).fill(right!);
+  await expect(added(page)).toHaveText([right!]);
+  await to(page).fill("");
   await expect(send(page)).toBeEnabled();
+  // Without anyone left, it makes only a link.
+  await page.getByRole("button", { name: `Remove ${right!}` }).click();
+  await expect(added(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Get a link" })).toBeEnabled();
 });
 
 test("who can't be reached is told, and tried again", async ({ page }) => {
@@ -99,7 +118,19 @@ test("who can't be reached is told, and tried again", async ({ page }) => {
   });
   await page.goto("/", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: /^Email the link to / }).click();
-  await to(page).fill(everyone.join("\n"));
+  // A list from elsewhere is pasted, a line for each.
+  await to(page).evaluate((field, text) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text", text);
+    field.dispatchEvent(
+      new ClipboardEvent("paste", {
+        clipboardData,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  }, everyone.join("\n"));
+  await expect(added(page)).toHaveText(everyone);
   await page.getByRole("button", { name: "Send email" }).click();
   await expect(emails(page).getByText("Sent.", { exact: true })).toHaveCount(1);
   await expect(

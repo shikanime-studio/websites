@@ -6,6 +6,7 @@ import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import { isPasswordShort } from "@shikanime-studio/foundation/sending/draft";
 import { LinkFields } from "@shikanime-studio/foundation/sending/link-fields";
+import { noRecipients } from "@shikanime-studio/foundation/sending/recipients";
 import { MIN_PASSWORD_LENGTH } from "@shikanime-studio/transfert-sdk/details";
 import { useState } from "react";
 import { useAttempt } from "../../hooks/useAttempt";
@@ -65,7 +66,7 @@ function ChangeForm({
     message: row.message,
     password: "",
     days: null,
-    recipients: "",
+    recipients: noRecipients,
   });
   const [isOpened, setIsOpened] = useState(false);
   const hasPassword = row.access === "password";
