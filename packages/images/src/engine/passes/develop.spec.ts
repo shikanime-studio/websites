@@ -1,14 +1,32 @@
 import * as fc from "fast-check";
-import tgpu from "typegpu";
+import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
 import { defineColorPlugin } from "../plugin";
 import { builtinPlugins } from "../plugins";
-import { createDevelopShaders } from "./develop";
+import { asKept, createDevelopShaders } from "./develop";
 
 const compile = (plugins: Parameters<typeof createDevelopShaders>[0]) => {
   const { develop, composite, reveal } = createDevelopShaders(plugins);
   return tgpu.resolve([develop, composite, reveal]);
 };
+
+describe("asKept", () => {
+  const value = fc.float({ min: -8, max: 64, noNaN: true });
+
+  it("changes a color little, and nothing the second time", async () => {
+    await fc.assert(
+      fc.property(value, value, value, (r, g, b) => {
+        const once = asKept(d.vec3f(r, g, b));
+        const twice = asKept(once);
+        for (const [axis, before] of [r, g, b].entries()) {
+          expect(twice[axis]).toBe(once[axis]);
+          const step = Math.max(Math.abs(before), 2 ** -14) * 2 ** -10;
+          expect(Math.abs(once[axis]! - before)).toBeLessThanOrEqual(step);
+        }
+      }),
+    );
+  });
+});
 
 describe("createDevelopShaders", () => {
   it("calls every color plugin it is given, in one pass, and no other", async () => {

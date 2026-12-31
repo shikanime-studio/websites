@@ -190,10 +190,14 @@ test("it can be switched off, and says so where it is missed", async ({
   await openFolder(page, [two]);
   await enter(page, "Color");
   const original = await settled(page, name);
+  const { leftFace: before } = await lightness(page);
   await addStep(page, "People");
   await found(page);
   await press(page, "Exposure", "Home");
-  await expect.poll(() => picture(page, name)).not.toBe(original);
+  // Not only another picture: a new mask is shown in red before it has edits.
+  await expect
+    .poll(async () => (await lightness(page)).leftFace)
+    .toBeLessThan(before / 4);
   const dark = await settled(page, name);
 
   await openPlugins(page);
