@@ -1,10 +1,10 @@
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useElementSize } from "@shikanime-studio/design";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useNearby } from "../../hooks/photos/useNearby";
-import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
 import { hiddenCountAtom } from "../../lib/library/shown-atoms";
 import { pickAtom } from "../../lib/photos/chosen-atoms";

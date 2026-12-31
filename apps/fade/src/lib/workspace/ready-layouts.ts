@@ -1,7 +1,7 @@
+import type { Line, Part, Space } from "@shikanime-studio/design/tiles/grid";
 import type { MessageKey } from "../../i18n/messages";
-import type { Line, Part, Space } from "./grid";
 import type { Panel } from "./panel-atoms";
-import { previewPart } from "./grid";
+import { previewPart } from "@shikanime-studio/design/tiles/grid";
 import { FilterId, SideWidth } from "./panels";
 import { edit, library } from "./places";
 

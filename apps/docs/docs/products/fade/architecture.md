@@ -305,38 +305,21 @@ and saved layouts of its own. A panel says in which places it is, by their ids.
 
 The parts of the window are plugins as well, and the preview is one of them.
 Each says in one place what it is called, at which side it starts, how large it
-is, and what it shows. Fade draws the title and the edges, and never asks for a
-panel by its name to lay it out. The ones that Fade has are in `own-panels.tsx`.
+is, and what it shows. The title, the edges and all that people do with them are
+[the tiles of the design system](../../design/components/tiles.md), which never
+ask for a panel by its name to lay it out. The ones that Fade has are in
+`own-panels.tsx`, and `PanelArea.tsx` hands them to the tiles.
 
-Where they are is a tree, in `grid.ts`: a row holds columns, those hold rows,
-and at the ends are spaces with one or more panels as tabs. The places have one
-each. All that is done to it are functions from one grid to another, and the
-tests hold them to this for any grid:
-
-- Every panel is in it once. A line has two parts or more.
-- The preview is always there and never folded. It has no size of its own, and
-  takes what the others leave. A grid of an earlier Fade says `photo` there.
-- Moving a panel keeps the others in their order.
-- What is stored is mended, whatever it is, and loses no panel. One that is not
-  there now keeps its spot, to be back in it later.
-- One that is new goes where it says that it starts, and moves no other.
-- One that says that it is `within` another is shown in that one until it is
-  moved into the grid. That is how Frame, Color and Effects are pulled out of
-  the tools.
-- One that says that it is a `tabOf` another starts behind it, in its space.
-- One that says what it `was` takes the place of that panel in what an earlier
-  Fade stored. The four scopes were one panel, `scopes`.
+The places have one grid each. A grid of an earlier Fade says `photo` where the
+preview is, which `stored-grid.ts` reads. Frame, Color and Effects say that they
+are `within` the tools, so that they can be pulled out of them. The four scopes
+say that they `was` one panel, `scopes`.
 
 All places start from one plan, so that nothing changes sides between them: what
 is worked on is at the left, what changes it at the right, and the photo in the
 middle, over its steps. Each side is as wide everywhere (`SideWidth`), which
 keeps the photo where it is from Edit to Export. The layouts in
 `ready-layouts.ts` only say what of that plan is open. A new one keeps to it.
-
-`grid-boxes.ts` turns a grid and the size of the window into boxes, which fill
-it with no gap and nothing over anything else. All panels are next to each
-other in the page, and only their boxes change. So a panel that moves does not
-start again, nor does a video in the preview.
 
 Every change goes through `layoutAtom`. It also puts the crop, the healing
 brush and shaping away when the panel with their buttons goes out of sight.

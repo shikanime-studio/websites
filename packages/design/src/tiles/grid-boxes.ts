@@ -87,6 +87,9 @@ function restOf(parts: readonly Part[], measures: Measures): Part | undefined {
   );
 }
 
+const sum = (values: readonly number[]): number =>
+  values.reduce((all, one) => all + one, 0);
+
 /** How long each part of a line is. Together, with the edges, they fill it. */
 function lengthsOf(
   { axis, parts }: Line,
@@ -101,16 +104,89 @@ function lengthsOf(
     return Math.max(LeastSize[axis], part.size ?? usual);
   });
   const free = Math.max(0, room - Edge * (parts.length - 1));
-  const sum = wanted.reduce((all, one) => all + one, 0);
+  const asked = sum(wanted);
   const most = rest ? free * (1 - LeastRest) : free;
   // In a small window all give way, and what they were asked to be is kept.
-  const scale = sum > most ? most / sum : 1;
+  const scale = asked > most ? most / asked : 1;
   const lengths = wanted.map((one) => one * scale);
-  const left = free - lengths.reduce((all, one) => all + one, 0);
+  const left = free - sum(lengths);
   return lengths.map((one, i) => (parts[i] === rest ? left : one));
 }
 
-const none: Placed = { spaces: [], edges: [] };
+/** A part of a box: all across, and from somewhere on along an axis. */
+const partOf = (box: Box, axis: Axis, start: number, length: number): Box =>
+  axis === "row"
+    ? { ...box, left: start, width: length }
+    : { ...box, top: start, height: length };
+
+/** What is folded as a whole shares the one bar or strip that is left of it. */
+const foldedLengths = (
+  { axis, parts }: Line,
+  room: number,
+  look: Look,
+): readonly number[] =>
+  look === "strip" && axis === "column"
+    ? stacked(parts, room)
+    : shares(parts, room);
+
+/** The edge after a part. It resizes what is on the side away from the rest. */
+function edgeAfter(
+  { axis, parts }: Line,
+  at: number,
+  {
+    box,
+    lengths,
+    measures,
+  }: {
+    readonly box: Box;
+    readonly lengths: readonly number[];
+    readonly measures: Measures;
+  },
+): readonly PlacedEdge[] {
+  const rest = restOf(parts, measures);
+  const isReversed = at >= (rest ? parts.indexOf(rest) : parts.length);
+  const resizedAt = isReversed ? at + 1 : at;
+  const resized = parts[resizedAt];
+  if (at === parts.length - 1 || !resized) return [];
+  return [
+    {
+      ...{ axis, box, isReversed, ids: panelsIn(resized) },
+      size: lengths[resizedAt] ?? 0,
+      isFolded: isShut(resized, measures),
+    },
+  ];
+}
+
+function placeLine(
+  line: Line,
+  box: Box,
+  measures: Measures,
+  look: Look,
+): Placed {
+  const { axis, parts } = line;
+  const [start, room] =
+    axis === "row" ? [box.left, box.width] : [box.top, box.height];
+  const isFolded = isShut(line, measures);
+  const lengths = isFolded
+    ? foldedLengths(line, room, look)
+    : lengthsOf(line, room, measures);
+  const gap = isFolded ? 0 : Edge;
+  const foldsTo = axis === "row" ? "strip" : "bar";
+  const placed = parts.map((part, i): Placed => {
+    const length = lengths[i] ?? 0;
+    const at = start + sum(lengths.slice(0, i)) + gap * i;
+    const own = partOf(box, axis, at, length);
+    const inner = placeIn(part, own, measures, isFolded ? look : foldsTo);
+    if (isFolded) return inner;
+    const edgeBox = partOf(box, axis, at + length, Edge);
+    const edge = edgeAfter(line, i, { box: edgeBox, lengths, measures });
+    return { ...inner, edges: [...inner.edges, ...edge] };
+  });
+  return {
+    spaces: placed.flatMap(({ spaces }) => spaces),
+    edges: placed.flatMap(({ edges }) => edges),
+  };
+}
 
 /** Where everything of a grid is in a box. Nothing overlaps, and no gaps. */
 export function placeIn(
@@ -119,62 +195,15 @@ export function placeIn(
   measures: Measures,
   look: Look = "open",
 ): Placed {
-  if (part._tag === "space") {
-    const own = isShut(part, measures) ? look : "open";
-    return { ...none, spaces: [{ space: part, box, look: own }] };
-  }
-  const { axis, parts } = part;
-  const isRow = axis === "row";
-  const isFolded = isShut(part, measures);
-  // What is folded as a whole shares the one bar or strip that is left of it.
-  const lengths = isFolded
-    ? look === "strip" && !isRow
-      ? stacked(parts, box.height)
-      : shares(parts, isRow ? box.width : box.height)
-    : lengthsOf(part, isRow ? box.width : box.height, measures);
-  const rest = restOf(parts, measures);
-  const restAt = rest ? parts.indexOf(rest) : parts.length;
-
-  let at = isRow ? box.left : box.top;
-  return parts.reduce<Placed>((all, one, i) => {
-    const length = lengths[i] ?? 0;
-    const boxAt = (start: number, size: number): Box =>
-      isRow
-        ? { ...box, left: start, width: size }
-        : { ...box, top: start, height: size };
-    const inner = placeIn(
-      one,
-      boxAt(at, length),
-      measures,
-      isFolded ? look : isRow ? "strip" : "bar",
-    );
-    at += length;
-    const isLast = i === parts.length - 1;
-    const isReversed = i >= restAt;
-    const resized = parts[isReversed ? i + 1 : i];
-    const edge: readonly PlacedEdge[] =
-      isLast || isFolded || !resized
-        ? []
-        : [
-            {
-              ...{ axis, box: boxAt(at, Edge), isReversed },
-              ids: panelsIn(resized),
-              size: lengths[isReversed ? i + 1 : i] ?? 0,
-              isFolded: isShut(resized, measures),
-            },
-          ];
-    if (!isFolded) at += Edge;
-    return {
-      spaces: [...all.spaces, ...inner.spaces],
-      edges: [...all.edges, ...inner.edges, ...edge],
-    };
-  }, none);
+  if (part._tag === "line") return placeLine(part, box, measures, look);
+  const own = isShut(part, measures) ? look : "open";
+  return { spaces: [{ space: part, box, look: own }], edges: [] };
 }
 
 /** By how many panels each has, so that every icon has the same room. */
 function shares(parts: readonly Part[], room: number): readonly number[] {
   const counts = parts.map((part) => panelsIn(part).length);
-  const all = counts.reduce((sum, one) => sum + one, 0);
+  const all = sum(counts);
   return counts.map((one) => (room * one) / all);
 }
 
@@ -187,11 +216,18 @@ function stacked(parts: readonly Part[], room: number): readonly number[] {
   const wanted = parts.map(
     (part) => panelsIn(part).length * IconRoom + GroupGap,
   );
-  const before = wanted.slice(0, -1).reduce((sum, one) => sum + one, 0);
+  const before = sum(wanted.slice(0, -1));
   const last = wanted.at(-1) ?? 0;
   if (before + last > room) return shares(parts, room);
   return [...wanted.slice(0, -1), room - before];
 }
+
+/** Room for an icon and a name of usual length. */
+const NamedWidth = 110;
+
+/** Whether a bar can say what each of its panels is, or has icons. */
+export const hasRoomForNames = (count: number, width: number): boolean =>
+  width >= count * NamedWidth;
 
 const inside = ({ x, y }: Point, { left, top, width, height }: Box) =>
   x >= left && x < left + width && y >= top && y < top + height;
@@ -245,6 +281,41 @@ export function targetAtTab({ x }: Point, panel: string, tab: Box): Target {
   };
 }
 
+/** Along a whole side of the grid, from close to that. */
+function targetAlong(point: Point, area: Box): Target | null {
+  const far = {
+    left: point.x - area.left,
+    right: area.left + area.width - point.x,
+    bottom: area.top + area.height - point.y,
+  };
+  const side = (["left", "right", "bottom"] as const).find(
+    (one) => far[one] < AlongWithin,
+  );
+  return side
+    ? { spot: { _tag: "along", side }, mark: halfOf(area, side, 0.2) }
+    : null;
+}
+
+/** In the space of a panel, next to that, or back in it if it is the host. */
+function targetIn(
+  point: Point,
+  { box, look }: PlacedSpace,
+  panel: string,
+  host: string | undefined,
+): Target | null {
+  const inSpace: Target = { spot: { _tag: "with", panel }, mark: box };
+  if (look !== "open" || point.y < box.top + BarHeight) return inSpace;
+  const [side, distance] = nearest(point, box);
+  const isPreview = panel === PreviewId;
+  if (distance <= BesideWithin) {
+    const mark = halfOf(box, side, isPreview ? 0.3 : 0.5);
+    return { spot: { _tag: "beside", panel, side }, mark };
+  }
+  // From its middle nothing moves, as a drag often ends there by accident.
+  if (isPreview) return null;
+  return panel === host ? { spot: { _tag: "within" }, mark: box } : inSpace;
+}
+
 /**
  * Where panels go that are let go at a point, or null for nowhere. One that is
  * a part of another, its host, goes back in there from the middle of it.
@@ -256,37 +327,12 @@ export function targetAt(
   host?: string,
 ): Target | null {
   if (!inside(point, area)) return null;
-  const sides = {
-    left: point.x - area.left,
-    right: area.left + area.width - point.x,
-    bottom: area.top + area.height - point.y,
-  };
-  for (const side of ["left", "right", "bottom"] as const) {
-    if (sides[side] < AlongWithin) {
-      return { spot: { _tag: "along", side }, mark: halfOf(area, side, 0.2) };
-    }
-  }
+  const along = targetAlong(point, area);
+  if (along) return along;
   const found = spaces.find(({ box }) => inside(point, box));
   const panel = found && frontOf(found.space);
   if (!found || panel === undefined) return null;
-  const { box, look } = found;
-  const [side, distance] = nearest(point, box);
-  const isOnTitle = point.y < box.top + BarHeight;
-  if (look !== "open" || isOnTitle) {
-    return { spot: { _tag: "with", panel }, mark: box };
-  }
-  if (panel === PreviewId) {
-    // From its middle nothing moves, as a drag often ends there by accident.
-    if (distance > BesideWithin) return null;
-    const spot = { _tag: "beside", panel, side } as const;
-    return { spot, mark: halfOf(box, side, 0.3) };
-  }
-  if (distance > BesideWithin && panel === host) {
-    return { spot: { _tag: "within" }, mark: box };
-  }
-  return distance > BesideWithin
-    ? { spot: { _tag: "with", panel }, mark: box }
-    : { spot: { _tag: "beside", panel, side }, mark: halfOf(box, side) };
+  return targetIn(point, found, panel, host);
 }
 
 /**

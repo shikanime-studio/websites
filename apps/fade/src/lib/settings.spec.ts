@@ -2,8 +2,8 @@ import type { Settings } from "./settings";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
+import { storedGrids } from "../testings/stored-grids";
 import { readSettings, settingActionAtom, takeOldTheme } from "./settings";
-import { grids } from "./workspace/grid.arbitrary";
 
 afterEach(() => localStorage.clear());
 
@@ -17,10 +17,12 @@ const settings: fc.Arbitrary<Settings> = fc.record(
     shownGroup: fc.string(),
     sidebarSectionCollapsedCrop: fc.boolean(),
     openModules: fc.dictionary(fc.string(), fc.boolean()),
-    grids: fc.dictionary(places, grids),
+    grids: fc.dictionary(places, storedGrids),
     savedLayouts: fc.dictionary(
       places,
-      fc.array(fc.record({ name: fc.string(), grid: grids }), { maxLength: 3 }),
+      fc.array(fc.record({ name: fc.string(), grid: storedGrids }), {
+        maxLength: 3,
+      }),
     ),
   },
   { requiredKeys: [] },

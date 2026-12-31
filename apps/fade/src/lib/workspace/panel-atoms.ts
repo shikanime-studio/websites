@@ -1,12 +1,12 @@
+import type { Spot } from "@shikanime-studio/design/tiles/grid";
+import type { Box, Placed } from "@shikanime-studio/design/tiles/grid-boxes";
 import type { OpenList } from "@shikanime-studio/plugins";
 import type { Atom } from "effect/reactivity/Atom";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import type { Title } from "../../i18n/titles";
 import type { FileItem } from "../photos/fs";
-import type { Spot } from "./grid";
-import type { Box, Placed, Target } from "./grid-boxes";
-import type { PanelSpot } from "./panels";
+import type { PlacedPanel } from "./panels";
 import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
@@ -26,7 +26,7 @@ export interface PanelName {
 }
 
 /** One of the parts around the photo. Fade draws its frame, title and edges. */
-export interface Panel extends PanelSpot, PanelName {
+export interface Panel extends PlacedPanel, PanelName {
   /** Its name in a place, if it only holds what is of that place. */
   readonly names?: Readonly<Record<string, PanelName>>;
   /**
@@ -43,15 +43,6 @@ export interface Panel extends PanelSpot, PanelName {
 
 export const nameIn = (panel: Panel, place: string): PanelName =>
   panel.names?.[place] ?? panel;
-
-/** Room for an icon and a name of usual length. */
-const NamedWidth = 110;
-
-/** Whether a bar of tabs can say what each of them is, or has icons. */
-export const hasRoomForNames = (
-  panels: readonly Panel[],
-  width: number,
-): boolean => width >= panels.length * NamedWidth;
 
 /** The panels there are to put around the photo. */
 export class PanelList extends Context.Service<
@@ -77,16 +68,6 @@ export const ownPanelsAtom = keepAlive(make<readonly Panel[]>([]));
 
 /** Where the panels are on screen now. */
 export const placedAtom = make<Placed | null>(null);
-
-export interface HeldPanels {
-  /** One, or all that share a space. */
-  readonly ids: readonly string[];
-  /** Where they go when they are let go, or null to stay where they are. */
-  readonly to: Target | null;
-}
-
-/** The panels that are being dragged to another place. */
-export const heldPanelsAtom = make<HeldPanels | null>(null);
 
 /** Where a tool goes: into a group, or to a panel of its own. */
 export interface ToolTarget {

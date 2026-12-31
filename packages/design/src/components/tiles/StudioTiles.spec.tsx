@@ -1,0 +1,157 @@
+import type { Part } from "../../tiles/grid";
+import type { Placed } from "../../tiles/grid-boxes";
+import type { GridChange } from "../../tiles/grid-changes";
+import type { PanelSpot } from "../../tiles/panels";
+import * as fc from "fast-check";
+import { useState } from "react";
+import { describe, expect, it } from "vitest";
+import { cleanup, render } from "vitest-browser-react";
+import { page, userEvent } from "vitest/browser";
+import { grids, panelLists } from "../../testings/grids";
+import {
+  complete,
+  frontOf,
+  holdsPreview,
+  mend,
+  only,
+  spaceOf,
+} from "../../tiles/grid";
+import { changeGrid } from "../../tiles/grid-changes";
+import { PreviewId } from "../../tiles/panels";
+import { StudioTiles } from "./StudioTiles";
+import "../../tiles.css";
+
+const Preview: PanelSpot = {
+  ...{ id: PreviewId, side: "right", order: 0, stretch: 0 },
+  ...{ width: 0, height: 0 },
+};
+
+/** Grids of panels that there are, with the preview as one of them. */
+const arranged = fc.tuple(grids, panelLists).map(([stored, some]) => {
+  const panels = [...some.filter(({ id }) => id !== PreviewId), Preview];
+  const seen = new Set(panels.map(({ id }) => id));
+  return { grid: only(complete(mend(stored), panels), seen), panels };
+});
+
+/** What an app knows of its tiles. */
+interface Known {
+  grid: Part;
+  placed: Placed | null;
+}
+
+/** An app that keeps the grid, and tells what it knows. */
+function Arranged({
+  start,
+  panels,
+  onGrid,
+  onPlaced,
+}: {
+  start: Part;
+  panels: readonly PanelSpot[];
+  onGrid: (grid: Part) => void;
+  onPlaced: (placed: Placed | null) => void;
+}) {
+  const [grid, setGrid] = useState(start);
+  const change = (next: GridChange) => {
+    const after = changeGrid(grid, next, panels);
+    setGrid(after);
+    onGrid(after);
+  };
+  return (
+    <div style={{ display: "flex", width: 1200, height: 800 }}>
+      <StudioTiles
+        panels={panels.map((one) => ({
+          ...{ ...one, name: `Panel ${one.id}`, icon: <svg /> },
+        }))}
+        grid={grid}
+        onChange={change}
+        renderPanel={(id) => <p>{`In ${id}`}</p>}
+        onPlaced={onPlaced}
+      />
+    </div>
+  );
+}
+
+const show = async (grid: Part, panels: readonly PanelSpot[]) => {
+  await cleanup();
+  const known: Known = { grid, placed: null };
+  await render(
+    <Arranged
+      start={grid}
+      panels={panels}
+      onGrid={(now) => {
+        known.grid = now;
+      }}
+      onPlaced={(placed) => {
+        known.placed = placed;
+      }}
+    />,
+  );
+  // It has no size until the browser has told it.
+  await expect.poll(() => known.placed?.spaces[0]?.box.width).toBeTruthy();
+  await expect.element(page.getByText(/^In /).first()).toBeInTheDocument();
+  return known;
+};
+
+/** The panels in front of the tiles that are open, by what is in them. */
+const inFront = () =>
+  Array.from(
+    document.querySelectorAll("section p"),
+    (one) => one.textContent,
+  ).toSorted();
+const openIn = ({ placed }: Known) =>
+  (placed?.spaces ?? [])
+    .filter(({ look }) => look === "open")
+    .map(({ space }) => `In ${frontOf(space)}`)
+    .toSorted();
+
+describe("the tiles", () => {
+  it("show what is in front of each open tile, and tell where all are", async () => {
+    await fc.assert(
+      fc.asyncProperty(arranged, async ({ grid, panels }) => {
+        const known = await show(grid, panels);
+        expect(inFront()).toEqual(openIn(known));
+      }),
+      { numRuns: 15, endOnFailure: true },
+    );
+  });
+
+  it("fold a panel to a key that opens it again", async () => {
+    await fc.assert(
+      fc.asyncProperty(arranged, fc.nat(), async ({ grid, panels }, pick) => {
+        const fronts = panels
+          .map(({ id }) => spaceOf(grid, id))
+          .filter((space) => space !== undefined)
+          .filter((space) => !holdsPreview(space) && !space.isFolded);
+        const id = frontOf(
+          fronts[pick % Math.max(1, fronts.length)] ?? {
+            ...{ _tag: "space", panels: [] },
+          },
+        );
+        fc.pre(id !== undefined);
+        const known = await show(grid, panels);
+        const key = (name: string) =>
+          page.getByRole("button", { name, exact: true });
+
+        await userEvent.click(key(`Hide Panel ${id}`));
+        await expect.element(key(`Show Panel ${id}`)).toBeInTheDocument();
+        expect(spaceOf(known.grid, id)?.isFolded).toBe(true);
+        expect(inFront()).toEqual(openIn(known));
+
+        await userEvent.click(key(`Show Panel ${id}`));
+        await expect.element(key(`Hide Panel ${id}`)).toBeInTheDocument();
+        expect(inFront()).toEqual(openIn(known));
+      }),
+      { numRuns: 6, endOnFailure: true },
+    );
+  });
+
+  it("are gone for the app once they are gone", async () => {
+    const known = await show(
+      { _tag: "space", panels: [PreviewId] },
+      ...([[Preview]] as const),
+    );
+    await cleanup();
+    expect(known.placed).toBeNull();
+  });
+});
