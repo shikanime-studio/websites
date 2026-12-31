@@ -3,7 +3,7 @@ import {
   useAtomInitialValues,
   useAtomSet,
 } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
+import { PageId, StudioLoading } from "@shikanime-studio/design";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
@@ -96,7 +96,9 @@ function GalleryContainer() {
   return (
     <div className="work-area bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
-      {isPhone ? <PhoneLayout /> : <PanelArea />}
+      <main className="flex min-h-0 flex-1 flex-col" id={PageId}>
+        {isPhone ? <PhoneLayout /> : <PanelArea />}
+      </main>
       {!isPhone && <GroupDialog />}
       <TabBar place={place} />
     </div>

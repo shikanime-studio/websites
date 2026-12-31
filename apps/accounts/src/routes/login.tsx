@@ -6,13 +6,15 @@ import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
 import { SitePath, siteSignIn } from "@shikanime-studio/accounts-sdk/visitor";
 import { StudioMark } from "@shikanime-studio/design";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { ownLegalPath } from "@shikanime-studio/design/legal";
+import { pageHead } from "@shikanime-studio/foundation/head";
 import { createFileRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useEffect, useState } from "react";
 import { GoogleButton } from "../components/sign-in/GoogleButton";
-import { useWords } from "../i18n/messages";
+import { useWords, wordIn } from "../i18n/messages";
 import { session as studio } from "../lib/auth-client";
 import { STUDIO_SITE } from "../lib/config";
 
@@ -30,6 +32,7 @@ export const Route = createFileRoute("/login")({
   }): { site?: string | undefined } => ({
     site: isSitePath(site) ? site : undefined,
   }),
+  head: () => pageHead(wordIn(currentLanguage(), "login.title"), "Accounts"),
 });
 
 function LoginPage() {

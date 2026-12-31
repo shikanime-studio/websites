@@ -194,6 +194,9 @@ catalogs:
     '@vitest/browser-playwright':
       specifier: ^4.1.12
       version: 4.1.12
+    axe-core:
+      specifier: ^4.14.1
+      version: 4.14.1
     fast-check:
       specifier: ^5.0.1
       version: 5.0.1
@@ -1562,6 +1565,9 @@ importers:
       '@vitest/browser-playwright':
         specifier: catalog:test
         version: 4.1.12(playwright@1.66.1)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1))(vitest@4.1.12)
+      axe-core:
+        specifier: catalog:test
+        version: 4.14.1
       drizzle-kit:
         specifier: catalog:script
         version: 0.31.10
@@ -5086,6 +5092,10 @@ packages:
   ast-kit@2.2.0:
     resolution: {integrity: sha512-m1Q/RaVOnTp9JxPX+F+Zn7IcLYMzM8kZofDImfsKZd8MbR+ikdOzTeztStWqfrqIxZnYWryyI9ePm3NGjnZgGw==}
     engines: {node: '>=20.19.0'}
+
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+    engines: {node: '>=4'}
 
   babel-dead-code-elimination@1.0.12:
     resolution: {integrity: sha512-GERT7L2TiYcYDtYk1IpD+ASAYXjKbLTDPhBtYj7X1NuRMDTMtAx9kyBenub1Ev41lo91OHCKdmP+egTDmfQ7Ig==}
@@ -9064,6 +9074,8 @@ snapshots:
     dependencies:
       '@babel/parser': 7.29.8
       pathe: 2.0.3
+
+  axe-core@4.14.1: {}
 
   babel-dead-code-elimination@1.0.12:
     dependencies:

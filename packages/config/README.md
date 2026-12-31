@@ -21,6 +21,7 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./offline-tests`    | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline`            | tests in `tests/offline`                |
 | `./attention`        | `warningSign`, `trouble`, `troubleWith`                            | tests of what is wrong                  |
 | `./phone-page`       | `testOnPhones`, `expectSameNavbar`, `phone`                        | `tests/e2e/phone.spec.ts`               |
+| `./accessible-page` | `testAccessible`, `expectAccessible`, `expectKeyboard` | `tests/e2e`, for windows and pages behind a sign-in |
 | `./steady-page`      | `expectSteady`                                                     | `tests/e2e`, for pages behind a sign-in |
 | `./stand-in`         | `standIn`, `googleHere`                                            | `tests/e2e/google.ts`                   |
 | `./share-sheet`      | `answerShareSheet`                                                 | tests that send a link                  |
@@ -86,6 +87,17 @@ Each page is also loaded on a phone and on a computer, with answers that come
 late, and nothing on it may move by itself. `expectSteady` does that for the
 pages of who is signed in. It lists what moved, from where to where. The browser
 measures it, so it works in Chromium only.
+
+## For everyone
+
+`testOnPhones` also checks each page against the European rules, in light and in
+dark, on a phone and on a computer. `src/accessible/` has one file for each kind
+of fault: the rules of axe, faint text, motion, the keyboard and text that is
+spaced out. axe gives up on text over the lines of the grid, so
+`faint-text.ts` measures it again.
+
+What a page may do and what no program can tell is in [the design
+system](../../apps/docs/docs/design/foundations/accessibility.md).
 
 ## The same everywhere
 

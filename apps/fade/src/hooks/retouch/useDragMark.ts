@@ -2,6 +2,7 @@ import type { KeyboardEvent, PointerEvent } from "react";
 import type { Point } from "../../lib/photos/zoom";
 import { useAtomSet } from "@effect/atom-react";
 import { useRef } from "react";
+import { keyStep } from "../../lib/retouch/key-step";
 import { retouchActionAtom } from "../../lib/retouch/retouch-atoms";
 
 export interface MarkEnd {
@@ -11,7 +12,10 @@ export interface MarkEnd {
   readonly end: "spot" | "source";
 }
 
-/** Handlers for a mark that is dragged, chosen, or taken away with a key. */
+/**
+ * Handlers for a mark that is dragged or chosen, and that keys move, choose and
+ * take away.
+ */
 export function useDragMark({ index, end }: MarkEnd, first: Point) {
   const retouch = useAtomSet(retouchActionAtom);
   /** From the first place of the mark to where it was picked up. */
@@ -26,8 +30,22 @@ export function useDragMark({ index, end }: MarkEnd, first: Point) {
     return { x: across * wide, y: down * high, wide, high };
   };
 
+  /** Where the mark goes with an arrow key, if this is one. */
+  const stepFrom = (event: KeyboardEvent<SVGElement>) => {
+    const { width, height } =
+      event.currentTarget.ownerSVGElement!.viewBox.baseVal;
+    return keyStep(event, { x: first.x / width, y: first.y / height });
+  };
+
   return {
-    onKeyDown: (event: KeyboardEvent) => {
+    onKeyDown: (event: KeyboardEvent<SVGElement>) => {
+      const to = stepFrom(event);
+      if (to) {
+        // It would also go to another photo.
+        event.preventDefault();
+        retouch({ _tag: "select", index });
+        retouch({ _tag: "move", end, to });
+      }
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         retouch({ _tag: "select", index });

@@ -19,20 +19,22 @@ export function Readout({ values }: { values: readonly Value[] }) {
     ...{ H: hue, S: saturation, L: brightness },
   };
   return (
-    <dl
-      aria-label={t("scope.pointed")}
-      className="border-border text-secondary m-0 flex h-6 shrink-0 items-center gap-2 border-t px-2 font-mono text-xs tabular-nums"
-    >
+    <div className="border-border text-secondary flex h-6 shrink-0 items-center gap-2 border-t px-2 font-mono text-xs tabular-nums">
       <span
         className="border-border h-3 w-3 shrink-0 border"
         style={{ background: levels && `rgb(${levels.join(" ")})` }}
       />
-      {values.map((name) => (
-        <div key={name} className="flex flex-1 gap-1">
-          <dt>{name}</dt>
-          <dd className="m-0">{all[name] ?? "–"}</dd>
-        </div>
-      ))}
-    </dl>
+      <dl
+        aria-label={t("scope.pointed")}
+        className="m-0 flex flex-1 items-center gap-2"
+      >
+        {values.map((name) => (
+          <div key={name} className="flex flex-1 gap-1">
+            <dt>{name}</dt>
+            <dd className="m-0">{all[name] ?? "–"}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }

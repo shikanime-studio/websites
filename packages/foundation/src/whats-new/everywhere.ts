@@ -14,6 +14,23 @@ export const everywhere: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Easier to use for everyone",
+        text: "With a keyboard, the first press of Tab now leads past the top bar, straight to the page. Lights stop blinking after two blinks, faint text is stronger, and each page has a title of its own in your browser's tabs.",
+      },
+      fr: {
+        title: "Plus facile à utiliser pour tout le monde",
+        text: "Au clavier, le premier appui sur Tab permet maintenant de passer la barre du haut et d'aller droit à la page. Les voyants s'arrêtent après deux clignotements, les textes trop pâles sont plus lisibles, et chaque page a son propre titre dans les onglets du navigateur.",
+      },
+      ja: {
+        title: "だれにでも使いやすく",
+        text: "キーボードで最初に Tab を押すと、上のバーを飛ばして本文へ進めます。ランプの点滅は 2 回で止まり、薄かった文字は読みやすくなりました。ブラウザのタブには、ページごとのタイトルが出ます。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Boites is in the list of apps",
         text: "Press the name of the app at the top to open Boites, where your folders and files are, on every device.",
       },

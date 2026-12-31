@@ -1,4 +1,5 @@
 import { StudioFrame } from "@shikanime-studio/design";
+import { studioPageHead } from "@shikanime-studio/foundation/head";
 import { WhatsNew } from "@shikanime-studio/foundation/whats-new";
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "../components/navigation/Navbar";
@@ -11,6 +12,7 @@ import { searchOf } from "../lib/workspace/workspaces";
 export const Route = createFileRoute("/whats-new")({
   component: WhatsNewPage,
   validateSearch: workspaceSearch,
+  head: () => studioPageHead("whatsNew", "Fade"),
 });
 
 /** The open photos stay open behind this page. */

@@ -5,7 +5,7 @@ position: 11
 # Status
 
 A light, and the word for it. Orange is on, grey is off, and what runs right now
-blinks.
+blinks twice as it starts.
 
 ```example
 StudioStatus

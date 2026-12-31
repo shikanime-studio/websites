@@ -3,6 +3,8 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioPageLoading } from "@shikanime-studio/design";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { pageHead } from "@shikanime-studio/foundation/head";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { ConsentChoice } from "../components/consent/ConsentChoice";
@@ -11,7 +13,7 @@ import { ConsentParties } from "../components/consent/ConsentParties";
 import { ConsentShell } from "../components/consent/ConsentShell";
 import { Permissions } from "../components/consent/Permissions";
 import { SignInFirst } from "../components/consent/SignInFirst";
-import { useWords } from "../i18n/messages";
+import { useWords, wordIn } from "../i18n/messages";
 import { session as studio } from "../lib/auth-client";
 
 interface ConsentSearch {
@@ -31,6 +33,7 @@ export const Route = createFileRoute("/consent")({
     ...(typeof client_id === "string" && { client_id }),
     ...(typeof scope === "string" && { scope }),
   }),
+  head: () => pageHead(wordIn(currentLanguage(), "consent.title"), "Accounts"),
 });
 
 function ConsentPage() {

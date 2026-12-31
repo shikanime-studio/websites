@@ -1,3 +1,4 @@
+import { PageId } from "@shikanime-studio/design";
 import { pathIn } from "@shikanime-studio/design/i18n/paths";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { usePageLanguage } from "@shikanime-studio/foundation/use-page-language";
@@ -14,7 +15,7 @@ export function NotFound() {
       <title>{words["lost.title"]}</title>
       <meta content={words.description} name="description" />
       <Beam />
-      <main className="lost">
+      <main id={PageId} className="lost">
         <h1>{words["lost.title"]}</h1>
         <p>{words["lost.text"]}</p>
         <RouterLink className="key key--paper" href={pathIn(language, "/")}>

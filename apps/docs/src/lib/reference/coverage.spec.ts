@@ -13,6 +13,7 @@ const without = [
   "StudioApps",
   "StudioSearchKey",
   "StudioSearchLine",
+  "StudioSkip",
   "AssistantIcon",
   "BellIcon",
   "GuideIcon",

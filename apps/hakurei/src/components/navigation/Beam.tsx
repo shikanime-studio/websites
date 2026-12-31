@@ -1,4 +1,5 @@
 import { Tooltip } from "@astryxdesign/core/Tooltip";
+import { StudioSkip } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { pathIn } from "@shikanime-studio/design/i18n/paths";
 import { RouterLink } from "@shikanime-studio/design/router";
@@ -20,6 +21,7 @@ export function Beam() {
   const home = pathIn(language, "/");
   return (
     <header className="beam">
+      <StudioSkip />
       <Tooltip content={shared.home}>
         <RouterLink className="name written" href={home}>
           {game}

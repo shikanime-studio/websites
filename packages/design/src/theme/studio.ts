@@ -37,6 +37,12 @@ const HAIRLINE = {
 /** A key that goes down a little under the finger. */
 const PRESS = { ":active": { transform: "translateY(1px)" } };
 
+/** The line around what the keyboard is on, as `styles.css` draws it. */
+const FOCUS = {
+  outline: "2px solid var(--focus-outline-color)",
+  outlineOffset: "2px",
+};
+
 /** Where a switch or a progress bar runs. */
 const TRACK = `light-dark(${palette.outline.join(", ")})`;
 
@@ -125,7 +131,14 @@ export const studioTheme = defineTheme({
       // The neutral theme greys the text of the one that is on.
       "isPressed:true": { color: "var(--color-text-primary)" },
     },
+    // Grey words are too faint on the ground that these two usually have.
+    "avatar-fallback": { base: { color: "var(--color-text-primary)" } },
+    "segmented-control": {
+      base: { backgroundColor: "var(--color-background-muted)" },
+    },
     "segmented-control-item": { base: { ...LABEL, fontSize: "13px" } },
+    // Greyed, it can still be reached to hear why, and lost its line then.
+    selector: { "disabled:disabled": { ":focus-within": FOCUS } },
     tab: { base: { ...LABEL, fontSize: "13px" } },
     badge: {
       base: { ...LABEL, fontSize: "12px", borderRadius: "2px" },
