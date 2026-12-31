@@ -12,18 +12,26 @@ open.
 
 ## Before you begin
 
-- You need a [drive in Transfert](https://transfert.shikanime.studio/guide/drive), which can be
-  in your own Google Drive.
-- Sign in to Transfert in the same browser.
+- You need a studio account.
+- Your files go to [Boites](https://boites.shikanime.studio/guide/get-started).
+  Choose there where it keeps them, such as in
+  [your own Google Drive](https://boites.shikanime.studio/guide/google-drive).
 
 ## Connect your drive
 
-In Fade, open **Settings**, go to **Drive**, and press **Connect drive**. This
-uploads nothing.
+1. In Fade, open **Settings**, go to **Drive**, and press **Connect drive**.
+2. In the window that opens, sign in and let Fade use Boites. It closes by
+   itself.
+
+This uploads nothing. Fade can then open and change your files in Boites.
+
+If you used the drive in Transfert before, the folders that you have there still
+open in Fade. What you sync or export from now on goes to Boites, once you
+connect it.
 
 ## Sync a project
 
-1. Open the project, and go to the **Library**.
+1. Open the project, go to the **Library**, and press **Details**.
 2. Under **Drive**, turn on **Sync this project**.
 
 The photos go to `Fade/<project>` in the drive, with the edits of each in a file

@@ -3,14 +3,17 @@ import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { colorChart } from "./chart";
 import {
+  addFolder,
   colorsAt,
   enter,
+  enterDetails,
   fixture,
   openFolder,
   photo,
   press,
   select,
   slider,
+  tick,
   wav,
 } from "./folder";
 import { lensRaf } from "./raf";
@@ -25,7 +28,7 @@ const text = (name: string, content: string) => ({
 
 test("a photo says what it is and how it was taken", async ({ page }) => {
   await openFolder(page, [camera, colorChart]);
-  await enter(page, "Library");
+  await enterDetails(page);
   const tools = page.getByRole("group", { name: "Library tools" });
   const facts = [
     ...[camera.name, "584 × 876", "438.6kB", "SONY ILCE-7CM2"],
@@ -36,7 +39,7 @@ test("a photo says what it is and how it was taken", async ({ page }) => {
   }
 
   // A picture that no camera took says nothing of one.
-  await select(page, colorChart.name);
+  await tick(page, colorChart.name);
   await expect(tools.getByText("240 × 160")).toBeVisible();
   await expect(tools.getByText("ISO", { exact: true })).toHaveCount(0);
 });
@@ -139,13 +142,14 @@ test("files of one name are one photo", async ({ page }) => {
     text("lens.xmp", "<x/>"),
     text("lens.txt", "Taken at dawn"),
   ]);
-  await enter(page, "Library");
+  await enterDetails(page);
   await expect(page.getByRole("button", { name: /^Select / })).toHaveCount(2);
-  await select(page, raf.name);
+  await tick(page, raf.name);
   const tools = page.getByRole("group", { name: "Library tools" });
   await expect(tools.getByText("lens.xmp")).toBeVisible();
   await expect(tools.getByText("lens.txt")).toBeVisible();
-  await select(page, colorChart.name);
+  await tick(page, raf.name);
+  await tick(page, colorChart.name);
   await expect(tools.getByText("lens.xmp")).toHaveCount(0);
 });
 
@@ -160,18 +164,20 @@ const answer = (page: Page, error: string) =>
 test("a folder that is not opened leaves the one that is", async ({ page }) => {
   await openFolder(page, [camera]);
   await enter(page, "Library");
-  const open = page.getByRole("button", { name: "Choose a folder" });
   const failed = page
     .getByLabel("Notifications")
     .getByText("Failed to open that directory");
   const kept = page.getByRole("button", { name: `Select ${camera.name}` });
   await answer(page, "AbortError");
-  await open.click();
-  await expect(kept).toBeVisible();
+  await addFolder(page);
   await expect(failed).toHaveCount(0);
   await answer(page, "SecurityError");
-  await open.click();
+  // Who chose none is still asked where the photos are.
+  const asking = page.getByRole("dialog", { name: "Add photos" });
+  await asking.getByRole("button", { name: "Choose a folder" }).click();
   await expect(failed).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(asking).toBeHidden();
   await expect(kept).toBeVisible();
 });
 

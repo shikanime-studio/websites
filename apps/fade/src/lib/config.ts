@@ -10,27 +10,11 @@ export const SITE = siteOf("fade", "VITE_SITE");
 
 export const ACCOUNTS_SITE = siteOf("accounts", "VITE_ACCOUNTS_SITE");
 
-/** The studio's drive, and the page that shows it. */
+/** Where photos are sent, and where the folders of shared projects are. */
 export const TRANSFERT_SITE = siteOf("transfert", "VITE_TRANSFERT_SITE");
 
-/**
- * Whether Fade offers Google Drive. It is off: without it nobody sees Google
- * Drive, and nothing is loaded from Google.
- */
-export const HAS_GOOGLE_DRIVE = Effect.runSync(
-  setting(Config.Boolean("VITE_GOOGLE_DRIVE").pipe(Config.withDefault(false))),
-);
-
-/** The studio's client of Google, which Accounts signs people in with. */
-export const GOOGLE_CLIENT_ID = Effect.runSync(
-  setting(
-    Config.String("VITE_PUBLIC_GOOGLE_CLIENT_ID").pipe(
-      Config.withDefault(
-        "822479462122-o330keuviu3urhc4mvfq7k64oo9doser.apps.googleusercontent.com",
-      ),
-    ),
-  ),
-);
+/** Where people keep their files. */
+export const BOITES_SITE = siteOf("boites", "VITE_BOITES_SITE");
 
 /** Where Mixpanel is told what people do, once they agreed. */
 export const MEASURING = Effect.runSync(

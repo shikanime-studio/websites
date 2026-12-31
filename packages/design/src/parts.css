@@ -771,6 +771,7 @@ a.studio-cell:hover {
   letter-spacing: 0.1em;
   text-decoration: none;
   text-transform: uppercase;
+  white-space: nowrap;
   transition: color var(--studio-motion-change) var(--studio-motion-ease);
 }
 
@@ -780,6 +781,18 @@ a.studio-cell:hover {
   flex-shrink: 0;
   width: 1rem;
   height: 1rem;
+}
+
+/* With words, a window that is not wide has them closer together: Fade has four
+   keys of its own beside them, and French has long words. */
+@media (min-width: 1240px) and (max-width: 1439.98px) {
+  .studio-nav-link {
+    padding-inline: 0.375rem;
+  }
+
+  .studio-header .studio-header__actions {
+    gap: 0.375rem;
+  }
 }
 
 /* A narrow one has icons, in every app. The word is still read out. */

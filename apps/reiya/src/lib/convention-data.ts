@@ -18,7 +18,7 @@ export const conventionSummary = (
 /**
  * The convention as an event, for search engines. They want a day and a place,
  * so there is nothing to say without both. It holds what the page shows and no
- * more: the ratings of Reiya's cards are not real, and never belong here.
+ * more: Reiya has no ratings, so none may be claimed here.
  */
 export function conventionData(
   site: string,

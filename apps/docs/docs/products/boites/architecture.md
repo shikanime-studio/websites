@@ -10,8 +10,8 @@ bucket, or in the storage that a person brought.
 
 ```mermaid
 flowchart LR
-  O[Page of Boites] -->|cookie, Effect RPC| B
-  P[Page of an app] -->|token, Effect RPC| B[Worker: boites]
+  O[Page of Boites] -->|cookie, Effect RPC| B[Worker: boites]
+  P[Page of an app] -->|token, Effect RPC| B
   S[Server of an app] -->|token, Effect RPC| B
   B -->|public keys| A[Worker: accounts]
   B --> D[(D1: names)]

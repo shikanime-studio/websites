@@ -122,6 +122,11 @@ test("the header fits a computer beside a photo, in every language", async ({
   page,
 }) => {
   await openFolder(page, [fixture(name)]);
+  // It has the most keys of all pages.
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Library", exact: true })
+    .click();
   for (const language of ["English", "Français", "日本語"]) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await chooseInNavbar(page, language);
@@ -131,6 +136,9 @@ test("the header fits a computer beside a photo, in every language", async ({
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
         .toBe(width);
+      // Nor does it take the margin that every page keeps.
+      const keys = await page.locator(".studio-header__actions").boundingBox();
+      expect(keys!.x + keys!.width).toBeLessThanOrEqual(width - 24);
     }
   }
 });

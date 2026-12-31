@@ -19,14 +19,19 @@ export function useWorkspace() {
   const navigate = useNavigate();
   const place = placeAt(address, places);
 
-  const go = (workspace: string | undefined) => {
+  const go = (workspace: string | undefined, details?: "open") => {
     void navigate({
       to: ".",
-      search: (prev: Record<string, unknown>) => ({ ...prev, workspace }),
+      search: (prev: Record<string, unknown>) => ({
+        ...prev,
+        ...{ workspace, details },
+      }),
     });
   };
   const openPlace = (next: string) => go(addressOf(next));
-  const open = (next: Workspace | undefined) => go(next);
+  /** The tools of the Library are in its details. */
+  const open = (next: Workspace | undefined) =>
+    go(next, next === "library" ? "open" : undefined);
 
   return {
     workspace: isWorkspace(address) ? address : undefined,

@@ -7,6 +7,8 @@
     "#legal/*": "./src/legal/*.ts"
   },
   "exports": {
+    "./access/begin": "./src/access/begin.ts",
+    "./access/token": "./src/access/access-token.ts",
     "./address": "./src/address.ts",
     "./assistant": "./src/assistant/assistant-atoms.ts",
     "./assistant/link": "./src/components/assistant/AssistantLink.tsx",

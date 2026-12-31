@@ -12,12 +12,12 @@ Open Reiya at [reiya.shikanime.studio](https://reiya.shikanime.studio).
 
 ## Browse the gallery
 
-| Page         | What it shows                                                    |
-| ------------ | ---------------------------------------------------------------- |
-| Home         | what Reiya is, and the categories                                |
-| Explore      | merch, artists, characters and conventions, in tabs              |
+| Page         | What it shows                                                                |
+| ------------ | ---------------------------------------------------------------------------- |
+| Home         | what Reiya is, and the categories                                            |
+| Explore      | merch, artists, characters and conventions, in tabs                          |
 | A convention | its days, place, booths and merch, **Plan a sortie**, and your sorties there |
-| Following    | the same content, once you're signed in                          |
+| Following    | the same content, once you're signed in                                      |
 
 On a phone, the pages are tabs at the foot of the screen, and an item fills the
 screen.
@@ -33,6 +33,7 @@ of its own, so you can share it.
 Signed in, press **Show my sorties** on the page of a convention. Accounts asks
 once if Reiya may see them. After that, the page lists the sorties to this
 convention that you are on, with their day, their place and how many are going.
+On a computer they are beside the days and place, on a phone below the booths.
 Press one to open it in Sorties. Only you see them there.
 
 ## Search and share
@@ -65,7 +66,7 @@ Some of what the pages show does not work yet:
 
 - Nobody can follow anything. **Following** shows everything to everyone.
 - The filters and the categories do not change the list.
-- Ratings, review counts, levels and "verified" are made up.
+- Nobody can rate or review anything, and no artist is verified.
 - Items, artists and characters have no page of their own.
 - Nobody can add content from the site. It comes from the database.
 

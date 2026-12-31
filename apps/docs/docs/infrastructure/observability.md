@@ -10,9 +10,9 @@ Metrics, logs and alerts of all machines and clusters end up on `nishir`.
 flowchart LR
   M[Machines] -->|metrics| VM[(VictoriaMetrics)]
   P[Pods] -->|metrics| VM
-  S[shana] -->|both| VM & VL
+  S[shana] -->|both| VM & VL[(VictoriaLogs)]
   B[blackbox: does it answer?] --> VM
-  M -->|logs| VL[(VictoriaLogs)]
+  M -->|logs| VL
   P -->|logs| VL
   VM & VL --> G[Grafana]
   VM -->|rules| A[Alerts] --> D[Discord]

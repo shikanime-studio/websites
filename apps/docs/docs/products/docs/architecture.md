@@ -40,6 +40,6 @@ flowchart LR
   site is built. The build then reads its own pages, and stops at a link to a
   page or a heading that is not there.
 - **A page works without scripts.** They only switch light and dark, copy code,
-  mark the part of the page on show, draw the diagrams and run the examples.
-- **Diagrams are drawn in the browser**, in the colors that are on. Mermaid only
-  loads on a page that has one.
+  mark the part of the page on show and run the examples.
+- **Diagrams are drawn when the site is built**, and are part of the page. So
+  nothing loads for them, and they take the colors that are on from the styles.

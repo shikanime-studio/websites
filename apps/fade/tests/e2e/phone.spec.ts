@@ -19,6 +19,7 @@ import {
   EmptyBranch,
   expectPlace,
   fixture,
+  openDetails,
   openFolder,
   openOnPhone,
   pageTab,
@@ -206,12 +207,18 @@ test("edits branch with a thumb, and go back in the versions", async ({
   await expect(button(page, "Radial 1")).toHaveCount(0);
 });
 
-test("the library shows all photos, and a tap chooses one", async ({
+test("the library is all photos, and tells of one when asked", async ({
   page,
 }) => {
   await openFolder(page, [camera, other]);
   await pageTab(page, "Library").tap();
-  await button(page, `Select ${other.name}`).tap();
+  await expect(page.getByRole("group", { name: "Library tools" })).toHaveCount(
+    0,
+  );
+  await page
+    .getByRole("checkbox", { name: `Choose ${other.name}`, exact: true })
+    .tap();
+  await openDetails(page);
   await expect(
     page.getByRole("group", { name: "Library tools" }),
   ).toContainText(other.name);
@@ -219,7 +226,29 @@ test("the library shows all photos, and a tap chooses one", async ({
   await expect(photo(page, other.name)).toBeVisible();
 });
 
-test("a project opens in the library, and a tap on the marked photo edits it", async ({
+test("a phone that can't open folders is only told where one is asked for", async ({
+  page,
+}) => {
+  await openFolder(page, [camera, other]);
+  await page.evaluate(() => {
+    Reflect.deleteProperty(window, "showDirectoryPicker");
+    Reflect.deleteProperty(Window.prototype, "showDirectoryPicker");
+  });
+  await pageTab(page, "Library").tap();
+  const add = button(page, "Add photos");
+  await expect(add).toBeVisible();
+  const warning = page.locator("button[aria-label^='Needs attention']");
+  await expect(warning).toHaveCount(0);
+  await add.tap();
+  await expect(
+    page.getByRole("dialog", { name: "Add photos" }).getByRole("button", {
+      name: "Choose photos",
+    }),
+  ).toBeVisible();
+  await expect(warning).toHaveCount(1);
+});
+
+test("a project opens in the library, and a tap on a photo edits it", async ({
   page,
 }) => {
   await openFolder(page, [camera, other]);
@@ -231,9 +260,6 @@ test("a project opens in the library, and a tap on the marked photo edits it", a
     "true",
   );
   const chosen = button(page, `Select ${other.name}`);
-  await chosen.tap();
-  await expect(chosen).toHaveAttribute("aria-current", "true");
-  await expectPlace(page, "library");
   await chosen.tap();
   await expectPlace(page);
   await expect(photo(page, other.name)).toBeVisible();
@@ -334,6 +360,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
   };
   for (const [workspace, tools] of Object.entries(Tools)) {
     await openOnPhone(page, workspace);
+    if (workspace === "Library") await openDetails(page);
     const sheet = page.getByRole("region", { name: workspace, exact: true });
     const names = Object.keys(tools).filter(Boolean);
     await expect(sheet.getByRole("tab")).toHaveCount(names.length);

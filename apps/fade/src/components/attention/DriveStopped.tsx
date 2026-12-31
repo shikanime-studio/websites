@@ -14,20 +14,20 @@ import { ConnectAgain } from "../drive/ConnectAgain";
 export function DriveStopped() {
   const t = useWords();
   const connected = useAtomValue(connectedDriveAtom);
-  const drive = useAtomValue(driveFolderAtom)?.drive ?? connected;
+  const syncs = useAtomValue(driveFolderAtom)?.drive ?? connected;
   const waiting = useAtomValue(waitingAtom);
-  const problem = stoppedBy(useAtomValue(syncStateAtom), waiting);
+  const stopped = stoppedBy(useAtomValue(syncStateAtom), syncs, waiting);
   useAttention(
-    drive && problem
+    stopped
       ? {
           id: "drive",
-          what: t(driveProblem(problem, drive)),
+          what: t(driveProblem(stopped.problem, stopped.drive)),
           ...(waiting.count > 0 && {
             help: t("sync.waiting", { count: waiting.count }),
           }),
-          ...(drive.isRenewed &&
-            problem._tag === "Denied" && {
-              actions: <ConnectAgain drive={drive} />,
+          ...(stopped.drive.isRenewed &&
+            stopped.problem._tag === "Denied" && {
+              actions: <ConnectAgain drive={stopped.drive} />,
             }),
         }
       : undefined,

@@ -7,12 +7,14 @@ import {
 import {
   colorsAt,
   enter,
+  enterDetails,
   fixture,
   openFolder,
   photo,
   press,
   select,
   slider,
+  tick,
 } from "./folder";
 
 /** Opening files of every kind, and moving between them. */
@@ -58,9 +60,10 @@ test("a RAF shows what its sensor saw, however it is stored", async ({
   page,
 }) => {
   for (const name of [plain, high, low]) {
-    await enter(page, "Library");
-    await select(page, name);
+    await enterDetails(page);
+    await tick(page, name);
     await expect(page.getByText("108 × 72")).toBeVisible();
+    await page.keyboard.press("Escape");
     await enter(page, "Color");
     await expect(photo(page, name)).toBeVisible();
     const colors = await colorsAt(page, name, [

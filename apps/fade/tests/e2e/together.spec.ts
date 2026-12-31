@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   addStep,
   enter,
+  enterDetails,
   fixture,
   openFolder,
   openOnPhone,
@@ -90,8 +91,18 @@ test.describe("with a mouse and keys", () => {
     // There it shows for who points at a photo.
     await thumbnail(page, names[0]).hover();
     await expect(tick(page, names[0])).toHaveCSS("opacity", "1");
+    await thumbnail(page, names[0]).click();
+    await expect(photo(page, names[0])).toBeVisible();
+    const placeOf = () => photo(page, names[0]).boundingBox();
+    const before = await placeOf();
     await tick(page, names[0]).click();
     await expect(bar(page)).toContainText("1 photo chosen");
+    // The bar is over the photo, which stays as it is.
+    expect(await placeOf()).toEqual(before);
+    const height = (await bar(page).boundingBox())!.height;
+    await tick(page, names[1]).click();
+    await expect(bar(page)).toContainText("Edits go to all of them");
+    expect((await bar(page).boundingBox())!.height).toBe(height);
   });
 
   test("a masked step goes along, and a crop does not", async ({ page }) => {
@@ -112,7 +123,7 @@ test.describe("with a mouse and keys", () => {
       "aria-valuenow",
       "1",
     );
-    await enter(page, "Library");
+    await enterDetails(page);
     await expect(page.getByText("584 × 876")).toBeVisible();
 
     // The third was not chosen, and going to it leaves the others.
@@ -175,7 +186,6 @@ test.describe("on a phone", () => {
       "aria-valuenow",
       "0",
     );
-    await expect(button(page, "Done")).toHaveCount(0);
     await button(page, "Unselect all").tap();
     await expect(bar(page)).toHaveCount(0);
 
@@ -184,7 +194,7 @@ test.describe("on a phone", () => {
     await tick(page, names[0]).tap();
     await expect(bar(page)).toContainText("1 photo chosen");
     await thumbnail(page, names[0]).tap();
-    await expect(bar(page)).not.toContainText("chosen");
+    await expect(bar(page)).toHaveCount(0);
     await expect(tick(page, names[0])).not.toBeChecked();
   });
 

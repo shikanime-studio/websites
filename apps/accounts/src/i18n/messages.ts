@@ -206,10 +206,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.offline_access": "Stay connected while you're away",
     "scope.transfert.send":
       "Send files with Transfert in your name, and take them back",
-    "scope.accounts.projects.read":
-      "See the projects you are in, and who is in them",
-    "scope.accounts.projects.make":
-      "Make projects for you, and choose who is in them",
     "scope.fade.projects.read":
       "See the projects you share in Fade, and who is in them",
     "scope.fade.projects.make":
@@ -438,9 +434,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.offline_access": "Rester connecté en votre absence",
     "scope.transfert.send":
       "Envoyer des fichiers avec Transfert en votre nom, et les retirer",
-    "scope.accounts.projects.read": "Voir vos projets, et qui en fait partie",
-    "scope.accounts.projects.make":
-      "Créer des projets pour vous, et choisir qui en fait partie",
     "scope.fade.projects.read":
       "Voir vos projets partagés dans Fade, et qui en fait partie",
     "scope.fade.projects.make":
@@ -659,10 +652,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.offline_access": "離れているあいだも接続を保つ",
     "scope.transfert.send":
       "あなたの名前で Transfert からファイルを送信し、取り消すこと",
-    "scope.accounts.projects.read":
-      "参加しているプロジェクトとそのメンバーを見る",
-    "scope.accounts.projects.make":
-      "あなたの代わりにプロジェクトを作り、メンバーを決める",
     "scope.fade.projects.read":
       "Fadeで共有しているプロジェクトとそのメンバーを見る",
     "scope.fade.projects.make":

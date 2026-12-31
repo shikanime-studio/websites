@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BoitesRouteImport } from './routes/boites'
 import { Route as HandedOverRouteImport } from './routes/handed-over'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -24,6 +25,7 @@ import { Route as ModulesIndexRouteImport } from './routes/modules/index'
 import { Route as ModulesModuleRouteImport } from './routes/modules/$module'
 import { Route as ProjectChar123ProjectChar125RouteImport } from './routes/project/{-$project}'
 import { Route as RpcIndexRouteImport } from './routes/rpc/index'
+import { Route as RpcBoitesRouteImport } from './routes/rpc/boites'
 import { Route as RpcProjectsRouteImport } from './routes/rpc/projects'
 import { Route as SharedIndexRouteImport } from './routes/shared/index'
 import { Route as SharedProjectRouteImport } from './routes/shared/$project'
@@ -33,6 +35,11 @@ import { Route as ApiModelsIdRouteImport } from './routes/api/models/$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoitesRoute = BoitesRouteImport.update({
+  id: '/boites',
+  path: '/boites',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HandedOverRoute = HandedOverRouteImport.update({
@@ -106,6 +113,11 @@ const RpcIndexRoute = RpcIndexRouteImport.update({
   path: '/rpc/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RpcBoitesRoute = RpcBoitesRouteImport.update({
+  id: '/rpc/boites',
+  path: '/rpc/boites',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RpcProjectsRoute = RpcProjectsRouteImport.update({
   id: '/rpc/projects',
   path: '/rpc/projects',
@@ -134,6 +146,7 @@ const ApiModelsIdRoute = ApiModelsIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/boites': typeof BoitesRoute
   '/handed-over': typeof HandedOverRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
@@ -146,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/legal/$page': typeof LegalPageRoute
   '/modules/$module': typeof ModulesModuleRoute
   '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
+  '/rpc/boites': typeof RpcBoitesRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules/': typeof ModulesIndexRoute
@@ -156,6 +170,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/boites': typeof BoitesRoute
   '/handed-over': typeof HandedOverRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
@@ -168,6 +183,7 @@ export interface FileRoutesByTo {
   '/legal/$page': typeof LegalPageRoute
   '/modules/$module': typeof ModulesModuleRoute
   '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
+  '/rpc/boites': typeof RpcBoitesRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules': typeof ModulesIndexRoute
@@ -179,6 +195,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/boites': typeof BoitesRoute
   '/handed-over': typeof HandedOverRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
@@ -191,6 +208,7 @@ export interface FileRoutesById {
   '/legal/$page': typeof LegalPageRoute
   '/modules/$module': typeof ModulesModuleRoute
   '/project/{-$project}': typeof ProjectChar123ProjectChar125Route
+  '/rpc/boites': typeof RpcBoitesRoute
   '/rpc/projects': typeof RpcProjectsRoute
   '/shared/$project': typeof SharedProjectRoute
   '/modules/': typeof ModulesIndexRoute
@@ -203,6 +221,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/boites'
     | '/handed-over'
     | '/projects'
     | '/settings'
@@ -215,6 +234,7 @@ export interface FileRouteTypes {
     | '/legal/$page'
     | '/modules/$module'
     | '/project/{-$project}'
+    | '/rpc/boites'
     | '/rpc/projects'
     | '/shared/$project'
     | '/modules/'
@@ -225,6 +245,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/boites'
     | '/handed-over'
     | '/projects'
     | '/settings'
@@ -237,6 +258,7 @@ export interface FileRouteTypes {
     | '/legal/$page'
     | '/modules/$module'
     | '/project/{-$project}'
+    | '/rpc/boites'
     | '/rpc/projects'
     | '/shared/$project'
     | '/modules'
@@ -247,6 +269,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/boites'
     | '/handed-over'
     | '/projects'
     | '/settings'
@@ -259,6 +282,7 @@ export interface FileRouteTypes {
     | '/legal/$page'
     | '/modules/$module'
     | '/project/{-$project}'
+    | '/rpc/boites'
     | '/rpc/projects'
     | '/shared/$project'
     | '/modules/'
@@ -270,6 +294,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BoitesRoute: typeof BoitesRoute
   HandedOverRoute: typeof HandedOverRoute
   ProjectsRoute: typeof ProjectsRoute
   SettingsRoute: typeof SettingsRoute
@@ -282,6 +307,7 @@ export interface RootRouteChildren {
   LegalPageRoute: typeof LegalPageRoute
   ModulesModuleRoute: typeof ModulesModuleRoute
   ProjectChar123ProjectChar125Route: typeof ProjectChar123ProjectChar125Route
+  RpcBoitesRoute: typeof RpcBoitesRoute
   RpcProjectsRoute: typeof RpcProjectsRoute
   SharedProjectRoute: typeof SharedProjectRoute
   ModulesIndexRoute: typeof ModulesIndexRoute
@@ -298,6 +324,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/boites': {
+      id: '/boites'
+      path: '/boites'
+      fullPath: '/boites'
+      preLoaderRoute: typeof BoitesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/handed-over': {
@@ -398,6 +431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RpcIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rpc/boites': {
+      id: '/rpc/boites'
+      path: '/rpc/boites'
+      fullPath: '/rpc/boites'
+      preLoaderRoute: typeof RpcBoitesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rpc/projects': {
       id: '/rpc/projects'
       path: '/rpc/projects'
@@ -438,6 +478,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BoitesRoute: BoitesRoute,
   HandedOverRoute: HandedOverRoute,
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,
@@ -450,6 +491,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPageRoute: LegalPageRoute,
   ModulesModuleRoute: ModulesModuleRoute,
   ProjectChar123ProjectChar125Route: ProjectChar123ProjectChar125Route,
+  RpcBoitesRoute: RpcBoitesRoute,
   RpcProjectsRoute: RpcProjectsRoute,
   SharedProjectRoute: SharedProjectRoute,
   ModulesIndexRoute: ModulesIndexRoute,

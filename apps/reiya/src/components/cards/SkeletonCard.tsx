@@ -14,12 +14,9 @@ export function SkeletonCard() {
       <div className="flex flex-col gap-1">
         <Skeleton width="75%" height={19} />
 
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Skeleton width={20} height={20} radius="rounded" />
-            <Skeleton width={96} height={16} />
-          </div>
-          <Skeleton width={64} height={16} />
+        <div className="flex items-center gap-2">
+          <Skeleton width={20} height={20} radius="rounded" />
+          <Skeleton width={96} height={16} />
         </div>
       </div>
     </div>

@@ -9,6 +9,7 @@ import {
 } from "@shikanime-studio/sdk/subjects";
 import { Effect } from "effect";
 import * as fc from "fast-check";
+import { signInWithSorties } from "../signed-in";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -229,3 +230,56 @@ test("a convention that is not there has no card", async ({ baseURL }) => {
   );
   expect(card).toBeNull();
 });
+
+const line = fc.record({
+  title: fc.stringMatching(/^[a-z]{1,40}$/),
+  path: fc.stringMatching(/^\/sorties\/[a-z0-9]{8}$/),
+  startsLocal: fc.constantFrom("2027-07-10T10:30", "2027-07-11", null),
+  place: fc.option(fc.stringMatching(/^[a-z]{1,40}$/)),
+  peopleCount: fc.integer({ min: 1, max: 40 }),
+});
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test(`someone's own sorties leave the convention where it is: ${String(viewport.width)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    const conventions = await listed(page);
+    const sorties = await generated(
+      "The sorties",
+      fc.uniqueArray(line, { maxLength: 10, selector: ({ path }) => path }),
+    );
+    const { address } = await generated(
+      "The convention",
+      fc.constantFrom(...conventions),
+    );
+    let letGo = () => {};
+    await signInWithSorties(
+      page,
+      sorties,
+      new Promise((resolve) => {
+        letGo = resolve;
+      }),
+    );
+    await page.goto(address);
+    const parts = [
+      page.locator("dl").first(),
+      // Not a link any more once the convention is over.
+      page.locator("main").getByText("Plan a sortie", { exact: true }),
+      page.getByRole("region", { name: "Booths", exact: true }),
+    ];
+    const places = () => Promise.all(parts.map((part) => part.boundingBox()));
+    await page.evaluate(() => document.fonts.ready);
+    const before = await places();
+    expect(before).not.toContain(null);
+
+    letGo();
+    const yours = page.getByRole("region", { name: "Your sorties there" });
+    await expect(yours.getByText("Only you see them here.")).toBeVisible();
+    await expect(yours.getByRole("listitem")).toHaveCount(sorties.length);
+    expect(await places()).toEqual(before);
+  });
+}

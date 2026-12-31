@@ -198,7 +198,10 @@ of parts comes from the titles in the text.
 3. Link to other pages by their file, such as `../services/inference.md`, so
    that the build checks them and the links work on GitHub too.
 
-4. Draw with a `mermaid` code block. For what it can't draw, make a component in
+4. Draw with a `mermaid` code block. The site draws it with beautiful-mermaid and
+   GitHub with Mermaid itself, so name a box where it first appears, and write
+   the words of a line as `-->|words|`. A test fails when something is missing
+   from a drawing. For what it can't draw, make a component in
    `src/components/drawings`, and show it with a `drawing` block that holds its
    name. Say what it shows in its `aria-label`, and in the text too: on GitHub
    only the name is there.

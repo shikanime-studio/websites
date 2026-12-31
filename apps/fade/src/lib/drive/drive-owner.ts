@@ -5,12 +5,15 @@ import { Effect } from "effect";
  * be someone else the next time, and files that wait must not go to them.
  */
 
-const Key = "fade-drive-owner";
+/** Transfert's was there before the others, and its key says nothing of it. */
+const keyOf = (drive: string) =>
+  drive === "studio" ? "fade-drive-owner" : `fade-drive-owner-${drive}`;
 
-export const keptOwner = (): string | null => localStorage.getItem(Key);
+export const keptOwner = (drive: string): string | null =>
+  localStorage.getItem(keyOf(drive));
 
-export const keepOwner = (owner: string | null) =>
+export const keepOwner = (drive: string, owner: string | null) =>
   Effect.sync(() => {
-    if (owner === null) localStorage.removeItem(Key);
-    else localStorage.setItem(Key, owner);
+    if (owner === null) localStorage.removeItem(keyOf(drive));
+    else localStorage.setItem(keyOf(drive), owner);
   });

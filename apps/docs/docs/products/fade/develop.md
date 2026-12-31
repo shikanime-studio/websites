@@ -58,18 +58,23 @@ does nothing until another is moved has to be named in `Needs`.
 | `VITE_MIXPANEL_API_HOST` | build                | Mixpanel address                         |
 | `VITE_SITE`              | build, optional      | the address of the site                  |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts                  |
-| `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert and its drive   |
-| `VITE_GOOGLE_DRIVE`      | build, optional      | `true` offers Google Drive. Off for now  |
-| `VITE_PUBLIC_GOOGLE_CLIENT_ID` | build, optional | the client of Google, as in Accounts    |
+| `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert                 |
+| `VITE_BOITES_SITE`       | build, optional      | the address of Boites, where files go    |
 
 The editor works without the two secrets. Only signing in needs them.
 
-Google Drive is in the code and switched off: nobody sees it, and nothing is
-loaded from Google. `pnpm test:e2e:google` tests it switched on, against a
-stand-in. Before it is offered, it needs three things in the studio's Google
-project: the Google Drive
-API turned on, the scope `drive.file` on the consent screen, and the address of
-Fade among the JavaScript origins of the client.
+The client `fade` in Accounts uses Boites. To change it, run this in
+`apps/accounts`, which replaces its redirects and permissions. Without `--local`
+it changes the live database. Leave out `--out`, so that Fade keeps its secret:
+
+```sh
+node scripts/register-client.mjs --id fade --name Fade \
+  --redirect https://fade.shikanime.studio/api/auth/callback/accounts \
+  --redirect https://fade.shikanime.studio/api/auth/callback/accounts-files \
+  --redirect http://localhost:3000/api/auth/callback/accounts \
+  --redirect http://localhost:3000/api/auth/callback/accounts-files \
+  --uses files --own roles
+```
 
 ## Put it online the first time
 
