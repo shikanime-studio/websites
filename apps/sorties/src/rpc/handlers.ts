@@ -82,7 +82,11 @@ export const handlersLayer = SortiesRpcs.toLayer({
   listDeliveries: ({ token }) =>
     Effect.flatMap(CurrentUser, ({ id }) => listDeliveries(id, token)),
   startDelivery: ({ token, files }) =>
-    Effect.flatMap(CurrentUser, ({ id }) => startDelivery(id, token, files)),
+    Effect.gen(function* () {
+      const user = yield* CurrentUser;
+      const { id } = yield* startDelivery(user.id, token, files);
+      return { id };
+    }),
   finishDelivery: ({ id }) =>
     Effect.flatMap(CurrentUser, (user) => finishDelivery(user.id, id)),
   removeDelivery: ({ id }) =>

@@ -141,6 +141,37 @@ Files on a sortie are for a few days, so this is the only way to add one. Photos
 that a sortie kept itself, in `sortie_photo` and the bucket, are only read.
 Everyone on a sortie can send, and takes back only what they sent.
 
+### From another app
+
+An app can send files to a sortie too, with the permission `sorties.files.send`
+that the person gives once. It asks `FilesRpcs` at `/rpc/files`, in
+`packages/sorties-sdk/src/files.ts`.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser, in the app
+  participant A as Server of the app
+  participant S as Sorties
+  participant T as Transfert
+  A->>S: list
+  S-->>A: the sorties that they are on
+  A->>S: start: which sortie, which files
+  S->>T: make a link, in someone's name
+  T-->>S: the link, and a key to fill it
+  S-->>B: the same, by way of the app
+  B->>T: each file
+  A->>S: finish
+  S->>S: show the files, tell the others
+```
+
+- Sorties makes the link, as it does for files from its own page. So its sender
+  can take them back there, and the app needs no permission for Transfert.
+- The person has to let Sorties send with Transfert once. Until then `start`
+  fails with `NotConnected`, and `filesPath` leads to where they allow it.
+- The app chooses the id of the link. Asking twice makes one link, and the
+  answer says which files are there already.
+- `src/lib/delivery/files-server.ts` answers.
+
 ## Where people are
 
 ```mermaid

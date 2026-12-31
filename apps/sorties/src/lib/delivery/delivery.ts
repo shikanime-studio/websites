@@ -95,6 +95,8 @@ export const startDelivery = Effect.fnUntraced(function* (
   userId: string,
   token: string,
   files: ReadonlyArray<(typeof SentFile)["Type"]>,
+  /** The same one twice makes one delivery, and goes on with it. */
+  transfer?: string,
 ) {
   const db = yield* Database;
   const transfert = yield* Transfert;
@@ -104,12 +106,14 @@ export const startDelivery = Effect.fnUntraced(function* (
   const permission = yield* permitted(userId);
   const now = yield* Clock.currentTimeMillis;
   const opened = yield* transfert.open(permission, {
+    ...(transfer === undefined ? {} : { id: transfer }),
     title: sortie.title,
     files,
   });
-  const [delivery] = yield* Effect.promise(() =>
+  const { sortieDeliveries } = schema;
+  yield* Effect.promise(() =>
     db
-      .insert(schema.sortieDeliveries)
+      .insert(sortieDeliveries)
       .values({
         sortieId: sortie.id,
         transferId: opened.id,
@@ -119,9 +123,22 @@ export const startDelivery = Effect.fnUntraced(function* (
         createdAt: new Date(now),
         expiresAt: new Date(opened.expiresAt),
       })
-      .returning({ id: schema.sortieDeliveries.id }),
+      .onConflictDoNothing({ target: sortieDeliveries.transferId }),
   );
-  return delivery ?? (yield* Effect.die("The delivery was not kept."));
+  const [delivery] = yield* Effect.promise(() =>
+    db
+      .select({ id: sortieDeliveries.id })
+      .from(sortieDeliveries)
+      .where(
+        and(
+          eq(sortieDeliveries.transferId, opened.id),
+          eq(sortieDeliveries.sortieId, sortie.id),
+          eq(sortieDeliveries.sentBy, userId),
+        ),
+      ),
+  );
+  // Else it is the link of another sortie.
+  return delivery ? { id: delivery.id, opened } : yield* new NotAllowed();
 });
 
 /** Sends one file of a delivery that is not finished. */
