@@ -1,8 +1,8 @@
 import { Button } from "@astryxdesign/core/Button";
+import { spaceOf } from "@shikanime-studio/design/tiles/grid";
 import { PanelLeft } from "lucide-react";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { useWords } from "../../i18n/messages";
-import { spaceOf } from "../../lib/workspace/grid";
 import { FilterId } from "../../lib/workspace/panels";
 import { FilterButton } from "./FilterButton";
 import { FilterMenu } from "./FilterMenu";

@@ -46,6 +46,23 @@ a worker or another page as it is, such as a file.
 `@shikanime-studio/std/web-socket` has `refusalOfSocket`, for a Worker that opens
 a socket to pages of its own site only.
 
+`@shikanime-studio/std/worker-service` has both sides of a small service in a
+web worker, such as `ShootJudge` of Fade. In the worker:
+
+```ts
+const service = WorkerService.layer(Doubling).pipe(Layer.provide(handlers));
+Effect.runFork(Layer.launch(service));
+```
+
+In the page, `connect` gives what asks it. The worker starts with the first
+question, and goes after a minute with none, or after `rest`. When it breaks,
+the question fails with `ServiceLost`, and the next one gets a new worker:
+
+```ts
+const ask = yield* WorkerService.connect(Doubling, { spawn });
+const four = yield* ask((service) => service.double({ number: 2 }));
+```
+
 ## What an app decides
 
 A limit, a page length or a time that something is kept has a usual value, and

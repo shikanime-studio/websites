@@ -1,4 +1,5 @@
 import type { Draft } from "@shikanime-studio/foundation/sending/draft";
+import type { ChosenFile } from "../lib/boites/picking";
 import type { Handed } from "../lib/handover/handovers";
 import { useAtom } from "@effect/atom-react";
 import { detailsOf, noDraft } from "@shikanime-studio/foundation/sending/draft";
@@ -14,7 +15,7 @@ import { useSendFiles } from "./useSendFiles";
 
 // Kept while another page shows, such as the settings: an upload goes on.
 const phaseAtom = keepAlive(make<Phase>(Phase.Idle()));
-const pickedAtom = keepAlive(make<readonly File[]>([]));
+const pickedAtom = keepAlive(make<readonly ChosenFile[]>([]));
 const draftAtom = keepAlive(make<Draft>(noDraft));
 
 /** Erases what was handed over long ago and never sent. */
@@ -24,7 +25,7 @@ const useEraseOld = () =>
   }, []);
 
 /** What was chosen and written so far, whichever page shows. */
-function useKeptForm(maxBytes: number) {
+function useKeptForm() {
   const [phase, setPhase] = useAtom(phaseAtom);
   const [picked, setPicked] = useAtom(pickedAtom);
   const [draft, setDraft] = useAtom(draftAtom);
@@ -32,9 +33,9 @@ function useKeptForm(maxBytes: number) {
   const navigate = useNavigate({ from: "/" });
   return {
     ...{ phase, setPhase, picked, draft, setDraft, handed },
-    choose: (files: readonly File[]) => {
+    choose: (files: readonly ChosenFile[]) => {
       setPicked(files);
-      setPhase((current) => reduce(current, { _tag: "pick", files, maxBytes }));
+      setPhase((current) => reduce(current, { _tag: "pick", files }));
     },
     /** Starts again with what an app handed over. */
     take: (next: Handed) => {
@@ -42,7 +43,7 @@ function useKeptForm(maxBytes: number) {
       setHanded(next);
       setDraft({ ...noDraft, title, message });
       setPicked(files);
-      setPhase(reduce(Phase.Idle(), { _tag: "pick", files, maxBytes }));
+      setPhase(reduce(Phase.Idle(), { _tag: "pick", files }));
     },
     forget: () => {
       setPicked([]);
@@ -95,15 +96,15 @@ function useUpload({
  * The files that someone is about to send and what they say of them, up to the
  * link. What another app handed over, if anything, is in place from the start.
  */
-export function useTransfertForm(maxBytes: number, arrived: Handed | null) {
-  const form = useKeptForm(maxBytes);
+export function useTransfertForm(arrived: Handed | null) {
+  const form = useKeptForm();
   const { phase, setPhase, picked, draft, setDraft, handed } = form;
   useEraseOld();
   useArrival(arrived, form);
   return {
     ...{ phase, picked, draft, setDraft, handed },
     upload: useUpload(form),
-    add: (files: readonly File[]) => {
+    add: (files: readonly ChosenFile[]) => {
       if (files.length > 0) form.choose([...picked, ...files]);
     },
     remove: (index: number) => {

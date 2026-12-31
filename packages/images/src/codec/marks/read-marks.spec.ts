@@ -1,16 +1,16 @@
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { tiffWith } from "../../testings/tiff-with-notes";
-import { buildTiff } from "../exif/exif-fixture";
-import { RatingTagId, StarCounts } from "./marks";
+import { buildTiff } from "../../testings/exif";
 import {
   anyMarks,
   buildJpeg,
   buildXmp,
   saidOf,
   xmpStyle,
-} from "./marks-fixture";
+} from "../../testings/marks";
+import { tiffWith } from "../../testings/tiff-with-notes";
+import { RatingTagId, StarCounts } from "./marks";
 import { readMarks, readNoted, readSidecarMarks } from "./read-marks";
 import { encodeXmp } from "./write-xmp";
 

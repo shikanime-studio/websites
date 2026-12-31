@@ -6,7 +6,7 @@ import { neutralIconRegistry } from "@astryxdesign/theme-neutral/built";
 
 /** Load `studio.css` with it. */
 export const studioTheme = {
-  name: 'studio',
+  name: "studio",
   __built: true,
   tokens: {
     "--font-size-4xs": "0.375rem",
@@ -72,9 +72,12 @@ export const studioTheme = {
     "--duration-slow-min": "525ms",
     "--duration-slow": "700ms",
     "--duration-slow-max": "935ms",
-    "--font-family-body": "\"Inter Variable\", ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "--font-family-heading": "\"Inter Variable\", ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
-    "--font-family-code": "\"JetBrains Mono Variable\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+    "--font-family-body":
+      '"Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
+    "--font-family-heading":
+      '"Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
+    "--font-family-code":
+      '"JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
     "--color-syntax-keyword": "light-dark(#700084, #efa8ff)",
     "--color-syntax-string": "light-dark(#005600, #a6d2a2)",
     "--color-syntax-comment": "light-dark(#737373, #a3a3a3)",
@@ -180,372 +183,390 @@ export const studioTheme = {
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #ffce2f4D",
     "--shadow-inset-error": "inset 0px 0px 0px 2px #e33f4a4D",
     "--focus-outline-color": "var(--color-text-accent)",
-    "--radius-chat": "2px"
+    "--radius-chat": "2px",
   },
   components: {
-    "heading": {
+    heading: {
       "level:1": {
-        "fontFamily": "var(--font-family-heading)",
-        "fontSize": "var(--text-heading-1-size)",
-        "fontWeight": "var(--text-heading-1-weight)",
-        "lineHeight": "var(--text-heading-1-leading)"
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-heading-1-size)",
+        fontWeight: "var(--text-heading-1-weight)",
+        lineHeight: "var(--text-heading-1-leading)",
       },
       "level:2": {
-        "fontFamily": "var(--font-family-heading)",
-        "fontSize": "var(--text-heading-2-size)",
-        "fontWeight": "var(--text-heading-2-weight)",
-        "lineHeight": "var(--text-heading-2-leading)"
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-heading-2-size)",
+        fontWeight: "var(--text-heading-2-weight)",
+        lineHeight: "var(--text-heading-2-leading)",
       },
       "level:3": {
-        "fontFamily": "var(--font-family-heading)",
-        "fontSize": "var(--text-heading-3-size)",
-        "fontWeight": "var(--text-heading-3-weight)",
-        "lineHeight": "var(--text-heading-3-leading)"
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-heading-3-size)",
+        fontWeight: "var(--text-heading-3-weight)",
+        lineHeight: "var(--text-heading-3-leading)",
       },
       "level:4": {
-        "fontFamily": "var(--font-family-heading)",
-        "fontSize": "var(--text-heading-4-size)",
-        "fontWeight": "var(--text-heading-4-weight)",
-        "lineHeight": "var(--text-heading-4-leading)"
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-heading-4-size)",
+        fontWeight: "var(--text-heading-4-weight)",
+        lineHeight: "var(--text-heading-4-leading)",
       },
       "level:5": {
-        "fontFamily": "var(--font-family-heading)",
-        "fontSize": "var(--text-heading-5-size)",
-        "fontWeight": "var(--text-heading-5-weight)",
-        "lineHeight": "var(--text-heading-5-leading)"
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-heading-5-size)",
+        fontWeight: "var(--text-heading-5-weight)",
+        lineHeight: "var(--text-heading-5-leading)",
       },
       "level:6": {
-        "fontFamily": "var(--font-family-heading)",
-        "fontSize": "var(--text-heading-6-size)",
-        "fontWeight": "var(--text-heading-6-weight)",
-        "lineHeight": "var(--text-heading-6-leading)"
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-heading-6-size)",
+        fontWeight: "var(--text-heading-6-weight)",
+        lineHeight: "var(--text-heading-6-leading)",
       },
       "type:display-1": {
-        "fontFamily": "var(--font-family-heading)",
-        "fontSize": "var(--text-display-1-size)",
-        "lineHeight": "var(--text-display-1-leading)"
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-display-1-size)",
+        lineHeight: "var(--text-display-1-leading)",
       },
       "type:display-2": {
-        "fontFamily": "var(--font-family-heading)",
-        "fontSize": "var(--text-display-2-size)",
-        "lineHeight": "var(--text-display-2-leading)"
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-display-2-size)",
+        lineHeight: "var(--text-display-2-leading)",
       },
       "type:display-3": {
-        "fontFamily": "var(--font-family-heading)",
-        "fontSize": "var(--text-display-3-size)",
-        "lineHeight": "var(--text-display-3-leading)"
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-display-3-size)",
+        lineHeight: "var(--text-display-3-leading)",
       },
-      "base": {
-        "letterSpacing": "-0.03em"
-      }
+      base: {
+        letterSpacing: "-0.03em",
+      },
     },
-    "text": {
+    text: {
       "type:body": {
-        "fontFamily": "var(--font-family-body)",
-        "fontSize": "var(--text-body-size)",
-        "lineHeight": "var(--text-body-leading)"
+        fontFamily: "var(--font-family-body)",
+        fontSize: "var(--text-body-size)",
+        lineHeight: "var(--text-body-leading)",
       },
       "type:large": {
-        "fontFamily": "var(--font-family-body)",
-        "fontSize": "var(--text-large-size)",
-        "lineHeight": "var(--text-large-leading)"
+        fontFamily: "var(--font-family-body)",
+        fontSize: "var(--text-large-size)",
+        lineHeight: "var(--text-large-leading)",
       },
       "type:label": {
-        "fontFamily": "var(--font-family-body)",
-        "fontSize": "var(--text-label-size)",
-        "lineHeight": "var(--text-label-leading)"
+        fontFamily: "var(--font-family-body)",
+        fontSize: "var(--text-label-size)",
+        lineHeight: "var(--text-label-leading)",
       },
       "type:code": {
-        "fontFamily": "var(--font-family-code)",
-        "fontSize": "var(--text-code-size)",
-        "lineHeight": "var(--text-code-leading)"
+        fontFamily: "var(--font-family-code)",
+        fontSize: "var(--text-code-size)",
+        lineHeight: "var(--text-code-leading)",
       },
       "type:supporting": {
-        "fontFamily": "var(--font-family-body)",
-        "fontSize": "var(--text-supporting-size)",
-        "lineHeight": "var(--text-supporting-leading)"
+        fontFamily: "var(--font-family-body)",
+        fontSize: "var(--text-supporting-size)",
+        lineHeight: "var(--text-supporting-leading)",
       },
       "type:display-1": {
-        "fontFamily": "var(--font-family-heading)",
-        "fontSize": "var(--text-display-1-size)",
-        "lineHeight": "var(--text-display-1-leading)"
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-display-1-size)",
+        lineHeight: "var(--text-display-1-leading)",
       },
       "type:display-2": {
-        "fontFamily": "var(--font-family-heading)",
-        "fontSize": "var(--text-display-2-size)",
-        "lineHeight": "var(--text-display-2-leading)"
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-display-2-size)",
+        lineHeight: "var(--text-display-2-leading)",
       },
       "type:display-3": {
-        "fontFamily": "var(--font-family-heading)",
-        "fontSize": "var(--text-display-3-size)",
-        "lineHeight": "var(--text-display-3-leading)"
-      }
-    },
-    "button": {
-      "variant:destructive": {
-        "backgroundColor": "var(--color-error-muted)",
-        "color": "var(--color-error)"
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-display-3-size)",
+        lineHeight: "var(--text-display-3-leading)",
       },
-      "base": {
-        "fontFamily": "var(--font-family-code)",
-        "fontWeight": "500",
-        "letterSpacing": "0.08em",
-        "textTransform": "uppercase",
-        "fontSize": "13px",
+    },
+    button: {
+      "variant:destructive": {
+        backgroundColor: "var(--color-error-muted)",
+        color: "var(--color-error)",
+      },
+      base: {
+        fontFamily: "var(--font-family-code)",
+        fontWeight: "500",
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        fontSize: "13px",
         ":active": {
-          "transform": "translateY(1px)"
-        }
+          transform: "translateY(1px)",
+        },
       },
       "variant:secondary": {
-        "borderColor": "var(--color-text-primary)",
-        "borderStyle": "solid",
-        "borderWidth": "1px",
-        "backgroundColor": "var(--color-background-muted)",
+        borderColor: "var(--color-text-primary)",
+        borderStyle: "solid",
+        borderWidth: "1px",
+        backgroundColor: "var(--color-background-muted)",
         ":hover": {
-          "backgroundColor": "var(--color-border)"
-        }
+          backgroundColor: "var(--color-border)",
+        },
       },
       "variant:ghost": {
         ":not([aria-label])": {
-          "textDecorationColor": "var(--color-border-emphasized)",
-          "textDecorationLine": "underline",
-          "textDecorationThickness": "1px",
-          "textUnderlineOffset": "0.2em"
+          textDecorationColor: "var(--color-border-emphasized)",
+          textDecorationLine: "underline",
+          textDecorationThickness: "1px",
+          textUnderlineOffset: "0.2em",
         },
         ":hover": {
-          "textDecorationColor": "var(--color-text-primary)"
-        }
-      }
+          textDecorationColor: "var(--color-text-primary)",
+        },
+      },
     },
-    "badge": {
+    badge: {
       "variant:info": {
-        "backgroundColor": "light-dark(#0074e2, #6d9cfe)",
-        "color": "light-dark(#ffffff, #171717)"
+        backgroundColor: "light-dark(#0074e2, #6d9cfe)",
+        color: "light-dark(#ffffff, #171717)",
       },
       "variant:neutral": {
-        "backgroundColor": "var(--color-background-gray)",
-        "color": "var(--color-text-gray)"
+        backgroundColor: "var(--color-background-gray)",
+        color: "var(--color-text-gray)",
       },
       "variant:success": {
-        "backgroundColor": "light-dark(#198100, #64af4c)",
-        "color": "light-dark(#ffffff, #171717)"
+        backgroundColor: "light-dark(#198100, #64af4c)",
+        color: "light-dark(#ffffff, #171717)",
       },
       "variant:warning": {
-        "backgroundColor": "#ffce2f",
-        "color": "#171717"
+        backgroundColor: "#ffce2f",
+        color: "#171717",
       },
       "variant:error": {
-        "backgroundColor": "light-dark(#c9303a, #ff705d)",
-        "color": "light-dark(#ffffff, #171717)"
+        backgroundColor: "light-dark(#c9303a, #ff705d)",
+        color: "light-dark(#ffffff, #171717)",
       },
       "variant:red": {
-        "backgroundColor": "var(--color-background-red)",
-        "color": "var(--color-text-red)"
+        backgroundColor: "var(--color-background-red)",
+        color: "var(--color-text-red)",
       },
       "variant:orange": {
-        "backgroundColor": "var(--color-background-orange)",
-        "color": "var(--color-text-orange)"
+        backgroundColor: "var(--color-background-orange)",
+        color: "var(--color-text-orange)",
       },
       "variant:yellow": {
-        "backgroundColor": "var(--color-background-yellow)",
-        "color": "var(--color-text-yellow)"
+        backgroundColor: "var(--color-background-yellow)",
+        color: "var(--color-text-yellow)",
       },
       "variant:green": {
-        "backgroundColor": "var(--color-background-green)",
-        "color": "var(--color-text-green)"
+        backgroundColor: "var(--color-background-green)",
+        color: "var(--color-text-green)",
       },
       "variant:teal": {
-        "backgroundColor": "var(--color-background-teal)",
-        "color": "var(--color-text-teal)"
+        backgroundColor: "var(--color-background-teal)",
+        color: "var(--color-text-teal)",
       },
       "variant:cyan": {
-        "backgroundColor": "var(--color-background-cyan)",
-        "color": "var(--color-text-cyan)"
+        backgroundColor: "var(--color-background-cyan)",
+        color: "var(--color-text-cyan)",
       },
       "variant:blue": {
-        "backgroundColor": "var(--color-background-blue)",
-        "color": "var(--color-text-blue)"
+        backgroundColor: "var(--color-background-blue)",
+        color: "var(--color-text-blue)",
       },
       "variant:purple": {
-        "backgroundColor": "var(--color-background-purple)",
-        "color": "var(--color-text-purple)"
+        backgroundColor: "var(--color-background-purple)",
+        color: "var(--color-text-purple)",
       },
       "variant:pink": {
-        "backgroundColor": "var(--color-background-pink)",
-        "color": "var(--color-text-pink)"
+        backgroundColor: "var(--color-background-pink)",
+        color: "var(--color-text-pink)",
       },
       "variant:gray": {
-        "backgroundColor": "var(--color-background-gray)",
-        "color": "var(--color-text-gray)"
+        backgroundColor: "var(--color-background-gray)",
+        color: "var(--color-text-gray)",
       },
-      "base": {
-        "fontFamily": "var(--font-family-code)",
-        "fontWeight": "500",
-        "letterSpacing": "0.08em",
-        "textTransform": "uppercase",
-        "fontSize": "12px",
-        "borderRadius": "2px"
-      }
+      base: {
+        fontFamily: "var(--font-family-code)",
+        fontWeight: "500",
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        fontSize: "12px",
+        borderRadius: "2px",
+      },
     },
-    "statusdot": {
+    statusdot: {
       "variant:success": {
-        "backgroundColor": "light-dark(#198100, #64af4c)"
+        backgroundColor: "light-dark(#198100, #64af4c)",
       },
       "variant:warning": {
-        "backgroundColor": "#ffce2f"
+        backgroundColor: "#ffce2f",
       },
       "variant:error": {
-        "backgroundColor": "light-dark(#c9303a, #ff705d)"
+        backgroundColor: "light-dark(#c9303a, #ff705d)",
       },
       "variant:accent": {
-        "backgroundColor": "light-dark(#0074e2, #6d9cfe)"
-      }
+        backgroundColor: "light-dark(#0074e2, #6d9cfe)",
+      },
     },
-    "banner": {
+    banner: {
       "status:info": {
         "--color-accent-muted": "var(--color-background-blue)",
         "--color-text-primary": "var(--color-text-blue)",
         "--color-text-secondary": "var(--color-text-blue)",
-        "--color-accent": "var(--color-text-blue)"
+        "--color-accent": "var(--color-text-blue)",
       },
       "status:success": {
         "--color-text-primary": "var(--color-text-green)",
         "--color-text-secondary": "var(--color-text-green)",
-        "--color-success": "var(--color-text-green)"
+        "--color-success": "var(--color-text-green)",
       },
       "status:warning": {
         "--color-text-primary": "var(--color-text-yellow)",
         "--color-text-secondary": "var(--color-text-yellow)",
-        "--color-warning": "var(--color-text-yellow)"
+        "--color-warning": "var(--color-text-yellow)",
       },
       "status:error": {
         "--color-text-primary": "var(--color-text-red)",
         "--color-text-secondary": "var(--color-text-red)",
-        "--color-error": "var(--color-text-red)"
-      }
+        "--color-error": "var(--color-text-red)",
+      },
     },
-    "switch": {
-      "base": {
-        "--color-background-gray": "light-dark(#85837b, #6f6e68)"
-      }
+    switch: {
+      base: {
+        "--color-background-gray": "light-dark(#85837b, #6f6e68)",
+      },
     },
-    "progressbar": {
-      "base": {
-        "--color-background-muted": "var(--color-border)"
+    progressbar: {
+      base: {
+        "--color-background-muted": "var(--color-border)",
       },
       "variant:accent": {
-        "--color-accent": "#ff4d00"
+        "--color-accent": "#ff4d00",
       },
       "variant:success": {
-        "--color-success": "#198100"
+        "--color-success": "#198100",
       },
       "variant:warning": {
-        "--color-warning": "#ffce2f"
+        "--color-warning": "#ffce2f",
       },
       "variant:error": {
-        "--color-error": "#c9303a"
-      }
+        "--color-error": "#c9303a",
+      },
     },
-    "card": {
-      "base": {
-        "padding": "var(--spacing-3)",
-        "borderColor": "var(--color-border)"
-      }
+    card: {
+      base: {
+        padding: "var(--spacing-3)",
+        borderColor: "var(--color-border)",
+      },
     },
-    "section": {
-      "base": {
-        "padding": "var(--spacing-3)"
-      }
+    section: {
+      base: {
+        padding: "var(--spacing-3)",
+      },
     },
     "toggle-button": {
-      "base": {
-        "fontFamily": "var(--font-family-code)",
-        "fontWeight": "500",
-        "letterSpacing": "0.08em",
-        "textTransform": "uppercase",
-        "fontSize": "13px",
+      base: {
+        fontFamily: "var(--font-family-code)",
+        fontWeight: "500",
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        fontSize: "13px",
         ":active": {
-          "transform": "translateY(1px)"
-        }
+          transform: "translateY(1px)",
+        },
       },
       "isPressed:true": {
-        "color": "var(--color-text-primary)"
-      }
+        color: "var(--color-text-primary)",
+      },
+    },
+    "avatar-fallback": {
+      base: {
+        color: "var(--color-text-primary)",
+      },
+    },
+    "segmented-control": {
+      base: {
+        backgroundColor: "var(--color-background-muted)",
+      },
     },
     "segmented-control-item": {
-      "base": {
-        "fontFamily": "var(--font-family-code)",
-        "fontWeight": "500",
-        "letterSpacing": "0.08em",
-        "textTransform": "uppercase",
-        "fontSize": "13px"
-      }
+      base: {
+        fontFamily: "var(--font-family-code)",
+        fontWeight: "500",
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        fontSize: "13px",
+      },
     },
-    "tab": {
-      "base": {
-        "fontFamily": "var(--font-family-code)",
-        "fontWeight": "500",
-        "letterSpacing": "0.08em",
-        "textTransform": "uppercase",
-        "fontSize": "13px"
-      }
+    selector: {
+      "disabled:disabled": {
+        ":focus-within": {
+          outline: "2px solid var(--focus-outline-color)",
+          outlineOffset: "2px",
+        },
+      },
     },
-    "kbd": {
-      "base": {
-        "borderColor": "var(--color-border)",
-        "borderStyle": "solid",
-        "borderWidth": "1px"
-      }
+    tab: {
+      base: {
+        fontFamily: "var(--font-family-code)",
+        fontWeight: "500",
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        fontSize: "13px",
+      },
+    },
+    kbd: {
+      base: {
+        borderColor: "var(--color-border)",
+        borderStyle: "solid",
+        borderWidth: "1px",
+      },
     },
     "table-header-cell": {
-      "base": {
-        "fontFamily": "var(--font-family-code)",
-        "fontWeight": "500",
-        "letterSpacing": "0.08em",
-        "textTransform": "uppercase",
-        "fontSize": "12px",
-        "color": "var(--color-text-secondary)"
-      }
+      base: {
+        fontFamily: "var(--font-family-code)",
+        fontWeight: "500",
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        fontSize: "12px",
+        color: "var(--color-text-secondary)",
+      },
     },
     "popover-surface": {
-      "base": {
-        "borderColor": "var(--color-border)",
-        "borderStyle": "solid",
-        "borderWidth": "1px"
-      }
+      base: {
+        borderColor: "var(--color-border)",
+        borderStyle: "solid",
+        borderWidth: "1px",
+      },
     },
-    "dialog": {
-      "base": {
-        "borderColor": "var(--color-border)",
-        "borderStyle": "solid",
-        "borderWidth": "1px"
-      }
+    dialog: {
+      base: {
+        borderColor: "var(--color-border)",
+        borderStyle: "solid",
+        borderWidth: "1px",
+      },
     },
-    "toast": {
-      "base": {
-        "fontFamily": "var(--font-family-code)",
-        "fontWeight": "500",
-        "letterSpacing": "0.08em",
-        "textTransform": "uppercase",
-        "fontSize": "13px"
-      }
-    }
+    toast: {
+      base: {
+        fontFamily: "var(--font-family-code)",
+        fontWeight: "500",
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        fontSize: "13px",
+      },
+    },
   },
   __onDark: {
-    "tokens": {
+    tokens: {
       "color-scheme": "dark",
       "--color-text-primary": "var(--color-on-dark)",
       "--color-icon-primary": "var(--color-on-dark)",
-      "--color-accent": "var(--color-on-dark)"
-    }
+      "--color-accent": "var(--color-on-dark)",
+    },
   },
   __onLight: {
-    "tokens": {
+    tokens: {
       "color-scheme": "light",
       "--color-text-primary": "var(--color-on-light)",
       "--color-icon-primary": "var(--color-on-light)",
-      "--color-accent": "var(--color-on-light)"
-    }
+      "--color-accent": "var(--color-on-light)",
+    },
   },
   icons: neutralIconRegistry,
 };

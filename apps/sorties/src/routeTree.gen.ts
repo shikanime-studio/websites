@@ -8,412 +8,432 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as R404RouteImport } from './routes/404'
-import { Route as NewRouteImport } from './routes/new'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SignInFailedRouteImport } from './routes/sign-in-failed'
-import { Route as WhatsNewRouteImport } from './routes/whats-new'
-import { Route as ApiFailuresRouteImport } from './routes/api/failures'
-import { Route as ApiPlacesRouteImport } from './routes/api/places'
-import { Route as GuideSplatRouteImport } from './routes/guide/$'
-import { Route as LegalPageRouteImport } from './routes/legal/$page'
-import { Route as RpcIndexRouteImport } from './routes/rpc/index'
-import { Route as RpcFilesRouteImport } from './routes/rpc/files'
-import { Route as RpcSortiesRouteImport } from './routes/rpc/sorties'
-import { Route as STokenRouteImport } from './routes/s/$token'
-import { Route as SortiesIdRouteImport } from './routes/sorties/$id'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as ApiDeliveriesDeliveryPositionRouteImport } from './routes/api/deliveries/$delivery/$position'
-import { Route as ApiShareTokenCalendarRouteImport } from './routes/api/share/$token/calendar'
-import { Route as ApiShareTokenPhotosPhotoIdRouteImport } from './routes/api/share/$token/photos/$photoId'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as IndexRouteImport } from "./routes/index";
+import { Route as R404RouteImport } from "./routes/404";
+import { Route as NewRouteImport } from "./routes/new";
+import { Route as SettingsRouteImport } from "./routes/settings";
+import { Route as SignInFailedRouteImport } from "./routes/sign-in-failed";
+import { Route as WhatsNewRouteImport } from "./routes/whats-new";
+import { Route as ApiFailuresRouteImport } from "./routes/api/failures";
+import { Route as ApiPlacesRouteImport } from "./routes/api/places";
+import { Route as GuideSplatRouteImport } from "./routes/guide/$";
+import { Route as LegalPageRouteImport } from "./routes/legal/$page";
+import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
+import { Route as RpcFilesRouteImport } from "./routes/rpc/files";
+import { Route as RpcInvitationsRouteImport } from "./routes/rpc/invitations";
+import { Route as RpcSortiesRouteImport } from "./routes/rpc/sorties";
+import { Route as STokenRouteImport } from "./routes/s/$token";
+import { Route as SortiesIdRouteImport } from "./routes/sorties/$id";
+import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$";
+import { Route as ApiDeliveriesDeliveryPositionRouteImport } from "./routes/api/deliveries/$delivery/$position";
+import { Route as ApiShareTokenCalendarRouteImport } from "./routes/api/share/$token/calendar";
+import { Route as ApiShareTokenPhotosPhotoIdRouteImport } from "./routes/api/share/$token/photos/$photoId";
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const R404Route = R404RouteImport.update({
-  id: '/404',
-  path: '/404',
+  id: "/404",
+  path: "/404",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const NewRoute = NewRouteImport.update({
-  id: '/new',
-  path: '/new',
+  id: "/new",
+  path: "/new",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+  id: "/settings",
+  path: "/settings",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SignInFailedRoute = SignInFailedRouteImport.update({
-  id: '/sign-in-failed',
-  path: '/sign-in-failed',
+  id: "/sign-in-failed",
+  path: "/sign-in-failed",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const WhatsNewRoute = WhatsNewRouteImport.update({
-  id: '/whats-new',
-  path: '/whats-new',
+  id: "/whats-new",
+  path: "/whats-new",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiFailuresRoute = ApiFailuresRouteImport.update({
-  id: '/api/failures',
-  path: '/api/failures',
+  id: "/api/failures",
+  path: "/api/failures",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiPlacesRoute = ApiPlacesRouteImport.update({
-  id: '/api/places',
-  path: '/api/places',
+  id: "/api/places",
+  path: "/api/places",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const GuideSplatRoute = GuideSplatRouteImport.update({
-  id: '/guide/$',
-  path: '/guide/$',
+  id: "/guide/$",
+  path: "/guide/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const LegalPageRoute = LegalPageRouteImport.update({
-  id: '/legal/$page',
-  path: '/legal/$page',
+  id: "/legal/$page",
+  path: "/legal/$page",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcIndexRoute = RpcIndexRouteImport.update({
-  id: '/rpc/',
-  path: '/rpc/',
+  id: "/rpc/",
+  path: "/rpc/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const RpcFilesRoute = RpcFilesRouteImport.update({
-  id: '/rpc/files',
-  path: '/rpc/files',
+  id: "/rpc/files",
+  path: "/rpc/files",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
+const RpcInvitationsRoute = RpcInvitationsRouteImport.update({
+  id: "/rpc/invitations",
+  path: "/rpc/invitations",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const RpcSortiesRoute = RpcSortiesRouteImport.update({
-  id: '/rpc/sorties',
-  path: '/rpc/sorties',
+  id: "/rpc/sorties",
+  path: "/rpc/sorties",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const STokenRoute = STokenRouteImport.update({
-  id: '/s/$token',
-  path: '/s/$token',
+  id: "/s/$token",
+  path: "/s/$token",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const SortiesIdRoute = SortiesIdRouteImport.update({
-  id: '/sorties/$id',
-  path: '/sorties/$id',
+  id: "/sorties/$id",
+  path: "/sorties/$id",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
+  id: "/api/auth/$",
+  path: "/api/auth/$",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiDeliveriesDeliveryPositionRoute =
   ApiDeliveriesDeliveryPositionRouteImport.update({
-    id: '/api/deliveries/$delivery/$position',
-    path: '/api/deliveries/$delivery/$position',
+    id: "/api/deliveries/$delivery/$position",
+    path: "/api/deliveries/$delivery/$position",
     getParentRoute: () => rootRouteImport,
-  } as any)
+  } as any);
 const ApiShareTokenCalendarRoute = ApiShareTokenCalendarRouteImport.update({
-  id: '/api/share/$token/calendar',
-  path: '/api/share/$token/calendar',
+  id: "/api/share/$token/calendar",
+  path: "/api/share/$token/calendar",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const ApiShareTokenPhotosPhotoIdRoute =
   ApiShareTokenPhotosPhotoIdRouteImport.update({
-    id: '/api/share/$token/photos/$photoId',
-    path: '/api/share/$token/photos/$photoId',
+    id: "/api/share/$token/photos/$photoId",
+    path: "/api/share/$token/photos/$photoId",
     getParentRoute: () => rootRouteImport,
-  } as any)
+  } as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/new': typeof NewRoute
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/api/places': typeof ApiPlacesRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/rpc/files': typeof RpcFilesRoute
-  '/rpc/sorties': typeof RpcSortiesRoute
-  '/s/$token': typeof STokenRoute
-  '/sorties/$id': typeof SortiesIdRoute
-  '/rpc/': typeof RpcIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/deliveries/$delivery/$position': typeof ApiDeliveriesDeliveryPositionRoute
-  '/api/share/$token/calendar': typeof ApiShareTokenCalendarRoute
-  '/api/share/$token/photos/$photoId': typeof ApiShareTokenPhotosPhotoIdRoute
+  "/": typeof IndexRoute;
+  "/404": typeof R404Route;
+  "/new": typeof NewRoute;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/api/places": typeof ApiPlacesRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/rpc/files": typeof RpcFilesRoute;
+  "/rpc/invitations": typeof RpcInvitationsRoute;
+  "/rpc/sorties": typeof RpcSortiesRoute;
+  "/s/$token": typeof STokenRoute;
+  "/sorties/$id": typeof SortiesIdRoute;
+  "/rpc/": typeof RpcIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/deliveries/$delivery/$position": typeof ApiDeliveriesDeliveryPositionRoute;
+  "/api/share/$token/calendar": typeof ApiShareTokenCalendarRoute;
+  "/api/share/$token/photos/$photoId": typeof ApiShareTokenPhotosPhotoIdRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/new': typeof NewRoute
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/api/places': typeof ApiPlacesRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/rpc/files': typeof RpcFilesRoute
-  '/rpc/sorties': typeof RpcSortiesRoute
-  '/s/$token': typeof STokenRoute
-  '/sorties/$id': typeof SortiesIdRoute
-  '/rpc': typeof RpcIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/deliveries/$delivery/$position': typeof ApiDeliveriesDeliveryPositionRoute
-  '/api/share/$token/calendar': typeof ApiShareTokenCalendarRoute
-  '/api/share/$token/photos/$photoId': typeof ApiShareTokenPhotosPhotoIdRoute
+  "/": typeof IndexRoute;
+  "/404": typeof R404Route;
+  "/new": typeof NewRoute;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/api/places": typeof ApiPlacesRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/rpc/files": typeof RpcFilesRoute;
+  "/rpc/invitations": typeof RpcInvitationsRoute;
+  "/rpc/sorties": typeof RpcSortiesRoute;
+  "/s/$token": typeof STokenRoute;
+  "/sorties/$id": typeof SortiesIdRoute;
+  "/rpc": typeof RpcIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/deliveries/$delivery/$position": typeof ApiDeliveriesDeliveryPositionRoute;
+  "/api/share/$token/calendar": typeof ApiShareTokenCalendarRoute;
+  "/api/share/$token/photos/$photoId": typeof ApiShareTokenPhotosPhotoIdRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/404': typeof R404Route
-  '/new': typeof NewRoute
-  '/settings': typeof SettingsRoute
-  '/sign-in-failed': typeof SignInFailedRoute
-  '/whats-new': typeof WhatsNewRoute
-  '/api/failures': typeof ApiFailuresRoute
-  '/api/places': typeof ApiPlacesRoute
-  '/guide/$': typeof GuideSplatRoute
-  '/legal/$page': typeof LegalPageRoute
-  '/rpc/files': typeof RpcFilesRoute
-  '/rpc/sorties': typeof RpcSortiesRoute
-  '/s/$token': typeof STokenRoute
-  '/sorties/$id': typeof SortiesIdRoute
-  '/rpc/': typeof RpcIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/deliveries/$delivery/$position': typeof ApiDeliveriesDeliveryPositionRoute
-  '/api/share/$token/calendar': typeof ApiShareTokenCalendarRoute
-  '/api/share/$token/photos/$photoId': typeof ApiShareTokenPhotosPhotoIdRoute
+  __root__: typeof rootRouteImport;
+  "/": typeof IndexRoute;
+  "/404": typeof R404Route;
+  "/new": typeof NewRoute;
+  "/settings": typeof SettingsRoute;
+  "/sign-in-failed": typeof SignInFailedRoute;
+  "/whats-new": typeof WhatsNewRoute;
+  "/api/failures": typeof ApiFailuresRoute;
+  "/api/places": typeof ApiPlacesRoute;
+  "/guide/$": typeof GuideSplatRoute;
+  "/legal/$page": typeof LegalPageRoute;
+  "/rpc/files": typeof RpcFilesRoute;
+  "/rpc/invitations": typeof RpcInvitationsRoute;
+  "/rpc/sorties": typeof RpcSortiesRoute;
+  "/s/$token": typeof STokenRoute;
+  "/sorties/$id": typeof SortiesIdRoute;
+  "/rpc/": typeof RpcIndexRoute;
+  "/api/auth/$": typeof ApiAuthSplatRoute;
+  "/api/deliveries/$delivery/$position": typeof ApiDeliveriesDeliveryPositionRoute;
+  "/api/share/$token/calendar": typeof ApiShareTokenCalendarRoute;
+  "/api/share/$token/photos/$photoId": typeof ApiShareTokenPhotosPhotoIdRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    | '/'
-    | '/404'
-    | '/new'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/whats-new'
-    | '/api/failures'
-    | '/api/places'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/rpc/files'
-    | '/rpc/sorties'
-    | '/s/$token'
-    | '/sorties/$id'
-    | '/rpc/'
-    | '/api/auth/$'
-    | '/api/deliveries/$delivery/$position'
-    | '/api/share/$token/calendar'
-    | '/api/share/$token/photos/$photoId'
-  fileRoutesByTo: FileRoutesByTo
+    | "/"
+    | "/404"
+    | "/new"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/whats-new"
+    | "/api/failures"
+    | "/api/places"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/rpc/files"
+    | "/rpc/invitations"
+    | "/rpc/sorties"
+    | "/s/$token"
+    | "/sorties/$id"
+    | "/rpc/"
+    | "/api/auth/$"
+    | "/api/deliveries/$delivery/$position"
+    | "/api/share/$token/calendar"
+    | "/api/share/$token/photos/$photoId";
+  fileRoutesByTo: FileRoutesByTo;
   to:
-    | '/'
-    | '/404'
-    | '/new'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/whats-new'
-    | '/api/failures'
-    | '/api/places'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/rpc/files'
-    | '/rpc/sorties'
-    | '/s/$token'
-    | '/sorties/$id'
-    | '/rpc'
-    | '/api/auth/$'
-    | '/api/deliveries/$delivery/$position'
-    | '/api/share/$token/calendar'
-    | '/api/share/$token/photos/$photoId'
+    | "/"
+    | "/404"
+    | "/new"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/whats-new"
+    | "/api/failures"
+    | "/api/places"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/rpc/files"
+    | "/rpc/invitations"
+    | "/rpc/sorties"
+    | "/s/$token"
+    | "/sorties/$id"
+    | "/rpc"
+    | "/api/auth/$"
+    | "/api/deliveries/$delivery/$position"
+    | "/api/share/$token/calendar"
+    | "/api/share/$token/photos/$photoId";
   id:
-    | '__root__'
-    | '/'
-    | '/404'
-    | '/new'
-    | '/settings'
-    | '/sign-in-failed'
-    | '/whats-new'
-    | '/api/failures'
-    | '/api/places'
-    | '/guide/$'
-    | '/legal/$page'
-    | '/rpc/files'
-    | '/rpc/sorties'
-    | '/s/$token'
-    | '/sorties/$id'
-    | '/rpc/'
-    | '/api/auth/$'
-    | '/api/deliveries/$delivery/$position'
-    | '/api/share/$token/calendar'
-    | '/api/share/$token/photos/$photoId'
-  fileRoutesById: FileRoutesById
+    | "__root__"
+    | "/"
+    | "/404"
+    | "/new"
+    | "/settings"
+    | "/sign-in-failed"
+    | "/whats-new"
+    | "/api/failures"
+    | "/api/places"
+    | "/guide/$"
+    | "/legal/$page"
+    | "/rpc/files"
+    | "/rpc/invitations"
+    | "/rpc/sorties"
+    | "/s/$token"
+    | "/sorties/$id"
+    | "/rpc/"
+    | "/api/auth/$"
+    | "/api/deliveries/$delivery/$position"
+    | "/api/share/$token/calendar"
+    | "/api/share/$token/photos/$photoId";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  R404Route: typeof R404Route
-  NewRoute: typeof NewRoute
-  SettingsRoute: typeof SettingsRoute
-  SignInFailedRoute: typeof SignInFailedRoute
-  WhatsNewRoute: typeof WhatsNewRoute
-  ApiFailuresRoute: typeof ApiFailuresRoute
-  ApiPlacesRoute: typeof ApiPlacesRoute
-  GuideSplatRoute: typeof GuideSplatRoute
-  LegalPageRoute: typeof LegalPageRoute
-  RpcFilesRoute: typeof RpcFilesRoute
-  RpcSortiesRoute: typeof RpcSortiesRoute
-  STokenRoute: typeof STokenRoute
-  SortiesIdRoute: typeof SortiesIdRoute
-  RpcIndexRoute: typeof RpcIndexRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
-  ApiDeliveriesDeliveryPositionRoute: typeof ApiDeliveriesDeliveryPositionRoute
-  ApiShareTokenCalendarRoute: typeof ApiShareTokenCalendarRoute
-  ApiShareTokenPhotosPhotoIdRoute: typeof ApiShareTokenPhotosPhotoIdRoute
+  IndexRoute: typeof IndexRoute;
+  R404Route: typeof R404Route;
+  NewRoute: typeof NewRoute;
+  SettingsRoute: typeof SettingsRoute;
+  SignInFailedRoute: typeof SignInFailedRoute;
+  WhatsNewRoute: typeof WhatsNewRoute;
+  ApiFailuresRoute: typeof ApiFailuresRoute;
+  ApiPlacesRoute: typeof ApiPlacesRoute;
+  GuideSplatRoute: typeof GuideSplatRoute;
+  LegalPageRoute: typeof LegalPageRoute;
+  RpcFilesRoute: typeof RpcFilesRoute;
+  RpcInvitationsRoute: typeof RpcInvitationsRoute;
+  RpcSortiesRoute: typeof RpcSortiesRoute;
+  STokenRoute: typeof STokenRoute;
+  SortiesIdRoute: typeof SortiesIdRoute;
+  RpcIndexRoute: typeof RpcIndexRoute;
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute;
+  ApiDeliveriesDeliveryPositionRoute: typeof ApiDeliveriesDeliveryPositionRoute;
+  ApiShareTokenCalendarRoute: typeof ApiShareTokenCalendarRoute;
+  ApiShareTokenPhotosPhotoIdRoute: typeof ApiShareTokenPhotosPhotoIdRoute;
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/404': {
-      id: '/404'
-      path: '/404'
-      fullPath: '/404'
-      preLoaderRoute: typeof R404RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/new': {
-      id: '/new'
-      path: '/new'
-      fullPath: '/new'
-      preLoaderRoute: typeof NewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-in-failed': {
-      id: '/sign-in-failed'
-      path: '/sign-in-failed'
-      fullPath: '/sign-in-failed'
-      preLoaderRoute: typeof SignInFailedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/whats-new': {
-      id: '/whats-new'
-      path: '/whats-new'
-      fullPath: '/whats-new'
-      preLoaderRoute: typeof WhatsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/failures': {
-      id: '/api/failures'
-      path: '/api/failures'
-      fullPath: '/api/failures'
-      preLoaderRoute: typeof ApiFailuresRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/places': {
-      id: '/api/places'
-      path: '/api/places'
-      fullPath: '/api/places'
-      preLoaderRoute: typeof ApiPlacesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/guide/$': {
-      id: '/guide/$'
-      path: '/guide/$'
-      fullPath: '/guide/$'
-      preLoaderRoute: typeof GuideSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legal/$page': {
-      id: '/legal/$page'
-      path: '/legal/$page'
-      fullPath: '/legal/$page'
-      preLoaderRoute: typeof LegalPageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/': {
-      id: '/rpc/'
-      path: '/rpc'
-      fullPath: '/rpc/'
-      preLoaderRoute: typeof RpcIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/files': {
-      id: '/rpc/files'
-      path: '/rpc/files'
-      fullPath: '/rpc/files'
-      preLoaderRoute: typeof RpcFilesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rpc/sorties': {
-      id: '/rpc/sorties'
-      path: '/rpc/sorties'
-      fullPath: '/rpc/sorties'
-      preLoaderRoute: typeof RpcSortiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/s/$token': {
-      id: '/s/$token'
-      path: '/s/$token'
-      fullPath: '/s/$token'
-      preLoaderRoute: typeof STokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sorties/$id': {
-      id: '/sorties/$id'
-      path: '/sorties/$id'
-      fullPath: '/sorties/$id'
-      preLoaderRoute: typeof SortiesIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/deliveries/$delivery/$position': {
-      id: '/api/deliveries/$delivery/$position'
-      path: '/api/deliveries/$delivery/$position'
-      fullPath: '/api/deliveries/$delivery/$position'
-      preLoaderRoute: typeof ApiDeliveriesDeliveryPositionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/share/$token/calendar': {
-      id: '/api/share/$token/calendar'
-      path: '/api/share/$token/calendar'
-      fullPath: '/api/share/$token/calendar'
-      preLoaderRoute: typeof ApiShareTokenCalendarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/share/$token/photos/$photoId': {
-      id: '/api/share/$token/photos/$photoId'
-      path: '/api/share/$token/photos/$photoId'
-      fullPath: '/api/share/$token/photos/$photoId'
-      preLoaderRoute: typeof ApiShareTokenPhotosPhotoIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+    "/": {
+      id: "/";
+      path: "/";
+      fullPath: "/";
+      preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/404": {
+      id: "/404";
+      path: "/404";
+      fullPath: "/404";
+      preLoaderRoute: typeof R404RouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/new": {
+      id: "/new";
+      path: "/new";
+      fullPath: "/new";
+      preLoaderRoute: typeof NewRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/settings": {
+      id: "/settings";
+      path: "/settings";
+      fullPath: "/settings";
+      preLoaderRoute: typeof SettingsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sign-in-failed": {
+      id: "/sign-in-failed";
+      path: "/sign-in-failed";
+      fullPath: "/sign-in-failed";
+      preLoaderRoute: typeof SignInFailedRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/whats-new": {
+      id: "/whats-new";
+      path: "/whats-new";
+      fullPath: "/whats-new";
+      preLoaderRoute: typeof WhatsNewRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/failures": {
+      id: "/api/failures";
+      path: "/api/failures";
+      fullPath: "/api/failures";
+      preLoaderRoute: typeof ApiFailuresRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/places": {
+      id: "/api/places";
+      path: "/api/places";
+      fullPath: "/api/places";
+      preLoaderRoute: typeof ApiPlacesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/guide/$": {
+      id: "/guide/$";
+      path: "/guide/$";
+      fullPath: "/guide/$";
+      preLoaderRoute: typeof GuideSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/legal/$page": {
+      id: "/legal/$page";
+      path: "/legal/$page";
+      fullPath: "/legal/$page";
+      preLoaderRoute: typeof LegalPageRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/": {
+      id: "/rpc/";
+      path: "/rpc";
+      fullPath: "/rpc/";
+      preLoaderRoute: typeof RpcIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/files": {
+      id: "/rpc/files";
+      path: "/rpc/files";
+      fullPath: "/rpc/files";
+      preLoaderRoute: typeof RpcFilesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/invitations": {
+      id: "/rpc/invitations";
+      path: "/rpc/invitations";
+      fullPath: "/rpc/invitations";
+      preLoaderRoute: typeof RpcInvitationsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/sorties": {
+      id: "/rpc/sorties";
+      path: "/rpc/sorties";
+      fullPath: "/rpc/sorties";
+      preLoaderRoute: typeof RpcSortiesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/s/$token": {
+      id: "/s/$token";
+      path: "/s/$token";
+      fullPath: "/s/$token";
+      preLoaderRoute: typeof STokenRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sorties/$id": {
+      id: "/sorties/$id";
+      path: "/sorties/$id";
+      fullPath: "/sorties/$id";
+      preLoaderRoute: typeof SortiesIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/auth/$": {
+      id: "/api/auth/$";
+      path: "/api/auth/$";
+      fullPath: "/api/auth/$";
+      preLoaderRoute: typeof ApiAuthSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/deliveries/$delivery/$position": {
+      id: "/api/deliveries/$delivery/$position";
+      path: "/api/deliveries/$delivery/$position";
+      fullPath: "/api/deliveries/$delivery/$position";
+      preLoaderRoute: typeof ApiDeliveriesDeliveryPositionRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/share/$token/calendar": {
+      id: "/api/share/$token/calendar";
+      path: "/api/share/$token/calendar";
+      fullPath: "/api/share/$token/calendar";
+      preLoaderRoute: typeof ApiShareTokenCalendarRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/share/$token/photos/$photoId": {
+      id: "/api/share/$token/photos/$photoId";
+      path: "/api/share/$token/photos/$photoId";
+      fullPath: "/api/share/$token/photos/$photoId";
+      preLoaderRoute: typeof ApiShareTokenPhotosPhotoIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
@@ -429,6 +449,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuideSplatRoute: GuideSplatRoute,
   LegalPageRoute: LegalPageRoute,
   RpcFilesRoute: RpcFilesRoute,
+  RpcInvitationsRoute: RpcInvitationsRoute,
   RpcSortiesRoute: RpcSortiesRoute,
   STokenRoute: STokenRoute,
   SortiesIdRoute: SortiesIdRoute,
@@ -437,17 +458,17 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDeliveriesDeliveryPositionRoute: ApiDeliveriesDeliveryPositionRoute,
   ApiShareTokenCalendarRoute: ApiShareTokenCalendarRoute,
   ApiShareTokenPhotosPhotoIdRoute: ApiShareTokenPhotosPhotoIdRoute,
-}
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();
 
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
+import type { getRouter } from "./router.tsx";
+import type { startInstance } from "./start.ts";
+declare module "@tanstack/react-start" {
   interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+    ssr: true;
+    router: Awaited<ReturnType<typeof getRouter>>;
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>;
   }
 }

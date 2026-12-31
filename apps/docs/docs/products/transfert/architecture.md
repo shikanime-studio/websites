@@ -123,7 +123,8 @@ sequenceDiagram
 | Table                | Holds                                                                                                                                                              |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `transfer`           | a link: who sent it and with which app, its name, message, password as a hash, downloads, how many of those the sender has seen, when it was made and when it ends |
-| `transfer_file`      | a file behind it: its position, name, size, and where its content is in R2                                                                                         |
+| `transfer_file`      | a file behind it: its position, name and size, and where its content is: our own bucket, or the sender's Boites |
+| `boites_keep`        | what Boites keeps for a link: the box, and the id to let go of it with |
 | `transfer_recipient` | who a link was emailed to, and how that went                                                                                                                       |
 | `file_request`       | a link where others send files: who asks, what for, a message, and when it ends                                                                                    |
 | `received_transfer`  | that a transfer came by a request: which one, what the sender calls themselves, and when it was whole                                                              |
@@ -193,8 +194,49 @@ some minutes, and then asks Boites itself. The window where someone allows it is
 the page `/boites`. Fade does the same, with the same parts: they are in
 `src/boites` of `packages/foundation`.
 
-What they choose comes to the page and goes on as a file of the device would. So
-the link has a copy, which ends with the link, and Boites never hears of it.
+What they choose stays there, and the link points to it. Nothing is copied or
+uploaded, so such a file has no limit to its size, and takes no room here.
+
+```mermaid
+sequenceDiagram
+  participant P as Page
+  participant T as Transfert's server
+  participant B as Boites
+  participant G as Who has the link
+  P->>T: name, size and revision
+  T->>T: write the link and what it asks Boites to keep
+  T->>B: keep these revisions, for the person
+  B-->>T: how large each is
+  T-->>P: the link
+  G->>T: open a file
+  T->>B: showKept, in its own name
+  B-->>T: a pass for some minutes
+  T-->>G: go to Boites, with the pass
+  G->>B: the file, or a part of it
+```
+
+- **Boites decides whose files they are.** The server asks with the token of the
+  person, so naming the revision of someone else gives nothing.
+- **The link gives the files as they were.** A revision never changes, and stays
+  when the file is changed or deleted. It takes the sender's room in Boites until
+  the link ends.
+- **What is kept is written down first.** `boites_keep` goes only after Boites let
+  go. While Boites is away, a link that is over stays as a row that nobody can
+  open, and the next clean-up asks again.
+- **A zip is made here**, so it has a limit: 100 MiB, and 40 files from Boites.
+  Past that, the files are saved one by one.
+
+### Large files of the device
+
+What is chosen on the device and is more than 100 MiB together goes the same way.
+The page puts it in a folder of the sender's Boites, makes the link, and erases
+the folder, also when the link could not be made. Boites then has the files for
+the link alone, and frees their room once it ends. They go at once or not at all,
+as the browser may have no room to keep them until there is a connection. See
+`src/lib/boites/passing.ts`.
+
+Letting go and showing files are asked in the name of Transfert itself, with the
+permission `boites.own`.
 
 ## Expiry
 

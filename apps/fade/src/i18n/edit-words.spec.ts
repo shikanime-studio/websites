@@ -1,7 +1,7 @@
 import type { PhotoEdits, Stamp } from "../lib/edits/edits";
 import { languages } from "@shikanime-studio/design/i18n";
 import { everyColor, toRenderPlugin } from "@shikanime-studio/images";
-import { anyAddedEffect } from "@shikanime-studio/images/effect-fixture";
+import { anyAddedEffect } from "@shikanime-studio/images/testings/added-effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { stepsIn } from "../lib/edits/edit-graph";
@@ -124,7 +124,7 @@ describe("useEditWords", () => {
     expect(names.map((version) => ja!.version(radial, version))).toEqual([
       "オリジナル",
       "露光量 0.50",
-      "円形 1を追加",
+      `${ja!.step("Radial 1")}を追加`,
     ]);
     expect(fr!.step("Global")).toBe("Global");
     expect(ja!.step("Whole 2")).toBe("写真全体 2");

@@ -54,11 +54,26 @@ export const transferFiles = sqliteTable(
     position: integer("position").notNull(),
     filename: text("filename").notNull(),
     sizeBytes: integer("size_bytes").notNull(),
-    /** What its contents are called in R2. */
+    /** Our own bucket, or the sender's files in Boites. */
+    storedIn: text("stored_in", { enum: ["bucket", "boites"] })
+      .notNull()
+      .default("bucket"),
+    /** What its contents are called there. In Boites, that is a revision. */
     objectKey: text("object_key").notNull(),
   },
   (table) => [primaryKey({ columns: [table.transferId, table.position] })],
 );
+
+/** What Boites keeps for a link, until this app lets go of it. */
+export const boitesKeeps = sqliteTable("boites_keep", {
+  transferId: text("transfer_id")
+    .primaryKey()
+    // Or nobody would know any more what to let go of.
+    .references(() => transfers.id, { onDelete: "restrict" }),
+  /** The id that Boites keeps the files under. */
+  keepId: text("keep_id").notNull(),
+  boxId: text("box_id").notNull(),
+});
 
 /** Who the sender had a link emailed to, as long as it is there. */
 export const transferRecipients = sqliteTable(
@@ -135,6 +150,7 @@ export const accountsRelations = relations(accounts, ({ one }) => ({
 export interface Schema extends Record<string, unknown> {
   transfers: typeof transfers;
   transferFiles: typeof transferFiles;
+  boitesKeeps: typeof boitesKeeps;
   transferRecipients: typeof transferRecipients;
   fileRequests: typeof fileRequests;
   receivedTransfers: typeof receivedTransfers;

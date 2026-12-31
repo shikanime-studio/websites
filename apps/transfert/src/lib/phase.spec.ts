@@ -6,9 +6,12 @@ import { canSend, Phase, reduce, refusalOf } from "./phase";
 const problem = fc.constantFrom(
   "tooMany",
   "empty",
-  "tooLarge",
+  "needsBoites",
+  "noRoom",
   "full",
   "studioFull",
+  "changed",
+  "notAllowed",
   "failed",
 );
 const access = fc.constantFrom("link", "password");
@@ -27,18 +30,15 @@ const files = fc.array(
   { minLength: 1, maxLength: 2 * MaxFiles, size: "max" },
 );
 const full = files.map((all) =>
-  all.map(({ name, size }) => ({ name, size: size + 1 })),
+  all.map((file) => ({ ...file, size: file.size + 1 })),
 );
 
 describe("refusalOf", () => {
   it("lets exactly those through that a link holds", async () => {
     await fc.assert(
-      fc.property(fc.oneof(files, full), fc.nat(100_000), (all, maxBytes) => {
-        const total = all.reduce((sum, { size }) => sum + size, 0);
-        expect(refusalOf(all, maxBytes) === null).toBe(
-          all.length <= MaxFiles &&
-            all.every(({ size }) => size > 0) &&
-            total <= maxBytes,
+      fc.property(fc.oneof(files, full), (all) => {
+        expect(refusalOf(all) === null).toBe(
+          all.length <= MaxFiles && all.every(({ size }) => size > 0),
         );
       }),
     );
@@ -46,10 +46,12 @@ describe("refusalOf", () => {
 
   it("names a file that is empty, when it says so", async () => {
     await fc.assert(
-      fc.property(files, fc.nat(100_000), (all, maxBytes) => {
-        const refusal = refusalOf(all, maxBytes);
+      fc.property(files, (all) => {
+        const refusal = refusalOf(all);
         if (refusal?.reason !== "empty") return;
-        expect(all).toContainEqual({ name: refusal.name, size: 0 });
+        expect(
+          all.some(({ name, size }) => name === refusal.name && size === 0),
+        ).toBe(true);
       }),
     );
   });
@@ -58,9 +60,9 @@ describe("refusalOf", () => {
 describe("reduce", () => {
   it("sends what fits, and nothing else, whatever came before", async () => {
     await fc.assert(
-      fc.property(phase, files, fc.nat(100_000), (from, all, maxBytes) => {
-        const chosen = reduce(from, { _tag: "pick", files: all, maxBytes });
-        const problem = refusalOf(all, maxBytes);
+      fc.property(phase, files, (from, all) => {
+        const chosen = reduce(from, { _tag: "pick", files: all });
+        const problem = refusalOf(all);
         expect(chosen).toEqual(Phase.Chosen({ problem }));
         expect(canSend(chosen)).toBe(problem === null);
         expect(reduce(chosen, { _tag: "send" })).toEqual(
@@ -72,21 +74,23 @@ describe("reduce", () => {
 
   it("is back at the start once every file was left out", async () => {
     await fc.assert(
-      fc.property(phase, fc.nat(), (from, maxBytes) => {
-        expect(reduce(from, { _tag: "pick", files: [], maxBytes })).toEqual(
-          Phase.Idle(),
-        );
+      fc.property(phase, (from) => {
+        expect(reduce(from, { _tag: "pick", files: [] })).toEqual(Phase.Idle());
       }),
     );
   });
 
   it("lets what failed on the way be sent again", async () => {
     await fc.assert(
-      fc.property(phase, fc.constantFrom("full", "failed"), (from, reason) => {
-        const failed = reduce(from, { _tag: "fail", reason });
-        expect(failed).toEqual(Phase.Chosen({ problem: { reason } }));
-        expect(reduce(failed, { _tag: "send" })).toEqual(Phase.Uploading());
-      }),
+      fc.property(
+        phase,
+        fc.constantFrom("full", "noRoom", "notAllowed", "failed"),
+        (from, reason) => {
+          const failed = reduce(from, { _tag: "fail", reason });
+          expect(failed).toEqual(Phase.Chosen({ problem: { reason } }));
+          expect(reduce(failed, { _tag: "send" })).toEqual(Phase.Uploading());
+        },
+      ),
     );
   });
 

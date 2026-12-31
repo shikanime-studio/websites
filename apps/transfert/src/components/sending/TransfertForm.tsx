@@ -1,6 +1,8 @@
+import type { ChosenFile } from "../../lib/boites/picking";
 import type { Handed } from "../../lib/handover/handovers";
 import type { Phase } from "../../lib/phase";
 import { Text } from "@astryxdesign/core/Text";
+import { StudioFilePicker } from "@shikanime-studio/design";
 import { LinkReady } from "@shikanime-studio/foundation/sending/link-ready";
 import { useDroppedFiles } from "../../hooks/useDroppedFiles";
 import { useTransfertForm } from "../../hooks/useTransfertForm";
@@ -9,7 +11,6 @@ import { FromBoites } from "../boites/FromBoites";
 import { LinkEmails } from "../emailing/LinkEmails";
 import { BackToApp } from "../handover/BackToApp";
 import { ChosenFiles } from "./ChosenFiles";
-import { FilePicker } from "./FilePicker";
 import { PickedFiles } from "./PickedFiles";
 import { SendingProgress } from "./SendingProgress";
 
@@ -22,14 +23,19 @@ function FirstFiles({
 }: {
   /** Whether files are held over the page. */
   isOver: boolean;
-  onPick: (files: readonly File[]) => void;
+  onPick: (files: readonly ChosenFile[]) => void;
 }) {
   const t = useWords();
   return (
     <div
       className={`border-border border border-dashed p-4 ${column} ${isOver ? "bg-surface" : ""}`}
     >
-      <FilePicker label={t("send.choose")} onPick={onPick} variant="primary" />
+      <StudioFilePicker
+        width="100%"
+        label={t("send.choose")}
+        onPick={onPick}
+        variant="primary"
+      />
       <FromBoites onPick={onPick} />
       <span className="hidden text-center pointer-fine:block">
         <Text color="secondary" size="sm">
@@ -66,14 +72,12 @@ function SentFiles({
 
 /** Picks files, says what they are, sends them, then gives the link to them. */
 export function TransfertForm({
-  maxBytes,
   arrived,
 }: {
-  maxBytes: number;
   /** What another app handed over to be sent. */
   arrived: Handed | null;
 }) {
-  const form = useTransfertForm(maxBytes, arrived);
+  const form = useTransfertForm(arrived);
   const { phase, picked, draft, handed, add } = form;
   const isChoosing = phase._tag === "Idle" || phase._tag === "Chosen";
   const isOver = useDroppedFiles((files) => {
@@ -89,7 +93,6 @@ export function TransfertForm({
           <ChosenFiles
             draft={draft}
             files={picked}
-            maxBytes={maxBytes}
             onAdd={add}
             onDraft={form.setDraft}
             onRemove={form.remove}

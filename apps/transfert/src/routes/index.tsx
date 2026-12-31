@@ -33,7 +33,6 @@ import { handoverAtom } from "../lib/handover/handover-atoms";
 import { homeSearch } from "../lib/links/home-search";
 import { requestsAtom } from "../lib/requests/requests-atoms";
 import { transfersAtom } from "../lib/transfers-atoms";
-import { MAX_UPLOAD_SIZE } from "../lib/transfert";
 import { client } from "../rpc/client";
 
 const APP_NAME = "Transfert";
@@ -103,10 +102,7 @@ function HandedForm({ id }: { id: string }) {
   return (
     <>
       <HandoverNote id={id} isSignedIn />
-      <TransfertForm
-        arrived={getOrElse(read, () => null)}
-        maxBytes={MAX_UPLOAD_SIZE}
-      />
+      <TransfertForm arrived={getOrElse(read, () => null)} />
     </>
   );
 }
@@ -166,7 +162,7 @@ function SignedInArea({
       {handover ? (
         <HandedForm id={handover} />
       ) : (
-        <TransfertForm arrived={null} maxBytes={MAX_UPLOAD_SIZE} />
+        <TransfertForm arrived={null} />
       )}
       <WaitingFiles transfers={waiting} />
       <AskForFiles />

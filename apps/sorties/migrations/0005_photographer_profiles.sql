@@ -10,6 +10,5 @@ CREATE TABLE `photographer_profiles` (
     `updated_at` integer DEFAULT CURRENT_TIMESTAMP NOT NULL,
     FOREIGN KEY (`user_id`) REFERENCES `user` (`id`)
 );
---> statement-breakpoint
 CREATE UNIQUE INDEX `photographer_profiles_slug_idx`
 ON `photographer_profiles` (`slug`);

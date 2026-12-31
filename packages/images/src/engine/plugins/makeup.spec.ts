@@ -2,8 +2,8 @@ import type { Rgb } from "../color-math";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
+import { anyColor, applyPlugin } from "../../testings/plugin";
 import { hueRgb, luma, measureColor } from "../color-math";
-import { anyColor, applyPlugin } from "../plugin-fixture";
 import { makeup, painted } from "./makeup";
 
 const amount = fc.double({ min: 0, max: 1, noNaN: true });

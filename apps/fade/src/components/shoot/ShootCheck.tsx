@@ -6,7 +6,7 @@ import { Interrupt } from "effect/reactivity/Atom";
 import { useId } from "react";
 import { useWords } from "../../i18n/messages";
 import { hasPeopleAtom } from "../../lib/plugins/plugin-atoms";
-import { sortedShootAtom } from "../../lib/shoot/findings-atoms";
+import { isShootKnownAtom } from "../../lib/shoot/findings-atoms";
 import {
   checkProgressAtom,
   checkShootAtom,
@@ -20,7 +20,7 @@ export function ShootCheck() {
   const [result, check] = useAtom(checkShootAtom);
   const progress = useAtomValue(checkProgressAtom);
   const unchecked = useAtomValue(uncheckedAtom);
-  const isStarted = useAtomValue(sortedShootAtom) !== null;
+  const isStarted = useAtomValue(isShootKnownAtom);
   const hasPeople = useAtomValue(hasPeopleAtom);
 
   const label = () => {

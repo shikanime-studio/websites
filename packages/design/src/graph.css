@@ -1,0 +1,141 @@
+/*
+ * `StudioGraph`: steps from left to right, with branches. Apart from the other
+ * parts, as few apps have it. It goes after `styles.css`.
+ */
+@layer components {
+  .studio-graph {
+    display: flex;
+    background: var(--color-background-surface);
+  }
+
+  .studio-graph[data-room="panel"] {
+    height: 100%;
+  }
+
+  /* As high as a small window can spare. */
+  .studio-graph[data-room="bar"] {
+    flex-shrink: 0;
+    max-height: 18dvh;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .studio-graph__view {
+    flex: 1 1 0%;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    container-type: inline-size;
+    cursor: grab;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .studio-graph[data-room="panel"] .studio-graph__view {
+    container-type: size;
+  }
+
+  .studio-graph__view:active {
+    cursor: grabbing;
+  }
+
+  /* Over the buttons in it too, which have a cursor of their own. */
+  .studio-graph__view[data-carrying],
+  .studio-graph__view[data-carrying] * {
+    cursor: grabbing !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .studio-graph__view {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .studio-graph__room {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    min-height: 100%;
+    padding-block: 0.25rem;
+    overflow: clip;
+  }
+
+  .studio-graph[data-room="panel"] .studio-graph__room {
+    padding-block: 0.5rem;
+  }
+
+  .studio-graph__all {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .studio-graph__wires {
+    position: absolute;
+    color: var(--color-text-secondary);
+    pointer-events: none;
+  }
+
+  .studio-graph__wires path {
+    opacity: 0.6;
+  }
+
+  .studio-graph__nodes {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .studio-graph__node {
+    position: absolute;
+  }
+
+  .studio-graph__node[data-graph-carried] {
+    z-index: 10;
+    box-shadow: var(--shadow-high);
+    opacity: 0.8;
+  }
+
+  /* Its middle is on the wire. A finger has a menu instead. */
+  .studio-graph__insert {
+    position: absolute;
+    z-index: 10;
+    display: flex;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+    translate: -50% -50%;
+  }
+
+  .studio-graph__all:hover .studio-graph__insert,
+  .studio-graph__insert:focus-within {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .studio-graph__insert {
+      display: none;
+    }
+  }
+
+  .studio-graph__next {
+    position: absolute;
+    border: 1px dashed var(--color-border);
+  }
+
+  .studio-graph__slot {
+    position: absolute;
+    z-index: 20;
+    background: var(--color-accent);
+    pointer-events: none;
+  }
+
+  .studio-graph__aside {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 0.25rem;
+    border-left: 1px solid var(--color-border);
+  }
+}

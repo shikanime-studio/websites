@@ -1,7 +1,7 @@
 import type { Stores } from "../lib/stores";
 import type { SendingRules } from "../lib/transfer-store";
 import type { Schema } from "../schema";
-import { readdirSync, readFileSync } from "node:fs";
+import { applyMigrations } from "@shikanime-studio/config/apply-migrations";
 import { drizzle } from "drizzle-orm/d1";
 import { Effect } from "effect";
 import { getPlatformProxy } from "wrangler";
@@ -21,21 +21,18 @@ export const plenty = {
 /** They are empty, with every table that the app has. */
 export async function startPlatform(): Promise<Platform> {
   const platform = await getPlatformProxy<Env>({ persist: false });
-  const folder = new URL("../../migrations/", import.meta.url);
-  const files = readdirSync(folder).filter((name) => name.endsWith(".sql"));
-  for (const name of files.sort()) {
-    const statements = readFileSync(new URL(name, folder), "utf8")
-      .split("--> statement-breakpoint")
-      .map((statement) => platform.env.DB.prepare(statement));
-    await platform.env.DB.batch(statements);
-  }
+  await applyMigrations(
+    platform.env.DB,
+    new URL("../../migrations/", import.meta.url),
+  );
   return platform;
 }
 
-/** What the app keeps links in. */
+/** Where links are kept, for tests in which Boites keeps nothing. */
 export const storesOf = ({ env: { DB, BUCKET } }: Platform): Stores => ({
   db: drizzle<Schema>(DB),
   bucket: BUCKET,
+  letGo: () => Effect.void,
 });
 
 let people = 0;

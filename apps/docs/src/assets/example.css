@@ -1,4 +1,6 @@
 @import "@shikanime-studio/design/styles.css";
+@import "@shikanime-studio/design/graph.css";
+@import "@shikanime-studio/design/tiles.css";
 
 /* What fills a window has no edge of its own. The rest gets some room. */
 .stage {

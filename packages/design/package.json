@@ -8,6 +8,9 @@
     "./apps": "./src/apps.ts",
     "./eslint": "./src/eslint.ts",
     "./fonts": "./src/fonts.ts",
+    "./graph": "./src/graph/index.ts",
+    "./graph.css": "./src/graph.css",
+    "./graph/*": "./src/graph/*.ts",
     "./i18n": "./src/i18n/index.ts",
     "./i18n/*": "./src/i18n/*.ts",
     "./legal": "./src/legal/legal.ts",
@@ -21,11 +24,16 @@
     "./settings": "./src/settings/index.ts",
     "./settings/theme": "./src/settings/theme.ts",
     "./styles.css": "./src/styles.css",
+    "./testings/built-file": "./src/testings/built-file.ts",
+    "./testings/grids": "./src/testings/grids.ts",
     "./testings/panel": "./src/testings/panel.ts",
     "./theme": {
       "default": "./src/theme/studio.js",
       "types": "./src/theme/studio.d.ts"
     },
+    "./tiles": "./src/tiles/index.ts",
+    "./tiles.css": "./src/tiles.css",
+    "./tiles/*": "./src/tiles/*.ts",
     "./vite": "./src/vite.ts",
     "./written.css": "./src/written.css"
   },
@@ -43,6 +51,8 @@
     "@fontsource-variable/inter": "catalog:runtime",
     "@fontsource-variable/jetbrains-mono": "catalog:runtime",
     "@stylexjs/unplugin": "catalog:build",
+    "@tanstack/react-hotkeys": "catalog:runtime",
+    "effect": "catalog:runtime",
     "lightningcss": "catalog:build"
   },
   "devDependencies": {

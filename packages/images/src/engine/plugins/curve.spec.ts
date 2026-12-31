@@ -1,9 +1,9 @@
 import type { PointsControl } from "../plugin";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyColor, applyPlugin } from "../../testings/plugin";
 import { measureColor } from "../color-math";
 import { paramValues } from "../plugin";
-import { anyColor, applyPlugin } from "../plugin-fixture";
 import {
   curve,
   CurveChannels,

@@ -27,8 +27,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "pick.up": "Up one folder",
     "pick.empty": "There are no files here.",
     "pick.add": "Add {count, plural, one {# file} other {# files}} · {size}",
-    "pick.tooMuch":
-      "A link holds up to {count} files and {limit}. Choose fewer.",
+    "pick.tooMuch": "A link holds up to {count} files. Choose fewer.",
     "pick.again": "Try again",
     "pick.notAllowed":
       "Transfert needs your permission to open your files in Boites.",
@@ -69,7 +68,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.again": "Send another",
     "send.tooMany": "A link holds up to {count} files. Leave some out.",
     "send.empty": "{name} is empty. Leave it out.",
-    "send.tooLarge": "These files are too large. A link holds up to {limit}.",
+    "send.needsBoites":
+      "More than {limit} from your device goes through your Boites. Connect it to send these files.",
+    "send.noRoom":
+      "More than {limit} from your device goes through Boites, which has no room for it. Make room there, or connect your Google Drive to it.",
+    "send.changed":
+      "A file in Boites has changed since you chose it. Choose it again.",
+    "send.notAllowed":
+      "Transfert needs your permission for your files in Boites.",
     "send.full":
       "Your links hold as much as they can. Revoke one, or wait for one to expire.",
     "send.studioFull":
@@ -100,6 +106,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "receive.about": "{what} · {size} · until {date}",
     "receive.downloadAll": "Download all · {size}",
     "receive.download": "Download",
+    "receive.oneByOne":
+      "Too large to download together. Open a file to download it.",
     "news.received": "{name} sent you files",
     "ask.open": "Ask for files",
     "ask.title": "Ask for files",
@@ -182,7 +190,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "pick.add":
       "Ajouter {count, plural, one {# fichier} other {# fichiers}} · {size}",
     "pick.tooMuch":
-      "Un lien contient jusqu'à {count} fichiers et {limit}. Choisissez-en moins.",
+      "Un lien contient jusqu'à {count} fichiers. Choisissez-en moins.",
     "pick.again": "Réessayer",
     "pick.notAllowed":
       "Transfert a besoin de votre autorisation pour ouvrir vos fichiers dans Boites.",
@@ -226,8 +234,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.again": "Envoyer autre chose",
     "send.tooMany": "Un lien contient jusqu'à {count} fichiers. Retirez-en.",
     "send.empty": "{name} est vide. Retirez-le.",
-    "send.tooLarge":
-      "Ces fichiers sont trop lourds. Un lien contient jusqu'à {limit}.",
+    "send.needsBoites":
+      "Au-delà de {limit}, les fichiers de votre appareil passent par votre Boites. Connectez-la pour les envoyer.",
+    "send.noRoom":
+      "Au-delà de {limit}, les fichiers de votre appareil passent par Boites, qui n'a pas assez de place. Faites-y de la place, ou connectez-y votre Google Drive.",
+    "send.changed":
+      "Un fichier a changé dans Boites depuis votre choix. Choisissez-le de nouveau.",
+    "send.notAllowed":
+      "Transfert a besoin de votre autorisation pour vos fichiers dans Boites.",
     "send.full":
       "Vos liens sont pleins. Révoquez-en un, ou attendez qu'il expire.",
     "send.studioFull":
@@ -259,6 +273,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "receive.about": "{what} · {size} · jusqu'au {date}",
     "receive.downloadAll": "Tout télécharger · {size}",
     "receive.download": "Télécharger",
+    "receive.oneByOne":
+      "Trop lourd pour tout télécharger d'un coup. Ouvrez un fichier pour le télécharger.",
     "news.received": "{name} vous a envoyé des fichiers",
     "ask.open": "Demander des fichiers",
     "ask.title": "Demander des fichiers",
@@ -339,7 +355,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "pick.empty": "ここにファイルはありません。",
     "pick.add": "{count}ファイルを追加 · {size}",
     "pick.tooMuch":
-      "1つのリンクに入るのは{count}ファイル、{limit}までです。減らしてください。",
+      "1 つのリンクに入るのは{count}ファイルまでです。減らしてください。",
     "pick.again": "もう一度試す",
     "pick.notAllowed": "Boites のファイルを開くには、許可が必要です。",
     "pick.gone": "Boites にはもうありません。",
@@ -376,10 +392,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.uploading": "{count}件のファイルを送信中…",
     "send.again": "ほかのファイルを送る",
     "send.tooMany":
-      "1つのリンクで送れるのは {count} 件までです。ファイルを減らしてください。",
+      "1 つのリンクで送れるのは {count} 件までです。ファイルを減らしてください。",
     "send.empty": "{name} は空のファイルです。外してください。",
-    "send.tooLarge":
-      "ファイルが大きすぎます。1つのリンクで送れるのは {limit} までです。",
+    "send.needsBoites":
+      "端末から {limit} を超えるファイルは Boites を通して送ります。送るには Boites に接続してください。",
+    "send.noRoom":
+      "端末から {limit} を超えるファイルは Boites を通して送りますが、空き容量が足りません。Boites の容量を空けるか、Google ドライブを接続してください。",
+    "send.changed":
+      "選んだあとで Boites のファイルが変わりました。もう一度選んでください。",
+    "send.notAllowed": "Boites のファイルを使うには許可が必要です。",
     "send.full":
       "リンクの容量がいっぱいです。どれかを無効にするか、期限が切れるまでお待ちください。",
     "send.studioFull":
@@ -394,7 +415,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "waiting.files": "{name}・{count}ファイル",
     "receive.label": "ファイルを受け取る",
     "receive.ready":
-      "{count, plural, =1 {ダウンロードできます} other {#件のファイルを受け取れます}}",
+      "{count, plural, =1 {ダウンロードできます} other {# 件のファイルを受け取れます}}",
     "receive.expired": "リンクの期限切れ",
     "receive.unknown": "まだ応答がありません",
     "receive.locked": "パスワードが必要です",
@@ -402,7 +423,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "送った人が、このファイルをパスワードで保護しています。",
     "receive.open": "開く",
     "receive.wrong": "パスワードが違います。",
-    "receive.tooFast": "試した回数が多すぎます。1分ほどお待ちください。",
+    "receive.tooFast": "試した回数が多すぎます。1 分ほどお待ちください。",
     "receive.noAnswer":
       "リンクを確認できませんでした。接続が戻ったらもう一度お試しください。",
     "receive.gone": "ファイルが削除されたか、リンクの期限が切れています。",
@@ -410,6 +431,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "receive.about": "{what} · {size} · {date}まで",
     "receive.downloadAll": "すべてダウンロード · {size}",
     "receive.download": "ダウンロード",
+    "receive.oneByOne":
+      "大きすぎてまとめてダウンロードできません。ファイルを開いてダウンロードしてください。",
     "news.received": "{name} さんからファイルが届きました",
     "ask.open": "ファイルを依頼する",
     "ask.title": "ファイルを依頼する",
@@ -454,7 +477,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "requestFailure.LinkGone":
       "ファイルを受け付けられませんでした。もう一度送ってください。",
     "requestFailure.TooFast":
-      "短い間に多く送信しました。1分ほど待って、もう一度お試しください。",
+      "短い間に多く送信しました。1 分ほど待って、もう一度お試しください。",
     "receive.private": "ほかの人宛てのファイルです",
     "receive.privateBody":
       "開けるのは依頼した本人だけです。ご本人の場合はサインインしてください。",

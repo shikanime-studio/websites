@@ -1,27 +1,27 @@
 import type { ReactNode } from "react";
-import type { PlacedNode } from "../../lib/edits/graph-layout";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioContextMenu } from "@shikanime-studio/design";
+import { NodeAttribute } from "@shikanime-studio/design/graph";
 import { Image } from "lucide-react";
-import { NodeAttribute } from "../../hooks/edits/useGraphDrag";
 import { useStepOptions } from "../../hooks/edits/useStepOptions";
 import { useIsSmall } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
-import { editActionAtom, shownUpToAtom } from "../../lib/edits/edits-atoms";
+import { nodeOf } from "../../lib/edits/edit-graph";
+import {
+  editActionAtom,
+  shownUpToAtom,
+  stackAtom,
+} from "../../lib/edits/edits-atoms";
 import { chosenStepAtom } from "../../lib/edits/step-atoms";
-
-interface StepMenuProps {
-  nodes: readonly PlacedNode[];
-  children: ReactNode;
-}
 
 /**
  * A right click on a step chooses it, and offers what can be done with it. So
  * does a finger that stays on it and lifts there.
  */
-export function StepMenu({ nodes, children }: StepMenuProps) {
+export function StepMenu({ children }: { children: ReactNode }) {
   const t = useWords();
   const dispatch = useAtomSet(editActionAtom);
+  const graph = useAtomValue(stackAtom);
   const isSmall = useIsSmall();
   const { id, name } = useAtomValue(chosenStepAtom);
   const showUpTo = useAtomSet(shownUpToAtom);
@@ -40,8 +40,9 @@ export function StepMenu({ nodes, children }: StepMenuProps) {
     const id = pressed
       .closest(`[${NodeAttribute}]`)
       ?.getAttribute(NodeAttribute);
-    const node = nodes.find((one) => one.id === id);
-    if (!node || node.kind === "photo") return false;
+    // The photo is no step.
+    const node = id ? nodeOf(graph, id) : undefined;
+    if (!node) return false;
     dispatch({ _tag: "select", id: node.id });
     return true;
   };

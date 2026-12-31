@@ -1,5 +1,5 @@
 ---
-position: 7
+position: 9
 label: Agent skills
 ---
 
@@ -99,6 +99,23 @@ first, finish, pitfalls, verification.
 
 **Ask first** lists what an agent never does without a yes, such as deleting a
 volume or restarting a database.
+
+## The instructions of `websites`
+
+They're written so that a small model can work with them alone, and each part is
+read only when it's needed:
+
+| File                              | Says                                             |
+| --------------------------------- | ------------------------------------------------ |
+| `AGENTS.md`                       | the steps, the commands, and what never to do    |
+| `apps/AGENTS.md`, `packages/AGENTS.md` | what holds for all apps, or all packages    |
+| `AGENTS.md` of an app or a package | what to copy from, where things are, what to watch out for |
+| `.claude/skills/<task>/SKILL.md`  | one kind of change, step by step, with the rules |
+
+A test of `packages/config` refuses one with more than 160 lines, one that names
+a file or a script that isn't there, and an app without its own. When you move a
+file, that test says what to correct. What a linter or a test can check goes
+there, and not in these files.
 
 ## Install the catalog
 

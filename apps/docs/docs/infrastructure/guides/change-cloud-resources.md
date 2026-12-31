@@ -49,3 +49,18 @@ A new app needs its Worker first, so
 When a build needs a value that Cloudflare doesn't have yet, such as
 `VITE_PUBLIC_GOOGLE_MAPS_KEY` of Sorties, the command says so. Have it in your
 environment that one time.
+
+## Open credit to someone
+
+The flag `pay-as-you-go` says who can add credit in Accounts. `CREDIT_OPEN_TO`
+has their ids in Accounts, with a comma between them. Those are people, so keep
+them out of Git:
+
+```sh
+export CREDIT_OPEN_TO=<ID_IN_ACCOUNTS>
+pnpm alchemy deploy --stage prod --include 'flags/pay-as-you-go' --dry-run
+pnpm alchemy deploy --stage prod --include 'flags/pay-as-you-go'
+```
+
+> **Caution:** Give everyone it stays open to. Without `CREDIT_OPEN_TO`, a deploy
+> that includes the flag closes credit to everyone.

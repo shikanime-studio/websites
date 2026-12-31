@@ -33,8 +33,12 @@ choose the app to send it with.
 
 ![The page of the sortie, with its link and the button to copy it.](./images/link.webp)
 
-Whoever opens it sees who invites them, without an account. To say that they're
-coming, they sign in and press **Join**.
+If you have a page in [Links](https://links.shikanime.studio), press **Show on
+my Links page** to put the sortie there. Everyone who opens your page can then
+see it and join.
+
+Whoever opens the link sees who invites them, without an account. To say that
+they're coming, they sign in and press **Join**.
 
 ![What a guest sees, with the button to join.](./images/join.webp)
 

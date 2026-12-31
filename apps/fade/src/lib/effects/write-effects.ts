@@ -116,6 +116,9 @@ export type EffectAction =
   | { readonly _tag: "write"; readonly key: string; readonly source: string }
   | { readonly _tag: "open"; readonly key: string }
   | { readonly _tag: "remove"; readonly key: string }
+  /** What an ask made: in place of the one with this key, or as a new one. */
+  | ({ readonly _tag: "keep" } & Pick<OwnEffect, "key" | "source"> &
+      Required<Pick<OwnEffect, "effect" | "shown">>)
   | { readonly _tag: "install"; readonly listed: Listed }
   | { readonly _tag: "update"; readonly key: string; readonly listed: Listed }
   /** From the drive, under the same key as on the other devices. */
@@ -129,7 +132,7 @@ export type EffectAction =
 /** An effect of the marketplace. */
 type Listed = Pick<ListedEffect, "id" | "source">;
 
-const idsIn = (effects: readonly OwnEffect[]): readonly string[] => [
+export const idsIn = (effects: readonly OwnEffect[]): readonly string[] => [
   ...plugins.map(({ id }) => id),
   ...effects.flatMap(({ effect }) => effect?.declaration.id ?? []),
 ];
@@ -178,6 +181,19 @@ export const effectActionAtom = engineRuntime.fn(
         );
         registry.set(openEffectAtom, key);
         return;
+      }
+      case "keep": {
+        const { _tag, ...made } = action;
+        const { key, source } = made;
+        const isHere = registry
+          .get(ownEffectsAtom)
+          .some((one) => one.key === key);
+        if (!isHere) {
+          yield* put(registry, { ...made, addedAt: Date.now() });
+          return;
+        }
+        registry.set(makeEffectAtom(key), { source, isTyped: false });
+        return yield* update(registry, key, (own) => ({ ...own, ...made }));
       }
       case "install": {
         const { id, source } = action.listed;

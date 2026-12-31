@@ -1,6 +1,7 @@
 import type { ScopeId } from "../scopes/scopes";
 import type { Panel } from "./panel-atoms";
 import type { EditGroup } from "./workspaces";
+import { PreviewId } from "@shikanime-studio/design/tiles/panels";
 import {
   Bookmark,
   Bug,
@@ -35,7 +36,7 @@ import { isTroubleshootingAtom } from "../troubleshooting/troubleshooting-atoms"
 import { WatermarkId } from "../watermark/watermark";
 import { hasWatermarkAtom } from "../watermark/watermark-atoms";
 import { libraryPanels } from "./library-panels";
-import { PreviewId, SideWidth } from "./panels";
+import { SideWidth } from "./panels";
 
 /** A group of tools: a part of the tools, until it is pulled out of them. */
 const groupPanel = (group: EditGroup, order: number): Panel => ({

@@ -43,6 +43,13 @@
       "when": 1798664400000,
       "tag": "0018_sortie_subject",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798731973188,
+      "tag": "0019_delete_notes",
+      "breakpoints": false
     }
   ]
 }

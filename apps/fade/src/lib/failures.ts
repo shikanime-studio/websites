@@ -16,6 +16,7 @@ import type {
 } from "@shikanime-studio/images";
 import type { PeopleError } from "@shikanime-studio/people";
 import type { NotSignedIn } from "@shikanime-studio/sdk/session";
+import type { ServiceLost } from "@shikanime-studio/std/worker-service";
 import type { ReadError, WriteError } from "@shikanime-studio/vfs";
 import type {
   DeviceAway,
@@ -82,6 +83,7 @@ export type Failure =
   | ProjectNotFound
   | TooMany
   | RpcClientError
+  | ServiceLost
   | WorkerError;
 
 /** Why, and what helps. One without words does not compile. */
@@ -122,6 +124,7 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   PutBack: () => "rating.putBack",
   // Both are of the workers of this page, and not of a server.
   RpcClientError: () => "failed.engine",
+  ServiceLost: () => "failed.helper",
   StudioFull: () => "sync.StudioFull",
   TooMany: () => "sharing.tooMany",
   TooManyPixels: () => "export.TooManyPixels",

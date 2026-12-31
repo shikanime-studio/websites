@@ -40,7 +40,7 @@ the name of the app, then **Search**.
 
 | Limit                                                                                  | Value                                     |
 | -------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Size of a transfer                                                                     | 100 MiB, all files together               |
+| Size of a transfer                                                                     | 100 MiB. With room in Boites, any size |
 | Size of a file sent [with Sorties](https://sorties.shikanime.studio/guide/share-files) | 100 MiB each                              |
 | Files in a transfer                                                                    | 50                                        |
 | Lifetime of a link                                                                     | 1, 3, 7 or 30 days. 7 if you don't choose |

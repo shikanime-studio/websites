@@ -1,4 +1,4 @@
-/** `on` is orange, `off` is grey, and `running` blinks. */
+/** `on` is orange, `off` is grey, and `running` blinks as it starts. */
 export type StudioLightState = "off" | "on" | "running";
 
 const lights: Record<StudioLightState, string> = {

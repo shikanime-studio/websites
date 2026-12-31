@@ -6,8 +6,6 @@ export const sliderId = (tool: string, param: string): string =>
   `${tool}.${param}`;
 /** One version of the edits. */
 export const VersionAttribute = "data-version";
-/** A folded panel, which is only its name. */
-export const FoldedAttribute = "data-folded-panel";
 /** One of the editor's own keys in the header. */
 export const KeyAttribute = "data-key";
 export type Key = "ask" | "layouts" | "versions";

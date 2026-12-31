@@ -1,5 +1,8 @@
-import type { Layer, Split as SplitStep } from "../../lib/edits/edit-graph";
-import type { PlacedNode } from "../../lib/edits/graph-layout";
+import type {
+  Layer,
+  Split as SplitStep,
+  Step,
+} from "../../lib/edits/edit-graph";
 import type { Choice, StepChoice } from "./StepNode";
 import { useAtomSet } from "@effect/atom-react";
 import { Split } from "lucide-react";
@@ -7,8 +10,8 @@ import { memo } from "react";
 import { useScopeHint } from "../../hooks/masks/useScopeHint";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
-import { isMasked } from "../../lib/edits/edit-graph";
-import { editActionAtom } from "../../lib/edits/edits-atoms";
+import { isMasked, isSplit } from "../../lib/edits/edit-graph";
+import { editActionAtom, PhotoNodeId } from "../../lib/edits/edits-atoms";
 import { isCropStep } from "../../lib/edits/photo-parts";
 import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { MaskThumb } from "../masks/MaskThumb";
@@ -18,32 +21,27 @@ import { StepBin } from "./StepBin";
 import { StepNode } from "./StepNode";
 
 interface GraphNodeProps {
-  readonly node: PlacedNode;
+  readonly id: string;
+  /** None for the photo, and for a branch without a step. */
+  readonly step: Step | undefined;
   readonly isSelected: boolean;
 }
 
 /** All that a node says of its step, which is not what the step does. */
-function saidOf(node: PlacedNode): readonly unknown[] {
-  const { kind, id } = node;
-  switch (node.kind) {
-    case "layer": {
-      const { name, visible, mask, range } = node.layer;
-      return [kind, id, name, visible, mask, range];
-    }
-    case "split": {
-      const { name, visible, blend } = node.split;
-      return [kind, id, name, visible, blend];
-    }
-    default:
-      return [kind, id];
-  }
+function saidOf({ id, step }: GraphNodeProps): readonly unknown[] {
+  if (!step) return [id];
+  const { name, visible } = step;
+  return isSplit(step)
+    ? [id, name, visible, step.blend]
+    : [id, name, visible, step.mask, step.range];
 }
 
 function isSame(before: GraphNodeProps, after: GraphNodeProps): boolean {
-  const now = saidOf(after.node);
+  const [was, now] = [saidOf(before), saidOf(after)];
   return (
     before.isSelected === after.isSelected &&
-    saidOf(before.node).every((said, index) => said === now[index])
+    was.length === now.length &&
+    was.every((said, index) => said === now[index])
   );
 }
 
@@ -52,45 +50,40 @@ function isSame(before: GraphNodeProps, after: GraphNodeProps): boolean {
  * looked at. A slider that is dragged changes the graph many times, and draws
  * none of them anew.
  */
-export const GraphNode = memo(({ node, isSelected }: GraphNodeProps) => {
+export const GraphNode = memo(({ id, step, isSelected }: GraphNodeProps) => {
   const dispatch = useAtomSet(editActionAtom);
   const holdFrameTool = useAtomSet(frameToolAtom);
-  const { id } = node;
   const choice = {
     isSelected,
     onChoose: () => dispatch({ _tag: "select", id }),
   };
-  switch (node.kind) {
-    case "photo":
-      return <PhotoNode id={id} isSelected={isSelected} />;
-    case "branch":
-      return <BranchNode {...choice} id={id} />;
-    case "layer":
-      return (
-        <LayerNode
-          {...choice}
-          layer={node.layer}
-          onChoose={() => {
-            choice.onChoose();
-            // Its sides are pulled at on the photo.
-            if (isCropStep(node.layer)) holdFrameTool("crop");
-          }}
-          onShow={(visible) =>
-            dispatch({ _tag: "patchLayer", id, patch: { visible } })
-          }
-        />
-      );
-    case "split":
-      return (
-        <SplitNode
-          {...choice}
-          split={node.split}
-          onShow={(visible) =>
-            dispatch({ _tag: "patchSplit", id, patch: { visible } })
-          }
-        />
-      );
+  if (id === PhotoNodeId) return <PhotoNode id={id} isSelected={isSelected} />;
+  if (!step) return <BranchNode {...choice} id={id} />;
+  if (isSplit(step)) {
+    return (
+      <SplitNode
+        {...choice}
+        split={step}
+        onShow={(visible) =>
+          dispatch({ _tag: "patchSplit", id, patch: { visible } })
+        }
+      />
+    );
   }
+  return (
+    <LayerNode
+      {...choice}
+      layer={step}
+      onChoose={() => {
+        choice.onChoose();
+        // Its sides are pulled at on the photo.
+        if (isCropStep(step)) holdFrameTool("crop");
+      }}
+      onShow={(visible) =>
+        dispatch({ _tag: "patchLayer", id, patch: { visible } })
+      }
+    />
+  );
 }, isSame);
 
 /** A branch without a step. What its menu adds fills it. */

@@ -9,6 +9,9 @@ const localDatabases = ".wrangler/state/v3/d1/miniflare-D1DatabaseObject";
 
 const base = {
   dialect: "sqlite",
+  // Wrangler finds where a statement ends by itself. Drizzle's own marks for it
+  // would be moved to another statement by the formatter.
+  breakpoints: false,
   out: "./migrations",
   schema: "./src/schema.ts",
 } satisfies Config;

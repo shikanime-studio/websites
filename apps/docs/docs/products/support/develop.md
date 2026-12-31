@@ -69,6 +69,7 @@ variable in the log. The privacy page says how long tickets are kept, so
 | Path                          | What it holds                                         |
 | ----------------------------- | ----------------------------------------------------- |
 | `packages/support-sdk`        | the requests, as schemas                              |
+| `src/platform.ts`             | all that comes from Cloudflare                        |
 | `src/lib/policy.ts`           | the limits and times, each with its variable          |
 | `src/lib/tickets/tickets.ts`  | opens, reads, answers and closes tickets              |
 | `src/lib/tickets/helpers.ts`  | asks Accounts who may treat tickets                   |
@@ -92,6 +93,5 @@ The first time, in this order:
 5. Run `pnpm run build` and `pnpm run deploy`.
 6. Each helper signs in to Support once. Before that, the bell can't tell them.
 
-Later changes are deployed when they are merged, unless the live database still
-waits for a migration: see
+Later changes are deployed when they are merged, after their migrations: see
 [Change a database](../../contributing/deploy-a-web-app.md#change-a-database).

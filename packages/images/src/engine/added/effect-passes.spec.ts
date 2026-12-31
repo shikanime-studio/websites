@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { anyPassesPlan, waysOf } from "./added-effect-fixture";
+import { anyPassesPlan, waysOf } from "../../testings/added-effect";
 import {
   drawsOf,
   furthest,

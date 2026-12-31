@@ -325,9 +325,9 @@ export const messages: Catalogs<Word> = {
     "lost.home": "Retour au sanctuaire",
   },
   ja: {
-    title: "Hakurei | 幻想郷のオンラインタクティクスRPG",
+    title: "Hakurei | 幻想郷のオンラインタクティクス RPG",
     description:
-      "スペルカードの名前が消えていく。みんなで一つの幻想郷を歩き、ターン制の弾幕で決闘する、制作中の東方Project二次創作ゲームです。",
+      "スペルカードの名前が消えていく。みんなで一つの幻想郷を歩き、ターン制の弾幕で決闘する、制作中の東方 Project 二次創作ゲームです。",
     sections: "セクション",
     "nav.cards": "カード",
     "nav.duel": "決闘",
@@ -336,9 +336,9 @@ export const messages: Catalogs<Word> = {
     code: "コードを見る",
 
     "gate.lede":
-      "みんなで一つの幻想郷を歩く、オンラインタクティクスRPG。弾幕はターン制で。",
+      "みんなで一つの幻想郷を歩く、オンラインタクティクス RPG。弾幕はターン制で。",
     "gate.state": "制作中です。まだ公開していません。",
-    "gate.play": "1ターン遊ぶ",
+    "gate.play": "1 ターン遊ぶ",
     "gate.premise":
       "あなたは博麗神社の記録係。今朝、スペルカードから名前が消えていた。",
 
@@ -353,8 +353,8 @@ export const messages: Catalogs<Word> = {
     "cards.all": "四枚とも戻りました。幻想郷の残りも待っています。",
     "card.reimu": "夢想封印",
     // A name may only break where its second word starts.
-    "card.marisa": "マスター\u200Bスパーク",
-    "card.cirno": "アイシクル\u200Bフォール",
+    "card.marisa": "マスター\u{200B}スパーク",
+    "card.cirno": "アイシクル\u{200B}フォール",
     "card.remilia": "ブラド・ツェペシュの呪い",
     "who.reimu": "霊夢",
     "who.marisa": "魔理沙",
@@ -364,16 +364,16 @@ export const messages: Catalogs<Word> = {
     "duel.title": "じっくり考える弾幕",
     "duel.text":
       "レミリアがカードを宣言しました。彼女の番が来ると、印のついたマスにいる者に当たります。あなたは霊夢。いまはあなたの番です。",
-    "duel.board": "盤面。矢印キーで霊夢が動き、Enterでターンを終えます。",
+    "duel.board": "盤面。矢印キーで霊夢が動き、Enter でターンを終えます。",
     "duel.how": "マスをクリックするか、矢印キーで動きます。",
     "duel.ap": "行動力",
     "duel.mp": "歩",
     "duel.cast": "夢想封印を使う",
-    "duel.cost": "行動力3",
+    "duel.cost": "行動力 3",
     "duel.end": "ターンを終える",
     "duel.again": "別の答えを試す",
     "duel.cracked": "カードにひびが入りました。もう一度で壊れます。",
-    "duel.far": "夢想封印が届きません。4マス以内に近づいてください。",
+    "duel.far": "夢想封印が届きません。4 マス以内に近づいてください。",
     "duel.answers": "答え方は四つ",
     "answer.left": "離れる",
     "answer.left.rule": "彼女の番が来る前に、印の外へ出る。",
@@ -381,17 +381,17 @@ export const messages: Catalogs<Word> = {
       "カードは誰もいない床に当たりました。レミリアいわく、わざと外したそうです。",
     "answer.grazed": "かすめる",
     "answer.grazed.rule":
-      "印のすぐ隣で止まる。グレイズすると、次のターンの行動力が1増えます。",
+      "印のすぐ隣で止まる。グレイズすると、次のターンの行動力が 1 増えます。",
     "answer.grazed.said":
-      "風を感じるほどの近さ。次のターンは行動力が1多く始まります。",
+      "風を感じるほどの近さ。次のターンは行動力が 1 多く始まります。",
     "answer.broken": "壊す",
     "answer.broken.rule": "体力の五分の一を削ると、カードは崩れます。",
     "answer.broken.said":
       "カードは彼女の手の中で崩れました。古いカードだったそうです。",
     "answer.hit": "動かない",
-    "answer.hit.rule": "17ダメージを受けて、その場に残る。",
+    "answer.hit.rule": "17 ダメージを受けて、その場に残る。",
     "answer.hit.said":
-      "17ダメージ。決まりにより、誰も怪我はしません。腹が立つだけです。",
+      "17 ダメージ。決まりにより、誰も怪我はしません。腹が立つだけです。",
     "duel.note":
       "ルールはゲームのまま、盤面だけ小さくしました。本当の決闘では、自分で選んだカードで二人を動かします。",
 
@@ -458,11 +458,11 @@ export const messages: Catalogs<Word> = {
 
     "closing.title": "門はまだ開いていません",
     "closing.text":
-      "いまはダウンロードできるものはありません。Hakureiは公開の場で作っています。コードを読むことも、成長を追うことも、自分で動かすこともできます。",
-    "closing.follow": "GitHubで追いかける",
-    "closing.touhou": "東方Project公式ニュース",
+      "いまはダウンロードできるものはありません。Hakurei は公開の場で作っています。コードを読むことも、成長を追うことも、自分で動かすこともできます。",
+    "closing.follow": "GitHub で追いかける",
+    "closing.touhou": "東方 Project 公式ニュース",
     "closing.fan":
-      "Hakureiは非公式の二次創作です。東方Projectの世界と登場人物は、ZUN氏と上海アリス幻樂団によるものです。",
+      "Hakurei は非公式の二次創作です。東方 Project の世界と登場人物は、ZUN 氏と上海アリス幻樂団によるものです。",
     "closing.studio": "制作 Shikanime Studio",
 
     "lost.title": "名前のないページ",

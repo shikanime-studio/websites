@@ -11,6 +11,9 @@ const without = [
   "StudioWrittenHead",
   "StudioThemeColor",
   "StudioApps",
+  "StudioSearchKey",
+  "StudioSearchLine",
+  "StudioSkip",
   "AssistantIcon",
   "BellIcon",
   "GuideIcon",
@@ -34,7 +37,7 @@ const asked = (kind: string) =>
   );
 
 const main = entriesOf("design").filter(({ specifier }) =>
-  /\/(?:design|settings)$/.test(specifier),
+  /\/(?:design|graph|settings|tiles)$/.test(specifier),
 );
 
 describe("the design system", () => {

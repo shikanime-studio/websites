@@ -48,8 +48,6 @@ export const sorties = sqliteTable(
   {
     id: text("id").primaryKey().$defaultFn(newId),
     title: text("title").notNull(),
-    /** Notes from before 2027. Nothing reads them, nor writes them any more. */
-    description: text("description"),
     status: text("status", { enum: KEPT_STATUSES })
       .notNull()
       .default("requested"),

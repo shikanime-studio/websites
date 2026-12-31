@@ -1,29 +1,30 @@
+import type { Part } from "@shikanime-studio/design/tiles/grid";
+import type { GridChange } from "@shikanime-studio/design/tiles/grid-changes";
 import type { SavedLayout, Settings } from "../settings";
-import type { Axis, Part, Spot, StoredPart } from "./grid";
 import type { Panel } from "./panel-atoms";
 import type { ReadyLayout } from "./ready-layouts";
+import type { StoredPart } from "./stored-grid";
 import type { EditGroup } from "./workspaces";
+import {
+  complete,
+  frontOf,
+  mend,
+  previewPart,
+  spaceOf,
+  succeed,
+} from "@shikanime-studio/design/tiles/grid";
+import {
+  changeGrid,
+  holderOf,
+} from "@shikanime-studio/design/tiles/grid-changes";
 import { Equal } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
 import { placesAtom } from "../plugins/plugin-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
-import {
-  complete,
-  fold,
-  fromStored,
-  frontOf,
-  mend,
-  previewPart,
-  put,
-  resize,
-  reveal,
-  spaceOf,
-  succeed,
-  take,
-} from "./grid";
 import { allPanelsAtom } from "./group-atoms";
 import { isIn } from "./panels";
 import { readyLayouts } from "./ready-layouts";
+import { fromStored } from "./stored-grid";
 import { frameToolAtom } from "./workspace-atoms";
 
 const inPlace = (panels: readonly Panel[], place: string): readonly Panel[] =>
@@ -43,35 +44,8 @@ export function gridOf(
   return whole(grids?.[place] ?? previewPart, here);
 }
 
-/** The panel that a panel is seen in: itself, unless it is within another. */
-export const holderOf = (
-  grid: Part,
-  { id, within }: { readonly id: string; readonly within?: string },
-): string => (within !== undefined && !spaceOf(grid, id) ? within : id);
-
 export type LayoutAction = { readonly place: string } & (
-  | {
-      readonly _tag: "fold";
-      readonly ids: readonly string[];
-      readonly isFolded: boolean;
-    }
-  /** Have a panel seen, or the one that it is within. */
-  | { readonly _tag: "reveal"; readonly id: string }
-  /** To a space that they share from then on. */
-  | {
-      readonly _tag: "move";
-      readonly ids: readonly string[];
-      readonly spot: Spot;
-    }
-  | {
-      readonly _tag: "resize";
-      readonly ids: readonly string[];
-      readonly axis: Axis;
-      readonly size: number;
-      /** The panels that there are to see, as those that are resized are. */
-      readonly seen: readonly string[];
-    }
-  | { readonly _tag: "putBack"; readonly id: string }
+  | GridChange
   | { readonly _tag: "reset" }
   /** Go back to a layout that was saved. */
   | { readonly _tag: "use"; readonly name: string }
@@ -98,21 +72,6 @@ function change(
   saved: readonly SavedLayout[],
 ): Part {
   switch (action._tag) {
-    case "fold":
-      return fold(grid, action.ids, action.isFolded);
-    case "reveal": {
-      const sought = panels.find(({ id }) => id === action.id);
-      return sought ? reveal(grid, holderOf(grid, sought)) : grid;
-    }
-    case "move":
-      return put(grid, action.ids, action.spot);
-    case "resize":
-      return resize(grid, action, (id) => action.seen.includes(id));
-    case "putBack": {
-      const host = panels.find(({ id }) => id === action.id)?.within;
-      const without = take(grid, [action.id]);
-      return host === undefined ? without : reveal(without, host);
-    }
     case "reset":
       return previewPart;
     case "use": {
@@ -125,6 +84,8 @@ function change(
           ({ id, place }) => id === action.id && place === action.place,
         )?.grid ?? grid
       );
+    default:
+      return changeGrid(grid, action, panels);
   }
 }
 

@@ -1,8 +1,8 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyJpeg, readNotes } from "../testings/jpeg";
 import { withGainMap } from "./gain-map";
 import { profileSegment } from "./jpeg";
-import { anyJpeg, readNotes } from "./jpeg-fixture";
 
 const latin = (bytes: Uint8Array) => String.fromCharCode(...bytes);
 

@@ -3,6 +3,7 @@ import type { Overlay, PeopleMask } from "../graph/overlay";
 import type { FoundPeople, Outline, Sought } from "../graph/people";
 import type { Size } from "./framing";
 import type { PhotoReader } from "./lens";
+import type { MaskLayer } from "./masks";
 import { Equal } from "effect";
 import tgpu, { common, d, std } from "typegpu";
 import {
@@ -20,6 +21,13 @@ import {
   shareOf,
   sidesLayout,
 } from "./cut-out";
+import {
+  allLayersOf,
+  createMasks,
+  layerOf,
+  MaskFormat,
+  MaskSide,
+} from "./masks";
 import { storedPlaceOf } from "./retouch";
 
 /**
@@ -34,10 +42,6 @@ import { storedPlaceOf } from "./retouch";
  * Eyes and lips are too small for the maps. They come as outlines, which are
  * drawn over what the maps say, where no hair or hand is in front of them.
  */
-
-/** Pixels of a mask along its longest side, unless the photo is smaller. */
-const MaskSide = 4096;
-const MaskFormat = "r8unorm";
 
 /** Cells of the map that a place looks at, to each side. */
 export const Reach = 3;
@@ -315,68 +319,32 @@ const isSame = (a: Shown | undefined, b: Shown): boolean =>
   a.person === b.person &&
   Equal.equals(a.parts, b.parts);
 
-/** The masks of one stack of overlays, kept for the next frame. */
-export function createPeopleStage(root: TgpuRoot) {
-  const pipeline = root.createRenderPipeline({
-    vertex: common.fullScreenTriangle,
-    fragment: peopleFragment,
-    targets: { format: MaskFormat },
-  });
-  const cutOutPipeline = root.createRenderPipeline({
-    vertex: common.fullScreenTriangle,
-    fragment: cutOutFragment,
-    targets: { format: MaskFormat },
-  });
-  const drawSides = createSidesStage(root, sidesFragment);
-  const most = {
-    operation: "max",
-    srcFactor: "one",
-    dstFactor: "one",
-  } as const;
-  const linePipeline = root.createRenderPipeline({
-    vertex: lineVertex,
-    fragment: lineFragment,
-    primitive: { topology: "triangle-strip" },
-    targets: { format: MaskFormat, blend: { color: most, alpha: most } },
-  });
-  const line = root.createBuffer(LineSchema).$usage("uniform");
-  const lineGroup = root.createBindGroup(lineLayout, { line });
+/** Tells the shaders how the photo is turned from the one that is stored. */
+function turnOf(
+  photo: PeopledPhoto,
+  people: FoundPeople,
+): d.InferInput<typeof TurnSchema> {
+  const right = storedPlaceOf(photo.quarterTurns, [1, 0.5]);
+  const down = storedPlaceOf(photo.quarterTurns, [0.5, 1]);
+  return {
+    x: d.vec2f(right[0] - 0.5, down[0] - 0.5).mul(2),
+    y: d.vec2f(right[1] - 0.5, down[1] - 0.5).mul(2),
+    cells: d.vec2f(people.width, people.height),
+    level: Math.max(0, Math.log2(photo.width / people.width)),
+  };
+}
+
+/** Gives the map of some people to what draws with it. */
+function createCovers(root: TgpuRoot) {
   const turn = root.createBuffer(TurnSchema).$usage("uniform");
   const linear = root.createSampler({
     magFilter: "linear",
     minFilter: "linear",
     mipmapFilter: "linear",
   });
-  const newMasks = ({ width, height }: Size, layers: number) =>
-    root
-      .createTexture({ size: [width, height, layers], format: MaskFormat })
-      .$usage("sampled", "render");
-  let size: Size = { width: 1, height: 1 };
-  let masks = newMasks(size, 1);
-  let shown: ReadonlyArray<Shown | undefined> = [undefined];
-
-  function drawLayer(
-    layer: number,
-    { view, people, ...sought }: Shown,
-    photo: PeopledPhoto,
-  ) {
-    const [right, down] = [
-      storedPlaceOf(photo.quarterTurns, [1, 0.5]),
-      storedPlaceOf(photo.quarterTurns, [0.5, 1]),
-    ];
-    turn.write({
-      x: d.vec2f(right[0] - 0.5, down[0] - 0.5).mul(2),
-      y: d.vec2f(right[1] - 0.5, down[1] - 0.5).mul(2),
-      cells: d.vec2f(people.width, people.height),
-      level: Math.max(0, Math.log2(photo.width / people.width)),
-    });
-    const target = {
-      view: masks.createView("render", {
-        baseArrayLayer: layer,
-        arrayLayerCount: 1,
-      }),
-    };
-    const withCover = (of: Sought, draw: (group: MapGroup) => void) => {
+  return (photo: PeopledPhoto, people: FoundPeople) => {
+    turn.write(turnOf(photo, people));
+    return (of: Sought, draw: (group: MapGroup) => void) => {
       const cover = root
         .createTexture({
           size: [people.width, people.height],
@@ -386,43 +354,125 @@ export function createPeopleStage(root: TgpuRoot) {
       cover.write(coverOfPeople(people, of));
       draw(
         root.createBindGroup(layout, {
-          ...{ turn, linear, photo: view },
+          ...{ turn, linear, photo: photo.view },
           cover: cover.createView(d.texture2d(d.f32)),
         }),
       );
       cover.destroy();
     };
+  };
+}
+
+/** Draws what a map says, finer where a mask is cut out. */
+function createMapDrawing(root: TgpuRoot) {
+  const pipelineOf = (fragment: typeof peopleFragment) =>
+    root.createRenderPipeline({
+      vertex: common.fullScreenTriangle,
+      fragment,
+      targets: { format: MaskFormat },
+    });
+  const pipeline = pipelineOf(peopleFragment);
+  const cutOutPipeline = root.createRenderPipeline({
+    vertex: common.fullScreenTriangle,
+    fragment: cutOutFragment,
+    targets: { format: MaskFormat },
+  });
+  const drawSides = createSidesStage(root, sidesFragment);
+  return (
+    view: MaskLayer,
+    group: MapGroup,
+    { width, height }: Size,
+    parts: Shown["parts"],
+  ) => {
+    if (!isCutOut(parts)) {
+      pipeline.with(group).withColorAttachment({ view }).draw(3);
+      return;
+    }
+    drawSides([width, height], group, (sides) => {
+      cutOutPipeline
+        .with(group)
+        .with(sides)
+        .withColorAttachment({ view })
+        .draw(3);
+    });
+  };
+}
+
+/** Draws outlines, over what is there or on an empty mask. */
+function createLineDrawing(root: TgpuRoot) {
+  const most = {
+    operation: "max",
+    srcFactor: "one",
+    dstFactor: "one",
+  } as const;
+  const pipeline = root.createRenderPipeline({
+    vertex: lineVertex,
+    fragment: lineFragment,
+    primitive: { topology: "triangle-strip" },
+    targets: { format: MaskFormat, blend: { color: most, alpha: most } },
+  });
+  const line = root.createBuffer(LineSchema).$usage("uniform");
+  const lineGroup = root.createBindGroup(lineLayout, { line });
+  return (
+    view: MaskLayer,
+    group: MapGroup,
+    outlines: readonly Outline[],
+    { size, isOver }: { readonly size: Size; readonly isOver: boolean },
+  ) => {
+    outlines.forEach((outline, index) => {
+      line.write(lineOf(outline, size));
+      pipeline
+        .with(group)
+        .with(lineGroup)
+        .withColorAttachment({
+          view,
+          loadOp: isOver || index > 0 ? "load" : "clear",
+        })
+        .draw(4);
+    });
+  };
+}
+
+/** Draws one mask: what the maps say, and the outlines over that. */
+function createPeopleDrawing(root: TgpuRoot) {
+  const coversOf = createCovers(root);
+  const drawMap = createMapDrawing(root);
+  const drawLines = createLineDrawing(root);
+  return (
+    layer: MaskLayer,
+    size: Size,
+    { people, person, parts }: Shown,
+    photo: PeopledPhoto,
+  ) => {
+    const sought = { person, parts };
+    const withCover = coversOf(photo, people);
     const outlines = outlinesOf(people, sought);
-    const hasMap = PhotoParts.some((part) => sought.parts.includes(part));
+    const hasMap = PhotoParts.some((part) => parts.includes(part));
     if (hasMap || outlines.length === 0) {
-      withCover(sought, (group) => {
-        if (!isCutOut(sought.parts)) {
-          pipeline.with(group).withColorAttachment(target).draw(3);
-          return;
-        }
-        drawSides([people.width, people.height], group, (sides) => {
-          cutOutPipeline
-            .with(group)
-            .with(sides)
-            .withColorAttachment(target)
-            .draw(3);
-        });
-      });
+      withCover(sought, (group) => drawMap(layer, group, people, parts));
     }
     if (outlines.length === 0) return;
-    withCover({ person: null, parts: NotInFront }, (group) => {
-      outlines.forEach((outline, index) => {
-        line.write(lineOf(outline, size));
-        linePipeline
-          .with(group)
-          .with(lineGroup)
-          .withColorAttachment({
-            ...target,
-            loadOp: hasMap || index > 0 ? "load" : "clear",
-          })
-          .draw(4);
-      });
-    });
+    withCover({ person: null, parts: NotInFront }, (group) =>
+      drawLines(layer, group, outlines, { size, isOver: hasMap }),
+    );
+  };
+}
+
+/** The masks of one stack of overlays, kept for the next frame. */
+export function createPeopleStage(root: TgpuRoot) {
+  const draw = createPeopleDrawing(root);
+  let size: Size = { width: 1, height: 1 };
+  let masks = createMasks(root, size, 1);
+  let shown: ReadonlyArray<Shown | undefined> = [undefined];
+
+  /** New masks, unless there are as many of that size. */
+  function makeRoom(photo: Size, layers: number) {
+    const fitted = fitSize(photo.width, photo.height, MaskSide);
+    if (layers <= shown.length && Equal.equals(size, fitted)) return;
+    masks.destroy();
+    size = fitted;
+    masks = createMasks(root, size, layers);
+    shown = Array.from({ length: layers }, () => undefined);
   }
 
   return {
@@ -442,21 +492,16 @@ export function createPeopleStage(root: TgpuRoot) {
           : [],
       );
       if (wanted.length > 0) {
-        const fitted = fitSize(photo.width, photo.height, MaskSide);
-        if (wanted.length > shown.length || !Equal.equals(size, fitted)) {
-          masks.destroy();
-          size = fitted;
-          masks = newMasks(size, wanted.length);
-          shown = wanted.map(() => undefined);
-        }
+        makeRoom(photo, wanted.length);
         wanted.forEach((one, layer) => {
-          if (!isSame(shown[layer], one)) drawLayer(layer, one, photo);
+          if (isSame(shown[layer], one)) return;
+          draw(layerOf(masks, layer), size, one, photo);
         });
         shown = [...wanted, ...shown.slice(wanted.length)];
       }
       let next = 0;
       return overlays.map(({ mask }) => (mask.kind === "people" ? next++ : 0));
     },
-    view: () => masks.createView(d.texture2dArray(d.f32)),
+    view: () => allLayersOf(masks),
   };
 }

@@ -6,16 +6,12 @@ import {
   GuideIcon,
   HomeIcon,
   SettingsIcon,
-  studioApps,
-  StudioMark,
-  studioSite,
 } from "@shikanime-studio/design";
 import {
   chooseLanguage,
   languages,
   useStudioWords,
 } from "@shikanime-studio/design/i18n";
-import { chooseTheme, studioThemes } from "@shikanime-studio/design/settings";
 import { Spot } from "@shikanime-studio/guide";
 import * as Pages from "@shikanime-studio/guide/pages";
 import { useNavigate } from "@tanstack/react-router";
@@ -27,6 +23,7 @@ import {
   page,
   SettingsKey,
 } from "../pointing/whereabouts";
+import { useAppEntries, useThemeEntries } from "./use-anywhere-entries";
 import { useSectionEntries } from "./use-section-entries";
 
 interface AppPages {
@@ -75,6 +72,7 @@ function useSettingEntries({ settings }: AppPages): readonly SearchEntry[] {
     ],
     settings,
   );
+  const themes = useThemeEntries();
   const choice = { group: words.settings, icon: <SettingsIcon /> };
   return [
     {
@@ -83,12 +81,7 @@ function useSettingEntries({ settings }: AppPages): readonly SearchEntry[] {
       run: () => void navigate({ href: settings }),
     },
     ...sections,
-    ...studioThemes.map((theme) => ({
-      ...{ ...choice, id: `theme:${theme}`, isSearchedOnly: true },
-      label: words.searchTheme.replace("{theme}", words[`theme.${theme}`]),
-      where: [SettingsKey],
-      run: () => chooseTheme(theme),
-    })),
+    ...themes,
     ...languages.map(({ code, label }) => ({
       ...{ ...choice, id: `language:${code}`, isSearchedOnly: true },
       label: words.searchLanguage.replace("{language}", label),
@@ -111,28 +104,12 @@ function useGuideEntries(): readonly SearchEntry[] {
   }));
 }
 
-/** The studio and its other apps, behind the name of this one. */
-function useAppEntries({ app }: AppPages): readonly SearchEntry[] {
-  const words = useStudioWords();
-  return [studioSite, ...studioApps]
-    .filter(({ name }) => name !== app)
-    .map(({ name, href }) => ({
-      ...{ id: `app:${name}`, group: words.studioApps, label: name },
-      detail: words[`purpose.${name}`],
-      icon: <StudioMark app={name} size={16} />,
-      isSearchedOnly: true,
-      leadsTo: href,
-      where: [AppsKey],
-      run: () => window.location.assign(href),
-    }));
-}
-
 /** What the search finds in every app. */
 export function useSharedEntries(app: AppPages): readonly SearchEntry[] {
   return [
     ...usePageEntries(app),
     ...useSettingEntries(app),
     ...useGuideEntries(),
-    ...useAppEntries(app),
+    ...useAppEntries(app.app),
   ];
 }

@@ -1,16 +1,18 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { usePointedBox } from "../../pointing/use-pointed-box";
 
 /**
  * Shows where a found thing is. It lies over the whole page, and under the
  * window of the search, as that opens after it.
  */
-export function Spotlight() {
+export function Spotlight({ onShown }: { onShown: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const { box, turn, state } = usePointedBox();
+  const tellShown = useEffectEvent(onShown);
   useEffect(() => {
     const layer = ref.current;
     layer?.showPopover();
+    tellShown();
     return () => layer?.hidePopover();
   }, []);
 

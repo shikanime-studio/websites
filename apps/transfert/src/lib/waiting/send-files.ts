@@ -1,13 +1,18 @@
 import { DetailsSchema } from "@shikanime-studio/transfert-sdk/details";
 import { Data, Effect, Schema } from "effect";
-import { TransferIdSchema } from "../transfert";
+import { bytesToSend, isOnDevice, TransferIdSchema } from "../transfert";
 
 /** Files to put behind a link. Their contents are kept apart: see `KeptFiles`. */
 export const SendFiles = Schema.TaggedStruct("sendFiles", {
   /** Made on the device, so that asking twice makes one link. */
   id: TransferIdSchema,
   files: Schema.Array(
-    Schema.Struct({ filename: Schema.String, size: Schema.Number }),
+    Schema.Struct({
+      filename: Schema.String,
+      size: Schema.Number,
+      /** Of a file that is in Boites, and stays there. */
+      revision: Schema.optional(Schema.String),
+    }),
   ),
   details: Schema.optional(DetailsSchema),
   /** Who gets the link by email, once the files are there. */
@@ -44,7 +49,10 @@ export interface TransferServer {
   readonly tell: (transfer: SendFilesType) => Effect.Effect<void>;
 }
 
-/** Where the contents of a transfer are, or null when they are gone. */
+/**
+ * Where the contents of a transfer are, but for the files in Boites. Null when
+ * they are gone.
+ */
 export type KeptFiles = (id: string) => Effect.Effect<readonly Blob[] | null>;
 
 /** How much of a transfer the server has. */
@@ -64,22 +72,18 @@ export const sendFiles =
   (transfer: SendFilesType): Answer<void> =>
     Effect.gen(function* () {
       const arrived = new Set(yield* server.reserve(transfer));
-      const missing = transfer.files.flatMap((_, position) =>
-        arrived.has(position) ? [] : [position],
-      );
+      const own = transfer.files
+        .map((file, position) => ({ ...file, position }))
+        .filter(isOnDevice)
+        .map((file, at) => ({ ...file, at }));
+      const missing = own.filter(({ position }) => !arrived.has(position));
       if (missing.length === 0) return yield* server.tell(transfer);
       const files = yield* kept(transfer.id);
       const { id } = transfer;
-      const totalBytes = transfer.files.reduce(
-        (sum, { size }) => sum + size,
-        0,
-      );
-      let before = transfer.files.reduce(
-        (sum, { size }, position) => sum + (arrived.has(position) ? size : 0),
-        0,
-      );
-      for (const position of missing) {
-        const file = files?.[position];
+      const totalBytes = bytesToSend(own);
+      let before = totalBytes - bytesToSend(missing);
+      for (const { position, at } of missing) {
+        const file = files?.[at];
         if (!file) return yield* new FilesRefused({ reason: "lost" });
         const tell = (bytes: number) =>
           report({

@@ -29,16 +29,33 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
-        title: "Send files you already keep in Boites",
-        text: "Press Choose from Boites and check the files you want, in any folder. Whoever gets the link gets a copy, and yours stay where they are.",
+        title: "Send more than 100 MB from your device",
+        text: "Choose your files as always, and press Get a link. Large ones go through your Boites, where they take room until the link ends. The first time, press Connect Boites.",
       },
       fr: {
-        title: "Envoyez des fichiers que vous gardez déjà dans Boites",
-        text: "Appuyez sur Choisir dans Boites et cochez les fichiers voulus, dans n'importe quel dossier. Le lien donne une copie, et les vôtres restent à leur place.",
+        title: "Envoyez plus de 100 Mo depuis votre appareil",
+        text: "Choisissez vos fichiers comme d'habitude, puis demandez un lien. Les plus lourds passent par votre Boites, où ils prennent de la place jusqu'à la fin du lien. La première fois, connectez Boites.",
       },
       ja: {
-        title: "Boites に保存したファイルを送る",
-        text: "「Boites から選ぶ」を押して、どのフォルダからでも送りたいファイルを選べます。相手に届くのはコピーで、元のファイルはそのまま残ります。",
+        title: "端末から 100 MB を超えるファイルを送れます",
+        text: "いつものようにファイルを選んでリンクを作るだけです。大きなファイルは Boites を通り、リンクが終わるまで Boites の容量を使います。初回だけ Boites への接続を許可してください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Send files of any size from Boites",
+        text: "Press Choose from Boites and check the files you want, in any folder. The link is ready at once, as nothing is uploaded again. It gives them as they are now, also if you change or delete them later.",
+      },
+      fr: {
+        title: "Envoyez des fichiers de toute taille depuis Boites",
+        text: "Appuyez sur Choisir dans Boites et cochez les fichiers voulus, dans n'importe quel dossier. Le lien est prêt aussitôt, car rien n'est envoyé de nouveau. Il les donne tels qu'ils sont maintenant, même si vous les modifiez ou les supprimez ensuite.",
+      },
+      ja: {
+        title: "Boites のファイルなら大きさを気にせず送れます",
+        text: "「Boites から選ぶ」を押して、どのフォルダからでも送りたいファイルを選べます。もう一度アップロードしないので、リンクはすぐにできます。あとで変更したり削除したりしても、相手には今の内容が届きます。",
       },
     },
     picture: {
@@ -46,7 +63,7 @@ export const changes: readonly Change[] = [
       alt: {
         en: "Two photos chosen in a folder of Boites, to send with a link",
         fr: "Deux photos choisies dans un dossier de Boites, à envoyer avec un lien",
-        ja: "リンクで送るために Boites のフォルダで選んだ2枚の写真",
+        ja: "リンクで送るために Boites のフォルダで選んだ 2 枚の写真",
       },
     },
   },
@@ -71,7 +88,7 @@ export const changes: readonly Change[] = [
       alt: {
         en: "Two people who get the link, and a third address in the field",
         fr: "Deux personnes qui reçoivent le lien, et une troisième adresse dans le champ",
-        ja: "リンクが届くふたりと、入力中の3件目のアドレス",
+        ja: "リンクが届くふたりと、入力中の 3 件目のアドレス",
       },
     },
   },
@@ -112,8 +129,8 @@ export const changes: readonly Change[] = [
         text: "Les fichiers RAW de Sony (.ARW) montrent maintenant leur image avant le téléchargement, comme ceux de Fujifilm.",
       },
       ja: {
-        title: "ソニーのRAWをページで確認",
-        text: "ソニーのRAWファイル（.ARW）も、富士フイルムのRAWと同じように、ダウンロードする前に画像を見られるようになりました。",
+        title: "ソニーの RAW をページで確認",
+        text: "ソニーの RAW ファイル（.ARW）も、富士フイルムの RAW と同じように、ダウンロードする前に画像を見られるようになりました。",
       },
     },
   },
@@ -181,7 +198,7 @@ export const changes: readonly Change[] = [
       },
       ja: {
         title: "リンクに名前や期限をつける",
-        text: "リンクに名前、メッセージ、パスワードをつけ、期限を1日、3日、7日、30日から選べます。送った後でも変更できます。ファイルやフォルダーをページにドロップすることもできます。",
+        text: "リンクに名前、メッセージ、パスワードをつけ、期限を 1 日、3 日、7 日、30 日から選べます。送った後でも変更できます。ファイルやフォルダーをページにドロップすることもできます。",
       },
     },
     picture: {

@@ -5,30 +5,30 @@ jobs:
     if: ${{ needs['setup-checks-jobs'].outputs.continue == 'true' }}
     name: Checks
     needs:
-    - setup-checks-jobs
+      - setup-checks-jobs
     runs-on: ${{ matrix.runner }}
     steps:
-    - continue-on-error: true
-      id: createGithubAppToken
-      uses: actions/create-github-app-token@v3
-      with:
-        client-id: ${{ vars.OPERATOR_APP_CLIENT_ID }}
-        permission-contents: read
-        private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
-    - uses: shikanime-labs/actions/nix/setup@v9
-      with:
-        cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
-        cachix-name: ${{ inputs['cachix-name'] }}
-        github-token: ${{ steps.createGithubAppToken.outputs.token || 
-          secrets.GITHUB_TOKEN }}
-    - uses: shikanime-labs/actions/checkout@v9
-      with:
-        github-token: ${{ steps.createGithubAppToken.outputs.token || 
-          secrets.GITHUB_TOKEN }}
-    - name: Run flake check
-      run: nix flake check --accept-flake-config --no-pure-eval --system "${{ 
-        matrix.system }}"
-      shell: bash
+      - continue-on-error: true
+        id: createGithubAppToken
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.OPERATOR_APP_CLIENT_ID }}
+          permission-contents: read
+          private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
+      - uses: shikanime-labs/actions/nix/setup@v9
+        with:
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          cachix-name: ${{ inputs['cachix-name'] }}
+          github-token: ${{ steps.createGithubAppToken.outputs.token ||
+            secrets.GITHUB_TOKEN }}
+      - uses: shikanime-labs/actions/checkout@v9
+        with:
+          github-token: ${{ steps.createGithubAppToken.outputs.token ||
+            secrets.GITHUB_TOKEN }}
+      - name: Run flake check
+        run: nix flake check --accept-flake-config --no-pure-eval --system "${{
+          matrix.system }}"
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
@@ -37,35 +37,35 @@ jobs:
     if: ${{ needs['setup-packages-jobs'].outputs.continue == 'true' }}
     name: Packages
     needs:
-    - setup-packages-jobs
+      - setup-packages-jobs
     permissions:
       contents: read
       packages: write
     runs-on: ${{ matrix.runner }}
     steps:
-    - continue-on-error: true
-      id: createGithubAppToken
-      uses: actions/create-github-app-token@v3
-      with:
-        client-id: ${{ vars.OPERATOR_APP_CLIENT_ID }}
-        permission-contents: read
-        private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
-    - uses: shikanime-labs/actions/nix/setup@v9
-      with:
-        cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
-        cachix-name: ${{ inputs['cachix-name'] }}
-        github-token: ${{ steps.createGithubAppToken.outputs.token || 
-          secrets.GITHUB_TOKEN }}
-    - uses: shikanime-labs/actions/checkout@v9
-      with:
-        github-token: ${{ steps.createGithubAppToken.outputs.token || 
-          secrets.GITHUB_TOKEN }}
-    - id: direnv
-      uses: shikanime-labs/actions/direnv@v9
-    - uses: shikanime-labs/actions/nix/integration@v9
-      with:
-        name: ${{ matrix.name }}
-        system: ${{ matrix.system }}
+      - continue-on-error: true
+        id: createGithubAppToken
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.OPERATOR_APP_CLIENT_ID }}
+          permission-contents: read
+          private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
+      - uses: shikanime-labs/actions/nix/setup@v9
+        with:
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          cachix-name: ${{ inputs['cachix-name'] }}
+          github-token: ${{ steps.createGithubAppToken.outputs.token ||
+            secrets.GITHUB_TOKEN }}
+      - uses: shikanime-labs/actions/checkout@v9
+        with:
+          github-token: ${{ steps.createGithubAppToken.outputs.token ||
+            secrets.GITHUB_TOKEN }}
+      - id: direnv
+        uses: shikanime-labs/actions/direnv@v9
+      - uses: shikanime-labs/actions/nix/integration@v9
+        with:
+          name: ${{ matrix.name }}
+          system: ${{ matrix.system }}
     strategy:
       fail-fast: false
       matrix:
@@ -77,55 +77,55 @@ jobs:
       matrix: ${{ steps.setup-checks-jobs.outputs.matrix }}
     runs-on: ubuntu-latest
     steps:
-    - continue-on-error: true
-      id: createGithubAppToken
-      uses: actions/create-github-app-token@v3
-      with:
-        client-id: ${{ vars.OPERATOR_APP_CLIENT_ID }}
-        permission-contents: read
-        private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
-    - uses: shikanime-labs/actions/nix/setup@v9
-      with:
-        github-token: ${{ steps.createGithubAppToken.outputs.token || 
-          secrets.GITHUB_TOKEN }}
-    - uses: shikanime-labs/actions/checkout@v9
-      with:
-        github-token: ${{ steps.createGithubAppToken.outputs.token || 
-          secrets.GITHUB_TOKEN }}
-    - id: setup-checks-jobs
-      uses: shikanime-labs/actions/nix/setup-checks-jobs@v9
+      - continue-on-error: true
+        id: createGithubAppToken
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.OPERATOR_APP_CLIENT_ID }}
+          permission-contents: read
+          private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
+      - uses: shikanime-labs/actions/nix/setup@v9
+        with:
+          github-token: ${{ steps.createGithubAppToken.outputs.token ||
+            secrets.GITHUB_TOKEN }}
+      - uses: shikanime-labs/actions/checkout@v9
+        with:
+          github-token: ${{ steps.createGithubAppToken.outputs.token ||
+            secrets.GITHUB_TOKEN }}
+      - id: setup-checks-jobs
+        uses: shikanime-labs/actions/nix/setup-checks-jobs@v9
   setup-packages-jobs:
     name: Setup Packages Jobs
     needs:
-    - checks
+      - checks
     outputs:
       continue: ${{ steps.setup-packages-jobs.outputs.continue }}
       matrix: ${{ steps.setup-packages-jobs.outputs.matrix }}
     runs-on: ubuntu-latest
     steps:
-    - continue-on-error: true
-      id: createGithubAppToken
-      uses: actions/create-github-app-token@v3
-      with:
-        client-id: ${{ vars.OPERATOR_APP_CLIENT_ID }}
-        permission-contents: read
-        private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
-    - uses: shikanime-labs/actions/nix/setup@v9
-      with:
-        github-token: ${{ steps.createGithubAppToken.outputs.token || 
-          secrets.GITHUB_TOKEN }}
-    - uses: shikanime-labs/actions/checkout@v9
-      with:
-        github-token: ${{ steps.createGithubAppToken.outputs.token || 
-          secrets.GITHUB_TOKEN }}
-    - id: setup-packages-jobs
-      uses: shikanime-labs/actions/nix/setup-packages-jobs@v9
+      - continue-on-error: true
+        id: createGithubAppToken
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.OPERATOR_APP_CLIENT_ID }}
+          permission-contents: read
+          private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
+      - uses: shikanime-labs/actions/nix/setup@v9
+        with:
+          github-token: ${{ steps.createGithubAppToken.outputs.token ||
+            secrets.GITHUB_TOKEN }}
+      - uses: shikanime-labs/actions/checkout@v9
+        with:
+          github-token: ${{ steps.createGithubAppToken.outputs.token ||
+            secrets.GITHUB_TOKEN }}
+      - id: setup-packages-jobs
+        uses: shikanime-labs/actions/nix/setup-packages-jobs@v9
 name: Nix
-'on':
+"on":
   workflow_call:
     inputs:
       cachix-name:
-        default: ''
+        default: ""
         type: string
     secrets:
       CACHIX_AUTH_TOKEN:
@@ -135,7 +135,7 @@ name: Nix
   workflow_dispatch:
     inputs:
       cachix-name:
-        default: ''
+        default: ""
         description: Cachix cache name
         type: string
 permissions:

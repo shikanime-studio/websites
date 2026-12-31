@@ -108,11 +108,14 @@ export interface TiffPicture<E> {
 /** Places in a file are numbers of 32 bits. */
 const MostBytes = 2 ** 32 - 1;
 
-export const encodeTiff = Effect.fnUntraced(function* <E>(
-  picture: TiffPicture<E>,
-): Effect.fn.Return<Blob, E | TooManyPixels> {
-  const { width, height, depth, channels, rows, profile, tags } = picture;
-  const { layers, notes } = picture;
+/** The rows of a picture, packed, with how many are in each strip. */
+const stripsOf = Effect.fnUntraced(function* <E>({
+  width,
+  height,
+  depth,
+  channels,
+  rows,
+}: TiffPicture<E>) {
   const rowBytes = (width * channels * depth) / 8;
   let rowsEach = height;
   const strips = yield* rows.pipe(
@@ -126,38 +129,37 @@ export const encodeTiff = Effect.fnUntraced(function* <E>(
     }),
     Streams.runCollect,
   );
+  return { rowsEach, strips };
+});
 
-  let next = Header;
-  const padded = strips.map((strip) =>
-    concat(strip, new Uint8Array(strip.length % 2)),
-  );
-  const places = padded.map(({ length }) => {
-    const at = next;
-    next += length;
+/** Where each of these is in the file, one behind the other, and the end. */
+function placesFrom(start: number, parts: readonly Uint8Array[]) {
+  let end = start;
+  const places = parts.map(({ length }) => {
+    const at = end;
+    end += length;
     return at;
   });
-  const layersAt = next;
-  next += layers ? layers.size + (layers.size % 2) : 0;
+  return { places, end };
+}
+
+const even = (size: number): number => size + (size % 2);
+
+/** What says how the colors are to be read. */
+const colorEntries = ({
+  depth,
+  channels,
+  profile,
+}: Pick<
+  TiffPicture<never>,
+  "depth" | "channels" | "profile"
+>): readonly Entry[] => {
   const each = Array.from({ length: channels }, () => depth);
-  const software = latin("Fade\0");
-  const { main, details } = splitTags(tags);
-  const entriesWith = (notesAt: number): readonly Entry[] => [
-    ...main,
-    longs(Tag.width, width),
-    longs(Tag.height, height),
+  return [
     shorts(Tag.depth, ...each),
-    shorts(Tag.compression, Zip),
     // Red, green and blue.
     shorts(Tag.colors, 2),
-    longs(Tag.places, ...places),
     shorts(Tag.channels, channels),
-    longs(Tag.rowsEach, rowsEach),
-    longs(Tag.sizes, ...strips.map(({ length }) => length)),
-    shorts(Tag.planes, 1),
-    {
-      ...{ tagId: Tag.software, type: AsciiExifType },
-      ...{ bytes: software, count: software.length },
-    },
     shorts(Tag.predictor, depth === 32 ? 3 : 2),
     shorts(Tag.numbers, ...each.map(() => (depth === 32 ? 3 : 1))),
     {
@@ -166,6 +168,20 @@ export const encodeTiff = Effect.fnUntraced(function* <E>(
     },
     // The colors are not made darker where the photo can be seen through.
     ...(channels === 4 ? [shorts(Tag.opacity, 2)] : []),
+  ];
+};
+
+/** What goes with the picture: who made it, notes, and its layers. */
+const extraEntries = (
+  { layers, notes }: Pick<TiffPicture<never>, "layers" | "notes">,
+  { layersAt, notesAt }: { layersAt: number; notesAt: number },
+): readonly Entry[] => {
+  const software = latin("Fade\0");
+  return [
+    {
+      ...{ tagId: Tag.software, type: AsciiExifType },
+      ...{ bytes: software, count: software.length },
+    },
     ...(notes
       ? [
           {
@@ -183,26 +199,56 @@ export const encodeTiff = Effect.fnUntraced(function* <E>(
         ]
       : []),
   ];
-  const directoriesWith = (notesAt: number): Bytes => {
-    const entries = entriesWith(notesAt);
-    if (details.length === 0) return concat(layOut(entries, next));
-    const withExif = (at: number) =>
-      layOut([...entries, longs(ExifOffsetTagId, at)], next);
-    const exifAt = next + withExif(0).length;
-    return concat(withExif(exifAt), layOut(details, exifAt));
-  };
+};
+
+/** The directory at `at`, and the one with the details of the photo behind. */
+function directoriesAt(
+  at: number,
+  entries: readonly Entry[],
+  details: readonly Entry[],
+): Bytes {
+  if (details.length === 0) return concat(layOut(entries, at));
+  const linkTo = (place: number) => [...entries, longs(ExifOffsetTagId, place)];
+  const exifAt = at + layOut(linkTo(0), at).length;
+  return concat(layOut(linkTo(exifAt), at), layOut(details, exifAt));
+}
+
+export const encodeTiff = Effect.fnUntraced(function* <E>(
+  picture: TiffPicture<E>,
+): Effect.fn.Return<Blob, E | TooManyPixels> {
+  const { width, height, tags, layers, notes } = picture;
+  const { rowsEach, strips } = yield* stripsOf(picture);
+  const padded = strips.map((strip) =>
+    concat(strip, new Uint8Array(strip.length % 2)),
+  );
+  const { places, end: layersAt } = placesFrom(Header, padded);
+  const directoryAt = layersAt + (layers ? even(layers.size) : 0);
+  const { main, details } = splitTags(tags);
+  const entriesWith = (notesAt: number): readonly Entry[] => [
+    ...main,
+    longs(Tag.width, width),
+    longs(Tag.height, height),
+    shorts(Tag.compression, Zip),
+    longs(Tag.places, ...places),
+    longs(Tag.rowsEach, rowsEach),
+    longs(Tag.sizes, ...strips.map(({ length }) => length)),
+    shorts(Tag.planes, 1),
+    ...colorEntries(picture),
+    ...extraEntries(picture, { layersAt, notesAt }),
+  ];
+  const directoriesWith = (notesAt: number) =>
+    directoriesAt(directoryAt, entriesWith(notesAt), details);
   // Where the notes are changes no length.
-  const notesAt = next + directoriesWith(0).length;
-  const directories = directoriesWith(notesAt);
+  const notesAt = directoryAt + directoriesWith(0).length;
   if (notesAt + (notes?.length ?? 0) > MostBytes) {
     return yield* new TooManyPixels();
   }
   return new Blob(
     [
-      concat(latin("MM"), u16(42), u32(next)),
+      concat(latin("MM"), u16(42), u32(directoryAt)),
       ...padded,
       ...(layers ? [layers, new Uint8Array(layers.size % 2)] : []),
-      directories,
+      directoriesWith(notesAt),
       ...(notes ? [notes] : []),
     ],
     { type: "image/tiff" },

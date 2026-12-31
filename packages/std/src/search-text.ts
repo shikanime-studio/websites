@@ -1,5 +1,5 @@
 const Separators = /[\s:,、]+/;
-/** Only these: the marks of Japanese make other letters, as in か and が. */
+/** Only these: the marks of Japanese make other letters: か is not が，for one. */
 const Accents = /[\u0300-\u036F]/g;
 
 /** Without accents and capitals, and with the wide digits of Japanese as ours. */

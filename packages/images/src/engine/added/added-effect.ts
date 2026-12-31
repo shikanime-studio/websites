@@ -198,7 +198,8 @@ function createDrawings(root: TgpuRoot, { width, height }: Size) {
   };
 }
 
-const createPass = (effect: AddedEffect) => (root: TgpuRoot) => {
+/** The shaders of an effect, and the places that they read from. */
+function createShaders(root: TgpuRoot, effect: AddedEffect) {
   const { device } = root;
   const names = Object.keys(effect.declaration.sliders);
   const plan = planOf(effect);
@@ -206,12 +207,11 @@ const createPass = (effect: AddedEffect) => (root: TgpuRoot) => {
   const passNames = plan.passes.map(({ name }) => name);
   const layout = effectLayoutOf(names);
   const passesLayout = passesLayoutOf(passNames);
-  const isSingle = passNames.length === 0;
   // With places of our own, a shader that asks for others does not start.
   const pipelineLayout = device.createPipelineLayout({
     bindGroupLayouts: [
       root.unwrap(layout),
-      ...(isSingle ? [] : [root.unwrap(passesLayout)]),
+      ...(passNames.length === 0 ? [] : [root.unwrap(passesLayout)]),
     ],
   });
   // However often it draws, a pixel takes no longer than that of one pass may.
@@ -229,65 +229,108 @@ const createPass = (effect: AddedEffect) => (root: TgpuRoot) => {
       .filter(({ name }) => steps.some((step) => step.name === name))
       .map(({ name, code }) => [name, pipelineOf(code)]),
   );
+  return { names, steps, passNames, layout, passesLayout, last, pipelines };
+}
+type Shaders = ReturnType<typeof createShaders>;
+
+type EffectPass = PassInput<PassPlugin["params"]>;
+/** What each pass of an effect has drawn, as long as another one reads it. */
+type Kept = ReadonlyMap<string, WorkingTexture>;
+
+/** Lets a shader draw every tile of a picture, reading from some groups. */
+function dispatch(
+  { device }: TgpuRoot,
+  pipeline: GPUComputePipeline,
+  groups: readonly GPUBindGroup[],
+  { width, height }: Size,
+) {
+  const encoder = device.createCommandEncoder();
+  const computing = encoder.beginComputePass();
+  computing.setPipeline(pipeline);
+  groups.forEach((group, at) => computing.setBindGroup(at, group));
+  computing.dispatchWorkgroups(
+    Math.ceil(width / EffectTile),
+    Math.ceil(height / EffectTile),
+  );
+  computing.end();
+  // Each on its own: they share the buffer that says which round it is.
+  device.queue.submit([encoder.finish()]);
+}
+
+const paramsInShader = (
+  names: readonly string[],
+  values: EffectPass["params"],
+) =>
+  Object.fromEntries(
+    names.map((name) => [paramInShader(name), values[name] ?? 0]),
+  );
+
+/** Runs one shader over the whole picture. */
+function createRunner(
+  root: TgpuRoot,
+  { names, passNames, layout, passesLayout }: Shaders,
+) {
   const drawing = root.createBuffer(DrawingSchema).$usage("uniform");
   const params = root.createBuffer(paramsSchemaOf(names)).$usage("uniform");
 
-  return (pass: PassInput<PassPlugin["params"]>) => {
-    const { input, output, width, height, frame, origin } = pass;
-    params.write(
+  /** In place of what a pass can't read is the photo. */
+  const passesGroup = (input: WorkingTexture, kept: Kept) =>
+    root.createBindGroup(
+      passesLayout,
       Object.fromEntries(
-        names.map((name) => [paramInShader(name), pass.params[name] ?? 0]),
-      ),
-    );
-    const drawings = createDrawings(root, { width, height });
-    const kept = new Map<string, WorkingTexture>();
-
-    const draw = (
-      pipeline: GPUComputePipeline,
-      target: WorkingTexture,
-      round = 0,
-    ) => {
-      drawing.write({
-        size: d.vec2f(frame.width, frame.height),
-        origin: d.vec2f(origin.x, origin.y),
-        ...{ unit: unitOf(pass.photo), round },
-      });
-      const group = root.createBindGroup(layout, {
-        ...{ drawing, params },
-        source: input.createView(d.texture2d(d.f32)),
-        target: target.createView(
-          d.textureStorage2d(WorkingFormat, "write-only"),
-        ),
-      });
-      const encoder = device.createCommandEncoder();
-      const run = encoder.beginComputePass();
-      run.setPipeline(pipeline);
-      run.setBindGroup(0, root.unwrap(group));
-      if (!isSingle) {
-        // In place of what a pass can't read is the photo.
-        const read = passNames.map((name) => [
+        passNames.map((name) => [
           passInShader(name),
           (kept.get(name) ?? input).createView(d.texture2d(d.f32)),
-        ]);
-        const group = root.createBindGroup(
-          passesLayout,
-          Object.fromEntries(read),
-        );
-        run.setBindGroup(1, root.unwrap(group));
-      }
-      run.dispatchWorkgroups(
-        Math.ceil(width / EffectTile),
-        Math.ceil(height / EffectTile),
-      );
-      run.end();
-      // Each on its own: they share the buffer that says which round it is.
-      device.queue.submit([encoder.finish()]);
-    };
+        ]),
+      ),
+    );
+  const groupOf = (input: WorkingTexture, target: WorkingTexture) =>
+    root.createBindGroup(layout, {
+      ...{ drawing, params },
+      source: input.createView(d.texture2d(d.f32)),
+      target: target.createView(
+        d.textureStorage2d(WorkingFormat, "write-only"),
+      ),
+    });
 
+  const run = (
+    { input, frame, origin, photo, ...size }: EffectPass,
+    kept: Kept,
+    pipeline: GPUComputePipeline,
+    target: WorkingTexture,
+    round = 0,
+  ) => {
+    drawing.write({
+      size: d.vec2f(frame.width, frame.height),
+      origin: d.vec2f(origin.x, origin.y),
+      ...{ unit: unitOf(photo), round },
+    });
+    const passes =
+      passNames.length === 0 ? [] : [root.unwrap(passesGroup(input, kept))];
+    const groups = [root.unwrap(groupOf(input, target)), ...passes];
+    dispatch(root, pipeline, groups, size);
+  };
+
+  return {
+    run,
+    setParams: (values: EffectPass["params"]) =>
+      params.write(paramsInShader(names, values)),
+  };
+}
+
+const createPass = (effect: AddedEffect) => (root: TgpuRoot) => {
+  const shaders = createShaders(root, effect);
+  const { steps, last, pipelines } = shaders;
+  const { run, setParams } = createRunner(root, shaders);
+
+  return (pass: EffectPass) => {
+    setParams(pass.params);
+    const drawings = createDrawings(root, pass);
+    const kept = new Map<string, WorkingTexture>();
     const drawStep = ({ name, times, done }: PassStep) => {
       for (let round = 0; round < times; round++) {
         const target = drawings.take();
-        draw(pipelines.get(name)!, target, round);
+        run(pass, kept, pipelines.get(name)!, target, round);
         const before = kept.get(name);
         if (before) drawings.release(before);
         kept.set(name, target);
@@ -298,7 +341,7 @@ const createPass = (effect: AddedEffect) => (root: TgpuRoot) => {
       }
     };
     steps.forEach(drawStep);
-    draw(last, output);
+    run(pass, kept, last, pass.output);
     drawings.destroy();
   };
 };

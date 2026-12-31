@@ -23,6 +23,8 @@ export interface AppBuildsProps extends AppBuild {
   /** The name of the Worker, which has to be there already. */
   readonly app: string;
   readonly repository: Repository;
+  /** What it holds is online. Other branches start no build. */
+  readonly branch: string;
   /** The name of the token that builds deploy with, as Cloudflare lists it. */
   readonly buildToken: string;
   /**
@@ -43,8 +45,8 @@ export interface AppBuildsAttributes {
 const TypeId = "Studio.AppBuilds" as const;
 
 /**
- * Has Cloudflare build and deploy an app after each merge to `main`. Alchemy has
- * no resource for it, so this one calls the same API as the dashboard.
+ * Has Cloudflare build and deploy an app after each push to a branch. Alchemy
+ * has no resource for it, so this one calls the same API as the dashboard.
  *
  * Other branches start no build: they would use up the free minutes.
  */
@@ -80,8 +82,9 @@ const scriptTagOf = Effect.fn(function* (accountId: string, app: string) {
 const triggersOf = (accountId: string, externalScriptId: string) =>
   builds.listTriggers({ accountId, externalScriptId });
 
-const isForMain = ({ branchIncludes }: ListTriggersResultItem) =>
-  branchIncludes?.includes("main") ?? false;
+/** The builds that go live, and not those of every other branch. */
+const goesLive = ({ branchIncludes }: ListTriggersResultItem) =>
+  branchIncludes?.some((branch) => branch !== "*") ?? false;
 
 const tokenOf = Effect.fn(function* (accountId: string, name: string) {
   const tokens = yield* builds.listTokens({ accountId, perPage: 100 });
@@ -128,8 +131,8 @@ const missingOf = Effect.fn(function* (
 });
 
 const settingsOf = (news: AppBuildsProps) => ({
-  triggerName: `${news.app} from main`,
-  branchIncludes: ["main"],
+  triggerName: `${news.app} from ${news.branch}`,
+  branchIncludes: [news.branch],
   branchExcludes: [],
   buildCachingEnabled: true,
   buildCommand: news.buildCommand,
@@ -172,7 +175,7 @@ export const AppBuildsProvider = () =>
       if (app === undefined) return undefined;
       const scriptTag = yield* scriptTagOf(accountId, app);
       const triggers = yield* triggersOf(accountId, scriptTag);
-      const triggerUuid = triggers.find(isForMain)?.triggerUuid;
+      const triggerUuid = triggers.find(goesLive)?.triggerUuid;
       if (!triggerUuid) return undefined;
       // Shown by a plan, before builds that were set up by hand are taken over.
       if (!output)
@@ -188,7 +191,7 @@ export const AppBuildsProvider = () =>
       const accountId = yield* accountOf;
       const scriptTag = yield* scriptTagOf(accountId, news.app);
       const triggers = yield* triggersOf(accountId, scriptTag);
-      const live = triggers.find(isForMain)?.triggerUuid ?? undefined;
+      const live = triggers.find(goesLive)?.triggerUuid ?? undefined;
       const missing = yield* missingOf(accountId, live, news.variables);
       const triggerUuid = yield* save(accountId, scriptTag, live, news);
       if (Object.keys(missing).length > 0)

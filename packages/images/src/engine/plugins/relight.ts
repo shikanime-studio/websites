@@ -1,5 +1,5 @@
 import type { TgpuRoot } from "typegpu";
-import type { WorkingTexture } from "../plugin";
+import type { PassInput } from "../plugin";
 import tgpu, { common, d, std } from "typegpu";
 import { hueColor } from "../color-math";
 import { definePassPlugin, WorkingFormat } from "../plugin";
@@ -192,65 +192,121 @@ export const shineLamp = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(({
   return d.vec4f(inLight(texel.xyz, light), texel.w);
 });
 
+const pipelineOf = (root: TgpuRoot, fragment: typeof gatherPeople) =>
+  root.createRenderPipeline({
+    vertex: common.fullScreenTriangle,
+    fragment,
+    targets: { format: WorkingFormat },
+  });
+
 type MapSize = readonly [number, number];
 
-/** The maps of people, blurred as much as each is for. */
-function createMaps(root: TgpuRoot) {
-  const targets = { format: WorkingFormat } as const;
-  const vertex = common.fullScreenTriangle;
-  const blur = root.createRenderPipeline({
-    ...{ vertex, targets, fragment: blurPeople },
-  });
+function newMaps(root: TgpuRoot, size: MapSize) {
+  const newMap = () =>
+    root
+      .createTexture({ size, format: WorkingFormat })
+      .$usage("sampled", "render");
+  return { cells: newMap(), half: newMap(), thin: newMap(), wide: newMap() };
+}
+type Maps = ReturnType<typeof newMaps>;
+
+/** A map or a picture, as the shaders read it. */
+const Read = d.texture2d(d.f32);
+
+/** Blurs the cells into `thin` and `wide`, first across and then down. */
+function createBlur(root: TgpuRoot) {
+  const pipeline = pipelineOf(root, blurPeople);
   const steps = Blurs.map((blur) =>
     [d.vec2i(1, 0), d.vec2i(0, 1)].map((way) =>
       root.createBuffer(Step, { way, blur }).$usage("uniform"),
     ),
   );
-  const newMap = (size: MapSize) =>
-    root
-      .createTexture({ size, format: WorkingFormat })
-      .$usage("sampled", "render");
-  const newMaps = (size: MapSize) => ({
-    ...{ cells: newMap(size), half: newMap(size) },
-    ...{ thin: newMap(size), wide: newMap(size) },
-  });
-  let size: MapSize = [1, 1];
-  let maps = newMaps(size);
-  type Map = typeof maps.cells;
   const spread = (
-    from: Map,
-    to: Map,
+    { cells, half }: Maps,
+    to: Maps["cells"],
     [across, down]: (typeof steps)[number],
   ) => {
     for (const [step, source, output] of [
-      [across!, from, maps.half],
-      [down!, maps.half, to],
+      [across!, cells, half],
+      [down!, half, to],
     ] as const) {
       const group = root.createBindGroup(blurLayout, {
         step,
-        cells: source.createView(d.texture2d(d.f32)),
+        cells: source.createView(Read),
       });
-      blur.with(group).withColorAttachment({ view: output }).draw(3);
+      pipeline.with(group).withColorAttachment({ view: output }).draw(3);
     }
   };
+  return (maps: Maps) => {
+    spread(maps, maps.thin, steps[0]!);
+    spread(maps, maps.wide, steps[1]!);
+  };
+}
+
+/** The maps of people, blurred as much as each is for. */
+function createMaps(root: TgpuRoot) {
+  const blur = createBlur(root);
+  let size: MapSize = [1, 1];
+  let maps = newMaps(root, size);
   return {
     of(wanted: MapSize) {
       if (wanted[0] !== size[0] || wanted[1] !== size[1]) {
         for (const map of Object.values(maps)) map.destroy();
         size = wanted;
-        maps = newMaps(size);
+        maps = newMaps(root, size);
       }
       return maps;
     },
-    blur() {
-      spread(maps.cells, maps.thin, steps[0]!);
-      spread(maps.cells, maps.wide, steps[1]!);
-    },
+    blur: () => blur(maps),
   };
 }
 
 const cellOf = (photo: { readonly width: number; readonly height: number }) =>
   Math.max(1, Math.max(photo.width, photo.height) / MapSide);
+
+/** Which part of the photo is drawn. */
+type Lit = Pick<
+  PassInput<never>,
+  "width" | "height" | "photo" | "frame" | "origin"
+>;
+
+/** The cells that a part of the photo is under, and where the first begins. */
+function gridOf({ photo, origin, width, height }: Lit) {
+  const cell = cellOf(photo);
+  // Cells stay where they are in the frame, whichever part is drawn.
+  const [left, top] = [origin.x % cell, origin.y % cell];
+  const size: MapSize = [
+    Math.ceil((left + width) / cell),
+    Math.ceil((top + height) / cell),
+  ];
+  return { cell, size, first: d.vec2f(-left, -top) };
+}
+
+type Lamp = Record<
+  | "strength"
+  | "darken"
+  | "across"
+  | "down"
+  | "front"
+  | "reach"
+  | "hue"
+  | "richness",
+  number
+>;
+
+/** The lamp as its shader reads it. */
+const lampOf = (params: Lamp, { frame, origin }: Lit) => ({
+  lamp: d.vec3f(
+    params.across * (frame.width / frame.height),
+    params.down,
+    params.front,
+  ),
+  color: std.mix(d.vec3f(1), hueColor(params.hue), params.richness),
+  ...{ strength: params.strength, reach: params.reach },
+  left: (1 - params.darken) ** Gamma,
+  origin: d.vec2f(origin.x, origin.y),
+  height: frame.height,
+});
 
 const Unit = { min: 0, max: 1, step: 0.01 } as const;
 
@@ -297,56 +353,29 @@ export const relight = definePassPlugin({
     return { width: reach, height: reach };
   },
   create: (root) => {
-    const pipelineOf = (fragment: typeof gatherPeople) =>
-      root.createRenderPipeline({
-        vertex: common.fullScreenTriangle,
-        fragment,
-        targets: { format: WorkingFormat },
-      });
-    const pipelines = {
-      gather: pipelineOf(gatherPeople),
-      shine: pipelineOf(shineLamp),
-    };
+    const gather = pipelineOf(root, gatherPeople);
+    const shine = pipelineOf(root, shineLamp);
     const maps = createMaps(root);
     const settings = root.createBuffer(Settings).$usage("uniform");
     const linear = root.createSampler({
       magFilter: "linear",
       minFilter: "linear",
     });
-    const read = (texture: WorkingTexture) =>
-      texture.createView(d.texture2d(d.f32));
     return ({ input, output, people, params, ...drawn }) => {
-      const { width, height, photo, frame, origin } = drawn;
-      const cell = cellOf(photo);
-      // Cells stay where they are in the frame, whichever part is drawn.
-      const [left, top] = [origin.x % cell, origin.y % cell];
-      const { cells, thin, wide } = maps.of([
-        Math.ceil((left + width) / cell),
-        Math.ceil((top + height) / cell),
-      ]);
-      const aspect = frame.width / frame.height;
-      settings.write({
-        lamp: d.vec3f(params.across * aspect, params.down, params.front),
-        color: std.mix(d.vec3f(1), hueColor(params.hue), params.richness),
-        ...{ strength: params.strength, reach: params.reach },
-        left: (1 - params.darken) ** Gamma,
-        origin: d.vec2f(origin.x, origin.y),
-        height: frame.height,
-        ...{ cell, first: d.vec2f(-left, -top) },
-      });
+      const { size, ...grid } = gridOf(drawn);
+      const { cells, thin, wide } = maps.of(size);
+      settings.write({ ...lampOf(params, drawn), ...grid });
       const group = root.createBindGroup(layout, {
         settings,
-        source: read(input),
-        people: read(people()),
+        source: input.createView(Read),
+        people: people().createView(Read),
       });
-      pipelines.gather.with(group).withColorAttachment({ view: cells }).draw(3);
+      gather.with(group).withColorAttachment({ view: cells }).draw(3);
       maps.blur();
       const blurred = root.createBindGroup(finishLayout, {
-        thin: thin.createView(d.texture2d(d.f32)),
-        wide: wide.createView(d.texture2d(d.f32)),
-        linear,
+        ...{ thin: thin.createView(Read), wide: wide.createView(Read), linear },
       });
-      pipelines.shine
+      shine
         .with(group)
         .with(blurred)
         .withColorAttachment({ view: output })

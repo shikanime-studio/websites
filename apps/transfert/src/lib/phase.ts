@@ -6,9 +6,16 @@ import { Data } from "effect";
 export type Problem =
   | "tooMany"
   | "empty"
-  | "tooLarge"
   | "full"
   | "studioFull"
+  /** Too much for Transfert alone, which may not put it in Boites yet. */
+  | "needsBoites"
+  /** The same, and Boites has no room for it. */
+  | "noRoom"
+  /** A file in Boites is not as it was when it was chosen. */
+  | "changed"
+  /** Transfert may not have the files in Boites any more. */
+  | "notAllowed"
   | "failed";
 
 /** What is known of a file before it is sent. */
@@ -21,15 +28,10 @@ interface Refusal {
 }
 
 /** Why a link can't hold these files, so that nobody tries them again. */
-export function refusalOf(
-  files: readonly Picked[],
-  maxBytes: number,
-): Refusal | null {
+export function refusalOf(files: readonly Picked[]): Refusal | null {
   if (files.length > MaxFiles) return { reason: "tooMany" };
   const empty = files.find(({ size }) => size === 0);
-  if (empty) return { reason: "empty", name: empty.name };
-  const total = files.reduce((sum, { size }) => sum + size, 0);
-  return total > maxBytes ? { reason: "tooLarge" } : null;
+  return empty ? { reason: "empty", name: empty.name } : null;
 }
 
 /** Where someone is on the way from files to a link. */
@@ -54,7 +56,6 @@ export type PhaseEvent =
       readonly _tag: "pick";
       /** All that are chosen now. */
       readonly files: readonly Picked[];
-      readonly maxBytes: number;
     }
   | { readonly _tag: "send" }
   | {
@@ -67,7 +68,7 @@ export type PhaseEvent =
   | { readonly _tag: "reset" };
 
 /** What is wrong with the files themselves, and stays so until they change. */
-const lasting: ReadonlySet<Problem> = new Set(["tooMany", "empty", "tooLarge"]);
+const lasting: ReadonlySet<Problem> = new Set(["tooMany", "empty", "changed"]);
 
 export const canSend = (phase: Phase): boolean =>
   phase._tag === "Chosen" &&
@@ -79,7 +80,7 @@ export function reduce(phase: Phase, event: PhaseEvent): Phase {
     case "pick":
       return event.files.length === 0
         ? Phase.Idle()
-        : Phase.Chosen({ problem: refusalOf(event.files, event.maxBytes) });
+        : Phase.Chosen({ problem: refusalOf(event.files) });
     case "send":
       return canSend(phase) ? Phase.Uploading() : phase;
     case "linkReady":

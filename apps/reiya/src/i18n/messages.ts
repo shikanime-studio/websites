@@ -362,7 +362,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "following.kicker": "あなたのリスト",
     "search.label": "グッズ、アーティスト、キャラクター、イベントを検索",
     "search.placeholder": "グッズ、アーティスト、イベントを検索",
-    "search.everywhere": "Reiya全体で「{query}」を検索",
+    "search.everywhere": "Reiya 全体で「{query}」を検索",
     "search.clear": "検索をクリア",
     "search.kicker": "検索",
     "search.count":
@@ -400,11 +400,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sorties.noDate": "日付は未定です",
     "sorties.people": "{count, plural, other {#人}}",
     "sorties.connectHint":
-      "ReiyaにSortiesの予定を見ることを許可すると、このイベントに行く予定がここに表示されます。",
+      "Reiya に Sorties の予定を見ることを許可すると、このイベントに行く予定がここに表示されます。",
     "sorties.connect": "予定を表示する",
     "sorties.connectFailed":
-      "Accountsから応答がありません。しばらくしてからもう一度お試しください。",
-    "sorties.away": "Sortiesから応答がありません。",
+      "Accounts から応答がありません。しばらくしてからもう一度お試しください。",
+    "sorties.away": "Sorties から応答がありません。",
     "sorties.retry": "もう一度試す",
     "subject.one": "{count}点",
     "subject.other": "{count}点",
@@ -452,7 +452,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "card.commercial": "商用グッズ",
     "card.note":
       "ご依頼を検討いただきありがとうございます。サービス内容と利用規約に同意いただける場合のみ、依頼を始めてください。",
-    "card.source": "出典:",
+    "card.source": "出典：",
     "card.description": "説明",
     "card.quality": "高解像度 (300dpi)",
     "card.colour": "フルカラー、シンプルな背景",
@@ -486,7 +486,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "home.public": "みんなで作る",
     "home.publicBody":
       "本当に役立つものにするために、ご意見をお聞かせください。",
-    "home.ready": "さっそく見てみませんか?",
+    "home.ready": "さっそく見てみませんか？",
     "home.readyBody":
       "まずは「探す」から。描きたいもの、買いたいもの、次のイベントのお目当てを探しに、また来てください。",
     "home.go": "探しに行く",

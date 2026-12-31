@@ -41,6 +41,15 @@ const onOneAddress: Plugin = {
   },
 };
 
+/**
+ * Where a line of the built server is in our own code. Cloudflare gets it with
+ * the Worker, and shows an error at the line we wrote. Browsers don't get it.
+ */
+const mapsOfWorker: Plugin = {
+  name: "studio:maps-of-worker",
+  config: () => ({ environments: { ssr: { build: { sourcemap: true } } } }),
+};
+
 /** Each page in each language, as a file. */
 const written = (
   pages: readonly string[],
@@ -88,11 +97,16 @@ export function studioApp({
     devtools(),
     onPort(developmentPorts[app]),
     onOneAddress,
+    mapsOfWorker,
     worker === false
       ? []
       : cloudflare({ viteEnvironment: { name: "ssr" }, ...worker }),
     tailwindcss(),
-    tanstackStart(pages && written(pages, spoken)),
+    tanstackStart({
+      ...(pages && written(pages, spoken)),
+      // The route tree is written as `nix fmt` leaves it.
+      router: { quoteStyle: "double", semicolons: true },
+    }),
     studioStylex(),
     react(),
     offline({ prerender: pages !== undefined }),

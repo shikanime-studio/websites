@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./accessible-page": "./src/accessible-page.ts",
+    "./apply-migrations": "./src/testings/apply-migrations.ts",
     "./attention": "./src/attention.ts",
     "./connected-assistant": "./src/connected-assistant.ts",
     "./database-in-memory": "./src/testings/database-in-memory.ts",
@@ -57,6 +59,7 @@
     "@tanstack/react-start": "catalog:runtime",
     "@vitejs/plugin-react": "catalog:build",
     "@vitest/browser-playwright": "catalog:test",
+    "axe-core": "catalog:test",
     "drizzle-kit": "catalog:script",
     "drizzle-orm": "catalog:runtime",
     "effect": "catalog:runtime",

@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { anyColor, anyLevel, applyPlugin } from "../plugin-fixture";
+import { anyColor, anyLevel, applyPlugin } from "../../testings/plugin";
 import { light } from "./light";
 
 const gray = (level: number) => [level, level, level] as const;

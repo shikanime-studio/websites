@@ -291,7 +291,7 @@ const LongestFunction = 50;
 
 /**
  * A long function is made of smaller ones, whose names say what each part does.
- * A workspace takes this once it follows: see "Small functions" in `AGENTS.md`.
+ * A workspace takes this once it follows: see the skill `write-code`.
  */
 export const smallFunctionsLint: Linter.Config = {
   files: ["src/**/*.{ts,tsx}"],

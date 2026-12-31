@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyOptions } from "../testings/formats";
 import {
   choicesFor,
   ExportFormatSchema,
@@ -8,7 +9,6 @@ import {
   formats,
   settleOptions,
 } from "./formats";
-import { anyOptions } from "./formats-fixture";
 
 describe("formats", () => {
   it("offer no choice twice", () => {

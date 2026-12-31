@@ -1,5 +1,6 @@
 import type { MouseEvent } from "react";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useElementSize } from "@shikanime-studio/design";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useRef } from "react";
 import { useShowsTools } from "../../hooks/library/useShowsTools";
@@ -7,7 +8,6 @@ import { useGallery } from "../../hooks/photos/useGallery";
 import { useGoesByKeys } from "../../hooks/photos/useGoesByKeys";
 import { useNearby } from "../../hooks/photos/useNearby";
 import { PhotoAttribute } from "../../hooks/photos/usePhotoItems";
-import { useElementSize } from "../../hooks/useElementSize";
 import { useWords } from "../../i18n/messages";
 import {
   howToPick,

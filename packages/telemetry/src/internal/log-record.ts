@@ -1,10 +1,10 @@
 import type { Logger } from "effect";
+import type { ExceptionRecord } from "./exception";
 import type { Plain } from "./scrub";
 import { References } from "effect";
-import { causesOf, firstPlacesOf } from "./causes";
+import { recordOfException, textOf } from "./exception";
 import { failuresOf } from "./failure";
-import { kindOf } from "./kind";
-import { plainOf, scrub } from "./scrub";
+import { plainOf } from "./scrub";
 
 /**
  * One line of the log. Its fields have the names that OpenTelemetry gives them,
@@ -12,42 +12,47 @@ import { plainOf, scrub } from "./scrub";
  */
 export type LogRecord = Readonly<Record<string, Plain>>;
 
-const textOf = (part: unknown): string => {
-  const plain = plainOf(part);
-  return typeof plain === "string" ? plain : JSON.stringify(plain);
-};
+const exceptionOf = ({ name, message, stack }: ExceptionRecord): LogRecord => ({
+  "exception.type": name,
+  "exception.message": message,
+  "exception.stacktrace": stack,
+});
 
-/** Its kind, and what it says, which for many of ours is nothing. */
-function sayingOf(error: unknown): string {
-  const said = error instanceof Error ? error.message : textOf(error);
-  return said === "" ? kindOf(error) : `${kindOf(error)}: ${said}`;
-}
-
-function exceptionOf(errors: readonly unknown[]): LogRecord {
-  if (errors.length === 0) return {};
-  const all = errors.flatMap(causesOf);
-  return {
-    "exception.type": kindOf(all[0]),
-    "exception.message": all
-      .map((error) => scrub(sayingOf(error)))
-      .join("; caused by "),
-    "exception.stacktrace": firstPlacesOf(all),
-  };
+/** What went wrong is in the line itself, so that no two kinds look the same. */
+function messageOf(text: string, exception: ExceptionRecord | null): string {
+  if (!exception) return text;
+  return text === "" ? exception.name : `${text} (${exception.name})`;
 }
 
 const partsOf = (message: unknown): readonly unknown[] =>
   Array.isArray(message) ? message : [message];
 
+/** The errors that a line is about: those it was given, and why it died. */
+const errorsOf = ({ cause, message }: Logger.Options<unknown>) => [
+  ...partsOf(message).filter((part) => part instanceof Error),
+  ...failuresOf(cause),
+];
+
+/** What a line has of an error, or `null` for one about something else. */
+export function exceptionIn(
+  options: Logger.Options<unknown>,
+): ExceptionRecord | null {
+  const errors = errorsOf(options);
+  return errors.length > 0 ? recordOfException(errors) : null;
+}
+
+const wordsOf = (message: unknown): string =>
+  partsOf(message)
+    .filter((part) => !(part instanceof Error))
+    .map(textOf)
+    .join(" ");
+
 export function recordOf(
   service: string,
-  { cause, fiber, logLevel, message }: Logger.Options<unknown>,
+  options: Logger.Options<unknown>,
 ): LogRecord {
-  const parts = partsOf(message);
-  const errors = [
-    ...parts.filter((part) => part instanceof Error),
-    ...failuresOf(cause),
-  ];
-  const text = parts.filter((part) => !(part instanceof Error)).map(textOf);
+  const { fiber, logLevel, message } = options;
+  const exception = exceptionIn(options);
   const annotations = Object.entries(
     fiber.getRef(References.CurrentLogAnnotations),
   ).map(([key, value]): [string, Plain] => [key, plainOf(value)]);
@@ -56,9 +61,9 @@ export function recordOf(
     // First, so that no annotation takes the place of what is below.
     ...Object.fromEntries(annotations),
     level: logLevel.toLowerCase(),
-    message: text.join(" ") || (errors.length > 0 ? kindOf(errors[0]) : ""),
+    message: messageOf(wordsOf(message), exception),
     "service.name": service,
-    ...exceptionOf(errors),
+    ...(exception && exceptionOf(exception)),
     ...(span && { trace_id: span.traceId, span_id: span.spanId }),
   };
 }

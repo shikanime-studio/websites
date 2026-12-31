@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PageId } from "../navigation/page-id";
 
 /**
  * The frame of every page: header and page on the drawing board, whose lines
@@ -20,7 +21,9 @@ export function StudioFrame({
   return (
     <div className="studio-frame">
       {header}
-      <main className="studio-frame__page">{children}</main>
+      <main className="studio-frame__page" id={PageId}>
+        {children}
+      </main>
       {tabs}
     </div>
   );

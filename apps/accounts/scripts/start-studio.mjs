@@ -18,12 +18,13 @@ const wanted = (app) => named.length === 0 || named.includes(app);
  */
 const known = {
   boites: { own: ["credit"] },
-  transfert: { uses: ["files"] },
+  transfert: { uses: ["files"], own: ["boxes"] },
   sorties: {
     uses: ["transfert", "people"],
     // Without Cloudflare's own services, which need an account there.
     env: { GOOGLE_CLIENT_SECRET: "unused", SORTIES_OFFLINE: "true" },
   },
+  links: {},
   reiya: { uses: ["sorties"], prepare: ["db:seed"] },
   fade: { uses: ["files", "sorties-files"] },
   support: { own: ["roles"] },
@@ -31,7 +32,7 @@ const known = {
 const clients = Object.fromEntries(
   Object.entries(known).filter(([app]) => wanted(app)),
 );
-const sites = ["www", "links", "docs"].filter(wanted);
+const sites = ["www", "docs"].filter(wanted);
 
 // Nothing here is a secret: it only signs the sessions of this run.
 const secret = "only-for-the-browser-tests-0123456789";

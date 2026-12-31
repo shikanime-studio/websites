@@ -40,12 +40,13 @@ from its code.
 - **The line below it** says where you are, and leads back up.
 - **Pages** and **On this page** list the pages of the section and the parts of
   the page. A wide window shows both lists all the time.
+- **The magnifier**, or `Ctrl`+`K` (`⌘`+`K` on a Mac), finds any page and any
+  part of one by its name. A line on the page shows where it is, and `Enter`
+  takes you there. On a phone it is behind the name of the site.
 - **The settings**, in the corner, switch between light and dark, in every app.
   Until then the site follows your device.
 - **Without a connection** every page still opens, once you have opened one. You
   can install the site from the menu of your browser.
-
-There is no search.
 
 How to use an app is in the app, under **Guide** in its settings.
 

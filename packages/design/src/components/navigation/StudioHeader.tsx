@@ -11,6 +11,7 @@ import { StudioApps } from "./StudioApps";
 import { StudioMoreLink } from "./StudioMoreLink";
 import { StudioSearchKey } from "./StudioSearchKey";
 import { StudioSearchLine } from "./StudioSearchLine";
+import { StudioSkip } from "./StudioSkip";
 
 /** The first page of an app. It is called Home where the app gives no name. */
 export interface StudioHome {
@@ -121,6 +122,7 @@ export function StudioHeader({
   };
   return (
     <header className="studio-header">
+      <StudioSkip />
       <div className="studio-shell studio-header__bar">
         <Brand
           home={home}

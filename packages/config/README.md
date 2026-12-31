@@ -5,7 +5,7 @@ config files, as its tools look for them, but each holds only what is its own.
 
 | Entry                | Gives                                                              | For                                     |
 | -------------------- | ------------------------------------------------------------------ | --------------------------------------- |
-| `./eslint`           | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint`, `smallFunctionsLint`, `choicesLint` | `eslint.config.ts`                      |
+| `./eslint`           | `appLint`, `packageLint`, `studioLint`, `reactLint`, `failureLint`, `smallFunctionsLint`, `choicesLint`, `platformLint` | `eslint.config.ts`                      |
 | `./tsconfig/*`       | `app`, `library`                                                   | `tsconfig.json`                         |
 | `./vite`             | `studioApp`                                                        | `vite.config.ts` of a TanStack app      |
 | `./sized-pictures`   | `sizedPictures`, which makes pictures smaller                      | `vite.config.ts`                        |
@@ -21,6 +21,7 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./offline-tests`    | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline`            | tests in `tests/offline`                |
 | `./attention`        | `warningSign`, `trouble`, `troubleWith`                            | tests of what is wrong                  |
 | `./phone-page`       | `testOnPhones`, `expectSameNavbar`, `phone`                        | `tests/e2e/phone.spec.ts`               |
+| `./accessible-page` | `testAccessible`, `expectAccessible`, `expectKeyboard` | `tests/e2e`, for windows and pages behind a sign-in |
 | `./steady-page`      | `expectSteady`                                                     | `tests/e2e`, for pages behind a sign-in |
 | `./stand-in`         | `standIn`, `googleHere`                                            | `tests/e2e/google.ts`                   |
 | `./share-sheet`      | `answerShareSheet`                                                 | tests that send a link                  |
@@ -31,8 +32,6 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./when-alive` | `whenAlive`, which waits until a page takes clicks | `tests/testings` |
 | `./migrations`       | `migrated`, `faultsOfMigrations`                                   | `src/schema.spec.ts` of a database      |
 
-`scripts/pending-migrations.ts` is `pnpm db:pending` in every app with a
-database. It fails while the live database waits for a migration.
 `src/app-builds.ts` says how Cloudflare builds each app, and which changes start
 a build. `alchemy.run.ts` sets that up.
 
@@ -89,6 +88,17 @@ late, and nothing on it may move by itself. `expectSteady` does that for the
 pages of who is signed in. It lists what moved, from where to where. The browser
 measures it, so it works in Chromium only.
 
+## For everyone
+
+`testOnPhones` also checks each page against the European rules, in light and in
+dark, on a phone and on a computer. `src/accessible/` has one file for each kind
+of fault: the rules of axe, faint text, motion, the keyboard and text that is
+spaced out. axe gives up on text over the lines of the grid, so
+`faint-text.ts` measures it again.
+
+What a page may do and what no program can tell is in [the design
+system](../../apps/docs/docs/design/foundations/accessibility.md).
+
 ## The same everywhere
 
 `src/workspaces.ts` lists the scripts that every workspace has and what they
@@ -122,7 +132,10 @@ in `src/rules`, as short rules of our own:
 
 Slow regular expressions are found by CodeQL, on GitHub.
 
-It reads code only. `nix fmt` looks after Markdown, JSON, YAML and CSS.
+It reads code only. `nix fmt` looks after the layout of every file, those that a
+tool writes too: run it after `drizzle-kit generate` or `pnpm build:theme`. A
+file is never left out. Where the formatter and a tool disagree, set the tool,
+as `studioApp` does for the route tree.
 
 ## Without a connection
 

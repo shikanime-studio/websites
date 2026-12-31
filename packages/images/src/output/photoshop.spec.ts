@@ -1,8 +1,8 @@
 import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { readLayers } from "../testings/photoshop";
 import { encodeLayers } from "./photoshop";
-import { readLayers } from "./photoshop-fixture";
 import { toDepth } from "./pixels";
 
 const level = fc.integer({ min: 0, max: 0xffff });

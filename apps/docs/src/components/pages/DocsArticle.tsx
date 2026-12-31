@@ -1,6 +1,10 @@
 import type { ReadingPart } from "@shikanime-studio/design";
 import type { DocsPage } from "../../lib/pages";
-import { StudioLeavingLink, StudioReading } from "@shikanime-studio/design";
+import {
+  PageId,
+  StudioLeavingLink,
+  StudioReading,
+} from "@shikanime-studio/design";
 import { use } from "react";
 import { addressOf } from "../../lib/addresses";
 import { around, sectionPages } from "../../lib/reading";
@@ -24,7 +28,7 @@ export function DocsArticle({ page: { file, path } }: { page: DocsPage }) {
       label="Pages of this section"
       parts={[...text.headings, ...(text.reference ? [reference] : [])]}
     >
-      <main>
+      <main id={PageId}>
         <PageProse parts={text.parts}>
           {text.reference ? (
             <LibraryReference entries={text.reference} />

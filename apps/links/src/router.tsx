@@ -1,4 +1,6 @@
 import { studioRouterOptions } from "@shikanime-studio/design/router";
+import { PageFailed } from "@shikanime-studio/foundation/page-failed";
+import { answerShell } from "@shikanime-studio/foundation/shell";
 import {
   reportFailure,
   watchFailures,
@@ -6,20 +8,17 @@ import {
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
+// Create a new router instance
 export function getRouter() {
   watchFailures();
-  return createRouter({
+  const router = createRouter({
     routeTree,
+    context: {},
+    defaultErrorComponent: PageFailed,
     // The page that says so catches it, so the window never hears of it.
     defaultOnCatch: reportFailure,
     ...studioRouterOptions,
-    // A page is a folder of the build, whose address ends in one.
-    trailingSlash: "preserve",
   });
-}
-
-declare module "@tanstack/react-router" {
-  interface Register {
-    router: ReturnType<typeof getRouter>;
-  }
+  answerShell(router);
+  return router;
 }

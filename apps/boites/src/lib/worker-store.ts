@@ -1,5 +1,5 @@
 import type { Store } from "./store";
-import { limitOf } from "@shikanime-studio/flags/server";
+import { limitOf, studioLimitOf } from "@shikanime-studio/flags/server";
 import { Settings } from "@shikanime-studio/std";
 import { env } from "cloudflare:workers";
 import { Effect } from "effect";
@@ -11,7 +11,6 @@ import { createD1Database } from "./db";
 import { googleOf } from "./google/google-of";
 import { workerPolicy } from "./policy";
 import { r2Storage } from "./r2-storage";
-import { studioRoom } from "./studio-room";
 
 const policyNow = Effect.map(Settings.decided(env)(workerPolicy), (policy) => ({
   ...policy,
@@ -34,7 +33,7 @@ export const workerStore = (): Store => {
       limitOf({ binding: env.FLAGS, person, limit: "boxBytes" }),
     creditRoomOf: (who) =>
       Effect.provide(creditRoomOf(who, policy), workerCredit),
-    mostOfAll: studioRoom(env.STUDIO_ROOM_BYTES),
+    mostOfAll: studioLimitOf({ binding: env.FLAGS, limit: "boitesBytes" }),
     policy,
   };
 };

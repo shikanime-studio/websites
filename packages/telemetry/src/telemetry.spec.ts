@@ -1,37 +1,22 @@
 import type { WorkerTracing } from "./internal/worker-tracer";
-import { Effect, ErrorReporter, Exit, Schema } from "effect";
+import { Effect, ErrorReporter, Exit, Schema, Struct, Tracer } from "effect";
 import * as fc from "fast-check";
 import { expect, it, vi } from "vitest";
 import { layerWorker } from "./telemetry";
+import { tracingInMemory } from "./testings/tracing-in-memory";
 
 class NameTaken extends Schema.TaggedError<NameTaken>()("NameTaken", {
   name: Schema.String,
 }) {}
 
-interface Shown {
-  readonly name: string;
-  readonly attributes: Record<string, unknown>;
-  ended: number;
-}
-
 /** What a Worker would have logged and traced while this ran. */
-async function watch(effect: Effect.Effect<unknown, unknown>) {
+async function watch(
+  effect: Effect.Effect<unknown, unknown>,
+  given?: WorkerTracing,
+) {
   const lines: { by: string; line: unknown }[] = [];
-  const spans: Shown[] = [];
-  const tracing: WorkerTracing = {
-    startSpan: (name) => {
-      const shown: Shown = { name, attributes: {}, ended: 0 };
-      spans.push(shown);
-      return {
-        setAttribute: (key, value) => {
-          shown.attributes[key] = value;
-        },
-        end: () => {
-          shown.ended += 1;
-        },
-      };
-    },
-  };
+  const { spans, request, ...inMemory } = tracingInMemory();
+  const tracing = given ?? inMemory.tracing;
   const spies = (["debug", "info", "warn", "error"] as const).map((by) =>
     vi.spyOn(console, by).mockImplementation((line: unknown) => {
       lines.push({ by, line });
@@ -41,7 +26,7 @@ async function watch(effect: Effect.Effect<unknown, unknown>) {
     Effect.provide(effect, layerWorker({ service: "sorties", tracing })),
   );
   for (const spy of spies) spy.mockRestore();
-  return { exit, lines, spans };
+  return { exit, lines, spans, request, tracing };
 }
 
 const names = fc.stringMatching(/^[a-z]{3,8}$/);
@@ -67,10 +52,10 @@ it("writes one object for each line, by its level and app", async () => {
             by,
             line: expect.objectContaining({
               level: by,
-              message: word,
+              message: `${word} (Error)`,
               "service.name": "sorties",
               "exception.type": "Error",
-              "exception.message": "Error: [email]",
+              "exception.message": "[email]",
             }),
           },
         ]);
@@ -93,7 +78,7 @@ it("follows an error to what caused it", async () => {
           Effect.logError("It broke:", new Error(question, { cause })),
         );
         expect(lines[0]?.line).toMatchObject({
-          "exception.message": `Error: ${first}\nparams: [left out]; caused by TypeError: ${second}`,
+          "exception.message": `${first}\nparams: [left out]; caused by TypeError: ${second}`,
         });
       },
     ),
@@ -128,7 +113,7 @@ it("logs what a call died of once, and not an answer with a type", async () => {
       if (dies) {
         expect(lines[0]).toMatchObject({
           by: "error",
-          line: { "exception.message": `Error: ${name}` },
+          line: { "exception.message": name },
         });
       }
     }),
@@ -161,8 +146,11 @@ it("shows each span once, with how it ended and without private data", async () 
         expect(Exit.isFailure(exit)).toBe(fails);
         expect(spans).toEqual([
           {
+            ...spans[0],
             name,
             ended: 1,
+            exceptions: [],
+            status: "unset",
             attributes: {
               "rpc.method": name,
               ...(fails && { "error.type": "NameTaken" }),
@@ -170,10 +158,178 @@ it("shows each span once, with how it ended and without private data", async () 
           },
         ]);
         expect(lines[0]?.line).toMatchObject({
-          trace_id: expect.stringMatching(/^[\da-f]{32}$/),
-          span_id: expect.stringMatching(/^[\da-f]{16}$/),
+          trace_id: spans[0]?.traceId,
+          span_id: spans[0]?.spanId,
         });
       },
     ),
+  );
+});
+
+/** Spans in spans, each by its name and what is in it. */
+interface Tree {
+  readonly name: string;
+  readonly within: readonly Tree[];
+}
+const { tree: trees } = fc.letrec<{ tree: Tree }>((tie) => ({
+  tree: fc.record({
+    name: names,
+    within: fc.array(tie("tree"), { maxLength: 3 }),
+  }),
+}));
+
+const inTurn = (tree: Tree): readonly Tree[] => [
+  tree,
+  ...tree.within.flatMap(inTurn),
+];
+
+it("puts what a span asks for below it, also after a wait", async () => {
+  await fc.assert(
+    fc.asyncProperty(trees, fc.boolean(), async (tree, together) => {
+      const { tracing, spans, request } = tracingInMemory();
+      const asked: { by: Tree; under: string | undefined }[] = [];
+      /** As Cloudflare does by itself for a question to a database. */
+      const ask = (by: Tree) =>
+        Effect.promise(async () => {
+          await Promise.resolve();
+          asked.push({ by, under: tracing.getActiveSpan()?.name });
+        });
+      const run = (of: Tree): Effect.Effect<void> =>
+        Effect.yieldNow.pipe(
+          Effect.andThen(
+            Effect.forEach(of.within, run, {
+              concurrency: together ? "unbounded" : 1,
+            }),
+          ),
+          Effect.andThen(ask(of)),
+          Effect.withSpan(of.name),
+        );
+      await Effect.runPromise(
+        Effect.provide(run(tree), layerWorker({ service: "sorties", tracing })),
+      );
+      expect(asked).toHaveLength(inTurn(tree).length);
+      for (const { by, under } of asked) expect(under).toBe(by.name);
+      const parents = spans.map(({ parentId }) =>
+        [request, ...spans].find(({ spanId }) => spanId === parentId),
+      );
+      expect(parents[0]).toBe(request);
+      expect(
+        parents
+          .slice(1)
+          .map((parent) => parent?.name)
+          .sort(),
+      ).toEqual(
+        inTurn(tree)
+          .flatMap(({ name, within }) => within.map(() => name))
+          .sort(),
+      );
+      expect(tracing.getActiveSpan()).toBe(request);
+    }),
+  );
+});
+
+it("records in the trace what a call died of, without private data", async () => {
+  await fc.assert(
+    fc.asyncProperty(names, fc.emailAddress(), async (name, email) => {
+      const { spans } = await watch(
+        Effect.die(new TypeError(email)).pipe(Effect.withSpan(name)),
+      );
+      expect(spans).toMatchObject([
+        {
+          status: "error",
+          exceptions: [
+            {
+              name: "TypeError",
+              message: "[email]",
+              stack: expect.stringMatching(/^TypeError\n {4}at .+:\d+:\d+\)?/),
+            },
+          ],
+        },
+      ]);
+    }),
+  );
+});
+
+it("marks the request of a page that failed, and no other", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.constantFrom(...levels),
+      names,
+      async ([level, log], word) => {
+        const { request } = await watch(log(word, new Error(word)));
+        const isWrong = level === "error";
+        expect(request.status).toBe(isWrong ? "error" : "unset");
+        expect(request.exceptions).toHaveLength(isWrong ? 1 : 0);
+      },
+    ),
+  );
+});
+
+it("still logs, and fails nothing, where a runtime knows no active span", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.constantFrom(...levels),
+      names,
+      async ([by, log], word) => {
+        const { tracing } = tracingInMemory();
+        const older = Struct.omit(tracing, ["getActiveSpan"]);
+        const { exit, lines } = await watch(
+          log(word, new Error(word)).pipe(Effect.withSpan(word)),
+          older as WorkerTracing,
+        );
+        expect(Exit.isSuccess(exit)).toBe(true);
+        expect(lines).toMatchObject([{ by, line: { level: by } }]);
+      },
+    ),
+  );
+});
+
+const hex = (length: number) =>
+  fc
+    .string({
+      unit: fc.constantFrom(..."0123456789abcdef"),
+      minLength: length,
+      maxLength: length,
+    })
+    .filter((id) => /[^0]/.test(id));
+
+it("says which trace called, only by an id, and goes on in its own", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      names,
+      fc.oneof(hex(32), fc.emailAddress()),
+      hex(16),
+      async (name, traceId, spanId) => {
+        const parent = Tracer.externalSpan({ traceId, spanId });
+        const { spans } = await watch(
+          Effect.currentSpan.pipe(
+            Effect.tap((span) => Effect.logInfo(span.traceId)),
+            Effect.withSpan(name, { parent }),
+          ),
+        );
+        const isId = !traceId.includes("@");
+        expect(spans[0]?.traceId).not.toBe(traceId);
+        expect(spans[0]?.attributes).toEqual(
+          isId ? { "caller.trace_id": traceId, "caller.span_id": spanId } : {},
+        );
+      },
+    ),
+  );
+});
+
+it("has ids of its own where Cloudflare gives none", async () => {
+  await fc.assert(
+    fc.asyncProperty(names, async (name) => {
+      const { tracing } = tracingInMemory({ isObserved: false });
+      const [span, again] = await Effect.runPromise(
+        Effect.all([Effect.currentSpan, Effect.currentSpan]).pipe(
+          Effect.withSpan(name),
+          Effect.provide(layerWorker({ service: "sorties", tracing })),
+          Effect.orDie,
+        ),
+      );
+      expect(span.traceId).toMatch(/^(?=.*[1-9a-f])[\da-f]{32}$/);
+      expect(again.spanId).toBe(span.spanId);
+    }),
   );
 });

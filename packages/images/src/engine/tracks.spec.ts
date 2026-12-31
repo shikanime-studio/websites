@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyColor } from "../testings/plugin";
 import { hueRgb, measureColor } from "./color-math";
-import { anyColor } from "./plugin-fixture";
 import {
   Gray,
   hueTrack,

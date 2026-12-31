@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "lib": ["DOM", "DOM.AsyncIterable", "DOM.Iterable", "ES2023"]
+    "lib": ["DOM", "DOM.Iterable", "ES2022", "ES2023.Intl"]
   },
   "extends": "@shikanime-studio/config/tsconfig/app.json"
 }

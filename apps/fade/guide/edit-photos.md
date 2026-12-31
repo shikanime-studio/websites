@@ -194,6 +194,18 @@ Fade only knows what the photo shows, so it can't make up what was hidden: a
 pattern, such as tiles, comes out blurred or crooked, and so does an object that
 was in front of several things at once.
 
+## Heal spots with the keyboard
+
+Press **Heal spots**, then Tab until a circle shows in the middle of the photo.
+
+| Key             | Does                                       |
+| --------------- | ------------------------------------------ |
+| the arrow keys  | move the circle, further with Shift        |
+| Enter           | heals or removes what is under it          |
+| Tab             | goes on to the spots, and to their sources |
+| the arrow keys  | move the spot or source that is chosen     |
+| Delete          | takes the spot away                        |
+
 ## Change a shape by hand
 
 A jaw, a waist, a sleeve or a wig can be pushed in or out, and eyes or hands made

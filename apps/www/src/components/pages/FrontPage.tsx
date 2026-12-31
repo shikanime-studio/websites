@@ -1,3 +1,4 @@
+import { PageId } from "@shikanime-studio/design";
 import { usePageLanguage } from "@shikanime-studio/foundation/use-page-language";
 import { studio } from "../../lib/addresses";
 import { SiteHeader } from "../navigation/SiteHeader";
@@ -12,7 +13,7 @@ export function FrontPage() {
   return (
     <>
       <SiteHeader language={language} />
-      <main>
+      <main id={PageId}>
         <ManifestoSection />
         <MissionSection />
         <EcosystemSection />

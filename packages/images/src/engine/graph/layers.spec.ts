@@ -3,9 +3,9 @@ import type { DrawnLayer } from "./layers";
 import type { Overlay } from "./overlay";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyGraph } from "../../testings/graph";
 import { builtinPlugins } from "../plugins";
 import { overlaysOf } from "./graph";
-import { anyGraph } from "./graph-fixture";
 import { layersOf } from "./layers";
 
 const value = fc.constantFrom(0, 0.5);

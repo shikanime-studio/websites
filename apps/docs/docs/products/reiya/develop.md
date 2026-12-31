@@ -129,8 +129,8 @@ To correct something, change its row in the database. The next readings keep it.
 
 ## Deploy
 
-Merging to `main` deploys it. Apply a new migration first:
-`pnpm db:migrate:remote`.
+Merging to `main` applies its new migrations, and then deploys it: see
+[Change a database](../../contributing/deploy-a-web-app.md#change-a-database).
 
 The conventions are the list in `seeds/conventions.sql`, each with the page of
 its organizer that it was checked against. To put a change to it online:

@@ -1,0 +1,45 @@
+%YAML 1.1
+---
+# Cloudflare deploys what the branch `live` holds. It follows `main` in rounds,
+# since a build for each merge would need more than the free minutes. Start this
+# by hand to go live at once.
+concurrency:
+  # A round started by hand is not dropped for a merge that comes after it.
+  group: live-${{ github.event_name }}
+jobs:
+  round:
+    name: Round
+    permissions:
+      contents: write
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: main
+      # Without force: `live` only ever goes forward to a commit of `main`.
+      - run: |
+          last=$(gh api "repos/$GITHUB_REPOSITORY/activity?ref=refs/heads/live&per_page=1" \
+            --jq '.[0].timestamp // "1970-01-01"')
+          minutes=$((($(date +%s) - $(date -d "$last" +%s)) / 60))
+          echo "The last round was $minutes minutes ago."
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] ||
+            [ "$minutes" -ge "$MINUTES_BETWEEN" ]; then
+            git push origin HEAD:refs/heads/live
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MINUTES_BETWEEN: 120
+        shell: bash
+name: Live
+"on":
+  push:
+    branches:
+      - main
+  # For what was merged last before a quiet time. GitHub can start these hours
+  # late, so a merge is what starts most rounds.
+  schedule:
+    - cron: 23 * * * *
+  workflow_dispatch: {}
+permissions:
+  contents: read

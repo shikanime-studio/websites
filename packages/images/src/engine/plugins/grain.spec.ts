@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { anyColor, anyLevel } from "../plugin-fixture";
+import { anyColor, anyLevel } from "../../testings/plugin";
 import { addGrain, grainAt, grainFragment, grainOf } from "./grain";
 
 const place = fc.double({ min: 0, max: 2400, noNaN: true });

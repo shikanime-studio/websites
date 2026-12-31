@@ -2,6 +2,7 @@ import type { BrowserContext, Route } from "@playwright/test";
 import type { Entry } from "@shikanime-studio/vfs";
 import type { Rpc, RpcGroup } from "effect/rpc";
 import { Buffer } from "node:buffer";
+import { randomUUID } from "node:crypto";
 import {
   BoxAccess,
   BoxCaller,
@@ -13,10 +14,11 @@ import { developmentSite } from "@shikanime-studio/design/ports";
 import { NotAllowed } from "@shikanime-studio/foundation/access/contract";
 import { BoitesAccessRpcs } from "@shikanime-studio/foundation/boites/contract";
 import { CurrentUser, SignedIn } from "@shikanime-studio/sdk/session";
-import { NotFound } from "@shikanime-studio/vfs";
+import { Full, NotFound } from "@shikanime-studio/vfs";
 import { Effect, Layer, Stream } from "effect";
 import { toWebHandler } from "effect/http/HttpEffect";
 import { RpcSerialization, RpcServer } from "effect/rpc";
+import { unaskedCalls } from "../../src/testings/boites";
 
 /** The files that someone has in Boites, by their way there. */
 
@@ -68,6 +70,10 @@ const unasked = () => Effect.die("Transfert does not ask for this");
 export class FakeBoites {
   /** Whether they let Transfert open their files. */
   isAllowed = true;
+  /** Whether there is room for more. */
+  hasRoom = true;
+  /** Of every file, as only the real Boites tells them apart. */
+  readonly #revision = randomUUID();
   readonly #files: ReadonlyMap<string, Uint8Array>;
 
   /** Folders are made on the way to a file. */
@@ -125,7 +131,7 @@ export class FakeBoites {
           ? { kind: "folder", id: own, name }
           : {
               ...{ kind: "file", id: own, name, size: bytes.length },
-              ...{ modifiedAt: 1, revision: "1" },
+              ...{ modifiedAt: 1, revision: this.#revision },
             },
       );
     }
@@ -134,24 +140,16 @@ export class FakeBoites {
 
   readonly #boxes = Layer.merge(
     BoxRpcs.toLayer({
-      ...{
-        makeBox: unasked,
-        pass: unasked,
-        apps: unasked,
-        places: unasked,
-        box: unasked,
-      },
-      ...{ choosePlace: unasked, forgetGoogle: unasked, changes: unasked },
-      ...{ move: unasked, bin: unasked, putBack: unasked, erase: unasked },
-      ...{ keep: unasked, showKept: unasked, letGo: unasked },
-      ...{
-        remove: unasked,
-        begin: unasked,
-        makeFolder: unasked,
-        fill: unasked,
-      },
-      ...{ finish: unasked, cancel: unasked },
-      readRevision: () => Stream.die("Transfert does not ask for this"),
+      ...unaskedCalls,
+      makeFolder: ({ id, name }) =>
+        Effect.succeed({ kind: "folder" as const, id, name }),
+      begin: () =>
+        this.hasRoom
+          ? Effect.die("No test sends files to it")
+          : Effect.fail(new Full()),
+      ...{ cancel: () => Effect.void, remove: () => Effect.void },
+      erase: () => Effect.void,
+      ...{ box: unasked, keep: unasked, showKept: unasked, letGo: unasked },
       list: ({ id }) => Effect.succeed(this.#within(id)),
       stat: ({ id }) => {
         const above = id.includes("~")

@@ -1,7 +1,7 @@
-import type { Spot } from "../../lib/workspace/grid";
+import type { Spot } from "@shikanime-studio/design/tiles/grid";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { spaceOf } from "@shikanime-studio/design/tiles/grid";
 import { settingActionAtom, settingsAtom } from "../../lib/settings";
-import { spaceOf } from "../../lib/workspace/grid";
 import { toolGroupsAtom } from "../../lib/workspace/group-atoms";
 import { groupWith, isOwnGroup } from "../../lib/workspace/tool-groups";
 import { frameToolAtom } from "../../lib/workspace/workspace-atoms";

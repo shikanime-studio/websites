@@ -3,8 +3,9 @@ import type { Moment } from "../../lib/sortie/moment";
 import type { Plan, SharedSortie } from "../../lib/types";
 import { StudioContentLoading } from "@shikanime-studio/design";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import { addSortiePage } from "@shikanime-studio/links-sdk/adding";
 import { useMoment } from "../../hooks/useMoment";
-import { SITE } from "../../lib/config";
+import { LINKS_SITE, SITE } from "../../lib/config";
 import { pageOrder, sharedParts } from "../../lib/sortie/page-parts";
 import { FilesPanel } from "../delivery/FilesPanel";
 import { CopyLink } from "../sortie/CopyLink";
@@ -43,6 +44,11 @@ const partsOf = (
       <CopyLink
         title={sortie.title}
         isNext={isUnsent}
+        linksPage={
+          standing === "owner" && !isOver
+            ? addSortiePage(LINKS_SITE, token)
+            : undefined
+        }
         url={`${SITE}/s/${token}`}
       />
     ),

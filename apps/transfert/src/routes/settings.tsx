@@ -1,4 +1,5 @@
 import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { studioPageHead } from "@shikanime-studio/foundation/head";
 import { AppSettings } from "@shikanime-studio/foundation/settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { useAssistantSettings } from "../hooks/useAssistantSettings";
@@ -8,6 +9,7 @@ import { settingsSearch } from "../lib/settings-search";
 export const Route = createFileRoute("/settings")({
   validateSearch: settingsSearch,
   component: SettingsPage,
+  head: () => studioPageHead("settings", "Transfert"),
 });
 
 function SettingsPage() {

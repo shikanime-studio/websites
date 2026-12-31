@@ -1,8 +1,8 @@
 import type { WorkerRunner } from "effect/workers";
 import type { FillPicture } from "../engine/fill/find-fill";
 import { BrowserWorkerRunner } from "@effect/platform-browser";
+import * as WorkerService from "@shikanime-studio/std/worker-service";
 import { Effect, Layer } from "effect";
-import { RpcServer } from "effect/rpc";
 import { findFill } from "../engine/fill/find-fill";
 import { FillerRpcs, FillFailed, NothingAround } from "./contract";
 
@@ -19,7 +19,7 @@ export const fillerLayer = (
   runner: Layer.Layer<WorkerRunner.WorkerRunnerPlatform>,
   read: (bitmap: ImageBitmap) => FillPicture = pictureOf,
 ) =>
-  RpcServer.layer(FillerRpcs).pipe(
+  WorkerService.layer(FillerRpcs, runner).pipe(
     Layer.provide(
       FillerRpcs.toLayer({
         fill: ({ bitmap, marks }) =>
@@ -34,8 +34,6 @@ export const fillerLayer = (
           ),
       }),
     ),
-    Layer.provide(RpcServer.layerProtocolWorkerRunner),
-    Layer.provide(runner),
   );
 
 /** Turn this worker into one that covers removed objects. */

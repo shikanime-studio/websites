@@ -4,15 +4,17 @@ import {
   StudioContentLoading,
   StudioPageHeader,
 } from "@shikanime-studio/design";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { orNothing, text } from "@shikanime-studio/foundation/address";
 import { nothingOwn } from "@shikanime-studio/foundation/failure";
 import { FailureText } from "@shikanime-studio/foundation/failure-text";
+import { pageHead } from "@shikanime-studio/foundation/head";
 import { createFileRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { match } from "effect/reactivity/AsyncResult";
 import { Credit } from "../../components/credit/Credit";
 import { AppUsage } from "../../components/usage/AppUsage";
-import { useWords } from "../../i18n/messages";
+import { useWords, wordIn } from "../../i18n/messages";
 import { usageAtom } from "../../lib/atoms";
 
 /** `paid` is the payment at Stripe that someone comes back from. */
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/settings/usage")({
   // Theirs alone, and read with the cookies of the browser.
   ssr: "data-only",
   component: UsagePage,
+  head: () => pageHead(wordIn(currentLanguage(), "usage"), "Accounts"),
 });
 
 function Apps() {

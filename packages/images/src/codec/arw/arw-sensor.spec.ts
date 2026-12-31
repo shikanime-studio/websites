@@ -1,11 +1,11 @@
-import type { ArwFixture } from "./arw-fixture";
+import type { ArwFixture } from "../../testings/arw";
 import { Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { buildArw } from "../../testings/arw";
 import { patternOf } from "../sensor/sensor";
 import { ArwDataView, ArwTag } from "./arw";
 import { arwToSrgb } from "./arw-color";
-import { buildArw } from "./arw-fixture";
 import { toneCurveOf } from "./arw-packed";
 import { readArwSensor } from "./arw-sensor";
 

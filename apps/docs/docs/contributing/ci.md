@@ -1,54 +1,175 @@
 ---
-position: 6
+position: 7
 ---
 
 # Checks
 
-Every pull request is checked by GitHub Actions. The repositories share the same
-building blocks, from [`actions`](https://github.com/shikanime-labs/actions).
+GitHub Actions checks every change, builds it, and makes the releases. It
+doesn't deploy: clusters, machines and Cloudflare
+[take the change themselves](../infrastructure/delivery.md). Two workflows help:
+one applies the network rules of `tailnet`, and one tells Cloudflare every two
+hours that `websites` has something new.
 
 ```mermaid
-flowchart LR
-  PR[Pull request] --> I[integration.yaml]
-  I --> L[Checks of the language]
-  I --> N[Nix: format, checks, packages]
-  N <-->|already built| C[Cachix]
+flowchart TB
+  PR[Pull request] --> A[Integration: quick checks]
+  A --> Q[Merge queue]
+  Q --> B[Integration: checks, packages, images]
+  B -->|commit lands| M[main]
+  M --> C[Release: already built?]
+  C -->|yes| E[nothing left to do]
+  C -->|no| F[build again]
+  T[Tag] --> R[Release: build, then publish]
 ```
 
-| Repository  | What is checked besides Nix                                                 |
-| ----------- | --------------------------------------------------------------------------- |
-| `websites`  | types, lint, unit tests and build of all apps, and Fade in browsers |
-| `manifests` | that every cluster can be put together, and that Kubernetes accepts the files |
-| `tailnet`   | the tests of the network rules                                              |
-| `machines`  | that machines and images build                                              |
+## The workflows
 
-Drafts aren't checked. Mark a pull request as ready to start its checks.
+They are in `.github/workflows`, with the same names in every repository. The
+first two start by themselves. The others are parts that both use, so a pull
+request and a release build in the same way.
 
-## Fix a failed check
+| File                             | Does                                                               |
+| -------------------------------- | ------------------------------------------------------------------ |
+| `integration.yaml`               | checks a pull request, and the merge queue                         |
+| `release.yaml`                   | runs on `main`, on `release-*` branches and on tags                |
+| `nix.yaml`                       | format, checks and packages, which every repository has            |
+| `skaffold.yaml`                  | builds images, or puts the files of a cluster together             |
+| `javascript.yaml`, `unit.yaml`, `browser.yaml` | what a JavaScript repository needs                   |
+| `live.yaml`                      | brings the web apps up to `main` every two hours, or when you start it |
+| `kubeconform.yaml`               | asks whether Kubernetes accepts the files. It starts by itself too |
 
-1. Read the log before you run the check again.
-2. Run the same command on your own computer. The shell of the repository has
-   the same tools.
+## What runs when
 
-| When this fails  | Know that                                                                 |
-| ---------------- | ------------------------------------------------------------------------- |
-| Formatting       | `nix fmt` repairs it. Run it before you push                              |
-| A unit test      | `nix build -L .#tests.unit` runs all of them as GitHub does, and `pnpm test` those of one folder. Property-based tests try other values each time, so one can fail on a change that didn't cause it. The log has the seed and the values that failed |
-| Fade in browsers | A pull request that changes Fade, or a package in it, runs only the main stories, listed in `playwright.short.config.ts`. All tests run every night on `main`, and when you start `browser.yaml` by hand. `nix build -L .#tests.browser.fade-short` runs what a pull request does. Each part leaves a report on its run. A test that passes only the second time is listed as flaky, and is still to be fixed |
+This is how it goes in `machines`, `manifests` and `skills`:
+
+| Job          | Draft | Pull request | Merge queue | `main`                          | Tag |
+| ------------ | ----- | ------------ | ----------- | ------------------------------- | --- |
+| Checks       | no    | yes          | yes         | only if the queue didn't do it  | yes |
+| Packages     | no    | no           | yes         | only if the queue didn't do it  | yes |
+| Skaffold     | no    | no           | yes         | only if the queue didn't do it  | yes |
+| Release      | no    | no           | no          | no                              | yes |
+
+Skaffold is only in `machines` and `manifests`. Elsewhere it differs a little:
+
+- **`manifests`** also validates its files on every pull request, drafts
+  included, and again in the queue.
+- **`devlib` and `dotfiles`** build their packages on pull requests too. Their
+  queue waits only for the checks, so `main` often builds once more.
+- **`websites`** has no merge queue. Everything runs on the pull request, and a
+  new push stops the run before it. `main` runs a part of it again.
+
+> **Note:** A green pull request in `machines` means that every NixOS machine
+> can be worked out, not that it builds. The merge queue builds them, with the
+> images, and starts some as virtual machines. No check builds the Macs.
+
+## Inside the Nix workflow
+
+Each repository says in its `flake.nix` what there is to check and to build. The
+workflow asks it, and makes a job for each answer, so a new package or check
+needs no change here.
+
+```mermaid
+flowchart TB
+  S[Setup Checks Jobs] --> C[Checks: one for each system]
+  C --> P[Setup Packages Jobs]
+  P --> K[Packages: one for each package]
+  K --> I[Integration]
+```
+
+1. **Setup Checks Jobs** lists the systems that the flake has checks for.
+2. **Checks** runs `nix flake check` for each, on a machine of that kind: Intel
+   and AMD on `ubuntu-latest`, Arm on `ubuntu-24.04-arm`. This includes the
+   format and the Git hooks, so what they refuse on your computer fails here.
+3. **Setup Packages Jobs** lists the packages, once the checks passed.
+4. **Packages** builds each in a job of its own. One that fails doesn't stop the
+   others. An image of a disk is kept as a file of the run.
+5. **Integration** runs last, only in the merge queue. It's green when every
+   part before it is, so the rule of `main` has one name to ask for, however many
+   packages there are.
+
+## What a merge needs
+
+| Repository            | Required checks                                                        |
+| --------------------- | ---------------------------------------------------------------------- |
+| `machines`, `skills`  | `Checks` on both systems, and `Integration`                            |
+| `manifests`           | `Validate`, and `Integration`                                          |
+| `devlib`, `dotfiles`  | `Checks` on both systems                                               |
+| `websites`            | `Build`, `Build (Workspace)` and `Result` of the browser tests          |
+
+A check that isn't in the list can fail without holding the merge back. Read all
+of them.
+
+`Integration` is skipped on a pull request, which counts as passed. In the queue
+it has to run. The queue takes up to five pull requests at a time, and leaves
+out one that fails.
+
+## Nothing is built twice
+
+- **The queue's commit is the one that lands.** So on `main`, the job **Merge
+  Queue** asks whether `Integration` already passed on that commit. If it did,
+  nothing is built again. If it didn't, or the question fails, everything is.
+  This also covers a merge that went around the queue.
+- **What was built is kept** in a public Nix cache,
+  [`shikanime-labs`](https://shikanime-labs.cachix.org) at Cachix. Pull requests
+  and your own computer read from it. Only the queue, `main` and tags write to
+  it. A failed upload doesn't fail the job, so look at its log when something is
+  missing.
+
+## What a job may use
+
+The code of a pull request isn't trusted yet, so in `shikanime-labs` its jobs
+get no secrets. GitHub's environments decide this, not the workflow:
+
+| Environment | Used by                                            | Has secrets |
+| ----------- | -------------------------------------------------- | ----------- |
+| `untrusted` | pull requests                                      | no          |
+| `trusted`   | the merge queue, `main`, `release-*` and tags      | yes         |
+
+The secrets are of two kinds: a token that writes to the Nix cache, and the key
+of a GitHub App that reads repositories and publishes releases. A job can read
+only, unless it says that it needs more. Its workflows name each action by commit,
+not by a tag that could move.
+
+## Images
+
+`machines` builds the studio's own images with Nix, and
+[wharf](https://github.com/shikanime-labs/wharf) makes them for Intel, AMD and
+Arm. Skaffold pushes them to GitHub's registry while the pull request is in the
+merge queue, so they are there when it lands. An image runs nowhere until
+`manifests` names it.
+
+## From a tag to a release
+
+1. Someone pushes a tag such as `v1.2.3` on a green `main`. Other names are
+   refused in many repositories.
+2. **Release** builds everything again for that tag.
+3. It makes a draft on GitHub, adds the files that the build left, and publishes
+   it. Until then nobody sees it.
+
+Releases of the same tag or branch run one after another. To run one again,
+start `release.yaml` by hand with the name of the tag.
 
 ## Shared actions
 
-| Action                                  | Does                                                |
-| --------------------------------------- | --------------------------------------------------- |
-| `nix/setup`, `direnv`, `checkout`       | prepare a job                                       |
-| `nix/integration`, `pnpm/integration`   | the checks of a Nix or pnpm repository              |
-| `skaffold`, `flux`                      | build images and publish files for a cluster        |
-| `land`, `rebase`, `backport`, `close`   | what one does with a pull request                   |
-| `release`                               | makes a release on GitHub                           |
+The steps come from [`actions`](https://github.com/shikanime-labs/actions), so
+that a fix is made once:
 
-Use them by version, such as `shikanime-labs/actions/nix/setup@v10`.
+| Action                                  | Does                                                    |
+| --------------------------------------- | ------------------------------------------------------- |
+| `nix/setup`, `direnv`, `checkout`       | prepare a job                                           |
+| `nix/setup-checks-jobs`, `nix/setup-packages-jobs` | list the jobs that a flake needs             |
+| `nix/integration`, `pnpm/integration`   | build a package of a Nix or pnpm repository             |
+| `skaffold`, `flux`                      | build images and publish files for a cluster            |
+| `status`                                | tells whether checks already passed on a commit         |
+| `land`, `rebase`, `backport`, `close`   | what one does with a pull request                       |
+| `release`                               | makes a release on GitHub                               |
 
-## Updates
+[Composite actions](https://github.com/shikanime-labs/actions/blob/main/docs/composite-actions.md)
+has their options. A change there reaches a repository when Renovate, or you,
+raise the version in its workflows.
 
-Renovate opens a pull request for each new version of what a repository uses. It
-passes the same checks and is merged like the others.
+## Learn more
+
+- [Fix a failed check](./fix-a-failed-check.md)
+- [Development lifecycle](./lifecycle.md): what comes before and after
+- [Delivery](../infrastructure/delivery.md): how `main` reaches what runs

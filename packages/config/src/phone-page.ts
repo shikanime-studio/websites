@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
+import { testAccessible } from "./accessible-page";
 import { generated } from "./generated";
 import { expectSteady } from "./steady-page";
 
@@ -238,9 +239,12 @@ export async function expectSameNavbar(
 /**
  * What the pages of every app have to do on a phone: stay within its width, be
  * read and pressed without zooming, stay where it is while it loads, and keep the
- * same pages under the thumb. In a wide window, where the grid shows, they keep their text off its lines.
+ * same pages under the thumb. In a wide window, where the grid shows, they keep
+ * their text off its lines. On both, they are there for everyone.
  */
 export function testOnPhones(addresses: readonly string[]) {
+  testAccessible(addresses);
+
   for (const address of addresses) {
     test(`${address} fits a phone of any width`, async ({ page }) => {
       const between = await generated(

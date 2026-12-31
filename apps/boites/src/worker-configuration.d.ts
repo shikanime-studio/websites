@@ -7,7 +7,6 @@ interface __BaseEnv_Env {
   FLAGS: Flagship;
   PEOPLE_PACE: RateLimit;
   ADDRESS_PACE: RateLimit;
-  STUDIO_ROOM_BYTES: 1073741824;
   GOOGLE_CLIENT_ID: "822479462122-lrvf87c8kmfvhmi00fjl05o3u4ken13r.apps.googleusercontent.com";
 }
 declare namespace Cloudflare {
@@ -24,7 +23,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 };
 declare namespace NodeJS {
   interface ProcessEnv extends StringifyValues<
-    Pick<Cloudflare.Env, "STUDIO_ROOM_BYTES" | "GOOGLE_CLIENT_ID">
+    Pick<Cloudflare.Env, "GOOGLE_CLIENT_ID">
   > {}
 }
 declare module "*.txt" {
