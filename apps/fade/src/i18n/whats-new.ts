@@ -43,6 +43,23 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-31",
     words: {
       en: {
+        title: "Your devices find each other by themselves",
+        text: "Sign in to Fade on your computer and your phone, and the folders of your projects on one can be opened on the other. There is nothing to turn on any more. If your computer can't be found, the warning sign says so.",
+      },
+      fr: {
+        title: "Vos appareils se trouvent tout seuls",
+        text: "Connectez-vous à Fade sur votre ordinateur et votre téléphone, et les dossiers de vos projets sur l'un s'ouvrent sur l'autre. Il n'y a plus rien à activer. Si votre ordinateur est introuvable, le signe d'avertissement vous le dit.",
+      },
+      ja: {
+        title: "端末どうしが自動で見つかります",
+        text: "パソコンとスマートフォンで Fade にログインすると、一方のプロジェクトのフォルダーをもう一方で開けます。設定をオンにする必要はなくなりました。パソコンが見つからないときは、警告マークでお知らせします。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
         title: "Arrange the Library like Edit",
         text: "The Library still starts as photos only. The icons at its right open what is known of a photo, its project, sorting and more, each as a panel that you can move, group and resize. The filter can stay open as a panel too. Layouts has two arrangements ready.",
       },
@@ -547,15 +564,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Open the photos of your computer on your phone",
-        text: "While Fade is open on both, a new project can use a folder of another device of yours. Turn on “Let my other devices in” in the settings of the one that has the photos. They go straight from one to the other.",
+        text: "While Fade is open on both, a new project can use a folder of another device of yours. They go straight from one to the other.",
       },
       fr: {
         title: "Ouvrez les photos de votre ordinateur sur votre téléphone",
-        text: "Tant que Fade est ouvert sur les deux, un nouveau projet peut utiliser un dossier d'un autre de vos appareils. Activez « Laisser entrer mes autres appareils » dans les réglages de celui qui a les photos. Elles vont directement de l'un à l'autre.",
+        text: "Tant que Fade est ouvert sur les deux, un nouveau projet peut utiliser un dossier d'un autre de vos appareils. Elles vont directement de l'un à l'autre.",
       },
       ja: {
         title: "パソコンの写真をスマートフォンで開く",
-        text: "両方の端末で Fade を開いている間、新しいプロジェクトで別の端末のフォルダーを使えます。写真がある端末の設定で「自分の別の端末に許可する」をオンにしてください。写真は端末から端末へ直接送られます。",
+        text: "両方の端末で Fade を開いている間、新しいプロジェクトで別の端末のフォルダーを使えます。写真は端末から端末へ直接送られます。",
       },
     },
     picture: {

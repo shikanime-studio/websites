@@ -369,7 +369,7 @@ export interface ProjectToMake {
 }
 
 /** The project that was made last, until its card has pictures. */
-const madePlaceAtom = keepAlive(make<ProjectPlace | null>(null));
+export const madePlaceAtom = keepAlive(make<ProjectPlace | null>(null));
 
 /** Makes a project of what was picked. What is open stays open. */
 export const createProjectAtom = projectRuntime.fn(

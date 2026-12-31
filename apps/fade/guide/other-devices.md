@@ -19,20 +19,18 @@ is uploaded, and there is no folder to sync first.
 - The device that has the photos needs Chrome or Edge, as only those open
   folders. The other one can have any browser, Firefox on a phone too.
 
-## Let your other devices in
+## Get your computer ready
 
-On the device that has the photos:
+There is nothing to turn on. On the device that has the photos:
 
 1. Make a [project](./projects.md#create-a-project) with **Choose a folder**, if
    you have none yet.
-2. Open **Settings**, and go to **Your devices**.
-3. Turn on **Let my other devices in**.
-4. Leave Fade open. It can be in a tab behind others, but the computer must not
+2. Leave Fade open. It can be in a tab behind others, but the computer must not
    go to sleep.
 
-Below the switch you see how many folders can be opened. Those are the folders
-of your projects that Fade may read now. If one is missing, open its project,
-and let Fade read the folder again.
+Your other devices can open the folders of all your projects that Fade may read
+now. After a restart, the browser can ask for them again: open the project, and
+let Fade read the folder.
 
 ## Open a folder
 
@@ -50,8 +48,12 @@ when the other device is off.
 
 ## If it doesn't work
 
-- **No other device is open:** open Fade on the device that has the photos, and
-  check that the switch is on and the account is the same.
+- **No other device is open:** open Fade on the device that has the photos, with
+  the same account, and check that it has a project made of a folder there.
+- **Fade there can't read its folders yet:** open a project on that device, and
+  let Fade read its folder.
+- **Your other devices can't find this one:** the warning sign at the top says so
+  on the device that has the photos. Fade keeps trying by itself.
 - **No way was found from one network to the other:** some networks, such as those
   of offices, hotels and phone companies, keep devices apart. Put both on the
   same Wi-Fi.
@@ -60,9 +62,10 @@ when the other device is off.
 
 ## Who can see your photos
 
-Only devices that are signed in with your account, and only while the switch is
-on. The connection is encrypted from one device to the other. Our server helps
-them find each other, and never gets a photo or the name of a folder.
+Only devices that are signed in with your account, and only while Fade is open on
+the one that has them. To stop it, sign out there. The connection is encrypted
+from one device to the other. Our server helps them find each other, and never
+gets a photo or the name of a folder.
 
 ## What's next
 
