@@ -156,6 +156,52 @@ export const listProjects = (
     mine(db, asker).orderBy(asc(projects.name), asc(projects.id)),
   );
 
+/** What the others in a project see of someone. */
+const personColumns = {
+  id: projectMembers.personId,
+  name: nameOf(projectMembers),
+  image: imageOf(projectMembers),
+  role: projectMembers.role,
+};
+/** The owner first. */
+const inOrder = [
+  sql`${projectMembers.role} <> 'owner'`,
+  asc(nameOf(projectMembers)),
+  asc(projectMembers.personId),
+];
+
+/** All that someone is in, with who else is. */
+export const listWithPeople = Effect.fnUntraced(function* (
+  db: Database,
+  asker: Asker,
+) {
+  const [found, members] = yield* Effect.all(
+    [
+      listProjects(db, asker),
+      Effect.promise(() =>
+        db
+          .select({ project: projectMembers.projectId, person: personColumns })
+          .from(projectMembers)
+          .innerJoin(
+            me,
+            and(
+              eq(me.projectId, projectMembers.projectId),
+              eq(me.personId, asker.person),
+            ),
+          )
+          .orderBy(...inOrder),
+      ),
+    ],
+    { concurrency: "unbounded" },
+  );
+  return found.map((one): ProjectWithPeople => ({
+    ...one,
+    people: members.flatMap(({ project, person }) =>
+      project === one.id ? [person] : [],
+    ),
+  }));
+});
+
 export const getProject = Effect.fnUntraced(function* (
   db: Database,
   asker: Asker,
@@ -164,19 +210,10 @@ export const getProject = Effect.fnUntraced(function* (
   const found = yield* findProject(db, asker, project);
   const people = yield* Effect.promise(() =>
     db
-      .select({
-        id: projectMembers.personId,
-        name: nameOf(projectMembers),
-        image: imageOf(projectMembers),
-        role: projectMembers.role,
-      })
+      .select(personColumns)
       .from(projectMembers)
       .where(eq(projectMembers.projectId, project))
-      .orderBy(
-        sql`${projectMembers.role} <> 'owner'`,
-        asc(nameOf(projectMembers)),
-        asc(projectMembers.personId),
-      ),
+      .orderBy(...inOrder),
   );
   return { ...found, people } satisfies ProjectWithPeople;
 });

@@ -58,8 +58,8 @@ people](./retouch-people.md) in it.
 2. Press **Export**, and choose JPEG for sending or posting.
 3. Export them to a folder of their own.
 
-When others [share a project with you](./shared-projects.md), **Send to the
-project** in the export brings the photos to them.
+Everyone in a project that you [share](./share-projects.md) has the photos and
+your edits already.
 
 ## What's next
 

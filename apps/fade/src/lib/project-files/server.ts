@@ -86,7 +86,7 @@ export const openFiles = Effect.fnUntraced(function* (
   project: string,
 ) {
   const { id, owner, role } = yield* findProject(options.db, asker, project);
-  const may = mayInProject(role, { file: ["add"] }) ? "change" : "look";
+  const may = mayInProject(role, { photo: ["edit"] }) ? "change" : "look";
   const token = Effect.succeed(yield* accessOf(options, owner.id));
   return yield* askPass(id, may).pipe(
     Effect.provide(Boxes.layer({ site: options.site, token })),

@@ -11,7 +11,12 @@ export const projectAccess = createAccessControl({
   organization: ["update", "delete"],
   member: ["create", "update", "delete"],
   invitation: ["create", "cancel"],
-  /** `change` is for what others added: everyone may change their own. */
+  /** The photos of a project in Fade, with their stars and edits. */
+  photo: ["edit"],
+  /**
+   * The folder of a project in Transfert. `change` is for what others added:
+   * everyone may change their own.
+   */
   file: ["read", "add", "change"],
 });
 
@@ -21,10 +26,14 @@ export const projectRoles = {
     organization: ["update", "delete"],
     member: ["create", "update", "delete"],
     invitation: ["create", "cancel"],
+    photo: ["edit"],
     file: ["read", "add", "change"],
   }),
-  /** Can add files. */
-  editor: projectAccess.newRole({ file: ["read", "add"] }),
+  /** Can edit: all that is done to the photos, but not who is in it. */
+  editor: projectAccess.newRole({
+    photo: ["edit"],
+    file: ["read", "add"],
+  }),
   /** Can look. */
   viewer: projectAccess.newRole({ file: ["read"] }),
 };

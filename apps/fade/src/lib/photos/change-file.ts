@@ -22,7 +22,7 @@ const bytesIn = (file: Blob) =>
 const bytesOf = (vfs: Files, id: string) =>
   Effect.flatMap(vfs.file(id), bytesIn);
 
-const isEqual = (one: Uint8Array, other: Uint8Array): boolean =>
+export const isEqual = (one: Uint8Array, other: Uint8Array): boolean =>
   one.length === other.length && one.every((byte, i) => byte === other[i]);
 
 /**

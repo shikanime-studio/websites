@@ -1,4 +1,4 @@
-import type { Project } from "../../lib/projects/projects";
+import type { ProjectEntry } from "../../lib/projects/project-entries";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
@@ -9,7 +9,10 @@ import { firstPageOf } from "../../lib/workspace/workspaces";
 import { useWhy } from "../useWhy";
 
 /** Opens a project in the Library, and says so when it can't. Run it in a click. */
-export function useOpenProject({ id, name }: Pick<Project, "id" | "name">) {
+export function useOpenProject({
+  id,
+  name,
+}: Pick<ProjectEntry, "id" | "name">) {
   const t = useWords();
   const why = useWhy();
   const [{ waiting: isOpening }, run] = useAtom(openProjectAtom, {

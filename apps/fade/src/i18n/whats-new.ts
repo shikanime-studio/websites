@@ -15,6 +15,7 @@ import retouchPeople from "../../guide/images/retouch-people.webp";
 import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
+import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
 import boites from "../../whats-new/images/boites.webp";
 import graphs from "../../whats-new/images/graphs.webp";
@@ -24,6 +25,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "Share any project, and edit it together",
+        text: "Open a project, press Share in the Library, and invite someone by their email address. You both see the same photos, stars and edits. Sync is in the same window, for your own other devices. All your projects are on one page, which says where their photos are and who is in them.",
+      },
+      fr: {
+        title: "Partagez tous vos projets, et retouchez à plusieurs",
+        text: "Ouvrez un projet, appuyez sur Partager dans la Bibliothèque, et invitez quelqu'un avec son adresse e-mail. Vous voyez les mêmes photos, étoiles et retouches. La synchronisation est dans la même fenêtre, pour vos autres appareils. Tous vos projets sont sur une seule page, qui dit où sont leurs photos et qui y participe.",
+      },
+      ja: {
+        title: "どのプロジェクトも共有して一緒に編集",
+        text: "プロジェクトを開き、ライブラリの「共有」を押して、メールアドレスで招待します。写真、星、編集内容を全員で共有できます。自分のほかの端末との同期も同じ画面にあります。プロジェクトは一つのページにまとまり、写真の場所と参加している人がわかります。",
+      },
+    },
+    picture: {
+      src: share,
+      alt: {
+        en: "The window Share, with an address to invite and three people in the project",
+        fr: "La fenêtre Partager, avec une adresse à inviter et trois personnes dans le projet",
+        ja: "招待するアドレスと、プロジェクトの参加者 3 人を表示した共有の画面",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

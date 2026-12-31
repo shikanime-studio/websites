@@ -1,4 +1,5 @@
-import type { Project } from "../../lib/projects/projects";
+import type { ProjectEntry } from "../../lib/projects/project-entries";
+import type { Standing } from "./DeleteProject";
 import { Badge } from "@astryxdesign/core/Badge";
 import { MoreMenu } from "@astryxdesign/core/MoreMenu";
 import {
@@ -13,26 +14,39 @@ import { useWords } from "../../i18n/messages";
 import { countPhotos, isUnopened } from "../../lib/projects/projects";
 import { DeleteProject } from "./DeleteProject";
 import { ProjectCover } from "./ProjectCover";
+import { ProjectWhere } from "./ProjectWhere";
+
+const standingOf = ({ online }: ProjectEntry): Standing => {
+  if (!online) return "alone";
+  if (online.role !== "owner") return "guest";
+  return online.people.length > 1 ? "owner" : "alone";
+};
 
 /** One project: its photos, its name, and what can be done with it. */
 export function ProjectCard({
   project,
   takesFocus,
 }: {
-  project: Project;
+  project: ProjectEntry;
   /** Whether it was just made here, so that one press opens it. */
   takesFocus: boolean;
 }) {
   const t = useWords();
-  const { id, name, photos, editedAt } = project;
-  const isNew = isUnopened(project);
+  const { id, name, local, online } = project;
+  const isNew = local === null || isUnopened(local);
+  const standing = standingOf(project);
   const { open, isOpening } = useOpenProject(project);
   const rename = useRenameProject(project);
   const [doing, setDoing] = useState<"rename" | "delete" | null>(null);
-  const date = new Date(editedAt).toLocaleDateString(
-    formattingTag[useLanguage()],
-    { dateStyle: "medium" },
-  );
+  const tag = formattingTag[useLanguage()];
+  const summary = local
+    ? t("project.summary", {
+        count: countPhotos(local.photos),
+        date: new Date(local.editedAt).toLocaleDateString(tag, {
+          dateStyle: "medium",
+        }),
+      })
+    : t("sharing.ofOwner", { name: online?.owner.name ?? "" });
 
   const mark = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -41,8 +55,15 @@ export function ProjectCard({
   }, [takesFocus]);
 
   const items = [
-    { label: t("project.rename"), onClick: () => setDoing("rename") },
-    { label: t("project.delete"), onClick: () => setDoing("delete") },
+    {
+      isDisabled: standing === "guest",
+      label: t("project.rename"),
+      onClick: () => setDoing("rename"),
+    },
+    {
+      label: t(standing === "guest" ? "sharing.leave" : "project.delete"),
+      onClick: () => setDoing("delete"),
+    },
   ];
   return (
     <article aria-label={name}>
@@ -82,9 +103,8 @@ export function ProjectCard({
                 onKeep={(wanted) => void rename(wanted)}
               />
             </h2>
-            <p className="text-secondary m-0 mt-0.5 text-sm">
-              {t("project.summary", { count: countPhotos(photos), date })}
-            </p>
+            <p className="text-secondary m-0 mt-0.5 text-sm">{summary}</p>
+            <ProjectWhere project={project} />
           </div>
           <MoreMenu
             label={t("project.more", { name })}
@@ -97,6 +117,7 @@ export function ProjectCard({
         isOpen={doing === "delete"}
         onClose={() => setDoing(null)}
         project={project}
+        standing={standing}
       />
     </article>
   );
