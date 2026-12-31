@@ -4,6 +4,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { FileSize } from "@shikanime-studio/std";
 import { useWords } from "../../i18n/messages";
+import { PAGE_POLICY } from "../../lib/config";
 
 interface RoomProps {
   label: string;
@@ -12,9 +13,6 @@ interface RoomProps {
   /** Null where there is no end to it. */
   most: number | null;
 }
-
-/** From here on it is worth a look. */
-const nearlyFull = 0.9;
 
 function Room({ label, hint, used, most }: RoomProps) {
   const t = useWords();
@@ -37,7 +35,7 @@ function Room({ label, hint, used, most }: RoomProps) {
           // A limit of nothing is full, and a bar needs a length.
           max={Math.max(most, 1)}
           value={most === 0 ? 1 : Math.min(used, most)}
-          variant={used >= most * nearlyFull ? "warning" : "accent"}
+          variant={used >= most * PAGE_POLICY.nearlyFull ? "warning" : "accent"}
         />
       )}
       <Text size="sm" color="secondary">

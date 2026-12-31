@@ -69,7 +69,6 @@ the permission `accounts.notify`, and read [handles](../api.md#handles), with
 | Links     | `links`     | `/api/auth/callback/accounts` |
 | Reiya     | `reiya`     | `/api/auth/callback/accounts` |
 | Sorties   | `sorties`   | `/api/auth/callback/accounts` |
-| Support   | `support`   | `/api/auth/callback/accounts` |
 | Transfert | `transfert` | `/api/auth/callback/accounts` |
 
 Sorties also uses Transfert. Fade and Transfert use `files`.

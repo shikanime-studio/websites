@@ -4,7 +4,7 @@ import { StudioIconButton } from "@shikanime-studio/design";
 import { StudioSetting } from "@shikanime-studio/design/settings";
 import { useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { RotateCcw, X } from "lucide-react";
-import { useShortcut } from "../../hooks/shortcuts/useShortcut";
+import { Trouble, useShortcut } from "../../hooks/shortcuts/useShortcut";
 import { useWords } from "../../i18n/messages";
 import { ShortcutNames } from "../../lib/shortcuts/shortcuts";
 
@@ -57,25 +57,21 @@ function Answer({ shortcut }: { shortcut: Shortcut }) {
   const { trouble, isRecording, takeOver, keep } = shortcut;
   const t = useWords();
   const format = useFormatForDisplay();
-  const say = () => {
-    switch (trouble._tag) {
-      case "taken":
-        return t("shortcut.taken", {
-          keys: format(trouble.hotkey),
-          name: trouble.by.map((id) => t(ShortcutNames[id])).join(", "),
-        });
-      case "refused":
-        return t("shortcut.refused");
-      case "none":
-        return isRecording ? t("shortcut.recording") : "";
-    }
-  };
+  const said = Trouble.$match(trouble, {
+    Taken: ({ by, hotkey }) =>
+      t("shortcut.taken", {
+        keys: format(hotkey),
+        name: by.map((id) => t(ShortcutNames[id])).join(", "),
+      }),
+    Refused: () => t("shortcut.refused"),
+    None: () => (isRecording ? t("shortcut.recording") : ""),
+  });
   return (
     <>
       <p className="studio-setting__hint m-0" role="status">
-        {say()}
+        {said}
       </p>
-      {trouble._tag === "taken" && (
+      {Trouble.$is("Taken")(trouble) && (
         <div className="mt-2 flex flex-wrap gap-2">
           <Button
             label={t("shortcut.takeOver")}

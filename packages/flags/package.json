@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./cloudflare": "./src/cloudflare.ts",
     "./pace": "./src/pace.ts",
     "./plans": "./src/plans.ts",
     "./server": "./src/server.ts",

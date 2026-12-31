@@ -22,14 +22,8 @@ interface SendButtonProps {
   children?: ReactNode;
 }
 
-/** Sends what the form says, for who is signed in. */
-export function SendButton({
-  id,
-  audience,
-  version,
-  isSignedIn,
-  children,
-}: SendButtonProps) {
+/** Sends a version, and says how it went. */
+function useSending() {
   const t = useWords();
   const toast = useToast();
   const send = useAtomSet(Client.mutation("sendModule"), {
@@ -47,11 +41,24 @@ export function SendButton({
         UnfitSettings: "market.unfit",
       },
     );
-    if (isSent)
-      toast({
-        body: t(payload.audience === "link" ? "market.linked" : "market.sent"),
-      });
+    if (!isSent) return;
+    toast({
+      body: t(payload.audience === "link" ? "market.linked" : "market.sent"),
+    });
   };
+  return { onSend, isChanging };
+}
+
+/** Sends what the form says, for who is signed in. */
+export function SendButton({
+  id,
+  audience,
+  version,
+  isSignedIn,
+  children,
+}: SendButtonProps) {
+  const t = useWords();
+  const { onSend, isChanging } = useSending();
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button

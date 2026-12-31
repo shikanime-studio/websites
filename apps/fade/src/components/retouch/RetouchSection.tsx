@@ -24,13 +24,8 @@ export function RetouchSection() {
   const t = useWords();
   const active = useAtomValue(activeEditsAtom);
   const isRetouching = useAtomValue(isRetouchingAtom);
-  const spots = useAtomValue(spotsAtom);
-  const selected = useAtomValue(selectedSpotAtom);
-  const { size } = useAtomValue(spotToolAtom);
-  const retouch = useAtomSet(retouchActionAtom);
   const holdFrameTool = useAtomSet(frameToolAtom);
   if (!active) return null;
-
   return (
     <CollapsibleSection
       title={t("retouch")}
@@ -49,43 +44,60 @@ export function RetouchSection() {
             <BlemishFinder />
             <BystanderRemover />
             <KindChoice />
-            <Slider
-              label={t("retouch.size")}
-              min={0.005}
-              max={0.2}
-              step={0.005}
-              value={size}
-              onChange={(value) =>
-                retouch({ _tag: "tool", patch: { size: value } })
-              }
-            />
-            <ul aria-label={t("retouch.spots")} className="m-0 list-none p-0">
-              {spots.map((spot, index) => (
-                <li
-                  key={`${spot.x},${spot.y},${spot.fromX},${spot.fromY}`}
-                  className="flex items-center gap-1"
-                >
-                  <Button
-                    xstyle={rowStyles.name}
-                    label={t("retouch.spot", { number: index + 1 })}
-                    size="sm"
-                    variant={index === selected ? "secondary" : "ghost"}
-                    aria-pressed={index === selected}
-                    onClick={() => retouch({ _tag: "select", index })}
-                  />
-                  <StudioIconButton
-                    icon={<Trash2 className="h-4 w-4" />}
-                    label={t("retouch.remove", { number: index + 1 })}
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => retouch({ _tag: "remove", index })}
-                  />
-                </li>
-              ))}
-            </ul>
+            <BrushSize />
+            <SpotRows />
           </>
         )}
       </div>
     </CollapsibleSection>
+  );
+}
+
+function BrushSize() {
+  const t = useWords();
+  const { size } = useAtomValue(spotToolAtom);
+  const retouch = useAtomSet(retouchActionAtom);
+  return (
+    <Slider
+      label={t("retouch.size")}
+      min={0.005}
+      max={0.2}
+      step={0.005}
+      value={size}
+      onChange={(value) => retouch({ _tag: "tool", patch: { size: value } })}
+    />
+  );
+}
+
+function SpotRows() {
+  const t = useWords();
+  const spots = useAtomValue(spotsAtom);
+  const selected = useAtomValue(selectedSpotAtom);
+  const retouch = useAtomSet(retouchActionAtom);
+  return (
+    <ul aria-label={t("retouch.spots")} className="m-0 list-none p-0">
+      {spots.map((spot, index) => (
+        <li
+          key={`${spot.x},${spot.y},${spot.fromX},${spot.fromY}`}
+          className="flex items-center gap-1"
+        >
+          <Button
+            xstyle={rowStyles.name}
+            label={t("retouch.spot", { number: index + 1 })}
+            size="sm"
+            variant={index === selected ? "secondary" : "ghost"}
+            aria-pressed={index === selected}
+            onClick={() => retouch({ _tag: "select", index })}
+          />
+          <StudioIconButton
+            icon={<Trash2 className="h-4 w-4" />}
+            label={t("retouch.remove", { number: index + 1 })}
+            size="sm"
+            variant="ghost"
+            onClick={() => retouch({ _tag: "remove", index })}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

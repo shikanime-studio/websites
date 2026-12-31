@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
-import { fixture, openFolder } from "./folder";
+import { fixture, openFolder } from "../testings/folder";
 
 /** Every panel fits in the space that it is given, however people drag it. */
 

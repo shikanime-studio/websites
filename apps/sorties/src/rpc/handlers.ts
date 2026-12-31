@@ -41,11 +41,14 @@ const FLAGS = {
 
 /** The flags one page needs, resolved once on the server. */
 async function implGetFlags() {
-  const [{ resolveFlags }, { env }] = await Promise.all([
+  const [{ resolveFlags }, { flagshipProvider }, { env }] = await Promise.all([
     import("@shikanime-studio/flags/server"),
+    import("@shikanime-studio/flags/cloudflare"),
     import("cloudflare:workers"),
   ]);
-  return Effect.runPromise(resolveFlags({ binding: env.FLAGS, flags: FLAGS }));
+  return Effect.runPromise(
+    resolveFlags({ provider: flagshipProvider(env.FLAGS), flags: FLAGS }),
+  );
 }
 
 export const handlersLayer = SortiesRpcs.toLayer({

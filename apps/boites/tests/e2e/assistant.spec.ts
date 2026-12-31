@@ -1,7 +1,10 @@
-import type { Assistant } from "@shikanime-studio/mcp/testing";
+import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
 import { expect, test } from "@playwright/test";
 import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
-import { codeIn, startAssistant } from "@shikanime-studio/mcp/testing";
+import {
+  codeIn,
+  startAssistant,
+} from "@shikanime-studio/mcp/testings/assistant";
 import { Schema } from "effect";
 import { add, newFiles, newNames } from "../testings/new-files";
 import {

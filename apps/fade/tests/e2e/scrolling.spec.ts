@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { fixture, openFolder } from "./folder";
+import { fixture, openFolder } from "../testings/folder";
 
 /** The pages next to the photos, each longer than a window this low. */
 const pages = [

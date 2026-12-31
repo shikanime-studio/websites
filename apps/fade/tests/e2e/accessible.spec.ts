@@ -3,7 +3,13 @@ import {
   expectAccessible,
   expectKeyboard,
 } from "@shikanime-studio/config/accessible-page";
-import { enter, fixture, openFolder, openOnPhone, photo } from "./folder";
+import {
+  enter,
+  fixture,
+  openFolder,
+  openOnPhone,
+  photo,
+} from "../testings/folder";
 
 /** Editing for everyone: without a mouse, and with less sight. */
 

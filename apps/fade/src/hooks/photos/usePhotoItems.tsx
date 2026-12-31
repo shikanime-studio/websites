@@ -24,24 +24,11 @@ import { flagAfterPress, StarCounts } from "../../lib/ratings/ratings";
 /** Marks a photo of a list with its name. */
 export const PhotoAttribute = "data-photo";
 
-/** What a menu offers for the photo on screen, or for all that are chosen. */
-export function usePhotoItems(
-  onOpen: (() => void) | undefined,
-): readonly ContextMenuOption[] {
+function useRatingItems(): readonly ContextMenuOption[] {
   const t = useWords();
   const { flag } = useAtomValue(shownRatingAtom);
   const rate = useAtomSet(rateAtom);
-  const isLoading = useAtomValue(isLoadingEditsAtom);
-  const copy = useAtomSet(copiedEditsAtom);
-  const canPaste = useAtomValue(canPasteAtom);
-  const paste = useAtomSet(pasteAtom);
-  const choose = useAtomSet(chooseAtom);
   return [
-    ...menuOf(
-      onOpen
-        ? [{ label: t("photos.edit"), icon: SlidersHorizontal, run: onOpen }]
-        : [],
-    ),
     ...menuOf([
       {
         label: t(flag === "picked" ? "rating.unpick" : "rating.pick"),
@@ -66,17 +53,43 @@ export function usePhotoItems(
         onClick: () => rate({ stars }),
       })),
     },
+  ];
+}
+
+function useCopyItems(): readonly ContextMenuOption[] {
+  const t = useWords();
+  const isLoading = useAtomValue(isLoadingEditsAtom);
+  const copy = useAtomSet(copiedEditsAtom);
+  const canPaste = useAtomValue(canPasteAtom);
+  const paste = useAtomSet(pasteAtom);
+  return menuOf([
+    {
+      ...{ label: t("copy"), icon: Copy, isDisabled: isLoading },
+      run: () => copy(),
+    },
+    {
+      ...{ label: t("copy.pasteEdits"), icon: ClipboardPaste },
+      isDisabled: !canPaste,
+      run: () => paste(),
+    },
+  ]);
+}
+
+/** What a menu offers for the photo on screen, or for all that are chosen. */
+export function usePhotoItems(
+  onOpen: (() => void) | undefined,
+): readonly ContextMenuOption[] {
+  const t = useWords();
+  const choose = useAtomSet(chooseAtom);
+  const ratingItems = useRatingItems();
+  const copyItems = useCopyItems();
+  const open = { label: t("photos.edit"), icon: SlidersHorizontal };
+  return [
+    ...menuOf(onOpen ? [{ ...open, run: onOpen }] : []),
+    ...ratingItems,
     { type: "divider" },
+    ...copyItems,
     ...menuOf([
-      {
-        ...{ label: t("copy"), icon: Copy, isDisabled: isLoading },
-        run: () => copy(),
-      },
-      {
-        ...{ label: t("copy.pasteEdits"), icon: ClipboardPaste },
-        isDisabled: !canPaste,
-        run: () => paste(),
-      },
       { label: t("chosen.all"), icon: CheckCheck, run: () => choose("all") },
     ]),
   ];

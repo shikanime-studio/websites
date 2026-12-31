@@ -120,7 +120,7 @@ const openAtStorage = Effect.fnUntraced(function* (
   const file = { ...incoming(row), name };
   const session = yield* storage.open(file);
   if (session === null) return;
-  const { meta } = yield* attempt(() =>
+  const opened = yield* attempt(() =>
     db
       .update(uploads)
       .set({ multipartId: session })
@@ -130,10 +130,11 @@ const openAtStorage = Effect.fnUntraced(function* (
           isNull(uploads.multipartId),
           isNull(uploads.cancelledAt),
         ),
-      ),
+      )
+      .returning({ id: uploads.id }),
   );
   // Asked twice at once and the other was first, or it was given up.
-  if (meta.changes === 0) yield* storage.giveUp({ ...file, session });
+  if (opened.length === 0) yield* storage.giveUp({ ...file, session });
 });
 
 const goOn = Effect.fnUntraced(function* (
@@ -372,12 +373,13 @@ export const fill = Effect.fnUntraced(function* (
           .onConflictDoUpdate({
             target: [uploadParts.uploadId, uploadParts.partNumber],
             set: { etag },
-          }),
+          })
+          .returning({ part: uploadParts.partNumber }),
       ),
     ),
     // Given up in the meantime, or finished by the same request asked twice.
-    Effect.flatMap(({ meta }) =>
-      meta.changes > 0 ? Effect.void : findUpload(store, box, id),
+    Effect.flatMap((kept) =>
+      kept.length > 0 ? Effect.void : findUpload(store, box, id),
     ),
     Effect.tapError(() => forgetStray(store, storage, row)),
   );

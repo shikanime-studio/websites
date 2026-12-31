@@ -21,27 +21,27 @@ import { PeopleMessage } from "./PeopleMessage";
 
 const Everyone = "everyone";
 
-/** Which people a step is for, and what of them. */
-export function PeopleControls({
-  mask,
-  onChange,
-}: {
+/** The parts to choose from, a list at a time. */
+const Lists = [
+  { label: "people.what", offered: PhotoParts },
+  { label: "people.ofFace", offered: FaceParts },
+] as const;
+
+interface PeopleControlsProps {
   mask: PeopleMask;
   onChange: (mask: PeopleMask) => void;
-}) {
+}
+
+type ChoiceProps = PeopleControlsProps & { isDisabled: boolean };
+
+/** Which people a step is for, and what of them. */
+export function PeopleControls({ mask, onChange }: PeopleControlsProps) {
   const t = useWords();
   const isOn = useAtomValue(hasPeopleAtom);
   const hasNoGpu = useAtomValue(hasNoGpuAtom);
-  const result = useAtomValue(selectedPeopleAtom);
   const status = useId();
-  const isDisabled = !isOn || hasNoGpu;
-  const count = AsyncResult.getOrElse(result, () => null)?.count;
-  const { person, parts } = mask;
-  // One that is asked for stays in the list, whether it was found or not.
-  const listed = Math.max(count ?? 0, person === null ? 0 : person + 1);
-
-  const message = usePeopleStatus(person);
-
+  const message = usePeopleStatus(mask.person);
+  const choice = { mask, onChange, isDisabled: !isOn || hasNoGpu };
   return (
     <div
       role="group"
@@ -50,54 +50,71 @@ export function PeopleControls({
       className="flex flex-col gap-3 max-md:portrait:gap-4"
     >
       {message !== null && <PeopleMessage id={status} message={message} />}
-      {!isDisabled && <FindAgain />}
-      <Selector
-        label={t("people.who")}
-        size="sm"
-        isDisabled={isDisabled}
-        options={[
-          { value: Everyone, label: t("people.everyone") },
-          ...Array.from({ length: listed }, (_, index) => ({
-            value: String(index),
-            label: t("people.person", { number: index + 1 }),
-          })),
-        ]}
-        value={person === null ? Everyone : String(person)}
-        onChange={(value) =>
-          onChange({
-            ...mask,
-            person: value === Everyone ? null : Number(value),
-          })
-        }
-      />
-      {(
-        [
-          ["people.what", PhotoParts],
-          ["people.ofFace", FaceParts],
-        ] as const
-      ).map(([label, offered]) => (
-        <CheckboxList
-          key={label}
-          label={t(label)}
-          density="compact"
-          isDisabled={isDisabled}
-          value={offered.filter((part) => parts.includes(part))}
-          onChange={(values) => {
-            const isOffered = Schema.is(Schema.Literals(offered));
-            const isChosen = (part: PeoplePart) =>
-              isOffered(part) ? values.includes(part) : parts.includes(part);
-            onChange({ ...mask, parts: PeopleParts.filter(isChosen) });
-          }}
-        >
-          {offered.map((part) => (
-            <CheckboxListItem
-              key={part}
-              label={t(`people.${part}`)}
-              value={part}
-            />
-          ))}
-        </CheckboxList>
+      {!choice.isDisabled && <FindAgain />}
+      <PersonChoice {...choice} />
+      {Lists.map((list) => (
+        <PartChoice key={list.label} {...choice} {...list} />
       ))}
     </div>
+  );
+}
+
+function PersonChoice({ mask, onChange, isDisabled }: ChoiceProps) {
+  const t = useWords();
+  const { person } = mask;
+  const count = AsyncResult.getOrElse(
+    useAtomValue(selectedPeopleAtom),
+    () => null,
+  )?.count;
+  // One that is asked for stays in the list, whether it was found or not.
+  const listed = Math.max(count ?? 0, person === null ? 0 : person + 1);
+  return (
+    <Selector
+      label={t("people.who")}
+      size="sm"
+      isDisabled={isDisabled}
+      options={[
+        { value: Everyone, label: t("people.everyone") },
+        ...Array.from({ length: listed }, (_, index) => ({
+          value: String(index),
+          label: t("people.person", { number: index + 1 }),
+        })),
+      ]}
+      value={person === null ? Everyone : String(person)}
+      onChange={(value) =>
+        onChange({ ...mask, person: value === Everyone ? null : Number(value) })
+      }
+    />
+  );
+}
+
+/** Changes those of its own list, and leaves the others as they are. */
+function PartChoice({
+  mask,
+  onChange,
+  isDisabled,
+  label,
+  offered,
+}: ChoiceProps & (typeof Lists)[number]) {
+  const t = useWords();
+  const { parts } = mask;
+  const isOffered = Schema.is(Schema.Literals(offered));
+  const choose = (values: readonly string[]) => {
+    const isChosen = (part: PeoplePart) =>
+      isOffered(part) ? values.includes(part) : parts.includes(part);
+    onChange({ ...mask, parts: PeopleParts.filter(isChosen) });
+  };
+  return (
+    <CheckboxList
+      label={t(label)}
+      density="compact"
+      isDisabled={isDisabled}
+      value={offered.filter((part) => parts.includes(part))}
+      onChange={choose}
+    >
+      {offered.map((part) => (
+        <CheckboxListItem key={part} label={t(`people.${part}`)} value={part} />
+      ))}
+    </CheckboxList>
   );
 }

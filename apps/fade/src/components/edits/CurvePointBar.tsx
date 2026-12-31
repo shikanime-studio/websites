@@ -26,6 +26,20 @@ interface CurvePointBarProps {
   onRemove: (slot: number) => void;
 }
 
+/** Whether one picks a color in the photo for this curve. */
+function usePicking(id: CurveId) {
+  const hold = useAtomSet(chosenPointAtom);
+  const [mode, choose] = useAtom(pickModeAtom);
+  const isPicking =
+    typeof mode === "object" && mode !== null && sameCurve(mode, id);
+  const pick = (isOn: boolean) => {
+    // What to do next takes the place of where the chosen point is.
+    hold(null);
+    choose(isOn ? id : null);
+  };
+  return [isPicking, pick] as const;
+}
+
 /** Where the chosen point is, and buttons for who can't press twice on it. */
 export function CurvePointBar({
   id,
@@ -37,25 +51,7 @@ export function CurvePointBar({
   onRemove,
 }: CurvePointBarProps) {
   const t = useWords();
-  const hold = useAtomSet(chosenPointAtom);
-  const [mode, choose] = useAtom(pickModeAtom);
-  const isPicking =
-    typeof mode === "object" && mode !== null && sameCurve(mode, id);
-  const pick = (isOn: boolean) => {
-    // What to do next takes the place of where the chosen point is.
-    hold(null);
-    choose(isOn ? id : null);
-  };
-  const added = curve.add(widestGap(curve.points));
-  const stays = chosen !== undefined && chosen.kind !== "placed";
-  const addLabel = t(added ? "curve.add" : "curve.full");
-  const removeLabel = t(
-    chosen?.kind === "end"
-      ? "curve.reset"
-      : stays
-        ? "curve.level"
-        : "curve.remove",
-  );
+  const [isPicking, pick] = usePicking(id);
   return (
     <div
       role="group"
@@ -76,28 +72,51 @@ export function CurvePointBar({
         isPressed={isPicking}
         onPressedChange={pick}
       />
-      <StudioIconButton
-        icon={<Plus className="h-4 w-4" />}
-        label={addLabel}
-        size="sm"
-        variant="ghost"
-        isDisabled={!added}
-        onClick={() => added && onAdd(added)}
-      />
-      <StudioIconButton
-        icon={
-          stays ? (
-            <RotateCcw className="h-4 w-4" />
-          ) : (
-            <Trash2 className="h-4 w-4" />
-          )
-        }
-        label={removeLabel}
-        size="sm"
-        variant="ghost"
-        isDisabled={!chosen}
-        onClick={() => chosen && onRemove(chosen.slot)}
-      />
+      <AddKey curve={curve} onAdd={onAdd} />
+      <RemoveKey chosen={chosen} onRemove={onRemove} />
     </div>
+  );
+}
+
+/** Adds a point where the others are the furthest apart. */
+function AddKey({ curve, onAdd }: Pick<CurvePointBarProps, "curve" | "onAdd">) {
+  const t = useWords();
+  const added = curve.add(widestGap(curve.points));
+  return (
+    <StudioIconButton
+      icon={<Plus className="h-4 w-4" />}
+      label={t(added ? "curve.add" : "curve.full")}
+      size="sm"
+      variant="ghost"
+      isDisabled={!added}
+      onClick={() => added && onAdd(added)}
+    />
+  );
+}
+
+/** What was not placed by hand goes back to where it was, and stays. */
+const removalOf = ({ kind }: PlotPoint) => {
+  if (kind === "placed") return { icon: Trash2, says: "curve.remove" } as const;
+  const says = kind === "end" ? "curve.reset" : "curve.level";
+  return { icon: RotateCcw, says } as const;
+};
+
+function RemoveKey({
+  chosen,
+  onRemove,
+}: Pick<CurvePointBarProps, "chosen" | "onRemove">) {
+  const t = useWords();
+  const { icon: Icon, says } = chosen
+    ? removalOf(chosen)
+    : { icon: Trash2, says: "curve.remove" as const };
+  return (
+    <StudioIconButton
+      icon={<Icon className="h-4 w-4" />}
+      label={t(says)}
+      size="sm"
+      variant="ghost"
+      isDisabled={!chosen}
+      onClick={() => chosen && onRemove(chosen.slot)}
+    />
   );
 }

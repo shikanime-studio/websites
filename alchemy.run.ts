@@ -95,10 +95,6 @@ export default Alchemy.Stack(
         name: "sorties",
         primaryLocationHint: "weur",
       }),
-      support: yield* Cloudflare.D1.Database("support", {
-        name: "support",
-        primaryLocationHint: "weur",
-      }),
       transfert: yield* Cloudflare.D1.Database("transfert", {
         name: "transfert",
         primaryLocationHint: "weur",
@@ -177,7 +173,6 @@ export default Alchemy.Stack(
         links: databases.links.databaseId,
         reiya: databases.reiya.databaseId,
         sorties: databases.sorties.databaseId,
-        support: databases.support.databaseId,
         transfert: databases.transfert.databaseId,
       },
     };

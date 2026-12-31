@@ -8,7 +8,7 @@ import { openAccess } from "./access-store";
 import { keptAtom, signOutAtom } from "./accounts";
 import { signedInAtom, signInAddressAtom } from "./sign-in";
 
-vi.mock("../database", () => import("../database-fixture"));
+vi.mock("../database", () => import("../../testings/database"));
 
 const id = fc.constantFrom(...OwnKey.ProviderId.literals);
 const code = fc.stringMatching(/^[\w-]{10,40}$/);

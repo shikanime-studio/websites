@@ -61,38 +61,18 @@ function ChooseAndSend({
   isSignedIn = false,
 }: ChooseAndSendProps) {
   const t = useWords();
-  const navigate = useNavigate();
   const sendable = sendableOf(
     useAtomValue(ownEffectsAtom),
     useAtomValue(presetsAtom),
   );
   const chosen =
     sendable.find(({ id }) => id === asked.module) ?? sendable.at(0);
-  const nameOf = ({ name, content }: Sendable): string =>
-    t(content._tag === "preset" ? "market.presetNamed" : "market.effectNamed", {
-      name: name ?? t("effects.unnamed"),
-    });
   const before = sent.find(({ module }) => module === chosen?.id);
   return (
     <div className="flex flex-col gap-6">
       {chosen ? (
         <>
-          <Selector
-            label={t("market.what")}
-            options={sendable.map((one) => ({
-              value: one.id,
-              label: nameOf(one),
-            }))}
-            value={chosen.id}
-            onChange={(module) =>
-              void navigate({
-                to: "/modules/send",
-                search: { ...asked, module },
-                replace: true,
-                resetScroll: false,
-              })
-            }
-          />
+          <WhatToSend {...{ asked, chosen, sendable }} />
           <SendForm
             key={`${chosen.id} ${before?.number ?? 0}`}
             {...{ author, before, isSignedIn }}
@@ -107,5 +87,37 @@ function ChooseAndSend({
       )}
       <SentModules sent={sent} />
     </div>
+  );
+}
+
+function WhatToSend({
+  asked,
+  chosen,
+  sendable,
+}: {
+  asked: MarketAsked;
+  chosen: Sendable;
+  sendable: readonly Sendable[];
+}) {
+  const t = useWords();
+  const navigate = useNavigate();
+  const nameOf = ({ name, content }: Sendable): string =>
+    t(content._tag === "preset" ? "market.presetNamed" : "market.effectNamed", {
+      name: name ?? t("effects.unnamed"),
+    });
+  return (
+    <Selector
+      label={t("market.what")}
+      options={sendable.map((one) => ({ value: one.id, label: nameOf(one) }))}
+      value={chosen.id}
+      onChange={(module) =>
+        void navigate({
+          to: "/modules/send",
+          search: { ...asked, module },
+          replace: true,
+          resetScroll: false,
+        })
+      }
+    />
   );
 }

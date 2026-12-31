@@ -39,6 +39,7 @@ and this package puts the rest around it:
 | `./use-change`     | `useChange`: the same, with a toast when it fails                               |
 | `./copying`        | `Copying`: how a copy went, for as long as the page should say so               |
 | `./use-copy`        | `useCopy`: copies a text, and tells when the browser refuses                  |
+| `./use-leaving`    | `useLeaving`: leads to another site, such as a sign-in, or says why not         |
 | `./use-failure`    | `useFailure`: the same words, for a toast                                       |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
 | `./outbox`         | `Outbox.ownedBy`: what waits of someone, for signing out                         |
@@ -48,8 +49,6 @@ and this package puts the rest around it:
 | `./use-online-only` | `useOnlineOnly`: greys the button of what needs the server                     |
 | `./shell`          | `answerShell`: the page that opens at any address without a connection          |
 | `./whats-new`      | `WhatsNew`: the page that says what changed in the app                          |
-| `./feedback`       | `Feedback`: where people say what they think of the app, for Support            |
-| `./feedback/subject` | `subjectOf`: what feedback on an app is about, by name                        |
 | `./studio-pages`   | `forStudioPages`: lets our other apps, and the studio's site, call this one     |
 | `./page-failed`    | `PageFailed`: a page that could not be read, with a way to try again            |
 
@@ -430,14 +429,13 @@ The changes are in `src/i18n/whats-new.ts` of the app, and end with those of
 `src/i18n/roadmap.ts`, and end with `./whats-new/plan-everywhere`. `changeFaults`
 and `planFaults`, from `./whats-new/faults`, are what the tests beside them ask.
 All are part of the build, so a version never tells of what it does not have.
-How to write one is in `.claude/skills/whats-new/SKILL.md`.
+How to write one is in `.agents/skills/whats-new/SKILL.md`.
 
 ### Talking with the studio
 
 On the same page, `WhatsNew` links to the studio's server on Discord, and says
 where to write in private. The invitation is `studioDiscord` of
-`packages/design`. `./feedback`, the form that opens a ticket, is left for the
-page of Support.
+`packages/design`.
 
 ## The legal pages
 

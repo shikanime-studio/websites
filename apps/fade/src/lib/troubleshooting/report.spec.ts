@@ -1,9 +1,9 @@
 import type { Facts } from "./report";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
+import { troubles } from "../../testings/trouble";
 import { emptyRecord, note } from "./record";
 import { troubleReport } from "./report";
-import { troubles } from "./trouble-fixture";
 
 const size = fc.integer({ min: 0, max: 1e9 });
 const facts: fc.Arbitrary<Facts> = fc.record({

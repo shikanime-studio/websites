@@ -19,7 +19,7 @@ const foldersIn = (group: string) =>
 const apps = foldersIn("apps").filter((path) =>
   existsSync(join(root, path, "package.json")),
 );
-const skills = foldersIn(".claude/skills").map((path) => `${path}/SKILL.md`);
+const skills = foldersIn(".agents/skills").map((path) => `${path}/SKILL.md`);
 
 const pages = [".", "apps", "packages", ...apps, ...foldersIn("packages")]
   .map((folder) => (folder === "." ? "AGENTS.md" : `${folder}/AGENTS.md`))
@@ -114,7 +114,7 @@ describe("the faults of instructions", () => {
       fc.property(words, between, fc.boolean(), (said, gap, isThere) => {
         const about = isThere ? `description:\n  ${said.join(gap)}\n` : "";
         const page = {
-          path: ".claude/skills/it/SKILL.md",
+          path: ".agents/skills/it/SKILL.md",
           text: `---\nname: it\n${about}---\n\n# It: a skill\n`,
         };
         const isLost = !isThere || (gap.startsWith(":") && said.length > 1);

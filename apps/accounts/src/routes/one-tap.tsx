@@ -11,6 +11,7 @@ import { Struct } from "effect";
 import { useEffect, useRef, useState } from "react";
 import { ContinueCard } from "../components/sign-in/ContinueCard";
 import { authClient, GOOGLE_PROMPT_ID } from "../lib/auth-client";
+import { PAGE_POLICY } from "../lib/config";
 import { isPromptResting, restPrompt } from "../lib/prompt-rest";
 import { run } from "../rpc/client";
 
@@ -48,7 +49,10 @@ function OneTapPage() {
   const [isClosed, setIsClosed] = useState(
     () =>
       typeof window !== "undefined" &&
-      isPromptResting(window.localStorage, Date.now()),
+      isPromptResting(window.localStorage, {
+        now: Date.now(),
+        ...PAGE_POLICY,
+      }),
   );
 
   useEffect(() => {

@@ -9,6 +9,8 @@ import { useLivePositions } from "../../hooks/useLivePositions";
 import { useNow } from "../../hooks/useNow";
 import { useOnScreen } from "../../hooks/useOnScreen";
 import { useWords } from "../../i18n/messages";
+import { Link, Sharing } from "../../lib/live/watching";
+import { OnScreen } from "../../lib/on-screen";
 import { LiveMap } from "../live/LiveMap";
 import { PeopleList } from "../live/PeopleList";
 import { ShareLocation } from "../live/ShareLocation";
@@ -22,7 +24,7 @@ function Everyone({
   place,
 }: {
   isDay: boolean;
-  link: "live" | "lost" | "opening";
+  link: Link;
   people: readonly LivePerson[];
   place: Point | null;
 }) {
@@ -41,7 +43,7 @@ function Everyone({
       {isDay || isSomeoneThere ? (
         <PeopleList now={now} people={people} place={place} />
       ) : null}
-      {link === "lost" ? (
+      {Link.$is("Lost")(link) ? (
         <p className="text-secondary text-sm" role="status">
           {t("live.lost")}
         </p>
@@ -67,10 +69,10 @@ export function LiveLocations({
   const onScreen = useOnScreen(hostRef);
   const { people, link, sharing, start, stop } = useLivePositions(
     shareToken,
-    onScreen !== "unseen",
+    !OnScreen.$is("Unseen")(onScreen),
   );
   const place = lat === null || lng === null ? null : { lat, lng };
-  const isSharing = sharing === "on";
+  const isSharing = Sharing.$is("On")(sharing);
 
   useEffect(() => {
     if (!canShare) stop();
@@ -93,7 +95,9 @@ export function LiveLocations({
           />
         ) : null}
       </StudioPanel>
-      {isSharing && onScreen === "away" ? <SharingStrip onStop={stop} /> : null}
+      {isSharing && OnScreen.$is("Away")(onScreen) ? (
+        <SharingStrip onStop={stop} />
+      ) : null}
     </div>
   );
 }

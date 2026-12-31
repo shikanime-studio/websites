@@ -10,8 +10,8 @@ import {
 import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
-import { giveModel } from "../e2e/browser-model";
-import { FakeDrive } from "../e2e/drive";
+import { giveModel } from "../testings/browser-model";
+import { FakeDrive } from "../testings/drive";
 import {
   addStep,
   choose,
@@ -26,9 +26,9 @@ import {
   slider,
   tick,
   withChosen,
-} from "../e2e/folder";
-import { FakeSorties } from "../e2e/sorties";
-import { FakeStudio } from "../e2e/studio";
+} from "../testings/folder";
+import { FakeSorties } from "../testings/sorties";
+import { FakeStudio } from "../testings/studio";
 
 /** The pictures of the news: those of every app, and Fade's own. */
 

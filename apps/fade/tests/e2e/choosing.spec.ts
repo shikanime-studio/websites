@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { listedPhotos } from "../testings/controls";
 import {
   fixture,
   pageTab,
@@ -7,7 +8,7 @@ import {
   startProject,
   tick,
   withChosen,
-} from "./folder";
+} from "../testings/folder";
 
 /** Browsers that cannot open a folder, as on an iPhone. */
 
@@ -31,14 +32,12 @@ async function choose(page: Page, button: string, names: readonly string[]) {
   await chooser.setFiles(names.map(path));
 }
 
-const listed = (page: Page) => page.getByRole("button", { name: /^Select / });
-
 /** Add photos in Library, where a phone lists them, and look at the new one. */
 async function add(page: Page, names: readonly string[]) {
   await pageTab(page, "Library").click();
   await page.getByRole("button", { name: "Add photos" }).click();
   await choose(page, "Choose photos", names);
-  await expect(listed(page)).toHaveCount(2);
+  await expect(listedPhotos(page)).toHaveCount(2);
   await pageTab(page, "Edit").click();
 }
 
@@ -60,7 +59,7 @@ test("chosen photos open, and are there after a refresh", async ({ page }) => {
   await page.reload();
   await expect(photo(page, second)).toBeVisible();
   await pageTab(page, "Library").click();
-  await expect(listed(page)).toHaveCount(2);
+  await expect(listedPhotos(page)).toHaveCount(2);
 });
 
 test("photos open while the browser still asks to keep them", async ({
@@ -71,7 +70,7 @@ test("photos open while the browser still asks to keep them", async ({
     StorageManager.prototype.persist = () => new Promise(() => {});
   });
   await start(page, [first]);
-  await expect(listed(page)).toHaveCount(1);
+  await expect(listedPhotos(page)).toHaveCount(1);
 });
 
 test("a photo chosen twice is there twice", async ({ page }) => {
@@ -91,17 +90,17 @@ test("a photo chosen twice is there twice", async ({ page }) => {
 test("a copy is removed only after a question", async ({ page }) => {
   await start(page, [first, second]);
   await pageTab(page, "Library").click();
-  await expect(listed(page)).toHaveCount(2);
+  await expect(listedPhotos(page)).toHaveCount(2);
   await tick(page, first);
   await withChosen(page, /^Remove/);
   const question = page.getByRole("alertdialog");
   await question.getByRole("button", { name: "Cancel" }).click();
   await expect(question).toBeHidden();
-  await expect(listed(page)).toHaveCount(2);
+  await expect(listedPhotos(page)).toHaveCount(2);
 
   await withChosen(page, /^Remove/);
   await question.getByRole("button", { name: "Remove" }).click();
-  await expect(listed(page)).toHaveCount(1);
+  await expect(listedPhotos(page)).toHaveCount(1);
   await expect(
     page.getByRole("button", { name: `Select ${second}` }),
   ).toHaveAttribute("aria-current", "true");

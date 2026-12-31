@@ -1,6 +1,7 @@
 import type {
   Entry,
   FileEntry,
+  ReadError,
   Vfs as VfsService,
 } from "@shikanime-studio/vfs";
 import type { Drives } from "../drive/drives";
@@ -95,63 +96,98 @@ function lateSidecars(
   });
 }
 
-/** `files` has those that could be opened, by the ids of their sources. */
-export function makeProjectPlace(
-  project: Project,
-  files: ReadonlyMap<string, Files>,
-): ProjectPlace {
+/** A file under the name that it has in the project. */
+const entryOf = (photo: ProjectPhoto, entry: FileEntry): FileEntry => ({
+  ...entry,
+  id: photo.id,
+  name: photo.name,
+});
+
+/** What a source that can't be listed has: nothing, and why. */
+const unlisted = (source: Source, failure: ReadError) => {
+  const reach: Reach = failure._tag === "Denied" ? "asks" : "away";
+  return { state: { source, reach, missing: 0 }, entries: [], late: [] };
+};
+
+/** The photos of a source that are still in it, and what came after them. */
+function listed(
+  source: Source,
+  wanted: readonly ProjectPhoto[],
+  found: readonly Entry[],
+) {
+  const there = new Map(found.map((entry) => [entry.id, entry]));
+  const entries = wanted.flatMap((photo) => {
+    const entry = there.get(photo.file);
+    return entry?.kind === "file" ? [entryOf(photo, entry)] : [];
+  });
+  const missing = wanted.length - entries.length;
+  const state: SourceState = { source, reach: "here", missing };
+  const late = lateSidecars(wanted, found);
+  const added = late.map(({ photo, entry }) => entryOf(photo, entry));
+  return {
+    ...{ state, entries: [...entries, ...added] },
+    late: late.map(({ photo }) => photo),
+  };
+}
+
+const listSource = Effect.fnUntraced(function* (
+  { photos }: Project,
+  source: Source,
+  vfs: Files | undefined,
+) {
+  const listing = yield* Effect.result(
+    vfs ? vfs.list(vfs.root) : Effect.fail(new NotFound({ id: source.id })),
+  );
+  if (Result.isFailure(listing)) return unlisted(source, listing.failure);
+  const wanted = photos.filter((photo) => photo.source === source.id);
+  return listed(source, wanted, listing.success);
+});
+
+/** The photos of a project, by their ids, and how its sources are. */
+function photosOf(project: Project, files: ReadonlyMap<string, Files>) {
   const photos = new Map(project.photos.map((photo) => [photo.id, photo]));
   let states: readonly SourceState[] = [];
-
   /**
    * Files that say what was done to photos, and came after those were added:
    * Fade makes them once there is something to say.
    */
   let latecomers: ReadonlyMap<string, ProjectPhoto> = new Map();
+  const list = Effect.gen(function* () {
+    const found = yield* Effect.forEach(
+      project.sources,
+      (source) => listSource(project, source, files.get(source.id)),
+      { concurrency: "unbounded" },
+    );
+    states = found.map(({ state }) => state);
+    latecomers = new Map(
+      found.flatMap(({ late }) => late).map((photo) => [photo.id, photo]),
+    );
+    return found.flatMap(({ entries }): readonly Entry[] => entries);
+  });
+  return {
+    list,
+    get: (id: string) => photos.get(id) ?? latecomers.get(id),
+    /** Only of those that were added, and not of what came after. */
+    addedSizeOf: (id: string) => photos.get(id)?.size,
+    sources: () => states,
+  };
+}
 
-  const photoOf = (id: string) => photos.get(id) ?? latecomers.get(id);
+/** Reads from the sources. The files belong to those, so nothing is written. */
+function readOnlyVfs(
+  files: ReadonlyMap<string, Files>,
+  photos: ReturnType<typeof photosOf>,
+): Files {
   const find = (id: string) =>
     Effect.suspend(() => {
-      const photo = photoOf(id);
+      const photo = photos.get(id);
       const vfs = photo && files.get(photo.source);
       return vfs
         ? Effect.succeed({ photo, vfs })
         : Effect.fail(new NotFound({ id }));
     });
-  const entryOf = (photo: ProjectPhoto, entry: FileEntry): FileEntry => ({
-    ...entry,
-    id: photo.id,
-    name: photo.name,
-  });
-
-  const listSource = Effect.fnUntraced(function* (source: Source) {
-    const vfs = files.get(source.id);
-    const listing = yield* Effect.result(
-      vfs ? vfs.list(vfs.root) : Effect.fail(new NotFound({ id: source.id })),
-    );
-    const wanted = project.photos.filter((photo) => photo.source === source.id);
-    if (Result.isFailure(listing)) {
-      const isAsking = listing.failure._tag === "Denied";
-      const reach: Reach = isAsking ? "asks" : "away";
-      return { state: { source, reach, missing: 0 }, entries: [], late: [] };
-    }
-    const there = new Map(listing.success.map((entry) => [entry.id, entry]));
-    const entries = wanted.flatMap((photo) => {
-      const entry = there.get(photo.file);
-      return entry?.kind === "file" ? [entryOf(photo, entry)] : [];
-    });
-    const missing = wanted.length - entries.length;
-    const state: SourceState = { source, reach: "here", missing };
-    const late = lateSidecars(wanted, listing.success);
-    const added = late.map(({ photo, entry }) => entryOf(photo, entry));
-    return {
-      ...{ state, entries: [...entries, ...added] },
-      late: late.map(({ photo }) => photo),
-    };
-  });
-
   const refuse = () => Effect.fail(new Denied());
-  const vfs = Vfs.from({
+  return Vfs.from({
     abilities: {
       isShared: false,
       // A single one that is far away makes reading all of them slow.
@@ -161,25 +197,14 @@ export function makeProjectPlace(
       isGuarded: false,
     },
     root: Root,
-    list: Effect.fnUntraced(function* (folder: string) {
-      if (folder !== Root) return yield* new NotFound({ id: folder });
-      const found = yield* Effect.forEach(project.sources, listSource, {
-        concurrency: "unbounded",
-      });
-      states = found.map(({ state }) => state);
-      latecomers = new Map(
-        found.flatMap(({ late }) => late).map((photo) => [photo.id, photo]),
-      );
-      return found.flatMap(({ entries }): readonly Entry[] => entries);
+    list: (folder) =>
+      folder === Root ? photos.list : Effect.fail(new NotFound({ id: folder })),
+    stat: Effect.fnUntraced(function* (id: string) {
+      const { photo, vfs } = yield* find(id);
+      const entry = yield* vfs.stat(photo.file);
+      if (entry.kind !== "file") return yield* new NotFound({ id });
+      return entryOf(photo, entry);
     }),
-    stat: (id) =>
-      Effect.flatMap(find(id), ({ photo, vfs }) =>
-        Effect.flatMap(vfs.stat(photo.file), (entry) =>
-          entry.kind === "file"
-            ? Effect.succeed(entryOf(photo, entry))
-            : Effect.fail(new NotFound({ id })),
-        ),
-      ),
     read: (id, part) =>
       Stream.unwrap(
         Effect.map(find(id), ({ photo, vfs }) => vfs.read(photo.file, part)),
@@ -188,26 +213,30 @@ export function makeProjectPlace(
       Effect.flatMap(find(id), ({ photo, vfs }) =>
         Effect.map(vfs.file(photo.file), (file) => renamed(file, photo.name)),
       ),
-    // The files belong to where they come from.
-    create: refuse,
-    replace: refuse,
-    makeFolder: refuse,
-    remove: refuse,
+    ...{ create: refuse, replace: refuse, makeFolder: refuse, remove: refuse },
   });
+}
 
+/** `files` has those that could be opened, by the ids of their sources. */
+export function makeProjectPlace(
+  project: Project,
+  files: ReadonlyMap<string, Files>,
+): ProjectPlace {
+  const photos = photosOf(project, files);
   return {
-    ...{ name: project.name, vfs, isOwn: false, project },
+    ...{ name: project.name, isOwn: false, project },
+    vfs: readOnlyVfs(files, photos),
     kept: { project: project.id },
     keyOf: (id) => projectKey(project.id, id),
-    addedSizeOf: (id) => photos.get(id)?.size,
+    addedSizeOf: photos.addedSizeOf,
     originOf: (id) => {
-      const photo = photoOf(id);
+      const photo = photos.get(id);
       const vfs = photo && files.get(photo.source);
       const source = project.sources.find(({ id }) => id === photo?.source);
       if (!vfs || !source) return null;
       return { vfs, source, file: photo.file, fileName: photo.fileName };
     },
-    sources: () => states,
+    sources: photos.sources,
   };
 }
 

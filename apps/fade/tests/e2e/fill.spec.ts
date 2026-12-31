@@ -1,11 +1,11 @@
 import type { BrowserContext, Page } from "@playwright/test";
-import type { Color } from "./folder";
-import type { PictureMaker, Sent } from "./provider";
+import type { Color } from "../testings/folder";
+import type { PictureMaker, Sent } from "../testings/provider";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { takeModel } from "./browser-model";
-import { bitmapFile } from "./chart";
+import { takeModel } from "../testings/browser-model";
+import { bitmapFile } from "../testings/chart";
 import {
   addStep,
   colorsAt,
@@ -14,8 +14,8 @@ import {
   photo,
   press,
   slider,
-} from "./folder";
-import { FillPrice, playSignIn } from "./provider";
+} from "../testings/folder";
+import { FillPrice, playSignIn } from "../testings/provider";
 
 /** Filling a painted part with what a model makes, which the test plays. */
 

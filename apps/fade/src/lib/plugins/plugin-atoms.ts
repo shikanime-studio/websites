@@ -248,55 +248,61 @@ const wantedAtom = make((get): readonly Plugin.Plugin[] => [
   ...get(settingsSectionPluginsAtom),
 ]).pipe(withEquality(sameItems));
 
+/** A list for each kind of thing that plugins add. */
+const makeLists = Effect.all({
+  effects: OpenList.make(compareModules),
+  panels: OpenList.make<Panel>(comparePanels),
+  places: OpenList.make<Place>(comparePlaces),
+  tools: OpenList.make<Tool>(compareTools),
+  finders: OpenList.make<{ id: string; finder: Finder }>(),
+  viewers: OpenList.make<Viewer>(compareViewers),
+  drives: OpenList.make<Drive>(compareDrives),
+  exporters: OpenList.make<Exporter>(compareExporters),
+  assistantTools: OpenList.make<AssistantTool>(compareAssistantTools),
+  settingsSections: OpenList.make<SettingsSection>(compareSettingsSections),
+});
+type Lists = Effect.Success<typeof makeLists>;
+
+/** Where plugins find the lists to add to. */
+const contextOf = (lists: Lists) =>
+  Context.make(Effects, lists.effects).pipe(
+    Context.add(PanelList, lists.panels),
+    Context.add(PlaceList, lists.places),
+    Context.add(ToolList, lists.tools),
+    Context.add(ViewerList, lists.viewers),
+    Context.add(Finders, lists.finders),
+    Context.add(DriveList, lists.drives),
+    Context.add(ExporterList, lists.exporters),
+    Context.add(AssistantToolList, lists.assistantTools),
+    Context.add(SettingsSectionList, lists.settingsSections),
+  );
+
+const entriesOf = (lists: Lists) =>
+  Effect.all({
+    effects: lists.effects.entries,
+    panels: lists.panels.entries,
+    places: lists.places.entries,
+    tools: lists.tools.entries,
+    finders: lists.finders.entries,
+    viewers: lists.viewers.entries,
+    drives: lists.drives.entries,
+    exporters: lists.exporters.entries,
+    assistantTools: lists.assistantTools.entries,
+    settingsSections: lists.settingsSections.entries,
+  });
+
 /** What the plugins that run have added, again after every switch. */
 export const addedAtom = keepAlive(
   make((get) =>
     Effect.gen(function* () {
-      const effects = yield* OpenList.make(compareModules);
-      const panels = yield* OpenList.make<Panel>(comparePanels);
-      const places = yield* OpenList.make<Place>(comparePlaces);
-      const tools = yield* OpenList.make<Tool>(compareTools);
-      const finders = yield* OpenList.make<{ id: string; finder: Finder }>();
-      const viewers = yield* OpenList.make<Viewer>(compareViewers);
-      const drives = yield* OpenList.make<Drive>(compareDrives);
-      const exporters = yield* OpenList.make<Exporter>(compareExporters);
-      const assistantTools = yield* OpenList.make<AssistantTool>(
-        compareAssistantTools,
-      );
-      const settingsSections = yield* OpenList.make<SettingsSection>(
-        compareSettingsSections,
-      );
-      const runner = yield* Runner.make(
-        Context.make(Effects, effects).pipe(
-          Context.add(PanelList, panels),
-          Context.add(PlaceList, places),
-          Context.add(ToolList, tools),
-          Context.add(ViewerList, viewers),
-          Context.add(Finders, finders),
-          Context.add(DriveList, drives),
-          Context.add(ExporterList, exporters),
-          Context.add(AssistantToolList, assistantTools),
-          Context.add(SettingsSectionList, settingsSections),
-        ),
-      );
+      const lists = yield* makeLists;
+      const runner = yield* Runner.make(contextOf(lists));
       return get.stream(wantedAtom).pipe(
         Stream.mapEffect((wanted) =>
           Effect.gen(function* () {
             yield* runner.set(wanted);
             yield* runner.settled;
-            return {
-              wanted,
-              effects: yield* effects.entries,
-              panels: yield* panels.entries,
-              places: yield* places.entries,
-              tools: yield* tools.entries,
-              finders: yield* finders.entries,
-              viewers: yield* viewers.entries,
-              drives: yield* drives.entries,
-              exporters: yield* exporters.entries,
-              assistantTools: yield* assistantTools.entries,
-              settingsSections: yield* settingsSections.entries,
-            };
+            return { wanted, ...(yield* entriesOf(lists)) };
           }),
         ),
       );

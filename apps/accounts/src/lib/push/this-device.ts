@@ -2,6 +2,7 @@ import type { Language } from "@shikanime-studio/design/i18n/languages";
 import { DeviceSchema } from "@shikanime-studio/accounts-sdk/devices";
 import { Effect, Schema } from "effect";
 import { call } from "../../rpc/client";
+import { PAGE_POLICY } from "../config";
 
 export type ThisDevice = "blocked" | "missing" | "off" | "on";
 
@@ -28,7 +29,7 @@ const worker = Effect.gen(function* () {
     return undefined;
   return yield* browser(() => navigator.serviceWorker.ready).pipe(
     Effect.timeoutOrElse({
-      duration: "10 seconds",
+      duration: PAGE_POLICY.workerPatience,
       orElse: () => Effect.succeed(undefined),
     }),
   );

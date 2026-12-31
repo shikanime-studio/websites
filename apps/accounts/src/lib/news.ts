@@ -7,6 +7,7 @@ import type {
 } from "@shikanime-studio/accounts-sdk/news";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type { Schema as Tables } from "../schema";
+import type { NewsPolicy } from "./policy";
 import {
   NewsAppSchema,
   NewsWordsSchema,
@@ -16,19 +17,20 @@ import { newsScope } from "@shikanime-studio/accounts-sdk/scopes";
 import { accessScopes } from "@shikanime-studio/sdk/scopes";
 import { siteOf } from "@shikanime-studio/sdk/site";
 import { and, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
-import { Array, Option, Schema } from "effect";
+import { Array, Duration, Option, Schema } from "effect";
 import { mutedApps, news, oauthConsents, users } from "../schema";
 import { speakingApp } from "./own-name";
 
 /** D1, or the database of the tests. */
 export type Db = BaseSQLiteDatabase<"async", unknown, Tables>;
 
-/** What a page shows. Older news is still there, and is left out. */
-export const mostShown = 50;
+/** When it is, and how long news is kept. */
+interface Keeping extends Pick<NewsPolicy, "keptFor"> {
+  readonly now: Date;
+}
 
-/** News is dropped after three months, read or not. */
-export const keptFor = 90 * 24 * 60 * 60 * 1000;
-const oldestAt = (now: Date) => new Date(now.getTime() - keptFor);
+const oldestAt = ({ now, keptFor }: Keeping) =>
+  new Date(now.getTime() - Duration.toMillis(keptFor));
 
 const isWords = Schema.is(NewsWordsSchema);
 const isApp = Schema.is(TellingAppSchema);
@@ -130,8 +132,8 @@ async function listening(
 }
 
 /** Everyone's, or it would stay for who is never told anything again. */
-const dropOldNews = (db: Db, now: Date) =>
-  db.delete(news).where(lt(news.toldAt, oldestAt(now)));
+const dropOldNews = (db: Db, keeping: Keeping) =>
+  db.delete(news).where(lt(news.toldAt, oldestAt(keeping)));
 
 /** Writes news down, and gives the rows that are new or told again. */
 function writeNews(
@@ -163,7 +165,7 @@ export async function tellNews(
   db: Db,
   app: TellingApp,
   { to, words, path, key, replaces }: Told,
-  now: Date,
+  keeping: Keeping,
 ): Promise<Arrived[]> {
   if (to.length === 0) return [];
   const people = await listening(db, app, to);
@@ -174,9 +176,9 @@ export async function tellNews(
     topic: key,
     words,
     path,
-    toldAt: now,
+    toldAt: keeping.now,
   }));
-  await dropOldNews(db, now);
+  await dropOldNews(db, keeping);
   const arrived: Arrived[] = [];
   // D1 takes 100 values in a statement, and a row has seven.
   for (const some of Array.chunksOf(rows, 10)) {
@@ -187,12 +189,16 @@ export async function tellNews(
 }
 
 /** What every app told someone, the newest first. */
-export async function newsOf(db: Db, userId: string, now: Date): Promise<News> {
+export async function newsOf(
+  db: Db,
+  userId: string,
+  { mostShown, ...keeping }: Keeping & Pick<NewsPolicy, "mostShown">,
+): Promise<News> {
   const [rows, muted, [owner]] = await Promise.all([
     db
       .select()
       .from(news)
-      .where(and(eq(news.userId, userId), gte(news.toldAt, oldestAt(now))))
+      .where(and(eq(news.userId, userId), gte(news.toldAt, oldestAt(keeping))))
       .orderBy(desc(news.toldAt), desc(news.id))
       .limit(mostShown),
     db

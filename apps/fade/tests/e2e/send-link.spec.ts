@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
 import * as fc from "fast-check";
-import { bitmapFile } from "./chart";
-import { enter, openFolder } from "./folder";
-import { goToTransfert, serveTransfert } from "./transfert";
+import { bitmapFile } from "../testings/chart";
+import { enter, openFolder } from "../testings/folder";
+import { goToTransfert, serveTransfert } from "../testings/transfert";
 
 /**
  * Sending photos to anyone with a link. Fade hands them over to Transfert, where

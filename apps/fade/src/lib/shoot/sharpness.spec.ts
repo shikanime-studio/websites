@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { drawPicture } from "./picture-fixture";
+import { drawPicture } from "../../testings/picture";
 import { sharpnessOf, Stretch, wholeOf } from "./sharpness";
 
 const Side = Stretch * 4;

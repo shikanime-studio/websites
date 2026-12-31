@@ -5,6 +5,7 @@ import { newsApps } from "@shikanime-studio/accounts-sdk/news";
 import { newsScope } from "@shikanime-studio/accounts-sdk/scopes";
 import { accessScopes } from "@shikanime-studio/sdk/scopes";
 import { sql } from "drizzle-orm";
+import { Duration } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -15,15 +16,7 @@ import {
 } from "../schema";
 import { openDatabase } from "../testings/database";
 import { addPeople, dates, start as made } from "../testings/people";
-import {
-  appOf,
-  keptFor,
-  mostShown,
-  newsOf,
-  readNews,
-  switchNews,
-  tellNews,
-} from "./news";
+import { appOf, newsOf, readNews, switchNews, tellNews } from "./news";
 
 const apps = ["sorties", "transfert"] as const satisfies NewsApp[];
 const people = ["ann", "ben", "cho"] as const;
@@ -103,6 +96,14 @@ const step = fc.oneof(
 );
 
 const second = 1000;
+const keptFor = 90 * 24 * 60 * 60 * second;
+
+/** Room for all that is told below, for as long as `kept`. */
+const at = (now: Date, kept = keptFor) => ({
+  now,
+  keptFor: Duration.millis(kept),
+  mostShown: 100,
+});
 
 /** The database keeps whole seconds. */
 const seconds = (min: number, max: number) =>
@@ -122,8 +123,9 @@ describe("the news that Accounts keeps", () => {
     await fc.assert(
       fc.asyncProperty(
         words,
-        seconds(0, (2 * keptFor) / second),
-        async (words, wait) => {
+        seconds(1, 1_000_000),
+        seconds(0, 2_000_000),
+        async (words, kept, wait) => {
           const db = await accountsWith([
             ["ann", "sorties", false],
             ["ben", "sorties", false],
@@ -134,12 +136,17 @@ describe("the news that Accounts keeps", () => {
             db,
             "sorties",
             { ...told, to: ["ann"] },
-            new Date(start),
+            at(new Date(start), kept),
           );
-          await tellNews(db, "sorties", { ...told, to: ["ben"] }, later);
+          await tellNews(
+            db,
+            "sorties",
+            { ...told, to: ["ben"] },
+            at(later, kept),
+          );
           const rows = await db.select({ userId: news.userId }).from(news);
           expect(rows.map(({ userId }) => userId).sort()).toEqual(
-            wait > keptFor ? ["ben"] : ["ann", "ben"],
+            wait > kept ? ["ben"] : ["ann", "ben"],
           );
         },
       ),
@@ -165,7 +172,7 @@ describe("the news that Accounts keeps", () => {
           let now = start;
           for (const [wait, each] of steps) {
             now += wait;
-            const at = new Date(now);
+            const today = new Date(now);
             // Old news is gone, whoever it was for.
             for (const one of people) {
               kept[one] = kept[one].filter(
@@ -179,13 +186,13 @@ describe("the news that Accounts keeps", () => {
               else muted[person].delete(app);
             } else if (each.do === "read") {
               const { person, ofWhom, most } = each;
-              const { items } = await newsOf(db, ofWhom, at);
+              const { items } = await newsOf(db, ofWhom, at(today));
               const read = items.slice(0, most);
               await readNews(
                 db,
                 person,
                 read.map(({ id }) => id),
-                at,
+                today,
               );
               if (person === ofWhom) {
                 const times = read.map(({ toldAt }) => toldAt);
@@ -196,7 +203,12 @@ describe("the news that Accounts keeps", () => {
               }
             } else {
               const { app, to, words, path, key, replaces } = each;
-              await tellNews(db, app, { to, words, path, key, replaces }, at);
+              await tellNews(
+                db,
+                app,
+                { to, words, path, key, replaces },
+                at(today),
+              );
               for (const one of people) {
                 if (!to.includes(one)) continue;
                 const isTold =
@@ -217,7 +229,7 @@ describe("the news that Accounts keeps", () => {
             }
           }
           for (const one of people) {
-            const found = await newsOf(db, one, new Date(now));
+            const found = await newsOf(db, one, at(new Date(now)));
             expect(found.email).toBe(`${one}@example.com`);
             expect([...found.muted].sort()).toEqual([...muted[one]].sort());
             expect(found.items).toEqual(
@@ -236,23 +248,23 @@ describe("the news that Accounts keeps", () => {
   it("is shown the newest first, and no more than a page holds", async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.integer({ min: mostShown - 2, max: mostShown + 5 }),
+        fc.nat(12),
+        fc.integer({ min: 1, max: 12 }),
         words,
-        async (count, words) => {
+        async (count, mostShown, words) => {
           const db = await accountsWith([["ann", "sorties", false]]);
-          for (let at = 0; at < count; at += 1) {
+          for (let nth = 0; nth < count; nth += 1) {
             await tellNews(
               db,
               "sorties",
-              { to: ["ann"], words, path: "/", key: `${at}`, replaces: false },
-              new Date(start + at * second),
+              { to: ["ann"], words, path: "/", key: `${nth}`, replaces: false },
+              at(new Date(start + nth * second)),
             );
           }
-          const { items } = await newsOf(
-            db,
-            "ann",
-            new Date(start + count * second),
-          );
+          const { items } = await newsOf(db, "ann", {
+            ...at(new Date(start + count * second)),
+            mostShown,
+          });
           expect(items.map(({ toldAt }) => (toldAt - start) / second)).toEqual(
             Array.from({ length: count }, (_, at) => count - 1 - at).slice(
               0,
@@ -261,7 +273,7 @@ describe("the news that Accounts keeps", () => {
           );
         },
       ),
-      { numRuns: 5 },
+      { numRuns: 20 },
     );
   });
 });

@@ -1,23 +1,25 @@
 import type { RefObject } from "react";
+import { useAtom } from "@effect/atom-react";
+import * as Machine from "@shikanime-studio/std/machine";
 import { useEffect, useState } from "react";
+import { next, OnScreen } from "../lib/on-screen";
 
-/** Whether an element was not seen yet, is on the screen, or was left behind. */
-export type OnScreen = "away" | "here" | "unseen";
+const onScreenAtom = () =>
+  Machine.make<OnScreen, boolean>({ initial: OnScreen.Unseen(), next });
 
+/** Whether an element was seen, and still is. */
 export function useOnScreen(ref: RefObject<Element | null>): OnScreen {
-  const [state, setState] = useState<OnScreen>("unseen");
+  const [ownAtom] = useState(onScreenAtom);
+  const [state, tell] = useAtom(ownAtom);
   useEffect(() => {
     if (!ref.current) return;
     const observer = new IntersectionObserver((entries) => {
-      const isHere = entries.at(-1)?.isIntersecting ?? false;
-      setState((before) =>
-        isHere ? "here" : before === "unseen" ? "unseen" : "away",
-      );
+      tell(entries.at(-1)?.isIntersecting ?? false);
     });
     observer.observe(ref.current);
     return () => {
       observer.disconnect();
     };
-  }, [ref]);
+  }, [ref, tell]);
   return state;
 }

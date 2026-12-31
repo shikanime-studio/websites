@@ -1,4 +1,5 @@
-import { Clock, Effect, Option, Redacted, Schema } from "effect";
+import type { CreditPolicy } from "../policy";
+import { Clock, Duration, Effect, Option, Redacted, Schema } from "effect";
 
 /**
  * What Stripe tells this app, once it is sure that Stripe said it. See
@@ -17,8 +18,7 @@ export class UnknownEvent extends Schema.TaggedError<UnknownEvent>()(
   { cause: Schema.Defect() },
 ) {}
 
-/** How far apart the clocks may be, in seconds, as in Stripe's own libraries. */
-export const tolerance = 5 * 60;
+type Clocks = Pick<CreditPolicy, "stripeClocksApart">;
 
 const Id = Schema.NonEmptyString;
 const Cents = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
@@ -109,10 +109,13 @@ const keyOf = (secret: Redacted.Redacted) =>
   );
 
 const seconds = /^\d+$/;
-const isRecent = (at: string) =>
+const isRecent = (at: string, { stripeClocksApart }: Clocks) =>
   Effect.map(
     Clock.currentTimeMillis,
-    (now) => seconds.test(at) && Math.abs(now / 1000 - Number(at)) <= tolerance,
+    (now) =>
+      seconds.test(at) &&
+      Math.abs(now / 1000 - Number(at)) <=
+        Duration.toSeconds(stripeClocksApart),
   );
 
 /** Whether one of the signatures is Stripe's, for this body at this time. */
@@ -179,11 +182,12 @@ const readers: Readonly<
  */
 export const readEvent = Effect.fnUntraced(function* (
   { body, signature }: { body: string; signature: string | null },
-  secret: Redacted.Redacted,
+  { secret, ...clocks }: { secret: Redacted.Redacted } & Clocks,
 ) {
   const parts = partsOf(signature ?? "");
   const isTheirs =
-    (yield* isRecent(parts.at)) && (yield* isSigned(parts, body, secret));
+    (yield* isRecent(parts.at, clocks)) &&
+    (yield* isSigned(parts, body, secret));
   if (!isTheirs) return yield* new NotFromStripe();
   const { type, livemode } =
     yield* Schema.decodeUnknownEffect(Kind)(body).pipe(unknown);

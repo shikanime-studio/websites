@@ -1,10 +1,10 @@
 import type { Page } from "@playwright/test";
-import type { FakePerson } from "./studio";
+import type { FakePerson } from "../testings/studio";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
-import { answerForAccounts } from "./accounts";
-import { accessCalls, FakeDrive } from "./drive";
+import { answerForAccounts } from "../testings/accounts";
+import { accessCalls, FakeDrive } from "../testings/drive";
 import {
   enter,
   fixture,
@@ -14,8 +14,8 @@ import {
   photo,
   press,
   versions,
-} from "./folder";
-import { FakeStudio } from "./studio";
+} from "../testings/folder";
+import { FakeStudio } from "../testings/studio";
 
 /** A project in Boites, and the drive that exports go to. */
 

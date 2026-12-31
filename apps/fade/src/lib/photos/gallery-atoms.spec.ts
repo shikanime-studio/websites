@@ -5,7 +5,7 @@ import { Deferred, Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
-import { memoryPlace } from "../projects/place-fixture";
+import { memoryPlace } from "../../testings/place";
 import { openPlaceAtom, selectedNameAtom } from "../ui-atoms";
 import {
   galleryFilesAtom,

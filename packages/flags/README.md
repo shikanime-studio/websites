@@ -1,7 +1,7 @@
 # @shikanime-studio/flags
 
 Feature flags, usage plans and limits for the studio apps:
-[OpenFeature](https://openfeature.dev) on Cloudflare Flagship. Non-React, no
+[OpenFeature](https://openfeature.dev), with Cloudflare Flagship as its provider. Non-React, no
 build step — the workspace consumes the TypeScript source directly.
 
 | Entry      | Gives                                                             |
@@ -9,6 +9,7 @@ build step — the workspace consumes the TypeScript source directly.
 | `.`        | the types of a registry of flags                                  |
 | `./plans`  | `limits`: what each plan allows. For pages too                    |
 | `./server` | `resolveFlags`, `planOf`, `limitOf`: what holds for someone       |
+| `./cloudflare` | `flagshipProvider`: the flags in Cloudflare Flagship, by its binding |
 | `./usage`  | `takeUse`, `usedToday`, `usages`: counting a limit by day, in D1  |
 | `./pace`   | `isTooFast`: against bursts, with Cloudflare's rate limiting      |
 
@@ -29,14 +30,21 @@ const FLAGS = {
 } satisfies BooleanFlags;
 
 export const getFlagsFn = createServerFn().handler(async () => {
-  const [{ resolveFlags }, { env }] = await Promise.all([
+  const [{ resolveFlags }, { flags }] = await Promise.all([
     import("@shikanime-studio/flags/server"),
-    import("cloudflare:workers"),
+    import("../platform"),
   ]);
   return Effect.runPromise(
-    resolveFlags({ binding: env.FLAGS, flags: FLAGS }),
+    resolveFlags({ provider: flags, flags: FLAGS }),
   );
 });
+```
+
+`src/platform.ts` of the app says who has the flags. Any provider of OpenFeature
+does:
+
+```ts
+export const flags = flagshipProvider(env.FLAGS);
 ```
 
 Both imports are dynamic on purpose: `@cloudflare/flagship/server` and
@@ -55,7 +63,7 @@ A plan is a name and a number for each limit. It has no price. Everyone is on
 
 ```ts
 const most = yield* limitOf({
-  binding: env.FLAGS,
+  provider: flags,
   person,
   limit: "transferBytes",
 });
@@ -93,7 +101,7 @@ stays within what it has for free. They are `studioLimits` in the same file:
 
 ```ts
 const mostOfAll = yield* studioLimitOf({
-  binding: env.FLAGS,
+  provider: flags,
   limit: "transfertBytes",
 });
 ```
@@ -176,7 +184,7 @@ of its places apart, and roughly: use `takeUse` for what a plan allows.
 - The fallback is the outage behaviour: pick the safe value, not the new one.
 - In an outage everyone has the limits of `standard`. Only refuse what is new
   then, and never delete what is over a limit.
-- One provider per isolate is assumed; a Worker binding to one Flagship app is
-  the supported shape.
+- One provider per isolate is assumed; the first one is
+  kept.
 - Do not evaluate flags in the browser. Resolve them server-side and pass the
   result down, as `sorties` does with its `flagsAtom`.

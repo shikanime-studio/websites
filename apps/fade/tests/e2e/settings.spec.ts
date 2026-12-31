@@ -10,7 +10,7 @@ import {
   press,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 

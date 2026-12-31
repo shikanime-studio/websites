@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { tiffWith } from "@shikanime-studio/images/testings/tiff-with-notes";
 import * as fc from "fast-check";
+import { button, listedPhoto } from "../testings/controls";
 import {
   enter,
   fixture,
@@ -14,16 +15,13 @@ import {
   press,
   tick,
   withChosen,
-} from "./folder";
-import { lensRaf } from "./raf";
+} from "../testings/folder";
+import { lensRaf } from "../testings/raf";
 
 /** Rating photos, and showing and choosing them by that. */
 
 const names = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"] as const;
 
-const button = (page: Page, name: string | RegExp) =>
-  page.getByRole("button", { name, exact: true });
-const thumbnail = (page: Page, name: string) => button(page, `Select ${name}`);
 const listed = (page: Page) =>
   page.getByRole("group", { name: "All photos" }).getByRole("button");
 const bar = (page: Page) => page.getByRole("group", { name: "Filter and add" });
@@ -72,7 +70,7 @@ test.describe("with keys", () => {
     for (const [index, name] of names.entries()) {
       if (index > 0) await page.keyboard.press("ArrowRight");
       await page.keyboard.press(`${stars[index]}`);
-      await expect(thumbnail(page, name)).toHaveAccessibleDescription(
+      await expect(listedPhoto(page, name)).toHaveAccessibleDescription(
         stars[index] === 1 ? "1 star" : `${stars[index]} stars`,
       );
     }
@@ -107,12 +105,12 @@ test.describe("with keys", () => {
       dialog.getByRole("button", { name: "Not marked" }).click(),
     );
     for (const [index, key] of ["p", "x", "p"].entries()) {
-      await expect(thumbnail(page, names[index]!)).toHaveAttribute(
+      await expect(listedPhoto(page, names[index]!)).toHaveAttribute(
         "aria-current",
         "true",
       );
       await page.keyboard.press(key);
-      await expect(thumbnail(page, names[index]!)).toHaveCount(0);
+      await expect(listedPhoto(page, names[index]!)).toHaveCount(0);
     }
     await expect(page.getByText("No photo fits the filter")).toBeVisible();
     await button(page, "Show all photos").click();
@@ -125,11 +123,11 @@ test.describe("with keys", () => {
     await expect(chosen(page)).toContainText("2 photos chosen");
     await view(page, "All").click();
     await withChosen(page, "Choose the others instead");
-    await expect(thumbnail(page, names[1])).toHaveAttribute(
+    await expect(listedPhoto(page, names[1])).toHaveAttribute(
       "aria-current",
       "true",
     );
-    await expect(thumbnail(page, names[1])).toHaveAccessibleDescription(
+    await expect(listedPhoto(page, names[1])).toHaveAccessibleDescription(
       "Rejected",
     );
   });
@@ -144,7 +142,7 @@ test("photos are found by their name and by what was done to them", async ({
   await expect(view(page, "Edited")).toContainText("1");
   await view(page, "Edited").click();
   await expect(listed(page)).toHaveCount(1);
-  await expect(thumbnail(page, names[0])).toBeVisible();
+  await expect(listedPhoto(page, names[0])).toBeVisible();
   await view(page, "All").click();
   await filter(page, async (dialog) => {
     await dialog.getByRole("button", { name: "Not edited" }).click();
@@ -158,12 +156,12 @@ test("photos are found by their name and by what was done to them", async ({
   // The filter goes along to Edit, which says so.
   await enter(page, "Color");
   await expect(photo(page, names[2])).toBeVisible();
-  await expect(thumbnail(page, names[0])).toHaveCount(0);
+  await expect(listedPhoto(page, names[0])).toHaveCount(0);
   // An edit does not take the photo away from who is editing it.
   await press(page, "Exposure", "ArrowRight", 4);
   await expect(photo(page, names[2])).toBeVisible();
   await button(page, "Show 2 photos that the filter hides").click();
-  await expect(thumbnail(page, names[0])).toBeVisible();
+  await expect(listedPhoto(page, names[0])).toBeVisible();
 });
 
 /** Where the photos are, which nothing that opens may change. */
@@ -340,13 +338,13 @@ test.describe("on a phone", () => {
     await pageTab(page, "Library").tap();
     await tick(page, names[0]);
     await button(page, "4 stars").tap();
-    await expect(thumbnail(page, names[0])).toHaveAccessibleDescription(
+    await expect(listedPhoto(page, names[0])).toHaveAccessibleDescription(
       "4 stars",
     );
     await tick(page, names[0]);
     await tick(page, names[1]);
     await button(page, "Reject").tap();
-    await expect(thumbnail(page, names[1])).toHaveAccessibleDescription(
+    await expect(listedPhoto(page, names[1])).toHaveAccessibleDescription(
       "Rejected",
     );
     await button(page, "Unselect all").tap();
@@ -361,12 +359,12 @@ test.describe("on a phone", () => {
     // It goes to all of them, and so does the second press, which ends it.
     await button(page, "3 stars").tap();
     for (const name of [names[0], names[2]]) {
-      await expect(thumbnail(page, name)).toHaveAccessibleDescription(
+      await expect(listedPhoto(page, name)).toHaveAccessibleDescription(
         "3 stars",
       );
     }
     await button(page, "3 stars").tap();
-    await expect(thumbnail(page, names[0])).toHaveAccessibleDescription("");
+    await expect(listedPhoto(page, names[0])).toHaveAccessibleDescription("");
     const { scrollWidth, clientWidth } = await page.evaluate(
       () => document.documentElement,
     );
@@ -415,22 +413,26 @@ test.describe("rated in the files", () => {
       { name: "_DSC0466.fade.tif", bytes: tiff(packet(5, true).slice(0, -3)) },
     ]);
     await enter(page, "Library");
-    await expect(thumbnail(page, names[0])).toHaveAccessibleDescription(
+    await expect(listedPhoto(page, names[0])).toHaveAccessibleDescription(
       `${stars} stars`,
     );
-    await expect(thumbnail(page, names[1])).toHaveAccessibleDescription(
+    await expect(listedPhoto(page, names[1])).toHaveAccessibleDescription(
       new RegExp(`Rejected.*${beside} stars`),
     );
     // A damaged file is not believed.
-    await expect(thumbnail(page, names[2])).toHaveAccessibleDescription("");
+    await expect(listedPhoto(page, names[2])).toHaveAccessibleDescription("");
 
     await rate(page, names[1], "p");
     // What Fade did not change stays as the file has it.
     const picked = new RegExp(`Picked.*${beside} stars`);
-    await expect(thumbnail(page, names[1])).toHaveAccessibleDescription(picked);
+    await expect(listedPhoto(page, names[1])).toHaveAccessibleDescription(
+      picked,
+    );
     await page.reload();
-    await expect(thumbnail(page, names[1])).toHaveAccessibleDescription(picked);
-    await expect(thumbnail(page, names[0])).toHaveAccessibleDescription(
+    await expect(listedPhoto(page, names[1])).toHaveAccessibleDescription(
+      picked,
+    );
+    await expect(listedPhoto(page, names[0])).toHaveAccessibleDescription(
       `${stars} stars`,
     );
   });
@@ -459,7 +461,7 @@ test.describe("rated in the files", () => {
     const said = new RegExp(`Picked.*${stars} star`);
     for (const name of [names[0], raw.name]) {
       await rate(page, name, `${stars}`, "p");
-      await expect(thumbnail(page, name)).toHaveAccessibleDescription(said);
+      await expect(listedPhoto(page, name)).toHaveAccessibleDescription(said);
     }
     await expect
       .poll(() => textOnDisk(page, names[0]))
@@ -489,10 +491,10 @@ test.describe("rated in the files", () => {
     );
     await page.reload();
     for (const name of [names[0], raw.name]) {
-      await expect(thumbnail(page, name)).toHaveAccessibleDescription(said);
+      await expect(listedPhoto(page, name)).toHaveAccessibleDescription(said);
     }
     // And the photo can still be opened.
-    await thumbnail(page, names[0]).click();
+    await listedPhoto(page, names[0]).click();
     await expect(photo(page, names[0])).toBeVisible();
   });
 

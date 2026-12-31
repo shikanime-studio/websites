@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
-import type { Color } from "./folder";
+import type { Color } from "../testings/folder";
 import { expect, test } from "@playwright/test";
-import { bitmapFile, colorChart } from "./chart";
+import { bitmapFile, colorChart } from "../testings/chart";
+import { button } from "../testings/controls";
 import {
   addStep,
   changeStep,
@@ -11,14 +12,11 @@ import {
   photo,
   press,
   settled,
-} from "./folder";
+} from "../testings/folder";
 
 /** Where a step shows, and how branches become one picture. */
 
 const gray = bitmapFile("gray.bmp", 200, 200, () => [90, 90, 90]);
-
-const button = (page: Page, label: string) =>
-  page.getByRole("button", { name: label, exact: true });
 
 /** How much of the photo is lighter than it was, and where that is. */
 async function lit(page: Page) {

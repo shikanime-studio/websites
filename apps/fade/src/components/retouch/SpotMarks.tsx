@@ -1,4 +1,3 @@
-import type { Spot } from "@shikanime-studio/images";
 import type { Point } from "../../lib/photos/zoom";
 import type { PlacedShape } from "../../lib/retouch/retouch";
 import { useAtomValue } from "@effect/atom-react";
@@ -18,35 +17,32 @@ import { spotsAtom } from "../../lib/retouch/spots-atom";
 import { SpotCursor } from "./SpotCursor";
 import { SpotMark } from "./SpotMark";
 
+type OnScreen = (point: Point) => Point;
+
+interface MarksProps {
+  /** Where a place of the photo is, in pixels from the corner of it. */
+  onScreen: OnScreen;
+  /** Of the photo as it is shown, which the sizes of spots are parts of. */
+  height: number;
+}
+
+const markOf = (spot: PlacedShape, { onScreen, height }: MarksProps) => ({
+  places: pairsOf(pathOf(spot)).map(onScreen),
+  radius: spot.size * height,
+});
+
 /** What each spot covers, and where the selected gets its cover. */
 export function SpotMarks() {
-  const t = useWords();
   const shown = useAtomValue(shownPlaceAtom);
   const framing = useAtomValue(shownFramingAtom);
   const height = useAtomValue(shownHeightAtom);
-  const spots = useAtomValue(spotsAtom);
-  const selected = useAtomValue(selectedSpotAtom);
-  const stroke = useAtomValue(healStrokeAtom);
-  const removals = useAtomValue(removalsAtom);
-  const { size: brushSize } = useAtomValue(spotToolAtom);
+  const { size } = useAtomValue(spotToolAtom);
   if (!shown || !framing) return null;
   const { place, ratio } = shown;
-
-  /** In pixels of the screen, from the corner of the photo. */
   const onScreen = ({ x, y }: Point): Point => {
     const [across, down] = frameUvOf(framing, [x, y]);
     return { x: across * place.width, y: down * place.height };
   };
-  const markOf = (spot: PlacedShape) => ({
-    places: pairsOf(pathOf(spot)).map(onScreen),
-    radius: spot.size * height,
-  });
-  const sourceOf = (spot: Spot) =>
-    markOf({ ...spot, x: spot.fromX, y: spot.fromY });
-  const current = selected === null ? undefined : spots[selected];
-  // A removed object is covered with many places, and has no source to drag.
-  const sourced = current?.fill ? undefined : current;
-
   return (
     <svg
       viewBox={`0 0 ${place.width} ${place.height}`}
@@ -58,14 +54,31 @@ export function SpotMarks() {
       <SpotCursor
         width={place.width}
         height={place.height}
-        radius={brushSize * height}
+        radius={size * height}
       />
-      {sourced && (
+      <Spots onScreen={onScreen} height={height} />
+      <Removals onScreen={onScreen} height={height} />
+      <Stroke onScreen={onScreen} height={height} />
+    </svg>
+  );
+}
+
+function Spots(marks: MarksProps) {
+  const t = useWords();
+  const spots = useAtomValue(spotsAtom);
+  const selected = useAtomValue(selectedSpotAtom);
+  const current = selected === null ? undefined : spots[selected];
+  // A removed object is covered with many places, and has no source to drag.
+  const sourced = current?.fill ? undefined : current;
+  const spot = sourced && markOf(sourced, marks);
+  const source =
+    sourced &&
+    markOf({ ...sourced, x: sourced.fromX, y: sourced.fromY }, marks);
+  return (
+    <>
+      {spot && source && (
         <path
-          d={lineThrough([
-            markOf(sourced).places[0]!,
-            sourceOf(sourced).places[0]!,
-          ])}
+          d={lineThrough([spot.places[0]!, source.places[0]!])}
           strokeOpacity={0.6}
           vectorEffect="non-scaling-stroke"
         />
@@ -79,39 +92,50 @@ export function SpotMarks() {
           end="spot"
           isSelected={index === selected}
           isFixed={spot.fill !== undefined}
-          {...markOf(spot)}
+          {...markOf(spot, marks)}
         />
       ))}
-      {sourced && selected !== null && (
+      {source && selected !== null && (
         <SpotMark
           label={t("retouch.source", { number: selected + 1 })}
           index={selected}
           end="source"
           isSelected
-          {...sourceOf(sourced)}
+          {...source}
         />
       )}
-      {removals.map((shape) => {
-        const { places, radius } = markOf(shape);
-        return (
-          <path
-            key={pathOf(shape).join()}
-            className="animate-pulse"
-            d={lineThrough([...places, places.at(-1)!])}
-            strokeWidth={2 * radius}
-            strokeOpacity={0.4}
-            {...roundLine}
-          />
-        );
-      })}
-      {stroke && (
-        <path
-          d={lineThrough([...stroke, stroke.at(-1)!].map(onScreen))}
-          strokeWidth={2 * brushSize * height}
-          strokeOpacity={0.4}
-          {...roundLine}
-        />
-      )}
-    </svg>
+    </>
+  );
+}
+
+/** What is being taken out of the photo. */
+function Removals(marks: MarksProps) {
+  return useAtomValue(removalsAtom).map((shape) => {
+    const { places, radius } = markOf(shape, marks);
+    return (
+      <path
+        key={pathOf(shape).join()}
+        className="animate-pulse"
+        d={lineThrough([...places, places.at(-1)!])}
+        strokeWidth={2 * radius}
+        strokeOpacity={0.4}
+        {...roundLine}
+      />
+    );
+  });
+}
+
+/** What the brush went over, until it is let go. */
+function Stroke({ onScreen, height }: MarksProps) {
+  const stroke = useAtomValue(healStrokeAtom);
+  const { size } = useAtomValue(spotToolAtom);
+  if (!stroke) return null;
+  return (
+    <path
+      d={lineThrough([...stroke, stroke.at(-1)!].map(onScreen))}
+      strokeWidth={2 * size * height}
+      strokeOpacity={0.4}
+      {...roundLine}
+    />
   );
 }

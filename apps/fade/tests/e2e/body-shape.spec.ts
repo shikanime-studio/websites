@@ -1,7 +1,12 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { drawnBodies, DrawnBodies, DrawnSides, DrawnSize } from "./drawn-body";
-import { drawnPeople } from "./drawn-face";
+import {
+  drawnBodies,
+  DrawnBodies,
+  DrawnSides,
+  DrawnSize,
+} from "../testings/drawn-body";
+import { drawnPeople } from "../testings/drawn-face";
 import {
   addStep,
   colorsAt,
@@ -11,7 +16,7 @@ import {
   settled,
   slider,
   unfold,
-} from "./folder";
+} from "../testings/folder";
 
 /**
  * Changing the shape of bodies, on two people who are only drawn. Their joints

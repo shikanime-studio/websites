@@ -15,7 +15,7 @@ import {
   search,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Finding and doing things by their name, without a mouse. */
 

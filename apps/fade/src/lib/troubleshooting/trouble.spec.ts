@@ -1,6 +1,7 @@
 import type { Trouble } from "./trouble";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { troubles } from "../../testings/trouble";
 import {
   decodeTroubles,
   encodeTroubles,
@@ -10,7 +11,6 @@ import {
   whereOf,
   withTrouble,
 } from "./trouble";
-import { troubles } from "./trouble-fixture";
 
 const when = fc.integer({ min: 0 });
 const words = fc.stringMatching(/^[A-Z][a-z ]{0,20}[a-z]$/);

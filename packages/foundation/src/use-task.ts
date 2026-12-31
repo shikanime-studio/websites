@@ -1,6 +1,6 @@
 import type { Common } from "./failure";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Effect, Exit } from "effect";
+import { Cause, Effect, Exit } from "effect";
 import { fn, Reset } from "effect/reactivity/Atom";
 import { useState } from "react";
 import { Task, taskOf } from "./task";
@@ -33,6 +33,8 @@ export function useTask({ onFailed }: TaskOptions = {}) {
       own: (error: E) => string,
     ): Promise<boolean> => {
       const told = Effect.catchCause(work, (cause) => {
+        // It was stopped, and there is nothing to tell.
+        if (Cause.hasInterruptsOnly(cause)) return Effect.interrupt;
         const why = failure(cause, own);
         onFailed?.(why);
         return Effect.fail(why);

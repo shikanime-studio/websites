@@ -90,7 +90,7 @@ const world = Effect.gen(function* () {
       let sockets: ReturnType<typeof socketPair>[] = [];
       const page = {
         people: [] as readonly LivePerson[],
-        state: "opening",
+        state: "Opening",
         isRefused: false,
         lose: () => {
           sockets.at(-1)?.page.lose();
@@ -120,14 +120,14 @@ const world = Effect.gen(function* () {
             page.people = people;
           },
           onState: (state) => {
-            page.state = state;
+            page.state = state._tag;
           },
           onRefused: () => {
             page.isRefused = true;
           },
         }).pipe(Effect.provide(Layer.succeed(WebSocketConstructor, connect))),
       );
-      yield* until(() => page.state === "live");
+      yield* until(() => page.state === "Live");
       return Object.assign(page, { close: Fiber.interrupt(link) });
     });
   return { news, open };
@@ -177,9 +177,9 @@ describe("the pages of one sortie", () => {
         yield* until(() => visitor.people.length === 1);
         const [before] = visitor.people;
         sharer.lose();
-        yield* until(() => sharer.state === "lost");
+        yield* until(() => sharer.state === "Lost");
         expect(visitor.people).toHaveLength(1);
-        yield* until(() => sharer.state === "live");
+        yield* until(() => sharer.state === "Live");
         yield* until(() => visitor.people[0]?.seat !== before?.seat);
         expect(visitor.people).toHaveLength(1);
       }),
@@ -207,7 +207,7 @@ describe("the pages of one sortie", () => {
         const friend = yield* open("aiko", null);
         const visitor = yield* open(null, { ...place, accuracy: 5 });
         yield* until(() => visitor.isRefused);
-        expect(visitor.state).toBe("live");
+        expect(visitor.state).toBe("Live");
         expect(friend.people).toEqual([]);
         expect(news).toEqual([]);
       }),

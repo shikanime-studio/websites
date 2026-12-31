@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { fixture, openFolder, photo, select } from "./folder";
+import { fixture, openFolder, photo, select } from "../testings/folder";
 
 const photos = ["_DSC0385.JPG", "_DSC0455.JPG"];
 

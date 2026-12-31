@@ -2,7 +2,7 @@ import {
   MaxFileBytes,
   MaxFiles,
 } from "@shikanime-studio/transfert-sdk/transfer";
-import { Effect, Schedule, Schema } from "effect";
+import { Effect, Schedule, Schema, Stream } from "effect";
 
 /** Why these files can't be sent together, before anything is. */
 export type Fault =
@@ -46,23 +46,23 @@ const sendFile = (delivery: string, position: number, file: File) =>
     }),
   );
 
+/** Which file is on its way, out of how many. */
+export interface Progress {
+  readonly done: number;
+  readonly total: number;
+}
+
 /**
  * Sends the files of a delivery one after the other: together they could take
- * more than the connection of a phone. `onFile` hears which one is on its way.
+ * more than the connection of a phone. Tells which one is on its way.
  */
 export const sendFiles = (
   delivery: string,
   files: readonly File[],
-  onFile: (position: number) => void,
-): Effect.Effect<void, FileNotSent> =>
-  Effect.forEach(
-    files,
-    (file, position) =>
-      Effect.andThen(
-        Effect.sync(() => {
-          onFile(position);
-        }),
-        sendFile(delivery, position, file),
-      ),
-    { discard: true },
+): Stream.Stream<Progress, FileNotSent> =>
+  Stream.flatMap(Stream.fromIterable(files.entries()), ([position, file]) =>
+    Stream.concat(
+      Stream.succeed({ done: position + 1, total: files.length }),
+      Stream.drain(Stream.fromEffect(sendFile(delivery, position, file))),
+    ),
   );

@@ -1,9 +1,10 @@
 import type { Device } from "@shikanime-studio/accounts-sdk/devices";
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { Arrived, Db } from "../news";
+import type { PushPolicy } from "../policy";
 import type { PushSender } from "./vapid";
 import { and, eq, inArray } from "drizzle-orm";
-import { Array, Effect } from "effect";
+import { Array, Duration, Effect } from "effect";
 import { pushDevices } from "../../schema";
 import { sealed } from "./sealed";
 
@@ -76,12 +77,12 @@ export async function forgetDevice(
 const isGone = (status: number) =>
   status === 403 || status === 404 || status === 410;
 
-/** How long a push service keeps a message for a device that is off. */
-const waitsFor = 24 * 60 * 60;
-
 type PushDevice = typeof pushDevices.$inferSelect;
 
-export interface Showing {
+export interface Showing extends Pick<
+  PushPolicy,
+  "devicesTogether" | "patience" | "waitsFor"
+> {
   readonly sender: PushSender;
   readonly site: string;
   readonly now: number;
@@ -110,7 +111,14 @@ const noticeOf = ({ id, words }: Arrived, language: Language, site: string) =>
 const pushTo = (
   { endpointUrl, publicKey, authSecret, language }: PushDevice,
   one: Arrived,
-  { sender, site, now, send = (input, init) => fetch(input, init) }: Showing,
+  {
+    sender,
+    site,
+    now,
+    patience,
+    waitsFor,
+    send = (input, init) => fetch(input, init),
+  }: Showing,
 ) =>
   Effect.tryPromise(async (signal) =>
     send(endpointUrl, {
@@ -121,14 +129,14 @@ const pushTo = (
         authorization: await sender.authorize(endpointUrl, now),
         "content-encoding": "aes128gcm",
         "content-type": "application/octet-stream",
-        ttl: String(waitsFor),
+        ttl: String(Duration.toSeconds(waitsFor)),
       },
       body: await sealed(noticeOf(one, language, site), {
         publicKey,
         auth: authSecret,
       }),
     }),
-  ).pipe(Effect.timeout("10 seconds"));
+  ).pipe(Effect.timeout(patience));
 
 /** Tells one device, and forgets it when nobody is there any more. */
 const showOn = Effect.fnUntraced(
@@ -160,7 +168,7 @@ export const showOnDevices = Effect.fnUntraced(
         const one = news.get(device.userId);
         return one ? showOn(db, device, one, showing) : Effect.void;
       },
-      { concurrency: 5, discard: true },
+      { concurrency: showing.devicesTogether, discard: true },
     );
   },
   Effect.catchCause((cause) => Effect.logWarning("No device was told", cause)),

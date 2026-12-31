@@ -12,7 +12,7 @@ import {
   search,
   settled,
   slider,
-} from "./folder";
+} from "../testings/folder";
 
 /** Finding out how Fade is doing, and helping it. */
 

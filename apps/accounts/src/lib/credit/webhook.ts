@@ -1,4 +1,5 @@
 import type { Config, Redacted } from "effect";
+import type { CreditPolicy } from "../policy";
 import type { Db } from "./ledger";
 import type { StripeEvent } from "./stripe-event";
 import { microsPerEuro } from "@shikanime-studio/accounts-sdk/prices";
@@ -26,24 +27,26 @@ const apply = (db: Db) =>
 
 const answer = (status: number) => new Response(null, { status });
 
+export interface StripeOptions extends Pick<CreditPolicy, "stripeClocksApart"> {
+  readonly db: Db;
+  readonly secret: Effect.Effect<Redacted.Redacted, Config.ConfigError>;
+}
+
 /**
  * Answers Stripe. It sends again what is not answered with a 2xx, for three
  * days, so what this app can't read is not lost while it is mended.
  */
 export const answerStripe = (
   request: Request,
-  {
-    db,
-    secret,
-  }: {
-    readonly db: Db;
-    readonly secret: Effect.Effect<Redacted.Redacted, Config.ConfigError>;
-  },
+  { db, secret, stripeClocksApart }: StripeOptions,
 ): Effect.Effect<Response> =>
   Effect.gen(function* () {
     const body = yield* Effect.promise(() => request.text());
     const signature = request.headers.get("stripe-signature");
-    const event = yield* readEvent({ body, signature }, yield* secret);
+    const event = yield* readEvent(
+      { body, signature },
+      { secret: yield* secret, stripeClocksApart },
+    );
     yield* apply(db)(event);
     return answer(204);
   }).pipe(

@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
 import * as fc from "fast-check";
-import { bitmapFile } from "./chart";
-import { enter, openFolder } from "./folder";
-import { FakeSorties } from "./sorties";
+import { bitmapFile } from "../testings/chart";
+import { enter, openFolder } from "../testings/folder";
+import { FakeSorties } from "../testings/sorties";
 
 /** Sending photos to everyone on a sortie, without leaving Fade. */
 

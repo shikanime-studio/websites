@@ -43,6 +43,22 @@ in your local database.
 | `VITE_PUBLIC_GOOGLE_CLIENT_ID` | build, optional      | another Google client   |
 | `VITE_SITE`                    | build, optional      | the address of the site |
 
+## Change a limit
+
+How long news is kept, how many emails someone gets in a day, how long the
+prompt to sign in stays away: each has a usual value and the name of a variable
+in `src/lib/policy.ts`. Change the usual value there, or set the variable in
+`vars` of `wrangler.jsonc`:
+
+```jsonc
+"vars": { "NEWS_KEPT_FOR": "30 days", "NEWS_EMAILS_MOST": "5" },
+```
+
+What pages follow has a name that begins with `VITE_`, and is set when the app
+is built. A value that makes no sense fails what needs it, with the name of the
+variable in the log. A push service refuses a header that holds for more than a
+day, so `PUSH_HEADER_HOLDS_FOR` stays below that.
+
 ## Stack
 
 | Layer     | Choice                                                           |
@@ -62,6 +78,7 @@ in your local database.
 | `src/routes/settings/`        | the account, for who is signed in                   |
 | `src/routes/preferences.tsx`  | the settings that every app has                     |
 | `src/rpc/`                    | who is signed in, and the apps with access          |
+| `src/lib/policy.ts`           | the limits and times, each with its variable        |
 | `src/lib/roles.ts`            | the roles, and what each may do                     |
 | `src/lib/people/`             | who can be found by name, and the API for it        |
 | `src/lib/handles/`            | the one handle of a person, and the API for it      |

@@ -9,7 +9,7 @@ import {
   openFolder,
   openSettings,
   photo,
-} from "./folder";
+} from "../testings/folder";
 
 /** Changing what the keys do, in the settings. */
 

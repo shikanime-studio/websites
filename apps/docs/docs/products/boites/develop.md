@@ -57,6 +57,7 @@ person can keep is a flag: see `packages/flags`.
 | Path                      | What                                           |
 | ------------------------- | ---------------------------------------------- |
 | `src/server.ts`           | the calls, the pages and the daily clean-up    |
+| `src/platform.ts` | all that comes from Cloudflare |
 | `src/lib/policy.ts`       | the limits and times, each with its variable   |
 | `src/routes`              | the pages, and files for the browser itself    |
 | `src/components`          | what the pages are made of, by subject         |

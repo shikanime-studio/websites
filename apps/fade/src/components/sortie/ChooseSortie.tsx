@@ -7,6 +7,7 @@ import { startText } from "@shikanime-studio/sorties-sdk/start-text";
 import { useState } from "react";
 import { useSendPhotos } from "../../hooks/sortie/useSendPhotos";
 import { useWords } from "../../i18n/messages";
+import { Sending } from "../../lib/sorties/sending";
 import { NotSent } from "./NotSent";
 import { SentToSortie } from "./SentToSortie";
 
@@ -20,10 +21,14 @@ export function ChooseSortie({
 }) {
   const t = useWords();
   const [token, setToken] = useState<string | null>(null);
-  const { cause, sentTo, sendTo, step, stop } = useSendPhotos(count);
+  const { sending, sendTo, stop } = useSendPhotos(count);
   const chosen = sorties.find((one) => one.token === token) ?? sorties[0];
-  if (sentTo) return <SentToSortie count={count} sortie={sentTo} />;
-  if (step) return <SendingFiles count={count} onStop={stop} step={step} />;
+  if (Sending.$is("Sent")(sending)) {
+    return <SentToSortie count={count} sortie={sending.sortie} />;
+  }
+  if (Sending.$is("Working")(sending)) {
+    return <SendingFiles count={count} onStop={stop} step={sending.step} />;
+  }
   return (
     <div className="flex flex-col gap-4">
       <div className="max-h-72 overflow-y-auto">
@@ -38,7 +43,9 @@ export function ChooseSortie({
           ))}
         </RadioList>
       </div>
-      {cause && chosen && <NotSent cause={cause} token={chosen.token} />}
+      {sending.cause && chosen && (
+        <NotSent cause={sending.cause} token={chosen.token} />
+      )}
       <Button
         isDisabled={!chosen}
         label={t("sortie.send")}

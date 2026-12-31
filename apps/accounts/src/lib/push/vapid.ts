@@ -1,7 +1,8 @@
 import type { ECDH } from "node:crypto";
+import type { PushPolicy } from "../policy";
 import { Buffer } from "node:buffer";
 import { createECDH, hkdfSync } from "node:crypto";
-import { Redacted } from "effect";
+import { Duration, Redacted } from "effect";
 
 /** Who sends, as the push services of browsers know it (RFC 8292). */
 export interface PushSender {
@@ -11,13 +12,15 @@ export interface PushSender {
   readonly authorize: (endpoint: string, now: number) => Promise<string>;
 }
 
-/** How long a push service may take a header for good, in seconds. */
-const validFor = 12 * 60 * 60;
-
 const base64url = (value: ArrayBuffer | string) =>
   Buffer.from(
     typeof value === "string" ? value : new Uint8Array(value),
   ).toString("base64url");
+
+interface SenderOptions extends Pick<PushPolicy, "headerHoldsFor"> {
+  /** Whom a push service can turn to. */
+  readonly site: string;
+}
 
 /** The keys that come from a secret, always the same from the same one. */
 function pairOf(secret: Redacted.Redacted) {
@@ -49,12 +52,16 @@ function signingKey(pair: ECDH): Promise<CryptoKey> {
 }
 
 /** Who sends, to which push service, and until when that counts. */
-const claimsOf = (site: string, endpoint: string, now: number) =>
+const claimsOf = (
+  { site, headerHoldsFor }: SenderOptions,
+  endpoint: string,
+  now: number,
+) =>
   [
     { typ: "JWT", alg: "ES256" },
     {
       aud: new URL(endpoint).origin,
-      exp: Math.floor(now / 1000) + validFor,
+      exp: Math.floor(now / 1000) + Duration.toSeconds(headerHoldsFor),
       sub: site,
     },
   ]
@@ -76,7 +83,7 @@ const signatureOf = async (key: CryptoKey, said: string) =>
  */
 export function pushSender(
   secret: Redacted.Redacted,
-  site: string,
+  options: SenderOptions,
 ): PushSender {
   const pair = pairOf(secret);
   const publicKey = pair.getPublicKey("base64url");
@@ -84,7 +91,7 @@ export function pushSender(
   return {
     publicKey,
     authorize: async (endpoint, now) => {
-      const said = claimsOf(site, endpoint, now);
+      const said = claimsOf(options, endpoint, now);
       return `vapid t=${said}.${await signatureOf(await key, said)}, k=${publicKey}`;
     },
   };
