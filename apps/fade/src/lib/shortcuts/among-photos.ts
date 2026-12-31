@@ -2,6 +2,17 @@
 const Elsewhere =
   "dialog, [role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
 
-/** Whether keys are for the photos, and not for something over them. */
-export const isAmongPhotos = (): boolean =>
+/** Whether nothing lies over the page that the keys would be for. */
+export const isOverNothing = (): boolean =>
   !document.activeElement?.closest(Elsewhere);
+
+/** Whether one photo is meant, and not several that are put side by side. */
+export const isOnOnePhoto = (): boolean =>
+  document.querySelector("[data-judging=together]") === null;
+
+/** Whether a mark goes on to the next photo, as when they come one by one. */
+export const isOneByOne = (): boolean =>
+  document.querySelector("[data-judging=one]") !== null;
+
+/** Whether keys are for the photos, and not for something over them. */
+export const isAmongPhotos = (): boolean => isOverNothing() && isOnOnePhoto();

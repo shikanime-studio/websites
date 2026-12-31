@@ -30,6 +30,7 @@ import { editorSearch } from "../../lib/address";
 import { watchEffects } from "../../lib/effects/slow-effects";
 import { ownViewers } from "../../lib/photos/own-viewers";
 import { ownViewersAtom } from "../../lib/photos/viewer-atoms";
+import { isOnOnePhoto } from "../../lib/shortcuts/among-photos";
 import { shortcuts } from "../../lib/shortcuts/shortcuts";
 import { ownPanels } from "../../lib/workspace/own-panels";
 import { ownPlaces } from "../../lib/workspace/own-places";
@@ -58,22 +59,40 @@ function GalleryContainer() {
   usePhotoInAddress();
   useFilterInAddress();
 
-  useHotkey(shortcuts.navigateNext, () => {
-    if (gallery.files.length === 0) return;
-    gallery.navigateNext();
-  });
-  useHotkey(shortcuts.navigatePrevious, () => {
-    if (gallery.files.length === 0) return;
-    gallery.navigatePrevious();
-  });
-  useHotkey(shortcuts.selectFirst, () => {
-    if (gallery.files.length === 0) return;
-    gallery.selectFile(0);
-  });
-  useHotkey(shortcuts.selectLast, () => {
-    if (gallery.files.length === 0) return;
-    gallery.selectFile(gallery.files.length - 1);
-  });
+  // Photos that are put against each other use the same keys.
+  const one = { enabled: isOnOnePhoto, conflictBehavior: "allow" } as const;
+  useHotkey(
+    shortcuts.navigateNext,
+    () => {
+      if (gallery.files.length === 0) return;
+      gallery.navigateNext();
+    },
+    one,
+  );
+  useHotkey(
+    shortcuts.navigatePrevious,
+    () => {
+      if (gallery.files.length === 0) return;
+      gallery.navigatePrevious();
+    },
+    one,
+  );
+  useHotkey(
+    shortcuts.selectFirst,
+    () => {
+      if (gallery.files.length === 0) return;
+      gallery.selectFile(0);
+    },
+    one,
+  );
+  useHotkey(
+    shortcuts.selectLast,
+    () => {
+      if (gallery.files.length === 0) return;
+      gallery.selectFile(gallery.files.length - 1);
+    },
+    one,
+  );
 
   return (
     <div className="work-area bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
