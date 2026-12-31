@@ -5,7 +5,7 @@ import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
 import * as fc from "fast-check";
 import { unzipSync } from "fflate";
-import { signIn } from "./people";
+import { signIn } from "../testings/people";
 import {
   choose,
   chooseEnd,
@@ -17,7 +17,7 @@ import {
   sendAsSomeoneNew,
   smallFiles,
   words,
-} from "./sending";
+} from "../testings/sending";
 
 /** What a sender says of a link, and what that does for who opens it. */
 

@@ -1,12 +1,15 @@
-import type { Schema } from "../../schema";
-import type { Platform } from "../platform-fixture";
+import type { Platform } from "../../testings/platform";
 import { limits } from "@shikanime-studio/flags/plans";
 import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
-import { drizzle } from "drizzle-orm/d1";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { newPerson, startPlatform } from "../platform-fixture";
+import {
+  inAccounts,
+  newPerson,
+  startPlatform,
+  storesOf,
+} from "../../testings/platform";
 import { takeTransfer } from "../transfer-store";
 import { usesOf } from "./uses";
 
@@ -19,11 +22,7 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => platform.dispose());
 
-const files = () => ({
-  db: drizzle<Schema>(platform.env.DB),
-  bucket: platform.env.BUCKET,
-});
-/** By their id in Accounts, which the fixture makes from the one here. */
+const files = () => storesOf(platform);
 const ask = (person: string) =>
   Effect.runPromise(
     usesOf(
@@ -31,7 +30,7 @@ const ask = (person: string) =>
         db: files().db,
         mostOf: (_, limit) => Effect.succeed(limits[limit].standard),
       },
-      `accounts-${person}`,
+      inAccounts(person),
     ),
   );
 const links = (used: number) => ({
@@ -43,11 +42,11 @@ const links = (used: number) => ({
 
 describe("what someone uses", () => {
   it("is what is behind their own links that still work", async () => {
-    const other = await newPerson(platform);
+    const { id: other } = await newPerson(platform);
     const sizes = fc.array(fc.integer({ min: 1, max: 1000 }), { maxLength: 3 });
     await fc.assert(
       fc.asyncProperty(sizes, sizes, async (live, old) => {
-        const person = await newPerson(platform);
+        const { id: person } = await newPerson(platform);
         const send = async (who: string, size: number) => {
           const id = randomTransferId();
           await takeTransfer(files(), who, {

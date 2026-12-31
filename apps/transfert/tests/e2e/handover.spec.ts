@@ -4,9 +4,9 @@ import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { serveFade } from "./handing";
-import { signIn } from "./people";
-import { field, getLink, ready, smallFiles, words } from "./sending";
+import { serveFade } from "../testings/handing";
+import { signIn } from "../testings/people";
+import { field, getLink, ready, smallFiles, words } from "../testings/sending";
 
 /**
  * Files that another app of the studio hands over: they are in place, with what

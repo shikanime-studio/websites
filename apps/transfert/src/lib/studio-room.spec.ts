@@ -1,8 +1,6 @@
-import type { Schema } from "../schema";
-import type { Platform } from "./platform-fixture";
+import type { Platform } from "../testings/platform";
 import type { Stores } from "./stores";
 import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
-import { drizzle } from "drizzle-orm/d1";
 import * as fc from "fast-check";
 import {
   afterAll,
@@ -13,7 +11,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { newPerson, startPlatform } from "./platform-fixture";
+import { newPerson, startPlatform, storesOf } from "../testings/platform";
 import { takeTransfer } from "./transfer-store";
 
 // On a database and a bucket that are Cloudflare's own, run here.
@@ -24,10 +22,7 @@ let store: Stores;
 
 beforeAll(async () => {
   platform = await startPlatform();
-  store = {
-    db: drizzle<Schema>(platform.env.DB),
-    bucket: platform.env.BUCKET,
-  };
+  store = storesOf(platform);
 }, 60_000);
 afterAll(() => platform.dispose());
 
@@ -67,7 +62,7 @@ describe("the room of the whole studio", () => {
         let held = 0;
         for (const { who, size } of things) {
           const fits = held + size <= mostOfAll;
-          expect(await sendAs(people[who]!, size, mostOfAll)).toBe(
+          expect(await sendAs(people[who]!.id, size, mostOfAll)).toBe(
             fits ? "kept" : "studioFull",
           );
           if (fits) held += size;
@@ -78,7 +73,7 @@ describe("the room of the whole studio", () => {
   });
 
   it("is free again once links expired, whose files go first", async () => {
-    const person = await newPerson(platform);
+    const { id: person } = await newPerson(platform);
     expect(await sendAs(person, 100, 100)).toBe("kept");
     expect(await sendAs(person, 1, 100)).toBe("studioFull");
     const { results } = await platform.env.DB.prepare(

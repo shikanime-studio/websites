@@ -10,6 +10,7 @@ import { usualDetails } from "@shikanime-studio/transfert-sdk/details";
 import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { hashPassword } from "better-auth/crypto";
 import { and, asc, desc, eq, gt, inArray, isNull, sql, sum } from "drizzle-orm";
+import { Array as Arr } from "effect";
 import {
   receivedTransfers,
   transferFiles,
@@ -71,6 +72,74 @@ export interface NewTransfer {
 
 export type Answers = Pick<Received, "fileRequestId" | "senderName">;
 
+/** The bytes that the links of someone hold. */
+async function usedBy(db: Db, userId: string): Promise<number> {
+  const [used] = await db
+    .select({ total: sum(transferFiles.sizeBytes).mapWith(Number) })
+    .from(transferFiles)
+    .innerJoin(transfers, eq(transfers.id, transferFiles.transferId))
+    .where(liveOf(userId));
+  return used?.total ?? 0;
+}
+
+/** Why there is no room for the files, or null when there is. */
+async function refusalOf(
+  store: Stores,
+  userId: string,
+  files: readonly Named[],
+  { most, mostOfAll }: Pick<NewTransfer, "most" | "mostOfAll">,
+): Promise<Refused | null> {
+  const requested = files.reduce((total, { size }) => total + size, 0);
+  if ((await usedBy(store.db, userId)) + requested > most) return "full";
+  return (await studioHasRoom(store, requested, mostOfAll))
+    ? null
+    : "studioFull";
+}
+
+/** From now, to the second. */
+function timesOf(days: Details["days"]) {
+  const createdAt = new Date();
+  const expiresAt = expiryDate(createdAt, days);
+  // As the database has it, so that asking again gives the same answer.
+  expiresAt.setMilliseconds(0);
+  return { createdAt, expiresAt };
+}
+
+const detailsRow = async ({ title, message, password }: Details) => ({
+  title: title || null,
+  message: message || null,
+  passwordHash: password === null ? null : await hashPassword(password),
+});
+
+/** D1 takes 100 values in a statement, and a row has five. */
+const RowsAtOnce = 20;
+
+const insertFiles = (db: Db, id: string, files: readonly Named[]) => {
+  const rows = files.map(({ filename, size }, position) => ({
+    transferId: id,
+    position,
+    filename,
+    sizeBytes: size,
+    objectKey: fileId(id, position),
+  }));
+  return Arr.chunksOf(rows, RowsAtOnce).map((some) =>
+    db.insert(transferFiles).values(some),
+  );
+};
+
+const insertRecipients = (db: Db, id: string, emails: readonly string[]) =>
+  emails.map((email) =>
+    db
+      .insert(transferRecipients)
+      .values({ transferId: id, email })
+      .onConflictDoNothing(),
+  );
+
+const insertAnswers = (db: Db, id: string, answers: Answers | undefined) =>
+  answers
+    ? [db.insert(receivedTransfers).values({ ...answers, transferId: id })]
+    : [];
+
 /**
  * Makes room for files behind a new link, and answers its id and its end. Their
  * contents come after.
@@ -79,63 +148,23 @@ export async function reserveTransfer(
   store: Stores,
   userId: string,
   files: readonly Named[],
-  {
-    most,
-    mostOfAll,
-    id = randomTransferId(),
-    details: { title, message, password, days } = usualDetails,
-    sentWith = null,
-    recipients = [],
-    answers,
-  }: NewTransfer,
+  made: NewTransfer,
 ): Promise<Refused | Pick<Transfer, "id" | "expiresAt">> {
+  const { id = randomTransferId(), details = usualDetails } = made;
+  const { sentWith = null, recipients = [], answers } = made;
   const { db } = store;
   await clearExpired(store);
-  const [used] = await db
-    .select({ total: sum(transferFiles.sizeBytes).mapWith(Number) })
-    .from(transferFiles)
-    .innerJoin(transfers, eq(transfers.id, transferFiles.transferId))
-    .where(liveOf(userId));
-  const requested = files.reduce((total, { size }) => total + size, 0);
-  if ((used?.total ?? 0) + requested > most) return "full";
-  if (!(await studioHasRoom(store, requested, mostOfAll))) return "studioFull";
-  const now = new Date();
-  const expiresAt = expiryDate(now, days);
-  // As the database has it, so that asking again gives the same answer.
-  expiresAt.setMilliseconds(0);
-  const rows = files.map(({ filename, size }, position) => ({
-    transferId: id,
-    position,
-    filename,
-    sizeBytes: size,
-    objectKey: fileId(id, position),
-  }));
+  const refusal = await refusalOf(store, userId, files, made);
+  if (refusal) return refusal;
+  const times = timesOf(details.days);
+  const said = await detailsRow(details);
   await db.batch([
-    db.insert(transfers).values({
-      id,
-      userId,
-      title: title || null,
-      message: message || null,
-      passwordHash: password === null ? null : await hashPassword(password),
-      sentWith,
-      createdAt: now,
-      expiresAt,
-    }),
-    // D1 takes 100 values in a statement, and a row has five.
-    ...Array.from({ length: Math.ceil(rows.length / 20) }, (_, at) =>
-      db.insert(transferFiles).values(rows.slice(at * 20, at * 20 + 20)),
-    ),
-    ...recipients.map((email) =>
-      db
-        .insert(transferRecipients)
-        .values({ transferId: id, email })
-        .onConflictDoNothing(),
-    ),
-    ...(answers
-      ? [db.insert(receivedTransfers).values({ ...answers, transferId: id })]
-      : []),
+    db.insert(transfers).values({ id, userId, sentWith, ...said, ...times }),
+    ...insertFiles(db, id, files),
+    ...insertRecipients(db, id, recipients),
+    ...insertAnswers(db, id, answers),
   ]);
-  return { id, expiresAt };
+  return { id, expiresAt: times.expiresAt };
 }
 
 export interface OpenedTransfer {
@@ -169,6 +198,50 @@ export async function findTransfer(
   return transfer ? { transfer, files, received: received[0] ?? null } : null;
 }
 
+export interface TakenTransfer extends Omit<NewTransfer, "id"> {
+  readonly id?: string | undefined;
+  readonly files: readonly Named[];
+}
+
+const holdsSame = (
+  kept: readonly TransferFile[],
+  files: readonly Named[],
+): boolean =>
+  kept.length === files.length &&
+  kept.every(
+    ({ filename, sizeBytes }, at) =>
+      filename === files[at]?.filename && sizeBytes === files[at].size,
+  );
+
+/** Who answers a request must not reach another link of who asked. */
+const answersSame = (
+  received: Received | null,
+  answers: Answers | undefined,
+): boolean => received?.fileRequestId === answers?.fileRequestId;
+
+/** Whether a link is the one that someone asks for again. */
+const isSame = (
+  { transfer, received, files }: OpenedTransfer,
+  userId: string,
+  asked: TakenTransfer,
+): boolean =>
+  transfer.userId === userId &&
+  transfer.sentWith === (asked.sentWith ?? null) &&
+  answersSame(received, asked.answers) &&
+  holdsSame(files, asked.files);
+
+/** Which files of a link have their contents, by their place in it. */
+async function arrivedOf(
+  { bucket }: Stores,
+  { transfer, files }: OpenedTransfer,
+): Promise<number[]> {
+  const { objects } = await bucket.list({ prefix: `${transfer.id}/` });
+  const there = new Set(objects.map(({ key }) => key));
+  return files
+    .filter(({ objectKey }) => there.has(objectKey))
+    .map(({ position }) => position);
+}
+
 /**
  * The same as `reserveTransfer` for who may ask twice, because the answer got
  * lost: the second time they are told which contents are there already.
@@ -176,71 +249,23 @@ export async function findTransfer(
 export async function takeTransfer(
   store: Stores,
   userId: string,
-  {
-    id = randomTransferId(),
-    files,
-    details,
-    recipients,
-    sentWith = null,
-    answers,
-    most,
-    mostOfAll,
-  }: {
-    readonly id?: string | undefined;
-    readonly files: readonly Named[];
-    readonly details?: Details | undefined;
-    readonly recipients?: readonly string[] | undefined;
-    /** The app that sends them, or null for this site. */
-    readonly sentWith?: string | null;
-    readonly answers?: Answers | undefined;
-    readonly most: number;
-    readonly mostOfAll: number;
-  },
+  { id = randomTransferId(), ...asked }: TakenTransfer,
 ): Promise<
   | Refused
   | "taken"
-  | {
-      readonly id: string;
-      readonly arrived: number[];
-      readonly expiresAt: Date;
-    }
+  | (Pick<Transfer, "id" | "expiresAt"> & { readonly arrived: number[] })
 > {
-  const { bucket, db } = store;
-  const before = await findTransfer(db, id);
+  const before = await findTransfer(store.db, id);
   if (!before) {
-    const made = await reserveTransfer(store, userId, files, {
+    const made = await reserveTransfer(store, userId, asked.files, {
+      ...asked,
       id,
-      details,
-      recipients,
-      sentWith,
-      answers,
-      most,
-      mostOfAll,
     });
     return typeof made === "string" ? made : { ...made, arrived: [] };
   }
-  const isSame =
-    before.transfer.userId === userId &&
-    before.transfer.sentWith === sentWith &&
-    // Who answers a request must not reach another link of who asked.
-    (before.received?.fileRequestId ?? null) ===
-      (answers?.fileRequestId ?? null) &&
-    (before.received === null) === (answers === undefined) &&
-    before.files.length === files.length &&
-    before.files.every(
-      ({ filename, sizeBytes }, at) =>
-        filename === files[at]?.filename && sizeBytes === files[at].size,
-    );
-  if (!isSame) return "taken";
-  const { objects } = await bucket.list({ prefix: `${id}/` });
-  const there = new Set(objects.map(({ key }) => key));
-  return {
-    id,
-    expiresAt: before.transfer.expiresAt,
-    arrived: before.files.flatMap(({ objectKey, position }) =>
-      there.has(objectKey) ? [position] : [],
-    ),
-  };
+  if (!isSame(before, userId, asked)) return "taken";
+  const { expiresAt } = before.transfer;
+  return { id, expiresAt, arrived: await arrivedOf(store, before) };
 }
 
 /** The live links that someone made, the newest first. */

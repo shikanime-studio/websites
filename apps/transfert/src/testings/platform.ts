@@ -1,5 +1,8 @@
-import type { SendingRules } from "./transfer-store";
+import type { Stores } from "../lib/stores";
+import type { SendingRules } from "../lib/transfer-store";
+import type { Schema } from "../schema";
 import { readdirSync, readFileSync } from "node:fs";
+import { drizzle } from "drizzle-orm/d1";
 import { Effect } from "effect";
 import { getPlatformProxy } from "wrangler";
 
@@ -29,21 +32,33 @@ export async function startPlatform(): Promise<Platform> {
   return platform;
 }
 
+/** What the app keeps links in. */
+export const storesOf = ({ env: { DB, BUCKET } }: Platform): Stores => ({
+  db: drizzle<Schema>(DB),
+  bucket: BUCKET,
+});
+
 let people = 0;
 
+export type Person = Awaited<ReturnType<typeof newPerson>>;
+
+/** The id in Accounts of someone whom `newPerson` made. */
+export const inAccounts = (id: string) => `accounts-${id}`;
+
 /** Someone new, whom Accounts knows by another id than this app. */
-export async function newPerson({ env: { DB } }: Platform): Promise<string> {
+export async function newPerson({ env: { DB } }: Platform, name = "Someone") {
   const id = `person-${String(people++)}`;
+  const email = `${id}@people.test`;
   await DB.batch([
     DB.prepare(
       `insert into user (id, name, email, email_verified, created_at, updated_at)
        values (?, ?, ?, 1, 0, 0)`,
-    ).bind(id, id, `${id}@people.test`),
+    ).bind(id, name, email),
     DB.prepare(
       `insert into account
         (id, account_id, provider_id, user_id, created_at, updated_at)
        values (?, ?, 'accounts', ?, 0, 0)`,
-    ).bind(id, `accounts-${id}`, id),
+    ).bind(id, inAccounts(id), id),
   ]);
-  return id;
+  return { id, name, email, image: null };
 }

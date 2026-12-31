@@ -3,15 +3,15 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
 import * as fc from "fast-check";
-import { answerCalls, loseCalls } from "./calls";
-import { signIn } from "./people";
+import { answerCalls, loseCalls } from "../testings/calls";
+import { signIn } from "../testings/people";
 import {
   choose,
   openSending,
   ready,
   sendAsSomeoneNew,
   smallFiles,
-} from "./sending";
+} from "../testings/sending";
 
 /** Sending a link by email. The local server writes the emails to files. */
 

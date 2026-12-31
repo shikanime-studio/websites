@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
-import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
+import { change } from "./database";
 
 const password = "a-password-for-tests";
 
@@ -21,17 +21,6 @@ export async function signIn(
   // An earlier run may have made it already.
   const made = await send("sign-up", { name: "Someone" });
   if (!made.ok()) expect((await send("sign-in", {})).status()).toBe(200);
-}
-
-function change(statement: string) {
-  execFileSync(
-    "pnpm",
-    [
-      ...["exec", "wrangler", "d1", "execute", "transfert", "--local"],
-      ...["--command", statement],
-    ],
-    { stdio: "pipe" },
-  );
 }
 
 /** As if the time of the link had passed. */

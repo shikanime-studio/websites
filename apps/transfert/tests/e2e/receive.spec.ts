@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { SampleId, samples, Script } from "./sample";
+import { SampleId, samples, Script } from "../testings/sample";
 
 /** Opening a link, against the real server, database and bucket. */
 

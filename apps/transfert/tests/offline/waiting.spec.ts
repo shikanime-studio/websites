@@ -10,7 +10,8 @@ import {
 import { expectPointed, goTo } from "@shikanime-studio/config/studio-search";
 import { limits } from "@shikanime-studio/flags/plans";
 import * as fc from "fast-check";
-import { run, server } from "./people";
+import { change } from "../testings/database";
+import { server } from "../testings/offline-server";
 
 interface Chosen {
   name: string;
@@ -208,7 +209,7 @@ test("files that there is no room for can be sent once there is", async ({
 
   // They sent others from another device.
   const now = Math.floor(Date.now() / 1000);
-  run(
+  change(
     `insert into transfer (id, user_id, created_at, expires_at)
        values ('${id}', '${id}', ${String(now)}, ${String(now + 86_400)});
      insert into transfer_file (transfer_id, position, filename, size_bytes, object_key)
@@ -218,7 +219,7 @@ test("files that there is no room for can be sent once there is", async ({
   const refused = await troubleWith(page, "The server refused this change.");
   await expect(refused).toContainText(first);
 
-  run(`delete from transfer where id = '${id}';`);
+  change(`delete from transfer where id = '${id}';`);
   await refused.getByRole("button", { name: "Try again" }).click();
   await expect(waitingIn(page)).toHaveCount(0);
   expect(await received(context, page, first)).toEqual(asReceived(files));

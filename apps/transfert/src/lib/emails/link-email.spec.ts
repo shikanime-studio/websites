@@ -1,15 +1,13 @@
 import type { Details } from "@shikanime-studio/transfert-sdk/details";
 import type { EmailOutcome } from "@shikanime-studio/transfert-sdk/recipients";
-import type { Schema } from "../../schema";
+import type { Platform } from "../../testings/platform";
 import type { LinkSender } from "./link-email";
-import { readdirSync, readFileSync } from "node:fs";
 import { Email, Mailer } from "@shikanime-studio/email";
 import { LifetimesInDays } from "@shikanime-studio/transfert-sdk/details";
-import { drizzle } from "drizzle-orm/d1";
 import { Effect, Layer, Schema as S } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { getPlatformProxy } from "wrangler";
+import { newPerson, startPlatform, storesOf } from "../../testings/platform";
 import {
   findTransfer,
   reserveTransfer,
@@ -22,19 +20,9 @@ import { emailLink, mostEmails } from "./link-email";
 vi.setConfig({ testTimeout: 30_000 });
 const runs = { numRuns: 20 };
 
-type Env = Pick<Cloudflare.Env, "DB" | "BUCKET">;
-let platform: Awaited<ReturnType<typeof getPlatformProxy<Env>>>;
-
+let platform: Platform;
 beforeAll(async () => {
-  platform = await getPlatformProxy<Env>({ persist: false });
-  const folder = new URL("../../../migrations/", import.meta.url);
-  const files = readdirSync(folder).filter((name) => name.endsWith(".sql"));
-  for (const name of files.sort()) {
-    const statements = readFileSync(new URL(name, folder), "utf8")
-      .split("--> statement-breakpoint")
-      .map((statement) => platform.env.DB.prepare(statement));
-    await platform.env.DB.batch(statements);
-  }
+  platform = await startPlatform();
 }, 60_000);
 afterAll(() => platform.dispose());
 
@@ -54,22 +42,15 @@ const details: fc.Arbitrary<Details> = fc.record({
 });
 const language = fc.constantFrom("en", "fr", "ja");
 
-let people = 0;
-async function newSender(name = "Mika"): Promise<LinkSender> {
-  const person = `writer-${String(people++)}`;
-  const email = `${person}@transfert.test`;
-  await platform.env.DB.prepare(
-    "insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, 1, 0, 0)",
-  )
-    .bind(person, name, email)
-    .run();
-  return { person, name, email };
+async function newSender(): Promise<LinkSender> {
+  const { id, name, email } = await newPerson(platform, "Mika");
+  return { person: id, name, email };
 }
 
 async function newLink(sender: LinkSender, said?: Details) {
-  const db = drizzle<Schema>(platform.env.DB);
+  const store = storesOf(platform);
+  const { db } = store;
   const files = [{ filename: "a.jpg", size: 1 }];
-  const store = { db, bucket: platform.env.BUCKET };
   const made = await reserveTransfer(store, sender.person, files, {
     ...{ most: 1000, mostOfAll: 1000 ** 4 },
     details: said,
