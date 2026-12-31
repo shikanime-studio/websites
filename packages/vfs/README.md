@@ -162,7 +162,7 @@ shows an app only the files that the app made.
 rules itself, as Transfert does: it stores contents under an id that Google gave
 before, and passes the bytes on without holding them.
 
-`google-fixture` answers like Google does, for tests. The layer was not tried
+`./testings/google` answers like Google does, for tests. The layer was not tried
 against the real one yet.
 
 ## Limits

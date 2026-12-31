@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectSteady } from "@shikanime-studio/config/steady-page";
-import { signIn } from "./people";
-import { SampleId } from "./sample";
+import { signIn } from "../testings/people";
+import { SampleId } from "../testings/sample";
 
 /** What is on the screen while the server takes its time. */
 

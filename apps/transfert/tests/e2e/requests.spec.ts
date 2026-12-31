@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
-import { signIn } from "./people";
+import { signIn } from "../testings/people";
 import {
   choose,
   chooseEnd,
@@ -13,7 +13,7 @@ import {
   ready,
   smallFiles,
   words,
-} from "./sending";
+} from "../testings/sending";
 
 /** Asking others for files: they need the link, and no account. */
 

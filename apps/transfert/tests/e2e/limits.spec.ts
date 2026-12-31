@@ -4,9 +4,9 @@ import { truncateSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { refuseCalls } from "./calls";
-import { signIn } from "./people";
-import { getLink, openSending, ready } from "./sending";
+import { refuseCalls } from "../testings/calls";
+import { signIn } from "../testings/people";
+import { getLink, openSending, ready } from "../testings/sending";
 
 /** What a link does not hold, and how someone finds out. */
 
