@@ -30,7 +30,10 @@ const holds = ({ name, japaneseName }: Names, searched: readonly string[]) =>
     [...name, ...(japaneseName ?? [])].some((word) => word.startsWith(start)),
   );
 
-function reiya({ series, characters }: Shelf) {
+/** Room for all that a shelf has. */
+const roomy = 60;
+
+function reiya({ series, characters }: Shelf, mostCharacters = roomy) {
   const { sqlite, tables } = databaseInMemory();
   for (const [at, one] of series.entries()) {
     sqlite
@@ -53,8 +56,10 @@ function reiya({ series, characters }: Shelf) {
   return {
     sqlite,
     find: async (searched: string) =>
-      (await findCharacters(tables, searched)).map(({ id }) => id).sort(),
-    best: () => getBestKnownCharacters(tables),
+      (await findCharacters(tables, { words: searched, mostCharacters }))
+        .map(({ id }) => id)
+        .sort(),
+    best: () => getBestKnownCharacters(tables, { mostCharacters }),
   };
 }
 
@@ -112,9 +117,12 @@ it("answers whatever is written in the search", async () => {
 });
 
 it("shows every character without a search, up to a page of them", async () => {
+  const page = fc.integer({ min: 1, max: roomy });
   await fc.assert(
-    fc.asyncProperty(shelf, async (here) => {
-      expect(await reiya(here).best()).toHaveLength(here.characters.length);
+    fc.asyncProperty(shelf, page, async (here, most) => {
+      expect(await reiya(here, most).best()).toHaveLength(
+        Math.min(most, here.characters.length),
+      );
     }),
     { numRuns: 20 },
   );

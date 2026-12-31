@@ -1,10 +1,19 @@
 import type { SQLWrapper } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type { HttpClient } from "effect/http";
+import type { FeedPolicy } from "../policy";
 import type { Change, Known } from "./change";
 import type { FoundType, Page, Source, SourceFailed } from "./source";
 import { and, eq, sql } from "drizzle-orm";
-import { Clock, Context, Effect, Option, Schema, Stream } from "effect";
+import {
+  Clock,
+  Context,
+  Duration,
+  Effect,
+  Option,
+  Schema,
+  Stream,
+} from "effect";
 import { characters, series, sourceEntries, sources } from "../../schema";
 import { changeOf } from "./change";
 import { pages } from "./source";
@@ -26,10 +35,7 @@ export class Database extends Context.Service<
   }
 >()("@shikanime-studio/reiya/Database") {}
 
-/** How long it is kept that a source was read. */
-const RUNS_KEPT = 90 * 24 * 60 * 60;
-/** A reading that says nothing for so long has died. */
-const RUN_LASTS = 30 * 60;
+type Runs = Pick<FeedPolicy, "runLasts" | "runsKeptFor">;
 
 const inDatabase = <A>(work: () => Promise<A>) =>
   Effect.tryPromise({
@@ -232,7 +238,10 @@ const keepPage = Effect.fn("Feed.keepPage")(function* (
 });
 
 /** Says that a source is being read, unless it is already. */
-const begin = Effect.fnUntraced(function* (source: Source) {
+const begin = Effect.fnUntraced(function* (
+  source: Source,
+  { runLasts, runsKeptFor }: Runs,
+) {
   const { tables, writeAll } = yield* Database;
   const { read: _, id, ...said } = source;
   const seconds = yield* now;
@@ -245,14 +254,14 @@ const begin = Effect.fnUntraced(function* (source: Source) {
         // Not its id: all that it brought would be looked through for it.
         .onConflictDoUpdate({ target: sources.id, set: said }),
       sql`
-        DELETE FROM source_run WHERE started_at < ${seconds - RUNS_KEPT}`,
+        DELETE FROM source_run WHERE started_at < ${seconds - Duration.toSeconds(runsKeptFor)}`,
       sql`
         INSERT INTO source_run (id, source_id, started_at, state)
         SELECT ${run}, ${source.id}, ${seconds}, 'running'
         WHERE NOT EXISTS (
           SELECT 1 FROM source_run
           WHERE source_id = ${source.id} AND state = 'running'
-            AND started_at > ${seconds - RUN_LASTS}
+            AND started_at > ${seconds - Duration.toSeconds(runLasts)}
         )`,
     ]),
   );
@@ -293,17 +302,17 @@ const end = Effect.fnUntraced(function* (run: string, error: string | null) {
  */
 export const feed = Effect.fn("Feed.feed")(function* (
   source: Source,
-  pageCount: number,
+  { pagesAnHour, ...runs }: Pick<FeedPolicy, "pagesAnHour"> & Runs,
 ): Effect.fn.Return<
   void,
   SourceFailed | DatabaseFailed,
   Database | HttpClient.HttpClient
 > {
-  const begun = yield* begin(source);
+  const begun = yield* begin(source, runs);
   if (Option.isNone(begun)) return;
   const { run, cursor } = begun.value;
   yield* pages(source, cursor).pipe(
-    Stream.take(pageCount),
+    Stream.take(pagesAnHour),
     Stream.runForEach((page) => keepPage(source, run, page)),
     Effect.tapError(({ message }) => end(run, message)),
   );

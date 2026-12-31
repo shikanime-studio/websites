@@ -11,6 +11,7 @@ import { SortieLineSchema } from "@shikanime-studio/sorties-sdk/about";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { flow, Layer, Schema } from "effect";
 import { family, setIdleTTL, swr } from "effect/reactivity/Atom";
+import { PAGE_POLICY } from "../lib/config";
 
 /** Written in the app, so that its server stays out of what browsers load. */
 const send = createIsomorphicFn()
@@ -40,8 +41,8 @@ export const categories = Copies.device.of(
  * and else from the device. It is then read again behind what is shown.
  */
 const revalidated = flow(
-  setIdleTTL("5 minutes"),
-  swr({ staleTime: "1 minute" }),
+  setIdleTTL(PAGE_POLICY.answersKeptFor),
+  swr({ staleTime: PAGE_POLICY.listsNewFor }),
 );
 
 export const merchsAtom = revalidated(
@@ -77,7 +78,10 @@ export const mySortiesAtom = family((slug: string) =>
   kept(
     Copies.device.of(["getMySorties", slug], Schema.Array(SortieLineSchema)),
     (client) => client("getMySorties", { slug }),
-  ).pipe(setIdleTTL("5 minutes"), swr({ staleTime: "5 seconds" })),
+  ).pipe(
+    setIdleTTL(PAGE_POLICY.answersKeptFor),
+    swr({ staleTime: PAGE_POLICY.sortiesNewFor }),
+  ),
 );
 
 /** For loaders. */
