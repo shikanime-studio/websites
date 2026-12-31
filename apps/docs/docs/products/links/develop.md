@@ -5,47 +5,66 @@ label: Develop
 
 # Develop Links
 
-Run Links on your computer, change a page, and deploy it. The code is in
+Run Links on your computer, change it, and deploy it. The code is in
 [`apps/links`](https://github.com/shikanime-studio/websites/tree/main/apps/links).
-It's on TanStack Start with Tailwind, [like the other apps](../shared-parts.md),
-and has the look of Astryx from `@shikanime-studio/design`, as every app has.
 
 ## Before you begin
 
-[Set up your computer](../../contributing/get-started.md).
+- [Set up your computer](../../contributing/get-started.md).
+- To sign in, run [Accounts](../accounts/develop.md) on port 3101, and
+  [register a client](../accounts/guides/register-an-app.md) named `links`.
 
 ## Run it
 
 ```sh
+pnpm db:migrate:local
 pnpm dev                     # http://localhost:3105
 pnpm check && pnpm lint && pnpm test
 pnpm test:e2e
 pnpm build
 ```
 
-## Change a page
+To run it with Accounts and Sorties, as the tests across apps do, use
+`node scripts/start-studio.mjs links sorties` in `apps/accounts`. The whole story
+is in `apps/accounts/tests/studio/links.spec.ts`.
 
-The name, the motto and the links of everyone are in `src/lib/profiles.ts`.
+## Settings
 
-## Add a person
+| Name                     | Where                | Purpose                             |
+| ------------------------ | -------------------- | ----------------------------------- |
+| `BETTER_AUTH_SECRET`     | secret / `.dev.vars` | signs the sessions                  |
+| `ACCOUNTS_CLIENT_SECRET` | secret / `.dev.vars` | the `links` client of Accounts      |
+| `PAGE_LINKS_MOST`        | `vars`, optional     | how many links a page has, 50       |
+| `PAGE_SORTIE_KNOWN_FOR`  | `vars`, optional     | how long what Sorties said is shown |
+| `VITE_SITE`              | build, optional      | the address of the site             |
+| `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts             |
+| `VITE_SORTIES_SITE`      | build, optional      | the address of Sorties              |
 
-Add them to `profiles` in `src/lib/profiles.ts`, under their handle. The page in
-each language, the sitemap and the list on the page that is not found follow. Each
-link names its service, whose mark is in `src/lib/service-marks.ts`.
+## Add a mark
+
+A link shows the mark of its service. The marks are in
+`src/lib/service-marks.ts`, and which site has which in
+`src/lib/links/service-of.ts`. Any other site has a globe.
+
+## Bring something from another app
+
+`addSortiePage` of `packages/links-sdk` gives the address that opens Links with
+a sortie to add. For something else, add it to `AddedSchema` there.
 
 ## Source map
 
-| Path                                  | What it holds                                      |
-| ------------------------------------- | -------------------------------------------------- |
-| `src/lib/profiles.ts`                 | everyone's name, motto and links                   |
-| `src/lib/addresses.ts`                | which page is at an address, and in which language |
-| `src/routes/{-$language}/$handle.tsx` | one person's page, in each language                |
-| `src/routes/__root.tsx`               | head, header                                       |
-| `src/routes/index.ts`                 | sends `/` to shikanime.studio                      |
-| `src/lib/service-marks.ts`            | the marks of the services linked to                |
-| `src/i18n/messages.ts`                | the texts in English, French and Japanese          |
-| `src/components/profile/`             | the face, the name, the motto and the links        |
+| Path                       | What it holds                             |
+| -------------------------- | ----------------------------------------- |
+| `packages/links-sdk`       | the requests, as schemas                  |
+| `src/lib/links/links.ts`   | adds, changes, moves and removes links    |
+| `src/lib/links/page.ts`    | whose page it is, for them and for others |
+| `src/lib/links/sorties.ts` | what is asked of Sorties, and kept        |
+| `src/lib/qr-code/`         | the QR code, and its picture              |
+| `src/lib/profiles.ts`      | the pages that are written here           |
+| `src/components/own-page/` | one's own page, and its windows           |
+| `src/components/profile/`  | the page that others see                  |
 
 ## Deploy
 
-Merging to `main` deploys it. By hand: `pnpm build && pnpm run deploy`.
+Merging to `main` applies its new migrations, and then deploys it: see
+[Change a database](../../contributing/deploy-a-web-app.md#change-a-database).

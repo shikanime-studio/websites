@@ -164,13 +164,26 @@ servent peut-être encore. Nous comptons les ajouts, sans savoir de qui. Quand
 vous en signalez un, nous gardons ce que vous avez écrit, avec votre compte,
 jusqu'à ce qu'un admin l'ait regardé.
 
-### Reiya, le site, Links et Docs
+### Links
+
+- Ce que vous mettez sur votre page : vos liens, leurs noms et les mots sur
+  vous, jusqu'à ce que vous les retiriez. Toute personne qui a son adresse les
+  voit, avec votre nom, votre photo et votre identifiant, dès qu'elle a un lien.
+- Pour un lien vers une [sortie](#sorties) : son titre et sa date, que Links
+  demande à Sorties. Toute personne qui ouvre votre page peut aussi ouvrir la
+  sortie. Les autres ne la voient plus une fois terminée.
+- La copie de votre nom, de votre adresse e-mail et de votre photo. Links demande
+  aussi votre identifiant à Accounts.
+- Nous demandons aux moteurs de recherche de ne pas montrer votre page. Regarder
+  une page ne demande pas de compte, et nous ne gardons rien sur les visiteurs.
+
+### Reiya, le site et Docs
 
 Reiya garde votre compte. Si vous l'y autorisez, il vous montre aussi vos
 sorties qui vont à une convention, et n'en garde une copie que sur votre
 appareil. Le site montre votre photo dans son en-tête : il la demande à Accounts,
 et ne garde une copie de votre nom, de votre adresse et de votre photo que sur
-votre appareil. Links et Docs ne gardent rien sur vous, à part les signalements
+votre appareil. Docs ne garde rien sur vous, à part les signalements
 ci-dessous.
 
 ### Assistants

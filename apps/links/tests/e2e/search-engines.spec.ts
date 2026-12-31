@@ -1,7 +1,7 @@
 import { testSearch } from "@shikanime-studio/config/search-page";
 
 testSearch({
-  found: ["/shikanime/", "/fr/shikanime/", "/ja/william.phetsinorath/"],
-  hidden: ["/nowhere"],
-  sitemap: "/sitemap-index.xml",
+  found: ["/", "/shikanime", "/william.phetsinorath"],
+  hidden: ["/settings"],
+  sitemap: "/sitemap.xml",
 });

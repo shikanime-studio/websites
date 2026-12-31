@@ -14,7 +14,8 @@ workspace monorepo.
   - `accounts` — Sign-in of every app (`https://accounts.shikanime.studio`)
   - `docs` — Documentation (`https://docs.shikanime.studio`)
   - `www` — Public-facing studio site (`https://shikanime.studio`)
-  - `links` — Link hub / landing page (`https://links.shikanime.studio`)
+  - `links` — Everyone's own page of links
+    (`https://links.shikanime.studio`)
   - `fade` — Photo editor using WebGPU (`https://fade.shikanime.studio`)
   - `hakurei` — Site of the game Hakurei, with a look of its own
     (`https://hakurei.shikanime.studio`)
@@ -199,8 +200,8 @@ and checked there:
   from `env` as it is
 
 Lint refuses `import.meta.env.VITE_…`, `env.…_SECRET` and `process.env`
-elsewhere. The pages of Links and of shikanime.studio have no Effect, and leave
-it out to stay small.
+elsewhere. The pages of shikanime.studio have no Effect, and leave it out to
+stay small.
 
 ### What an app decides
 
@@ -208,13 +209,13 @@ No function has a number, a time or an address in it that someone could want
 otherwise. It takes it as an option, and who calls it hands on what was decided
 in one place. Which place depends on who decides:
 
-| Who decides                         | Where it stands                                                         |
-| ----------------------------------- | ----------------------------------------------------------------------- |
-| the person                          | their settings, with a usual value (`user_settings`, or on the device)   |
-| the studio, for a plan or at once   | a flag: `packages/flags`, with its limits                               |
-| the app: a limit, a time, a length  | `src/lib/policy.ts`, one `Config` for each subject                      |
-| where it runs                       | `src/lib/config.ts` and `src/lib/secrets.ts`, as above                  |
-| nobody ahead of time, or it grows   | a table of the database                                                 |
+| Who decides                        | Where it stands                                                        |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| the person                         | their settings, with a usual value (`user_settings`, or on the device) |
+| the studio, for a plan or at once  | a flag: `packages/flags`, with its limits                              |
+| the app: a limit, a time, a length | `src/lib/policy.ts`, one `Config` for each subject                     |
+| where it runs                      | `src/lib/config.ts` and `src/lib/secrets.ts`, as above                 |
+| nobody ahead of time, or it grows  | a table of the database                                                |
 
 - **With a schema** — `Settings.amount`, `Settings.size` and `Settings.span` of
   `packages/std` read it, or a schema of its own. A wrong one is a defect with

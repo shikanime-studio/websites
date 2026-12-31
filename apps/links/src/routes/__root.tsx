@@ -1,64 +1,52 @@
 import type { ReactNode } from "react";
-import { StudioFrame, StudioWrittenHead } from "@shikanime-studio/design";
-import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
+import { StudioFrame } from "@shikanime-studio/design";
+import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { studioHead } from "@shikanime-studio/foundation/head";
-import { usePageLanguage } from "@shikanime-studio/foundation/use-page-language";
-import { StudioWrittenRoot } from "@shikanime-studio/foundation/written-root";
-import {
-  createRootRoute,
-  HeadContent,
-  Outlet,
-  Scripts,
-  useLocation,
-} from "@tanstack/react-router";
+import { hiddenPages } from "@shikanime-studio/foundation/public-page";
+import { StudioDocument, StudioRoot } from "@shikanime-studio/foundation/root";
+import { createRootRoute, Outlet } from "@tanstack/react-router";
 import appCss from "../assets/global.css?url";
 import { Navbar } from "../components/navigation/Navbar";
 import { NotFound } from "../components/pages/NotFound";
-import { links } from "../lib/addresses";
+import { catalogs, wordIn } from "../i18n/messages";
+import { session } from "../lib/auth-client";
+import { ACCOUNTS_SITE, SITE } from "../lib/config";
 
 const APP_NAME = "Links";
 
 export const Route = createRootRoute({
-  head: () => studioHead({ css: appCss, meta: [hiddenPage] }),
+  head: () => {
+    const language = currentLanguage();
+    const app = {
+      name: APP_NAME,
+      title: APP_NAME,
+      description: wordIn(language, "app.description"),
+    };
+    return studioHead({
+      css: appCss,
+      ...app,
+      meta: hiddenPages({ ...app, site: SITE, language }),
+    });
+  },
   component: RootComponent,
   notFoundComponent: NotFound,
   shellComponent: RootDocument,
 });
 
 function RootComponent() {
-  const language = usePageLanguage(links);
   return (
-    <StudioWrittenRoot language={language}>
-      <StudioFrame header={<Navbar language={language} name={APP_NAME} />}>
-        <div className="studio-shell studio-shell--narrow my-auto flex flex-col gap-6 py-8">
-          <Outlet />
-        </div>
+    <StudioRoot
+      catalogs={catalogs}
+      oneTap={{ accountsSite: ACCOUNTS_SITE, app: "links" }}
+      session={session}
+    >
+      <StudioFrame header={<Navbar />}>
+        <Outlet />
       </StudioFrame>
-    </StudioWrittenRoot>
+    </StudioRoot>
   );
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
-  const path = useLocation({ select: ({ pathname }) => pathname });
-  return (
-    // The browser puts the chosen theme on it before React is there.
-    <html
-      data-astryx-theme="studio"
-      lang={usePageLanguage(links)}
-      suppressHydrationWarning
-    >
-      <head>
-        <StudioWrittenHead
-          name={APP_NAME}
-          page={links.has(path) ? path : undefined}
-          site={links.site}
-        />
-        <HeadContent />
-      </head>
-      <body>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  );
+  return <StudioDocument installAs={APP_NAME}>{children}</StudioDocument>;
 }

@@ -1,9 +1,9 @@
 {
   "name": "Links",
   "short_name": "Links",
-  "description": "Where to find the studio and its people",
+  "description": "Your links on one page",
   "id": "/",
-  "start_url": "/shikanime/",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f2f1ec",

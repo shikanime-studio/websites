@@ -6,6 +6,7 @@ export const oneTapApps = {
   accounts: "Accounts",
   boites: "Boites",
   fade: "Fade",
+  links: "Links",
   reiya: "Reiya",
   sorties: "Sorties",
   support: "Support",
