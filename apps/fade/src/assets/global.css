@@ -1,5 +1,6 @@
 /* Astryx layer order: reset → component styles → theme tokens → Tailwind bridge → utilities */
 @import "@shikanime-studio/design/styles.css";
+@import "@shikanime-studio/design/graph.css";
 @import "@shikanime-studio/design/tiles.css";
 @import "@shikanime-studio/foundation/styles.css";
 @import "@shikanime-studio/preview/styles.css";

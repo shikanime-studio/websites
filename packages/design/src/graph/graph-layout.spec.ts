@@ -1,16 +1,9 @@
 import type { Place, Point } from "./graph-layout";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { nodeOf, placesIn, stepsIn } from "./edit-graph";
-import { anyGraph } from "./graph-fixture";
+import { emptyBranchesIn, graphs, metrics, stepsIn } from "../testings/graphs";
 import { layoutGraph } from "./graph-layout";
-
-const metrics = {
-  node: { width: 120, height: 44 },
-  joint: { width: 60, height: 28 },
-  next: { width: 80, height: 36 },
-  gap: { x: 32, y: 12 },
-};
+import { placesIn } from "./places";
 
 const isApart = (a: Place, b: Place) =>
   a.x + a.width <= b.x ||
@@ -21,14 +14,14 @@ const isApart = (a: Place, b: Place) =>
 describe("layoutGraph", () => {
   it("shows each step and empty branch once, apart and within bounds", async () => {
     await fc.assert(
-      fc.property(anyGraph, (graph) => {
-        const layout = layoutGraph(graph, metrics);
+      fc.property(graphs, (graph) => {
+        const layout = layoutGraph(graph, metrics, "start");
         const { width, height } = layout;
         // The place for the next step is as good as one.
         const nodes = [...layout.nodes, { ...layout.next, id: "next" }];
-        const wanted = placesIn(graph).filter((id) => nodeOf(graph, id));
+        const wanted = [...stepsIn(graph), ...emptyBranchesIn(graph)];
         expect(nodes.map(({ id }) => id).sort()).toEqual(
-          ["photo", "next", ...wanted].sort(),
+          ["start", "next", ...wanted.map(({ id }) => id)].sort(),
         );
         for (const [index, node] of nodes.entries()) {
           expect(Math.min(node.x, node.y)).toBeGreaterThanOrEqual(0);
@@ -44,8 +37,8 @@ describe("layoutGraph", () => {
 
   it("leads every wire on, from one node to another", async () => {
     await fc.assert(
-      fc.property(anyGraph, (graph) => {
-        const { nodes, wires, next } = layoutGraph(graph, metrics);
+      fc.property(graphs, (graph) => {
+        const { nodes, wires, next } = layoutGraph(graph, metrics, "start");
         // Which nothing comes after.
         expect(next.x).toBeGreaterThan(Math.max(...nodes.map(({ x }) => x)));
         const at = (x: number, y: number, side: 0 | 1) =>
@@ -59,14 +52,12 @@ describe("layoutGraph", () => {
           expect(at(to.x, to.y, 0)).toHaveLength(1);
           expect(to.x - from.x).toBeGreaterThanOrEqual(metrics.gap.x);
         }
-        // All but the photo are led to, a split by each of its branches.
-        const leads = nodes.map(({ x, y, height, kind, ...node }) => {
-          const wanted =
-            kind === "photo"
-              ? 0
-              : "split" in node
-                ? node.split.branches.length
-                : 1;
+        // All but the start are led to, a split by each of its branches.
+        const ends = new Map(
+          stepsIn(graph).map(({ id, branches }) => [id, branches?.length]),
+        );
+        const leads = nodes.map(({ id, x, y, height, kind }) => {
+          const wanted = kind === "start" ? 0 : (ends.get(id) ?? 1);
           const led = wires.filter(
             ({ to }) => to.x === x && to.y === y + height / 2,
           );
@@ -80,8 +71,8 @@ describe("layoutGraph", () => {
 
   it("has one place of its own for each that a step can go to", async () => {
     await fc.assert(
-      fc.property(anyGraph, (graph) => {
-        const { slots, width, height } = layoutGraph(graph, metrics);
+      fc.property(graphs, (graph) => {
+        const { slots, width, height } = layoutGraph(graph, metrics, "start");
         expect(slots.map(({ after }) => after).sort()).toEqual(
           [...placesIn(graph)].sort(),
         );
@@ -101,8 +92,8 @@ describe("layoutGraph", () => {
 
   it("offers a place on each wire, but where one is shown already", async () => {
     await fc.assert(
-      fc.property(anyGraph, (graph) => {
-        const { nodes, between } = layoutGraph(graph, metrics);
+      fc.property(graphs, (graph) => {
+        const { nodes, between } = layoutGraph(graph, metrics, "start");
         const empty = new Set(
           nodes.filter(({ kind }) => kind === "branch").map(({ id }) => id),
         );

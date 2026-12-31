@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Metrics } from "../../lib/edits/graph-layout";
+import type { GraphMetrics } from "../../graph/graph-layout";
 
 const untilMiddle = ({ width }: { readonly width: number }): string =>
   `max(0.5rem, 50cqw - ${width / 2}px)`;
@@ -11,16 +11,14 @@ const untilMiddle = ({ width }: { readonly width: number }): string =>
  */
 export function GraphRoom({
   metrics: { node, next },
-  isPanel,
   children,
 }: {
-  metrics: Metrics;
-  isPanel: boolean;
+  metrics: GraphMetrics;
   children: ReactNode;
 }) {
   return (
     <div
-      className={`flex min-h-full w-max items-center overflow-clip ${isPanel ? "py-2" : "py-1"}`}
+      className="studio-graph__room"
       style={{
         paddingLeft: untilMiddle(node),
         paddingRight: untilMiddle(next),
