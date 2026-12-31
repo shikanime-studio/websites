@@ -1,4 +1,4 @@
-import type { Platform } from "../lib/boites-fixture";
+import type { Platform } from "../testings/platform";
 import { Buffer } from "node:buffer";
 import { clientOf } from "@shikanime-studio/boites-sdk/boxes";
 import { BoitesRpcs } from "@shikanime-studio/boites-sdk/contract";
@@ -10,19 +10,19 @@ import { Context, Effect, Layer, Predicate, Result, Stream } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { startPlatform } from "../testings/platform";
 import {
   apiOf,
   ask,
   collect,
   Fade,
   lasting,
-  newPerson,
   provideServer,
   Site,
-  startPlatform,
   textFile,
   tokenOf,
-} from "../lib/boites-fixture";
+} from "../testings/service";
+import { newPerson } from "../testings/stores";
 
 // Each request goes to a real database, and the laws make hundreds.
 vi.setConfig({ testTimeout: 120_000 });

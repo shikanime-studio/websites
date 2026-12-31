@@ -92,7 +92,7 @@ export async function serveTransfert(
 export async function goToTransfert(page: Page, { handed }: Transfert) {
   const before = handed.length;
   await page
-    .getByRole("button", { name: "Send with a link", exact: true })
+    .getByRole("button", { name: "A Transfert link", exact: true })
     .last()
     .click();
   await expect(page.getByRole("heading", { name: "Transfert" })).toBeVisible({

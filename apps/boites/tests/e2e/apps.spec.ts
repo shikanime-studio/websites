@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openFiles, run, signInWithRoom } from "./people";
+import { openFiles, run, signInWithRoom } from "../testings/people";
 
 test("an app that keeps files is listed, with a way to it", async ({
   context,
@@ -14,7 +14,7 @@ test("an app that keeps files is listed, with a way to it", async ({
 
   // As Fade would, from its own page.
   const [box, content] = [crypto.randomUUID(), crypto.randomUUID()];
-  run(
+  await run(
     `insert into box (id, person_id, kind, made_with, created_at)
        values ('${box}', '${person}', 'app', 'fade', 0);
      insert into content (id, box_id, size_bytes, created_at)

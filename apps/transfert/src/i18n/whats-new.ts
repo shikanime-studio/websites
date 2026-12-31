@@ -63,15 +63,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Photos from Fade arrive ready to send",
-        text: "Press Send with a link in Fade, and Transfert opens with the photos and their name in place. Once you have the link, one button takes you back.",
+        text: "Press A Transfert link in Fade's Export, and Transfert opens with the photos and their name in place. Once you have the link, one button takes you back.",
       },
       fr: {
         title: "Les photos de Fade arrivent prêtes à partir",
-        text: "Appuyez sur Envoyer avec un lien dans Fade : Transfert s'ouvre avec les photos et leur nom déjà en place. Une fois le lien prêt, un bouton vous ramène.",
+        text: "Appuyez sur Un lien Transfert dans Fade : Transfert s'ouvre avec les photos et leur nom déjà en place. Une fois le lien prêt, un bouton vous ramène.",
       },
       ja: {
         title: "Fade の写真がそのまま送れます",
-        text: "Fade で「リンクで送る」を押すと、写真と名前が入った状態で Transfert が開きます。リンクができたら、ボタンひとつで戻れます。",
+        text: "Fade で「Transfert のリンク」を押すと、写真と名前が入った状態で Transfert が開きます。リンクができたら、ボタンひとつで戻れます。",
       },
     },
     picture: {

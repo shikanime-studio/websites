@@ -68,7 +68,7 @@ test("a photo is sent from Fade with a link", async ({ browser }) => {
     await page.waitForURL(`${developmentSite("fade")}/**`);
     await expect(
       page
-        .getByRole("button", { name: "Send with a link", exact: true })
+        .getByRole("button", { name: "A Transfert link", exact: true })
         .last(),
     ).toBeVisible({ timeout: 60_000 });
   });

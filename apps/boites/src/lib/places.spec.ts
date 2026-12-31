@@ -1,19 +1,15 @@
 import type { Places } from "@shikanime-studio/boites-sdk/contract";
-import type { Platform } from "./boites-fixture";
+import type { Platform } from "../testings/platform";
 import type { Storage } from "./storage";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import {
-  apiOf,
-  newPerson,
-  provideServer,
-  startPlatform,
-  storeOf,
-} from "./boites-fixture";
+import { memoryStorage } from "../testings/memory-storage";
+import { startPlatform } from "../testings/platform";
+import { apiOf, provideServer } from "../testings/service";
+import { newPerson, storeOf } from "../testings/stores";
 import { findGoogle, GoogleScope } from "./google/google-account";
-import { memoryStorage } from "./memory-storage-fixture";
 
 vi.setConfig({ testTimeout: 60_000 });
 
