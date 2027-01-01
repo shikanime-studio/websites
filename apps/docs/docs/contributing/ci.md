@@ -110,7 +110,7 @@ out one that fails.
   nothing is built again. If it didn't, or the question fails, everything is.
   This also covers a merge that went around the queue.
 - **What was built is kept** in a public Nix cache,
-  [`shikanime-labs`](https://shikanime-labs.cachix.org) at Cachix. Pull requests
+  [`shikanime-studio`](https://shikanime-studio.cachix.org) at Cachix. Pull requests
   and your own computer read from it. Only the queue, `main` and tags write to
   it. A failed upload doesn't fail the job, so look at its log when something is
   missing.
