@@ -32,7 +32,7 @@ const item = (page: Page, name: string | RegExp) =>
 const field = (page: Page, name: string) =>
   page.getByRole("textbox", { name, exact: true });
 const inPhotos = (page: Page, name: string) =>
-  page.getByRole("group", { name: "All photos" }).getByRole("button", {
+  page.getByRole("group", { name: "Filmstrip" }).getByRole("button", {
     name: `Select ${name}`,
   });
 const step = (page: Page, name: string) =>

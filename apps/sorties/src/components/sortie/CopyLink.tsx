@@ -1,10 +1,7 @@
+import type { ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import {
-  StudioLeavingButton,
-  StudioPanel,
-  useShareSheet,
-} from "@shikanime-studio/design";
+import { StudioPanel, useShareSheet } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { Link } from "lucide-react";
 import { useWords } from "../../i18n/messages";
@@ -14,14 +11,14 @@ import { CopyButton } from "./CopyButton";
 export function CopyLink({
   title,
   url,
-  linksPage,
+  children,
   isNext = false,
 }: {
   /** What the sortie is called. */
   title: string;
   url: string;
-  /** Where its owner puts it on their page of links. */
-  linksPage?: string | undefined;
+  /** What else there is to do with it. */
+  children?: ReactNode;
   /** Whether sending it is what there is to do now. */
   isNext?: boolean;
 }) {
@@ -52,14 +49,7 @@ export function CopyLink({
         </div>
         <CopyButton url={url} variant={share ? "secondary" : variant} />
       </div>
-      {linksPage ? (
-        <StudioLeavingButton
-          href={linksPage}
-          label={t("sortie.toLinks")}
-          variant="ghost"
-          width="100%"
-        />
-      ) : null}
+      {children}
     </StudioPanel>
   );
 }

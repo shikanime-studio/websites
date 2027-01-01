@@ -41,7 +41,8 @@ pnpm test:e2e            # Playwright, without an account or a network
 
 Merging applies its new migrations to the live database, and then deploys it.
 
-Sending files and finding people need the permission of Accounts, on the client
+Sending files, finding people and showing a sortie on a page of Links need the
+permission of Accounts, on the client
 `sorties`. Run in `apps/accounts`, once Transfert is migrated and deployed, and
 before Sorties is:
 
@@ -50,7 +51,8 @@ callback=https://sorties.shikanime.studio/api/auth/callback
 node scripts/register-client.mjs --id sorties --name Sorties \
   --redirect "$callback/accounts" --redirect "$callback/accounts-transfert" \
   --redirect "$callback/accounts-people" \
-  --uses transfert --uses people
+  --redirect "$callback/accounts-links-sorties" \
+  --uses transfert --uses people --uses links-sorties
 ```
 
-Sorties keeps its secret. Until then, only these two do not work.
+Sorties keeps its secret. Until then, only these three do not work.

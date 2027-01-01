@@ -29,6 +29,9 @@ export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
       )}
       {about && <p className="m-0 whitespace-pre-line">{about}</p>}
       {module._tag === "action" && <p className="m-0">{t("actions.where")}</p>}
+      {module._tag === "effect" && module.effect.madeBy && (
+        <p className="studio-setting__hint m-0">{t("offer.madeBy")}</p>
+      )}
       {from && <p className="studio-setting__hint m-0">{from}</p>}
       <ul
         aria-label={t("plugins.tags")}

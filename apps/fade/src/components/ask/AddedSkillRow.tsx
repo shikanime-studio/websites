@@ -16,7 +16,14 @@ export function AddedSkillRow({ skill }: { skill: AddedSkill }) {
   const [open, setOpen] = useState<"change" | "delete" | null>(null);
   const { title: name } = skill;
   return (
-    <StudioSetting hint={skill.description} name={name}>
+    <StudioSetting
+      hint={
+        skill.madeBy
+          ? `${t("offer.madeBy")} ${skill.description}`
+          : skill.description
+      }
+      name={name}
+    >
       <div className="flex">
         <StudioIconButton
           icon={<Pencil aria-hidden className="h-4 w-4" />}

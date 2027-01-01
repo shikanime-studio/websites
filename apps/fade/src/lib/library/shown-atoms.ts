@@ -8,6 +8,7 @@ import { galleryFilesAtom } from "../photos/gallery-files-atom";
 import { foundTimesAtom } from "../ratings/found-atoms";
 import { NotRated } from "../ratings/ratings";
 import { ratingsAtom } from "../ratings/ratings-atoms";
+import { sceneOfAtom, showsScenesAtom } from "../scenes/scene-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
 import { rememberShootAtom, verdictsAtom } from "../shoot/findings-atoms";
 import { suggestedAtom } from "../shoot/suggest-atoms";
@@ -95,17 +96,35 @@ function wantedBy(get: AtomContext, filter: Filter) {
   };
 }
 
+/**
+ * Puts the photos of each scene together, the first scene first. Only who wants
+ * the latest photos first has the last one first.
+ */
+function byScene(get: AtomContext, { by, direction }: Order) {
+  if (!get(showsScenesAtom)) return null;
+  const sceneOf = get(sceneOfAtom);
+  return (files: readonly FileItem[]) =>
+    inOrder(
+      files,
+      by === "date" ? direction : "usual",
+      ({ key }) => sceneOf.get(key)?.number ?? null,
+    );
+}
+
 /** Leaves out what is not wanted of some files, and puts the rest in order. */
 export const arrangeAtom = make((get) => {
   const filter = get(currentFilterAtom);
-  const { by, direction } = get(orderAtom);
+  const order = get(orderAtom);
+  const { by, direction } = order;
+  const inScenes = byScene(get, order);
   const isWhole = countAsked(filter) === 0;
   const isAsListed = by === "name" && direction === "usual";
   const isWanted = isWhole ? null : wantedBy(get, filter);
   const valueOf = isAsListed ? null : valueBy(get, by);
   return (files: readonly FileItem[]): readonly FileItem[] => {
     const wanted = isWanted ? files.filter(isWanted) : files;
-    return valueOf ? inOrder(wanted, direction, valueOf) : wanted;
+    const ordered = valueOf ? inOrder(wanted, direction, valueOf) : wanted;
+    return inScenes ? inScenes(ordered) : ordered;
   };
 });
 

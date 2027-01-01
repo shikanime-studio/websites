@@ -8,9 +8,6 @@ import { Option, Schema } from "effect";
 export const PAGE_FORMS = ["date", "days", "guests", "place", "time"] as const;
 export type PageForm = (typeof PAGE_FORMS)[number];
 
-/** Opens the field to invite people, on the way back from Accounts. */
-export const GUESTS_OPEN = `?open=${"guests" satisfies PageForm}`;
-
 /** "YYYY-MM-DD", of a day that exists. */
 const Day = Schema.String.check(
   Schema.makeFilter((text) => {

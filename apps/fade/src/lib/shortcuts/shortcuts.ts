@@ -1,46 +1,57 @@
+import type { HotkeyChord } from "@tanstack/react-hotkeys";
 import type { MessageKey } from "../../i18n/messages";
 import { defineAppHotkeys } from "@tanstack/react-hotkeys";
+import { Record as Records } from "effect";
 
 /**
- * What can be done by keys, and the keys before anyone changes them. `Mod` is
- * Command on a Mac, and Control elsewhere. What is changed is stored under
- * these names, so they stay as they are.
+ * What can be done by keys, and Fade's own keys for it. `Mod` is Command on a
+ * Mac, and Control elsewhere. What is changed is stored under these names, so
+ * they stay as they are.
  */
-export const shortcuts = defineAppHotkeys({
-  navigateNext: { hotkey: "ArrowRight" },
-  navigatePrevious: { hotkey: "ArrowLeft" },
-  selectFirst: { hotkey: "Home" },
-  selectLast: { hotkey: "End" },
-  zoomIn: { hotkey: "+" },
-  zoomOut: { hotkey: "-" },
-  toggleZoom: { hotkey: "Z" },
-  takeTool: { hotkey: "V" },
-  takeHand: { hotkey: "H" },
-  holdHand: { hotkey: "Space" },
-  toggleMask: { hotkey: "O" },
-  renameStep: { hotkey: "F2" },
-  stars1: { hotkey: "1" },
-  stars2: { hotkey: "2" },
-  stars3: { hotkey: "3" },
-  stars4: { hotkey: "4" },
-  stars5: { hotkey: "5" },
-  stars0: { hotkey: "0" },
-  pick: { hotkey: "P" },
-  reject: { hotkey: "X" },
-  unmark: { hotkey: "U" },
-  search: { hotkey: "Mod+K" },
-  chooseAll: { hotkey: "Mod+A" },
-  copyEdits: { hotkey: "Mod+Shift+C" },
-  pasteEdits: { hotkey: "Mod+Shift+V" },
-});
+export const OwnKeys = {
+  navigateNext: "ArrowRight",
+  navigatePrevious: "ArrowLeft",
+  selectFirst: "Home",
+  selectLast: "End",
+  zoomIn: "+",
+  zoomOut: "-",
+  toggleZoom: "Z",
+  takeTool: "V",
+  takeHand: "H",
+  holdHand: "Space",
+  toggleMask: "O",
+  renameStep: "F2",
+  stars1: "1",
+  stars2: "2",
+  stars3: "3",
+  stars4: "4",
+  stars5: "5",
+  stars0: "0",
+  pick: "P",
+  reject: "X",
+  unmark: "U",
+  search: "Mod+K",
+  chooseAll: "Mod+A",
+  copyEdits: "Mod+Shift+C",
+  pasteEdits: "Mod+Shift+V",
+} as const satisfies Readonly<Record<string, HotkeyChord>>;
+
+export type ShortcutId = keyof typeof OwnKeys;
+
+/** What each shortcut has for keys, or null for none. */
+export type Keys = Readonly<Record<ShortcutId, HotkeyChord | null>>;
+
+/** The shortcuts with these keys, for whoever listens to them. */
+export const shortcutsWith = (keys: Keys) =>
+  defineAppHotkeys(Records.map(keys, (hotkey) => ({ hotkey })));
+
+export const shortcuts = shortcutsWith(OwnKeys);
 
 declare module "@tanstack/react-hotkeys" {
   interface Register {
     appHotkeys: typeof shortcuts;
   }
 }
-
-export type ShortcutId = keyof typeof shortcuts;
 
 export const isShortcutId = (id: string): id is ShortcutId =>
   Object.hasOwn(shortcuts, id);

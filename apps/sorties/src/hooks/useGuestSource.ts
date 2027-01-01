@@ -56,5 +56,12 @@ export function useGuestSource() {
     );
   }, [registry]);
 
-  return { source, isRefused };
+  return {
+    source,
+    isRefused,
+    /** They may have allowed it since. */
+    tryAgain: () => {
+      setIsRefused(false);
+    },
+  };
 }

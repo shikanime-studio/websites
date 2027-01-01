@@ -20,6 +20,7 @@ const SCOPE_WORDS: Readonly<Record<string, MessageKey>> = {
   [assistantScopes.sorties]: "scope.sorties.assistant",
   [assistantScopes.transfert]: "scope.transfert.assistant",
   [accessScopes["sorties-plan"]]: "scope.sorties.plan",
+  [accessScopes["links-sorties"]]: "scope.links.sorties.show",
 };
 
 /** The words for an OAuth scope, or none for one that only its app knows. */

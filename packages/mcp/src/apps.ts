@@ -4,7 +4,11 @@ import { siteOf } from "@shikanime-studio/sdk/site";
 import { Struct } from "effect";
 import { tools as accounts } from "./apps/accounts";
 import { tools as boites } from "./apps/boites";
-import { tools as fade } from "./apps/fade";
+import {
+  instructionsFor as aboutFade,
+  tools as fade,
+  toolNames as fadeTools,
+} from "./apps/fade";
 import fadeCommands from "./apps/fade-commands.json";
 import { tools as reiya } from "./apps/reiya";
 import { tools as sorties } from "./apps/sorties";
@@ -30,8 +34,7 @@ export const apps: Readonly<Record<ToolApp, App>> = {
   fade: {
     title: "Fade",
     settings: "/settings",
-    instructions:
-      "Fade is a photo editor. Its tools see the photos of the folder that is open there. Look before you edit: fade_get_photo gives the edits and fade_list_modules the settings with their ranges. Try edits with fade_view_photo, then save them with fade_edit_photo. Once Fade is connected, each of its modules also has a tool of its own, such as fade_adjust_light, for the simple case of moving its sliders. Every edit is a version that the user can undo.",
+    instructions: aboutFade(fadeTools, (tool) => `fade_${tool}`),
     tools: fade,
     items: { commands: fadeCommands },
   },

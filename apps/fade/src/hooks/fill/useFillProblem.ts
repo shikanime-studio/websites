@@ -13,6 +13,7 @@ const OwnWords = {
   refused: "ask.ended.refused",
   busy: "ask.ended.busy",
   away: "ask.ended.away",
+  signedOut: "ask.ended.signedOut",
   broken: "fill.ended.broken",
 } as const satisfies Record<Model.ModelFailed["reason"], string>;
 

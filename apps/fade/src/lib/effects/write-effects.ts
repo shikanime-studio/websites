@@ -112,7 +112,8 @@ export const makeEffectAtom = family((key: string) =>
 
 /** An effect that draws, and where its sliders show what it does. */
 type Made = Pick<OwnEffect, "key" | "source"> &
-  Required<Pick<OwnEffect, "effect" | "shown">>;
+  Required<Pick<OwnEffect, "effect" | "shown">> &
+  Pick<OwnEffect, "madeBy">;
 
 export type EffectAction =
   | { readonly _tag: "add"; readonly source: string }

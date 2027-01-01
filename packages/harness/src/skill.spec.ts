@@ -79,15 +79,13 @@ describe("a skill", () => {
   it("is told by its name and description, and read when it is asked for", async () => {
     await fc.assert(
       fc.asyncProperty(skills, name, async (all, other) => {
-        const told = Skill.told(all);
-        const { run } = Skill.tool(all);
+        const { description, run } = Skill.tool(all);
         for (const one of all) {
-          expect(told).toContain(`- ${one.name}: ${one.description}`);
+          expect(description).toContain(`- ${one.name}: ${one.description}`);
           expect(await Effect.runPromise(run({ name: one.name }))).toBe(
             one.instructions,
           );
         }
-        if (all.length === 0) expect(told).toBe("");
         if (all.some((one) => one.name === other)) return;
         const exit = await Effect.runPromiseExit(run({ name: other }));
         expect(Exit.isFailure(exit)).toBe(true);

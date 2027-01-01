@@ -404,6 +404,10 @@ An app that uses another one in someone's name says so in `accounts`, with
 server gets a token from Better Auth's `getAccessToken` with that provider. The
 app that is asked reads the token with `callersOf`.
 
+`permissionFor` of `./access/permission` asks for it in a window instead, and the
+page stays open. `windowOf` opens such a window of another app, for what that app
+may do.
+
 The browser, in `src/lib/auth-client.ts`:
 
 ```ts

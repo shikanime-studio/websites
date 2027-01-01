@@ -27,6 +27,8 @@ export const SettingsSchema = Schema.Struct({
   ),
   /** In which order the photos of every place are. */
   libraryOrder: Schema.optional(OrderSchema),
+  /** Whether they are put together by scene. */
+  libraryScenes: Flag,
   /** What a phone has under the photo: the others, or the presets. */
   underPhoto: Schema.optional(Schema.Literals(["photos", "presets"])),
   /** Ids of the presets to have first. */
@@ -54,6 +56,8 @@ export const SettingsSchema = Schema.Struct({
   /** What the user knows by now that this browser can't do, by id. */
   /** Ids of the rendering modules that are switched off. */
   pluginsOff: Schema.optional(Schema.Array(Schema.String)),
+  /** Id of the keymap that is on. Without it, the keys are Fade's own. */
+  keymap: Schema.optional(Schema.String),
   /** The model that fills parts of photos, as its provider calls it. */
   fillModel: Schema.optional(Schema.String),
   /** Whether the editor has a panel that says how Fade is doing. */

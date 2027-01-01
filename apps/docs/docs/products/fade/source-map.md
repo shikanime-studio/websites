@@ -126,6 +126,9 @@ All paths are in
 | `src/lib/shoot/shoot.ts`         | the kinds that a shoot is sorted into. Pure         |
 | `src/lib/shoot/quality.ts`       | how good a photo is, from what was measured. Pure   |
 | `src/lib/shoot/suggest.ts`       | suggested stars, and what to edit first. Pure       |
+| `src/lib/scenes/scenes.ts`       | where one scene of a shoot ends, and the next starts. Pure |
+| `src/lib/scenes/scene-atoms.ts`  | the scenes of the open photos, and changing them    |
+| `src/lib/scenes/grid-rows.ts`    | the rows of the grid, of photos and of headings. Pure |
 | `src/lib/shoot/findings-atoms.ts` | what was found in the photos of a place            |
 | `src/lib/ratings/ratings.ts`     | stars and marks. Pure                               |
 | `src/lib/ratings/found.ts`       | the stars and marks that other apps wrote in files  |
@@ -163,7 +166,14 @@ All paths are in
 | `src/lib/ask/looking.ts` | asking whether a provider may see the photos |
 | `src/lib/ask/own-skills.ts` | the skills that Fade comes with, from `src/skills` |
 | `src/lib/ask/skills.ts` | the skills that people add: reading, naming and keeping them |
+| `src/lib/ask/make-tools.ts` | the tools that make an effect or a skill, and offer it |
+| `src/lib/ask/offers.ts` | what the assistant made, until the person decides |
+| `src/lib/ask/offer-atoms.ts` | keeping that, or not. Only the page calls it |
 | `src/lib/ask/skill-atoms.ts` | what the settings change of skills |
+| `src/lib/ask/companion.ts` | finding the program with Codex and Claude, and starting one |
+| `src/lib/ask/can-reach.ts` | whether the browser keeps Fade away from this computer |
+| `src/lib/ask/companion-words.ts` | what to say of that program, by how it is |
+| `src/lib/ask/makers.ts` | the providers and assistants, and who gets what they are told |
 | `src/lib/ask/added-pictures.ts` | making small copies of the images that people add |
 | `src/lib/ask/adding-atoms.ts` | the images that go with the next ask |
 | `src/lib/ask/tool-words.ts` | what a model at a provider is told of Fade's tools |
@@ -176,7 +186,7 @@ All paths are in
 | `src/lib/making/drafts.ts` | the versions that nobody kept yet. Pure |
 | `src/lib/making/credit.ts` | which effect another one was made from, as a line of its code. Pure |
 | `src/lib/ask/ask-tools.ts` | the tools that the model gets, and what it may learn of the photos |
-| `src/lib/ask/ask-words.ts` | what the model is told, and which modules it may use |
+| `src/lib/ask/ask-words.ts` | what the model is told of the photo, and which modules it may use |
 | `src/lib/ask/accounts.ts` | the providers that one is signed in at, and the model chosen |
 | `src/lib/ask/access-store.ts` | what a sign-in gave, encrypted on the device |
 | `src/lib/ask/sign-in.ts` | signing in at a provider, in a window of its own |
@@ -220,6 +230,9 @@ All paths are in
 | `src/lib/workspace/tools.ts` | what a tool is, the list that plugins add them to, and which are shown now |
 | `src/lib/shortcuts/shortcuts.ts` | every shortcut and its own keys, for TanStack Hotkeys |
 | `src/lib/shortcuts/saved-shortcuts.ts` | the shortcuts that were changed, read and saved |
+| `src/lib/shortcuts/keymaps/` | the keys of other apps, a file for each |
+| `src/lib/shortcuts/keymaps.ts` | reads those files, and settles who gets keys that two want. Pure |
+| `src/lib/shortcuts/keymap-atoms.ts` | the keymap that is on, and the shortcuts as they are with it |
 | `src/hooks/shortcuts/useShortcut.ts` | changing one shortcut, and what happens to keys that are taken |
 | `src/hooks/shortcuts/useKeyTip.ts` | the keys of a shortcut, for the bubble of its button |
 | `src/lib/settings-sections.ts` | what a section of the settings is, and the list that plugins add them to |
@@ -272,8 +285,8 @@ All paths are in
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |
 | `fade-troubles` | `sessionStorage` | the last errors, for troubleshooting |
 | `fade-running` | `sessionStorage` | what the workers are doing, to know that a tab ended in the middle of it |
-| `fade-settings`        | `localStorage`       | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, and the order of the photos |
-| `fade-keymaps`           | `localStorage` | shortcuts that differ from Fade's own |
+| `fade-settings`        | `localStorage`       | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, which keymap is on, and the order of the photos |
+| `fade-keymaps`           | `localStorage` | shortcuts that someone changed by hand |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |
 | `fade-export-name`       | `localStorage` | how exported files are named       |

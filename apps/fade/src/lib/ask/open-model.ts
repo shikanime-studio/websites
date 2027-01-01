@@ -6,6 +6,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { Cause, Effect, Exit, Option } from "effect";
 import { openAccess } from "./access-store";
 import { optionsFor } from "./ask-model";
+import { openAssistant } from "./companion";
 
 /** Talking with whoever answers, whatever they are asked. */
 
@@ -20,18 +21,29 @@ export const spawn = () =>
     type: "module",
   });
 
+interface OpenOptions {
+  readonly seesPictures?: boolean;
+  /** What the program with the assistants of this computer knows too. */
+  readonly secret: string | null;
+}
+
 /** What a conversation needs to know of who answers. */
 export const openModel = Effect.fnUntraced(function* (
   answerer: Answerer,
   language: Language,
-  seesPictures = false,
+  { seesPictures = false, secret }: OpenOptions,
 ) {
-  return answerer._tag === "Provider"
-    ? {
+  switch (answerer._tag) {
+    case "Assistant":
+      return { start: openAssistant(answerer.assistant, secret) };
+    case "Provider":
+      return {
         ...(yield* openAccess(answerer.account.access)),
         ...{ model: answerer.model, seesPictures },
-      }
-    : BuiltInModel.make({ ...optionsFor(language), seesPictures });
+      };
+    default:
+      return BuiltInModel.make({ ...optionsFor(language), seesPictures });
+  }
 });
 
 /** How an ask ended, unless it was cut short. */

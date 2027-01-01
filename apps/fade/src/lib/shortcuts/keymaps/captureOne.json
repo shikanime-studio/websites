@@ -1,0 +1,16 @@
+{
+  "name": "Capture One",
+  "sources": [
+    "https://defkey.com/capture-one-20-shortcuts",
+    "https://alexonraw.com/capture-one-keyboard-shortcuts/"
+  ],
+  "keys": {
+    "zoomIn": "Mod+=",
+    "zoomOut": "Mod+-",
+    "toggleZoom": ".",
+    "toggleMask": "M",
+    "pick": "+",
+    "reject": "-",
+    "search": "Mod+Shift+F"
+  }
+}

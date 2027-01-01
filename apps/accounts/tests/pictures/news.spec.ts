@@ -3,8 +3,9 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { FakeBoites } from "../../../transfert/tests/testings/boites";
+import { allowFrom } from "../testings/allowing";
 import { planSortie } from "../testings/links";
-import { answer, enterApp, person } from "../testings/people";
+import { enterApp, person } from "../testings/people";
 
 /** The pictures of the news of Transfert, and of Sorties where both meet. */
 
@@ -88,10 +89,9 @@ test("the files of a sortie, on its page", async ({ browser }) => {
   const { page } = mika;
   await enterApp(mika, "sorties");
   await planSortie(page, "A day in Yokohama");
-  await page
-    .getByRole("button", { name: "Allow sending with Transfert" })
-    .click();
-  await answer(page, "Allow");
+  await allowFrom(
+    page.getByRole("button", { name: "Allow sending with Transfert" }),
+  );
   const files = page.getByRole("region", { name: "Files" });
   const names = ["Harbour.jpg", "Lighthouse.jpg", "Pier.jpg"];
   const fixtures = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"];

@@ -83,3 +83,6 @@ export const usualRoom: RoomKeeping = {
 };
 /** For a page to answer an assistant. Fade may have to develop a photo. */
 export const usualAnswer: Wait = "60 seconds";
+
+/** How often a page looks whether the window that it opened is closed. */
+export const usualLooks: Duration.Input = "500 millis";

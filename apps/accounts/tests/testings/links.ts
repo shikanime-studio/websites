@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
+import { allowFrom } from "./allowing";
 import { pressUntil } from "./people";
 
 const ofSortie = /\/s\/[0-9a-f]{24}$/;
@@ -41,12 +42,22 @@ export async function planSortie(page: Page, title: string) {
   await expect(page.getByText(setAtTwo).first()).toBeVisible();
 }
 
-/** From the sortie that is open to the page of links of who runs it. */
+/**
+ * Puts the sortie that is open on the page of links of who runs it, which they
+ * let Sorties do for the first time. The sortie stays open.
+ */
 export async function showOnLinks(page: Page) {
-  await page.getByRole("link", { name: "Show on my Links page" }).click();
-  await page.waitForURL(`${developmentSite("links")}/**`);
-  const asked = page.getByRole("dialog", { name: "Add a link" });
-  await expect(asked).toContainText("can see it and join");
-  await asked.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(asked).toHaveCount(0);
+  const link = page.url();
+  await allowFrom(page.getByRole("button", { name: "Show on my Links page" }));
+  await expect(page.getByText("On your Links page")).toBeVisible();
+  expect(page.url()).toBe(link);
+}
+
+/** Chooses a handle on the page of links that needs one. */
+export async function chooseHandleInLinks(page: Page, handle: string) {
+  await page.getByRole("button", { name: "Choose your handle" }).click();
+  const window = page.getByRole("dialog", { name: "Choose your handle" });
+  await window.getByRole("textbox", { name: "Handle" }).fill(handle);
+  await window.getByRole("button", { name: "Use this handle" }).click();
+  await expect(window).toHaveCount(0);
 }

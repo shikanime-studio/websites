@@ -2,6 +2,17 @@
 export const askSettingsMessages = {
   en: {
     "assistant.tool.use_skill": "Read a skill",
+    "assistant.tool.make_effect": "Make an effect",
+    "assistant.tool.make_skill": "Write a skill",
+    "offer.effect": "New effect: {name}",
+    "offer.skill": "New skill: {name}",
+    "offer.keptEffect": "Kept in your modules",
+    "offer.keptSkill": "Kept in your skills",
+    "offer.dropped": "Not kept",
+    "offer.failed": "It could not be kept. Try again.",
+    "offer.madeBy": "Made by the assistant.",
+    "skills.effect": "Make an effect",
+    "skills.effect.why": "For looks that no module of Fade has",
     "ask.usesSkill": "Skill: {name}",
     skills: "Skills",
     "skills.why":
@@ -33,6 +44,17 @@ export const askSettingsMessages = {
   },
   fr: {
     "assistant.tool.use_skill": "Lire une compétence",
+    "assistant.tool.make_effect": "Créer un effet",
+    "assistant.tool.make_skill": "Écrire une compétence",
+    "offer.effect": "Nouvel effet : {name}",
+    "offer.skill": "Nouvelle compétence : {name}",
+    "offer.keptEffect": "Gardé dans vos modules",
+    "offer.keptSkill": "Gardée dans vos compétences",
+    "offer.dropped": "Non gardé",
+    "offer.failed": "Impossible de le garder. Réessayez.",
+    "offer.madeBy": "Créé par l'assistant.",
+    "skills.effect": "Créer un effet",
+    "skills.effect.why": "Pour un rendu qu'aucun module de Fade ne propose",
     "ask.usesSkill": "Compétence : {name}",
     skills: "Compétences",
     "skills.why":
@@ -66,6 +88,17 @@ export const askSettingsMessages = {
   },
   ja: {
     "assistant.tool.use_skill": "スキルを読む",
+    "assistant.tool.make_effect": "エフェクトを作成",
+    "assistant.tool.make_skill": "スキルを書く",
+    "offer.effect": "新しいエフェクト：{name}",
+    "offer.skill": "新しいスキル：{name}",
+    "offer.keptEffect": "モジュールに保存しました",
+    "offer.keptSkill": "スキルに保存しました",
+    "offer.dropped": "保存しませんでした",
+    "offer.failed": "保存できませんでした。もう一度お試しください。",
+    "offer.madeBy": "アシスタントが作成しました。",
+    "skills.effect": "エフェクトを作る",
+    "skills.effect.why": "Fade のモジュールにない仕上がりのために",
     "ask.usesSkill": "スキル：{name}",
     skills: "スキル",
     "skills.why":

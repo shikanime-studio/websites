@@ -12,6 +12,7 @@ import {
   modelProgressAtom,
   modelStateAtom,
 } from "../../lib/ask/ask-model";
+import { companionAtom } from "../../lib/ask/companion";
 import {
   canGet,
   chosenOf,
@@ -33,10 +34,16 @@ export function ModelChoice() {
     useAtomValue(modelStateAtom(language)),
     () => null,
   );
+  const companion = useAtomValue(companionAtom);
   const isGetting = useAtomValue(modelProgressAtom) !== null;
   const chosen = chosenOf(useAtomValue(answererAtom(language)));
   const choose = useAtomSet(chooseModelAtom);
-  const { choices, options } = optionsOf(lists, state, chosen, t);
+  const { choices, options } = optionsOf(
+    lists,
+    { state, companion },
+    chosen,
+    t,
+  );
   const failed = lists.filter(({ hasFailed }) => hasFailed);
   const isToGet = canGet(state) || isGetting;
 
@@ -46,10 +53,7 @@ export function ModelChoice() {
         (failed.length > 0 || isToGet) && (
           <>
             {failed.map(({ provider }) => (
-              <NotListed
-                key={provider}
-                name={OwnKey.providers[provider].name}
-              />
+              <NotListed key={provider} provider={provider} />
             ))}
             {isToGet && <GetModel />}
           </>
@@ -74,11 +78,13 @@ export function ModelChoice() {
   );
 }
 
-function NotListed({ name }: { name: string }) {
+function NotListed({ provider }: { provider: OwnKey.ProviderId }) {
   const t = useWords();
   return (
     <div role="status">
-      <Text type="supporting">{t("ai.notListed", { provider: name })}</Text>
+      <Text type="supporting">
+        {t("ai.notListed", { provider: OwnKey.providers[provider].name })}
+      </Text>
     </div>
   );
 }

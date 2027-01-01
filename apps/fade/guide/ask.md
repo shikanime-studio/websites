@@ -7,7 +7,7 @@ group: Make a photo better
 
 Say what you want, such as "warmer, with softer shadows", and Fade does it for
 you. This is the assistant of Fade, and you talk with it in a chat. It needs a
-model, and there are two ways to have one:
+model, and there are three ways to have one:
 
 - **The model of your browser** runs on your own device, so your words and
   photos are not sent anywhere. Chrome has one, on a computer that is powerful
@@ -16,10 +16,12 @@ model, and there are two ways to have one:
   models, some of them free, in any browser where Fade [can edit
   photos](./index.md#supported-browsers). You sign in, and there is nothing to
   copy.
+- **Codex or Claude on your computer** can answer here too, if you have one of
+  them. They use the account that you have there.
 
-You can have both, and choose which model answers from one list. Without any,
-the field is gray and says **Not set up**. Press that to see why, or **Set up in
-the settings** to get a model.
+You can have all of them, and choose which model answers from one list. Without
+any, the field is gray and says **Not set up**. Press that to see why, or **Set
+up in the settings** to get a model.
 
 ## Get the model of the browser
 
@@ -78,12 +80,48 @@ does, and erased them from this browser. They still work at
 [Google](https://aistudio.google.com/apikey): delete them there if you use them
 nowhere else.
 
+## Use Codex or Claude on your computer
+
+This is not ready yet: it comes with the new sign-in of all apps. Until then,
+**Connect** is gray.
+
+If you have [Codex](https://openai.com/codex/) or
+[Claude Code](https://claude.com/claude-code) on your computer, they can edit
+your photos from this chat. This doesn't work on a phone or a tablet.
+
+1. Sign in to your account at the top right of Fade.
+2. Open **Ask**, and copy the command under **Use Codex or Claude**. If you have
+   a model already, press that name first.
+3. Run the command in a terminal. It needs [Nix](https://nixos.org/download/).
+   Leave the terminal open.
+4. Press **Connect**. The browser may ask whether Fade can reach other apps on
+   this computer: allow it.
+
+Without another model, the first of them that is installed answers. Otherwise
+press **Use Codex** or **Use Claude**, or choose one later under **Model** in the
+settings. To stop, press **Disconnect** there, beside **Assistants on this
+computer**.
+
+Codex uses your ChatGPT account, with the limits of your plan. The first time,
+it opens a page to sign in. Claude needs an [API
+key](https://platform.claude.com/settings/keys), which you pay for by use, as
+Anthropic doesn't let other apps use a Claude plan. Set it as `ANTHROPIC_API_KEY`
+in the terminal before you start the command. Fade never sees it. To use your
+Claude plan, [ask in Claude's own app](./assistant.md) instead.
+
+In Fade, they can't read your files or run anything on your computer. They only
+have the tools of Fade. What you write goes to OpenAI or Anthropic, and your
+photos only [once you allow it](#let-it-see-your-photos).
+
+When you close the terminal, the chat turns gray and shows the command again. It
+goes on when you run it. You can also choose another model in the meantime.
+
 ## Choose the model
 
 Press **Use another model** at the top of the chat, or open **Settings** and go
-to **Assistant**. The list under **Model** has the model of your browser, and those
-of each provider that you are signed in at. The one that you choose answers from
-then on.
+to **Assistant**. The list under **Model** has the model of your browser, those
+of each provider that you are signed in at, and Codex and Claude. The one that
+you choose answers from then on.
 
 Fade gets the list from the provider, so a new model is there as soon as the
 provider has it. Models that can't move sliders are left out. The small ones
@@ -140,16 +178,37 @@ assistant does what they say.
 The model of the browser has too little room for skills. A new skill is known
 from the next chat on.
 
+## Have it make what is missing
+
+When no tool of Fade does what you ask, the assistant can make an effect for it.
+Ask for the look, such as "give it wavy edges like an old mirror". It writes the
+effect, tries it, and shows it in the chat on your photo:
+
+1. Drag the line on the picture to compare the photo without it and with it.
+2. Press **Keep** to have it on your photo and in your modules, or **Undo** to
+   leave it.
+
+Nothing is added before you press **Keep**. The effect runs sealed off, so it
+can't reach your files, your accounts or the internet. In **Modules** it says
+that the assistant made it, and there you can switch it off or delete it.
+
+The assistant can write a skill for you as well. Ask for it once a photo looks
+right: "remember how we did this as a skill". You see what it wrote, and keep it
+or not.
+
+The model of the browser can't make anything new.
+
 ## Let it see your photos
 
 The model of your browser can look at the photo on screen, if it knows how to
 look at images. Nothing leaves your device for that.
 
-A model at a provider asks you first, in the chat. Press **Allow**, and previews
-and names of the photos that it looks at go to that provider, now and later.
-Press **Not now**, and it goes on without seeing them. To take it back, open
-**Settings**, go to **Assistant**, and switch off **OpenRouter may see your
-photos** or that of Hugging Face.
+A model at a provider asks you first, in the chat. So do Codex and Claude. Press
+**Allow**, and previews and names of the photos that it looks at go to that
+provider, now and later. Press **Not now**, and it goes on without seeing them.
+To take it back, open **Settings**, go to **Assistant**, and switch off
+**OpenRouter may see your photos**, or the same for Hugging Face, Codex or
+Claude.
 
 ## What it can do
 
@@ -157,7 +216,7 @@ It depends on the model:
 
 - **The model of your browser** moves the sliders of the photo on screen. It
   leaves out tools with many sliders, such as curves and color wheels.
-- **A model at a provider** can do what [other
+- **A model at a provider, Codex or Claude** can do what [other
   assistants](./assistant.md) can do in Fade: edit a part of a photo with a
   mask, copy edits to more photos, go back to a version, and export. Before it
   saves a file, Fade asks you.

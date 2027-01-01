@@ -1,5 +1,6 @@
 // @vitest-environment node
 import type { Choice } from "./accounts";
+import { Messages } from "@shikanime-studio/companion";
 import { OwnKey } from "@shikanime-studio/harness";
 import { Effect, Schema } from "effect";
 import { fn } from "effect/reactivity/Atom";
@@ -11,8 +12,10 @@ import {
   chooseModelAtom,
   keepAccount,
   keptAtom,
+  letLookAtom,
   readKept,
   signOutAtom,
+  useCompanionAtom,
 } from "./accounts";
 import { answererAtom } from "./ask-model";
 import { eraseOldKeys, oldKeysPlace } from "./old-keys";
@@ -146,6 +149,37 @@ describe("the accounts of the person", () => {
         await Effect.runPromise(eraseOldKeys);
         expect([...stored]).toEqual([]);
       }),
+    ));
+});
+
+describe("an assistant on the computer", () => {
+  const assistant = fc.constantFrom(...Messages.AssistantId.literals);
+
+  it("answers once chosen, until it is disconnected, without the accounts", () =>
+    fc.assert(
+      fc.asyncProperty(several, assistant, async (keys, provider) => {
+        stored.clear();
+        const { registry } = await signedInAt(keys);
+        const { accounts } = registry.get(keptAtom);
+        registry.mount(answererAtom("en"));
+        registry.set(useCompanionAtom, "on");
+        registry.set(chooseModelAtom, { provider });
+        // Nobody is signed in here, so there is no key to reach it with.
+        expect(registry.get(answererAtom("en"))).toEqual({
+          ...{ _tag: "Assistant", assistant: provider, state: "away" },
+        });
+        registry.set(letLookAtom, { provider, may: "look" });
+        expect(await Effect.runPromise(readKept)).toMatchObject({
+          ...{ chosen: { provider }, lookers: [provider], companion: "on" },
+        });
+        registry.set(useCompanionAtom, "off");
+        expect(registry.get(keptAtom)).toMatchObject({
+          chosen: null,
+          accounts,
+        });
+        expect(registry.get(answererAtom("en"))._tag).not.toBe("Assistant");
+      }),
+      { numRuns: 20 },
     ));
 });
 

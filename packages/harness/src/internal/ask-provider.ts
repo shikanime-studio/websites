@@ -23,7 +23,8 @@ export const asked = Effect.fnUntraced(function* (
       }),
     catch: () => failedAs("away"),
   });
-  if (!response.ok) return yield* Effect.fail(failureOf(response));
+  if (!response.ok)
+    return yield* Effect.flatMap(failureOf(response), Effect.fail);
   return response;
 });
 

@@ -5,7 +5,7 @@ import { whenAlive } from "@shikanime-studio/config/when-alive";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
 import { makeQuickly } from "../testings/people";
-import { allow, studioPerson } from "../testings/studio-people";
+import { allow, allowInWindow, studioPerson } from "../testings/studio-people";
 
 /**
  * One bell for every app: what Sorties and Transfert tell is kept by Accounts,
@@ -75,10 +75,9 @@ async function outing(browser: Browser) {
 async function send(page: Page, isFirst: boolean) {
   await expect(files(page)).toBeVisible();
   if (isFirst) {
-    await files(page)
-      .getByRole("button", { name: "Allow sending with Transfert" })
-      .click();
-    await allow(page);
+    await allowInWindow(
+      files(page).getByRole("button", { name: "Allow sending with Transfert" }),
+    );
     await expect(files(page)).toBeVisible();
   }
   const removing = files(page).getByRole("button", { name: "Remove" });

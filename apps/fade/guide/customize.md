@@ -85,6 +85,22 @@ On a tablet, use **+** and **Change this group**, as a finger on a tool scrolls.
 Phones keep Frame, Color and Effects as they are. Without a mouse, use the
 search: "open grain as a panel" or "new group of tools".
 
+## Use the keys of another app
+
+If you know another app well, Fade can have its keys. Open **Settings**, go to
+**Keyboard shortcuts** and choose the app under **Keys like in**: Camera Raw,
+Capture One, darktable, DaVinci Resolve, Lightroom or Lightroom Classic.
+
+Each of them is also a [module](./modules.md) with the tag **Keys**. Its page
+lists the keys that change. Only one is on at a time, and turning it off brings
+back Fade's own keys.
+
+- What the other app has no keys for keeps Fade's.
+- Keys that you changed yourself stay as you set them.
+- While a project is open, some of these do something else than usual in your
+  browser. With Lightroom's keys, `Ctrl`+`=` zooms the photo and not the page,
+  and `Ctrl`+`F` opens Fade's search. The menu of the browser still has both.
+
 ## Change the keyboard shortcuts
 
 Open **Settings** and go to **Keyboard shortcuts**, or search for it.
@@ -95,8 +111,9 @@ Open **Settings** and go to **Keyboard shortcuts**, or search for it.
 3. If something else has these keys, choose **Use it here instead** to move
    them, or **Keep as it was**.
 
-The round arrow brings back Fade's own keys for one shortcut, and **Reset all
-shortcuts** for all of them. Your shortcuts are kept in this browser. Some keys
+The round arrow brings back the keys of one shortcut, and **Reset all
+shortcuts** those of all. They are Fade's own, or those of the app you chose.
+Your shortcuts are kept in this browser. Some keys
 belong to the browser, such as `Ctrl`+`W`, and never reach Fade.
 
 The [reference](./reference.md#keyboard-shortcuts) lists Fade's own shortcuts.

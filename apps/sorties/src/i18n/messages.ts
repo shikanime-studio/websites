@@ -52,6 +52,13 @@ const en = {
   "sortie.copied": "Copied",
   "sortie.notCopied": "Could not copy",
   "sortie.toLinks": "Show on my Links page",
+  "sortie.onLinks": "On your Links page",
+  "links.silent": "Links did not answer. Try again in a moment.",
+  "links.notAllowed":
+    "Sorties needs your permission to change your Links page.",
+  "links.noWindow":
+    "Your browser blocked the window of Accounts. Allow it, then try again.",
+  "links.full": "Your Links page is full. It has room for {most}.",
   "sortie.shareTitle": "The link",
   "sortie.shareBody":
     "Anyone with this link can read the date and the place, and join.",
@@ -323,6 +330,13 @@ const fr: Record<keyof typeof en, string> = {
   "sortie.copied": "Copié",
   "sortie.notCopied": "Copie impossible",
   "sortie.toLinks": "Montrer sur ma page Links",
+  "sortie.onLinks": "Sur votre page Links",
+  "links.silent": "Links n'a pas répondu. Réessayez dans un instant.",
+  "links.notAllowed":
+    "Sorties a besoin de votre autorisation pour modifier votre page Links.",
+  "links.noWindow":
+    "Votre navigateur a bloqué la fenêtre d'Accounts. Autorisez-la, puis réessayez.",
+  "links.full": "Votre page Links est pleine. Elle peut avoir {most} liens.",
   "sortie.shareTitle": "Le lien",
   "sortie.shareBody":
     "Toute personne ayant ce lien peut voir la date et le lieu, et rejoindre la sortie.",
@@ -603,6 +617,15 @@ const ja: Record<keyof typeof en, string> = {
   "sortie.copied": "コピーしました",
   "sortie.notCopied": "コピーできません",
   "sortie.toLinks": "Links のページに載せる",
+  "sortie.onLinks": "Links のページに載っています",
+  "links.silent":
+    "Links が応答しませんでした。少し待ってから、もう一度お試しください。",
+  "links.notAllowed":
+    "Links のページを変更するには、Sorties への許可が必要です。",
+  "links.noWindow":
+    "ブラウザーが Accounts のウィンドウをブロックしました。許可してから、もう一度お試しください。",
+  "links.full":
+    "Links のページがいっぱいです。載せられるのは {most} 件までです。",
   "sortie.shareTitle": "リンク",
   "sortie.shareBody":
     "このリンクがあれば、誰でも日時と場所を見て参加できます。",

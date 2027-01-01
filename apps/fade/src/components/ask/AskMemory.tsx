@@ -15,7 +15,7 @@ export function AskMemory() {
 
 function OfAnswerer() {
   const { _tag } = useAtomValue(answererAtom(useLanguage()));
-  return _tag === "BuiltIn" || _tag === "Provider" ? <Remembering /> : null;
+  return _tag === "Waiting" || _tag === "None" ? null : <Remembering />;
 }
 
 function Remembering() {

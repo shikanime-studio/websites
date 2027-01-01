@@ -2,6 +2,8 @@
 export * as BuiltInModel from "./built-in-model";
 /** What answers: a model, wherever it runs. */
 export * as Model from "./model";
+/** An assistant that thinks for itself. */
+export * as Outside from "./outside";
 /** A model at a provider where the person signed in. */
 export * as OwnKey from "./own-key";
 /** Models there that change a picture. */

@@ -8,9 +8,11 @@ import { useTabTitle } from "../../hooks/plugins/useTabTitle";
 import { useWords } from "../../i18n/messages";
 import { subjectOf } from "../../lib/making/drafts";
 import { triedOf } from "../../lib/plugins/modules";
+import { findKeymap } from "../../lib/shortcuts/keymaps";
 import { searchOf } from "../../lib/workspace/workspaces";
 import { EffectPicture } from "../effects/EffectPicture";
 import { ChangeEffect } from "../making/ChangeEffect";
+import { KeymapKeys } from "../shortcuts/KeymapKeys";
 import { ModuleAbout } from "./ModuleAbout";
 import { ModuleFrame } from "./ModuleFrame";
 import { ModuleSwitch } from "./ModuleSwitch";
@@ -56,6 +58,7 @@ function Shown({ shown, asked, isUnreviewed }: ShownProps) {
   const draft = useDraft(module.id);
   const tried = draft?.tried ?? triedOf(module);
   // Nobody makes more of one that the studio stopped.
+  const keymap = findKeymap(module.id);
   const subject = stopped === undefined ? subjectOf(module) : undefined;
   return (
     <article aria-label={name} className="flex flex-col gap-6">
@@ -75,6 +78,7 @@ function Shown({ shown, asked, isUnreviewed }: ShownProps) {
         <div className="flex flex-col gap-4">
           {isUnreviewed && <p className="m-0">{t("market.unreviewedWhy")}</p>}
           <ModuleAbout asked={asked} shown={shown} />
+          {keymap && <KeymapKeys keymap={keymap} />}
           {module._tag === "effect" && <EffectPicture effect={module.effect} />}
           {tried && (
             <TrySliders

@@ -1,5 +1,5 @@
 import type { Delivery } from "../../lib/types";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { StudioPanel } from "@shikanime-studio/design";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { Files } from "lucide-react";
@@ -8,6 +8,7 @@ import { useHash } from "../../hooks/useHash";
 import { useWords } from "../../i18n/messages";
 import { deliveriesAtom } from "../../lib/atoms";
 import { FILES_HASH } from "../../lib/sortie/sharing";
+import { sendingPermission } from "../../lib/studio/studio";
 import { Connect } from "./Connect";
 import { DeliveryRow } from "./DeliveryRow";
 import { SendFiles } from "./SendFiles";
@@ -55,6 +56,7 @@ function DeliveryList({ deliveries, onRefused, token }: ListProps) {
 export function FilesPanel({ token }: { token: string }) {
   const t = useWords();
   const found = getOrElse(useAtomValue(deliveriesAtom(token)), () => null);
+  const readAgain = useAtomRefresh(deliveriesAtom(token));
   // What was allowed may have been taken back in Accounts since.
   const [isRefused, setIsRefused] = useState(false);
   const hostRef = useShownOnceFound(found !== null);
@@ -63,6 +65,10 @@ export function FilesPanel({ token }: { token: string }) {
   const count = deliveries.length;
   const onRefused = () => {
     setIsRefused(true);
+  };
+  const onAllowed = () => {
+    setIsRefused(false);
+    readAgain();
   };
 
   return (
@@ -83,9 +89,10 @@ export function FilesPanel({ token }: { token: string }) {
           <SendFiles onRefused={onRefused} token={token} />
         ) : (
           <Connect
-            access="transfert"
             hint={t("files.connectHint")}
             label={t("files.connect")}
+            onAllowed={onAllowed}
+            permission={sendingPermission}
           />
         )}
       </StudioPanel>

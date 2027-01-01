@@ -34,3 +34,6 @@ export const usualPeople: PeoplePatience = {
 
 /** Accounts tells every app before it answers, and waits 5 seconds for each. */
 export const usualEnding: Duration.Input = "10 seconds";
+
+/** They wait for it, with a window open. */
+export const usualChoosing: Duration.Input = "10 seconds";
