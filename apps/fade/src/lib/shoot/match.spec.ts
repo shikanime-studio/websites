@@ -1,6 +1,7 @@
 import type { Places } from "./match";
-import { color, light } from "@shikanime-studio/images";
-import { applyPlugin } from "@shikanime-studio/images/testings/plugin";
+import color from "@shikanime-studio/effects/own/color";
+import light from "@shikanime-studio/effects/own/light";
+import { applyColor } from "@shikanime-studio/effects/testings/drawing";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -17,18 +18,18 @@ import { farFrom, lightOf, matchLight, moveTo, placesOf } from "./match";
 const Side = 4;
 type Tiles = (x: number, y: number) => readonly [number, number, number];
 
-/** What Fade's own plugins make of a picture, on the processor. */
+/** What Fade's own effects make of a picture, on the processor. */
 const drawn = (tiles: Tiles, places: Places) => {
   const [exposure, contrast, temperature, tint, saturation] = places;
   return lightOf(
     drawPicture(Side, Side, (x, y) => {
       const [r, g, b] = tiles(x / Side, y / Side);
-      const toned = applyPlugin(
+      const toned = applyColor(
         light,
         { exposure: exposure!, contrast: contrast! },
         [r / 255, g / 255, b / 255],
       );
-      const [red, green, blue] = applyPlugin(
+      const [red, green, blue] = applyColor(
         color,
         {
           ...{ temperature: temperature!, tint: tint! },

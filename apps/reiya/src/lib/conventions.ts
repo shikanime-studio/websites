@@ -56,6 +56,13 @@ export function readTimeZone(text: string | null): string | null {
   return Option.getOrNull(understood(text));
 }
 
+/** The day it is at an event, and in UTC when nobody knows where that is. */
+export const dayAt = (now: Date, timezone: string | null): string =>
+  new Intl.DateTimeFormat("en-CA", {
+    ...{ year: "numeric", month: "2-digit", day: "2-digit" },
+    timeZone: readTimeZone(timezone) ?? "UTC",
+  }).format(now);
+
 export interface Point {
   readonly lat: number;
   readonly lng: number;

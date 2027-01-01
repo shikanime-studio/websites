@@ -6,10 +6,11 @@ the conventions where they sell it.
 **Live:** <https://reiya.shikanime.studio>
 
 - Series and characters fed from Wikidata, every hour.
-- Explore by kind, and search titles and makers.
+- Merch by kind, convention and series, with a page for each item and artist.
+- Search titles and makers.
 - Sign-in with a Shikanime Studio account.
 - In English, French and Japanese.
-- Following and filters are drawn but do not work yet: see
+- Following is drawn but does not work yet: see
   [what is not there yet](./guide/index.md#not-there-yet).
 
 ## Run it

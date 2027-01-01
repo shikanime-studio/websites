@@ -510,8 +510,11 @@ the photo again.
 
 ## Effects that people write
 
-An effect of Fade is part of its code. One that somebody else wrote is not to be
-trusted, so it never runs in the page or beside the photos.
+Most effects of Fade are part of its code. Sharpening and grain are written the
+way anyone writes one, in `packages/effects/own`, and are drawn by the same code
+as those of others. They are made into shaders beforehand, so nobody waits for
+that. An effect that somebody else wrote is not to be trusted, so it never runs
+in the page or beside the photos.
 
 ```mermaid
 sequenceDiagram

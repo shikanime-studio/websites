@@ -1,0 +1,234 @@
+{
+  "format": 1,
+  "declaration": {
+    "id": "wheels",
+    "label": "Color wheels",
+    "icon": "loader-pinwheel",
+    "hint": "Lift moves the blacks, gain the whites, gamma what is between them, and offset everything.",
+    "workspace": "color",
+    "stage": "tone",
+    "sliders": {
+      "liftHue": {
+        "label": "Lift hue",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "group": "Lift",
+        "track": [
+          [1, 0, 0],
+          [1, 0.5, 0],
+          [1, 1, 0],
+          [0.5, 1, 0],
+          [0, 1, 0],
+          [0, 1, 0.5],
+          [0, 1, 1],
+          [0, 0.5, 1],
+          [0, 0, 1],
+          [0.5, 0, 1],
+          [1, 0, 1],
+          [1, 0, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "liftAmount": {
+        "label": "Lift amount",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "group": "Lift",
+        "track": {
+          "hueOf": "liftHue"
+        }
+      },
+      "liftLevel": {
+        "label": "Lift brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Lift",
+        "track": [
+          [0, 0, 0],
+          [1, 1, 1]
+        ]
+      },
+      "gammaHue": {
+        "label": "Gamma hue",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "group": "Gamma",
+        "track": [
+          [1, 0, 0],
+          [1, 0.5, 0],
+          [1, 1, 0],
+          [0.5, 1, 0],
+          [0, 1, 0],
+          [0, 1, 0.5],
+          [0, 1, 1],
+          [0, 0.5, 1],
+          [0, 0, 1],
+          [0.5, 0, 1],
+          [1, 0, 1],
+          [1, 0, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "gammaAmount": {
+        "label": "Gamma amount",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "group": "Gamma",
+        "track": {
+          "hueOf": "gammaHue"
+        }
+      },
+      "gammaLevel": {
+        "label": "Gamma brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Gamma",
+        "track": [
+          [0, 0, 0],
+          [1, 1, 1]
+        ]
+      },
+      "gainHue": {
+        "label": "Gain hue",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "group": "Gain",
+        "track": [
+          [1, 0, 0],
+          [1, 0.5, 0],
+          [1, 1, 0],
+          [0.5, 1, 0],
+          [0, 1, 0],
+          [0, 1, 0.5],
+          [0, 1, 1],
+          [0, 0.5, 1],
+          [0, 0, 1],
+          [0.5, 0, 1],
+          [1, 0, 1],
+          [1, 0, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "gainAmount": {
+        "label": "Gain amount",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "group": "Gain",
+        "track": {
+          "hueOf": "gainHue"
+        }
+      },
+      "gainLevel": {
+        "label": "Gain brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Gain",
+        "track": [
+          [0, 0, 0],
+          [1, 1, 1]
+        ]
+      },
+      "offsetHue": {
+        "label": "Offset hue",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "group": "Offset",
+        "track": [
+          [1, 0, 0],
+          [1, 0.5, 0],
+          [1, 1, 0],
+          [0.5, 1, 0],
+          [0, 1, 0],
+          [0, 1, 0.5],
+          [0, 1, 1],
+          [0, 0.5, 1],
+          [0, 0, 1],
+          [0.5, 0, 1],
+          [1, 0, 1],
+          [1, 0, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "offsetAmount": {
+        "label": "Offset amount",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "group": "Offset",
+        "track": {
+          "hueOf": "offsetHue"
+        }
+      },
+      "offsetLevel": {
+        "label": "Offset brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Offset",
+        "track": [
+          [0, 0, 0],
+          [1, 1, 1]
+        ]
+      }
+    },
+    "controls": [
+      {
+        "kind": "wheel",
+        "label": "Lift",
+        "group": "Lift",
+        "hue": "liftHue",
+        "amount": "liftAmount",
+        "level": "liftLevel"
+      },
+      {
+        "kind": "wheel",
+        "label": "Gamma",
+        "group": "Gamma",
+        "hue": "gammaHue",
+        "amount": "gammaAmount",
+        "level": "gammaLevel"
+      },
+      {
+        "kind": "wheel",
+        "label": "Gain",
+        "group": "Gain",
+        "hue": "gainHue",
+        "amount": "gainAmount",
+        "level": "gainLevel"
+      },
+      {
+        "kind": "wheel",
+        "label": "Offset",
+        "group": "Offset",
+        "hue": "offsetHue",
+        "amount": "offsetAmount",
+        "level": "offsetLevel"
+      }
+    ],
+    "apart": true
+  },
+  "code": "@group(0) @binding(3) var target_1: texture_storage_2d<rgba16float, write>;\n\n@group(0) @binding(2) var source: texture_2d<f32>;\n\nvar<private> last: vec2i;\n\nfn begin() {\n  last = (vec2i(textureDimensions(source)) - 1i);\n}\n\nstruct DrawingSchema {\n  size: vec2f,\n  origin: vec2f,\n  unit: f32,\n  round: f32,\n  scale: f32,\n}\n\n@group(0) @binding(0) var<uniform> drawing: DrawingSchema;\n\nfn placeOf(at: vec2f) -> vec2i {\n  let place = vec2i((at - drawing.origin));\n  return clamp(place, vec2i(), last);\n}\n\nfn read_1(at: vec2f) -> vec3f {\n  return textureLoad(source, placeOf(at), 0).xyz;\n}\n\nstruct item_3 {\n  slider_liftHue: f32,\n  slider_liftAmount: f32,\n  slider_liftLevel: f32,\n  slider_gammaHue: f32,\n  slider_gammaAmount: f32,\n  slider_gammaLevel: f32,\n  slider_gainHue: f32,\n  slider_gainAmount: f32,\n  slider_gainLevel: f32,\n  slider_offsetHue: f32,\n  slider_offsetAmount: f32,\n  slider_offsetLevel: f32,\n}\n\n@group(0) @binding(1) var<uniform> params: item_3;\n\nfn hueColor(hue: f32) -> vec3f {\n  let wheel = fract((vec3f(hue) + vec3f(1, 0.6666666865348816, 0.3333333432674408)));\n  return saturate((abs(((wheel * 6f) - 3f)) - 1f));\n}\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nfn tintOf(turns: f32) -> vec3f {\n  let pure = hueColor(turns);\n  return (pure - luma(pure));\n}\n\nfn pull(hue: f32, amount: f32, level: f32) -> vec3f {\n  return ((tintOf(hue) * (amount * 0.8f)) + level);\n}\n\nfn item_2(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let offset = pull(params.slider_offsetHue, params.slider_offsetAmount, params.slider_offsetLevel);\n  let lift = (pull(params.slider_liftHue, params.slider_liftAmount, params.slider_liftLevel) * 0.25f);\n  let gain = exp2(pull(params.slider_gainHue, params.slider_gainAmount, params.slider_gainLevel));\n  let gamma = exp2((pull(params.slider_gammaHue, params.slider_gammaAmount, params.slider_gammaLevel) * -1f));\n  let moved = (color + (offset * 0.25f));\n  let graded = ((moved + ((vec3f(1) - moved) * lift)) * gain);\n  let bent = (sign(graded) * pow(abs(graded), gamma));\n  return select(bent, graded, (gamma == vec3f(1)));\n}\n\nfn item_1(at: vec2f) -> vec3f {\n  return item_2(read_1(at), (at / drawing.size));\n}\n\n@compute @workgroup_size(8, 8) fn item(@builtin(global_invocation_id) id: vec3u) {\n  let size = textureDimensions(target_1);\n  if (((id.x >= size.x) || (id.y >= size.y))) {\n    return;\n  }\n  begin();\n  let at = ((vec2f(id.xy) + 0.5f) + drawing.origin);\n  let before = textureLoad(source, id.xy, 0);\n  let darkest = min(before.xyz, vec3f());\n  let color = max(item_1(at), darkest);\n  textureStore(target_1, id.xy, vec4f(color, before.w));\n}",
+  "colors": "struct item {\n  slider_liftHue: f32,\n  slider_liftAmount: f32,\n  slider_liftLevel: f32,\n  slider_gammaHue: f32,\n  slider_gammaAmount: f32,\n  slider_gammaLevel: f32,\n  slider_gainHue: f32,\n  slider_gainAmount: f32,\n  slider_gainLevel: f32,\n  slider_offsetHue: f32,\n  slider_offsetAmount: f32,\n  slider_offsetLevel: f32,\n}\n\nvar<private> now: item;\n\nfn hueColor(hue: f32) -> vec3f {\n  let wheel = fract((vec3f(hue) + vec3f(1, 0.6666666865348816, 0.3333333432674408)));\n  return saturate((abs(((wheel * 6f) - 3f)) - 1f));\n}\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nfn tintOf(turns: f32) -> vec3f {\n  let pure = hueColor(turns);\n  return (pure - luma(pure));\n}\n\nfn pull(hue: f32, amount: f32, level: f32) -> vec3f {\n  return ((tintOf(hue) * (amount * 0.8f)) + level);\n}\n\nfn item_1(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let offset = pull(now.slider_offsetHue, now.slider_offsetAmount, now.slider_offsetLevel);\n  let lift = (pull(now.slider_liftHue, now.slider_liftAmount, now.slider_liftLevel) * 0.25f);\n  let gain = exp2(pull(now.slider_gainHue, now.slider_gainAmount, now.slider_gainLevel));\n  let gamma = exp2((pull(now.slider_gammaHue, now.slider_gammaAmount, now.slider_gammaLevel) * -1f));\n  let moved = (color + (offset * 0.25f));\n  let graded = ((moved + ((vec3f(1) - moved) * lift)) * gain);\n  let bent = (sign(graded) * pow(abs(graded), gamma));\n  return select(bent, graded, (gamma == vec3f(1)));\n}\n\nfn inner(before: vec3f, place: vec2f) -> vec3f {\n  return item_1(before, place);\n}\nfn colors_main(color: vec3f, place: vec2f, slider0: f32, slider1: f32, slider2: f32, slider3: f32, slider4: f32, slider5: f32, slider6: f32, slider7: f32, slider8: f32, slider9: f32, slider10: f32, slider11: f32) -> vec3f {\n  now = item(slider0, slider1, slider2, slider3, slider4, slider5, slider6, slider7, slider8, slider9, slider10, slider11);\n  return inner(color, place);\n}"
+}

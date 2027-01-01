@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import type { showcasesAtom } from "../../rpc/client";
+import type { merchsAtom } from "../../rpc/client";
 import { GalleryLoading } from "../cards/CardsLoading";
 import { CardsOf } from "../cards/CardsOf";
 import { OpenableCards } from "./OpenableCards";
@@ -8,7 +8,7 @@ interface GalleryProps extends Omit<
   ComponentProps<typeof OpenableCards>,
   "cards"
 > {
-  atom: typeof showcasesAtom;
+  atom: typeof merchsAtom;
 }
 
 /** Every card of one kind, and their outline until they are here. */
