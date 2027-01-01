@@ -2,8 +2,14 @@ import type { Virtualizer } from "@tanstack/react-virtual";
 import type { DrawnRow } from "./rows";
 import type { Seen, Shape } from "./shape";
 import type { Known } from "./useLongRows";
-import { useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
-import { keep } from "./kept";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { keep, placeInHistory, withMoved } from "./kept";
 import { seenOf, shapeAfter } from "./shape";
 
 /** A row that differs by less is as high as before, in pixels. */
@@ -36,6 +42,7 @@ export function useMeasuredRows({
   name,
   onSeen,
   rows,
+  scroller,
   shape,
   virtualizer,
 }: MeasuredRowsProps) {
@@ -80,10 +87,37 @@ export function useMeasuredRows({
     return () => observer.disconnect();
   }, [isLong]);
 
-  const leave = useEffectEvent(() => keep(name, { shape, sizes: kept.sizes }));
-  useLayoutEffect(() => () => leave(), []);
+  useWayBack({ isLong, kept, name, shape, scroller, virtualizer });
 
   return (list: HTMLElement | null) => {
     listRef.current = list;
   };
+}
+
+/**
+ * Keeps how the list was. The router goes back to where people were as soon as
+ * the page is there, and a list that is read again comes later than that.
+ */
+function useWayBack({
+  isLong,
+  kept,
+  name,
+  scroller,
+  shape,
+  virtualizer,
+}: Omit<MeasuredRowsProps, "onSeen" | "rows">) {
+  const [place] = useState(() =>
+    typeof window === "undefined" ? null : placeInHistory(),
+  );
+  useLayoutEffect(() => {
+    const by = place !== null && kept.moved.get(place);
+    if (isLong && scroller?.scrollTop === 0 && by) scroller.scrollTo(0, by);
+  }, [isLong, kept, place, scroller]);
+
+  const leave = useEffectEvent(() => {
+    const by = scroller && virtualizer.scrollOffset;
+    const moved = by === null ? kept.moved : withMoved(kept.moved, place, by);
+    keep(name, { shape, sizes: kept.sizes, moved });
+  });
+  useLayoutEffect(() => () => leave(), []);
 }
