@@ -98,10 +98,11 @@ skill are not.
 ## Long conversations
 
 A model at a provider is sent all that was said with every request, and each time
-is paid for. From `sumsUpAt` tokens on, or once 60% of the model's room is full,
-it sums up the conversation before the next ask, and goes on from that. It costs
-one more request. When that fails, the conversation goes on as it was. A model of
-the browser has little room, and is told only the last `remembers` asks.
+is paid for. From `sumsUpAt` tokens on, or once `shareOfRoom` of the model's room
+is full, it sums up the conversation before the next ask, and goes on from that.
+It costs one more request. When that fails, the conversation goes on as it was.
+A model of the browser has little room, and is told only the last `remembers`
+asks.
 
 ## In a web worker
 

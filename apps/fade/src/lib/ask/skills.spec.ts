@@ -13,7 +13,7 @@ const written = fc.record({
   instructions: words,
 });
 const isSkill = Schema.is(Skill.Skill);
-const limits = { longestSkill: 100, mostSkills: 3 };
+const limits = { longestSkill: 100, largestSkillFile: 500, mostSkills: 3 };
 
 const skillOf = (name: string, instructions = "Do it."): AddedSkill => ({
   ...{ name, title: name, description: "When asked", instructions },

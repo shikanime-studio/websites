@@ -2,6 +2,10 @@ import type { Tool } from "./tool";
 import { Effect, Option, Schema } from "effect";
 import { Refused } from "./tool";
 
+/** As long as agentskills.io lets them be. */
+export const longestName = 64;
+export const longestDescription = 1024;
+
 /**
  * Something that a model can read up on when it needs it. It is told the name and
  * the description of each skill, and gets the instructions once it asks for them,
@@ -11,12 +15,12 @@ export const Skill = Schema.Struct({
   /** Small letters, digits and single hyphens, as agentskills.io has it. */
   name: Schema.String.check(
     Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-    Schema.isMaxLength(64),
+    Schema.isMaxLength(longestName),
   ),
   /** What it does, and when to use it. */
   description: Schema.String.check(
     Schema.isPattern(/\S/),
-    Schema.isMaxLength(1024),
+    Schema.isMaxLength(longestDescription),
   ),
   instructions: Schema.String.check(Schema.isPattern(/\S/)),
 });

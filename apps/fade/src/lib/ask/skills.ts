@@ -56,9 +56,11 @@ export const withSkill = (
 
 /** A file SKILL.md, or one with another name that is written like it. */
 export const readSkill = Effect.fnUntraced(
-  function* (file: Blob, { longestSkill }: Limits) {
-    // A letter takes up to four bytes, and the head comes on top.
-    if (file.size > 4 * (longestSkill + 2000)) {
+  function* (
+    file: Blob,
+    { largestSkillFile }: Pick<PagePolicy["ask"], "largestSkillFile">,
+  ) {
+    if (file.size > largestSkillFile) {
       return yield* new NotASkill({ reason: "tooLong" });
     }
     const text = yield* Effect.tryPromise(() => file.text());
@@ -79,6 +81,8 @@ export interface WrittenSkill {
   readonly instructions: string;
 }
 
+/** Kept free at the end of a name, for the number that tells two apart. */
+const RoomForNumber = "-999".length;
 /** Everything that isn't a small Latin letter or a digit. */
 const Others = /[^a-z0-9]+/g;
 const AtEnds = /^-|-$/g;
@@ -89,7 +93,7 @@ export function nameFor(title: string, taken: ReadonlyArray<string>): string {
   const plain = title.normalize("NFD").replaceAll(Accents, "").toLowerCase();
   const name = plain
     .replaceAll(Others, "-")
-    .slice(0, 50)
+    .slice(0, Skill.longestName - RoomForNumber)
     .replaceAll(AtEnds, "");
   const first = name === "" ? "skill" : name;
   let free = first;

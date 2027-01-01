@@ -220,6 +220,8 @@ const askPolicy = Config.all({
   mostRounds: Settings.size("VITE_ASK_ROUNDS", 12),
   /** From how many tokens on a chat is summed up, as each one is paid again. */
   sumsUpAt: Settings.size("VITE_ASK_SUMS_UP_AT", 60_000),
+  /** The same once so much of the room of a model is full. */
+  shareOfRoom: Settings.share("VITE_ASK_SHARE_OF_ROOM", 0.6),
   /** What it can note. All of it is told in each new chat. */
   mostNotes: Settings.size("VITE_ASK_NOTES", 30),
   /** In signs. */
@@ -228,6 +230,8 @@ const askPolicy = Config.all({
   mostSkills: Settings.size("VITE_ASK_SKILLS", 20),
   /** In signs. */
   longestSkill: Settings.size("VITE_ASK_SKILL_LONGEST", 20_000),
+  /** In bytes, before it is read: a letter takes up to four. */
+  largestSkillFile: Settings.size("VITE_ASK_SKILL_FILE_LARGEST", 88_000),
 });
 
 /** What the pages follow. It is read when the app is built. */

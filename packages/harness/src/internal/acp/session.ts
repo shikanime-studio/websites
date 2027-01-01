@@ -16,6 +16,8 @@ export interface Options {
   readonly remembers: number;
   /** From how many tokens on a conversation is summed up before the next ask. */
   readonly sumsUpAt: number;
+  /** The same, by how much of the room of the model is full. */
+  readonly shareOfRoom: number;
 }
 
 /** How an ask ended, in the words of ACP. */
@@ -47,9 +49,6 @@ export function lastAsks<M extends { readonly role: string }>(
   return messages.filter(({ role }, at) => at >= from || role === "system");
 }
 
-/** How much of its room a model may fill. The rest is for the next ask. */
-const MostOfRoom = 0.6;
-
 /**
  * Forgets all that was said once it is too long, and gives the summary that takes
  * its place. A model with little room forgets by itself.
@@ -57,11 +56,11 @@ const MostOfRoom = 0.6;
 const shorten = Effect.fnUntraced(function* (
   agent: Agent,
   { info, streamFn, isForgetful }: Thinker,
-  sumsUpAt: number,
+  { sumsUpAt, shareOfRoom }: Pick<Options, "shareOfRoom" | "sumsUpAt">,
   signal: AbortSignal,
 ) {
   const { messages } = agent.state;
-  const most = Math.min(sumsUpAt, info.contextWindow * MostOfRoom);
+  const most = Math.min(sumsUpAt, info.contextWindow * shareOfRoom);
   if (isForgetful || roomOf(messages) < most) return Option.none<string>();
   const summary = yield* sumUp({ info, streamFn }, messages, signal);
   // The instructions and the tools stay.
@@ -79,7 +78,7 @@ const endingOf = ({ state }: Agent): Ending | "failed" => {
 };
 
 export function makeSession(
-  { instructions, mostRounds, remembers, sumsUpAt }: Options,
+  { instructions, mostRounds, remembers, ...limits }: Options,
   thinker: Thinker,
   tools: Array<AgentTool<object, unknown>>,
 ): Session {
@@ -113,7 +112,7 @@ export function makeSession(
       const images = pictures.map(({ data, mimeType }) => ({
         ...{ type: "image" as const, data, mimeType },
       }));
-      const summary = yield* shorten(agent, thinker, sumsUpAt, signal);
+      const summary = yield* shorten(agent, thinker, limits, signal);
       if (signal.aborted) return "cancelled";
       const words = [...Option.toArray(summary), text].join("\n\n");
       yield* Effect.promise(() => agent.prompt(words, images));

@@ -17,7 +17,7 @@ import { notesAtom, notesIn } from "./notes";
 import { loadConversation, openModel, spawn } from "./open-model";
 import { skillsAtom } from "./skills";
 
-const { mostRounds, sumsUpAt } = PAGE_POLICY.ask;
+const { mostRounds, sumsUpAt, shareOfRoom } = PAGE_POLICY.ask;
 
 /** The conversation with whoever answers, and the tools that it has. */
 
@@ -107,7 +107,7 @@ export const conversationAtom = family((language: Language) =>
           ...Memory.tools(notesIn(get.registry, PAGE_POLICY.ask)),
           ...(skills.length > 0 ? [Skill.tool(skills)] : []),
         ],
-        ...(provider && { spawn, mostRounds, sumsUpAt }),
+        ...(provider && { spawn, mostRounds, sumsUpAt, shareOfRoom }),
       });
       return { ask, modules, id: crypto.randomUUID() };
     }),

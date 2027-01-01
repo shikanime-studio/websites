@@ -6,6 +6,7 @@ import { Layout, LayoutContent, LayoutFooter } from "@astryxdesign/core/Layout";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtom } from "@effect/atom-react";
+import { Skill } from "@shikanime-studio/harness";
 import { Exit } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
@@ -96,9 +97,6 @@ function SaveOrNot({ isReady, isSaving, onCancel, onSave }: SaveOrNotProps) {
   );
 }
 
-/** As long as the standard for skills lets them be. */
-const Longest = { title: 64, description: 1024 };
-
 interface SkillFieldsProps {
   written: WrittenSkill;
   onWrite: (written: WrittenSkill) => void;
@@ -113,14 +111,14 @@ function SkillFields({ written, onWrite }: SkillFieldsProps) {
         hasAutoFocus
         label={t("skills.name")}
         onChange={(text) =>
-          onWrite({ ...written, title: text.slice(0, Longest.title) })
+          onWrite({ ...written, title: text.slice(0, Skill.longestName) })
         }
         value={title}
         width="100%"
       />
       <TextArea
         label={t("skills.when")}
-        maxLength={Longest.description}
+        maxLength={Skill.longestDescription}
         onChange={(text) => onWrite({ ...written, description: text })}
         placeholder={t("skills.whenExample")}
         rows={2}
