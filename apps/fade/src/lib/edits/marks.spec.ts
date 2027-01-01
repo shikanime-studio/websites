@@ -14,7 +14,9 @@ import {
   noteOn,
   pinnedVersions,
   pinVersion,
+  titleOn,
   writeNote,
+  writeTitle,
 } from "./marks";
 
 function stamps(): Stamp {
@@ -46,31 +48,43 @@ const marks = fc.array(
     pick: fc.nat(9),
     state: fc.constantFrom("pinned" as const, "unpinned" as const),
     text: fc.string(),
+    title: fc.string(),
   }),
   { maxLength: 8 },
 );
 
-describe("pinVersion and writeNote", () => {
+describe("pinVersion, writeNote and writeTitle", () => {
   it("say it of that version alone, and change none", async () => {
     await fc.assert(
       fc.property(edited, marks, ({ edits, stamp }, all) => {
-        const said = new Map<string, { pinned: boolean; note: string }>();
+        const said = new Map<
+          string,
+          { pinned: boolean; note: string; title: string }
+        >();
         let after = edits;
-        for (const { pick, state, text } of all) {
+        for (const { pick, state, text, title } of all) {
           const { id } = edits.versions[pick % edits.versions.length]!;
           after = pinVersion(after, id, state, stamp);
           after = writeNote(after, id, text, stamp);
-          said.set(id, { pinned: state === "pinned", note: text });
+          after = writeTitle(after, id, title, stamp);
+          said.set(id, {
+            ...{ pinned: state === "pinned", note: text },
+            title: title.trim(),
+          });
           // Saying it again adds nothing to save.
           expect(pinVersion(after, id, state, stamp)).toBe(after);
           expect(writeNote(after, id, text, stamp)).toBe(after);
+          expect(writeTitle(after, id, title, stamp)).toBe(after);
         }
         for (const { id } of edits.versions) {
-          const { pinned, note } = said.get(id) ?? { pinned: false, note: "" };
+          const { pinned, note, title } = said.get(id) ?? {
+            ...{ pinned: false, note: "", title: "" },
+          };
           expect(isPinned(after, id)).toBe(pinned);
           expect(noteOn(after, id)).toBe(note);
+          expect(titleOn(after, id)).toBe(title);
         }
-        const { pins: _, notes: __, ...others } = after;
+        const { pins: _, notes: __, titles: ___, ...others } = after;
         expect(others).toEqual(edits);
       }),
     );

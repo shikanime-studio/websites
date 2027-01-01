@@ -159,7 +159,7 @@ client-only editor or a server-rendered app.
 
 - **The header** has one order in every app: the logo, the app's name, **Home**,
   the app's other pages (`links`), and then keys in groups: what the app itself
-  needs (`actions`), what every app has (the warning sign, the bell (`news`) and
+  needs (`actions`), what every app has (the `search`, the bell (`news`) and
   the `settings`, which open the theme and the language too), and the `user` in
   the corner. The links are the same on every page of an app: what can't be
   opened yet is greyed. Every icon is 16 px. An app without accounts leaves out
@@ -207,9 +207,9 @@ client-only editor or a server-rendered app.
   open before; the browser's own button goes back. No page draws a back link of
   its own. Fade alone has no such line, since it takes room from the photo: a key
   in its header leads back to the open photos.
-- **Without a connection** the warning sign of the header says so, in every app:
-  `AppHeader` of `packages/foundation` brings it. What can't be done then is
-  greyed with the reason. `useIsOnline()` tells a component.
+- **Without a connection** every app says so once, over the page: `StudioSurface`
+  of `packages/foundation` does it. What can't be done then is greyed with the
+  reason. `useIsOnline()` tells a component.
 - `useTypedText(kept, keep)` is for a field whose text is in the address, such as
   a search. The field never waits for it.
 - **There is no footer.** The other apps are in the header. The
@@ -536,10 +536,10 @@ why and opens what helps. Without a `reason` it only shows what is in it:
 
 Many things that lack the same go in one `StudioOff`, without a function. A
 `link` in the reason stands beside the label, and leads to where it is put
-right. `StudioAttention` is the warning sign of the header, with the list of
-what is wrong. Apps have both from `packages/foundation`, as `needing`, `Off`
-and `AppHeader`. Test for a feature before the press, never for the name of the
-browser.
+right. Apps have it from `packages/foundation`, as `needing` and `Off`. What is
+wrong in a tile is the `trouble` of its panel: a warning sign on its title, and
+words in the tile. Nothing of it is in the header. Test for a feature before the
+press, never for the name of the browser.
 
 ## Rules
 

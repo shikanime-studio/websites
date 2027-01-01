@@ -1,10 +1,18 @@
+import type { LucideIcon } from "lucide-react";
 import type { Workspace } from "../../lib/workspace/workspaces";
-import { useAtomSet } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { WarningIcon } from "@shikanime-studio/design";
+import { WandSparkles } from "lucide-react";
+import { useId } from "react";
+import { useAskBar } from "../../hooks/ask/useAskBar";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { useTroublesIn } from "../../hooks/troubles/useTroublesIn";
 import { GroupTabAttribute } from "../../hooks/workspace/useToolDrag";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
+import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { WorkspaceIcons } from "../../lib/icons";
+import { inOneText } from "../../lib/troubles/troubles";
 import { frameToolOf } from "../../lib/workspace/group-frame-tool";
 import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { Workspaces } from "../../lib/workspace/workspaces";
@@ -20,10 +28,12 @@ export function EditTabs() {
   const t = useWords();
   const { workspace, open } = useWorkspace();
   const { selectedFile } = useGallery();
+  const ask = useAskBar();
   const holdFrameTool = useAtomSet(frameToolAtom);
 
   const select = (next: Workspace) => {
     const isOpen = next === workspace;
+    ask.close();
     open(isOpen ? undefined : next);
     holdFrameTool(isOpen ? null : frameToolOf(next));
   };
@@ -33,23 +43,80 @@ export function EditTabs() {
       aria-label={t("workspaces")}
       className="bg-surface border-border flex shrink-0 border-t"
     >
-      {ForPhotos.map((id) => {
-        const Icon = WorkspaceIcons[id];
-        return (
-          <button
-            key={id}
-            {...{ [GroupTabAttribute]: id }}
-            aria-expanded={id === workspace}
-            className="text-secondary aria-expanded:text-primary flex h-12 min-w-0 flex-auto cursor-pointer flex-col items-center justify-center gap-1 font-mono text-xs tracking-tighter uppercase -outline-offset-2 select-none focus-visible:outline-2 disabled:cursor-default disabled:opacity-40 aria-expanded:shadow-[inset_0_2px_0_var(--color-accent)]"
-            disabled={!selectedFile}
-            onClick={() => select(id)}
-            type="button"
-          >
-            <Icon aria-hidden className="h-4 w-4 shrink-0" />
-            {t(`workspace.${id}`)}
-          </button>
-        );
-      })}
+      {ForPhotos.map((id) => (
+        <EditTab
+          key={id}
+          icon={WorkspaceIcons[id]}
+          id={id}
+          isDisabled={!selectedFile}
+          isOpen={id === workspace}
+          label={t(`workspace.${id}`)}
+          onPress={() => select(id)}
+        />
+      ))}
+      <AskTab />
     </nav>
+  );
+}
+
+/** The chat about the photo, in the place of the tools. */
+function AskTab() {
+  const t = useWords();
+  const { isOpen, open, close } = useAskBar();
+  const hasEdits = !useAtomValue(isLoadingEditsAtom);
+  return (
+    <EditTab
+      icon={WandSparkles}
+      id="ask"
+      isDisabled={!hasEdits}
+      isOpen={isOpen}
+      label={t("panel.ask")}
+      onPress={isOpen ? close : open}
+    />
+  );
+}
+
+/** A warning sign takes the place of its icon while something is wrong there. */
+function EditTab({
+  icon: Icon,
+  id,
+  isDisabled,
+  isOpen,
+  label,
+  onPress,
+}: {
+  icon: LucideIcon;
+  id: string;
+  isDisabled: boolean;
+  isOpen: boolean;
+  label: string;
+  onPress: () => void;
+}) {
+  const troubles = useTroublesIn()(id);
+  const troubleId = useId();
+  const isWrong = troubles.length > 0;
+  return (
+    <button
+      {...{ [GroupTabAttribute]: id }}
+      aria-describedby={isWrong ? troubleId : undefined}
+      aria-expanded={isOpen}
+      aria-label={label}
+      className="text-secondary aria-expanded:text-primary flex h-12 min-w-0 flex-auto cursor-pointer flex-col items-center justify-center gap-1 font-mono text-xs tracking-tighter uppercase -outline-offset-2 select-none focus-visible:outline-2 disabled:cursor-default disabled:opacity-40 aria-expanded:shadow-[inset_0_2px_0_var(--color-accent)]"
+      disabled={isDisabled}
+      onClick={onPress}
+      type="button"
+    >
+      {isWrong ? (
+        <WarningIcon />
+      ) : (
+        <Icon aria-hidden className="h-4 w-4 shrink-0" />
+      )}
+      <span className="max-w-full truncate">{label}</span>
+      {isWrong && (
+        <span hidden id={troubleId}>
+          {inOneText(troubles)}
+        </span>
+      )}
+    </button>
   );
 }

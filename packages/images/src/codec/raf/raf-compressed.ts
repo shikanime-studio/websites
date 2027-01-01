@@ -104,7 +104,6 @@ export interface Precision {
   /** Values this close to each other are taken for the same. */
   readonly base: number;
   readonly step: number;
-  /** How many different corrections there are. */
   readonly corrections: number;
   /** How many bits any of them takes. */
   readonly bits: number;
@@ -438,7 +437,6 @@ function precisionsOf(
       precisionWith(
         isLossless ? 0 : data.getUint8(basesAt + strip * basesLength + group),
       ),
-    /** Where the strips start. */
     end: basesAt + (isLossless ? 0 : strips * basesLength),
   };
 }

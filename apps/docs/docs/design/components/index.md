@@ -33,10 +33,9 @@ with its code, its options, and when to use it. Import them from
 | [Icon button](./icon-button.md) | a key without a word, and its bubble |
 | [Leaving](./leaving.md) | the arrow of what leads out of the app |
 | [Explain](./explain.md) | a question mark that leads to the guide |
-| [Attention](./attention.md)     | the warning sign of the header, and its list  |
 | [Off](./off.md)                 | what can't be used now, greyed, with a label  |
 | [Trouble text](./trouble-text.md) | what is wrong, and what helps |
-| [Editable text](./editable-text.md) | a name that a double click changes |
+| [Editable text](./editable-text.md) | a name that a double click changes, and the dots that say so |
 | [Context menu](./context-menu.md) | what a right click offers |
 | [Settings](./settings.md) | the settings page of every app |
 

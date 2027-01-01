@@ -69,7 +69,7 @@ test("the backdrop of one photo is given to others, and nobody changes", async (
   await withChosen(page, "Match backdrops");
   await expect(
     page.getByRole("status", { name: "What was changed" }),
-  ).toHaveText("1 of 1 photos changed", { timeout: 120_000 });
+  ).toHaveText("1 of 1 photo changed", { timeout: 120_000 });
   // Only that one: with several chosen, a press leaves one out.
   await page.keyboard.press("Escape");
   await select(page, two);
@@ -102,5 +102,5 @@ test("a photo without people has no backdrop to give", async ({ page }) => {
   await withChosen(page, "Match backdrops");
   await expect(
     page.getByRole("status", { name: "What was changed" }),
-  ).toHaveText("0 of 1 photos changed", { timeout: 120_000 });
+  ).toHaveText("0 of 1 photo changed", { timeout: 120_000 });
 });

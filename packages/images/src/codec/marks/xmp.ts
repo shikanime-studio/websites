@@ -52,6 +52,17 @@ export interface Written {
   readonly raw: Span | null;
   readonly kind: "attribute" | "element";
   readonly value: string;
+  /** Of a list, each text in it. */
+  readonly items: readonly Item[];
+}
+
+/** One text of a list. */
+export interface Item {
+  readonly value: string;
+  /** What may be written over. None for a tag with nothing in it. */
+  readonly raw: Span | null;
+  /** For who reads none of the languages that the others are in. */
+  readonly isDefault: boolean;
 }
 
 /** A tag that holds values, with its name as it is written. */
@@ -245,7 +256,11 @@ interface Around {
 
 type Reading = {
   -readonly [Key in keyof Omit<XmpPacket, "written" | "end">]: XmpPacket[Key];
-} & { readonly written: Map<string, Written> };
+} & {
+  readonly written: Map<string, Written>;
+  /** Of the list that is being read. */
+  items: readonly Item[];
+};
 
 /** Two apps would each go by another one, so nothing is said twice. */
 function say({ written }: Reading, name: string, value: Written) {
@@ -259,6 +274,10 @@ const isDescription = (name: string, outer: Around | undefined) =>
 /** Whether what is next in these tags is a value about the file. */
 const holdsValues = (around: readonly Around[]) =>
   isDescription(around.at(-1)?.name ?? "", around.at(-2));
+
+/** Whether what is next in these tags is in a list that is such a value. */
+const holdsItems = (around: readonly Around[]) =>
+  holdsValues(around.slice(0, -2));
 
 /** The attributes of a tag by their full names. */
 const namedAttributesOf = ({ tag, names }: Around) =>
@@ -286,22 +305,32 @@ function sayAttributes(
     const isProperty = !key.startsWith(Rdf) && !key.startsWith(Xmlns);
     if (!isProperty || !key.includes(":")) continue;
     say(reading, key, {
-      ...{ kind: "attribute", value, raw },
+      ...{ kind: "attribute", value, raw, items: [] },
       whole: { start, end },
     });
   }
 }
 
-/** The value between two tags. With a tag inside it is a list or a structure. */
-function elementBetween(xml: string, opened: Tag, closed: Tag): Written {
+/** The text between two tags. With a tag inside it is none. */
+function textBetween(xml: string, opened: Tag, closed: Tag) {
   const raw = { start: opened.end, end: closed.start };
   const text = xml.slice(raw.start, raw.end);
-  const isPlain = !text.includes("<");
-  return {
-    ...{ kind: "element", raw: isPlain ? raw : null },
-    whole: { start: opened.start, end: closed.end },
-    value: isPlain ? unescape(text.trim()) : "",
-  };
+  return text.includes("<")
+    ? { raw: null, value: "" }
+    : { raw, value: unescape(text.trim()) };
+}
+
+const isDefault = ({ attributes }: Tag): boolean =>
+  attributes.get("xml:lang")?.value === "x-default";
+
+/** Keeps a text of a list, which is said of the file once the list ends. */
+function keepItem(
+  reading: Reading,
+  { name, tag }: Around,
+  text: Pick<Item, "raw" | "value">,
+) {
+  if (name !== `${Rdf}li`) return;
+  reading.items = [...reading.items, { ...text, isDefault: isDefault(tag) }];
 }
 
 function readOpening(reading: Reading, around: Around[], tag: Tag) {
@@ -315,9 +344,13 @@ function readOpening(reading: Reading, around: Around[], tag: Tag) {
   }
   if (tag.kind === "empty") {
     const { start, end } = tag;
-    const value = { kind: "element", raw: null, value: "" } as const;
+    const nothing = { raw: null, value: "" } as const;
+    if (holdsItems(around)) keepItem(reading, opened, nothing);
     if (holdsValues(around)) {
-      say(reading, opened.name, { ...value, whole: { start, end } });
+      say(reading, opened.name, {
+        ...{ ...nothing, kind: "element", items: [] },
+        whole: { start, end },
+      });
     }
     return;
   }
@@ -335,8 +368,16 @@ function readClosing(
   if (opened?.tag.name !== tag.name) {
     throw damaged(`"${tag.name}" ends where it did not start`);
   }
+  if (holdsItems(around)) {
+    keepItem(reading, opened, textBetween(xml, opened.tag, tag));
+  }
   if (!holdsValues(around)) return;
-  say(reading, opened.name, elementBetween(xml, opened.tag, tag));
+  say(reading, opened.name, {
+    ...{ kind: "element", items: reading.items },
+    ...textBetween(xml, opened.tag, tag),
+    whole: { start: opened.tag.start, end: tag.end },
+  });
+  reading.items = [];
 }
 
 function read(
@@ -346,7 +387,7 @@ function read(
   if (xml.length > longest) throw damaged("It is too long");
   const reading: Reading = {
     ...{ written: new Map(), opening: null },
-    ...{ holder: null, names: KnownNames },
+    ...{ holder: null, names: KnownNames, items: [] },
   };
   /** The tags around, from the outside. */
   const around: Around[] = [];
@@ -368,7 +409,8 @@ function read(
   if (first === undefined) throw damaged("There is nothing in it");
   const outside = xml.slice(0, first) + xml.slice(last);
   if (!isRoom(outside)) throw damaged("There is text around it");
-  return { ...reading, end: last };
+  const { written, opening, holder, names } = reading;
+  return { written, opening, holder, names, end: last };
 }
 
 /** All that is needed to change a packet without writing it anew. */

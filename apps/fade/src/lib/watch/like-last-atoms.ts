@@ -35,7 +35,10 @@ const editLikeLast = Effect.fnUntraced(function* (
   const all = yield* getResult(registry, galleryAtom(open), {
     suspendOnWaiting: true,
   });
-  const last = all.find(({ name }) => name === after);
+  // It may be the JPEG that goes with a RAW.
+  const last = all.find((item) =>
+    [item, ...item.sidecars].some(({ name }) => name === after),
+  );
   const items = all.filter(
     (item) => item !== last && isPhoto(item) && names.includes(item.name),
   );

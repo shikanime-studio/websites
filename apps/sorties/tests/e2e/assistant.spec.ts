@@ -79,16 +79,17 @@ test("an assistant starts a sortie and fills it in, once it may", async ({
 });
 
 test("an assistant hears that nobody is signed in", async ({ page }) => {
-  const isAway = () =>
+  const hears = (words: RegExp) =>
     expect
       .poll(async () => (await assistant.call("list_sorties")).content[0]?.text)
-      .toContain("not open");
-  // The tab of another test may still be closing.
-  await isAway();
+      .toMatch(words);
+  // The tab of another test may still be closing. Run by itself, this test finds
+  // an earlier sign-in, which Accounts never gave.
+  await hears(/is not open|sign in again/);
   await connectAssistant(page, assistant, { may: "Look only" });
   const refused = await assistant.call("list_sorties");
   expect(refused.isError).toBe(true);
   expect(refused.content[0]?.text).toContain("not signed in");
   await takeAccessBack(page);
-  await isAway();
+  await hears(/sign in again/);
 });

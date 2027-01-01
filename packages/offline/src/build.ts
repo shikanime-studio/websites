@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "vite";
 // By name, as Node reads this file itself, and wants endings on paths.
 import { addressOf } from "#files";
+import { usualLargestPicture } from "#usual";
 
 const source = fileURLToPath(new URL("service-worker.ts", import.meta.url));
 
@@ -24,10 +25,13 @@ export async function readBuild(
       .map(async (entry) => {
         const file = path.join(entry.parentPath, entry.name);
         const contents = await readFile(file);
-        const address = addressOf({
-          path: path.relative(directory, file).split(path.sep).join("/"),
-          size: contents.length,
-        });
+        const address = addressOf(
+          {
+            path: path.relative(directory, file).split(path.sep).join("/"),
+            size: contents.length,
+          },
+          { largestPicture: usualLargestPicture },
+        );
         const print = createHash("sha256").update(contents).digest("hex");
         return address === undefined ? [] : [{ address, print }];
       }),

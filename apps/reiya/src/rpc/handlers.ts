@@ -126,12 +126,6 @@ const characterCard = (char: Character): Card => ({
   href: `/characters/${char.id}`,
 });
 
-export const getCategoriesRows = async () => {
-  const db = openDatabase();
-  const rows = await db.select().from(categories);
-  return rows.slice(0, 8);
-};
-
 export const getMerchCards = async () =>
   (await getMerch(openDatabase(), allMerch, new Date())).map(
     ({ card }) => card,
@@ -216,6 +210,12 @@ const getCharacterCards = Effect.gen(function* () {
   );
   return found.map(characterCard);
 });
+const getCategoriesRows = Effect.gen(function* () {
+  const { mostCategories } = yield* shown;
+  return yield* Effect.promise(() =>
+    openDatabase().select().from(categories).limit(mostCategories),
+  );
+});
 const findCharacterCards = Effect.fnUntraced(function* (words: string) {
   const policy = yield* shown;
   const found = yield* Effect.promise(() =>
@@ -225,7 +225,7 @@ const findCharacterCards = Effect.fnUntraced(function* (words: string) {
 });
 export const handlersLayer = ReiyaRpcs.toLayer({
   ...ownMerchHandlers,
-  getCategories: () => Effect.promise(getCategoriesRows),
+  getCategories: () => getCategoriesRows,
   getMerchs: () => Effect.promise(getMerchCards),
   getArtists: () => Effect.promise(getArtistCards),
   getEvents: () => Effect.promise(getEventCards),

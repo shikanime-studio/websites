@@ -23,7 +23,6 @@ const isTranslated = (app: AppName) => app !== "docs";
 
 const addressOf = (app: AppName) => `${developmentSite(app)}/`;
 
-/** Chooses a language and a theme behind the settings, over the page. */
 async function choose(page: Page, language: string, theme: "dark" | "light") {
   const look = page.locator(".studio-settings-panel:popover-open");
   const choice = look.getByRole("radio", { name: themes[theme] });

@@ -18,7 +18,6 @@ export interface ChosenPhoto {
 export interface Tools<Name extends string> {
   /** Those that the person chose, in the order in which they are shown. */
   readonly photos: readonly ChosenPhoto[];
-  /** Where the sliders of the action are. */
   readonly sliders: { readonly [Key in Name]: number };
 }
 

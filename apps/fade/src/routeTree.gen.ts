@@ -21,6 +21,7 @@ import { Route as TransfertRouteImport } from "./routes/transfert";
 import { Route as WhatsNewRouteImport } from "./routes/whats-new";
 import { Route as DotwellKnownOauthCimdRouteImport } from "./routes/[.]well-known/oauth-cimd";
 import { Route as ApiFailuresRouteImport } from "./routes/api/failures";
+import { Route as ApiPlacesRouteImport } from "./routes/api/places";
 import { Route as GuideSplatRouteImport } from "./routes/guide/$";
 import { Route as LegalPageRouteImport } from "./routes/legal/$page";
 import { Route as ModulesIndexRouteImport } from "./routes/modules/index";
@@ -97,6 +98,11 @@ const DotwellKnownOauthCimdRoute = DotwellKnownOauthCimdRouteImport.update({
 const ApiFailuresRoute = ApiFailuresRouteImport.update({
   id: "/api/failures",
   path: "/api/failures",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ApiPlacesRoute = ApiPlacesRouteImport.update({
+  id: "/api/places",
+  path: "/api/places",
   getParentRoute: () => rootRouteImport,
 } as any);
 const GuideSplatRoute = GuideSplatRouteImport.update({
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   "/whats-new": typeof WhatsNewRoute;
   "/.well-known/oauth-cimd": typeof DotwellKnownOauthCimdRoute;
   "/api/failures": typeof ApiFailuresRoute;
+  "/api/places": typeof ApiPlacesRoute;
   "/guide/$": typeof GuideSplatRoute;
   "/legal/$page": typeof LegalPageRoute;
   "/modules/$module": typeof ModulesModuleRoute;
@@ -230,6 +237,7 @@ export interface FileRoutesByTo {
   "/whats-new": typeof WhatsNewRoute;
   "/.well-known/oauth-cimd": typeof DotwellKnownOauthCimdRoute;
   "/api/failures": typeof ApiFailuresRoute;
+  "/api/places": typeof ApiPlacesRoute;
   "/guide/$": typeof GuideSplatRoute;
   "/legal/$page": typeof LegalPageRoute;
   "/modules/$module": typeof ModulesModuleRoute;
@@ -262,6 +270,7 @@ export interface FileRoutesById {
   "/whats-new": typeof WhatsNewRoute;
   "/.well-known/oauth-cimd": typeof DotwellKnownOauthCimdRoute;
   "/api/failures": typeof ApiFailuresRoute;
+  "/api/places": typeof ApiPlacesRoute;
   "/guide/$": typeof GuideSplatRoute;
   "/legal/$page": typeof LegalPageRoute;
   "/modules/$module": typeof ModulesModuleRoute;
@@ -295,6 +304,7 @@ export interface FileRouteTypes {
     | "/whats-new"
     | "/.well-known/oauth-cimd"
     | "/api/failures"
+    | "/api/places"
     | "/guide/$"
     | "/legal/$page"
     | "/modules/$module"
@@ -326,6 +336,7 @@ export interface FileRouteTypes {
     | "/whats-new"
     | "/.well-known/oauth-cimd"
     | "/api/failures"
+    | "/api/places"
     | "/guide/$"
     | "/legal/$page"
     | "/modules/$module"
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | "/whats-new"
     | "/.well-known/oauth-cimd"
     | "/api/failures"
+    | "/api/places"
     | "/guide/$"
     | "/legal/$page"
     | "/modules/$module"
@@ -389,6 +401,7 @@ export interface RootRouteChildren {
   WhatsNewRoute: typeof WhatsNewRoute;
   DotwellKnownOauthCimdRoute: typeof DotwellKnownOauthCimdRoute;
   ApiFailuresRoute: typeof ApiFailuresRoute;
+  ApiPlacesRoute: typeof ApiPlacesRoute;
   GuideSplatRoute: typeof GuideSplatRoute;
   LegalPageRoute: typeof LegalPageRoute;
   ModulesModuleRoute: typeof ModulesModuleRoute;
@@ -492,6 +505,13 @@ declare module "@tanstack/react-router" {
       path: "/api/failures";
       fullPath: "/api/failures";
       preLoaderRoute: typeof ApiFailuresRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/api/places": {
+      id: "/api/places";
+      path: "/api/places";
+      fullPath: "/api/places";
+      preLoaderRoute: typeof ApiPlacesRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/guide/$": {
@@ -629,6 +649,7 @@ const rootRouteChildren: RootRouteChildren = {
   WhatsNewRoute: WhatsNewRoute,
   DotwellKnownOauthCimdRoute: DotwellKnownOauthCimdRoute,
   ApiFailuresRoute: ApiFailuresRoute,
+  ApiPlacesRoute: ApiPlacesRoute,
   GuideSplatRoute: GuideSplatRoute,
   LegalPageRoute: LegalPageRoute,
   ModulesModuleRoute: ModulesModuleRoute,

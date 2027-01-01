@@ -22,10 +22,8 @@ import { usualLeaving } from "../usual";
 import { NewsChangeSchema, newsWith } from "./news-changes";
 import { sendToAccounts } from "./send";
 
-/** What reads the news. */
 const newsKey = "news";
 
-/** The news that Accounts keeps, by where Accounts is. */
 const newsAt = onePerSite((accountsSite: string) => {
   const { Client, kept } = studioRpc(
     "studio/News",

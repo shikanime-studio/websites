@@ -42,7 +42,6 @@ export interface Painter<P> {
     readonly mask: () => P;
     readonly people: () => P;
   }) => void;
-  /** What the mask of an overlay covers. */
   readonly cover: (below: P, output: P, index: number) => void;
   /** Where people are, which is the same for every overlay. */
   readonly people: (below: P, output: P) => void;
@@ -79,7 +78,6 @@ interface Named<P> {
   readonly picture: P;
 }
 
-/** One thing that is done to a picture. */
 interface Link<P> {
   /** All that its picture depends on, but for the one before it. */
   readonly made: string;

@@ -51,8 +51,8 @@ when the other device is off.
   the same account, and check that it has a project made of a folder there.
 - **Fade there can't read its folders yet:** open a project on that device, and
   let Fade read its folder.
-- **Your other devices can't find this one:** the warning sign at the top says so
-  on the device that has the photos. Fade keeps trying by itself.
+- **Your other devices can't find this one:** the list of devices says so on
+  the one that has the photos. Fade keeps trying by itself.
 - **No way was found from one network to the other:** some networks, such as those
   of offices, hotels and phone companies, keep devices apart. Put both on the
   same Wi-Fi.

@@ -3,7 +3,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { anyMarks, buildXmp, xmpStyle } from "../../testings/marks";
 import { packetWith, putInPacket, textOfPacket } from "./packet-text";
-import { changed } from "./write-marks";
+import { changed } from "./write-notes";
 import { encodeXmp } from "./write-xmp";
 import { decodeXmp, readXmp } from "./xmp";
 

@@ -18,7 +18,7 @@ pnpm -C apps/fade test:e2e
 
 | To make | Copy |
 | --- | --- |
-| a tool in a panel | `src/components/library/LibraryTool.tsx`, and its line in `src/lib/workspace/own-tools.tsx` |
+| a tool in a panel | `src/components/crop/CropSection.tsx`, and its line in `src/lib/workspace/own-tools.tsx` |
 | an effect with sliders | `packages/effects/own/grain.ts` and its test |
 | a rule about edits | `src/lib/edits/marks.ts` and `src/lib/edits/marks.spec.ts` |
 | a keyboard shortcut | `src/hooks/shortcuts/useShortcut.ts` |
