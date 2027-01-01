@@ -136,7 +136,7 @@ function SplitNode({ split, ...choice }: StepChoice & { split: SplitStep }) {
       id={split.id}
       label={t("change.at", { step: name, change: blend })}
       name={name}
-      mark={<Split aria-hidden className="h-6 w-6 bg-black" />}
+      mark={<Split aria-hidden className="h-6 w-6 bg-black text-white" />}
       visible={split.visible}
     >
       <span className="studio-label truncate">{blend}</span>

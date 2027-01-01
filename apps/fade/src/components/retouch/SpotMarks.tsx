@@ -3,6 +3,7 @@ import type { PlacedShape } from "../../lib/retouch/retouch";
 import { useAtomValue } from "@effect/atom-react";
 import { frameUvOf, pathOf } from "@shikanime-studio/images";
 import { useWords } from "../../i18n/messages";
+import { areMarksShownAtom } from "../../lib/edits/edits-atoms";
 import { shownFramingAtom } from "../../lib/photos/framing-atoms";
 import { onPage } from "../../lib/photos/zoom";
 import { shownHeightAtom, shownPlaceAtom } from "../../lib/photos/zoom-atoms";
@@ -31,12 +32,16 @@ const markOf = (spot: PlacedShape, { onScreen, height }: MarksProps) => ({
   radius: spot.size * height,
 });
 
-/** What each spot covers, and where the selected gets its cover. */
+/**
+ * What each spot covers, and where the selected gets its cover. What the brush
+ * does right now shows also while those are put away.
+ */
 export function SpotMarks() {
   const shown = useAtomValue(shownPlaceAtom);
   const framing = useAtomValue(shownFramingAtom);
   const height = useAtomValue(shownHeightAtom);
   const { size } = useAtomValue(spotToolAtom);
+  const areShown = useAtomValue(areMarksShownAtom);
   if (!shown || !framing) return null;
   const { place, ratio } = shown;
   const onScreen = ({ x, y }: Point): Point => {
@@ -56,7 +61,7 @@ export function SpotMarks() {
         height={place.height}
         radius={size * height}
       />
-      <Spots onScreen={onScreen} height={height} />
+      {areShown && <Spots onScreen={onScreen} height={height} />}
       <Removals onScreen={onScreen} height={height} />
       <Stroke onScreen={onScreen} height={height} />
     </svg>

@@ -1,11 +1,14 @@
 import type { FileItem } from "../../lib/photos/fs";
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { PreviewDialog } from "@shikanime-studio/preview";
+import { useEffect } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useModal } from "../../hooks/useModal";
 import { useWords } from "../../i18n/messages";
+import { editedSizeAtom } from "../../lib/crop/crop-atoms";
 import { isCroppingAtom } from "../../lib/edits/edits-atoms";
+import { isOverWindowAtom } from "../../lib/photos/viewport-atoms";
 import { shownWatermarkAtom } from "../../lib/watermark/watermark-atoms";
 import { PhotoCanvas } from "./PhotoCanvas";
 
@@ -26,20 +29,29 @@ export function WholeWindow({ fileItem, bitmap }: WholeWindowProps) {
   const watermark = useAtomValue(shownWatermarkAtom);
   const { modal, setModal } = useModal();
   const { files, selectedIndex, navigateNext, navigatePrevious } = useGallery();
+  const isOpen = modal === "fullscreen" && !isCropping;
+  const setOverWindow = useAtomSet(isOverWindowAtom);
+  useEffect(() => {
+    setOverWindow(isOpen);
+    return () => setOverWindow(false);
+  }, [isOpen, setOverWindow]);
+  const size = useAtomValue(editedSizeAtom);
   return (
     <PreviewDialog
       label={fileItem.name}
       onClose={() => setModal(undefined)}
       onNext={selectedIndex < files.length - 1 ? navigateNext : undefined}
       onPrevious={selectedIndex > 0 ? navigatePrevious : undefined}
-      open={modal === "fullscreen" && !isCropping}
+      open={isOpen}
     >
       {bitmap ? (
         <PhotoCanvas
           bitmap={bitmap}
           watermark={watermark}
           label={fileItem.name}
-          className="max-h-full max-w-full object-contain"
+          className="h-full w-full object-contain"
+          // No larger than it is, also until it is drawn for the window.
+          style={{ maxWidth: size?.width, maxHeight: size?.height }}
         />
       ) : (
         <StudioLoading label={t("photos.loading")} size="lg" />

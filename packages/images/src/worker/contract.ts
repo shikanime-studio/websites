@@ -95,6 +95,9 @@ export class ImageRpcs extends RpcGroup.make(
       overlays: GraphSchema,
       options: Schema.Struct({
         longEdge: Schema.Finite,
+        within: Schema.optional(Schema.Struct(sides)),
+        finest: Schema.optional(Schema.Finite),
+        quick: Schema.optional(Schema.Boolean),
         view: Schema.optional(ViewSchema),
         histogram: Schema.optional(Schema.Boolean),
         scopes: Schema.optional(Schema.Array(ScopeKindSchema)),
@@ -111,6 +114,7 @@ export class ImageRpcs extends RpcGroup.make(
         top: Schema.Finite,
       }),
       whole: Schema.Struct(sides),
+      isRough: Schema.Boolean,
       histogram: Schema.NullOr(Levels),
       scopes: Schema.NullOr(Cells),
     }),

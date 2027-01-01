@@ -39,18 +39,25 @@ export const withoutFolders = (page: Page) =>
 async function choosePicture(page: Page) {
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser", { timeout: 30_000 }),
-    page.getByRole("button", { name: "Choose photos" }).click(),
+    page.getByRole("menuitem", { name: "Photos" }).click(),
   ]);
   await chooser.setFiles(pathOfPicture);
 }
 
+const opened = /\/project\//;
+const moreFor = /^More for /;
+
+/** The project that was made last, on the page of all of them. */
 async function nameProject(page: Page, title: string) {
-  await page
-    .getByRole("textbox", { name: "Name", exact: true })
-    .fill(title, { timeout: 10_000 });
-  await page
-    .getByRole("button", { name: "Create project" })
-    .click({ timeout: 10_000 });
+  await expect(page).toHaveURL(opened);
+  await page.goto(fade);
+  const quick = { timeout: 10_000 };
+  const last = page.getByRole("article").first();
+  await last.getByRole("button", { name: moreFor }).click(quick);
+  await page.getByRole("menuitem", { name: "Rename" }).click(quick);
+  const name = page.getByRole("textbox", { name: "Name", exact: true });
+  await name.fill(title, quick);
+  await name.press("Enter");
 }
 
 /** Opens a project from the page of all of them. */

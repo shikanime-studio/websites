@@ -4,9 +4,9 @@ import * as fc from "fast-check";
 import { answerForAccounts } from "../testings/accounts";
 import {
   answerFolder,
-  createProject,
+  expectPlace,
   fixture,
-  openMade,
+  newProject,
   openPhoto,
   photo,
 } from "../testings/folder";
@@ -71,17 +71,15 @@ async function computer(browser: Browser, person: Person) {
   const page = await device(browser, person);
   await page.goto("/?new=true");
   await answerFolder(page, "Harbor", [camera]);
-  await page.getByRole("button", { name: "Choose a folder" }).click();
-  await createProject(page);
+  await newProject(page, "Folder");
+  await expectPlace(page, "all");
   return page;
 }
 
 /** The question for another device, in a new project. */
 async function ask(page: Page) {
   await page.goto("/?new=true");
-  await page
-    .getByRole("button", { name: "Choose from another device" })
-    .click();
+  await newProject(page, "Another device");
   return page.getByRole("dialog", { name: "Choose from another device" });
 }
 
@@ -97,8 +95,7 @@ test("a phone opens a folder of the computer, and nobody else can", async ({
   await dialog.getByRole("button", { name: "Harbor" }).click();
   await expect(dialog.getByText("1 file")).toBeVisible();
   await dialog.getByRole("button", { name: "Choose this folder" }).click();
-  await createProject(here);
-  await openMade(here);
+  await expectPlace(here, "all");
   await openPhoto(here);
   await expect(photo(here, camera.name)).toBeVisible();
 

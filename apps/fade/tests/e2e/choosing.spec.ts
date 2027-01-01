@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { listedPhotos } from "../testings/controls";
 import {
@@ -6,6 +6,7 @@ import {
   openPhoto,
   pageTab,
   photo,
+  sourceItem,
   startProject,
   tick,
   withChosen,
@@ -25,10 +26,10 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-async function choose(page: Page, button: string, names: readonly string[]) {
+async function choose(page: Page, key: Locator, names: readonly string[]) {
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser", { timeout: 30_000 }),
-    page.getByRole("button", { name: button }).click(),
+    key.click(),
   ]);
   await chooser.setFiles(names.map(path));
 }
@@ -37,7 +38,11 @@ async function choose(page: Page, button: string, names: readonly string[]) {
 async function add(page: Page, names: readonly string[]) {
   await pageTab(page, "Photos").click();
   await page.getByRole("button", { name: "Add photos" }).click();
-  await choose(page, "Choose photos", names);
+  await choose(
+    page,
+    page.getByRole("button", { name: "Choose photos" }),
+    names,
+  );
   await expect(listedPhotos(page)).toHaveCount(2);
   await openPhoto(page);
 }
@@ -46,8 +51,8 @@ async function add(page: Page, names: readonly string[]) {
 async function start(page: Page, names: readonly string[]) {
   await expect(async () => {
     await page.goto("/?new=true");
-    await choose(page, "Choose photos", names);
-    await startProject(page, "Figures");
+    await choose(page, await sourceItem(page, "Photos"), names);
+    await startProject(page);
     await expect(photo(page, names[0]!)).toBeVisible();
   }).toPass({ timeout: 120_000 });
 }

@@ -2,6 +2,7 @@ import type { DriveFolder, Place } from "../../lib/projects/place";
 import type { Picked } from "../../lib/projects/project-atoms";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomValue } from "@effect/atom-react";
+import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { Effect } from "effect";
 import { useWords } from "../../i18n/messages";
 import { Drives } from "../../lib/drive/drives";
@@ -18,12 +19,12 @@ import {
   wholePlace,
 } from "../../lib/projects/project-atoms";
 import { countPhotos } from "../../lib/projects/projects";
+import { shootDay, shootName } from "../../lib/projects/shoot-name";
 import { useWhy } from "../useWhy";
 
 /** A folder, once it is known that there is something in it. */
 const pickedPlace = (place: Place) =>
   Effect.map(wantedFiles(place), (files): Picked => ({
-    id: crypto.randomUUID(),
     name: place.name,
     count: countPhotos(files),
     additions: wholePlace(place),
@@ -35,6 +36,7 @@ export function usePhotoPicker(onPick: (picked: Picked) => void) {
   const why = useWhy();
   const toast = useToast();
   const drives = useAtomValue(drivesAtom);
+  const tag = formattingTag[useLanguage()];
 
   const fail = (body: string) =>
     Effect.sync(() => {
@@ -64,8 +66,7 @@ export function usePhotoPicker(onPick: (picked: Picked) => void) {
       // Firefox asks the user, and the photos do not wait for the answer.
       yield* Effect.forkDetach(keepStorage);
       yield* hand({
-        id: crypto.randomUUID(),
-        name: t("photos.here"),
+        name: shootName(shootDay(files, Date.now()), tag),
         count: countPhotos(files),
         additions: copiesOf(files),
       });

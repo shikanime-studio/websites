@@ -5,6 +5,7 @@ import { Equal } from "effect";
 import { make, withEquality } from "effect/reactivity/Atom";
 import { filterSteps, layersIn } from "../edits/edit-graph";
 import {
+  hasMaskAtom,
   selectedLayerAtom,
   shownUpToAtom,
   stackAtom,
@@ -13,6 +14,7 @@ import { shownFramingAtom } from "../photos/framing-atoms";
 import { selectedDrawingAtom } from "../photos/gallery-atoms";
 import { editToolAtom } from "../photos/tool-atom";
 import { shownPlaceAtom } from "../photos/zoom-atoms";
+import { spotsAtom } from "../retouch/spots-atom";
 import { workspaceAtom } from "../workspace/workspace-atoms";
 import { hasSteps } from "../workspace/workspaces";
 import { isShaped } from "./shapes";
@@ -46,6 +48,13 @@ export const shownShapesAtom = make((get): ShownShapes => {
     others: steps.filter(({ id }) => id !== chosen),
   };
 }).pipe(withEquality(Equal.equals));
+
+/** Whether there is anything to draw over the photo, or to put away. */
+export const hasMarksAtom = make((get): boolean => {
+  const { chosen, others } = get(shownShapesAtom);
+  const hasSpots = get(editToolAtom) === "heal" && get(spotsAtom).length > 0;
+  return chosen !== null || others.length > 0 || hasSpots || get(hasMaskAtom);
+});
 
 /** How to find places of the photo on the screen; `null` until it is drawn. */
 export const shapeViewAtom = make((get): ShapeView | null => {

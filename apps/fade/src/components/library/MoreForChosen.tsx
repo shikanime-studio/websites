@@ -1,4 +1,5 @@
 import type { OwnAction } from "../../lib/actions/own-actions";
+import type { FileItem } from "../../lib/photos/fs";
 import { MoreMenu } from "@astryxdesign/core/MoreMenu";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -6,6 +7,7 @@ import { CheckCheck, FolderPlus, Replace, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useActionMenu } from "../../hooks/actions/useActionMenu";
 import { useLikeOneMenu } from "../../hooks/edits/useLikeOneMenu";
+import { useProjectOfChosen } from "../../hooks/projects/useProjectOfChosen";
 import { useStartScene } from "../../hooks/scenes/useStartScene";
 import { useWords } from "../../i18n/messages";
 import { planActionAtom } from "../../lib/actions/run-action";
@@ -20,7 +22,6 @@ import { openedProjectAtom } from "../../lib/projects/project-atoms";
 import { matchAtom } from "../../lib/shoot/match-atoms";
 import { openPlaceAtom } from "../../lib/ui-atoms";
 import { ActionPreview } from "../actions/ActionPreview";
-import { ProjectOfChosen } from "../projects/ProjectOfChosen";
 import { RemovePhotos } from "../projects/RemovePhotos";
 
 const Divider = { type: "divider" } as const;
@@ -43,12 +44,17 @@ function useChoosing() {
 }
 
 /** What the photos become. */
-function useDoing(count: number, onProject: () => void) {
+function useDoing(files: readonly FileItem[]) {
   const t = useWords();
+  const project = useProjectOfChosen(files);
   return [
     {
-      ...{ label: t("project.newOf", { count }), icon: FolderPlus },
-      run: onProject,
+      ...{
+        label: t("project.newOf", { count: files.length }),
+        icon: FolderPlus,
+      },
+      isDisabled: project.isMaking,
+      run: project.make,
     },
   ];
 }
@@ -70,9 +76,7 @@ function useRemoving(count: number, onRemove: () => void) {
 export function MoreForChosen() {
   const t = useWords();
   const files = useAtomValue(tickedFilesAtom);
-  const [asking, setAsking] = useState<"nothing" | "project" | "remove">(
-    "nothing",
-  );
+  const [asking, setAsking] = useState<"nothing" | "remove">("nothing");
   const stop = () => setAsking("nothing");
   const [started, setStarted] = useState<OwnAction | null>(null);
   const plan = useAtomSet(planActionAtom);
@@ -85,7 +89,7 @@ export function MoreForChosen() {
   const isBusy = useAtomValue(isChangingAllAtom) || isMatching;
   const choosing = useChoosing();
   const startScene = useStartScene();
-  const doing = useDoing(files.length, () => setAsking("project"));
+  const doing = useDoing(files);
   const removing = useRemoving(files.length, () => setAsking("remove"));
   return (
     <>
@@ -105,11 +109,6 @@ export function MoreForChosen() {
           ...(actions.length > 0 ? [...menuOf(actions), Divider] : []),
           ...menuOf([removing]),
         ]}
-      />
-      <ProjectOfChosen
-        files={files}
-        isOpen={asking === "project"}
-        onClose={stop}
       />
       <RemovePhotos files={files} isOpen={asking === "remove"} onClose={stop} />
       <ActionPreview action={started} onClose={() => setStarted(null)} />
