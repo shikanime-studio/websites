@@ -55,8 +55,8 @@ camera, as each camera has colors of its own.
 
 - **On the card of the camera.** Fade never deletes anything there.
 - **In this browser**, as with **Choose photos**. They take up room on your
-  computer. If there is none left, the warning sign at the top says so, and the
-  photos wait on your computer until Fade can take them.
+  computer. If there is none left, a label above the photos says so, and they
+  wait on your computer until Fade can take them.
 
 ## What your photos are called
 

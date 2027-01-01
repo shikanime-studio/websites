@@ -18,8 +18,7 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./reported-failure` | `testReportedFailure`                                              | `tests/e2e`                             |
 | `./picture-run`      | `pictureRun`                                                       | `playwright.pictures.config.ts`         |
 | `./playwright`       | `offlineBrowserTests`                                              | `playwright.offline.config.ts`          |
-| `./offline-tests`    | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline`            | tests in `tests/offline`                |
-| `./attention`        | `warningSign`, `trouble`, `troubleWith`                            | tests of what is wrong                  |
+| `./offline-tests`    | `opensOffline`, `saysWhenOffline`, `connectionGone`, `refusedChange`, `visit`, `goOffline` | tests in `tests/offline`                |
 | `./phone-page`       | `testOnPhones`, `expectSameNavbar`, `phone`                        | `tests/e2e/phone.spec.ts`               |
 | `./accessible-page` | `testAccessible`, `expectAccessible`, `expectKeyboard` | `tests/e2e`, for windows and pages behind a sign-in |
 | `./steady-page`      | `expectSteady`                                                     | `tests/e2e`, for pages behind a sign-in |

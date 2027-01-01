@@ -3,7 +3,6 @@ import {
   StudioApps,
   StudioMark,
   StudioSearchKey,
-  StudioSearchLine,
   StudioSkip,
 } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
@@ -40,9 +39,7 @@ export function SiteHeader({
               <StudioMark app="Docs" size={24} />
             </RouterLink>
           </Tooltip>
-          <StudioApps current="Docs">
-            <StudioSearchLine {...search} />
-          </StudioApps>
+          <StudioApps current="Docs" />
         </div>
         <nav aria-label="Main" className="studio-header__links">
           {sections.map(({ path, label }) => (

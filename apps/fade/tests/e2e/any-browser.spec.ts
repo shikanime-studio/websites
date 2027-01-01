@@ -4,7 +4,6 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
-import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { FakeDrive } from "../testings/drive";
 import {
   fixture,
@@ -14,6 +13,11 @@ import {
   startProject,
   toAllPhotos,
 } from "../testings/folder";
+import {
+  anyTrouble,
+  expectNotWarned,
+  expectWarned,
+} from "../testings/troubles";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no
@@ -115,8 +119,11 @@ test(
   { tag: "@phone" },
   async ({ page }) => {
     await isDrawn(page, first);
-    await expect(await troubleWith(page, broken)).toContainText("no WebGPU");
-    await page.keyboard.press("Escape");
+    const color = page
+      .getByRole("navigation", { name: "Workspaces" })
+      .getByRole("button", { name: "Color", exact: true })
+      .or(page.getByRole("tab", { name: "Edit", exact: true }));
+    await expect(color).toHaveAccessibleDescription(/no WebGPU/);
     await page.keyboard.press("ArrowRight");
     await isDrawn(page, second);
 
@@ -172,21 +179,19 @@ test("what this browser can't do is there, but off, with the reason", async ({
   );
 });
 
-test("what won't work is said by one sign, with what to do", async ({
+test("what won't work is on the title of its tile, with what to do", async ({
   page,
 }) => {
-  const told = await troubleWith(page, broken);
-  await expect(told).toContainText(/has no WebGPU.*use Chrome/);
-  // What works is not in the list, and nor is what has another way.
-  await expect(warningSign(page)).toHaveAccessibleName("Needs attention: 1");
-  await page.keyboard.press("Escape");
-  await expect(told).toBeHidden();
+  await expectWarned(page, "Edit", /has no WebGPU.*use Chrome/);
+  // What works has no sign, and the greyed tools say the rest by themselves.
+  await expectNotWarned(page, "Export");
+  await expect(anyTrouble(page)).toHaveCount(0);
 
-  // It goes on for as long as it is so, once for all that is greyed.
+  // It goes on for as long as it is so.
   await page.reload();
   await isDrawn(page, first);
   await expect(page.getByText("Not in this browser").first()).toBeVisible();
-  await expect(warningSign(page)).toHaveAccessibleName("Needs attention: 1");
+  await expectWarned(page, "Edit", /has no WebGPU/);
 
   // For who helps, the report says it for every feature.
   // Only some browsers can watch a folder.
