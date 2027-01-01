@@ -6,6 +6,7 @@ import { ModuleSettingsSchema } from "@shikanime-studio/images";
 import { Schema } from "effect";
 import { keepAlive, kvs, runtime, writable } from "effect/reactivity/Atom";
 import { PeopleEditSchema } from "../edits/edit-graph";
+import { agreedAtom } from "../kept/kept-agreed";
 
 /** Settings with a name, to put on any photo. */
 export const PresetSchema = Schema.Struct({
@@ -81,6 +82,8 @@ export type PresetAction =
     }
   | { readonly _tag: "delete"; readonly id: string }
   | { readonly _tag: "rename"; readonly id: string; readonly name: string }
+  /** From another device, under the same id, in place of one that is here. */
+  | { readonly _tag: "take"; readonly preset: Preset }
   /** Adds a preset of the marketplace, or its next version in place of it. */
   | { readonly _tag: "install"; readonly preset: FromMarketplace };
 
@@ -105,7 +108,19 @@ export const presetsAtom = writable(
   (get) => get(storedPresetsAtom),
   (ctx, action: PresetAction) => {
     const presets = ctx.get(storedPresetsAtom);
+    if (action._tag === "take") {
+      const { preset } = action;
+      const isHere = presets.some(({ id }) => id === preset.id);
+      ctx.set(
+        storedPresetsAtom,
+        isHere
+          ? presets.map((one) => (one.id === preset.id ? preset : one))
+          : [...presets, preset],
+      );
+      return;
+    }
     if (action._tag === "delete") {
+      ctx.set(agreedAtom, { _tag: "deleted", key: presetSwitch(action) });
       const others = presets.filter(({ id }) => id !== action.id);
       ctx.set(storedPresetsAtom, others);
       return;

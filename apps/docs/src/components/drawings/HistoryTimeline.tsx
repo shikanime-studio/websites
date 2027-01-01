@@ -21,10 +21,10 @@ const milestones: readonly Milestone[] = [
     what: "Music videos, a fanzine and a web radio about anime.",
   },
   {
-    date: "2018",
-    when: "2018",
-    name: "The cube",
-    what: "The logo of today, and a name in Japanese.",
+    date: "2014",
+    when: "2014",
+    name: "The cube and the teams",
+    what: "The logo of today, a name in Japanese, and teams in League of Legends.",
   },
   {
     date: "2022",

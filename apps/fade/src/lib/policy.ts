@@ -12,8 +12,8 @@ const restPolicy = Config.all({
   sidecars: Settings.span("VITE_SIDECARS_REST", "5 seconds"),
   /** Whoever is typing pauses this long now and then. */
   typing: Settings.span("VITE_TYPING_REST", "400 millis"),
-  /** Whoever writes an effect pauses this long before it is sent. */
-  effects: Settings.span("VITE_EFFECTS_REST", "2 seconds"),
+  /** Whoever writes an effect pauses this long before it goes to Boites. */
+  modules: Settings.span("VITE_MODULES_REST", "2 seconds"),
   /** Several changes of a project in a row go to Boites together. */
   box: Settings.span("VITE_BOX_REST", "1 second"),
   /** Where someone is in a project is kept, once they stay there. */
@@ -32,6 +32,8 @@ const restPolicy = Config.all({
   step: Settings.span("VITE_STEP_REST", "200 millis"),
   /** Most drawings are done by then, and a sign for each would flicker. */
   drawing: Settings.span("VITE_DRAWING_REST", "200 millis"),
+  /** A panel that is pulled at changes the size of the photo all the time. */
+  room: Settings.span("VITE_ROOM_REST", "150 millis"),
   /** How long a finger stays before it means more than a tap. */
   finger: Settings.span("VITE_FINGER_REST", "450 millis"),
   /** The search gives the focus back as it closes. What it found comes after. */
@@ -44,8 +46,8 @@ const restPolicy = Config.all({
 const roundPolicy = Config.all({
   /** For what others did in a project. */
   box: Settings.span("VITE_BOX_ROUND", "30 seconds"),
-  /** For effects of other devices. New ones are rare. */
-  effects: Settings.span("VITE_EFFECTS_ROUND", "5 minutes"),
+  /** For modules of other devices. New ones are rare. */
+  modules: Settings.span("VITE_MODULES_ROUND", "5 minutes"),
   /** Files that could not be sent are tried again. */
   waiting: Settings.span("VITE_WAITING_ROUND", "30 seconds"),
   /** For devices that were opened in the meantime. */
@@ -100,16 +102,26 @@ const withinPolicy = Config.all({
 
 /** The longest side of pictures that Fade makes of a photo, in pixels. */
 const edgePolicy = Config.all({
-  /** A square of 80 pixels, or a third of a phone, on dense screens too. */
-  thumbnail: Settings.size("VITE_THUMBNAIL_EDGE", 240),
+  /**
+   * Of the page, and as many more as the screen has for each: a square in the
+   * grid of photos, which a photo fills with its short side.
+   */
+  thumbnail: Settings.size("VITE_THUMBNAIL_EDGE", 330),
+  /**
+   * How large effects are drawn that go by pixels, before they are made as small
+   * as they show. Never larger than the photo is, so this is as in a file.
+   */
+  finest: Settings.size("VITE_FINEST_EDGE", 16_384),
+  /** The same for the many small pictures of one photo, after each edit. */
+  finestSmall: Settings.size("VITE_FINEST_SMALL_EDGE", 2048),
   /** The photo on screen where it can't be drawn. */
   plain: Settings.size("VITE_PLAIN_EDGE", 2048),
   /** As large as a screen shows it, where a whole photo would be too much. */
   small: Settings.size("VITE_SMALL_EDGE", 1024),
   /** What a step does. Small enough to be drawn in between frames. */
-  step: Settings.size("VITE_STEP_EDGE", 160),
-  /** A third of a phone, on dense screens too. */
-  preset: Settings.size("VITE_PRESET_EDGE", 400),
+  step: Settings.size("VITE_STEP_EDGE", 216),
+  /** A third of a phone, in pixels of the page like a thumbnail. */
+  preset: Settings.size("VITE_PRESET_EDGE", 210),
   /** Photos in a row, before and after what is planned. */
   planned: Settings.size("VITE_PLANNED_EDGE", 480),
   /** As wide as a card, or the page of a module, has room for. */

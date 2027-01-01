@@ -18,6 +18,7 @@ import { searchOf } from "../../lib/workspace/workspaces";
 import { EffectPicture } from "../effects/EffectPicture";
 import { ChangeEffect } from "../making/ChangeEffect";
 import { KeymapKeys } from "../shortcuts/KeymapKeys";
+import { AddStep } from "./AddStep";
 import { ModuleAbout } from "./ModuleAbout";
 import { ModuleFrame } from "./ModuleFrame";
 import { ModuleSwitch } from "./ModuleSwitch";
@@ -132,6 +133,7 @@ function Heading({ shown, isUnreviewed }: Omit<ShownProps, "asked">) {
           {isUnreviewed && (
             <Badge label={t("market.unreviewed")} variant="warning" />
           )}
+          <AddStep shown={shown} />
           <ModuleSwitch shown={shown} />
         </div>
       }

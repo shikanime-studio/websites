@@ -39,6 +39,7 @@ import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
 import hand from "../../whats-new/images/hand.webp";
+import keptModules from "../../whats-new/images/kept-modules.webp";
 import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
@@ -46,6 +47,7 @@ import onePage from "../../whats-new/images/one-page.webp";
 import overlays from "../../whats-new/images/overlays.webp";
 import panelWarning from "../../whats-new/images/panel-warning.webp";
 import photoDetails from "../../whats-new/images/photo-details.webp";
+import sameEverywhere from "../../whats-new/images/same-everywhere.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import smallPictures from "../../whats-new/images/small-pictures.webp";
@@ -121,6 +123,31 @@ export const changes: readonly Change[] = [
       ja: {
         title: "しわ、モアレ、首のしわ、赤目",
         text: "「ステップを追加」を押します。「コスプレ」では、服や背景のしわをやわらげ、細かい布の偽の色も抑えます。「人物をレタッチ」では、首のしわをやわらげ、フラッシュによる赤目を補正します。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    picture: {
+      src: keptModules,
+      alt: {
+        en: "Modules that someone added, one synced and two on this device.",
+        fr: "Des modules ajoutés, l'un synchronisé et deux sur cet appareil.",
+        ja: "追加したモジュール。1 つは同期済みで、2 つはこの端末にあります。",
+      },
+    },
+    words: {
+      en: {
+        title: "Try a module at once, and sync those you like",
+        text: "Press the key beside the switch of a module to add it to your photo as a step. What you add stays on your device. To have an effect, preset, action or panel on your other devices too, turn on Sync with Boites on its page.",
+      },
+      fr: {
+        title: "Essayez un module, et synchronisez ceux qui vous plaisent",
+        text: "Appuyez sur la touche à côté de l'interrupteur d'un module pour l'ajouter à votre photo comme étape. Vos ajouts restent sur votre appareil. Pour avoir un effet, un préréglage, une action ou un panneau sur vos autres appareils, activez Synchroniser avec Boites sur sa page.",
+      },
+      ja: {
+        title: "モジュールをすぐに試し、気に入ったものを同期",
+        text: "モジュールのスイッチの横のボタンを押すと、写真にステップとして追加されます。追加したものはこの端末に保存されます。効果、プリセット、アクション、パネルをほかの端末でも使うには、そのページで「Boites と同期」をオンにします。",
       },
     },
   },
@@ -247,6 +274,31 @@ export const changes: readonly Change[] = [
       ja: {
         title: "ボタンの名前がボタンの真上に出ます",
         text: "一部のブラウザーで、写真の上のバーにあるボタンの名前がずれて表示されていました。正しい位置に戻りました。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "What you see is what you export",
+        text: "Pixel sort, grain and sharpening looked stronger in a small window, and stronger still on the small pictures. Now a photo looks the same at any size as in the file you export. The small pictures are sharp too.",
+      },
+      fr: {
+        title: "Ce que vous voyez est ce que vous exportez",
+        text: "Le tri de pixels, le grain et la netteté semblaient plus forts dans une petite fenêtre, et plus encore sur les petites images. Une photo a maintenant le même aspect à toutes les tailles que dans le fichier exporté. Les petites images sont nettes, elles aussi.",
+      },
+      ja: {
+        title: "見たままに書き出し",
+        text: "ピクセルソート、粒子、シャープは、小さなウィンドウや小さな写真では強く見えていました。これからは、どの大きさでも書き出したファイルと同じ見た目になります。小さな写真もくっきり表示されます。",
+      },
+    },
+    picture: {
+      src: sameEverywhere,
+      alt: {
+        en: "A photo with sorted pixels, and its step with the same look",
+        fr: "Une photo aux pixels triés, et son étape avec le même aspect",
+        ja: "ピクセルソートをかけた写真と、同じ見た目のステップ",
       },
     },
   },

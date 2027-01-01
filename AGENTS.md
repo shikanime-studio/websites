@@ -100,7 +100,7 @@ start.
 - Never delete `pnpm-lock.yaml`. Use `pnpm install --no-frozen-lockfile`.
 - Never turn off a lint rule, or skip or weaken a test, to get past it.
 - Never touch the live site or its data: no `deploy`, no `upload`, no
-  `db:migrate:remote`, no `--remote`, no push to `main` or `live`.
+  `db:migrate:remote`, no `--remote`, no push to `main` or `release-unstable`.
 - Never write a secret, or the name, address or file of a real person, in the
   code, a test or a commit. This repository is public.
 - Never add a dependency, a service or a cost without asking.

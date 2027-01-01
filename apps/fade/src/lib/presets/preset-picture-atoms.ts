@@ -10,6 +10,7 @@ import { activeEditsAtom, stackAtom } from "../edits/edits-atoms";
 import { withPreset } from "../edits/preset-step";
 import { openPhotoAtom } from "../photos/photo-atoms";
 import { engineRuntime } from "../photos/photo-engine";
+import { onThisScreen } from "../photos/viewport-atoms";
 import { drawnWithAtom } from "../plugins/plugin-atoms";
 import { presetListAtom } from "./preset-atoms";
 
@@ -42,7 +43,7 @@ const picturesOf = (item: FileItem) =>
         const overlays = get(drawnFor(id));
         const activeKey = get(activeKeyAtom);
         const options = {
-          longEdge: PAGE_POLICY.edge.preset,
+          longEdge: onThisScreen(PAGE_POLICY.edge.preset),
           ...get(drawnWithAtom),
         };
         const { photo, key } = yield* get.result(openPhotoAtom(item));
@@ -76,7 +77,7 @@ export const lookOnAtom = (item: FileItem, look: PresetLook) =>
       // This one waits for the people in it.
       const { photo } = yield* get.result(openPhotoAtom(item));
       const options = {
-        longEdge: PAGE_POLICY.edge.preset,
+        longEdge: onThisScreen(PAGE_POLICY.edge.preset),
         ...get(drawnWithAtom),
       };
       const drawn = (look: PresetLook | null) => {

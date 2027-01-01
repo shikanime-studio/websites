@@ -50,7 +50,6 @@ const Needs: Readonly<Record<string, string>> = {
   "New richness": "Recolor",
   Richness: "Makeup",
   Depth: "Makeup",
-  "Crease size": "Softer creases",
   "Strand thickness": "Fewer loose strands",
   "Shine width": "Less wig shine",
   "Color in the shine": "Less wig shine",
@@ -166,10 +165,15 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
   }
 }
 
-/** What the group with each of them is called. */
-const GroupNames = {
-  ...{ library: "Library", frame: "Crop", color: "Color", people: "People" },
-  ...{ retouch: "Repair", effects: "Effects", export: "Export" },
+/** What each place is called. */
+const Names = {
+  frame: "Crop",
+  color: "Color",
+  people: "People",
+  retouch: "Repair",
+  effects: "Effects",
+  library: "Library",
+  export: "Export",
 } as const satisfies Record<(typeof Workspaces)[number], Workspace>;
 
 for (const workspace of Workspaces) {
@@ -189,7 +193,7 @@ for (const workspace of Workspaces) {
             ? await (plugin.of === "faces" ? drawnPeople : drawnBodies)(page)
             : colorChart;
       await openFolder(page, [file]);
-      await enter(page, GroupNames[workspace]);
+      await enter(page, Names[workspace]);
       await moves(page, file.name, plugin);
     });
   }

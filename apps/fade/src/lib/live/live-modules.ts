@@ -10,6 +10,7 @@ import {
   withEquality,
   writable,
 } from "effect/reactivity/Atom";
+import { agreedAtom } from "../kept/kept-agreed";
 import { pluginsOffAtom } from "../plugins/off-atoms";
 import { switchPluginAtom } from "../plugins/switch-atoms";
 import { sameItems } from "../same-items";
@@ -19,14 +20,14 @@ import { sameItems } from "../same-items";
  * this browser, with what the person allowed them and what they keep themselves.
  */
 
-const Live = Schema.Struct({
+export const LiveSchema = Schema.Struct({
   source: Schema.String,
   /** What it said of itself when it was added. */
   declaration: Declaration.Declaration,
   /** Not there for one that a person opened. */
   madeBy: Schema.optionalKey(Schema.Literal("assistant")),
 });
-export type LiveModule = typeof Live.Type;
+export type LiveModule = typeof LiveSchema.Type;
 
 export const idOf = ({ declaration }: LiveModule): string => declaration.id;
 
@@ -38,7 +39,7 @@ const storage = runtime(BrowserKeyValueStore.layerLocalStorage);
 const storedAtom = keepAlive(
   kvs({
     ...{ runtime: storage, key: "fade-live-modules" },
-    schema: Schema.Array(Live),
+    schema: Schema.Array(LiveSchema),
     defaultValue: (): ReadonlyArray<LiveModule> => [],
   }),
 );
@@ -87,7 +88,8 @@ export const withLive = (
     ? all.map((one) => (idOf(one) === idOf(live) ? live : one))
     : [...all, live];
 
-export const addLiveAtom = writable(
+/** The same for one of another device, which doesn't switch it on. */
+export const replaceLiveAtom = writable(
   () => null,
   (ctx, live: LiveModule) => {
     const before = ctx.get(storedAtom).find((one) => idOf(one) === idOf(live));
@@ -96,6 +98,13 @@ export const addLiveAtom = writable(
       ctx.set(allowedAtom, Record.remove(ctx.get(allowedAtom), idOf(live)));
     }
     ctx.set(storedAtom, withLive(ctx.get(storedAtom), live));
+  },
+);
+
+export const addLiveAtom = writable(
+  () => null,
+  (ctx, live: LiveModule) => {
+    ctx.set(replaceLiveAtom, live);
     // One that was off when it was deleted would stay off for no reason.
     ctx.set(switchPluginAtom, { id: liveSwitch(idOf(live)), isOn: true });
   },
@@ -105,6 +114,7 @@ export const addLiveAtom = writable(
 export const forgetLiveAtom = writable(
   () => null,
   (ctx, id: string) => {
+    ctx.set(agreedAtom, { _tag: "deleted", key: liveSwitch(id) });
     ctx.set(
       storedAtom,
       ctx.get(storedAtom).filter((live) => idOf(live) !== id),
