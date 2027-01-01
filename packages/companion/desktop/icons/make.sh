@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
-# Makes the icons of a Mac from the drawings, with `rsvg-convert` of librsvg.
-# Apple draws the corners and the room around an icon into it, which the others
-# don't. What stands in the menu bar is black only, as the Mac colors it, and has
-# no fine lines.
+# Makes the icons of the app from the drawings, with `rsvg-convert` of librsvg.
+# Apple draws the corners and the room around an icon into it, which Windows and
+# Linux don't. What stands in the menu bar is black only, as the Mac colors it,
+# and has wider gaps, as it is small.
 set -euo pipefail
 
 cd "$(dirname "$0")"
 made=$(mktemp -d)
 trap 'rm -r "$made"' EXIT
 
-rsvg-convert --width 1024 --output "$made/mac.png" mac.svg
-npx --yes @tauri-apps/cli@2.13.1 icon --output "$made" "$made/mac.png"
-cp "$made/icon.icns" .
+draw() {
+  rsvg-convert --width 1024 --output "$made/$1.png" "$1.svg"
+  npx --yes @tauri-apps/cli@2.13.1 icon --output "$made/$1" "$made/$1.png"
+}
+
+draw mac
+cp "$made/mac/icon.icns" .
+draw icon
+cp "$made/icon/icon.ico" "$made/icon/icon.png" .
 rsvg-convert --height 36 --output menu.png menu.svg

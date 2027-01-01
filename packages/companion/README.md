@@ -139,8 +139,11 @@ On a Mac it follows [Apple's guidelines for the menu
 bar](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar):
 a shape without a color, which the system makes light or dark, no icon in the
 Dock, and the words that Mac apps use, such as **Open at Login**. `words.rs` has
-those beside the ones for other systems. `icons/make.sh` makes the icons of a
-Mac from the drawings next to it.
+those beside the ones for other systems.
+
+`icons/make.sh` makes the icons of every system from the drawings next to it,
+which show the `companion` mark of
+[`design`](../design/src/marks.ts).
 
 ```sh
 cd packages/companion
