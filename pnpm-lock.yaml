@@ -1105,6 +1105,9 @@ importers:
       '@shikanime-studio/platform':
         specifier: workspace:*
         version: link:../../packages/platform
+      '@shikanime-studio/preview':
+        specifier: workspace:*
+        version: link:../../packages/preview
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -2035,10 +2038,16 @@ importers:
       '@earendil-works/pi-ai':
         specifier: catalog:runtime
         version: 1.12.0(@smithy/signature-v4@5.8.0)(google-auth-library@10.9.1)(undici@7.30.1)(ws@8.23.1)(zod@4.6.7)
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../std
       effect:
         specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
+      '@effect/platform-browser':
+        specifier: catalog:runtime
+        version: 4.1.2(effect@4.1.2)
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../config

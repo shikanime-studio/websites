@@ -9,6 +9,8 @@
     "./answers": "./src/answers.ts",
     "./boites": "./src/apps/boites.ts",
     "./fade": "./src/apps/fade.ts",
+    "./fade-commands": "./src/apps/fade-commands.json",
+    "./input-schema": "./src/input-schema.ts",
     "./reiya": "./src/apps/reiya.ts",
     "./sorties": "./src/apps/sorties.ts",
     "./testings/*": "./src/testings/*.ts",

@@ -38,6 +38,7 @@ and answer for the API when they send some.
 | `VITE_ACCOUNTS_SITE`     | build, optional                | the address of Accounts                                        |
 | `VITE_BOITES_SITE`       | build, optional                | the address of Boites, whose files people can send             |
 | `VITE_FADE_SITE`         | build, optional                | the address of Fade, which takes in the photos behind a link |
+| `VITE_SORTIES_SITE`      | build, optional                | the address of Sorties, which shows the files of a sortie |
 
 The limits of one transfer are constants in
 `packages/transfert-sdk/src/transfer.ts`. What a person may keep behind links

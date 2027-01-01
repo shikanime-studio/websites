@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { ModelFailed } from "../../model";
-import { Description } from "../../tool";
+import { Description, Picture } from "../../tool";
 
 /** What both sides send each other inside of ACP's own messages. */
 
@@ -12,9 +12,14 @@ export const TextPart = Schema.Struct({
   text: Schema.String,
 });
 
+export const PicturePart = Schema.Struct({
+  type: Schema.Literal("image"),
+  ...Picture.fields,
+});
+
 /** What a tool says, as MCP has it. */
 export const ToolAnswer = Schema.Struct({
-  content: Schema.Array(TextPart),
+  content: Schema.Array(Schema.Union([TextPart, PicturePart])),
   isError: Schema.optionalKey(Schema.Boolean),
 });
 export type ToolAnswer = typeof ToolAnswer.Type;

@@ -25,6 +25,15 @@ export default function Example() {
           <Button label="Curves" />
         </div>
       </StudioOff>
+      <StudioOff
+        reason={{
+          label: "Signed out",
+          what: "Sending needs an account.",
+          remedy: <Button label="Sign in" size="sm" variant="secondary" />,
+        }}
+      >
+        {(off) => <Button {...off} label="Send" />}
+      </StudioOff>
     </div>
   );
 }

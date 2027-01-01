@@ -1,5 +1,5 @@
 import type { AddedEffect } from "@shikanime-studio/images";
-import type { Ending } from "../ask/asked";
+import type { Ending } from "../ask/chat";
 import type { Module } from "../plugins/modules";
 import type { Tried, Values } from "../plugins/tried";
 import type { Credit } from "./credit";

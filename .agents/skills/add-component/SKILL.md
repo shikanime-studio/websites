@@ -47,10 +47,10 @@ before it changes something, `OwnLinks.tsx` beside it is a list.
 | a text                       | `Text` or `Heading` of Astryx, not a `<p>` with classes |
 | a button with only an icon   | `StudioIconButton`, with a `label`                |
 | a button that waits for something | `StudioActionButton`, or `isLoading` if it goes once done |
-| something that can't be used | show it greyed, with `StudioOff` or `useOnlineOnly` |
+| something that can't be used | name what it needs, with `Needing` of the app: `connection`, `signIn`, … In a row or a menu, `useOnlineOnly` |
 | a link out of the app        | `StudioLeavingLink`, `StudioLeavingButton`        |
 | a picture, or a face         | `StudioPicture`, `StudioAvatar`                   |
-| "loading"                    | `StudioContentLoading`                            |
+| something that is read first | `Loaded` for one atom, `Part` around what suspends |
 | a question mark that explains | `StudioExplain`                                  |
 | the frame of a page          | `PageShell`, `StudioPageHeader`, `StudioPath`     |
 | a color, a gap, a radius     | a token of the theme, never a value of your own   |

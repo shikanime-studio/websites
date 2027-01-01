@@ -1,7 +1,8 @@
 # @shikanime-studio/preview
 
 Shows any file: photos, RAW or not, video, sound, PDF and text. A file that
-cannot be shown gets an icon and says so. Fade and Transfert both use it.
+cannot be shown gets an icon and says so. Boites, Fade, Sorties and Transfert
+use it.
 
 ```tsx
 import { FileThumbnail, PreviewGallery } from "@shikanime-studio/preview";

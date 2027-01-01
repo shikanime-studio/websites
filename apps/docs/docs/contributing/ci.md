@@ -53,10 +53,10 @@ Skaffold is only in `machines` and `manifests`. Elsewhere it differs a little:
 
 - **`manifests`** also validates its files on every pull request, drafts
   included, and again in the queue.
-- **`devlib` and `dotfiles`** build their packages on pull requests too. Their
-  queue waits only for the checks, so `main` often builds once more.
+- **`devlib` and `dotfiles`** build their packages on pull requests too.
 - **`websites`** has no merge queue. Everything runs on the pull request, and a
-  new push stops the run before it. `main` runs a part of it again.
+  new push stops the run before it. `main` runs it again, but for the tests of
+  an app that passed there before with the same sources.
 
 > **Note:** A green pull request in `machines` means that every NixOS machine
 > can be worked out, not that it builds. The merge queue builds them, with the
@@ -91,9 +91,8 @@ flowchart TB
 
 | Repository            | Required checks                                                        |
 | --------------------- | ---------------------------------------------------------------------- |
-| `machines`, `skills`  | `Checks` on both systems, and `Integration`                            |
+| `devlib`, `dotfiles`, `machines`, `skills` | `Checks` on both systems, and `Integration` |
 | `manifests`           | `Validate`, and `Integration`                                          |
-| `devlib`, `dotfiles`  | `Checks` on both systems                                               |
 | `websites`            | `Build`, `Build (Workspace)` and `Result` of the browser tests          |
 
 A check that isn't in the list can fail without holding the merge back. Read all
@@ -117,8 +116,8 @@ out one that fails.
 
 ## What a job may use
 
-The code of a pull request isn't trusted yet, so in `shikanime-labs` its jobs
-get no secrets. GitHub's environments decide this, not the workflow:
+The code of a pull request isn't trusted yet, so its jobs get no secrets.
+GitHub's environments decide this, not the workflow:
 
 | Environment | Used by                                            | Has secrets |
 | ----------- | -------------------------------------------------- | ----------- |

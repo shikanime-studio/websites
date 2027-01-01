@@ -44,7 +44,9 @@ some 65 kB: load it with `import()` once it is needed.
 | `OwnKey`       | a model at a provider where the person signed in          |
 | `PictureModel` | a model there that changes a picture                       |
 | `SignIn`       | signing in there, which gives a key with nothing to copy  |
+| `Skill`        | what a model can read up on when it needs it              |
 | `Conversation` | asks one thing after another, and tells what happens      |
+| `worker`       | runs the loop in a web worker                             |
 
 ## What holds everywhere
 
@@ -57,6 +59,48 @@ some 65 kB: load it with `import()` once it is needed.
 
 `conversation.spec.ts`, `built-in-model.spec.ts` and `own-key.spec.ts` check these
 over generated conversations.
+
+## Words and pictures
+
+`Said` comes in pieces as the model writes them. Pieces with the same `message`
+belong together. `ask` takes `pictures` beside the text, and a tool can answer
+with `{ text, pictures }`. `seesPictures` of a `BuiltInModel` and of a model in
+`OwnKey.models` says whether it can look at them. Leave them out for one that
+can't.
+
+## Skills
+
+A skill is a file `SKILL.md` of the open standard [Agent
+Skills](https://agentskills.io): a name, a description, and instructions. The
+model is told the first two of each skill, and reads the rest with a tool once it
+needs it. So many skills take little room.
+
+```ts
+const skills = [portrait, ...Option.toArray(Skill.read(text))];
+const tools = [light, Skill.tool(skills)];
+const instructions = `You edit photos.\n${Skill.told(skills)}`;
+```
+
+Only the head's `name` and `description` are read. Scripts and other files of a
+skill are not.
+
+## In a web worker
+
+```ts
+// thinking.worker.ts
+import { layer } from "@shikanime-studio/harness/worker";
+
+Effect.runFork(Layer.launch(layer()));
+
+// The page
+const address = new URL("./thinking.worker.ts", import.meta.url);
+const spawn = () => new Worker(address, { type: "module" });
+yield* Conversation.make({ model, instructions, tools, spawn });
+```
+
+With `spawn`, a model at a provider is asked from a worker, and the page doesn't
+load Pi. The tools still run in the page. The model of Chrome isn't there in
+workers, so a conversation with it stays in the page.
 
 ## Signing in at a provider
 
@@ -87,7 +131,7 @@ const model: OwnKey.OwnKey = { ...access, model: first.id };
 const { ask } = yield* Conversation.make({ model, instructions, tools });
 ```
 
-The page talks to the provider itself, through Pi, whose list of models is
+The browser talks to the provider itself, through Pi, whose list of models is
 loaded with the first conversation. Any model of the provider works, also one
 that Pi does not know yet. `OwnKey.providers` has a few for when there is no
 list. An `Access` is hidden when it is printed or logged, but not when it is
@@ -127,5 +171,5 @@ ACP itself is stable. Reaching the tools of the page through it (MCP over ACP) i
 not, and comes from the `unstable` part of its SDK. Only `src/internal/acp` knows
 of that.
 
-Both ends run in the page and talk through streams. For a server, the end in
-`harness-side.ts` moves there, and the streams become a connection.
+Both ends talk through streams, in the page or to a worker. For a server, the end
+in `harness-side.ts` moves there, and the streams become a connection.

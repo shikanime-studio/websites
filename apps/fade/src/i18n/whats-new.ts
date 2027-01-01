@@ -22,6 +22,8 @@ import several from "../../guide/images/several.webp";
 import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
 import watermark from "../../guide/images/watermark.webp";
+import askChat from "../../whats-new/images/ask-chat.webp";
+import askSkills from "../../whats-new/images/ask-skills.webp";
 import boites from "../../whats-new/images/boites.webp";
 import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
 import drawing from "../../whats-new/images/drawing.webp";
@@ -39,6 +41,56 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Skills for the assistant",
+        text: "With an account at OpenRouter or Hugging Face, the assistant now has skills, such as the look of film or retouching a portrait. It reads one when it fits what you ask. Write your own in the settings, under Assistant.",
+      },
+      fr: {
+        title: "Des compétences pour l'assistant",
+        text: "Avec un compte chez OpenRouter ou Hugging Face, l'assistant a maintenant des compétences, comme le rendu argentique ou la retouche d'un portrait. Il en lit une quand elle correspond à votre demande. Écrivez les vôtres dans les paramètres, sous Assistant.",
+      },
+      ja: {
+        title: "アシスタントがスキルを使えるように",
+        text: "OpenRouter または Hugging Face のアカウントがあれば、アシスタントがフィルム風やポートレートのレタッチなどのスキルを使えます。頼んだことに合うスキルを読みます。設定の「アシスタント」で自分のスキルも書けます。",
+      },
+    },
+    picture: {
+      src: askSkills,
+      alt: {
+        en: "The chat after “make it look like film”, with the skill and the sliders that it used",
+        fr: "La discussion après une demande de rendu argentique, avec la compétence et les réglages utilisés",
+        ja: "フィルム風にするよう頼んだチャットと、使われたスキルとスライダー",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Talk with the assistant about your photos",
+        text: "Ask is a chat now. Add images to show what you mean, and go on from what was said, also with another photo. With an account at OpenRouter or Hugging Face, the assistant can edit a part of a photo or several photos, and look at them if you allow it. Undo takes back each answer.",
+      },
+      fr: {
+        title: "Discutez de vos photos avec l'assistant",
+        text: "Demander est maintenant une discussion. Ajoutez des images pour montrer ce que vous voulez, et continuez à partir de ce qui a été dit, même avec une autre photo. Avec un compte chez OpenRouter ou Hugging Face, l'assistant peut retoucher une partie d'une photo ou plusieurs photos, et les regarder si vous l'autorisez. Chaque réponse peut être annulée.",
+      },
+      ja: {
+        title: "写真についてアシスタントと話す",
+        text: "アシスタントへの依頼がチャットになりました。画像を追加してイメージを伝えたり、別の写真に移っても話の続きをしたりできます。OpenRouter または Hugging Face のアカウントがあれば、写真の一部や複数の写真を編集でき、許可すれば写真を見ることもできます。回答ごとに元に戻せます。",
+      },
+    },
+    picture: {
+      src: askChat,
+      alt: {
+        en: "The chat with an image, what the assistant did and said, and Undo",
+        fr: "La discussion avec une image, ce que l'assistant a fait et dit, et Annuler",
+        ja: "画像付きのチャットと、アシスタントが行った編集と返事、元に戻すボタン",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

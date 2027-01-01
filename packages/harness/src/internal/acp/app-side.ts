@@ -5,7 +5,7 @@ import type {
   PromptRequest,
   SessionUpdate,
 } from "@agentclientprotocol/sdk/unstable";
-import type { Tool } from "../../tool";
+import type { Picture, Shown, Tool } from "../../tool";
 import type { Run } from "../run";
 import type { Listed, ToolAnswer } from "./messages";
 import {
@@ -19,9 +19,23 @@ import { ToolCall } from "./messages";
 
 /** The side of the app: it asks, and has the tools. */
 
-const answerOf = (exit: Exit.Exit<string, { readonly message: string }>) =>
+const picturePart = ({ data, mimeType }: Picture) => ({
+  ...{ type: "image" as const, data, mimeType },
+});
+
+const contentOf = (answer: string | Shown): ToolAnswer["content"] =>
+  typeof answer === "string"
+    ? [{ type: "text", text: answer }]
+    : [
+        { type: "text", text: answer.text },
+        ...answer.pictures.map(picturePart),
+      ];
+
+const answerOf = (
+  exit: Exit.Exit<string | Shown, { readonly message: string }>,
+) =>
   Exit.match(exit, {
-    onSuccess: (text): ToolAnswer => ({ content: [{ type: "text", text }] }),
+    onSuccess: (answer): ToolAnswer => ({ content: contentOf(answer) }),
     onFailure: (cause): ToolAnswer => ({
       content: [
         {
@@ -83,9 +97,17 @@ const openWith = (
     (connection) => Effect.sync(() => connection.close()),
   );
 
-/** What someone says, as ACP has it. */
-const promptOf = (parts: ReadonlyArray<string>): PromptRequest["prompt"] =>
-  parts.map((text) => ({ ...{ type: "text", text } }));
+/** What someone says and shows. */
+export interface Words {
+  readonly parts: ReadonlyArray<string>;
+  readonly pictures: ReadonlyArray<Picture>;
+}
+
+/** The same, as ACP has it. */
+const promptOf = ({ parts, pictures }: Words): PromptRequest["prompt"] => [
+  ...parts.map((text) => ({ ...{ type: "text" as const, text } })),
+  ...pictures.map(picturePart),
+];
 
 /** Starts a conversation with the harness at the other end of `stream`. */
 export const connect = Effect.fnUntraced(function* (
@@ -116,10 +138,10 @@ export const connect = Effect.fnUntraced(function* (
   );
   return {
     /** Ends when all is done, with the reason that it ended. */
-    prompt: (parts: ReadonlyArray<string>) =>
+    prompt: (words: Words) =>
       Effect.tryPromise({
         try: () => {
-          const asked: PromptRequest = { sessionId, prompt: promptOf(parts) };
+          const asked: PromptRequest = { sessionId, prompt: promptOf(words) };
           return agent.request(methods.agent.session.prompt, asked);
         },
         catch: (cause) => cause,

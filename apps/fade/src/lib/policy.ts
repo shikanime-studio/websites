@@ -205,6 +205,27 @@ export const fillPolicy = Config.all({
 });
 export type FillPolicy = Config.Success<typeof fillPolicy>;
 
+/** What the assistant in the page may do for one ask. */
+const askPolicy = Config.all({
+  /** Longest side of a picture that people add, in pixels. */
+  edge: Settings.size("VITE_ASK_EDGE", 1024),
+  /** Of the JPEG that it is sent as. */
+  quality: Settings.share("VITE_ASK_QUALITY", 0.85),
+  /** Pictures with one ask. Each is sent again with every later one. */
+  mostPictures: Settings.size("VITE_ASK_PICTURES", 4),
+  /**
+   * How often a model at a provider is asked. It may have to look for a photo,
+   * look at it, edit it and look again, and each time can cost money.
+   */
+  mostRounds: Settings.size("VITE_ASK_ROUNDS", 12),
+  /** Skills that people add themselves. */
+  mostSkills: Settings.size("VITE_ASK_SKILLS", 20),
+  /** In signs. */
+  longestSkill: Settings.size("VITE_ASK_SKILL_LONGEST", 20_000),
+  /** In bytes, before it is read: a letter takes up to four. */
+  largestSkillFile: Settings.size("VITE_ASK_SKILL_FILE_LARGEST", 88_000),
+});
+
 /** What the pages follow. It is read when the app is built. */
 export const pagePolicy = Config.all({
   rest: restPolicy,
@@ -215,6 +236,7 @@ export const pagePolicy = Config.all({
   effort: effortPolicy,
   record: recordPolicy,
   fill: fillPolicy,
+  ask: askPolicy,
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;
 

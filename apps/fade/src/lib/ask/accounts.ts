@@ -1,4 +1,4 @@
-import type { FnContext } from "effect/reactivity/Atom";
+import type { FnContext, WriteContext } from "effect/reactivity/Atom";
 import { OwnKey } from "@shikanime-studio/harness";
 import { Effect, Option, Schema } from "effect";
 import { family, fn, keepAlive, make, writable } from "effect/reactivity/Atom";
@@ -18,6 +18,8 @@ const Offered = Schema.Union([
     model: OwnKey.ModelId,
     /** As the provider calls it, which can be known without asking it again. */
     name: Schema.String,
+    /** Whether it can be shown pictures, if the provider said so. */
+    seesPictures: Schema.optionalKey(Schema.Boolean),
   }),
 ]);
 export type Choice = typeof Offered.Type;
@@ -34,6 +36,8 @@ const Stored = Schema.Struct({
   accounts: Schema.Array(SignedIn),
   /** Null as long as nobody chose. */
   chosen: Schema.NullOr(Offered),
+  /** The providers that may see the photos, and what they are called. */
+  lookers: Schema.optionalKey(Schema.Array(OwnKey.ProviderId)),
 });
 export type Kept = typeof Stored.Type;
 
@@ -101,7 +105,7 @@ const keep = (kept: Kept) =>
 
 /** What is there now without this provider, whose access is forgotten. */
 const leave = Effect.fnUntraced(function* (provider: OwnKey.ProviderId) {
-  const { accounts, chosen } = yield* readKept;
+  const { accounts, chosen, lookers = [] } = yield* readKept;
   yield* Effect.forEach(
     accounts.filter((one) => one.provider === provider),
     ({ access }) => forgetAccess(access),
@@ -109,8 +113,18 @@ const leave = Effect.fnUntraced(function* (provider: OwnKey.ProviderId) {
   const kept: Kept = {
     accounts: accounts.filter((one) => one.provider !== provider),
     chosen: chosen?.provider === provider ? null : chosen,
+    lookers: lookers.filter((one) => one !== provider),
   };
   return kept;
+});
+
+/** A model in the list of a provider, as a choice. */
+export const choiceOf = (
+  provider: OwnKey.ProviderId,
+  { id: model, name, seesPictures }: OwnKey.ModelChoice,
+): Extract<Choice, { readonly model: string }> => ({
+  ...{ provider, model, name },
+  ...(seesPictures !== undefined && { seesPictures }),
 });
 
 /**
@@ -122,25 +136,43 @@ export const keepAccount = Effect.fnUntraced(function* (
   get: FnContext,
 ) {
   const { provider } = given;
-  const [{ id: model, name }] = OwnKey.providers[provider].models;
+  const [first] = OwnKey.providers[provider].models;
   const access = yield* keepAccess(given);
   const others = yield* leave(provider);
   const kept: Kept = {
+    ...others,
     accounts: [...others.accounts, { provider, access }],
-    chosen: { provider, model, name },
+    chosen: choiceOf(provider, first),
   };
   yield* keep(kept).pipe(Effect.tapError(() => forgetAccess(access)));
   get.set(keptNowAtom, kept);
 });
 
+/** At worst it is forgotten with the page. */
+const choose = <A>(ctx: WriteContext<A>, kept: Kept) => {
+  Effect.runSync(Effect.ignore(keep(kept), { log: true }));
+  ctx.set(keptNowAtom, kept);
+};
+
 /** From now on this model answers. */
 export const chooseModelAtom = writable(
   () => null,
-  (ctx, chosen: Choice) => {
-    const kept: Kept = { ...ctx.get(keptNowAtom), chosen };
-    // At worst the choice is forgotten with the page.
-    Effect.runSync(Effect.ignore(keep(kept), { log: true }));
-    ctx.set(keptNowAtom, kept);
+  (ctx, chosen: Choice) => choose(ctx, { ...ctx.get(keptNowAtom), chosen }),
+);
+
+interface Looker {
+  readonly provider: OwnKey.ProviderId;
+  readonly may: "look" | "ask";
+}
+
+/** Whether the models of a provider may see the photos, or have to ask first. */
+export const letLookAtom = writable(
+  () => null,
+  (ctx, { provider, may }: Looker) => {
+    const kept = ctx.get(keptNowAtom);
+    const others = (kept.lookers ?? []).filter((one) => one !== provider);
+    const lookers = may === "look" ? [...others, provider] : others;
+    choose(ctx, { ...kept, lookers });
   },
 );
 

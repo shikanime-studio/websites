@@ -163,7 +163,7 @@ export const ownPanels: readonly Panel[] = [
     order: 16,
     stretch: 30,
     width: SideWidth.left,
-    height: 300,
+    height: 400,
     startsIn: "asked",
     Show: AskPanel,
   },

@@ -397,6 +397,7 @@ is signed out, before it is known.
 | The next page                   | `StudioPageLoading`, through the router |
 | What stands under a known title | `StudioContentLoading`                  |
 | A list or panel of known shape  | Astryx's `Skeleton` in `StudioWaiting`  |
+| One panel or form               | `StudioBlockLoading`, with its height   |
 | A picture with an address       | `StudioPicture`, `StudioAvatar`         |
 | A picture that the app draws    | `StudioPictureLoading`                  |
 | A photo, a tool, an answer      | `StudioLoading`                         |
@@ -406,14 +407,16 @@ is signed out, before it is known.
 ```tsx
 <>
   <h1 className="studio-heading">{t("security")}</h1>
-  <Suspense fallback={<StudioContentLoading />}>
+  <Part reads={[sessionsAtom]} waiting={<StudioContentLoading />}>
     <Security />
-  </Suspense>
+  </Part>
 </>
 ```
 
-- The title stays outside of the `Suspense`, and what reads the data is a
-  component inside of it. A page that suspends as a whole takes its title away,
+- `Part` and `Loaded` of `packages/foundation` show it, and say why when it can't
+  be read, with a way to try again. Lint refuses a `Suspense` with a `fallback`.
+- The title stays outside of the `Part`, and what reads the data is a component
+  inside of it. A page that suspends as a whole takes its title away,
   or keeps the page before it on the screen.
 - `studioRouterOptions` shows the outline of a page that takes more than 0.3 s,
   under the same header. `StudioLoading` waits 0.2 s, so that what is quick does

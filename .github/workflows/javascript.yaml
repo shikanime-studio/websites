@@ -2,6 +2,10 @@
 ---
 jobs:
   build:
+    environment:
+      deployment: false
+      name: ${{ (github.event_name == 'push' || github.ref ==
+        'refs/heads/main') && 'trusted' || 'untrusted' }}
     name: Build
     runs-on: ubuntu-latest
     steps:
@@ -24,6 +28,10 @@ jobs:
         uses: shikanime-labs/actions/direnv@v9
       - uses: shikanime-labs/actions/pnpm/integration@v9
   build-workspace:
+    environment:
+      deployment: false
+      name: ${{ (github.event_name == 'push' || github.ref ==
+        'refs/heads/main') && 'trusted' || 'untrusted' }}
     name: Build (Workspace)
     runs-on: ubuntu-latest
     steps:

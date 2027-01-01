@@ -947,31 +947,34 @@ and the page checks the range of each slider before anything changes.
 
 ## Asking for an edit
 
-"Ask for an edit" is an assistant that lives in the page. Its field is a panel,
+"Ask for an edit" is an assistant that lives in the page. Its chat is a panel,
 and on a phone a bar under the photo. `AskMemory` holds the conversation, so an
-answer goes on while another tab is in front. It has three
-parts, and
+answer goes on while another tab or page is in front. It is kept in memory only,
+and one chat goes across photos. It has three parts, and
 [`packages/harness`](https://github.com/shikanime-studio/websites/tree/main/packages/harness)
 holds the first two, so that other apps can have it as well.
 
 ```mermaid
 flowchart LR
-  FIELD[Field in Fade] -- ACP --> PI[Pi, the agent loop]
+  CHAT[Chat in Fade] -- ACP --> PI[Pi, the agent loop]
   PI --> MODEL[Model of the browser]
   PI -- account of the person --> PROVIDER[Provider]
-  PI -- MCP over ACP --> TOOLS[Tools of the modules]
+  PI -- MCP over ACP --> TOOLS[Fade's tools]
   TOOLS --> EDITS[Edit commands]
 ```
 
 - **The loop** is Pi. It asks the model, runs the tools that it names, tells it
-  what came of them, and stops after six rounds.
+  what came of them, and stops after a number of rounds: six for the model of
+  the browser, and `PAGE_POLICY.ask.mostRounds` for one at a provider. For a
+  provider it runs in a web worker, `src/workers/thinking.worker.ts`, so a long
+  answer never holds up the photo.
 - **The model** is the one that Chrome brings, through its Prompt API, if there
   is one. That API knows no tools, so the harness describes them in the
   instructions and holds the answer to a JSON Schema. It is not there in
-  workers, so all of this runs in the page. The code is only loaded when the
-  field opens.
+  workers, so with this model the loop runs in the page. The code is only loaded
+  when the chat opens.
 - **An account at a provider** is the other way to a model. Pi then talks to
-  OpenRouter or Hugging Face from the page. No server of ours takes part.
+  OpenRouter or Hugging Face from the browser. No server of ours takes part.
   Failures are told apart by their status, and the words of the provider are
   dropped, as they could repeat the key.
 - **Signing in** is the only way to give Fade such access: nobody pastes a key.
@@ -994,16 +997,34 @@ flowchart LR
   `localStorage`, which holds nothing secret. If it can't
   answer any more, the model of the browser does, and else the first one of a
   provider.
-- **The tools** are those of the modules, as above, without the photo and the
-  version, which Fade fills in. It gets only modules with few sliders, and is
-  told where the sliders are with each ask.
+- **The tools** are those that Fade has for [any other
+  assistant](#assistants), with the same answers. The page serves them as an
+  MCP server, over the ACP connection. `ask-tools.ts` fills in the version that
+  an edit goes on from, and calls the photo on screen `on-screen`. The model of
+  the browser has little room, so it gets the modules with few sliders, and
+  `view_photo` if it can look at pictures.
+- **Pictures** that people add are drawn anew in the page, as small JPEGs, so
+  nothing else of the file goes along. They and `view_photo` are only there for
+  models that take pictures.
+- **The photos stay private** until the person allows a provider to see them.
+  Until then `list_photos`, `get_photo` and `view_photo` wait for that answer
+  (`looking.ts`), no other photo can be named, and the name of the one on screen
+  is taken out of all that is told. The answer is kept with the accounts, for
+  each provider, and a switch in the settings takes it back.
+- **Skills** are files of the open standard [Agent
+  Skills](https://agentskills.io). Those of Fade are in
+  `src/skills/<name>/SKILL.md`, and a test checks that they name only settings
+  and tools that there are. Those of the person are in `localStorage`. The model
+  knows their names and when to use them, and reads one with `use_skill`. The
+  model of the browser has no room for them.
 
-Both sides talk over ACP though they share a page. The harness can then move to
-a server, or another agent can take its place, without a change in Fade.
+Both sides talk over ACP, in the page or to the worker. The harness can then move
+to a server, or another agent can take its place, without a change in Fade.
 
-Every edit names the version that the one before it left. When the user edits the
-photo meanwhile, the next one is refused, and the ask ends there. Undo goes back
-to the version from before the ask.
+Every edit names the version that the one before it left. When the user edits
+that photo meanwhile, the next one is refused, and the ask ends there. Undo goes
+back to the versions from before the ask, on each photo that it changed, as long
+as nobody edited them since.
 
 ### Changing an effect by asking
 
@@ -1013,7 +1034,7 @@ The page of an effect has a field that changes the effect itself
 
 - **It is tried like any other.** The sealed worker reads the code, and the
   graphics card draws with it. What goes wrong is told to the model, with the
-  line, and it mends that within the six rounds.
+  line, and it mends that within six rounds.
 - **What the model knows** of writing effects is `EffectWriting` of
   `packages/effects`. A test checks that all it names is there, and that its
   example works.

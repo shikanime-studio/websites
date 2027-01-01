@@ -2,21 +2,26 @@ import type {
   AnyMessage,
   SessionUpdate,
 } from "@agentclientprotocol/sdk/unstable";
+import type * as WorkerService from "@shikanime-studio/std/worker-service";
 import type { Scope } from "effect";
 import type { Model } from "./model";
 import type { OwnKey } from "./own-key";
-import type { Tool } from "./tool";
+import type { Picture, Tool } from "./tool";
 import { Effect, FiberSet, Option, Queue, Schema, Stream } from "effect";
 import { connect } from "./internal/acp/app-side";
-import { serve } from "./internal/acp/harness-side";
 import { TextPart, Why } from "./internal/acp/messages";
-import { keyed } from "./internal/keyed-model";
-import { written } from "./internal/pi-model";
+import { thinkInWorker } from "./internal/in-worker";
 import { ModelFailed } from "./model";
+import { usualRemembered, usualRounds } from "./usual";
 
 /** What happens while an ask is being done, in order. */
 export type Event =
-  | { readonly _tag: "Said"; readonly text: string }
+  /** Some more words of a message, as they are written. */
+  | {
+      readonly _tag: "Said";
+      readonly message: string;
+      readonly text: string;
+    }
   | {
       readonly _tag: "Called";
       readonly id: string;
@@ -39,6 +44,8 @@ export interface Ask {
   readonly text: string;
   /** How things are now, such as where the sliders are. */
   readonly situation: string;
+  /** Only for a model that sees them. */
+  readonly pictures?: ReadonlyArray<Picture>;
 }
 
 export interface Conversation {
@@ -52,6 +59,12 @@ export interface Options {
   /** What it is here for, in every ask. */
   readonly instructions: string;
   readonly tools: ReadonlyArray<Tool>;
+  /**
+   * Starts a web worker that answers with `layer` of `harness/worker`, where a
+   * model at a provider is then asked. Without it, all is done right here. So it
+   * is for a model of ours, as the browser's own is only there for a page.
+   */
+  readonly spawn?: WorkerService.Options["spawn"];
   /** How often the model is asked for one ask of the person. */
   readonly mostRounds?: number;
   /** How many asks a small model remembers, the one at hand included. */
@@ -65,7 +78,10 @@ const eventOf = (update: SessionUpdate): Option.Option<Event> => {
   switch (update.sessionUpdate) {
     case "agent_message_chunk":
       return isTextPart(update.content)
-        ? Option.some({ _tag: "Said", text: update.content.text })
+        ? Option.some({
+            ...{ _tag: "Said", text: update.content.text },
+            message: update.messageId ?? "",
+          })
         : Option.none();
     case "tool_call":
       return Option.some({
@@ -98,27 +114,36 @@ const failed = (cause: unknown): ModelFailed => {
   });
 };
 
+/** Large, so a page that leaves it to a worker never loads it. */
+const loadThink = Effect.tryPromise({
+  try: () => import("./internal/think"),
+  catch: failed,
+});
+
 /**
- * A conversation in the page itself. Both sides of it talk over ACP, so that the
- * harness can move to a server, or another one take its place.
+ * A conversation, whose tools stay in the page. Both sides of it talk over ACP,
+ * so that the harness can move to a server, or another one take its place.
  */
 export const make = Effect.fnUntraced(function* ({
-  mostRounds = 6,
-  remembers = 3,
+  mostRounds = usualRounds,
+  remembers = usualRemembered,
   model,
   instructions,
   tools,
+  spawn,
 }: Options): Effect.fn.Return<Conversation, ModelFailed, Scope.Scope> {
   const run = yield* FiberSet.makeRuntimePromise();
   const toHarness = new TransformStream<AnyMessage, AnyMessage>();
   const toApp = new TransformStream<AnyMessage, AnyMessage>();
   let onUpdate: (update: SessionUpdate) => void = () => undefined;
-  serve(
-    { instructions, mostRounds, remembers },
-    "key" in model ? keyed(model, run) : Effect.sync(() => written(model, run)),
-    { readable: toHarness.readable, writable: toApp.writable },
-    run,
-  );
+  const options = { instructions, mostRounds, remembers };
+  const harness = { readable: toHarness.readable, writable: toApp.writable };
+  if (spawn && "key" in model) {
+    yield* thinkInWorker(spawn, model, options, harness);
+  } else {
+    const { think } = yield* loadThink;
+    think(model, options, harness, run);
+  }
   const connected = yield* connect(
     tools,
     (update) => onUpdate(update),
@@ -126,14 +151,16 @@ export const make = Effect.fnUntraced(function* ({
     run,
   ).pipe(Effect.mapError(failed));
   return {
-    ask: ({ text, situation }) =>
+    ask: ({ text, situation, pictures = [] }) =>
       Stream.callback<Event, ModelFailed>((queue) =>
         Effect.gen(function* () {
           onUpdate = (update) =>
             Option.map(eventOf(update), (event) =>
               Queue.offerUnsafe(queue, event),
             );
-          const ending = yield* connected.prompt([situation, text]);
+          const ending = yield* connected.prompt({
+            ...{ parts: [situation, text], pictures },
+          });
           if (ending === "max_turn_requests") {
             yield* Queue.offer(queue, { _tag: "CutShort" });
           }

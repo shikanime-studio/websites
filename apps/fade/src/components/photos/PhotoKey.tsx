@@ -1,7 +1,8 @@
 import type { MouseEvent, ReactNode } from "react";
 import type { FileItem } from "../../lib/photos/fs";
-import { StudioLoading } from "@shikanime-studio/design";
-import { Suspense, useId } from "react";
+import { WarningIcon } from "@shikanime-studio/design";
+import { Part } from "@shikanime-studio/foundation/loading/part";
+import { useId } from "react";
 import { useHold } from "../../hooks/photos/useHold";
 import { useWords } from "../../i18n/messages";
 import { RatingMarks } from "../ratings/RatingMarks";
@@ -47,10 +48,10 @@ export function PhotoKey({
       className={`bg-card relative h-full w-full touch-manipulation select-none overflow-hidden border-2 p-0 ${className}`}
       onClick={onPress}
     >
-      <Suspense fallback={<StudioLoading />}>
+      <Part failed={<WarningIcon />}>
         <Thumbnail fileItem={fileItem} />
         {children}
-      </Suspense>
+      </Part>
       <RatingMarks fileItem={fileItem} id={rating} />
       <span className="pointer-events-none absolute bottom-1 left-1 flex items-center gap-1">
         <TroubleMark fileItem={fileItem} id={trouble} />

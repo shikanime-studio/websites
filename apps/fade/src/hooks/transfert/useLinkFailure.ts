@@ -9,13 +9,19 @@ import { useFailure } from "@shikanime-studio/foundation/use-failure";
 import { useWords } from "../../i18n/messages";
 import { linkFailureWords } from "../../lib/transfert/failures";
 
-/** Tells why there is no link, and logs our own mistakes. */
-export function useLinkFailure() {
+/** The words for what is between photos and a link. */
+export function useLinkWords() {
   const t = useWords();
   const say = useSendingWords();
   const language = useLanguage();
-  const failure = useFailure();
   const others = (error: SendFailure) => failureWords(error, say, language);
+  return linkFailureWords(t, others);
+}
+
+/** Tells why there is no link, and logs our own mistakes. */
+export function useLinkFailure() {
+  const own = useLinkWords();
+  const failure = useFailure();
   return (cause: Cause.Cause<LinkFailure | Common>): string =>
-    failure(cause, linkFailureWords(t, others));
+    failure(cause, own);
 }

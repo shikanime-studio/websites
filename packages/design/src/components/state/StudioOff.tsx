@@ -13,6 +13,8 @@ export interface OffReason extends TroubleWords {
   label: string;
   /** Where it is put right. It stands beside the label, one press away. */
   link?: TroubleWords["link"];
+  /** Or a small key that puts it right at once, in the same place. */
+  remedy?: ReactNode;
 }
 
 /** What greys one key or field of Astryx, and tells why. */
@@ -60,7 +62,7 @@ export function StudioOff({
 }
 
 function OffLabel({ id, reason }: { id: string; reason: OffReason }) {
-  const { link, ...said } = reason;
+  const { link, remedy, ...said } = reason;
   const { label, what, help } = said;
   const wordsRef = useRef<HTMLDivElement>(null);
   return (
@@ -94,6 +96,7 @@ function OffLabel({ id, reason }: { id: string; reason: OffReason }) {
           <StudioLeaving to={link.href} />
         </Link>
       ) : null}
+      {remedy}
       {/* Hidden, but still read out for the key that it describes. */}
       <span hidden id={id}>
         {what} {help}
