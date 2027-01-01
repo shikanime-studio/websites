@@ -1,8 +1,10 @@
+import type { Blemish } from "@shikanime-studio/people";
 import type { Findings, Sorted } from "./shoot";
 import { OutlineSchema } from "@shikanime-studio/images/people";
 import { cloned } from "@shikanime-studio/std/cloned";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
+import { TiltLimitsSchema } from "../crop/tilt";
 import { FindingsSchema, SortedSchema } from "./shoot";
 
 /** What the worker that judges the photos of a shoot can be asked. */
@@ -13,6 +15,16 @@ export class LookFailed extends Schema.TaggedError<LookFailed>()("LookFailed", {
 }) {}
 
 const BlobSchema = cloned((value): value is Blob => value instanceof Blob);
+const isPicture = Schema.is(
+  Schema.Struct({
+    width: Schema.Int,
+    height: Schema.Int,
+    data: Schema.instanceOf(Uint8ClampedArray),
+  }),
+);
+const PictureSchema = cloned((value): value is Blemish.Picture =>
+  isPicture(value),
+);
 const isShoot = Schema.is(Schema.Array(Schema.UndefinedOr(FindingsSchema)));
 const isFindings = Schema.is(FindingsSchema);
 const isSorted = Schema.is(SortedSchema);
@@ -30,6 +42,11 @@ export class ShootJudgeRpcs extends RpcGroup.make(
     },
     success: cloned((value): value is Findings => isFindings(value)),
     error: LookFailed,
+  }),
+  /** How far a picture leans, by its long lines. */
+  Rpc.make("tilt", {
+    payload: { picture: PictureSchema, limits: TiltLimitsSchema },
+    success: Schema.NullOr(Schema.Finite),
   }),
   /** Puts what was found in each photo of a shoot next to each other. */
   Rpc.make("sort", {

@@ -74,6 +74,10 @@ There is nothing to confirm: the photo is cropped at once. The frame goes away
 when you edit something else, choose another step, or press **Escape** or **Crop
 photo** again.
 
+Or let Fade do it: under **Automatic crop**, press **Crop automatically**. It
+straightens the photo and crops it to the people in it, also on
+[many photos at once](./edit-several-photos.md#crop-many-photos-at-once).
+
 What you cut off isn't lost. Press the **Crop** step to change it, or remove
 that step.
 

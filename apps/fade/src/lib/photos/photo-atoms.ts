@@ -1,4 +1,9 @@
-import type { Graph, Histogram, Scopes } from "@shikanime-studio/images";
+import type {
+  CropParams,
+  Graph,
+  Histogram,
+  Scopes,
+} from "@shikanime-studio/images";
 import type { OpenPhoto } from "@shikanime-studio/images/worker";
 import type { Failure } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
@@ -13,6 +18,8 @@ import { family, make, setIdleTTL } from "effect/reactivity/Atom";
 import { getResult } from "effect/reactivity/AtomRegistry";
 import { awaitPictures, readPictures } from "../backdrops/picture-atoms";
 import { PAGE_POLICY } from "../config";
+import { croppedPicture, spareFor } from "../crop/cropped-picture";
+import { storedCropAtom } from "../crop/stored-crop-atoms";
 import { shownEditsAtom } from "../edits/edits-atoms";
 import { noteDrawing, slowEffectsAtom } from "../effects/slow-effects";
 import { neededPeopleAtom, readDrawnPeople } from "../people/people-atoms";
@@ -202,15 +209,21 @@ export const drawingAtom = family((item: FileItem) =>
   ),
 );
 
-/** The photo as the camera made it, scaled down, as an object URL. */
+/**
+ * The photo as the camera made it and as it is cropped, scaled down, as an
+ * object URL. Its other edits would need the GPU for each photo of a list.
+ */
 const smallPhoto = Effect.fnUntraced(function* (
   { read, mimeType }: FileItem,
   longEdge: number,
+  crop: CropParams | null,
 ) {
   if (!mimeType?.startsWith("image/")) return null;
   const file = yield* read;
   const reader = yield* PhotoReader;
-  const blob = yield* reader.thumbnail({ file, mimeType }, longEdge);
+  const edge = Math.round(longEdge * (crop ? spareFor(crop) : 1));
+  const whole = yield* reader.thumbnail({ file, mimeType }, edge);
+  const blob = crop ? yield* croppedPicture(whole, crop) : whole;
   return yield* Effect.acquireRelease(
     Effect.sync(() => URL.createObjectURL(blob)),
     (url) => Effect.sync(() => URL.revokeObjectURL(url)),
@@ -219,15 +232,18 @@ const smallPhoto = Effect.fnUntraced(function* (
 
 /**
  * What a photo looks like in a list, or why that can't be told. The nearest to
- * the screen come first.
+ * the screen come first. It is made again when its crop changes.
  */
 export const madeThumbnailAtom = family((item: FileItem) =>
   engineRuntime
-    .atom((get) =>
-      smallPhoto(item, PAGE_POLICY.edge.thumbnail).pipe(
+    .atom((get) => {
+      const crop = get(storedCropAtom(item));
+      // This starts again once that is known.
+      if (crop === undefined) return Effect.never;
+      return smallPhoto(item, PAGE_POLICY.edge.thumbnail, crop).pipe(
         inTurn(item, get.registry),
-      ),
-    )
+      );
+    })
     .pipe(setIdleTTL(PAGE_POLICY.kept.thumbnails)),
 );
 
@@ -241,11 +257,13 @@ export const thumbnailAtom = family((item: FileItem) =>
 
 /** The photo on screen where it can't be drawn. It waits for no other. */
 export const plainPhotoAtom = family((item: FileItem) =>
-  engineRuntime.atom(
-    smallPhoto(item, PAGE_POLICY.edge.plain).pipe(
+  engineRuntime.atom((get) => {
+    const crop = get(storedCropAtom(item));
+    if (crop === undefined) return Effect.never;
+    return smallPhoto(item, PAGE_POLICY.edge.plain, crop).pipe(
       Effect.orElseSucceed(() => null),
-    ),
-  ),
+    );
+  }),
 );
 
 /** What is in a place, or why it cannot be listed. */

@@ -157,6 +157,7 @@ const settleOne = Effect.fnUntraced(function* (
   note(registry, [...own, ...photos], items.length);
 });
 
+/** Not to be stopped, as it takes them all out of the line first. */
 const settle = (registry: AtomRegistry) =>
   Effect.suspend(() => {
     const waiting = registry.get(waitingEditsAtom);
@@ -169,7 +170,7 @@ const settle = (registry: AtomRegistry) =>
         ),
       { discard: true },
     );
-  });
+  }).pipe(Effect.uninterruptible);
 
 /** Hands out the edits that still wait, for who is about to read them. */
 export const settleEdits = (registry: AtomRegistry) =>
@@ -179,7 +180,10 @@ export const settleEdits = (registry: AtomRegistry) =>
       : Effect.void,
   );
 
-/** Change photos together, as one thing to undo. */
+/**
+ * Change photos together, as one thing to undo. Once it has started, it can't be
+ * stopped: the photos that were saved by then would have nothing to undo them.
+ */
 export const changeAll = (
   items: readonly FileItem[],
   change: (edits: PhotoEdits, key: string) => PhotoEdits,
@@ -194,7 +198,7 @@ export const changeAll = (
     );
     if (items.length > 1) note(registry, photos, items.length);
     return { failed };
-  }).pipe(takeTurns(registry));
+  }).pipe(Effect.uninterruptible, takeTurns(registry));
 
 /** Undo the last change. A photo that was edited since is left as it is. */
 export const undoAll = (registry: AtomRegistry) =>
