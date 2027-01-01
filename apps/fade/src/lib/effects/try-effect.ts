@@ -3,6 +3,7 @@ import type { Trouble } from "./own-effects";
 import { compileEffect } from "@shikanime-studio/effects";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect } from "effect";
+import { bringPictures } from "./bring-pictures";
 
 /** Making an effect, and finding out whether it draws. */
 
@@ -20,6 +21,10 @@ const TrialPatience = "20 seconds";
 /** Draws a small picture with it, before a photo is drawn with it. */
 export const tryDrawing = Effect.fnUntraced(function* (effect: AddedEffect) {
   const slow: Trouble = { kind: "slow", message: "" };
+  yield* Effect.mapError(bringPictures(effect), (): Trouble => ({
+    kind: "picture",
+    message: "",
+  }));
   const engine = yield* PhotoEngine;
   yield* engine.tryEffect(effect).pipe(
     Effect.timeoutOrElse({

@@ -8,6 +8,7 @@ export * from "./graph/graph";
 export * from "./graph/layers";
 export * from "./graph/overlay";
 export * from "./graph/people";
+export * from "./graph/picture-id";
 export * from "./graph/plan";
 export * from "./kernel-plugin";
 export * from "./module-settings";

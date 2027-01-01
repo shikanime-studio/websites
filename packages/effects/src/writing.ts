@@ -22,6 +22,7 @@ export const EffectWriting = [
   "- Loops have a fixed, small number of rounds. There is no Math.random, class, async or regular expression.",
   "Sliders are Slider.make({ label, default, min, max, step }). With all of them at their default the photo stays as it is: at least one, such as a strength, starts at 0.",
   "`reach` says how far from its own place a pixel reads, in drawing.unit: a number, or the name of a slider. It is 0 when it only reads at `at`.",
+  "An effect that has `pictures` draws with pictures of the person: `pictures.name(at)` is one at a place, as d.vec4f. Keep their ids as they are, and never make one up.",
   "This is a whole effect:",
   halftone,
 ].join("\n");

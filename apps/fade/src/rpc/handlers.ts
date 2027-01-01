@@ -20,6 +20,7 @@ import {
   stopModule,
 } from "../lib/market/market-store";
 import { sendVersion } from "../lib/market/send-version";
+import { openPicture } from "../lib/market/version-pictures";
 import { openFiles } from "../lib/project-files/server";
 import {
   acceptInvitation,
@@ -116,6 +117,7 @@ export const handlersLayer = FadeRpcs.toLayer({
     ),
   listMarket: () => listMarket(openDatabase()),
   openModule: ({ module }) => openModule(openDatabase(), module),
+  openPicture: ({ picture }) => openPicture(openDatabase(), picture),
   countAdded: ({ module }) => countAdded(openDatabase(), module),
   sendModule: (version) =>
     Effect.flatMap(asking, ({ db, who }) => sendVersion(db, who.user, version)),

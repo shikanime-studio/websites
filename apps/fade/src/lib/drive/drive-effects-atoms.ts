@@ -1,9 +1,12 @@
+import type { SentPicture } from "@shikanime-studio/fade-sdk/shared-module";
 import type { ReadError, WriteError } from "@shikanime-studio/vfs";
 import type { FnContext } from "effect/reactivity/Atom";
+import type { OwnEffect } from "../effects/own-effects";
 import type { DriveChange, DriveEffect, ReadFiles } from "./drive-effects";
 import { Effect, Stream } from "effect";
 import { fn, keepAlive, make, withEquality } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
+import { picturesToSend } from "../effects/bring-pictures";
 import { effectsLoaded, ownEffectsAtom } from "../effects/own-effect-atoms";
 import { nameOf } from "../effects/own-effects";
 import { effectActionAtom } from "../effects/write-effects";
@@ -63,6 +66,14 @@ const RoundDelay = "5 minutes";
 
 const online = Stream.suspend(() => Stream.fromEventListener(window, "online"));
 
+/** One that never was an effect names nothing yet. */
+const picturesOf = ({ effect }: OwnEffect) =>
+  (effect ? picturesToSend(effect) : Effect.succeed([])).pipe(
+    // The code is worth more than nothing, and the picture may come later.
+    Effect.tapError((error) => Effect.logWarning("No picture sent:", error)),
+    Effect.orElseSucceed((): readonly SentPicture[] => []),
+  );
+
 /** Compares both sides for as long as something mounts this. */
 export const driveEffectsAtom = make((get) => {
   const drive = get(connectedDriveAtom);
@@ -81,7 +92,10 @@ export const driveEffectsAtom = make((get) => {
       const { settled, ...found } = yield* syncEffects(
         files,
         registry.get(ownEffectsAtom),
-        { isSent, read, nameOf: (effect) => nameOf(effect) ?? "" },
+        {
+          ...{ isSent, read, picturesOf },
+          nameOf: (effect) => nameOf(effect) ?? "",
+        },
       );
       for (const [key, source] of settled)
         registry.set(effectActionAtom, { _tag: "seen", key, source });

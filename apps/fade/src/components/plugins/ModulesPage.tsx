@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useFoundModules } from "../../hooks/plugins/useFoundModules";
 import { useModules } from "../../hooks/plugins/useModules";
 import { useWords } from "../../i18n/messages";
+import { FromPicture } from "../effects/FromPicture";
 import { ReviewLink } from "../market/ReviewLink";
 import { DrivePlugins } from "./DrivePlugins";
 import { ModuleCard } from "./ModuleCard";
@@ -49,7 +50,11 @@ export function ModulesPage({ asked }: ModulesPageProps) {
   const found = useFoundModules(useModules(), { find, tags });
   return (
     <ModuleFrame asked={asked}>
-      <StudioPageHeader title={t("plugins")} lede={t("plugins.why")} />
+      <StudioPageHeader
+        actions={<FromPicture />}
+        lede={t("plugins.why")}
+        title={t("plugins")}
+      />
       <div className="flex flex-col gap-3">
         <TextInput
           hasClear

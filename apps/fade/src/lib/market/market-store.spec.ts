@@ -1,5 +1,7 @@
 import type {
+  NewVersion,
   SentModule,
+  SentPicture,
   SharedContent,
   SharedWords,
 } from "@shikanime-studio/fade-sdk/shared-module";
@@ -9,6 +11,7 @@ import { LookTags } from "@shikanime-studio/effects/tags";
 import {
   Audiences,
   MarketSchema,
+  MostPictureBytes,
   NewVersionSchema,
   WordsSchema,
 } from "@shikanime-studio/fade-sdk/shared-module";
@@ -16,6 +19,7 @@ import { Effect, Result, Schema } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { openDatabase } from "../../testings/projects";
+import { idOfContents } from "../backdrops/picture-contents";
 import {
   acceptVersion,
   countAdded,
@@ -31,6 +35,7 @@ import {
   stopModule,
 } from "./market-store";
 import { MostShared, MostVersions, sendVersion } from "./send-version";
+import { MostSharedBytes, openPicture } from "./version-pictures";
 
 // Each change goes to a real database, and there are hundreds.
 vi.setConfig({ testTimeout: 180_000 });
@@ -75,17 +80,39 @@ const amount = fc
 /** Where an effect's sliders are in its picture. */
 const shown = fc.dictionary(line, amount, { noNullPrototype: true });
 
+/** No more than a photo would start with, and what makes each another one. */
+const pictureOf = async (mark: number, size = 4): Promise<SentPicture> => {
+  const contents = new Uint8Array(size);
+  contents.set([0xff, 0xd8, 0xff, mark]);
+  return { id: await Effect.runPromise(idOfContents(contents)), contents };
+};
+const drawn = await Promise.all([1, 2, 3].map((mark) => pictureOf(mark)));
+
+const effect = fc
+  .record(
+    {
+      ...{ _tag: fc.constant("effect" as const), source, shown },
+      pictures: fc.subarray(drawn),
+    },
+    { requiredKeys: ["_tag", "source"] },
+  )
+  .map(({ pictures = [], source, ...rest }) => ({
+    content: {
+      ...rest,
+      source: [source, ...pictures.map(({ id }) => id)].join(" "),
+    },
+    ...(pictures.length > 0 && { pictures }),
+  }));
+
 /** Of each module, its kind stays the same. */
 const kinds = ["effect", "preset", "effect"] as const;
-const contentFor = (at: number): fc.Arbitrary<SharedContent> =>
+const sentFor = (
+  at: number,
+): fc.Arbitrary<Pick<NewVersion, "content" | "pictures">> =>
   kinds[at] === "effect"
-    ? fc.record(
-        { _tag: fc.constant("effect"), source, shown },
-        { requiredKeys: ["_tag", "source"] },
-      )
+    ? effect
     : amount.map((contrast) => ({
-        _tag: "preset",
-        modules: { light: { contrast } },
+        content: { _tag: "preset", modules: { light: { contrast } } },
       }));
 
 const module = fc.nat({ max: kinds.length - 1 });
@@ -98,7 +125,7 @@ const step = fc.oneof(
         _tag: fc.constant("send" as const),
         ...{ module: fc.constant(module), who, words },
         audience: fc.constantFrom(...Audiences),
-        content: contentFor(module),
+        sent: sentFor(module),
       }),
     ),
   },
@@ -169,10 +196,11 @@ describe("what people share", () => {
             const one = model.get(step.module);
             switch (step._tag) {
               case "send": {
-                const { words, content, audience } = step;
+                const { words, sent, audience } = step;
+                const { content } = sent;
                 const answer = await run(
                   sendVersion(db, people[step.who]!.user, {
-                    ...{ module: id, audience, words, content },
+                    ...{ module: id, audience, words, ...sent },
                   }),
                 );
                 if (one && one.owner !== step.who) {
@@ -362,7 +390,36 @@ describe("what people share", () => {
             );
           }
 
+          const named = all.flatMap(({ module, versions }) =>
+            drawn
+              .filter(({ id }) =>
+                versions.some(
+                  ({ state, content }) =>
+                    state !== "replaced" &&
+                    content._tag === "effect" &&
+                    content.source.includes(id),
+                ),
+              )
+              .map(({ id }) => ({ module, id })),
+          );
+          for (const { id, contents } of drawn) {
+            const isShared = all.some(
+              ({ module, isStopped }) =>
+                !isStopped &&
+                named.some((one) => one.module === module && one.id === id),
+            );
+            expect(await run(openPicture(db, id))).toEqual(
+              isShared
+                ? Result.succeed({ contents })
+                : Result.fail("SharedModuleNotFound"),
+            );
+          }
+
           // What nobody looks at any more takes no room.
+          const pictures = await fade.query(
+            "select count(*) as count from shared_module_picture",
+          );
+          expect(pictures.results).toEqual([{ count: named.length }]);
           const { results } = await fade.query(
             `select count(*) as count from shared_module_version
               where state = 'replaced'
@@ -411,6 +468,61 @@ describe("what people share", () => {
       ...[1000 + MostVersions, first],
     );
     expect(await send(first)).toEqual(Result.fail("SharesTooMany"));
+  });
+});
+
+describe("the pictures of an effect", () => {
+  const sending = async (
+    content: SharedContent,
+    pictures: readonly SentPicture[],
+    module: string = crypto.randomUUID(),
+  ) => {
+    const [sample] = await fc.sample(words, { numRuns: 1 });
+    return run(
+      sendVersion(fade.db, people[0]!.user, {
+        ...{ module, audience: "link", words: sample!, content, pictures },
+      }),
+    );
+  };
+  const naming = (pictures: readonly SentPicture[]): SharedContent => ({
+    ...{ _tag: "effect", source: pictures.map(({ id }) => id).join(" ") },
+  });
+
+  it("are pictures, under their own names, that it draws with", async () => {
+    await fade.query("delete from shared_module");
+    const [one, other] = [drawn[0]!, drawn[1]!];
+    const text = new TextEncoder().encode("<script>");
+    const page = {
+      id: await Effect.runPromise(idOfContents(text)),
+      contents: text,
+    };
+    const swapped = { ...one, contents: other.contents };
+    const unfit = Result.fail("UnfitPictures");
+    expect(await sending(naming([page]), [page])).toEqual(unfit);
+    expect(await sending(naming([swapped]), [swapped])).toEqual(unfit);
+    expect(await sending(naming([one]), [one, other])).toEqual(unfit);
+    const preset: SharedContent = {
+      ...{ _tag: "preset", modules: { light: { contrast: 0.5 } } },
+    };
+    expect(await sending(preset, [one])).toEqual(unfit);
+    expect(await sending(naming([one]), [one])).toEqual(Result.succeed(1));
+  });
+
+  it("take so much room of a person at most", async () => {
+    await fade.query("delete from shared_module");
+    const size = MostPictureBytes;
+    const most = Math.floor(MostSharedBytes / size);
+    for (let mark = 0; mark < most; mark++) {
+      const picture = await pictureOf(mark, size);
+      expect(await sending(naming([picture]), [picture])).toEqual(
+        Result.succeed(1),
+      );
+    }
+    const more = await pictureOf(most, size);
+    expect(await sending(naming([more]), [more])).toEqual(
+      Result.fail("SharesTooMany"),
+    );
+    expect(Result.isSuccess(await sending(naming([]), []))).toBe(true);
   });
 });
 

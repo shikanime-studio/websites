@@ -2,11 +2,7 @@ import type { RenderPlugin } from "@shikanime-studio/images";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
-import {
-  StudioIconButton,
-  StudioPicture,
-  StudioPictureLoading,
-} from "@shikanime-studio/design";
+import { StudioIconButton } from "@shikanime-studio/design";
 import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ImagePlus, X } from "lucide-react";
@@ -17,6 +13,7 @@ import {
 } from "../../lib/backdrops/picture-atoms";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { pickFile } from "../../lib/photos/fs";
+import { PictureThumb } from "./PictureThumb";
 
 /** Chooses the picture that a module draws with, and shows which it is. */
 export function PictureControl({
@@ -32,11 +29,18 @@ export function PictureControl({
   /** Why none can be chosen here, if that is so. */
   readonly whyNot?: string | undefined;
 }) {
+  const t = useWords();
   const chosen = useAtomValue(choosePictureAtom);
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        {picture !== undefined && <PictureThumb key={picture} id={picture} />}
+        {picture !== undefined && (
+          <PictureThumb
+            key={picture}
+            id={picture}
+            name={t("backdrop.chosen")}
+          />
+        )}
         <PickKey
           isFirst={picture === undefined}
           layer={layer}
@@ -106,25 +110,6 @@ function FailedText() {
   return (
     <div role="alert">
       <Text type="supporting">{t("backdrop.failed")}</Text>
-    </div>
-  );
-}
-
-function PictureThumb({ id }: { readonly id: string }) {
-  const t = useWords();
-  const url = useAtomValue(pictureUrlAtom(id));
-  if (AsyncResult.isFailure(url) && !url.waiting) return null;
-  return (
-    <div className="h-10 w-14 shrink-0">
-      {AsyncResult.isSuccess(url) ? (
-        <StudioPicture
-          alt={t("backdrop.chosen")}
-          className="h-full w-full rounded object-cover"
-          src={url.value}
-        />
-      ) : (
-        <StudioPictureLoading />
-      )}
     </div>
   );
 }

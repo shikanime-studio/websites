@@ -52,6 +52,10 @@ All paths are in
 | `src/lib/effects/own-effect-atoms.ts` | the added effects, and their modules |
 | `src/lib/effects/write-effects.ts` | adding, writing and deleting effects |
 | `src/lib/effects/try-effect.ts` | making an effect, and whether it draws |
+| `src/lib/effects/picture-effects.ts` | effects that are made of a picture, without code |
+| `src/lib/effects/picture-source.ts` | the picture and the blend in the code of one. Pure |
+| `src/lib/effects/read-picture.ts` | a small picture of a file, and what fits it most often |
+| `src/lib/effects/bring-pictures.ts` | the pictures of an effect, from the device or the server |
 | `src/lib/plugins/modules.ts` | every module as one list, on, off or to add, and finding some. Pure |
 | `src/lib/plugins/tool-looks.ts` | the tags of the rendering modules, and what shows best what each does |
 | `src/lib/plugins/marketplace.ts` | what the marketplace has, and what has an update. Pure |

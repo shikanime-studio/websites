@@ -12,6 +12,7 @@
     "./filler": "./src/filler/index.ts",
     "./module-settings": "./src/engine/module-settings.ts",
     "./people": "./src/engine/graph/people.ts",
+    "./picture-id": "./src/engine/graph/picture-id.ts",
     "./preview": "./src/codec/preview.ts",
     "./reader": "./src/reader/index.ts",
     "./testings/*": "./src/testings/*.ts",

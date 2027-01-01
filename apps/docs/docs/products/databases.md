@@ -223,6 +223,7 @@ gone. See [Boites architecture](./boites/architecture.md#the-data).
 | `project_invitation`    | an address that is invited                                                 | with `project`, or in 14 days   |
 | `shared_module`         | an effect or a preset that someone shares, and whether it is still offered | with `user`                     |
 | `shared_module_version` | it as it was sent once, and what an admin said                             | with `shared_module`, or `user` |
+| `shared_module_picture` | a picture that a kept version of an effect draws with                      | with `shared_module_version`    |
 | `shared_module_report`  | what someone found wrong with it, until an admin looked                    | with `shared_module`, or `user` |
 
 ### Reiya

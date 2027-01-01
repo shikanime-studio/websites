@@ -55,7 +55,9 @@ export interface Trouble {
     /** Another effect goes by its id. */
     | "taken"
     /** The GPU does not take its shader. */
-    | "refused";
+    | "refused"
+    /** A picture that it draws with is nowhere to be found. */
+    | "picture";
   readonly message: string;
   readonly line?: number | undefined;
   readonly column?: number | undefined;
@@ -72,7 +74,9 @@ export function pluginOf(effect: AddedEffect): RenderPlugin {
   return plugin;
 }
 
-const IdInSource = /(\bid:\s*["'`])([a-z][a-z0-9]*)(["'`])/i;
+/** Of the effect. Its pictures have ids too, which are longer. */
+const IdInSource =
+  /(\bid:\s*["'`])(?![0-9a-f]{32}["'`])([a-z][a-z0-9]*)(["'`])/i;
 
 /** An example under an id that is free, so that it can be added twice. */
 export function withFreeId(
