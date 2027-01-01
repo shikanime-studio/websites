@@ -131,10 +131,17 @@ To end both, the user removes **Studio on your computer** in Accounts.
 
 ## The app
 
-`desktop` is the same program with an icon near the clock, built with
-[Tauri](https://tauri.app). Its menu signs in, says how it is, opens Fade, and can
-start it with the computer. It has no window. Started with the computer, it
-opens no page by itself.
+Studio Companion, in `desktop`, is the same program with an icon near the clock,
+built with [Tauri](https://tauri.app). Its menu signs in, says how it is, opens
+Fade, and can start it with the computer. It has no window. Started with the
+computer, it opens no page by itself.
+
+On a Mac it follows [Apple's guidelines for the menu
+bar](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar):
+a shape without a color, which the system makes light or dark, no icon in the
+Dock, and the words that Mac apps use, such as **Open at Login**. `words.rs` has
+those beside the ones for other systems. `icons/make.sh` makes the icons of a
+Mac from the drawings next to it.
 
 ```sh
 cd packages/companion

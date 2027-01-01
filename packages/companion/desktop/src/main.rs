@@ -80,7 +80,7 @@ async fn run(
 fn set_up(app: &App) -> Result<(), Box<dyn std::error::Error>> {
     let policy = Policy::from_env()?;
     let locale = sys_locale::get_locale().unwrap_or_default();
-    let words = words::words_for(&locale);
+    let words = words::words_for(&locale, cfg!(target_os = "macos"));
     let browser = app.handle().clone();
     let show = move |link: &str| tray::open_page(&browser, link);
     let key = LocalKey::new(&policy, Box::new(show));
