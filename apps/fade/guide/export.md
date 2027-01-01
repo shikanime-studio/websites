@@ -159,18 +159,17 @@ fails is counted, and the others go on.
 ## Send photos with a link
 
 1. Choose the photos, or leave it at the one on screen.
-2. Press **Export**, then **A Transfert link**.
-   [Transfert](https://transfert.shikanime.studio/guide) opens, with your photos
-   in place.
-3. Sign in there if you have to. Your photos wait.
-4. Change the name, or add a message, a password or an end if you want to.
-5. Write addresses to email it to, or press **Get a link** and copy it.
-6. Press **Back to Fade** to go on where you were.
+2. Press **Export**, then **A Transfert link**. The first time, press **Connect
+   Transfert**, and allow Fade to send for you.
+3. Change the name, or add a message, a password or an end if you want to.
+4. Write addresses to email it to and press **Send**, or press **Get a link**.
+5. Copy the link, or share it from your phone. Press **Done** to go on where you
+   were.
 
-Anyone with the link can download the photos until it ends. In Transfert you can
-[change or delete it](https://transfert.shikanime.studio/guide/manage-links).
-All the files of one link can be 100 MB together, and at most 50. Photos that you
-don't send are gone from Transfert after a day.
+Anyone with the link can download the photos until it ends. In
+[Transfert](https://transfert.shikanime.studio/guide/manage-links) you can change
+or delete it. All the files of one link can be 100 MB together, and at most 50.
+Closing the window before the link is ready sends nothing.
 
 ## Send photos to a sortie
 

@@ -100,7 +100,7 @@ test("a failure tells nobody, and trying again goes on", async ({
     dialog(page).getByRole("link", { name: "Open the sortie" }),
   ).toBeVisible();
   sorties.isConnected = true;
-  sorties.losing = 1;
+  sorties.uploads.losing = 1;
   await send(page).click();
   await expect(alert).toContainText("did not get through");
   expect([...sorties.sent.values()].some(({ isShown }) => isShown)).toBe(false);

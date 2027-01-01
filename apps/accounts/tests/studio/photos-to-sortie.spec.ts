@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
+import { allowInWindow } from "../testings/allowing";
 import { headerLink, startProject, withoutFolders } from "../testings/fade";
 import { answer, enterApp, person, pressUntil } from "../testings/people";
 
@@ -15,17 +16,6 @@ const sorties = developmentSite("sorties");
 const titles = fc.stringMatching(/^[A-Z][a-z]{5,9}$/);
 const files = (page: Page) => page.getByRole("region", { name: "Files" });
 const dialog = (page: Page) => page.getByRole("dialog", { name: /sortie/ });
-
-/** Allows what the window asks, which closes by itself after that. */
-async function allowInWindow(page: Page) {
-  const asking = page.waitForEvent("popup");
-  await dialog(page).getByRole("button", { name: "Connect Sorties" }).click();
-  const asked = await asking;
-  await asked.waitForURL(/\/consent\?/, { timeout: 60_000 });
-  const closed = asked.waitForEvent("close", { timeout: 60_000 });
-  await asked.getByRole("button", { name: "Allow", exact: true }).click();
-  await closed;
-}
 
 /** On the page of the sortie, which Fade opens beside itself. */
 async function allowTransfert(page: Page) {
@@ -68,7 +58,7 @@ test("a photo is sent from Fade to a sortie", async ({ browser }) => {
 
   await test.step("they let Fade send to their sorties", async () => {
     await page.getByRole("button", { name: "A sortie", exact: true }).click();
-    await allowInWindow(page);
+    await allowInWindow(dialog(page), "Sorties");
     await expect(
       dialog(page).getByRole("radio", { name: title }),
     ).toBeChecked();
