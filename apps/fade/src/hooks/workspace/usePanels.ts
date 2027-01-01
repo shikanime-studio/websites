@@ -42,13 +42,14 @@ export function usePanels() {
       !space.panels.some((id) => starts[panel(id)?.startsIn ?? "wide"]));
 
   const grid = layouts[place] ?? previewPart;
-  // Whatever photo is open, and whether one is: nothing around it may move.
-  const seen = panels;
   const hasUse = ({ isFor }: Panel): boolean => isFor?.(selectedFile) ?? true;
   /** What a panel is called here, in this place. */
   const nameOf = (one: Panel): PanelName => nameIn(one, place);
-  /** What there is to see of a grid for this photo. */
-  const seenIn = (of: Part) => only(of, new Set(seen.map(({ id }) => id)));
+  /**
+   * What there is to see of a grid. Whatever photo is open, and whether one is,
+   * it stays the same: nothing around the photo may move.
+   */
+  const seenIn = (of: Part) => only(of, new Set(panels.map(({ id }) => id)));
   const shown = seenIn(grid);
   const isShown = ({ id }: Panel): boolean => {
     const space = spaceOf(shown, id);
@@ -56,7 +57,7 @@ export function usePanels() {
   };
 
   return {
-    ...{ place, panels, seen, panel, grid, shown, isShown, isFolded, change },
+    ...{ place, panels, panel, grid, shown, isShown, isFolded, change },
     ...{ seenIn, hasRoomFor, nameOf, hasUse },
   };
 }
