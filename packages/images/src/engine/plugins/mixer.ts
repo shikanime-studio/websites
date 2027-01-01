@@ -11,7 +11,13 @@ import {
   shadeRgb,
   shadeTrack,
 } from "../tracks";
-import { freePoints, LevelSteps, LevelTable, levelTable } from "./level-curve";
+import {
+  freePoints,
+  LevelSteps,
+  LevelTable,
+  levelTable,
+  movablePoints,
+} from "./level-curve";
 
 const Ranges = [
   "red",
@@ -45,30 +51,41 @@ const Free = Properties.map((property) =>
   freePoints(property.toLowerCase(), `Hue vs ${property}`, property),
 );
 
-const params = paramTable([
+const labelOf = (
+  range: (typeof Ranges)[number],
+  property: (typeof Properties)[number],
+) => `${range[0]!.toUpperCase()}${range.slice(1)} ${property.toLowerCase()}`;
+
+const Movable = Properties.map((property) =>
+  movablePoints(
+    Ranges.map((range, at) => ({
+      ...{ param: `${range}${property}`, at: Centers[at]! },
+      ...{ label: labelOf(range, property), group: property },
+    })),
+  ),
+);
+
+const params = paramTable<string>([
   ...Properties.flatMap((property) =>
     Ranges.map(
       (range, i) =>
         [
           `${range}${property}`,
           {
-            label: `${range[0]!.toUpperCase()}${range.slice(1)} ${property.toLowerCase()}`,
-            group: property,
+            ...{ label: labelOf(range, property), group: property },
             ...{ default: 0, min: -1, max: 1, step: 0.01 },
             track: () => trackOf[property](Centers[i]!),
           },
         ] as const,
     ),
   ),
-  ...Free.flatMap(({ params: free }) => free),
+  ...[...Movable, ...Free].flatMap(({ params: places }) => places),
 ]);
 
 const controls = Properties.map((property, i): CurveControl => ({
   ...{ kind: "curve", label: `Hue vs ${property}`, group: property },
   ...{ axis: "hue", ground: Grounds[property], added: Free[i]!.added },
-  points: Ranges.map((range, at) => ({
-    ...{ param: `${range}${property}`, at: Centers[at]! },
-  })),
+  points: Movable[i]!.points,
 }));
 
 /** Changes colors by their hue. */

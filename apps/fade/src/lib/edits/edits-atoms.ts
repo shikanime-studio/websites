@@ -150,7 +150,8 @@ export const moduleLayerAtom = family((module: string) =>
     const { [module]: settings = {} } = layer.modules;
     const { id, picture } = layer;
     const shown = shownSettings(layer, module, get(pointedLayerAtom));
-    return { id, picture, settings, shown };
+    const { [module]: names = {} } = layer.names ?? {};
+    return { id, picture, settings, shown, names };
   }).pipe(withEquality(Equal.equals)),
 );
 
@@ -175,11 +176,8 @@ export const isFramingAtom = make(
   (get) => get(isCroppingAtom) || get(isRetouchingAtom) || get(isReshapingAtom),
 );
 
-/**
- * What picking a color from the photo does, while it is on: it is for the range
- * of the step, or a point for this curve.
- */
-export type PickMode = "replace" | "add" | CurveId;
+/** What picking a color from the photo does to the range of the step. */
+export type PickMode = "replace" | "add";
 export const pickModeAtom = keepAlive(make<PickMode | null>(null));
 
 /** A step of the graph on screen, or a graph of its own, such as a version's. */
@@ -347,14 +345,16 @@ export const shownEditsAtom = make((get) => {
 });
 
 type Adjust = Extract<EditCommand, { _tag: "adjust" }>;
+type NamePoint = Extract<EditCommand, { _tag: "namePoint" }>;
 
 /**
  * What the panel does: a command, or something that has to find its step first.
  * Without a `layer`, that follows from the chosen one: see `transactions.ts`.
  */
 export type EditAction =
-  | Exclude<EditCommand, Adjust>
+  | Exclude<EditCommand, Adjust | NamePoint>
   | (Omit<Adjust, "layer"> & { readonly layer?: string })
+  | (Omit<NamePoint, "layer"> & { readonly layer?: string })
   | { readonly _tag: "rename"; readonly id: string; readonly name: string }
   | { readonly _tag: "select"; readonly id: string };
 
@@ -386,7 +386,8 @@ function toCommands(
   switch (action._tag) {
     case "rename":
       return renaming(graph, action.id, action.name);
-    case "adjust": {
+    case "adjust":
+    case "namePoint": {
       const layer =
         action.layer ?? (selected && stepFor(graph, selected, action.module));
       return layer === null ? [] : [{ ...action, layer }];
@@ -435,9 +436,11 @@ export const waitingEditsAtom = keepAlive(make<readonly WaitingEdits[]>([]));
  * added to those without it, so that its slider works in all of them.
  */
 function forOthers(draft: Graph, command: DraftCommand): DraftCommand[] {
-  if (command._tag !== "adjust" && command._tag !== "applyModules") {
-    return [command];
-  }
+  const isForStep =
+    command._tag === "adjust" ||
+    command._tag === "namePoint" ||
+    command._tag === "applyModules";
+  if (!isForStep) return [command];
   const { layer: id } = command;
   const step = layersIn(draft).find((layer) => layer.id === id);
   if (!step || id === GlobalLayerId || isMasked(step)) return [command];

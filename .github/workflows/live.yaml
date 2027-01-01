@@ -1,43 +1,46 @@
 %YAML 1.1
 ---
-# Cloudflare deploys what the branch `live` holds. It follows `main` in rounds,
-# since a build for each merge would need more than the free minutes. Start this
-# by hand to go live at once.
 concurrency:
-  # A round started by hand is not dropped for a merge that comes after it.
+  # A round started by hand is not dropped for one that comes after it.
   group: live-${{ github.event_name }}
 jobs:
   round:
+    environment:
+      name: trusted
+      deployment: false
+    if: ${{ needs.status.outputs.passed == 'true' }}
     name: Round
-    permissions:
-      contents: write
+    needs:
+      - status
     runs-on: ubuntu-slim
     steps:
-      - uses: actions/checkout@v7
+      - id: createGithubAppToken
+        uses: actions/create-github-app-token@v3
         with:
-          fetch-depth: 0
-          ref: main
-      # Without force: `live` only ever goes forward to a commit of `main`.
-      - run: |
-          last=$(gh api "repos/$GITHUB_REPOSITORY/activity?ref=refs/heads/live&per_page=1" \
-            --jq '.[0].timestamp // "1970-01-01"')
-          minutes=$((($(date +%s) - $(date -d "$last" +%s)) / 60))
-          echo "The last round was $minutes minutes ago."
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] ||
-            [ "$minutes" -ge "$MINUTES_BETWEEN" ]; then
-            git push origin HEAD:refs/heads/live
-          fi
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MINUTES_BETWEEN: 120
-        shell: bash
+          client-id: ${{ vars.OPERATOR_APP_CLIENT_ID }}
+          permission-contents: write
+          permission-workflows: write
+          private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
+      - uses: shikanime-labs/actions/promote@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
+        with:
+          github-token: ${{ steps.createGithubAppToken.outputs.token }}
+          minutes-between:
+            ${{ github.event_name == 'workflow_dispatch' && '0' ||
+            '120' }}
+  status:
+    name: Status
+    outputs:
+      passed: ${{ steps.status.outputs.passed }}
+    permissions:
+      checks: read
+    runs-on: ubuntu-slim
+    steps:
+      - id: status
+        uses: shikanime-labs/actions/status@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
+        with:
+          names: Promote
 name: Live
 "on":
-  push:
-    branches:
-      - main
-  # For what was merged last before a quiet time. GitHub can start these hours
-  # late, so a merge is what starts most rounds.
   schedule:
     - cron: 23 * * * *
   workflow_dispatch: {}

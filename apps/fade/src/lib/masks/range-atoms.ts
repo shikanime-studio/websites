@@ -39,7 +39,7 @@ export const isPickingAtom = make((get) => {
   const isBusy = !hasSteps(get(workspaceAtom)) || get(isFramingAtom);
   const mode = get(pickModeAtom);
   if (isBusy || !layer?.visible || mode === null) return false;
-  return typeof mode === "object" || layer.range !== undefined;
+  return layer.range !== undefined;
 });
 
 const visibleSteps = (graph: Graph) =>
@@ -58,6 +58,11 @@ export interface Pick {
   readonly places: readonly Point[];
   /** Whether to add to the range, whatever the button says. */
   readonly isAdding: boolean;
+}
+
+export interface CurvePick {
+  readonly places: readonly Point[];
+  readonly curve: CurveId;
 }
 
 /** The colors at these places, of what an overlay is given to change. */
@@ -97,33 +102,44 @@ const pickRange = Effect.fnUntraced(function* (get: FnContext, pick: Pick) {
   get.set(editActionAtom, { _tag: "patchLayer", id, patch: { range } });
 });
 
-/** Put a point for these colors on a curve of the chosen step. */
-const pickForCurve = Effect.fnUntraced(function* (
+/** The color at these places of what a module of the edited step is given. */
+export const colorGiven = Effect.fnUntraced(function* (
   get: FnContext,
-  { places }: Pick,
-  curve: CurveId,
+  module: string,
+  places: readonly Point[],
 ) {
   const layer = get(editedLayerAtom);
   const plugins = get(pluginsAtom);
-  const at = plugins.findIndex(({ id }) => id === curve.module);
+  const at = plugins.findIndex(({ id }) => id === module);
   const plugin = plugins[at];
-  const control = plugin && curveOf(plugin, curve);
-  if (!layer || !control) return;
-  const { id } = layer;
-  const earlier = new Set(plugins.slice(0, at).map((one) => one.id));
+  if (!layer || !plugin) return null;
+  const earlier = new Set(plugins.slice(0, at).map(({ id }) => id));
   const visible = visibleSteps(get(stackAtom));
-  const before = graphBefore(visible, id, (module) => earlier.has(module));
+  const before = graphBefore(visible, layer.id, (one) => earlier.has(one));
   const color = meanColor(
     yield* colorsBefore(get, before.graph, before.place, places),
   );
-  const x = color && placeOnCurve(control, color);
   const now = get(editedLayerAtom);
-  if (now?.id !== id) return;
+  // Another step may be chosen by now.
+  if (!color || now?.id !== layer.id) return null;
+  return { color, plugin, values: paramValues(plugin, now.modules) };
+});
+
+/** Put a point for these colors on a curve of the edited step. */
+const pickForCurve = Effect.fnUntraced(function* (
+  get: FnContext,
+  { places, curve }: CurvePick,
+) {
+  const given = yield* colorGiven(get, curve.module, places);
+  const control = given && curveOf(given.plugin, curve);
+  if (!control) return;
+  const { color, plugin, values } = given;
+  const x = placeOnCurve(control, color);
   // A gray has no hue. The words under the curve ask for a color again.
   if (x === null) return get.set(chosenPointAtom, null);
   const picked = pickPoint(
-    (values) => plotCurveOf(plugin, control, values),
-    paramValues(plugin, now.modules),
+    (now) => plotCurveOf(plugin, control, now),
+    values,
     x,
     guardsOf(control),
   );
@@ -136,20 +152,21 @@ const pickForCurve = Effect.fnUntraced(function* (
   get.set(chosenPointAtom, { curve, slot: picked.slot });
 });
 
+/** Says in the log that a color could not be read. */
+export const logUnread = Effect.tapError((error: unknown) =>
+  Effect.logError("Could not read the colors of the photo:", error),
+);
+
 /**
- * Take the colors at these places for the range of the chosen step, or for a
- * curve. They are read from what that is given to change, and not from what is
- * on screen, where it may have changed them already.
+ * Take the colors at these places for the range of the chosen step. They are
+ * read from what that is given to change, and not from what is on screen, where
+ * it may have changed them already.
  */
-export const pickColorsAtom = engineRuntime.fn((pick: Pick, get) => {
-  const mode = get(pickModeAtom);
-  return (
-    typeof mode === "object" && mode
-      ? pickForCurve(get, pick, mode)
-      : pickRange(get, pick)
-  ).pipe(
-    Effect.tapError((error) =>
-      Effect.logError("Could not read the colors of the photo:", error),
-    ),
-  );
-});
+export const pickColorsAtom = engineRuntime.fn((pick: Pick, get) =>
+  pickRange(get, pick).pipe(logUnread),
+);
+
+/** The same for a point on a curve. */
+export const pickForCurveAtom = engineRuntime.fn((pick: CurvePick, get) =>
+  pickForCurve(get, pick).pipe(logUnread),
+);

@@ -7,6 +7,7 @@ import { reshapeToolAtom } from "../../lib/reshape/reshape-atoms";
 import { spotToolAtom } from "../../lib/retouch/retouch-atoms";
 import { BrushRing } from "../masks/BrushRing";
 import { ShapeMarks } from "../masks/ShapeMarks";
+import { PullMark } from "../pull/PullMark";
 import { SpotMarks } from "../retouch/SpotMarks";
 import { ColorPointer } from "../scopes/ColorPointer";
 
@@ -27,6 +28,7 @@ export function ToolMarks({ bitmap }: { bitmap: ImageBitmap }) {
     <>
       <ColorPointer bitmap={bitmap} />
       {areShown && <ShapeMarks />}
+      {tool === "pull" && <PullMark bitmap={bitmap} />}
       {tool === "paint" && (
         <BrushRing size={brush.size} softness={brush.softness} />
       )}

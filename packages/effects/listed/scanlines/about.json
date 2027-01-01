@@ -7,5 +7,13 @@
     "fr": "Les lignes sombres entre les rangées d'un téléviseur à tube.",
     "ja": "ブラウン管テレビのような、暗い走査線を重ねます。"
   },
-  "shown": { "distance": 12, "strength": 0.7 }
+  "guide": {
+    "en": "Raise Strength for darker lines, and Distance for lines further apart.\nThey keep to the size of the photo, so an export looks like what you see.",
+    "fr": "Montez Strength pour des lignes plus sombres, et Distance pour les écarter.\nElles suivent la taille de la photo, et une photo exportée ressemble donc à ce que vous voyez.",
+    "ja": "Strength を上げると線が濃くなり、Distance を上げると間隔が広がります。\n線は写真の大きさに合わせるので、書き出しても見た目は変わりません。"
+  },
+  "shown": {
+    "distance": 12,
+    "strength": 0.7
+  }
 }

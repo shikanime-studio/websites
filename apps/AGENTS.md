@@ -73,8 +73,8 @@ one. The same goes for `packages/*/src`.
 - `apps/docs/docs/products/<app>` — For who builds it, in the shape that
   `apps/docs/docs/contributing/documentation.md` gives
 - `wrangler.jsonc` — What Cloudflare gives it. Cloudflare builds each app from
-  the branch `live`, which follows `main` every two hours, and applies the
-  migrations before it deploys
+  the branch `release-unstable`, which follows `main` every two hours once the
+  checks passed, and applies the migrations before it deploys
 - The terms, the privacy page and the legal notice are in
   `packages/foundation/src/legal/texts`, in every language. A change to what an
   app keeps about people, for how long, or who else gets it also changes the

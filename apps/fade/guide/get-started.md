@@ -37,7 +37,8 @@ The project opens, with all your photos.
 The photo changes while you drag, and Fade saves it when you stop. To undo it,
 press `Ctrl`+`Z`, or the arrow over the photo.
 
-When you don't know what a tool is for, press the **?** beside its name.
+When you don't know what a tool is for, press the **?** beside its name. Its
+page opens here. Press **Photos** to go back to the same photo.
 
 ## Export the result
 

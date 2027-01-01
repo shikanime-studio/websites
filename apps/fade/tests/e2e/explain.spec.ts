@@ -1,6 +1,18 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { enter, fixture, openFolder, openPanel } from "../testings/folder";
+import { generated } from "@shikanime-studio/config/generated";
+import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
+import * as fc from "fast-check";
+import {
+  enter,
+  fixture,
+  openFolder,
+  openPanel,
+  openPlugins,
+  photo,
+  unfold,
+} from "../testings/folder";
+import { openModule } from "../testings/live";
 
 /** Finding out what a tool is for, by mouse, keyboard and finger. */
 
@@ -11,13 +23,16 @@ const Plain = ["Info", "Camera", "Files"];
 
 /** A tool of each place, which says that the place has come. */
 const Known = {
-  Frame: "Crop",
-  Effects: "Grain",
+  Crop: "Crop",
+  Effects: "Detail",
   Color: "Curve",
 } as const;
 
 const about = (page: Page, what: string) =>
-  page.getByRole("button", { name: `About ${what}`, exact: true });
+  page.getByRole("link", { name: `About ${what}`, exact: true });
+const guide = (page: Page) => page.getByRole("article");
+const title = (page: Page, name: string, level: 1 | 2 = 1) =>
+  guide(page).getByRole("heading", { name, exact: true, level });
 
 /** The tools in view, by the titles that fold them, and whether each has a key. */
 const toolsIn = (page: Page) =>
@@ -35,11 +50,11 @@ const toolsIn = (page: Page) =>
     }),
   );
 
-test("every tool and panel that needs it can be asked what it is for", async ({
+test("every tool and panel that needs it has a way to its guide", async ({
   page,
 }) => {
   await openFolder(page, [{ name, bytes }]);
-  for (const place of ["Frame", "Effects", "Color"] as const) {
+  for (const place of ["Crop", "Effects", "Color"] as const) {
     await enter(page, place);
     await expect(async () => {
       const tools = await toolsIn(page);
@@ -55,57 +70,110 @@ test("every tool and panel that needs it can be asked what it is for", async ({
     await expect(about(page, panel)).toBeVisible();
   }
   await enter(page, "Library");
-  for (const name of ["Info", "Camera", "Project", "Sort"]) {
-    const panel = await openPanel(page, name);
-    await expect(
-      panel.getByRole("button", { name: `About ${name}` }),
-    ).toHaveCount(Plain.includes(name) ? 0 : 1);
-  }
+  const info = await openPanel(page, "Info");
+  await expect(info.getByRole("link", { name: "About Info" })).toHaveCount(0);
 });
 
-test("an explanation opens and closes with the keyboard, and folds nothing", async ({
+test("the guide of a tool opens with the keyboard, and the photo is there after it", async ({
   page,
 }) => {
   await openFolder(page, [{ name, bytes }]);
   await enter(page, "Color");
-  const title = page.getByRole("button", { name: "Curve", exact: true });
-  const isOpen = await title.getAttribute("aria-expanded");
+  const fold = page.getByRole("button", { name: "Curve", exact: true });
+  const isOpen = await fold.getAttribute("aria-expanded");
 
   await about(page, "Curve").focus();
   await page.keyboard.press("Enter");
-  const text = page.getByRole("dialog", { name: "About Curve" });
-  await expect(text).toContainText("A soft S adds contrast.");
-  // What has the focus is read out.
-  await expect(text.locator(":focus")).toContainText("A soft S adds contrast.");
-  expect(await title.getAttribute("aria-expanded")).toBe(isOpen);
+  await expect(title(page, "Curve")).toBeVisible();
+  await expect(guide(page)).toContainText("adds contrast");
 
-  await page.keyboard.press("Escape");
-  await expect(text).toBeHidden();
-  await expect(about(page, "Curve")).toBeFocused();
+  await page.goBack();
+  await expect(photo(page, name)).toBeVisible();
+  await expect(fold).toHaveAttribute("aria-expanded", isOpen ?? "");
+
+  // A panel has its place on a page with others.
+  await openPanel(page, "Vectorscope");
+  await about(page, "Vectorscope").click();
+  await expect(title(page, "Vectorscope", 2)).toBeInViewport();
+});
+
+test("the guide is in the language of the reader", async ({ page }) => {
+  await page.goto("/guide/tools/curve");
+  await chooseInNavbar(page, "Français");
+  await expect(title(page, "Courbe")).toBeVisible();
+  await expect(guide(page)).toHaveAttribute("lang", "fr");
+});
+
+test("every module leads to its guide, also one that is not added", async ({
+  page,
+}) => {
+  await openFolder(page, [{ name, bytes }]);
+  await openPlugins(page);
+  const cards = page.getByRole("main").getByRole("listitem");
+  await expect(about(page, "Halation")).toBeVisible();
+  // Each card has a switch, and the way to its guide before it.
+  const without = await cards.evaluateAll((all) =>
+    all
+      .filter((card) => card.querySelector('[role="switch"]'))
+      .filter((card) => !card.querySelector('a[href^="/guide/"]'))
+      .map((card) => card.getAttribute("aria-label")),
+  );
+  expect(without).toEqual([]);
+
+  await about(page, "Halation").click();
+  await expect(title(page, "Halation")).toBeVisible();
+  await expect(guide(page)).toContainText(
+    "Size says how far the glow reaches.",
+  );
+  await expect(guide(page).getByRole("listitem")).toHaveText([
+    "Strength",
+    "Size",
+    "From brightness",
+  ]);
+
+  await guide(page).getByRole("link", { name: "See it in Modules" }).click();
+  await about(page, "Halation").click();
+  await expect(title(page, "Halation")).toBeVisible();
+});
+
+test("the guide of a module someone made shows their words as plain text", async ({
+  page,
+}) => {
+  const word = fc.stringMatching(/^[A-Z][a-z]{3,8}$/);
+  const { label, first } = await generated(
+    "a module with a guide",
+    fc.record({ label: word, first: word }),
+  );
+  const written = `<img src=x onerror="document.title='${first}'"> <b>${first}</b>`;
+  await openFolder(page, [{ name, bytes }]);
+  await openModule(
+    page,
+    `define({
+      id: "told",
+      label: ${JSON.stringify(label)},
+      guide: ${JSON.stringify(`${first} comes first.\n${written}`)},
+      start: (fade) => fade.show([{ text: "Here" }]),
+    });`,
+  );
+  await about(page, label).click();
+  await expect(title(page, label)).toBeVisible();
+  await expect(guide(page).getByText(written, { exact: true })).toBeVisible();
+  await expect(guide(page).locator("img, b")).toHaveCount(0);
 });
 
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 700 } });
 
-  test("a tap explains the tool in view, and the text fits the screen", async ({
-    page,
-  }) => {
+  test("a tap opens the guide of the tool in view", async ({ page }) => {
     await openFolder(page, [{ name, bytes }]);
-    await page
+    const color = page
       .getByRole("navigation", { name: "Workspaces" })
-      .getByRole("button", { name: "Color" })
-      .tap();
-    for (const tool of ["Curve", "Vectorscope"]) {
-      await page.getByRole("tab", { name: tool, exact: true }).tap();
-      await about(page, tool).tap();
-      const text = page.getByRole("dialog", { name: `About ${tool}` });
-      await expect(text).toBeInViewport({ ratio: 1 });
-      await page.keyboard.press("Escape");
-      await expect(text).toBeHidden();
-    }
-    await about(page, "Steps").tap();
-    await expect(
-      page.getByRole("dialog", { name: "About Steps" }),
-    ).toBeInViewport({ ratio: 1 });
+      .getByRole("button", { name: "Color" });
+    await color.tap();
+    await unfold(page, "Curve");
+    await about(page, "Curve").tap();
+    await expect(title(page, "Curve")).toBeInViewport();
+    await page.goBack();
+    await expect(photo(page, name)).toBeVisible();
   });
 });

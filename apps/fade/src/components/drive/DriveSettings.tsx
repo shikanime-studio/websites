@@ -35,7 +35,7 @@ function Connected({ drive: { name } }: { drive: Drive }) {
   const t = useWords();
   const [leaving, disconnect] = useAtom(disconnectDriveAtom);
   return (
-    <StudioSetting hint={t("drive.connected")} name={name}>
+    <StudioSetting name={name}>
       <Button
         isLoading={leaving.waiting}
         label={t("drive.disconnect")}

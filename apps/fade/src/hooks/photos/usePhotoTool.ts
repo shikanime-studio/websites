@@ -1,10 +1,13 @@
 import type { PointerEvent } from "react";
+import type { OnPage } from "../../lib/photos/gestures";
 import type { Point } from "../../lib/photos/zoom";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtomMount, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { PAGE_POLICY } from "../../lib/config";
 import { brushAtom, paintActionAtom } from "../../lib/masks/brush-atoms";
-import { pickColorsAtom } from "../../lib/masks/range-atoms";
+import { pickColorsAtom, pickForCurveAtom } from "../../lib/masks/range-atoms";
 import { hasSlipped, isOnPhoto, swipeOf } from "../../lib/photos/gestures";
 import { photoToolAtom } from "../../lib/photos/tool-atom";
+import { graspAtom, pullActionAtom } from "../../lib/pull/pull-atoms";
 import { reshapeActionAtom } from "../../lib/reshape/reshape-atoms";
 import { retouchActionAtom } from "../../lib/retouch/retouch-atoms";
 import { useGallery } from "./useGallery";
@@ -72,6 +75,37 @@ function usePicking(): Tool {
   };
 }
 
+/** How far a pointer went from where it came down, for what it changes. */
+const wentTo = (from: OnPage, to: OnPage) => ({
+  across: (to.clientX - from.clientX) / PAGE_POLICY.pull.reach,
+  up: (from.clientY - to.clientY) / PAGE_POLICY.pull.reach,
+});
+
+/** A drag changes the color where it began, and a click marks it on a curve. */
+function usePulling(): Tool {
+  const pull = useAtomSet(pullActionAtom);
+  // They go on after the press that asked for them.
+  useAtomMount(graspAtom);
+  useAtomMount(pickForCurveAtom);
+  const cancel = () => pull({ _tag: "cancel" });
+  return (event, at) => {
+    if (!isOnPhoto(at)) return null;
+    const { clientX, clientY } = event;
+    const from = { clientX, clientY };
+    let isClick = true;
+    pull({ _tag: "press", at });
+    return {
+      move: (moved) => {
+        isClick &&= !hasSlipped(from, moved);
+        if (!isClick) pull({ _tag: "move", went: wentTo(from, moved) });
+      },
+      end: () => pull(isClick ? { _tag: "click", at } : { _tag: "release" }),
+      pinch: cancel,
+      lose: cancel,
+    };
+  };
+}
+
 /** The brush paints the mask of a step. */
 function usePainting(): Tool {
   const paint = useAtomSet(paintActionAtom);
@@ -108,10 +142,11 @@ export function usePhotoTool(isClose: boolean): Tool {
   const reshape = useReshaping();
   const pick = usePicking();
   const paint = usePainting();
+  const pull = usePulling();
   const swipe = useSwiping();
   const tool = useAtomValue(photoToolAtom);
   return tool
-    ? { hand: move, heal, reshape, pick, paint }[tool]
+    ? { hand: move, pull, heal, reshape, pick, paint }[tool]
     : isClose
       ? move
       : swipe;

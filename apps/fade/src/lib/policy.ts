@@ -14,8 +14,8 @@ const restPolicy = Config.all({
   sidecars: Settings.span("VITE_SIDECARS_REST", "5 seconds"),
   /** Whoever is typing pauses this long now and then. */
   typing: Settings.span("VITE_TYPING_REST", "400 millis"),
-  /** Whoever writes an effect pauses this long before it is sent. */
-  effects: Settings.span("VITE_EFFECTS_REST", "2 seconds"),
+  /** Whoever writes an effect pauses this long before it goes to Boites. */
+  modules: Settings.span("VITE_MODULES_REST", "2 seconds"),
   /** Several changes of a project in a row go to Boites together. */
   box: Settings.span("VITE_BOX_REST", "1 second"),
   /** Where someone is in a project is kept, once they stay there. */
@@ -48,8 +48,8 @@ const restPolicy = Config.all({
 const roundPolicy = Config.all({
   /** For what others did in a project. */
   box: Settings.span("VITE_BOX_ROUND", "30 seconds"),
-  /** For effects of other devices. New ones are rare. */
-  effects: Settings.span("VITE_EFFECTS_ROUND", "5 minutes"),
+  /** For modules of other devices. New ones are rare. */
+  modules: Settings.span("VITE_MODULES_ROUND", "5 minutes"),
   /** Files that could not be sent are tried again. */
   waiting: Settings.span("VITE_WAITING_ROUND", "30 seconds"),
   /** For devices that were opened in the meantime. */
@@ -303,6 +303,12 @@ const livePolicy = Config.all({
   within: Settings.span("VITE_LIVE_WITHIN", "30 seconds"),
 });
 
+/** Grading by a drag on the photo. */
+const pullPolicy = Config.all({
+  /** Pixels of the page that take a value from nothing to all of it. */
+  reach: Settings.size("VITE_PULL_REACH", 240),
+});
+
 /** The photos that come from a camera on a cable. */
 const cameraPolicy = Config.all({
   /** The most bytes of one. Each is held in memory, and no RAW is so large. */
@@ -363,6 +369,7 @@ export const pagePolicy = Config.all({
   ask: askPolicy,
   live: livePolicy,
   camera: cameraPolicy,
+  pull: pullPolicy,
   versions: versionsPolicy,
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;

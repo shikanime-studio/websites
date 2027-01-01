@@ -37,11 +37,10 @@ test("photos that are saved in the folder come in, edited like the one before", 
   await enter(page, "Color");
   await press(page, "Exposure", "ArrowRight", 5);
   const exposure = await valueOf(page, "Exposure");
-  await enterLibrary(page, "Project");
+  await enterLibrary(page, "Info");
   await watchSwitch(page).click();
-  await expect(news(page)).toHaveText(
-    "New photos in the folder come in by themselves.",
-  );
+  await expect(watchSwitch(page)).toBeChecked();
+  await expect(news(page)).toBeEmpty();
   await saveIn(page, "shoot", named("a.jpg"));
   await expect(news(page)).toHaveText("1 new photo came in");
   await expect(listedPhoto(page, "a.jpg")).toBeVisible();
@@ -86,7 +85,7 @@ test("what Fade exports there is no new photo, and nothing comes once it is off"
       },
     });
   });
-  await enterLibrary(page, "Project");
+  await enterLibrary(page, "Info");
   await watchSwitch(page).click();
   await enter(page, "Export");
   await button(page, "This device").click();
@@ -94,7 +93,7 @@ test("what Fade exports there is no new photo, and nothing comes once it is off"
     "Saved 1 photo.",
     { timeout: 120_000 },
   );
-  await enterLibrary(page, "Project");
+  await enterLibrary(page, "Info");
   await saveIn(page, "shoot", named("a.jpg"));
   await expect(news(page)).toHaveText("1 new photo came in");
   await watchSwitch(page).click();
@@ -117,7 +116,6 @@ test.describe("on a phone", () => {
     await openFolder(page, [street]);
     await openOnPhone(page, "Library");
     await openDetails(page);
-    await page.getByRole("tab", { name: "Project" }).tap();
     await expect(watchSwitch(page)).toBeDisabled();
     await button(page, /Not in this browser/).tap();
     await expect(

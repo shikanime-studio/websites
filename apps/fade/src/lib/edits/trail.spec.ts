@@ -108,6 +108,40 @@ describe("a trail", () => {
     );
   });
 
+  it("can still redo once a pause made a version of what undo went back to", async () => {
+    await fc.assert(
+      fc.property(
+        fc.uniqueArray(fc.integer({ min: 1, max: 40 }), {
+          minLength: 2,
+          maxLength: 2,
+        }),
+        ([a, b]) => {
+          const move = (edits: PhotoEdits, value: number) =>
+            after(edits, { kind: "move", value });
+          const first = move(createEdits(systemStamp), a!);
+          const second = move(first, b!);
+          const trail = follow(startTrail(first), second);
+          const back = go(trail, second, "back", systemStamp)!;
+          const rested = commit(back.edits, systemStamp);
+          const version = rested.versions.at(-1)!;
+          expect(version.stack).toEqual(first.draft);
+          const forth = go(
+            follow(back.trail, rested),
+            rested,
+            "forth",
+            systemStamp,
+          )!;
+          expect(forth.edits.draft).toEqual(second.draft);
+          // The version stays, and what was redone goes on from it.
+          expect(forth.edits.versions).toContain(version);
+          expect(
+            commit(forth.edits, systemStamp).versions.at(-1),
+          ).toMatchObject({ parent: version.id, stack: second.draft });
+        },
+      ),
+    );
+  });
+
   it("has nothing to redo once something else was done", async () => {
     await fc.assert(
       fc.property(

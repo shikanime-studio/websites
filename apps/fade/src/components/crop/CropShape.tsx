@@ -3,7 +3,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { useAtom } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
 import { Aspects, isAspect } from "../../lib/crop/crop";
-import { aspectAtom } from "../../lib/crop/crop-atoms";
+import { shapeAtom } from "../../lib/crop/framing-atoms";
 
 /** The shapes that have a name. The others say their two numbers. */
 const Named: Partial<Record<Aspect, "crop.free" | "crop.original">> = {
@@ -14,7 +14,7 @@ const Named: Partial<Record<Aspect, "crop.free" | "crop.original">> = {
 /** How wide the crop is for its height. */
 export function CropShape() {
   const t = useWords();
-  const [aspect, setAspect] = useAtom(aspectAtom);
+  const [aspect, setAspect] = useAtom(shapeAtom);
   return (
     <Selector
       label={t("crop.shape")}

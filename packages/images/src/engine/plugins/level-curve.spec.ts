@@ -23,7 +23,12 @@ const drawn = fc
     const [own, added] = [points.slice(0, fixed), points.slice(fixed)];
     const control: CurveControl = {
       ...{ kind: "curve", label: "", axis },
-      points: own.map(({ x, name }) => ({ param: name, at: x })),
+      points: [
+        ...own.map(({ name }, i) => ({
+          ...{ param: name, at: i / 40, place: `${name}In` },
+        })),
+        { param: "gone", at: 1, place: "noneIn" },
+      ],
       added: [
         ...added.map(({ name }) => ({ x: `${name}In`, y: `${name}Out` })),
         { x: "noneIn", y: "noneOut" },
@@ -31,7 +36,13 @@ const drawn = fc
     };
     const values: Record<string, number> = {
       ...{ noneIn: -1, noneOut: 1 },
-      ...Object.fromEntries(own.map(({ name, y }) => [name, y])),
+      gone: 1,
+      ...Object.fromEntries(
+        own.flatMap(({ name, x, y }) => [
+          [`${name}In`, x],
+          [name, y],
+        ]),
+      ),
       ...Object.fromEntries(
         added.flatMap(({ name, x, y }) => [
           [`${name}In`, x],

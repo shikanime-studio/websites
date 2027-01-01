@@ -7,9 +7,9 @@ import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
 import { Blocks } from "lucide-react";
 import { isMessageKey, useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
-import { effectsInDriveAtom } from "../../lib/drive/drive-effects-atoms";
 import { isRewritten } from "../../lib/effects/own-effects";
 import { toolIcon } from "../../lib/icons";
+import { keptStateAtom } from "../../lib/kept/kept-atoms";
 import { creditIn } from "../../lib/making/credit";
 import { linkedModuleAtom } from "../../lib/market/market-atoms";
 import {
@@ -19,7 +19,7 @@ import {
   updateFor,
 } from "../../lib/plugins/marketplace";
 import { modulesAtAtom, modulesAtom } from "../../lib/plugins/module-atoms";
-import { placeOf } from "../../lib/plugins/modules";
+import { keyOf, placeOf } from "../../lib/plugins/modules";
 import { pluginsOffAtom, stoppedHereAtom } from "../../lib/plugins/off-atoms";
 import { keymapsOffAtom } from "../../lib/shortcuts/keymap-atoms";
 import { useEffectName } from "../effects/useEffectName";
@@ -120,17 +120,16 @@ function useFromOf() {
 
 /** Whether there is a newer one in the marketplace, or on another device. */
 function useHasUpdate() {
-  const { changes } = useAtomValue(effectsInDriveAtom);
+  const { choices } = useAtomValue(keptStateAtom);
   return (module: Module): boolean => {
+    if (choices.has(keyOf(module) ?? "")) return true;
     switch (module._tag) {
       case "action":
         return actionUpdateFor(module.action, module.listed) !== undefined;
       case "effect": {
         const { effect, listed } = module;
         const market = listed ? [listed] : [];
-        return (
-          changes.has(effect.key) || updateFor(effect, market) !== undefined
-        );
+        return updateFor(effect, market) !== undefined;
       }
       case "preset": {
         const { preset, listed } = module;
@@ -199,6 +198,22 @@ function useShownModules(modules: readonly Module[]): readonly ShownModule[] {
 /** Every module there is. */
 export const useModules = (): readonly ShownModule[] =>
   useShownModules(useAtomValue(modulesAtom));
+
+/** One that is here, by what the editor calls its tool or its panel. */
+const isSwitchedBy =
+  (id: string) =>
+  ({ module }: ShownModule): boolean =>
+    module._tag !== "new" && module.switchId === id;
+
+/**
+ * The module that a page of the guide is about. A tool knows only the id of its
+ * own module, and what comes from elsewhere is found as on its page.
+ */
+export function useModuleToExplain(id: string) {
+  const here = useModules().find(isSwitchedBy(id));
+  const { shown, state } = useModuleAt(id);
+  return here ? { shown: here, state: "found" as const } : { shown, state };
+}
 
 /** The module at an address, which may be one that only its link leads to. */
 export function useModuleAt(id: string): {

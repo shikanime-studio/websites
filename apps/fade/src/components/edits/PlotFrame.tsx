@@ -9,8 +9,11 @@ type Axis = CurveControl["axis"];
 
 interface PlotFrameProps extends ComponentProps<"svg"> {
   axis: Axis;
-  /** What a curve that does nothing is: a diagonal, or a level line. */
-  from: "diagonal" | "level";
+  /**
+   * What a curve that does nothing is: a diagonal, or a level line. A `strip` has
+   * none, and is only for places from left to right.
+   */
+  from: "diagonal" | "level" | "strip";
   /** It is 100 wide. */
   height: number;
   /** The colors behind it. */
@@ -24,6 +27,15 @@ const Grounds: Readonly<Record<Axis, string>> = {
   hue: "linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)",
 };
 
+/** Quarters, and what a curve that does nothing is. */
+function linesOf(from: PlotFrameProps["from"], height: number) {
+  if (from === "strip") return "";
+  const quarters = [0.25, 0.5, 0.75]
+    .map((share) => `M${share * 100},0V${height}M0,${height * share}H100`)
+    .join("");
+  return from === "level" ? quarters : `${quarters}M0,${height}L100,0`;
+}
+
 /** What is around a curve, and behind it. There are 4 more on every side. */
 export function PlotFrame({
   axis,
@@ -33,9 +45,6 @@ export function PlotFrame({
   children,
   ...svg
 }: PlotFrameProps) {
-  const quarters = [0.25, 0.5, 0.75]
-    .map((share) => `M${share * 100},0V${height}M0,${height * share}H100`)
-    .join("");
   return (
     <div className="border-border border bg-black">
       <div className="relative">
@@ -46,6 +55,9 @@ export function PlotFrame({
             inset: `${400 / (height + 8)}% ${400 / 108}%`,
           }}
         >
+          {from === "strip" && (
+            <div className="h-full" style={{ background: Grounds[axis] }} />
+          )}
           {ground && <PlotGround ground={ground} />}
         </div>
         <svg
@@ -54,7 +66,7 @@ export function PlotFrame({
           className="relative block w-full touch-none overflow-visible"
         >
           <path
-            d={`${quarters}${from === "level" ? "" : `M0,${height}L100,0`}`}
+            d={linesOf(from, height)}
             className="stroke-white/25"
             strokeWidth={0.5}
             fill="none"
@@ -63,10 +75,12 @@ export function PlotFrame({
           {children}
         </svg>
       </div>
-      <div
-        className="mx-[3.7%] mb-1 h-1"
-        style={{ background: Grounds[axis] }}
-      />
+      {from !== "strip" && (
+        <div
+          className="mx-[3.7%] mb-1 h-1"
+          style={{ background: Grounds[axis] }}
+        />
+      )}
     </div>
   );
 }

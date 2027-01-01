@@ -58,23 +58,21 @@ behind. To take them along too, press **Paste with crop and spots**.
 
 ## Crop many photos at once
 
-Fade can straighten photos and crop them to the people in them, each in its own
-way:
+What you choose for the crop goes to all chosen photos, and each is cropped in its
+own way:
 
 1. [Choose the photos](#choose-the-photos).
-2. In **Frame**, choose a **Shape** for the crop.
-3. Under **Automatic crop**, choose **How close** to go.
-4. Press **Crop photos**. The button says how many there are.
+2. In **Crop**, choose a **Framing** and a **Shape**.
+3. Press **Level** to straighten those that lean.
 
 ![A leaning photo of someone at its side, and the same photo cropped to them and upright.](./images/autocrop.webp)
 
-**As much as fits** cuts off only what the shape needs, and keeps the people in
-it. **The whole person**, **Down to the waist** and **The face** go closer.
-People who are small in the background don't count.
+**Whole photo** cuts off only what the shape needs. **Whole person**, **To the
+waist** and **Face** go closer. People who are small in the background don't
+count.
 
-It straightens by long lines, such as walls, doors and the horizon. A photo
-without them, or one that leans by more than 8 degrees, stays as it is. Switch
-off **Straighten too** to keep the angle of all of them.
+**Level** goes by long lines, such as walls, doors and the horizon. A photo
+without them, or one that leans by more than 8 degrees, stays as it is.
 
 Each photo gets a **Crop** step, as if you had cropped it by hand. Open a
 photo to change its crop, or to hide or remove the step. To take the crop back on
@@ -127,8 +125,8 @@ A sunset or a time-lapse changes from photo to photo. Edit only the first and
 the last, and let **Gradual edits** set those between them, a little further on
 each photo:
 
-1. Open **Modules**, choose the tag **Action**, and add **Gradual edits**. Press
-   **Allow and add**.
+1. Open **Modules**, choose the tag **Action**, and turn on **Gradual edits**.
+   Press **Allow and add**.
 2. Edit the first photo of the row and the last one.
 3. Choose them and all photos between, at least three.
 4. Open the menu with the three dots in the bar, and press **Gradual edits**.

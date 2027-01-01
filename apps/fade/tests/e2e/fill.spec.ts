@@ -175,7 +175,7 @@ test("a painted part is filled, and stays under all other edits", async ({
     await page.reload();
     await expect(photo(page, name)).toBeVisible();
     await expect.poll(async () => isGreen(await on(page))).toBe(true);
-    await enter(page, "Effects");
+    await enter(page, "Repair");
     await page
       .getByRole("list", { name: "Graph" })
       .getByRole("button", { name: "Fill 1", exact: true })

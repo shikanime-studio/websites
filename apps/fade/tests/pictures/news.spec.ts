@@ -45,6 +45,7 @@ import { playSignIn, signedIn } from "../testings/provider";
 import { slowDown } from "../testings/slow-drawing";
 import { FakeSorties } from "../testings/sorties";
 import { FakeStudio } from "../testings/studio";
+import { expectSynced } from "../testings/sync";
 import { FakeTransfert, linkButton, linkWindow } from "../testings/transfert";
 import { anyTrouble } from "../testings/troubles";
 
@@ -175,6 +176,16 @@ test("a TIFF with layers in Export", async ({ page }) => {
   await shoot(FadeNews, page, "layers");
 });
 
+test("the guide of a tool", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await page.goto("/guide/tools/curve");
+  await expect(
+    page.getByRole("article").getByRole("heading", { name: "Curve" }),
+  ).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await shoot(FadeNews, page, "module-guide");
+});
+
 test("the hand beside the arrow", async ({ page }) => {
   await page.setViewportSize(Wide);
   await openFolder(page, [fixture("_DSC0385.JPG")]);
@@ -186,6 +197,27 @@ test("the hand beside the arrow", async ({ page }) => {
   // What the new step covers shows for a moment.
   await page.waitForTimeout(2000);
   await shoot(FadeNews, page, "hand");
+});
+
+test("a color that is dragged on the photo", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await page.keyboard.press("t");
+  await page
+    .getByRole("radiogroup", { name: "What a drag changes" })
+    .getByRole("radio", { name: "Saturation" })
+    .click();
+  const box = (await page
+    .locator('canvas[aria-label="_DSC0385.JPG"]')
+    .boundingBox())!;
+  const [x, y] = [box.x + box.width * 0.66, box.y + box.height * 0.74];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 150, { steps: 5 });
+  // The photo is drawn once more with what it came to.
+  await page.waitForTimeout(3000);
+  await shoot(FadeNews, page, "grade-on-photo");
+  await page.mouse.up();
 });
 
 test("what is drawn over the photo, put away", async ({ page }) => {
@@ -256,7 +288,7 @@ test("Gradual edits, for the chosen photos", async ({ page }) => {
   await slider(page, "Exposure").press("PageUp");
   await slider(page, "Exposure").press("PageUp");
   await openPlugins(page);
-  await page.getByRole("button", { name: "Add Gradual edits" }).click();
+  await page.getByRole("switch", { name: "Gradual edits" }).click();
   await page.getByRole("button", { name: "Allow and add" }).click();
   await expect(
     page.getByRole("switch", { name: "Gradual edits", exact: true }),
@@ -448,6 +480,31 @@ test("an effect that the assistant makes", async ({ page, context }) => {
   await shoot(FadeNews, page, "ask-makes");
 });
 
+test("modules that someone added, and one of them synced", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 750 });
+  const me = { id: "ada", name: "Ada", email: "ada@example.com" };
+  await new FakeStudio().signIn(context, me);
+  await new FakeDrive().serve(context);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await openPlugins(page);
+  for (const name of ["Pixelate", "Duotone", "Halation"]) {
+    await page.getByRole("switch", { name, exact: true }).click();
+  }
+  await page.getByRole("button", { name: /^Added by you/ }).click();
+  await expect(page.getByRole("switch")).toHaveCount(3, { timeout: 90_000 });
+  await page.getByRole("link", { name: "Duotone", exact: true }).click();
+  await page.getByRole("switch", { name: "Sync with Boites" }).click();
+  await expectSynced(page);
+  await page.goBack();
+  await expect(page.getByText("Synced", { exact: true })).toBeVisible();
+  await page.waitForTimeout(3000);
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "kept-modules");
+});
+
 test("an effect that is changed by asking", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 750 });
   await giveModel(page, {
@@ -470,7 +527,7 @@ test("an effect that is changed by asking", async ({ page }) => {
   });
   await openFolder(page, [fixture("_DSC0385.JPG")]);
   await openPlugins(page);
-  await page.getByRole("link", { name: "Duotone" }).click();
+  await page.getByRole("link", { name: "Duotone", exact: true }).click();
   const asking = page.getByRole("region", { name: "Change it by asking" });
   await asking.getByRole("textbox").fill("Keep the colors of the light parts");
   await asking.getByRole("textbox").press("Enter");
@@ -653,6 +710,25 @@ test("a photo that is still being drawn", async ({ page }) => {
   await shoot(FadeNews, page, "drawing");
 });
 
+test("a wheel for tones of one's own", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await enter(page, "Color");
+  const strip = page.getByRole("group", {
+    name: "Points: Tones of the wheels",
+  });
+  await strip.getByRole("button", { name: "Add a point" }).click();
+  await page.getByRole("button", { name: "Change Tone 1" }).dblclick();
+  await page.getByRole("textbox", { name: "Name of the point" }).fill("Dusk");
+  await page.keyboard.press("Enter");
+  await press(page, "Dusk hue", "End", 1);
+  await press(page, "Dusk hue", "ArrowLeft", 38);
+  await press(page, "Dusk amount", "End", 1);
+  await expect(page.getByLabel("Drawing the photo")).toHaveCount(0);
+  await strip.evaluate((bar) => bar.scrollIntoView({ block: "end" }));
+  await shoot(FadeNews, page, "own-tones");
+});
+
 test("a button that says that it worked", async ({ page }) => {
   await page.setViewportSize(Wide);
   await openFolder(page, [
@@ -660,11 +736,8 @@ test("a button that says that it worked", async ({ page }) => {
     fixture("_DSC0455.JPG"),
     fixture("_DSC0466.JPG"),
   ]);
-  await press(page, "Exposure", "ArrowRight", 4);
-  await enterLibrary(page, "Copy edits");
-  await button(page, "Copy edits").click();
-  await listedPhoto(page, "_DSC0466.JPG").click({ modifiers: ["Shift"] });
-  await button(page, "Paste edits on 3 photos").click();
+  await enter(page, "Crop");
+  await button(page, "Level").click();
   await expect(page.getByText("Done", { exact: true })).toBeVisible();
   await shoot(News, page, "pressed");
 });

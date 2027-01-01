@@ -76,7 +76,7 @@ const shown = (page: Page) =>
 async function openScanLines(page: Page) {
   await openFolder(page, [camera]);
   await openPlugins(page);
-  await page.getByRole("link", { name: "Scan lines" }).click();
+  await page.getByRole("link", { name: "Scan lines", exact: true }).click();
   await expect(
     page.getByRole("slider", { name: "Distance", exact: true }),
   ).toBeVisible({ timeout: 40000 });
@@ -143,8 +143,8 @@ for (const [device, viewport] of [
       // The one that it was made from is still there to add.
       await page.getByRole("link", { name: "Modules" }).last().click();
       await expect(
-        page.getByRole("button", { name: "Add Scan lines" }),
-      ).toBeVisible();
+        page.getByRole("switch", { name: "Scan lines", exact: true }),
+      ).not.toBeChecked();
     });
   });
 }

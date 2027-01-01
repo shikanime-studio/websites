@@ -114,22 +114,22 @@ test("the crop is a step of its own, wherever one is in the graph", async ({
 }) => {
   await openFolder(page, [camera]);
   await press(page, "Exposure", "ArrowRight", 4);
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await button(page, "Turn right").click();
   await hasSteps(page, "Crop");
   // What was chosen stays so, for the edits after it.
   await expect(step(page, "Global")).toHaveAttribute("aria-pressed", "true");
   await expect(versions(page).first()).toContainText("Crop");
   const isTall = async () => {
-    const { width, height } = (await photo(page, camera.name).boundingBox())!;
+    const [width = 0, height = 0] = await photo(page, camera.name).evaluate(
+      (shown) =>
+        shown instanceof HTMLCanvasElement ? [shown.width, shown.height] : [],
+    );
     return height > width;
   };
   await expect.poll(isTall).toBe(false);
   // It covers all of the photo, so it has no mask and no opacity.
   await step(page, "Crop").click();
-  await expect(
-    page.getByText("This step is for the whole photo."),
-  ).toBeVisible();
   await expect(slider(page, "Opacity")).toHaveCount(0);
 
   await step(page, "Hide Crop").click();
@@ -146,6 +146,9 @@ test("the crop is a step of its own, wherever one is in the graph", async ({
   // Edits don't go into it, but on in the last step that is for them.
   await step(page, "Crop").click();
   await enter(page, "Color");
+  await expect(
+    page.getByText("This step is for the whole photo."),
+  ).toBeVisible();
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     "0.2",
@@ -208,7 +211,7 @@ test("each step shows the photo with all before it", async ({ page }) => {
   await openFolder(page, [camera]);
   await addStep(page, "Whole photo");
   await press(page, "Exposure", "ArrowRight", 20);
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await button(page, "Turn right").click();
   await enter(page, "Effects");
   await addStep(page, "Whole photo");
@@ -404,7 +407,7 @@ test("each version shows the photo as it was in it", async ({ page }) => {
   await openFolder(page, [camera]);
   await press(page, "Exposure", "ArrowRight", lit);
   await expect(versions(page)).toHaveCount(2);
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await button(page, "Turn right").click();
   await expect(versions(page)).toHaveCount(3);
   const seen = async () => {
@@ -458,7 +461,7 @@ test.describe("on a phone", () => {
   }) => {
     await openFolder(page, [camera]);
     const tabs = page.getByRole("navigation", { name: "Workspaces" });
-    await tabs.getByRole("button", { name: "Frame" }).tap();
+    await tabs.getByRole("button", { name: "Crop" }).tap();
     // Its place is wide on a phone, so this asks for the picture in it.
     const isTall = () =>
       photo(page, camera.name).evaluate(
@@ -508,12 +511,12 @@ test.describe("on a phone", () => {
     const cut = await generated("a cut", fc.integer({ min: 2, max: 9 }));
     await openFolder(page, [camera]);
     const tabs = page.getByRole("navigation", { name: "Workspaces" });
-    await tabs.getByRole("button", { name: "Frame" }).tap();
-    await press(page, "Crop left", "ArrowRight", cut);
+    await tabs.getByRole("button", { name: "Crop" }).tap();
+    await press(page, "Straighten", "ArrowRight", cut);
     await hasSteps(page, "Crop");
     await expect(step(page, "Crop")).toBeInViewport({ ratio: 1 });
     // The tools below it still have room.
-    await expect(slider(page, "Crop left")).toBeInViewport();
+    await expect(slider(page, "Straighten")).toBeInViewport();
   });
 });
 

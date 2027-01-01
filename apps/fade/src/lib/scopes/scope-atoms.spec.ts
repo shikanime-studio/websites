@@ -4,8 +4,9 @@ import { frontOf } from "@shikanime-studio/design/tiles/grid";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
+import { settingActionAtom } from "../settings";
 import { placedAtom } from "../workspace/panel-atoms";
-import { shownToolAtom, workspaceAtom } from "../workspace/workspace-atoms";
+import { workspaceAtom } from "../workspace/workspace-atoms";
 import { Workspaces } from "../workspace/workspaces";
 import { shownScopesAtom } from "./scope-atoms";
 import { ScopeIds } from "./scopes";
@@ -42,15 +43,18 @@ describe("shownScopesAtom", () => {
     );
   });
 
-  it("has the tool that a phone shows, while Color is open", async () => {
+  it("has those that are open on a phone, while Color is", async () => {
     const workspace = fc.constantFrom(...Workspaces, undefined);
+    const opened = fc.dictionary(id, fc.boolean());
     await fc.assert(
-      fc.property(id, workspace, (tool, open) => {
+      fc.property(opened, workspace, (value, open) => {
         const registry = makeRegistry();
-        registry.set(shownToolAtom, { workspace: "color", tool });
+        registry.set(settingActionAtom, {
+          ...{ _tag: "set", id: "openModules", value },
+        });
         registry.set(workspaceAtom, open);
         expect(registry.get(shownScopesAtom)).toEqual(
-          ScopeIds.filter((scope) => scope === tool && open === "color"),
+          ScopeIds.filter((scope) => value[scope] === true && open === "color"),
         );
       }),
     );

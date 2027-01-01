@@ -1,4 +1,5 @@
 import type { EditCommand } from "./edit-commands";
+import { toolOfModule } from "../workspace/joined-tools";
 
 /**
  * What a command works on: one tool, of one step. Commands on the same one are
@@ -8,7 +9,8 @@ import type { EditCommand } from "./edit-commands";
 export function subjectOf(command: EditCommand): string | null {
   switch (command._tag) {
     case "adjust":
-      return `tool:${command.layer}:${command.module}`;
+    case "namePoint":
+      return `tool:${command.layer}:${toolOfModule(command.module)}`;
     case "applyModules":
     case "fillLayer":
       return `tools:${command.layer}`;

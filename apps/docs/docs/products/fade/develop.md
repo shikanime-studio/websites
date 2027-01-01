@@ -143,13 +143,15 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
   `controls` it has wheels to drag. Its `icon` is the name of a Lucide
   icon, which `icons.ts` has to know. Its names in each language go in
   `src/i18n/module-messages.ts`; without them it shows its own, and a test
-  fails. What it is for goes in `src/i18n/explain-messages.ts`, for the **?**
-  beside its name and for its page under Modules. Its tags, and the sliders that
+  fails. What it is for goes in `src/i18n/explain-messages.ts`, for its page under
+  Modules. It also needs a page in `guide/tools`, in every language, with the
+  name of each slider in bold. `src/lib/guide/guide-pages.ts` says where that is,
+  for the **?** beside it. Its tags, and the sliders that
   show what it does there, go in `src/lib/plugins/tool-looks.ts`; a test fails
   without them.
 - **A new preset or effect in the marketplace:** a folder in
   `packages/effects/listed`, as the README there says. Its folder is its id for
-  good.
+  good. Its `guide` is what people read behind its **?**, in every language.
 - **More for effects that people write:** add it to `Tools` in
   `packages/effects/src/photo-effect.ts` and to `sealed/shader.ts`. What is
   there stays, since effects that others wrote use it. A change of what their
@@ -183,9 +185,12 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
   README of `packages/design`.
 - **A new tool:** write a component, and add it to `own-tools.tsx` with its
   workspaces and its order. It then shows on phones, in wide windows and in the
-  search. Its icon goes in `icons.ts`, under its id. Unless its name says it all,
-  explain it in `src/i18n/explain-messages.ts`, under the same id. A panel is
-  explained there too.
+  search. Its icon goes in `icons.ts`, under its id, and its name has three
+  words at most. Write about it in `guide/tools`, and name that
+  page in `src/lib/guide/guide-pages.ts`, under the same id. A panel has its
+  place there too. With `null`, it has no **?**, as its name says it all.
+- **A module that changes what another does too:** add it to the `parts` of that
+  tool in `joined-tools.ts`, and not as one more tool.
 - **A new edit:** add a pure function to `edits.ts` and a command to
   `edit-commands.ts`, with what it is refused for. Dispatch it from a component.
 - **Something new that Fade needs of a browser:** add it to `features.ts` in

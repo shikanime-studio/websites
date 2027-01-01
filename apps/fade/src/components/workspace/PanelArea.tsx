@@ -7,12 +7,17 @@ import { StudioTiles } from "@shikanime-studio/design/tiles";
 import { PreviewId } from "@shikanime-studio/design/tiles/panels";
 import { useTroublesIn } from "../../hooks/troubles/useTroublesIn";
 import { usePanels } from "../../hooks/workspace/usePanels";
+import { useToolGroups } from "../../hooks/workspace/useToolGroups";
 import { useWords } from "../../i18n/messages";
 import { useTitles } from "../../i18n/titles";
 import { inOneText } from "../../lib/troubles/troubles";
 import { heldToolAtom, placedAtom } from "../../lib/workspace/panel-atoms";
+import { ToolsId } from "../../lib/workspace/panels";
 import { Explain } from "../controls/Explain";
+import { GroupTabs } from "../groups/GroupTabs";
 import { TroubleList } from "../troubles/TroubleList";
+
+const groupTabs = (isFront: boolean) => <GroupTabs isFront={isFront} />;
 
 /** What the tile of a panel tells of it. The photos tell it in their bar. */
 function useTileTrouble() {
@@ -35,6 +40,7 @@ export function PanelArea() {
   const titleOf = useTitles();
   const { place, panels, panel, shown, isFolded, change, nameOf, hasUse } =
     usePanels();
+  const { inside } = useToolGroups();
   const t = useWords();
   const heldTool = useAtomValue(heldToolAtom);
   const tell = useAtomSet(placedAtom);
@@ -43,6 +49,8 @@ export function PanelArea() {
     const { title, icon: Icon } = nameOf(one);
     return {
       ...{ ...one, name: titleOf(title), icon: <Icon aria-hidden /> },
+      // Once all groups are pulled out, the step is left under its own name.
+      ...(one.id === ToolsId && inside.length > 0 && { tabs: groupTabs }),
       trouble: troubleOf(one.id),
     };
   };

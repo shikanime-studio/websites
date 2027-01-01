@@ -1,8 +1,11 @@
 import type { FileItem } from "../../lib/photos/fs";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { cropAtom, cropRatioAtom } from "../../lib/crop/crop-atoms";
-import { editActionAtom } from "../../lib/edits/edits-atoms";
+import {
+  cropAtom,
+  cropByHandAtom,
+  cropRatioAtom,
+} from "../../lib/crop/crop-atoms";
 import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { PhotoCanvas } from "../photos/PhotoCanvas";
 import { CropFrame } from "./CropFrame";
@@ -16,7 +19,7 @@ interface CroppingPhotoProps {
 export function CroppingPhoto({ fileItem, bitmap }: CroppingPhotoProps) {
   const crop = useAtomValue(cropAtom);
   const ratio = useAtomValue(cropRatioAtom);
-  const dispatch = useAtomSet(editActionAtom);
+  const change = useAtomSet(cropByHandAtom);
   const holdFrameTool = useAtomSet(frameToolAtom);
   useHotkey("Escape", () => holdFrameTool(null), {
     ignoreInputs: true,
@@ -30,12 +33,7 @@ export function CroppingPhoto({ fileItem, bitmap }: CroppingPhotoProps) {
         label={fileItem.name}
         className="h-full w-full object-contain"
       />
-      <CropFrame
-        size={bitmap}
-        crop={crop}
-        ratio={ratio}
-        onChange={(patch) => dispatch({ _tag: "crop", patch })}
-      />
+      <CropFrame size={bitmap} crop={crop} ratio={ratio} onChange={change} />
     </div>
   );
 }

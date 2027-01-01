@@ -18,7 +18,10 @@ export function OpenTile({ space, box }: { space: Space; box: Box }) {
   if (!front) return null;
   return (
     <TileOf panel={front}>
-      <header className="studio-tiles__head">
+      <header
+        className="studio-tiles__head"
+        data-own={panels.some(({ tabs }) => tabs) ? "" : undefined}
+      >
         <TileTabs panels={panels} front={front} width={box.width} />
         {renderAside?.(front.id)}
         {holdsPreview(space) ? null : <FoldButton panel={front} />}

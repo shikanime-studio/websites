@@ -23,6 +23,8 @@ All paths are in
 | `src/lib/edits/exports.ts` | which version was exported, and whether it changed since. Pure |
 | `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
 | `src/components/edits/StepGraph.tsx` | the steps as a `StudioGraph` of the design system |
+| `src/lib/edits/grading-points.ts` | the points and wheels for color that people move, name and add. Pure |
+| `src/lib/edits/tone-strip.ts`    | which tones they are for, as a strip to pull at. Pure |
 | `src/lib/edits/transactions.ts`  | which step an edit goes to, or starts. Pure         |
 | `src/lib/edits/photo-parts.ts`   | what a photo has once: crop, lens, spots, bends. Pure |
 | `src/lib/edits/edit-commands.ts` | everything that can be done to edits, as data       |
@@ -47,6 +49,8 @@ All paths are in
 | `src/lib/photos/viewport-atoms.ts` | how much room there is for the photo, and so how large it is drawn |
 | `src/lib/photos/edited-thumbnail-atoms.ts` | small pictures of photos with their edits  |
 | `src/lib/photos/file-trouble.ts`  | what is wrong with a photo, and the words for it    |
+| `src/lib/pull/pull.ts`           | what a drag on the photo does to curves and wheels. Pure |
+| `src/lib/pull/pull-atoms.ts`     | the press on the photo that changes a color now     |
 | `src/lib/photos/drawing.ts`       | whether a photo is still being drawn, for its ring. Pure |
 | `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
@@ -109,8 +113,13 @@ All paths are in
 | `src/lib/box/box-round.ts`       | one round of sync. Pure but for what it is given    |
 | `src/lib/box/box-atoms.ts`       | when to sync, turning it on, and inviting           |
 | `src/lib/box/box-message.ts`     | the words for what sync does and can't do           |
-| `src/lib/drive/drive-effects.ts` | added effects in the drive: what is sent, what is offered. Pure but for the files |
-| `src/lib/drive/drive-effects-atoms.ts` | when to compare them, and what there is to choose |
+| `src/lib/kept/kept-file.ts` | an added module as a file in Boites, and reading it back. Pure |
+| `src/lib/kept/kept-verdict.ts` | who changed or deleted a module, and what to do. Pure |
+| `src/lib/kept/kept-round.ts` | one round between this device and Boites. Pure but for the files |
+| `src/lib/kept/kept-agreed.ts` | which modules are synced, by person, and what both sides had last |
+| `src/lib/kept/kept-here.ts` | the added modules of this device, and doing there what a round says |
+| `src/lib/kept/kept-atoms.ts` | when to compare them, turning sync on, and what there is to choose |
+| `src/lib/plugins/new-step.ts` | a step that was asked for on the page of a module |
 | `src/lib/drive/drive-export.ts`  | saving an export in the drive                       |
 | `src/lib/drive/drive-atoms.ts`   | which drive is connected, and connecting it         |
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
@@ -140,7 +149,9 @@ All paths are in
 | `src/lib/crop/tilt.ts` | how far a photo leans, by its long lines. Pure |
 | `src/lib/crop/frame-people.ts` | the frame around the people in a photo. Pure |
 | `src/lib/crop/autocrop.ts` | the crop that suits what was found in a photo. Pure |
-| `src/lib/crop/autocrop-atoms.ts` | cropping all chosen photos by themselves |
+| `src/lib/crop/autocrop-atoms.ts` | framing or levelling all chosen photos |
+| `src/lib/crop/framing-atoms.ts` | the framing and the shape of the crop on screen |
+| `src/lib/crop/hold-crop.ts` | puts the frame on the photo |
 | `src/lib/crop/stored-crop-atoms.ts` | how each photo is cropped, on screen or not |
 | `src/lib/crop/cropped-picture.ts` | crops a small picture for a list |
 | `src/lib/shoot/findings-atoms.ts` | what was found in the photos of a place            |
@@ -155,7 +166,7 @@ All paths are in
 | `src/lib/details/details-atoms.ts` | what the photo on screen says, and changing it    |
 | `src/lib/library/filter.ts`      | which photos a filter shows. Pure                   |
 | `src/lib/library/shown-atoms.ts` | the photos that are shown, and their order          |
-| `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once, and choosing a kind     |
+| `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once                          |
 | `src/lib/shoot/match.ts`         | which sliders make a photo, or its backdrop, look like another. Pure |
 | `src/hooks/edits/useLikeOneMenu.ts` | what makes the chosen photos look like one of them, in the menu of their bar |
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
@@ -275,6 +286,10 @@ All paths are in
 | `src/lib/settings-sections.ts` | what a section of the settings is, and the list that plugins add them to |
 | `src/lib/own-settings-sections.tsx` | the sections that Fade comes with |
 | `src/lib/workspace/own-tools.tsx` | the tools that Fade comes with |
+| `src/lib/workspace/joined-tools.ts` | which modules are one tool, in which group and in which order. Pure |
+| `src/lib/workspace/module-tools.ts` | the tools of the modules that are on. Pure |
+| `src/lib/workspace/group-frame-tool.ts` | what is in hand once a group is open |
+| `src/lib/workspace/info-tools.ts` | what the panel Info holds. Pure |
 | `src/lib/workspace/places.ts` | what a place is, and the list that plugins add them to |
 | `src/lib/workspace/middle-address.ts` | whether all photos show or one, by the address. Pure |
 | `src/lib/workspace/layout-switch.ts` | stepping through the layouts with a held key. Pure |
@@ -287,13 +302,13 @@ All paths are in
 | `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |
 | `src/lib/photos/own-viewers.tsx` | what Fade shows each kind of file with          |
 | `src/lib/scopes/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |
-| `src/lib/guide/trail.ts`         | the pages of the guide that were read, to go back. Pure |
-| `src/lib/guide/guide-atoms.ts`   | which page of the guide is open, and its text       |
+| `src/lib/guide/guide-pages.ts`   | where the guide tells of each tool, panel and module, for its **?**. Pure |
+| `src/lib/guide/module-guide.ts`  | what the guide says of a module that someone else made. Pure |
 | `src/hooks/workspace/useSearchEntries.ts` | what the search finds in the editor. The search itself is in [`foundation`](../../../../../packages/foundation/README.md#the-search) |
 | `src/lib/pointing/marks.ts` | the attributes that mark where a found thing is on the page |
 | `src/i18n/messages.ts`     | every word of Fade, in each language                |
 | `src/i18n/module-messages.ts` | the names of the rendering modules and sliders   |
-| `src/i18n/explain-messages.ts` | what each tool and panel is for, behind its **?** |
+| `src/i18n/explain-messages.ts` | what each module of Fade is for, on its page |
 | `src/i18n/edit-words.ts`   | saved steps and versions, in the reader's language  |
 | `src/components/`          | a folder per subject, as in `lib` and `hooks`                          |
 | `tests/e2e/`                     | Playwright tests and their photos                   |
@@ -317,6 +332,7 @@ All paths are in
 | `drive`                  | private file storage | downloaded photos of the drive |
 | `models`                 | Cache storage  | the models that find people        |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
+| `fade-modules-kept` | `localStorage` | which added modules are synced, and what this device and Boites had last, by person |
 | `fade-drive-owner-boites` | `localStorage` | whose files wait for Boites       |
 | `fade-device`            | `localStorage` | an id that this browser gave itself |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |

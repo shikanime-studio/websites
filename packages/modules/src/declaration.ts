@@ -12,6 +12,8 @@ export const Declaration = Schema.Struct({
   label: Words(40),
   /** What to know about it that its name does not say. */
   hint: Schema.optionalKey(Words(300)),
+  /** How to go about it, for its page in the guide: a paragraph a line. */
+  guide: Schema.optionalKey(Words(2000)),
   /** All that it may ever ask for. */
   needs: Schema.Array(Capability).check(Schema.isMaxLength(MostNeeds)),
 });

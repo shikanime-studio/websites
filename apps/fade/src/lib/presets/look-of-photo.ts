@@ -22,9 +22,17 @@ const placesOf = ({ controls = [] }: RenderPlugin): ReadonlySet<string> =>
     controls.flatMap((control) => {
       switch (control.kind) {
         case "wheel":
-          return [control.hue];
+          return [control.hue, ...(control.place ? [control.place] : [])];
         case "points":
-          return control.points.flatMap(({ x, y }) => [x, y]);
+          return [
+            ...control.points.flatMap(({ x, y }) => [x, y]),
+            ...control.over.points.map(({ place }) => place),
+          ];
+        case "curve":
+          return [
+            ...control.points.map(({ place }) => place),
+            ...control.added.map(({ x }) => x),
+          ];
         default:
           return [];
       }

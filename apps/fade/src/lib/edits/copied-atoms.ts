@@ -24,10 +24,6 @@ export const copiedEditsAtom = writable(
   },
 );
 
-export const pasteOptionsAtom = keepAlive(
-  make<PasteOptions>(defaultPasteOptions),
-);
-
 /** What to paste on: the photos chosen together, or else the one on screen. */
 export const pasteTargetsAtom = make((get): readonly FileItem[] => {
   const chosen = get(chosenFilesAtom);
@@ -48,7 +44,7 @@ export const pasteOn = (
 
 /**
  * Paste what was copied. A photo that cannot be read or saved does not keep the
- * others from having it. Without options, it goes by those of the Copy tile.
+ * others from having it. Without options, it has what suits another photo.
  * Answers with how many do, and how many do not.
  */
 export const pasteAtom = editsRuntime.fn((options: PasteOptions | void, get) =>
@@ -56,7 +52,7 @@ export const pasteAtom = editsRuntime.fn((options: PasteOptions | void, get) =>
     const copied = get(copiedEditsAtom);
     const targets = copied ? get(pasteTargetsAtom) : [];
     if (!copied || targets.length === 0) return { pasted: 0, failed: 0 };
-    const change = pasting(copied, options ?? get(pasteOptionsAtom));
+    const change = pasting(copied, options ?? defaultPasteOptions);
     const { failed } = yield* changeAll(targets, change, get.registry);
     return { pasted: targets.length - failed, failed };
   }),

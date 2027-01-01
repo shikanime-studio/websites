@@ -16,7 +16,8 @@ import {
   VersionAttribute,
 } from "../../lib/pointing/marks";
 import { toolGroupsAtom } from "../../lib/workspace/group-atoms";
-import { panelOf } from "../../lib/workspace/library-panels";
+import { panelOf } from "../../lib/workspace/info-tools";
+import { toolOfModule } from "../../lib/workspace/joined-tools";
 import { groupWith } from "../../lib/workspace/tool-groups";
 import { StepToolId } from "../../lib/workspace/tools";
 import { isEditGroup } from "../../lib/workspace/workspaces";
@@ -54,12 +55,13 @@ export function useWhereabouts() {
     ],
     /** A tool, or one slider of it, and else the tab that it is behind. */
     tool: (workspace: Workspace, tool: string, param?: string): Whereabouts => {
-      const group = groupWith(groups, tool)?.id;
+      const whole = toolOfModule(tool);
+      const group = groupWith(groups, whole)?.id;
       return [
         ...(param === undefined
           ? []
           : [{ by: SliderAttribute, id: sliderId(tool, param) }]),
-        { by: ToolAttribute, id: tool },
+        { by: ToolAttribute, id: whole },
         ...(group === undefined ? [] : panel(group)),
         // Those for all photos each have a panel of their own.
         ...(workspace === "library" ? panel(panelOf(tool)) : []),

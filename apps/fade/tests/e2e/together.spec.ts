@@ -141,7 +141,7 @@ test.describe("with a mouse and keys", () => {
     await addStep(page, "Linear gradient");
     await press(page, "Contrast", "End");
     await expect(result(page)).toHaveText("2 of 2 photos changed");
-    await enter(page, "Frame");
+    await enter(page, "Crop");
     await button(page, "Turn right").click();
 
     await select(page, names[1]);
