@@ -13,6 +13,7 @@ and this package puts the rest around it:
 | ------------------ | ------------------------------------------------------------------------------- |
 | `./address`        | `orNothing`, `text`: what the address of a page can say, for `validateSearch`   |
 | `./attention`         | `useAttention`: puts something wrong behind the warning sign of the header      |
+| `./attention/connection`| `useConnection`: the need of a connection, with its words, for `needing`        |
 | `./attention/needing` | `needing`: what the tools of an app can need, and greys those that lack it      |
 | `./attention/off`     | `Off`: greys what lacks something, with a label, and tells the sign             |
 | `./auth/server`    | `studioAuth`: what Better Auth is told. `studioIdentity`: who is asking         |
@@ -244,6 +245,17 @@ with the label, and the sign tells of it once for all tools on the page:
 </Needing>
 ```
 
+A connection is a need like any other, and its words come with this package:
+
+```tsx
+import { useConnection } from "@shikanime-studio/foundation/attention/connection";
+
+export const Needing = needing({ connection: useConnection });
+```
+
+Where a label has no room, as in a row or a menu, a key takes `useOnlineOnly()`,
+and a switch or a list `useOnlineField()`.
+
 What no tool lacks, such as a change that was refused, goes there with
 `useAttention({ id, what, help, actions })`.
 
@@ -274,7 +286,7 @@ function useLeave(token: string) {
   answer can get lost. What is new gets its key on the device: a sortie brings
   the end of its own link.
 - **What needs an answer does not wait**: a date that may be taken, an
-  invitation, a photo. Its button takes `useOnlineOnly()`.
+  invitation, a photo. It is greyed, as [above](#what-is-wrong).
 - **In order.** One that gets no answer holds up the ones after it. One that is
   refused does not: `SendChanges` puts it behind the warning sign, to try again
   or to discard.

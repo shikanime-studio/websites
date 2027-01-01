@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { visit } from "@shikanime-studio/config/offline-tests";
+import { goOffline, visit } from "@shikanime-studio/config/offline-tests";
 import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 import { Redacted } from "effect";
 import { unsubscribeLinks } from "../../src/lib/email/unsubscribe-link";
@@ -50,6 +50,19 @@ test("an address that gets no email yet leaves the switch grey, and says why", a
       .getByText(/can't send emails to your address/)
       .first(),
   ).toBeVisible();
+});
+
+test("what Accounts has to hear of is greyed without a connection", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await visit(page, "/preferences?section=notifications");
+  await expect(emailSwitch(page)).toBeEnabled();
+  await goOffline(context);
+  await expect(emailSwitch(page)).toBeDisabled();
+  await context.setOffline(false);
+  await expect(emailSwitch(page)).toBeEnabled();
 });
 
 for (const width of [320, 1280]) {
