@@ -17,6 +17,7 @@ import { end, Exchange, heard, isWorking, withLast } from "./chat";
 import { conversationAtom, talksAtom } from "./conversation-atom";
 import { exchangeAtom, offersAtom } from "./offers";
 import { endingOf } from "./open-model";
+import { whileOn } from "./switched-off";
 
 /** Asking for edits in words, one thing after the other. */
 
@@ -93,7 +94,7 @@ const answer = Effect.fnUntraced(function* (
   };
   show(begun);
   yield* Effect.gen(function* () {
-    const { ask, modules, id } = yield* get.result(
+    const { ask, modules, answerer, id } = yield* get.result(
       conversationAtom(language),
       // After "New chat" the last one is there until the next one is.
       { suspendOnWaiting: true },
@@ -112,6 +113,7 @@ const answer = Effect.fnUntraced(function* (
       ),
       Stream.takeUntil(() => !isLeftToAssistant(registry)),
       Stream.runDrain,
+      whileOn(registry, answerer),
     );
   }).pipe(
     Effect.onExit((exit) =>

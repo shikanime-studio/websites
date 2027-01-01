@@ -123,7 +123,9 @@ Some tags are for modules that don't change how photos look:
 - **Keys**: the [keys of another app](./customize.md#use-the-keys-of-another-app),
   such as Lightroom. One at a time is on, and at first none is.
 - **Assistant**: what an [assistant](./assistant.md) can ask for, such as editing
-  a photo.
+  a photo, and what can [answer in **Ask**](./ask.md): the model of your browser,
+  OpenRouter, Hugging Face, and the assistants on your computer. One that's off
+  never answers, and is gray in the list of models.
 
 ## Use your effects on another device
 

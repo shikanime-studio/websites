@@ -173,9 +173,12 @@ const answerPrompt = Effect.fnUntraced(function* (
   const stopReason = yield* start(asked, (event) => {
     if (event.type === "message_start") message = crypto.randomUUID();
     for (const update of updatesOf(event, message)) {
-      sent.push(
-        app.notify(methods.client.session.update, { ...{ sessionId, update } }),
-      );
+      const one = app.notify(methods.client.session.update, {
+        ...{ sessionId, update },
+      });
+      // Nobody waits for it any more once the conversation is closed.
+      one.catch(() => undefined);
+      sent.push(one);
     }
   }).pipe(Effect.mapError(told));
   yield* Effect.tryPromise(() => Promise.all(sent));

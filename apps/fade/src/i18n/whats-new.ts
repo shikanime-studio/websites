@@ -79,6 +79,23 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Choose who may answer",
+        text: "The model of your browser, OpenRouter, Hugging Face and the assistants on your computer are now modules. Turn one off in Modules, and it never answers what you ask.",
+      },
+      fr: {
+        title: "Choisissez qui peut répondre",
+        text: "Le modèle de votre navigateur, OpenRouter, Hugging Face et les assistants de votre ordinateur sont maintenant des modules. Désactivez-en un dans Modules, et il ne répondra jamais à vos demandes.",
+      },
+      ja: {
+        title: "答えるものを選べます",
+        text: "ブラウザーのモデル、OpenRouter、Hugging Face、パソコンのアシスタントがモジュールになりました。「モジュール」でオフにすると、頼みごとに答えることはありません。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Make a project in a private window of Firefox",
         text: "Firefox refused the photos you chose there, and Fade wrongly spoke of your connection. They are now kept until you close the private windows. Then the photos, the project and its edits are gone.",
       },
