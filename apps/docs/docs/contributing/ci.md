@@ -57,9 +57,9 @@ Skaffold is only in `machines` and `manifests`. Elsewhere it differs a little:
 - **`actions`, `dashboards`, `skills` and `wharf`** build on a tag only if the
   queue didn't do it.
 - **`devlib` and `dotfiles`** build their packages on pull requests too.
-- **`websites`** has no merge queue. Everything runs on the pull request, and a
-  new push stops the run before it. `main` runs it again, but for the tests of
-  an app that passed there before with the same sources.
+- **`websites`** and **`hakurei`** run everything on the pull request too. In
+  `websites`, a new push stops the run before it, and the queue leaves out the
+  browser tests of an app that passed there before with the same sources.
 
 > **Note:** A green pull request in `machines` means that every NixOS machine
 > can be worked out, not that it builds. The merge queue builds them, with the
@@ -96,7 +96,8 @@ flowchart TB
 | --------------------- | ---------------------------------------------------------------------- |
 | `devlib`, `dotfiles`, `machines`, `skills` | `Checks` on both systems, and `Integration` |
 | `manifests`           | `Validate`, and `Integration`                                          |
-| `websites`            | `Build`, `Build (Workspace)` and `Result` of the browser tests          |
+| `websites`            | `Build`, `Build (Workspace)`, `Result` of the browser tests, and `Integration` |
+| `hakurei`             | `Checks` on both systems, and `Integration`                            |
 
 A check that isn't in the list can fail without holding the merge back. Read all
 of them.
@@ -107,8 +108,8 @@ out one that fails.
 
 ## Nothing is built twice
 
-- **The queue's commit is the one that lands.** So on `main`, the job **Merge
-  Queue** asks whether `Integration` already passed on that commit. If it did,
+- **The queue's commit is the one that lands.** So on `main`, the job
+  **Status** asks whether `Integration` already passed on that commit. If it did,
   nothing is built again. If it didn't, or the question fails, everything is.
   This also covers a merge that went around the queue.
 - **What was built is kept** in a public Nix cache,
@@ -157,7 +158,13 @@ a branch such as `release-1.2` is made from its tag, and the fix is copied from
 `main`.
 
 Releases of the same tag or branch run one after another. To run one again,
-start `release.yaml` by hand with the name of the tag.
+start `release.yaml` by hand and choose the tag under **Use workflow from**.
+
+## The branch that passed
+
+When everything on `main` is green, a last job of `release.yaml`, **Promote**,
+moves the branch `release-unstable` up to that commit. It only ever goes forward.
+Nothing deploys from it yet.
 
 ## Shared actions
 
@@ -168,9 +175,11 @@ that a fix is made once:
 | --------------------------------------- | ------------------------------------------------------- |
 | `nix/setup`, `direnv`, `checkout`       | prepare a job                                           |
 | `nix/setup-checks-jobs`, `nix/setup-packages-jobs` | list the jobs that a flake needs             |
+| `nix/setup-tests-jobs`, `nix/test`      | list the tests that haven't passed yet, and run one     |
 | `nix/integration`, `pnpm/integration`   | build a package of a Nix or pnpm repository             |
 | `skaffold`, `flux`                      | build images and publish files for a cluster            |
 | `status`                                | tells whether checks already passed on a commit         |
+| `promote`                               | moves a branch up to a commit that passed               |
 | `land`, `rebase`, `backport`, `close`   | what one does with a pull request                       |
 | `release`                               | makes a release on GitHub                               |
 
