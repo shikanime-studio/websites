@@ -17,10 +17,12 @@ import { WholeWindow } from "./WholeWindow";
 export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
   const t = useWords();
   const drawing = useAtomValue(drawingAtom(fileItem));
-  const bitmap = AsyncResult.isSuccess(drawing) ? drawing.value.bitmap : null;
+  const drawn = AsyncResult.isSuccess(drawing) ? drawing.value : null;
   return (
     <div
       ref={useRoom()}
+      // The one that looks like the file follows.
+      data-rough={drawn?.isRough || undefined}
       className="flex h-full w-full min-w-0 items-center justify-center"
     >
       {AsyncResult.match(drawing, {
@@ -42,7 +44,7 @@ export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
         ),
       })}
       {!AsyncResult.isFailure(drawing) && (
-        <WholeWindow fileItem={fileItem} bitmap={bitmap} />
+        <WholeWindow fileItem={fileItem} bitmap={drawn?.bitmap ?? null} />
       )}
     </div>
   );
