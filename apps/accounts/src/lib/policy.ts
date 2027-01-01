@@ -77,6 +77,15 @@ export const creditPolicy = Config.all({
 });
 export type CreditPolicy = Config.Success<typeof creditPolicy>;
 
+/** How long what someone allowed a program goes on. */
+export const programPolicy = Config.all({
+  /**
+   * Two programs on a computer may renew the same sign-in side by side. For so
+   * long the later one hears the same answer, over having both signed out.
+   */
+  renewTogether: Settings.span("PROGRAMS_RENEW_TOGETHER", "30 seconds"),
+});
+
 /** What Accounts signs for the other apps, each for the call after it. */
 export const tokenPolicy = Config.all({
   usageHoldsFor: Settings.span("USAGE_TOKEN_HOLDS_FOR", "1 minute"),

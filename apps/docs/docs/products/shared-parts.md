@@ -73,7 +73,8 @@ Each has a page in [Libraries](./libraries/index.md), and the
   corner on every page, signed in or not.
 - **Assistants** such as Claude reach every app in the same way: at the
   address `/mcp` of the app, or through one program on the computer of the user.
-  Both ask the open tab. See
+  Both ask the open tab, and the program does so without a server when that is on
+  the same computer. See
   [mcp](../../../../packages/mcp/README.md#add-a-tool).
 - **Sending files to anyone** is done by Transfert, from a window of the app that
   has the files. Its parts are in `packages/foundation/src/sending`.

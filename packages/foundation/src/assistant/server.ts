@@ -3,9 +3,11 @@ import type { TokenKeys } from "@shikanime-studio/sdk/signed-token";
 import type { Layer } from "effect";
 import {
   assistantAddress,
+  assistantHeader,
   assistantNamed,
   assistantPath,
   assistantScopes,
+  programsClient,
 } from "@shikanime-studio/sdk/assistants";
 import { assistantsOf } from "@shikanime-studio/sdk/caller";
 import { refusalOfSocket } from "@shikanime-studio/std/web-socket";
@@ -17,9 +19,6 @@ import { roomPath } from "./room-address";
  * out who one comes for, and brings it to the room of that person. Their open
  * tab is in the same room, and does what is asked.
  */
-
-/** Says who an assistant is, from the app to the room. */
-export const AssistantHeader = "x-studio-assistant";
 
 export interface AssistantsOptions {
   readonly app: AssistantApp;
@@ -77,7 +76,11 @@ const answerAssistant = (request: Request, options: AssistantsOptions) =>
     // The room has no use for what lets one in.
     headers.delete("authorization");
     headers.delete("cookie");
-    headers.set(AssistantHeader, assistantNamed(caller.app) ?? "");
+    // Only a program of ours may say for whom it asks.
+    if (caller.app !== programsClient) {
+      const name = assistantNamed(caller.app) ?? "";
+      headers.set(assistantHeader, encodeURIComponent(name));
+    }
     const passed = new Request(request, { headers });
     return yield* Effect.promise(() =>
       options.roomOf(caller.subject).fetch(passed),

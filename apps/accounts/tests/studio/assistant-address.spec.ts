@@ -117,17 +117,11 @@ async function letIn(context: BrowserContext): Promise<string> {
   return Schema.decodeUnknownSync(Tokens)(await given.json()).access_token;
 }
 
-/** Takes the address along, which lets assistants ask from then on. */
-async function copyAddress(page: Page) {
+/** Finds the address, and has Fade look for assistants from then on. */
+async function findAddress(page: Page) {
   await page.goto(`${fade}/settings?section=assistant`);
   await expect(page.getByText(address, { exact: true })).toBeVisible();
-  const reach = page.getByRole("switch", {
-    name: "Let assistants reach this app",
-  });
-  await expect(async () => {
-    await page.getByRole("button", { name: /^(?:Copy|Copied)/ }).click();
-    await expect(reach).toBeChecked({ timeout: 2000 });
-  }).toPass({ timeout: 60_000 });
+  await expect(page.getByText(/^Ready while this app is open/)).toBeVisible();
 }
 
 test("an assistant elsewhere sees the photo that is open in Fade", async ({
@@ -147,8 +141,8 @@ test("an assistant elsewhere sees the photo that is open in Fade", async ({
     expect(result.isError).toBe(true);
   });
 
-  await test.step("they turn it on, and open a photo", async () => {
-    await copyAddress(page);
+  await test.step("they see it in the settings, and open a photo", async () => {
+    await findAddress(page);
     await startProject(page, "Moonrise");
   });
 
