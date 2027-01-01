@@ -12,13 +12,6 @@ export const isSignedOut = Schema.is(
   Schema.Struct({ code: Schema.Literal(-32000) }),
 );
 
-/** Claude's, for a plan of claude.ai, which only its own app may use. */
-export const isPlanRefused = Schema.is(
-  Schema.Struct({
-    reason: Schema.Literal("claude_subscription_not_supported"),
-  }),
-);
-
 /** What it says, without what is no message at all. */
 export const open = ({ start }: Outside) =>
   Effect.map(start, ({ readable, writable }): Stream => ({

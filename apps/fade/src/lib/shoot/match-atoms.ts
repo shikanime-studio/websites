@@ -77,6 +77,8 @@ const openToMatch = Effect.fnUntraced(function* (
   const people = isWhole
     ? null
     : yield* getResult(registry, foundPeopleAtom(item));
+  // One without them can't be matched, and no other can go by it.
+  if (!isWhole && !people?.count) return yield* new NoBackdrop();
   const drawn = Effect.fnUntraced(function* (places: Places) {
     const moved = withPlaces(graph, places, part, () => MatchStepId);
     const { bitmap } = yield* photo.render({
@@ -87,8 +89,7 @@ const openToMatch = Effect.fnUntraced(function* (
     bitmap.close();
     return lightOf(withoutPeople(picture, people));
   });
-  const hasPart = isWhole || (people?.count ?? 0) > 0;
-  return { key, start: placesOf(graph, part), drawn, hasPart };
+  return { key, start: placesOf(graph, part), drawn };
 });
 
 /** Finds how these photos get the colors of `lead`, and changes none. */
@@ -108,10 +109,6 @@ const findMatches = Effect.fnUntraced(function* (
   for (const [index, item] of targets.entries()) {
     onProgress(index + 1);
     yield* openToMatch(registry, item, part).pipe(
-      Effect.filterOrFail(
-        ({ hasPart }) => hasPart,
-        () => new NoBackdrop(),
-      ),
       Effect.flatMap(({ key, start, drawn }) =>
         Effect.map(matchLight(start, wanted, drawn), (places) => {
           found.set(key, places);

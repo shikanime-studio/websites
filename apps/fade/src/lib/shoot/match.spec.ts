@@ -1,7 +1,9 @@
+import type { Layer } from "../edits/edit-graph";
 import type { Places } from "./match";
 import color from "@shikanime-studio/effects/own/color";
 import light from "@shikanime-studio/effects/own/light";
 import { applyColor } from "@shikanime-studio/effects/testings/drawing";
+import { everyColor } from "@shikanime-studio/images";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -11,7 +13,13 @@ import {
   fullTiles,
   tiled,
 } from "../../testings/picture";
-import { createEdits, history, setParam, systemStamp } from "../edits/edits";
+import {
+  createEdits,
+  history,
+  newMaskOf,
+  setParam,
+  systemStamp,
+} from "../edits/edits";
 import {
   farFrom,
   lightOf,
@@ -157,6 +165,31 @@ describe("moveTo", () => {
         expect(placesOf(both.draft, "backdrop")).toEqual(
           behind.map((place) => place + 0),
         );
+      }),
+    );
+  });
+
+  it("leaves a step alone that someone gave other places or colors", async () => {
+    const range = { ...everyColor, hue: 0.3, hueWidth: 0.1 };
+    const mask = { kind: "brush", strokes: [], inverted: false } as const;
+    const backdrop = newMaskOf("backdrop");
+    const otherSide =
+      backdrop.kind === "all" ? mask : { ...backdrop, inverted: true };
+    const narrowed = fc.constantFrom<Partial<Layer>>(
+      { range },
+      { mask },
+      { mask: otherSide },
+    );
+    const moving = places.filter((to) => to.some((at) => at !== 0));
+    await fc.assert(
+      fc.property(moving, moving, narrowed, anyPart, (to, next, own, part) => {
+        const moved = moveTo(createEdits(systemStamp), to, part, systemStamp);
+        const [first, match] = moved.draft;
+        const step = { ...match!, ...own };
+        const narrow = { ...moved, draft: [first!, step] };
+        const again = moveTo(narrow, next, part, systemStamp);
+        expect(again.draft.slice(0, 2)).toEqual(narrow.draft);
+        expect(again.draft).toHaveLength(3);
       }),
     );
   });

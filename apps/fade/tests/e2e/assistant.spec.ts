@@ -1,14 +1,14 @@
 import type { Page } from "@playwright/test";
-import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
+import type { Assistant } from "@shikanime-studio/companion/testings/assistant";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
+import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
 import {
   rememberProgram,
   shareKey,
   takeAccessBack,
 } from "@shikanime-studio/config/connected-assistant";
 import { generated } from "@shikanime-studio/config/generated";
-import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import {
@@ -46,9 +46,7 @@ test.beforeAll(async () => {
   assistant = await startAssistant("fade");
 });
 
-test.afterAll(() => {
-  assistant.stop();
-});
+test.afterAll(() => assistant.stop());
 
 const call = (tool: string, input?: object) => assistant.call(tool, input);
 

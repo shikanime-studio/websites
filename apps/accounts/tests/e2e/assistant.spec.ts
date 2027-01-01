@@ -1,7 +1,7 @@
-import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
+import type { Assistant } from "@shikanime-studio/companion/testings/assistant";
 import { expect } from "@playwright/test";
+import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
 import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
-import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
 import { signIn } from "../testings/sign-in";
 import { test } from "../testings/without-google";
 
@@ -14,16 +14,15 @@ let assistant: Assistant;
 test.beforeAll(async () => {
   assistant = await startAssistant("accounts");
 });
-test.afterAll(() => {
-  assistant.stop();
-});
+test.afterAll(() => assistant.stop());
 
 test("an assistant sees notifications and apps, and no address", async ({
   page,
 }) => {
   const { email } = await signIn(page);
   const away = await assistant.call("list_news");
-  expect(away.content[0]?.text).toContain("/preferences?section=assistant");
+  // Accounts never gave what this program has of an earlier sign-in.
+  expect(away.content[0]?.text).toContain("sign in again");
   await connectAssistant(page, assistant, { settings: "/preferences" });
 
   const news = await assistant.call("list_news");

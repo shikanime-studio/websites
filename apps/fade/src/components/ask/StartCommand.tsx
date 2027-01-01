@@ -9,7 +9,7 @@ interface StartCommandProps {
   next?: ReactNode;
 }
 
-/** How to start the program that connects Codex or Claude. */
+/** How to start the program that connects Codex. */
 export function StartCommand({ next }: StartCommandProps) {
   const t = useWords();
   const { command } = PAGE_POLICY.companion;

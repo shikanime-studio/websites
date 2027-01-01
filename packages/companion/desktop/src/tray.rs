@@ -3,7 +3,7 @@
 use crate::words::Words;
 use studio_companion::LocalKey;
 use tauri::async_runtime::spawn;
-use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{AboutMetadata, CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri::{App, AppHandle, Wry};
 use tauri_plugin_autostart::ManagerExt;
@@ -75,30 +75,66 @@ fn switch_start(app: &AppHandle, item: &CheckMenuItem<Wry>) {
     let _ = item.set_checked(start.is_enabled().unwrap_or(false));
 }
 
+/// What the app is called, its version and its icon, in a small window. On a Mac
+/// the system reads those from the app, and other systems have to be told.
+fn about(app: &App, words: &Words) -> tauri::Result<PredefinedMenuItem<Wry>> {
+    let info = app.package_info();
+    let told = (!cfg!(target_os = "macos")).then(|| AboutMetadata {
+        name: Some(info.name.clone()),
+        version: Some(info.version.to_string()),
+        icon: app.default_window_icon().cloned(),
+        ..AboutMetadata::default()
+    });
+    PredefinedMenuItem::about(app, Some(words.about), told)
+}
+
+/// The icon of the app. In the menu bar of a Mac it is a shape only, to which the
+/// system gives the color of the others there.
+fn with_icon(app: &App, tray: TrayIconBuilder<Wry>) -> TrayIconBuilder<Wry> {
+    if cfg!(target_os = "macos") {
+        let shape = tauri::include_image!("icons/menu.png");
+        return tray.icon(shape).icon_as_template(true);
+    }
+    match app.default_window_icon() {
+        Some(icon) => tray.icon(icon.clone()),
+        None => tray,
+    }
+}
+
 /// Shows the icon. What it gives back changes the menu.
 pub fn show(app: &App, words: &Words, fade: Fade, key: LocalKey) -> tauri::Result<Tray> {
     let is_on = app.autolaunch().is_enabled().unwrap_or(false);
-    let state = MenuItem::with_id(app, "sign-in", words.sign_in, true, None::<&str>)?;
-    let open = MenuItem::with_id(app, "open", words.open_fade, true, None::<&str>)?;
+    let item = |id, text, keys| MenuItem::with_id(app, id, text, true, keys);
+    let state = item("sign-in", words.sign_in, None)?;
+    let open = item("open", words.open_fade, None)?;
     let label = words.start_with_computer;
     let start = CheckMenuItem::with_id(app, "start", label, true, is_on, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", words.quit, true, None::<&str>)?;
-    let line = PredefinedMenuItem::separator(app)?;
-    let menu = Menu::with_items(app, &[&state, &line, &open, &start, &quit])?;
-    let mut icon = TrayIconBuilder::new()
+    let quit = item("quit", words.quit, Some("CmdOrCtrl+Q"))?;
+    let line = || PredefinedMenuItem::separator(app);
+    let menu = Menu::with_items(
+        app,
+        &[
+            &state,
+            &open,
+            &line()?,
+            &start,
+            &about(app, words)?,
+            &line()?,
+            &quit,
+        ],
+    )?;
+    let tray = TrayIconBuilder::new()
         .menu(&menu)
-        .tooltip("Studio Companion");
-    if let Some(image) = app.default_window_icon() {
-        icon = icon.icon(image.clone());
-    }
-    icon.on_menu_event(move |app, event| match event.id().as_ref() {
-        "sign-in" => sign_in(key.clone()),
-        "open" => open_fade(app, &fade),
-        "start" => switch_start(app, &start),
-        "restart" => app.request_restart(),
-        "quit" => app.exit(0),
-        _ => {}
-    })
-    .build(app)?;
+        .tooltip(&app.package_info().name);
+    with_icon(app, tray)
+        .on_menu_event(move |app, event| match event.id().as_ref() {
+            "sign-in" => sign_in(key.clone()),
+            "open" => open_fade(app, &fade),
+            "start" => switch_start(app, &start),
+            "restart" => app.request_restart(),
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .build(app)?;
     Ok(Tray { menu, state })
 }
