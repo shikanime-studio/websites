@@ -262,15 +262,15 @@ export const everywhere: readonly Change[] = [
     words: {
       en: {
         title: "Install the app from the app itself",
-        text: "When you come back on another day, a small card offers to install the app. Say no once, and it stays away. You can also install it from the settings key at the top, at any time. Where only your browser can do it, both say what to press.",
+        text: "When you come back on another day, a small card offers to install the app. Say no once, and it stays away. You can also install it from the settings key at the top, at any time. Both are there in browsers that can do it in one press, such as Chrome.",
       },
       fr: {
         title: "Installer l'app depuis l'app",
-        text: "Quand vous revenez un autre jour, une petite carte vous propose d'installer l'app. Refusez une fois, et elle ne revient plus. La touche des réglages, en haut, permet aussi de l'installer à tout moment. Si seul votre navigateur peut le faire, les deux disent où appuyer.",
+        text: "Quand vous revenez un autre jour, une petite carte vous propose d'installer l'app. Refusez une fois, et elle ne revient plus. La touche des réglages, en haut, permet aussi de l'installer à tout moment. Les deux sont là dans les navigateurs qui le font en un geste, comme Chrome.",
       },
       ja: {
         title: "アプリの中からインストール",
-        text: "別の日にまた開くと、小さなカードがインストールをご案内します。一度断れば、もう表示されません。画面上の設定キーからも、いつでもインストールできます。ブラウザでしかできない場合は、どこを押せばよいかが表示されます。",
+        text: "別の日にまた開くと、小さなカードがインストールをご案内します。一度断れば、もう表示されません。画面上の設定キーからも、いつでもインストールできます。どちらも、Chrome など、ワンタップでインストールできるブラウザで表示されます。",
       },
     },
     picture: {

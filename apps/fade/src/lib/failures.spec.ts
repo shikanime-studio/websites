@@ -1,3 +1,4 @@
+import { Unavailable } from "@shikanime-studio/vfs";
 import { Cause } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -16,6 +17,19 @@ describe("failureOf", () => {
         );
         expect(failureOf(cause)).toBe(failureOf(Cause.fail(failure)));
         expect(failureOf(cause)).not.toBe("failed.defect");
+      }),
+    );
+  });
+
+  it("speaks of the connection only for what is elsewhere", async () => {
+    await fc.assert(
+      fc.property(fc.string(), (message) => {
+        const wordsFor = (where?: "browser") =>
+          failureOf(
+            Cause.fail(new Unavailable({ message, ...(where && { where }) })),
+          );
+        expect(wordsFor("browser")).toBe("failed.browser");
+        expect(wordsFor()).toBe("failed.away");
       }),
     );
   });

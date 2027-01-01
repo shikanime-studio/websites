@@ -1,10 +1,8 @@
-import type { Messages } from "@shikanime-studio/companion";
 import type { Language } from "@shikanime-studio/design/i18n";
-import type { Account, Kept } from "./accounts";
-import type { Companion } from "./companion";
-import type { MakerId } from "./makers";
+import type { Data } from "effect";
+import type { Kept } from "./accounts";
 import { BuiltInModel, OwnKey } from "@shikanime-studio/harness";
-import { Data, Effect, Equal, Stream } from "effect";
+import { Effect, Equal, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   family,
@@ -13,9 +11,12 @@ import {
   make,
   withEquality,
 } from "effect/reactivity/Atom";
+import { answeringAtom } from "../plugins/plugin-atoms";
 import { keptAtom, modelsAtom } from "./accounts";
-import { companionAtom } from "./companion";
+import { Answerer } from "./answerer";
+import { Companion, companionAtom } from "./companion";
 import { isAssistant } from "./makers";
+import { BrowserId, ComputerId, optionsFor } from "./own-answering";
 
 /**
  * The model that answers: the one that the person chose. Until then it is the one
@@ -23,45 +24,10 @@ import { isAssistant } from "./makers";
  * else an assistant of this computer.
  */
 
-/** Fade says some things to it in English, whatever the person speaks. */
-export const optionsFor = (language: Language): BuiltInModel.Options => ({
-  languages: language === "en" ? ["en"] : [language, "en"],
-});
-
 /** Whether the browser has a model, or could get one. */
 export const modelStateAtom = family((language: Language) =>
   keepAlive(make(BuiltInModel.availability(optionsFor(language)))),
 );
-
-export type Answerer = Data.TaggedEnum<{
-  /** Not known yet. */
-  // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
-  Waiting: {};
-  // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
-  BuiltIn: {};
-  Provider: {
-    readonly account: Account;
-    readonly model: string;
-    readonly name: string;
-    /** Nothing when the provider didn't say. */
-    readonly seesPictures?: boolean | undefined;
-  };
-  /** One on the computer, which may not be running now. */
-  Assistant: {
-    readonly assistant: Messages.AssistantId;
-    readonly state: "ready" | "missing" | "away";
-  };
-  /** The browser can get a model, or not even that. */
-  None: { readonly canGet: boolean };
-}>;
-// eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
-export const Answerer = Data.taggedEnum<Answerer>();
-
-/** To whom it goes what the answerer is told. Null when it stays here. */
-export const makerOf = (answerer: Answerer): MakerId | null => {
-  if (answerer._tag === "Provider") return answerer.account.provider;
-  return answerer._tag === "Assistant" ? answerer.assistant : null;
-};
 
 /** The model that was chosen at a provider, if one is still signed in there. */
 const providedBy = ({ accounts, chosen }: Kept): Answerer | null => {
@@ -95,20 +61,51 @@ const firstHere = (companion: Companion): Answerer | null => {
     : null;
 };
 
+/** The ids of the modules that are on, and can answer. */
+export const answeringIdsAtom = make((get) =>
+  get(answeringAtom).map(({ id }) => id),
+).pipe(withEquality(Equal.equals));
+
+/** Where the person is signed in and what they chose, without what is off. */
+const usableAtom = make((get): Kept => {
+  const kept = get(keptAtom);
+  const ids = get(answeringIdsAtom);
+  const { chosen } = kept;
+  const has = isAssistant(chosen?.provider) ? ComputerId : chosen?.provider;
+  return {
+    ...kept,
+    accounts: kept.accounts.filter(({ provider }) => ids.includes(provider)),
+    chosen: has !== undefined && ids.includes(has) ? chosen : null,
+  };
+});
+
+/** The assistants of the computer, if they may answer. The camera stays. */
+const usableCompanionAtom = make((get) =>
+  get(answeringIdsAtom).includes(ComputerId)
+    ? get(companionAtom)
+    : Companion.Off(),
+);
+
+/** What the browser says of its model, or null while it is not known. */
+const usableStateAtom = family((language: Language) =>
+  make((get) =>
+    get(answeringIdsAtom).includes(BrowserId)
+      ? AsyncResult.getOrElse(get(modelStateAtom(language)), () => null)
+      : "unavailable",
+  ),
+);
+
 /**
  * Who answers: the choice of the person, or else the device first. The same one
  * as before must not count as new, since that would end the conversation.
  */
 export const answererAtom = family((language: Language) =>
   make((get): Answerer => {
-    const kept = get(keptAtom);
-    const companion = get(companionAtom);
+    const kept = get(usableAtom);
+    const companion = get(usableCompanionAtom);
     const provided = providedBy(kept) ?? companionBy(kept, companion);
     if (provided) return provided;
-    const state = AsyncResult.getOrElse(
-      get(modelStateAtom(language)),
-      () => null,
-    );
+    const state = get(usableStateAtom(language));
     if (state === null) return Answerer.Waiting();
     if (state === "available") return Answerer.BuiltIn();
     const [account] = kept.accounts;

@@ -4,7 +4,7 @@ import {
   contentsOf,
   freeName,
   isName,
-  layerPrivate,
+  layerBrowser,
   makeDirectory,
   Vfs,
   within,
@@ -129,7 +129,7 @@ export const folderPlace = (handle: FileSystemDirectoryHandle): Place => ({
  * what shows it reads it again.
  */
 export const openBrowserPlace: Effect.Effect<Place, ReadError> = Effect.map(
-  Effect.provide(Vfs, layerPrivate("photos")),
+  Effect.provide(Vfs, layerBrowser("photos")),
   (vfs) => ({
     name: "Photos in this browser",
     vfs,

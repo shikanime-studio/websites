@@ -52,41 +52,50 @@ describe("edits", () => {
   });
 });
 
+type Failing = "folder" | "file" | "write";
+
 /** Storage that takes some bytes of a file, and knows which files it has. */
-function fakeStorage(room: number, fails?: "directory" | "file" | "write") {
-  const files = new Set<string>();
-  const failing = (step: typeof fails) => {
-    if (fails === step) throw new DOMException("no", "SecurityError");
+function fakeStorage(room: number, fails?: Failing) {
+  const files = new Map<string, number>();
+  const refuse = (name: string) => {
+    throw new DOMException("no", name);
   };
-  const root = {
-    getFileHandle: async (name: string) => {
+  const failing = (step: Failing) => {
+    if (fails === step) refuse("InvalidStateError");
+  };
+  const folder = {
+    getDirectoryHandle: async () => refuse("NotFoundError"),
+    getFileHandle: async (name: string, options?: { create: boolean }) => {
+      if (!options?.create && !files.has(name)) refuse("NotFoundError");
       failing("file");
-      files.add(name);
-      let size = 0;
+      files.set(name, files.get(name) ?? 0);
       return {
         createWritable: async () => ({
           write: async (bytes: Uint8Array) => {
             failing("write");
-            size = Math.min(room, bytes.length);
+            files.set(name, Math.min(room, bytes.length));
           },
           close: async () => {},
+          abort: async () => {},
         }),
-        getFile: async () => ({ size }),
+        getFile: async () =>
+          new File([new Uint8Array(files.get(name) ?? 0)], name),
       };
     },
     removeEntry: async (name: string) => void files.delete(name),
   };
-  const getDirectory = async () => {
-    failing("directory");
-    return root;
+  const getDirectoryHandle = async () => {
+    failing("folder");
+    return folder;
   };
+  const getDirectory = async () => ({ getDirectoryHandle });
   vi.stubGlobal("navigator", { storage: { getDirectory } });
   return files;
 }
 
 describe("copies", () => {
   it("work where a file is kept, and leave nothing behind", async () => {
-    for (const fails of [undefined, "directory", "file", "write"] as const) {
+    for (const fails of [undefined, "folder", "file", "write"] as const) {
       for (const room of [0, 1]) {
         const files = fakeStorage(room, fails);
         const { isWorking } = await find("copies");
@@ -94,6 +103,13 @@ describe("copies", () => {
         expect(files.size).toBe(0);
       }
     }
+  });
+
+  it("work in a private window that only has a database", async () => {
+    const getDirectory = () =>
+      Promise.reject(new DOMException("no", "SecurityError"));
+    vi.stubGlobal("navigator", { storage: { getDirectory } });
+    expect((await find("copies")).isWorking).toBe(true);
   });
 
   it("don't work where there is no storage at all", async () => {
