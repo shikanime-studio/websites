@@ -289,6 +289,12 @@ const livePolicy = Config.all({
   within: Settings.span("VITE_LIVE_WITHIN", "30 seconds"),
 });
 
+/** The workspaces that stay open. */
+const desksPolicy = Config.all({
+  /** More would not fit in one window to choose from. */
+  most: Settings.size("VITE_WORKSPACES_MOST", 12),
+});
+
 /** The photos that come from a camera on a cable. */
 const cameraPolicy = Config.all({
   /** The most bytes of one. Each is held in memory, and no RAW is so large. */
@@ -350,6 +356,7 @@ export const pagePolicy = Config.all({
   live: livePolicy,
   camera: cameraPolicy,
   versions: versionsPolicy,
+  desks: desksPolicy,
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;
 

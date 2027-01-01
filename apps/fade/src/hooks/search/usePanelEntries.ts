@@ -1,13 +1,12 @@
 import type { SearchEntry } from "../../lib/workspace/search-entry";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtomSet } from "@effect/atom-react";
 import { holdsPreview, spaceOf } from "@shikanime-studio/design/tiles/grid";
 import { LayoutDashboard, RotateCcw } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { useTitles } from "../../i18n/titles";
-import {
-  isChoosingLayoutAtom,
-  savedLayoutsAtom,
-} from "../../lib/workspace/layout-atoms";
+import { isShowingDesksAtom } from "../../lib/desks/desk-atoms";
+import { useDesks } from "../desks/useDesks";
+import { useStarts } from "../desks/useStarts";
 import { useWhereabouts } from "../pointing/useWhereabouts";
 import { useIsPhone } from "../useIsPhone";
 import { usePanelActions } from "../workspace/usePanelActions";
@@ -55,33 +54,28 @@ function useOnePanel() {
   };
 }
 
-/** The layouts that Fade has and those that were saved. */
-function useLayoutEntries(): readonly SearchEntry[] {
+/** All workspaces, the others to go to, and the ways to start one. */
+function useDeskEntries(): readonly SearchEntry[] {
   const t = useWords();
-  const { place, change, hasRoomFor } = usePanels();
-  const layouts = useAtomValue(savedLayoutsAtom)[place];
-  const choose = useAtomSet(isChoosingLayoutAtom);
+  const { lastUsed, current, go } = useDesks();
+  const starts = useStarts();
+  const show = useAtomSet(isShowingDesksAtom);
   const where = useWhereabouts();
-  const shared = {
-    ...{ group: t("panels"), icon: LayoutDashboard, isSearchedOnly: true },
-  };
+  const shared = { group: t("workspaces"), icon: LayoutDashboard };
+  const others = lastUsed.filter(({ desk }) => desk.id !== current?.id);
   return [
     {
-      ...{ ...shared, id: "layouts", label: t("layouts") },
-      where: where.key("layouts"),
-      run: () => choose(true),
+      ...{ ...shared, id: "workspaces", label: t("desk.all") },
+      where: where.key("workspaces"),
+      run: () => show(true),
     },
-    ...(layouts?.ready ?? [])
-      .filter(({ startsIn }) => hasRoomFor(startsIn))
-      .map(({ id, title }) => ({
-        ...{ ...shared, id: `readyLayout:${id}` },
-        label: t("layout.use", { name: t(title) }),
-        run: () => change({ _tag: "ready", place, id }),
-      })),
-    ...(layouts?.saved ?? []).map(({ name }) => ({
-      ...{ ...shared, id: `layout:${name}` },
-      label: t("layout.use", { name }),
-      run: () => change({ _tag: "use", place, name }),
+    ...others.map(({ desk, name }) => ({
+      ...{ ...shared, id: `desk:${desk.id}`, label: t("desk.go", { name }) },
+      run: () => go(desk),
+    })),
+    ...starts.map(({ id, name, run }) => ({
+      ...{ ...shared, id: `start:${id}`, isSearchedOnly: true, run },
+      label: t("desk.start", { name }),
     })),
   ];
 }
@@ -91,7 +85,7 @@ export function usePanelEntries(): readonly SearchEntry[] {
   const t = useWords();
   const { place, panels, change } = usePanels();
   const entriesOf = useOnePanel();
-  const layouts = useLayoutEntries();
+  const desks = useDeskEntries();
   if (useIsPhone()) return [];
   return [
     ...panels.flatMap(entriesOf),
@@ -100,6 +94,6 @@ export function usePanelEntries(): readonly SearchEntry[] {
       ...{ label: t("panel.reset"), isSearchedOnly: true },
       run: () => change({ _tag: "reset", place }),
     },
-    ...layouts,
+    ...desks,
   ];
 }

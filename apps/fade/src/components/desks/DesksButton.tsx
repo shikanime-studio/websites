@@ -4,33 +4,29 @@ import { useAtom } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { LayoutDashboard } from "lucide-react";
 import { useKeyTip } from "../../hooks/shortcuts/useKeyTip";
-import { usePanels } from "../../hooks/workspace/usePanels";
 import { useWords } from "../../i18n/messages";
+import { isShowingDesksAtom } from "../../lib/desks/desk-atoms";
 import { KeyAttribute } from "../../lib/pointing/marks";
-import { isChoosingLayoutAtom } from "../../lib/workspace/layout-atoms";
-import { Layouts } from "./Layouts";
+import { Desks } from "./Desks";
 
-/** Opens the window with the layouts of this place, if it has panels at all. */
-export function LayoutsButton() {
+/** Opens the window with all workspaces. */
+export function DesksButton() {
   const t = useWords();
   const tip = useKeyTip();
-  const { panels } = usePanels();
-  const [isOpen, setIsOpen] = useAtom(isChoosingLayoutAtom);
+  const [isOpen, setIsOpen] = useAtom(isShowingDesksAtom);
   return (
     <>
       <StudioIconButton
-        {...{ [KeyAttribute]: "layouts" }}
+        {...{ [KeyAttribute]: "workspaces" }}
         icon={<LayoutDashboard />}
-        // The preview is one, and has nothing to be arranged with alone.
-        isDisabled={panels.length < 2}
-        label={t("layouts")}
-        tooltip={tip("nextLayout", t("layouts"))}
+        label={t("workspaces")}
+        tooltip={tip("nextLayout", t("workspaces"))}
         size="sm"
         variant="ghost"
         onClick={() => setIsOpen(true)}
       />
       <Dialog
-        aria-label={t("layouts")}
+        aria-label={t("workspaces")}
         isOpen={isOpen}
         maxHeight="90dvh"
         width={760}
@@ -39,11 +35,11 @@ export function LayoutsButton() {
         {isOpen && (
           <Layout
             header={
-              <DialogHeader title={t("layouts")} onOpenChange={setIsOpen} />
+              <DialogHeader title={t("workspaces")} onOpenChange={setIsOpen} />
             }
             content={
               <LayoutContent>
-                <Layouts onChoose={() => setIsOpen(false)} />
+                <Desks onChoose={() => setIsOpen(false)} />
               </LayoutContent>
             }
           />

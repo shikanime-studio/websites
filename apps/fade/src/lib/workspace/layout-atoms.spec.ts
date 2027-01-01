@@ -1,4 +1,3 @@
-import type { Settings } from "../settings";
 import type { LayoutAction } from "./layout-atoms";
 import type { Panel } from "./panel-atoms";
 import { spots } from "@shikanime-studio/design/testings/grids";
@@ -14,8 +13,9 @@ import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { Wrench } from "lucide-react";
 import { afterEach, describe, expect, it } from "vitest";
-import { readSettings, settingsAtom } from "../settings";
-import { layoutAtom, savedLayoutsAtom } from "./layout-atoms";
+import { desksAtom } from "../desks/desk-atoms";
+import { settingsAtom } from "../settings";
+import { layoutAtom, startsAtom } from "./layout-atoms";
 import { ownPanelsAtom } from "./panel-atoms";
 import { isIn } from "./panels";
 import { ownPlacesAtom, photos } from "./places";
@@ -47,6 +47,7 @@ const all: readonly Panel[] = [
 ];
 
 const started = () => {
+  localStorage.clear();
   const registry = makeRegistry();
   registry.set(settingsAtom, {});
   registry.set(ownPlacesAtom, places);
@@ -55,7 +56,6 @@ const started = () => {
 };
 type Fade = ReturnType<typeof started>;
 const gridIn = (fade: Fade, at: string) => fade.get(layoutAtom)[at]!;
-const layoutsIn = (fade: Fade, at: string) => fade.get(savedLayoutsAtom)[at]!;
 const elsewhere = (fade: Fade, at: string) =>
   Places.filter((one) => one !== at).map((one) => gridIn(fade, one));
 
@@ -148,158 +148,55 @@ describe("layoutAtom", () => {
   });
 });
 
-describe("savedLayoutsAtom", () => {
-  const name = fc.string({ minLength: 1 });
-  const saved = (of: Settings, at: string) => of.savedLayouts?.[at] ?? [];
+describe("workspaces", () => {
+  const project = fc.constantFrom("one", "two", "three");
+  const enter = (fade: Fade, of: string) =>
+    fade.set(desksAtom, { _tag: "enter", project: of });
 
-  it("brings the panels back as they were, and leaves the other places", async () => {
+  it("keep their panels, whatever is moved in others", async () => {
+    const visits = fc.array(fc.tuple(project, actions), { maxLength: 6 });
     await fc.assert(
-      fc.property(
-        actions,
-        actions,
-        place,
-        name,
-        (before, after, at, called) => {
-          const registry = started();
-          for (const one of before) registry.set(layoutAtom, one);
-          const kept = gridIn(registry, at);
-          registry.set(savedLayoutsAtom, {
-            _tag: "save",
-            place: at,
-            name: called,
-          });
-          for (const one of after) registry.set(layoutAtom, one);
-
-          // Also in a Fade that is opened later.
-          const later = started();
-          later.set(settingsAtom, readSettings());
-          for (const fade of [registry, later]) {
-            const beside = elsewhere(fade, at);
-            fade.set(layoutAtom, { _tag: "use", place: at, name: called });
-            expect(gridIn(fade, at)).toEqual(kept);
-            expect(elsewhere(fade, at)).toEqual(beside);
-            expect(layoutsIn(fade, at).saved).toEqual([
-              { name: called, grid: kept, isUsed: true },
-            ]);
-            for (const other of Places.filter((one) => one !== at))
-              expect(layoutsIn(fade, other).saved).toEqual([]);
-          }
-        },
-      ),
-    );
-  });
-
-  it("holds each name once, and moves no panel to save or delete one", async () => {
-    const step = fc.record({
-      _tag: fc.constantFrom("save", "delete"),
-      place,
-      name: fc.constantFrom("a", "b", "__proto__"),
-    });
-    await fc.assert(
-      fc.property(actions, fc.array(step), (before, steps) => {
+      fc.property(visits, (all) => {
         const registry = started();
-        for (const one of before) registry.set(layoutAtom, one);
-        const grids = registry.get(layoutAtom);
-        const names = new Map(Places.map((at) => [at, new Set<string>()]));
-        for (const one of steps) {
-          registry.set(savedLayoutsAtom, one);
-          const here = names.get(one.place)!;
-          if (one._tag === "save") here.add(one.name);
-          else here.delete(one.name);
-        }
-        expect(registry.get(layoutAtom)).toEqual(grids);
-        for (const at of Places) {
-          const there = layoutsIn(registry, at).saved;
-          expect(there.map((one) => one.name)).toEqual([...names.get(at)!]);
-          expect(there.every(({ isUsed }) => isUsed)).toBe(true);
+        const left = new Map<string, unknown>();
+        for (const [of, moves] of all) {
+          enter(registry, of);
+          if (left.has(of))
+            expect(registry.get(layoutAtom)).toEqual(left.get(of));
+          for (const one of moves) registry.set(layoutAtom, one);
+          left.set(of, registry.get(layoutAtom));
         }
       }),
     );
   });
 
-  it("gives one another name, which no other one has", async () => {
-    const called = fc.constantFrom("a", "b", "c", "__proto__");
+  it("start as the panels were left last, but for one of other work", async () => {
     await fc.assert(
-      fc.property(
-        fc.uniqueArray(fc.tuple(called, actions), { selector: ([n]) => n }),
-        ...[called, called],
-        (kept, from, to) => {
-          const registry = started();
-          for (const [name, before] of kept) {
-            for (const one of before) registry.set(layoutAtom, one);
-            registry.set(savedLayoutsAtom, {
-              _tag: "save",
-              place: "edit",
-              name,
-            });
-          }
-          const { saved: before } = layoutsIn(registry, "edit");
-          registry.set(savedLayoutsAtom, {
-            ...{ _tag: "rename", place: "edit", name: from, to },
-          });
-          const isTaken = kept.some(([name]) => name === to);
-          expect(layoutsIn(registry, "edit").saved).toEqual(
-            before.map((one) =>
-              one.name === from && !isTaken ? { ...one, name: to } : one,
-            ),
-          );
-        },
-      ),
-    );
-  });
-
-  it("says whether the panels are where they started", async () => {
-    await fc.assert(
-      fc.property(actions, place, (before, at) => {
+      fc.property(actions, actions, place, (before, after, at) => {
         const registry = started();
-        const start = gridIn(registry, at);
+        enter(registry, "one");
         for (const one of before) registry.set(layoutAtom, one);
-        if (layoutsIn(registry, at).own.isUsed)
-          expect(gridIn(registry, at)).toEqual(start);
-        registry.set(layoutAtom, { _tag: "reset", place: at });
-        expect(layoutsIn(registry, at).own.isUsed).toBe(true);
+        const usual = registry.get(layoutAtom);
+        const { id, grid } = registry.get(startsAtom)[at]![0]!;
+        registry.set(desksAtom, { _tag: "start", start: id, place: at, grid });
+        expect(gridIn(registry, at)).toEqual(grid);
+        for (const one of after) registry.set(layoutAtom, one);
+        enter(registry, "two");
+        expect(registry.get(layoutAtom)).toEqual(usual);
       }),
     );
   });
 
-  it("keeps the spot of a panel that is not there now", async () => {
+  it("can start with a layout that was saved before", async () => {
     await fc.assert(
-      fc.property(actions, id, name, (before, gone, called) => {
+      fc.property(actions, place, fc.string(), (before, at, name) => {
         const registry = started();
         for (const one of before) registry.set(layoutAtom, one);
-        const kept = gridIn(registry, "edit");
-        const at = "edit";
-        registry.set(savedLayoutsAtom, {
-          _tag: "save",
-          place: at,
-          name: called,
-        });
-        registry.set(
-          ownPanelsAtom,
-          all.filter((panel) => panel.id !== gone),
-        );
-        registry.set(layoutAtom, { _tag: "reset", place: at });
-        registry.set(layoutAtom, { _tag: "use", place: at, name: called });
-        registry.set(savedLayoutsAtom, {
-          _tag: "save",
-          place: at,
-          name: called,
-        });
-        registry.set(ownPanelsAtom, all);
-        expect(gridIn(registry, "edit")).toEqual(kept);
-        expect(saved(registry.get(settingsAtom), at)).toHaveLength(1);
-      }),
-    );
-  });
-
-  it("does nothing for a layout that is not there", async () => {
-    await fc.assert(
-      fc.property(actions, place, name, (before, at, called) => {
-        const registry = started();
-        for (const one of before) registry.set(layoutAtom, one);
-        const grids = registry.get(layoutAtom);
-        registry.set(layoutAtom, { _tag: "use", place: at, name: called });
-        expect(registry.get(layoutAtom)).toEqual(grids);
+        const kept = gridIn(registry, at);
+        const savedLayouts = { [at]: [{ name, grid: kept }] };
+        registry.set(settingsAtom, { savedLayouts });
+        const last = registry.get(startsAtom)[at]!.at(-1);
+        expect(last).toMatchObject({ title: { name }, grid: kept });
       }),
     );
   });

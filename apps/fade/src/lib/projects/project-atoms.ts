@@ -20,6 +20,7 @@ import { getResult, toStream } from "effect/reactivity/AtomRegistry";
 import { takeOut } from "../box/box-files";
 import { forgetAgreed } from "../box/box-ratings";
 import { PAGE_POLICY } from "../config";
+import { desksAtom } from "../desks/desk-atoms";
 import { Drives } from "../drive/drives";
 import { commit, systemStamp } from "../edits/edits";
 import { activeEditsAtom } from "../edits/edits-atoms";
@@ -615,6 +616,7 @@ export const deleteProjectAtom = projectRuntime.fn(
     const online = Option.isSome(project) ? project.value.shared : id;
     if (online !== undefined) yield* endOnline(online);
     yield* forgetProject(id);
+    registry.set(desksAtom, { _tag: "forget", project: id });
     yield* Effect.catch(forgetOldReleases(id), (error) =>
       Effect.logWarning("Could not delete its old releases:", error),
     );

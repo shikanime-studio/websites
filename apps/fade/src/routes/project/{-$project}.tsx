@@ -9,8 +9,8 @@ import { PageId, StudioLoading } from "@shikanime-studio/design";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
+import { DeskSwitcher } from "../../components/desks/DeskSwitcher";
 import { GroupDialog } from "../../components/groups/GroupDialog";
-import { LayoutSwitcher } from "../../components/layouts/LayoutSwitcher";
 import { TabBar } from "../../components/navigation/TabBar";
 import { UnderPhoto } from "../../components/presets/UnderPhoto";
 import { AllPhotos } from "../../components/workspace/AllPhotos";
@@ -19,6 +19,7 @@ import { OpenedPhoto } from "../../components/workspace/OpenedPhoto";
 import { PanelArea } from "../../components/workspace/PanelArea";
 import { ToolBar } from "../../components/workspace/ToolBar";
 import { ToolSheet } from "../../components/workspace/ToolSheet";
+import { useDeskInAddress } from "../../hooks/desks/useDeskInAddress";
 import { useCopyKeys } from "../../hooks/edits/useCopyKeys";
 import { useFilterInAddress } from "../../hooks/library/useFilterInAddress";
 import { useChoiceKeys } from "../../hooks/photos/useChoiceKeys";
@@ -109,6 +110,7 @@ function GalleryContainer() {
   useRatingKeys();
   const isPhone = useIsPhone();
   const { place } = useWorkspace();
+  useDeskInAddress();
   useWhereOneIs();
   usePhotoInAddress();
   useFilterInAddress();
@@ -120,7 +122,7 @@ function GalleryContainer() {
         {isPhone ? <PhoneLayout /> : <PanelArea />}
       </main>
       {!isPhone && <GroupDialog />}
-      {!isPhone && <LayoutSwitcher />}
+      {!isPhone && <DeskSwitcher />}
       <TabBar place={place} />
     </div>
   );

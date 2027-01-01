@@ -50,9 +50,9 @@ import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import smallPictures from "../../whats-new/images/small-pictures.webp";
 import sortie from "../../whats-new/images/sortie.webp";
-import stepLayouts from "../../whats-new/images/step-layouts.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 import versionChanges from "../../whats-new/images/version-changes.webp";
+import workspaces from "../../whats-new/images/workspaces.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
@@ -513,24 +513,24 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
-        title: "Step through your layouts with Alt and L",
-        text: "Hold Alt and press L to go from layout to layout, and let go to take one. One press goes back to the layout you used before. You can change the keys in the settings.",
+        title: "Keep several projects open, each in its workspace",
+        text: "Each project that you open keeps its photo and its panels. Press Workspaces in the header to see all of them, or to open the same photos again with other panels. Hold Alt and press L to go from one to the next, and let go to take it. Layouts that you saved are there too.",
       },
       fr: {
-        title: "Passez d'une disposition à l'autre avec Alt et L",
-        text: "Maintenez Alt et appuyez sur L pour parcourir les dispositions, puis relâchez pour en prendre une. Un seul appui ramène à la précédente. Les touches se changent dans les réglages.",
+        title: "Gardez plusieurs projets ouverts, chacun dans son espace",
+        text: "Chaque projet ouvert garde sa photo et ses panneaux. Appuyez sur Espaces de travail dans l'en-tête pour les voir tous, ou pour ouvrir les mêmes photos avec d'autres panneaux. Maintenez Alt et appuyez sur L pour passer de l'un à l'autre, puis relâchez. Vos dispositions enregistrées y sont aussi.",
       },
       ja: {
-        title: "Alt と L でレイアウトを切り替え",
-        text: "Alt を押したまま L を押すとレイアウトが順に選ばれ、離すと決定します。1 回だけ押すと、直前のレイアウトに戻ります。キーは設定で変えられます。",
+        title: "複数のプロジェクトを、それぞれのワークスペースで",
+        text: "開いたプロジェクトごとに、写真とパネルの配置が残ります。ヘッダーの「ワークスペース」を押すと一覧が開き、同じ写真を別のパネル配置で開くこともできます。Alt を押したまま L を押すと順に移り、離すと決定します。保存したレイアウトもそこにあります。",
       },
     },
     picture: {
-      src: stepLayouts,
+      src: workspaces,
       alt: {
-        en: "The layouts as small drawings over the photo, with one of them marked",
-        fr: "Les dispositions en petits dessins par-dessus la photo, dont une marquée",
-        ja: "写真の上に並ぶレイアウトの小さな図。1 つに印が付いている",
+        en: "Three workspaces as small pictures with their photos, and under them the other panels to start with",
+        fr: "Trois espaces de travail en petites images avec leurs photos, et dessous les autres panneaux pour commencer",
+        ja: "写真入りの小さな図で並ぶ 3 つのワークスペースと、その下の別のパネル配置",
       },
     },
   },

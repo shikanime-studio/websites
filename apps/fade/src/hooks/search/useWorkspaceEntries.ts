@@ -17,7 +17,7 @@ export function useWorkspaceEntries(): readonly SearchEntry[] {
   const isPhone = useIsPhone();
   const seek = useAtomSet(soughtAtom);
   const where = useWhereabouts();
-  const group = t("workspaces");
+  const group = t("tool.groups");
 
   return Workspaces.filter((id) => isPhone || isEditGroup(id)).map((id) => ({
     ...{ id: `workspace:${id}`, group, label: t(`workspace.${id}`) },

@@ -257,11 +257,14 @@ export async function enter(page: Page, workspace: Workspace) {
   else await openGroup(page, workspace);
 }
 
-/** Takes one of the layouts, around what the middle shows. */
-export async function takeLayout(page: Page, name: string) {
-  await page.getByRole("button", { name: "Layouts", exact: true }).click();
-  const list = page.getByRole("dialog", { name: "Layouts" });
-  await list.getByText(name, { exact: true }).click();
+/** Opens the same photos in one more workspace, with the tiles like this. */
+export async function startWorkspace(page: Page, name: string) {
+  await page.getByRole("button", { name: "Workspaces", exact: true }).click();
+  const list = page.getByRole("dialog", { name: "Workspaces" });
+  await list
+    .getByRole("list", { name: "Same photos, other panels" })
+    .getByText(name, { exact: true })
+    .click();
   await expect(list).toHaveCount(0);
 }
 

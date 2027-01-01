@@ -43,23 +43,35 @@ filter is a menu over the photos, and **Open Filter as a panel** keeps it open.
 - **Pull out:** drag Crop, Color, People, Repair or Effects out of the tools by
   its name. It becomes a panel of its own. To undo this, drag it back onto the
   middle of the tools.
-- **Choose a layout:** press **Layouts** in the header, and press the drawing of
-  one. **Simple** leaves only the photo and the tools open. **Choosing** is for
-  going through a shoot, with the filter and **Info**. **Color** has
-  two large scopes beside the tools, and **Export** has only what an export
-  needs. None of them puts a panel on another side. Only those your window has
-  room for are there. **Fade's own** puts the panels back where they started.
-- **Go from layout to layout:** hold `Alt` and press `L`, as you would go
-  through open windows with `Alt`+`Tab`. Each press steps to the next one, and
-  letting go of `Alt` takes it. One press goes back to the layout you used
-  before. `Escape` leaves everything as it is.
-- **Save your own:** in the same window, give the panels as they are now a name.
-  The same name again saves over it. The buttons beside it rename or delete it,
-  and a double click on its name renames it too.
-
 Without a mouse, use the [search](./reference.md#keyboard-shortcuts), which has
 all the moves: "move levels to the left". Go to an edge with Tab: the arrows
 resize, and Enter folds or unfolds.
+
+## Work in several workspaces
+
+A workspace is a project that is open, with its photo and its panels. Each
+project that you open gets one, and you come back to it as you left it. They stay
+on this device.
+
+Press **Workspaces** in the header to see all of them as pictures:
+
+- **Go to one:** press its picture.
+- **Open a project** beside them: press the empty one.
+- **Open the same photos again, with other panels:** press one of the drawings
+  below. **Simple** leaves only the photo and the tools open. **Choosing** is for
+  going through a shoot, with the filter and **Info**. **Color** has two large
+  scopes beside the tools, and **Export** has only what an export needs.
+  **Fade's own** has the panels where they started. Only those your window has
+  room for are there, with the layouts that you saved before.
+- **Name one:** press its name twice. Until then it is called after its project.
+- **Close one:** press the **×** under it. The photos and edits stay. With more
+  than twelve, the one you used the longest time ago closes by itself, unless it
+  has a name of yours.
+
+To go from one to another without the window, hold `Alt` and press `L`, as you
+would go through open windows with `Alt`+`Tab`. Each press steps to the next one,
+and letting go of `Alt` takes it. One press goes back to the workspace you used
+before. `Escape` leaves everything as it is.
 
 ## Group the tools your way
 

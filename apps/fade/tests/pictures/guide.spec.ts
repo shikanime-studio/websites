@@ -35,7 +35,7 @@ import {
   settled,
   slider,
   sourceItem,
-  takeLayout,
+  startWorkspace,
   tick,
   withChosen,
 } from "../testings/folder";
@@ -227,11 +227,11 @@ test("all photos", async ({ page }) => {
   await page.waitForTimeout(1500);
   await shoot(Guide, page, "library");
 
-  await takeLayout(page, "Choosing");
+  await startWorkspace(page, "Choosing");
   await rest(page);
   await page.waitForTimeout(1500);
   await shoot(Guide, page, "library-panels");
-  await takeLayout(page, "Fade's own");
+  await startWorkspace(page, "Fade's own");
   await rest(page);
   await page.waitForTimeout(1500);
 
@@ -348,10 +348,7 @@ test("a wrong color", async ({ page }) => {
   await press(page, "Tint", "ArrowRight", 25);
   await settled(page, yellow.name);
   await saveBeside("wrong-color", [before, await drawn(page, yellow.name)]);
-  await button(page, "Layouts").click();
-  const layouts = page.getByRole("dialog", { name: "Layouts" });
-  await layouts.getByText("Color", { exact: true }).click();
-  await expect(layouts).toHaveCount(0);
+  await startWorkspace(page, "Color");
   await rest(page);
   await page.waitForTimeout(3000);
   await shoot(Guide, page, "scopes");

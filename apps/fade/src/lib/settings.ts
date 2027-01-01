@@ -79,7 +79,7 @@ export type BooleanSettingId = {
 
 const SETTINGS_KEY = "fade-settings";
 
-const storage = (): Storage | null =>
+export const storage = (): Storage | null =>
   typeof window === "undefined" ? null : window.localStorage;
 
 const FieldsSchema = Schema.Record(Schema.String, Schema.Unknown);

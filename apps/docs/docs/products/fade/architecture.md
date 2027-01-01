@@ -360,7 +360,7 @@ flowchart LR
 Photos is a plugin, and others can be added beside it. A place has a name, an
 icon and what its preview shows, which is the photos unless it says something
 else. It gets a link in the header, an entry in the search, panels where people
-put them and saved layouts of its own. A panel says in which places it is, by
+put them and layouts of its own. A panel says in which places it is, by
 their ids.
 
 - The id of a place is also its address, as in `?workspace=map`. One that is not
@@ -390,20 +390,33 @@ four scopes say that they `was` one panel, `scopes`.
 All layouts start from one plan, so that nothing changes sides between them:
 what is worked on is at the left, what changes it at the right, and the photo in
 the middle, over its steps. Each side is as wide in all (`SideWidth`), which
-keeps the photo where it is. The layouts in `ready-layouts.ts` only say what of
-that plan is open. A new one keeps to it.
+keeps the photo where it is. The layouts in `ready-layouts.ts`, which a workspace
+can start with, only say what of that plan is open. A new one keeps to it.
 
-A held key steps through them, like windows with Alt and Tab. `layout-switch.ts`
-has the order, the last used first, and `useLayoutSwitch` takes one once the key
-is let go. Panels that were moved and not saved are one of them, so nobody loses
-them by looking at another layout.
+A **workspace** is a project that is open: what the address of the editor said
+there last, and its grid for each place. In code it is a `Desk`, as a
+`Workspace` was a kind of work before there were several. `desk.ts` has the
+rules, `desk-atoms.ts` every change, and `kept-desks.ts` keeps each under a key
+of its own in `localStorage`, so that two windows don't write over each other's.
+
+- The address says which one is in sight (`desk`). Without it, or on another
+  device, `useDeskInAddress` goes to the one that had the project last, or makes
+  one.
+- A new one starts as the panels were left last. One that was started with a
+  layout of `ready-layouts.ts` doesn't change how others start.
+- Only the one in sight is drawn. Going to another one is a change of address.
+- There are at most `desks.most` of them. Beyond that, the one that was used the
+  longest time ago goes, but for those with a name.
+
+A held key steps through them, like windows with Alt and Tab: `useDeskSwitch`
+takes one once the key is let go.
 
 Every change goes through `layoutAtom`. It also puts the crop, the healing
 brush and shaping away when the panel with their buttons goes out of sight.
 
-A layout that was saved is a grid with a name, for one place. It is mended when
-it is used, like the one that is on screen. So a panel that a plugin added since
-then comes along, and one that is gone keeps its spot.
+A grid is mended when it is used. So a panel that a plugin added since then
+comes along, and one that is gone keeps its spot. Layouts that were saved before
+there were workspaces are still ways to start one.
 
 ## The guide is a part of Fade
 
