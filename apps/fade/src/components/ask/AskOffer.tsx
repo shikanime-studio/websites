@@ -1,23 +1,35 @@
+import type { MessageKey } from "../../i18n/messages";
 import type { Offer, Offered } from "../../lib/ask/offers";
 import type { Draft } from "../../lib/making/drafts";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomSet } from "@effect/atom-react";
+import { Capability } from "@shikanime-studio/modules";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useMemo } from "react";
 import { useWords } from "../../i18n/messages";
 import { dropOfferAtom, keepOfferAtom } from "../../lib/ask/offer-atoms";
+import { mayIn } from "../../lib/live/capability-words";
+import { LiveCode } from "../live/LiveCode";
 import { ContentText } from "../market/ContentText";
 import { CardPicture } from "../plugins/CardPicture";
+
+const titleIn = (t: ReturnType<typeof useWords>, offered: Offered): string => {
+  switch (offered._tag) {
+    case "Effect":
+      return t("offer.effect", { name: offered.effect.declaration.label });
+    case "Skill":
+      return t("offer.skill", { name: offered.skill.title });
+    case "Module":
+      return t("offer.live", { name: offered.live.declaration.label });
+  }
+};
 
 /** What the assistant made: shown on the photo, and the person's to keep. */
 export function AskOffer({ offer }: { offer: Offer }) {
   const t = useWords();
   const { offered, said } = offer;
-  const title =
-    offered._tag === "Effect"
-      ? t("offer.effect", { name: offered.effect.declaration.label })
-      : t("offer.skill", { name: offered.skill.title });
+  const title = titleIn(t, offered);
   return (
     <div
       aria-label={title}
@@ -25,9 +37,9 @@ export function AskOffer({ offer }: { offer: Offer }) {
       role="group"
     >
       <p className="m-0 font-medium wrap-anywhere">{title}</p>
-      {offered._tag === "Effect" ? (
-        <MadeEffect made={offered} />
-      ) : (
+      {offered._tag === "Effect" && <MadeEffect made={offered} />}
+      {offered._tag === "Module" && <MadeModule made={offered} />}
+      {offered._tag === "Skill" && (
         <pre className="m-0 max-h-48 overflow-auto text-xs whitespace-pre-wrap">
           {offered.skill.instructions}
         </pre>
@@ -36,6 +48,32 @@ export function AskOffer({ offer }: { offer: Offer }) {
       <Decide offer={offer} />
       {offered._tag === "Effect" && (
         <ContentText content={{ _tag: "effect", source: offered.source }} />
+      )}
+      {offered._tag === "Module" && <LiveCode source={offered.live.source} />}
+    </div>
+  );
+}
+
+const KeptWords: Record<Offered["_tag"], MessageKey> = {
+  ...{ Effect: "offer.keptEffect", Skill: "offer.keptSkill" },
+  Module: "offer.keptLive",
+};
+
+/** What it will ask for, which keeping it does not allow yet. */
+function MadeModule({ made }: { made: Extract<Offered, { _tag: "Module" }> }) {
+  const t = useWords();
+  const { needs } = made.live.declaration;
+  return (
+    <div className="text-sm">
+      <p className="m-0">
+        {t(needs.length === 0 ? "live.mayNothing" : "offer.asks")}
+      </p>
+      {needs.length > 0 && (
+        <ul className="m-0 pl-5">
+          {needs.map((capability) => (
+            <li key={Capability.keyOf(capability)}>{mayIn(t, capability)}</li>
+          ))}
+        </ul>
       )}
     </div>
   );
@@ -57,8 +95,6 @@ function Decide({ offer: { id, state, offered } }: { offer: Offer }) {
   const t = useWords();
   const [keeping, keep] = useAtom(keepOfferAtom(id));
   const drop = useAtomSet(dropOfferAtom);
-  const kept =
-    offered._tag === "Effect" ? "offer.keptEffect" : "offer.keptSkill";
   const hasFailed = AsyncResult.isFailure(keeping) && !keeping.waiting;
   return (
     <>
@@ -82,7 +118,7 @@ function Decide({ offer: { id, state, offered } }: { offer: Offer }) {
           </>
         ) : (
           <Text type="supporting">
-            {t(state === "kept" ? kept : "offer.dropped")}
+            {t(state === "kept" ? KeptWords[offered._tag] : "offer.dropped")}
           </Text>
         )}
       </div>

@@ -3,7 +3,7 @@ import type {
   ProgramOptions,
 } from "@shikanime-studio/companion/testings/program";
 import type { Server } from "node:net";
-import { randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:net";
 import { test as base } from "@playwright/test";
@@ -40,7 +40,7 @@ export const test = base.extend<{ companion: Companion }>({
   companion: [
     async ({ context }, use) => {
       const turn = await takeTurn();
-      const secret = randomUUID();
+      const secret = randomBytes(32).toString("hex");
       await context.addInitScript((key) => {
         localStorage.setItem("studio-local-key", JSON.stringify(key));
       }, secret);

@@ -1,5 +1,5 @@
 import type { StudioWord } from "@shikanime-studio/design/i18n";
-import type { AssistantState } from "../../assistant/assistant-atoms";
+import type { AssistantState } from "../../assistant/assistant-state";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import {
@@ -20,7 +20,9 @@ import {
   assistantStateAtom,
   isAssistantAllowedAtom,
   isAssistantEditingAtom,
-} from "../../assistant/assistant-atoms";
+} from "../../assistant/assistant-state";
+import { AssistantAddress } from "./AssistantAddress";
+import { AssistantReach } from "./AssistantReach";
 
 /** What the user knows a tool by, in their language. */
 export type NameOfTool = (tool: string) => string;
@@ -34,7 +36,10 @@ const problems = {
 function useStatus(nameOfTool: NameOfTool): string {
   const words = useStudioWords();
   const { connected, last } = useAtomValue(assistantStateAtom);
-  if (connected.size === 0) return words.assistantWaiting;
+  // The room is for those elsewhere, and has its own line.
+  if ([...connected].every((way) => way === "room")) {
+    return words.assistantWaiting;
+  }
   if (!last) return words.assistantIsConnected;
   return words.assistantLast
     .replace("{name}", () => last.by)
@@ -43,9 +48,12 @@ function useStatus(nameOfTool: NameOfTool): string {
 
 /** What the user reads and does before an assistant sees anything. */
 export function AssistantSettings({
+  site,
   nameOfTool,
   isLookOnly = false,
 }: {
+  /** Where the app is. */
+  site: string;
   nameOfTool: NameOfTool;
   /** Whether the app has nothing that an assistant could change. */
   isLookOnly?: boolean;
@@ -56,6 +64,8 @@ export function AssistantSettings({
   return (
     <>
       <StudioSettingsRows>
+        <AssistantAddress site={site} />
+        <AssistantReach nameOfTool={nameOfTool} />
         {!isLookOnly && <MayEdit />}
         {isAllowed ? <Allowed nameOfTool={nameOfTool} /> : <EnterCode />}
       </StudioSettingsRows>

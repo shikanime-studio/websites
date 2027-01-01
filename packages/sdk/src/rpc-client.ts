@@ -96,3 +96,19 @@ export function studioRpc<const Id extends string, Rpcs extends Rpc.Any>(
 
   return { Client, call, run, kept, runKept };
 }
+
+/**
+ * What talks to another app, made once for each address that app has. An atom
+ * `family` only holds on to atoms: what wraps several is soon forgotten and made
+ * again, and then a change sends what the one before it did.
+ */
+export function onePerSite<A>(make: (site: string) => A): (site: string) => A {
+  const made = new Map<string, A>();
+  return (site) => {
+    const known = made.get(site);
+    if (known !== undefined) return known;
+    const one = make(site);
+    made.set(site, one);
+    return one;
+  };
+}

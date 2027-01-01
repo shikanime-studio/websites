@@ -13,6 +13,8 @@ export interface TestCamera {
   readonly folder: string;
   readonly plugIn: (model: string) => void;
   readonly pullOut: () => void;
+  /** Takes its time to open, as real ones do. */
+  readonly openSlowly: () => void;
   /** Another program has it, or no longer. */
   readonly take: () => void;
   readonly giveBack: () => void;
@@ -29,6 +31,7 @@ export function makeCamera(): TestCamera {
     folder,
     plugIn: (name) => writeFileSync(model, name),
     pullOut: () => rmSync(model, { force: true }),
+    openSlowly: () => writeFileSync(join(folder, "slow"), ""),
     take: () => writeFileSync(taken, ""),
     giveBack: () => rmSync(taken, { force: true }),
     press: (name, bytes) => {

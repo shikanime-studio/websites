@@ -692,7 +692,12 @@ for (const look of ["open", "folded"] as const) {
     await page.reload();
     const tabs =
       look === "folded"
-        ? page.locator("[data-folded-panel]")
+        ? // Those of this tile, as more are folded at the right.
+          page
+            .locator(".studio-tiles__bar", {
+              has: page.locator("[data-folded-panel=vectorscope]"),
+            })
+            .locator("[data-folded-panel]")
         : page
             .locator('[role="tablist"]', { has: tab(page, "Vectorscope") })
             .getByRole("tab");

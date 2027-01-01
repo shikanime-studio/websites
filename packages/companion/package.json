@@ -8,23 +8,24 @@
     "./testings/*": "./src/testings/*.ts"
   },
   "scripts": {
-    "build": "vite build",
+    "build:program": "cargo build --release --locked",
     "check": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "lint:program": "cargo clippy --all-targets --locked -- -D warnings",
     "test": "vitest run",
+    "test:program": "cargo test --locked",
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@effect/platform-node": "catalog:runtime",
     "@shikanime-studio/mcp": "workspace:*",
-    "@shikanime-studio/sdk": "workspace:*",
-    "@shikanime-studio/std": "workspace:*",
     "effect": "catalog:runtime"
   },
   "devDependencies": {
     "@agentclientprotocol/sdk": "catalog:runtime",
+    "@effect/platform-node": "catalog:runtime",
     "@shikanime-studio/config": "workspace:*",
+    "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/harness": "workspace:*",
     "@types/node": "catalog:types",
     "eslint": "catalog:lint",

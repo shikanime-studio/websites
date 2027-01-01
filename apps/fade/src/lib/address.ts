@@ -74,8 +74,8 @@ export type MarketAsked = Partial<typeof marketSearch.Type>;
 
 /**
  * What is open in a project: the photo, whether `photos` shows that one or all,
- * and with `only` which of them. The photo is an id, never its name: a refresh sends the address to
- * the server, which has no business knowing names of files.
+ * and with `only` which of them. The photo is an id, never its name: a refresh
+ * sends the address to the server, which has no business knowing names of files.
  */
 export const editorSearch = Schema.toStandardSchemaV1(
   Schema.Struct({

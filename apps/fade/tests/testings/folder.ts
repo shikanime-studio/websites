@@ -123,12 +123,12 @@ export async function openPhoto(page: Page, name?: string) {
 
 /** All photos, or a group of tools under one or the ticked, on a phone. */
 export async function openOnPhone(page: Page, workspace: string) {
-  if (isForAll(workspace)) return pageTab(page, "Photos").tap();
+  if (isForAll(workspace)) return pageTab(page, "Photos").click();
   const tools = page
     .getByRole("navigation", { name: "Workspaces" })
     .getByRole("button", { name: workspace });
   if (!(await tools.isVisible())) await openPhoto(page);
-  await tools.tap();
+  await tools.click();
 }
 
 /** Make a project of what was picked, and look at its first photo in Edit. */
@@ -207,7 +207,10 @@ export async function enter(page: Page, workspace: Workspace) {
   if (!new URL(page.url()).pathname.startsWith("/project/"))
     await backToPhotos(page).click();
   if (isForAll(workspace)) {
-    if (!(await allPhotos(page).isVisible())) await toAllPhotos(page);
+    const all = allPhotos(page);
+    const one = page.getByRole("button", { name: "All photos", exact: true });
+    await expect(all.or(one).first()).toBeVisible();
+    if (await one.isVisible()) await toAllPhotos(page);
     return;
   }
   await openPhoto(page);

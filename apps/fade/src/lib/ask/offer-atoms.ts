@@ -9,6 +9,8 @@ import { editsRuntime } from "../edits/edit-session";
 import { GlobalLayerId, shownVersion } from "../edits/edits";
 import { effectsLoaded } from "../effects/own-effect-atoms";
 import { keepMade } from "../effects/write-effects";
+import { addLiveAtom, idOf, liveSwitch } from "../live/live-modules";
+import { underModuleAtom } from "../live/under-module";
 import { chatAtom } from "./ask-atoms";
 import { versionsOf } from "./ask-work";
 import { decided, Offered as Offers, offersAtom, openOffer } from "./offers";
@@ -68,6 +70,11 @@ const keep = (
         withSkill(registry.get(addedSkillsAtom), skill, PAGE_POLICY.ask),
         (skills) => registry.set(addedSkillsAtom, skills),
       ),
+    Module: ({ live }) =>
+      Effect.sync(() => {
+        registry.set(addLiveAtom, live);
+        registry.set(underModuleAtom, liveSwitch(idOf(live)));
+      }),
   });
 
 export const keepOfferAtom = family((id: string) =>

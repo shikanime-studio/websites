@@ -36,11 +36,12 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/icons](packages/icons)                 | Draws the icons of every app from its mark                         |
 | [@shikanime-studio/encoders](packages/encoders)           | JPEG XL and AVIF encoders for exports                              |
 | [@shikanime-studio/images](packages/images)               | Photo codec, byte-level editing and GPU rendering for fade         |
-| [@shikanime-studio/mcp](packages/mcp)                     | Lets an assistant use the apps that are open, on one computer      |
+| [@shikanime-studio/mcp](packages/mcp)                     | Lets an assistant use the apps that are open, from anywhere        |
 | [@shikanime-studio/companion](packages/companion)         | Lets Codex or Claude answer in an app, and a camera send photos   |
 | [@shikanime-studio/people](packages/people)               | Finds the people in a photo, and their parts, for fade             |
 | [@shikanime-studio/platform](packages/platform) | What apps need of where they run, whoever that is |
 | [@shikanime-studio/plugins](packages/plugins)             | Starts and stops the parts of an app while it runs                 |
+| [@shikanime-studio/modules](packages/modules) | Runs modules of others, sealed off, and asks before they get at something |
 | [@shikanime-studio/preview](packages/preview)             | Shows files of any kind, for fade and transfert                    |
 | [@shikanime-studio/accounts-sdk](packages/accounts-sdk)   | What Accounts answers, for its pages and our other apps            |
 | [@shikanime-studio/reiya-sdk](packages/reiya-sdk)         | What Reiya answers, for its pages and our other apps               |

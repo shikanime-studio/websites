@@ -36,8 +36,11 @@ addEventListener("message", ({ data, ports: [port] }) => {
 }, { once: true });
 </script>`;
 
-/** The page's end of a channel to a worker in the seal, for as long as needed. */
-const sealedPort = Effect.fnUntraced(function* (script: string) {
+/**
+ * The page's end of a channel to a worker in the seal, for as long as needed.
+ * Whoever uses it has to check all that comes out of it.
+ */
+export const sealedPort = Effect.fnUntraced(function* (script: string) {
   const frame = yield* Effect.acquireRelease(
     Effect.sync(() => {
       const element = document.createElement("iframe");

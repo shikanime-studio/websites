@@ -47,9 +47,15 @@
     },
   ],
   "durable_objects": {
-    "bindings": [{ "name": "DEVICE_ROOMS", "class_name": "DeviceRoom" }],
+    "bindings": [
+      { "name": "DEVICE_ROOMS", "class_name": "DeviceRoom" },
+      { "name": "ASSISTANT_ROOMS", "class_name": "AssistantRoom" },
+    ],
   },
   // They store nothing, but this is the kind that every plan has.
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DeviceRoom"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DeviceRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["AssistantRoom"] },
+  ],
   "placement": { "mode": "smart" },
 }

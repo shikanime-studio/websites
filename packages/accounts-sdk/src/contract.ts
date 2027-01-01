@@ -3,12 +3,6 @@ import { Schema, Struct } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { CreditClosed } from "./credit";
 import { DeviceSchema, DeviceStateSchema, PushAddress } from "./devices";
-import {
-  AddressRefused,
-  EmailNewsChoiceSchema,
-  EmailNewsSchema,
-  EmailUnavailable,
-} from "./email-news";
 import { oneTapApps } from "./one-tap";
 import {
   AddedEurosSchema,
@@ -100,12 +94,5 @@ export class AccountsRpcs extends RpcGroup.make(
   Rpc.make("forgetDevice", {
     payload: Schema.Struct({ endpoint: PushAddress }),
     success: Schema.Void,
-  }),
-  /** Whether they get news by email too. */
-  Rpc.make("getEmailNews", { success: EmailNewsSchema }),
-  Rpc.make("setEmailNews", {
-    payload: EmailNewsChoiceSchema,
-    success: Schema.Void,
-    error: Schema.Union([AddressRefused, EmailUnavailable]),
   }),
 ).middleware(SignedIn) {}

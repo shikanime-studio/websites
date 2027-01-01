@@ -167,6 +167,11 @@ chose de Fade et l'envoient à OpenAI ou à Anthropic, avec votre propre compte 
 selon leurs conditions, et jamais à nous. La connexion à ces services reste dans
 leur programme, sur votre ordinateur. Fade ne la voit pas.
 
+Un module avec un panneau que vous ajoutez à Fade est gardé dans votre
+navigateur, avec ce qu'il retient et ce que vous lui avez permis. Il ne voit ou
+ne modifie vos photos, et n'envoie quelque chose à une adresse, que si vous
+l'autorisez, et vous pouvez revenir là-dessus sur sa page.
+
 Pour les photos d'un dossier de votre ordinateur, Fade enregistre aussi la photo
 finie et vos retouches dans un fichier à côté de chaque photo, si vous
 l'autorisez à modifier le dossier. La personne à qui vous donnez ce fichier peut
@@ -219,14 +224,22 @@ ci-dessous.
 
 ### Assistants
 
-Vous pouvez connecter un assistant comme Claude à une app, sur votre propre
-ordinateur. Il interroge alors l'onglet ouvert, et rien ne passe par nous. Ce
-qu'il lit est envoyé à l'entreprise qui le gère, selon ses conditions : les
-photos dans Fade comme décrit plus haut, vos sorties et les noms des
-participants, les liens que vous avez envoyés avec Transfert, vos notifications,
-et les apps qui utilisent votre compte. Il ne reçoit ni mot de passe, ni adresse
-e-mail. Rien n'est connecté tant que vous n'avez pas saisi son code dans les
-réglages d'une app, et vous pouvez l'arrêter au même endroit.
+Vous pouvez connecter un assistant comme Claude à une app. Il interroge alors
+l'onglet ouvert, et ce qu'il lit est envoyé à l'entreprise qui le gère, selon ses
+conditions : les photos dans Fade comme décrit plus haut, vos sorties et les noms
+des participants, les noms et les tailles de vos fichiers et dossiers dans
+Boites, les liens que vous avez envoyés avec Transfert, vos notifications, et les
+apps qui utilisent votre compte. Il ne reçoit ni mot de passe, ni adresse e-mail.
+
+Il y a deux façons d'en connecter un. Avec l'adresse d'une app, vous vous
+connectez et autorisez d'abord l'assistant. Ce qu'il demande et ce que l'onglet
+répond passent alors par notre serveur, qui les transmet sans les garder. Nous
+gardons votre autorisation, jusqu'à ce que vous la retiriez dans Accounts, et les
+noms des outils de votre onglet. Avec le programme sur votre propre ordinateur,
+rien ne passe par nous.
+
+Rien n'est connecté tant que vous n'avez pas copié l'adresse ou saisi le code du
+programme dans les réglages d'une app, et vous pouvez l'arrêter au même endroit.
 
 ### Quand quelque chose casse
 

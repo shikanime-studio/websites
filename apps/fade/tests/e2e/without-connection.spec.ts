@@ -85,7 +85,8 @@ for (const [device, viewport] of [
       context,
     }) => {
       await openFolder(page, [camera]);
-      await openOnPhone(page, "Export");
+      if (device === "phone") await openOnPhone(page, "Export");
+      else await enter(page, "Export");
       const sent = ["A Transfert link", "A sortie"].map((name) =>
         button(page, name),
       );

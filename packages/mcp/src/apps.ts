@@ -1,4 +1,4 @@
-import type { SiteName } from "@shikanime-studio/sdk/site";
+import type { AssistantApp } from "@shikanime-studio/sdk/assistants";
 import type { ToolDefinition } from "./apps/inputs";
 import { siteOf } from "@shikanime-studio/sdk/site";
 import { Struct } from "effect";
@@ -27,11 +27,8 @@ interface App {
   readonly items?: Readonly<Record<string, object>>;
 }
 
-/**
- * Every app that people sign in to. Links has nothing that an assistant can do
- * yet.
- */
-export type ToolApp = Exclude<SiteName, "links">;
+/** Every app that an assistant can use. */
+export type ToolApp = AssistantApp;
 
 export const apps: Readonly<Record<ToolApp, App>> = {
   fade: {

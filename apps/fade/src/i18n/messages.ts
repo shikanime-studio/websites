@@ -5,6 +5,7 @@ import { planningWords } from "@shikanime-studio/foundation/planning/words";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { askSettingsMessages } from "./ask-settings-messages";
 import { explainMessages } from "./explain-messages";
+import { liveMessages } from "./live-messages";
 import { makingMessages } from "./making-messages";
 import { marketMessages } from "./market-messages";
 import { moduleMessages } from "./module-messages";
@@ -20,6 +21,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...watermarkMessages.en,
     ...marketMessages.en,
     ...askSettingsMessages.en,
+    ...liveMessages.en,
     ...makingMessages.en,
     ...pictureEffectMessages.en,
     ...explainMessages.en,
@@ -1454,7 +1456,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.asking.lacking":
       "This browser has no assistant of its own. Chrome on a computer can have one, or you can sign in for one in the settings.",
     "assistant.why":
-      "Let an assistant such as Claude at the photos of the open folder. The previews it uses, file names and camera details go to the company that runs the assistant. Each of its edits is a version that you can undo, and it can't save a file without your permission.",
+      "Let an assistant such as Claude look at the photos of the open folder. The previews it uses, file names and camera details go to the company that runs the assistant. Each of its edits is a version that you can undo, and it can't save a file without your permission.",
     "assistant.tool.list_photos": "List photos",
     "assistant.tool.get_photo": "Get a photo's edits",
     "assistant.tool.view_photo": "Look at a photo",
@@ -1488,6 +1490,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...watermarkMessages.fr,
     ...marketMessages.fr,
     ...askSettingsMessages.fr,
+    ...liveMessages.fr,
     ...makingMessages.fr,
     ...pictureEffectMessages.fr,
     ...explainMessages.fr,
@@ -3003,6 +3006,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...watermarkMessages.ja,
     ...marketMessages.ja,
     ...askSettingsMessages.ja,
+    ...liveMessages.ja,
     ...makingMessages.ja,
     ...pictureEffectMessages.ja,
     ...explainMessages.ja,

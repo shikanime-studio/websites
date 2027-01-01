@@ -67,6 +67,7 @@ let
     (root + "/patches")
   ];
 
+  companion = callPackage ../companion.nix { };
   registry = callPackage ./registry.nix { } (root + "/pnpm-lock.yaml");
 in
 
@@ -86,6 +87,10 @@ in
     # Nobody answers in the sandbox.
     CLOUDFLARE_CF_FETCH_ENABLED = "false";
     WRANGLER_SEND_METRICS = "false";
+  }
+  # It is written in Rust, and would otherwise be built by the tests.
+  // lib.optionalAttrs (lib.elem "@shikanime-studio/companion" chosen) {
+    STUDIO_COMPANION_PROGRAM = lib.getExe' companion.program "studio-companion";
   };
   # Installs the dependencies, in a copy of `src`.
   install = ''

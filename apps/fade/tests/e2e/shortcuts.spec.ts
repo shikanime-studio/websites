@@ -44,9 +44,12 @@ test("keys are changed by pressing them, and stay so", async ({ page }) => {
   await isOpen(page, names[0]);
   await page.keyboard.press("ArrowRight");
   await isOpen(page, names[0]);
+  const before = page.url();
   await page.keyboard.press(key);
   await isOpen(page, names[1]);
 
+  // A moment later the address has it too, which a refresh goes by.
+  await expect(page).not.toHaveURL(before);
   await page.reload();
   await isOpen(page, names[1]);
   await page.keyboard.press("ArrowLeft");

@@ -271,7 +271,10 @@ test("some photos become a project of their own, with their edits", async ({
   await expect(
     page.getByText("“Best” is with your projects.").first(),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page
+    .getByRole("region", { name: "Notifications" })
+    .getByRole("button", { name: "Open", exact: true })
+    .click();
   await expect(listedPhotos(page)).toHaveCount(2);
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(

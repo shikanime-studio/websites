@@ -92,6 +92,13 @@
       "when": 1798773062371,
       "tag": "0013_one_session",
       "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1798778806497,
+      "tag": "0014_assistant_addresses",
+      "breakpoints": false
     }
   ]
 }

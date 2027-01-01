@@ -48,10 +48,12 @@ const most = fc.integer({ min: 1, max: 6 });
 /** Every address of an API, also those that nobody has written yet. */
 const apiPath = fc
   .tuple(
-    fc.constantFrom("/api/", "/rpc/", "/rpc", "/projects/one/api/"),
+    fc.constantFrom("/api/", "/rpc/", "/rpc", "/mcp", "/projects/one/api/"),
     fc.array(segment, { maxLength: 3 }),
   )
-  .map(([start, rest]) => (start === "/rpc" ? start : start + rest.join("/")))
+  .map(([start, rest]) =>
+    start.endsWith("/") ? start + rest.join("/") : start,
+  )
   .filter((path) => !/^\/api\/auth(?:\/|$)/.test(path));
 
 describe("the limit on every API", () => {
