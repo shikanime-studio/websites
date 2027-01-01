@@ -2,6 +2,7 @@ import type { SearchEntry } from "../../lib/workspace/search-entry";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Bug, Keyboard, Plus, Store } from "lucide-react";
 import { useWords } from "../../i18n/messages";
+import { useOwnModules } from "../plugins/useModules";
 import { useWhereabouts } from "../pointing/useWhereabouts";
 import { useTroubleshoot } from "../workspace/useTroubleshoot";
 
@@ -54,7 +55,25 @@ function useSettingsPages(): readonly SearchEntry[] {
   ];
 }
 
+/** What each module is for, which a search finds by its name. */
+function useModulePages(): readonly SearchEntry[] {
+  const t = useWords();
+  const { workspace } = useSearch({ from: "/project/{-$project}" });
+  const navigate = useNavigate();
+  const where = useWhereabouts();
+  return useOwnModules().map(({ module, name, icon }) => ({
+    ...{ id: `module:${module.id}`, group: t("plugins"), label: name, icon },
+    isSearchedOnly: true,
+    where: where.page("/modules"),
+    run: () =>
+      void navigate({
+        ...{ to: "/modules/$module", params: { module: module.id } },
+        search: { workspace },
+      }),
+  }));
+}
+
 /** The other pages of Fade, and what is on them. */
 export function usePageEntries(): readonly SearchEntry[] {
-  return [...useStartPages(), ...useSettingsPages()];
+  return [...useStartPages(), ...useSettingsPages(), ...useModulePages()];
 }

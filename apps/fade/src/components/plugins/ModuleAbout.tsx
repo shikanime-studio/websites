@@ -40,7 +40,6 @@ export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
         </p>
       )}
       {about && <p className="m-0 whitespace-pre-line">{about}</p>}
-      {module._tag === "action" && <p className="m-0">{t("actions.where")}</p>}
       {isMade(module) && (
         <p className="studio-setting__hint m-0">{t("offer.madeBy")}</p>
       )}

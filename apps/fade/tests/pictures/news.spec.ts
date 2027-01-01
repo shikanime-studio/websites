@@ -178,10 +178,11 @@ test("a TIFF with layers in Export", async ({ page }) => {
 
 test("the guide of a tool", async ({ page }) => {
   await page.setViewportSize(Wide);
-  await page.goto("/guide/tools/curve");
-  await expect(
-    page.getByRole("article").getByRole("heading", { name: "Curve" }),
-  ).toBeVisible();
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await enter(page, "Color");
+  await page.getByRole("link", { name: "About Curve", exact: true }).click();
+  const guide = page.getByRole("region", { name: "Guide", exact: true });
+  await expect(guide).toContainText("adds contrast");
   await page.waitForLoadState("networkidle");
   await shoot(FadeNews, page, "module-guide");
 });

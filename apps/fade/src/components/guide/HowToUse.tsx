@@ -30,10 +30,5 @@ export function HowToUse({ module, name, effect }: HowToUseProps) {
     }
   };
   const said = say();
-  return said === undefined ? null : (
-    <>
-      <h2>{t("moduleGuide.use")}</h2>
-      <p>{said}</p>
-    </>
-  );
+  return said === undefined ? null : <p>{said}</p>;
 }

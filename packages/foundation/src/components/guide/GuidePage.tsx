@@ -1,11 +1,10 @@
+import type { Spot } from "@shikanime-studio/guide";
 import type { Text } from "@shikanime-studio/guide/pages";
 import { useLanguage } from "@shikanime-studio/design/i18n";
-import { Spot } from "@shikanime-studio/guide";
 import * as Pages from "@shikanime-studio/guide/pages";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useLocation } from "@tanstack/react-router";
 import { Option } from "effect";
 import { useMemo } from "react";
-import { GuideAddress } from "../../guide/address";
 import { GuideFrame } from "./GuideFrame";
 import { GuideLanguage } from "./GuideLanguage";
 import { GuideText } from "./GuideText";
@@ -26,7 +25,6 @@ export function GuidePage({
     () => (hash === "" ? { path } : { path, part: hash }),
     [path, hash],
   );
-  const navigate = useNavigate();
   const language = Option.match(Pages.find(path, wanted), {
     onNone: () => wanted,
     onSome: (page) => page.language,
@@ -34,14 +32,7 @@ export function GuidePage({
   return (
     <GuideFrame parts={text?.headings} path={path}>
       <GuideLanguage language={language} />
-      <GuideText
-        html={text?.html ?? null}
-        language={language}
-        spot={spot}
-        onOpen={(next) =>
-          void navigate({ href: Spot.toAddress(GuideAddress, next) })
-        }
-      />
+      <GuideText html={text?.html ?? null} language={language} spot={spot} />
     </GuideFrame>
   );
 }

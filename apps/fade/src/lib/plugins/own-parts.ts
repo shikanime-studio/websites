@@ -5,7 +5,6 @@ import { ownAnswering } from "../ask/own-answering";
 import { ownAssistantTools } from "../assistant/assistant";
 import { assistantSwitch } from "../assistant/assistant-tools";
 import { exporterSwitch, ownExporters } from "../export/exporters";
-import { partPage } from "../guide/guide-pages";
 import { LayerIcons } from "../icons";
 import { PeoplePluginId } from "../people/people";
 import { ownViewers } from "../photos/own-viewers";
@@ -26,41 +25,41 @@ export const ownParts: readonly PartModule[] = [
     ...{ _tag: "part", id: PeoplePluginId, switchId: PeoplePluginId },
     ...{ title: "module.people", name: PeoplePluginId, about: "hint.people" },
     ...{ icon: LayerIcons.people, tags: ["people"] },
-    guide: partPage("people"),
+    guide: "people",
   },
   ...ownViewers.filter(isOptional).map((viewer): PartModule => ({
     ...{ _tag: "part", id: switchOf(viewer), switchId: switchOf(viewer) },
     ...{ title: viewer.title, name: viewer.id, about: "plugins.aboutPreview" },
     ...{ icon: viewer.icon, tags: ["preview"] },
-    guide: partPage("previews"),
+    guide: "previews",
   })),
   {
     ...{ _tag: "part", id: WatermarkId, switchId: WatermarkId },
     ...{ title: "watermark", name: WatermarkId, about: "watermark.about" },
     ...{ icon: Stamp, tags: ["export"] },
-    guide: partPage("watermark"),
+    guide: "watermark",
   },
   ...ownExporters.filter(isOptional).map((exporter): PartModule => ({
     ...{ _tag: "part", id: `exporter.${exporter.extension}` },
     ...{ switchId: exporterSwitch(exporter), icon: FileDown },
     ...{ title: undefined, name: exporter.name, about: "plugins.aboutExport" },
-    ...{ tags: ["export"], guide: partPage("export-formats") },
+    ...{ tags: ["export"], guide: "export-formats" },
   })),
   ...ownAssistantTools.filter(isOptional).map((tool): PartModule => ({
     ...{ _tag: "part", id: assistantSwitch(tool) },
     ...{ switchId: assistantSwitch(tool), icon: Bot },
     ...{ title: tool.label, name: tool.id, about: "plugins.aboutAssistant" },
-    ...{ tags: ["assistant"], guide: partPage("connected-assistants") },
+    ...{ tags: ["assistant"], guide: "connected-assistants" },
   })),
   ...ownAnswering.map(({ id, title, name, icon }): PartModule => ({
     ...{ _tag: "part", id: answeringSwitch(id) },
     ...{ switchId: answeringSwitch(id), title, name, icon },
     ...{ about: "ask.aboutAnswering", tags: ["assistant"] },
-    guide: partPage("answers-in-ask"),
+    guide: "answers-in-ask",
   })),
   ...keymaps.map(({ id, name }): PartModule => ({
     ...{ _tag: "part", id, switchId: id, icon: Keyboard },
     ...{ title: undefined, name, about: "keymap.about", tags: ["keymap"] },
-    guide: partPage("keys-of-other-apps"),
+    guide: "keys-of-other-apps",
   })),
 ];

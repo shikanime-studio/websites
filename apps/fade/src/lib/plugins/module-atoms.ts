@@ -35,3 +35,20 @@ export const modulesAtAtom = family((module: string) =>
     return listing(get, linked?.listed);
   }).pipe(withEquality(sameItems)),
 );
+
+/** The address of what people added, by the id of its tool or its panel. */
+export const addressAtom = family((switchId: string) =>
+  make((get) => {
+    const added = listModules({
+      actions: get(ownActionsAtom),
+      effects: get(ownEffectsAtom),
+      live: get(liveModulesAtom),
+      presets: get(presetsAtom),
+      market: [],
+    });
+    const one = added.find(
+      (module) => module._tag !== "new" && module.switchId === switchId,
+    );
+    return one?.id ?? switchId;
+  }),
+);

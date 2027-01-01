@@ -302,7 +302,8 @@ All paths are in
 | `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |
 | `src/lib/photos/own-viewers.tsx` | what Fade shows each kind of file with          |
 | `src/lib/scopes/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |
-| `src/lib/guide/guide-pages.ts`   | where the guide tells of each tool, panel and module, for its **?**. Pure |
+| `src/lib/guide/guide-pages.ts`   | where the **?** of each tool, panel and module leads. Pure |
+| `src/lib/guide/module-guide-atoms.ts` | the guide of a module of Fade, read from `<module>.guide.md` beside its code |
 | `src/lib/guide/module-guide.ts`  | what the guide says of a module that someone else made. Pure |
 | `src/hooks/workspace/useSearchEntries.ts` | what the search finds in the editor. The search itself is in [`foundation`](../../../../../packages/foundation/README.md#the-search) |
 | `src/lib/pointing/marks.ts` | the attributes that mark where a found thing is on the page |

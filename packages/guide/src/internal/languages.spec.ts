@@ -1,8 +1,10 @@
 import type { Told, Written } from "../page";
+import { Option } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   firstLanguage,
+  guideIn,
   inLanguage,
   languageOf,
   withoutFirst,
@@ -69,6 +71,28 @@ describe("a page in a language", () => {
         expect(shown.title).toBe((translation ?? page).title);
         expect(shown.load).toBe((translation ?? page).load);
         expect(shown.language).toBe(translation ? code : firstLanguage);
+      }),
+    );
+  });
+});
+
+describe("guideIn", () => {
+  it("has the guide of a module in the language, or else in English", async () => {
+    const load = () => Promise.resolve({ html: "", headings: [] });
+    await fc.assert(
+      fc.property(name, name, language, (module, other, code) => {
+        fc.pre(module !== other);
+        const inBoth = guideIn(
+          { [module]: { en: load, [code]: load } },
+          module,
+          code,
+        );
+        expect(Option.getOrUndefined(inBoth)?.language).toBe(code);
+        const first = guideIn({ [module]: { en: load } }, module, code);
+        expect(Option.getOrUndefined(first)?.language).toBe(firstLanguage);
+        expect(
+          Option.isNone(guideIn({ [module]: { en: load } }, other, code)),
+        ).toBe(true);
       }),
     );
   });

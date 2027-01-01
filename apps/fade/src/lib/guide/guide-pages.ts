@@ -1,56 +1,21 @@
 import type { Module } from "../plugins/modules";
 import { GuideAddress } from "@shikanime-studio/foundation/guide/address";
 import { Spot } from "@shikanime-studio/guide";
+import { joinedTool } from "../workspace/joined-tools";
+import { searchOf } from "../workspace/workspaces";
 
-/** Where the guide tells of each module, tool and panel. */
+/** Where the guide of each module, tool and panel is. */
 
-const tool = (page: string, part?: string): Spot.Spot => ({
-  path: `tools/${page}`,
-  part,
-});
-const panel = (part: string) => tool("panels", part);
+const panel = (part: string): Spot.Spot => ({ path: "panels", part });
 
 /**
- * By the id of a tool, a panel or a module that Fade comes with. Those with
- * null say all there is to know themselves. Tests make sure that none is
- * missing, and that each page and its heading are there in every language.
+ * The pages about what Fade has beside its modules, by the id of the tool or
+ * the panel. Those with null say all there is to know themselves.
  */
 export const GuidePages: Readonly<Record<string, Spot.Spot | null>> = {
   ...{ info: null, camera: null, files: null },
-  crop: tool("crop"),
-  lens: tool("lens"),
-  light: tool("light"),
-  ...{ colors: tool("color"), color: tool("color") },
-  colorTone: tool("color", "color-tone"),
-  curve: tool("curve"),
-  ...{ mix: tool("color-mixer"), mixer: tool("color-mixer") },
-  saturation: tool("color-mixer", "saturation-curves"),
-  ...{ grade: tool("color-wheels"), wheels: tool("color-wheels") },
-  channels: tool("color-wheels", "rgb-mixer"),
-  complexion: tool("skin-and-eyes"),
-  skin: tool("skin-and-eyes", "skin"),
-  whiten: tool("skin-and-eyes", "whiten"),
-  makeup: tool("makeup"),
-  hair: tool("hair-and-clothes"),
-  recolor: tool("hair-and-clothes", "recolor"),
-  fabric: tool("hair-and-clothes", "fabric"),
-  wig: tool("hair-and-clothes", "wig"),
-  figure: tool("face-and-body"),
-  face: tool("face-and-body", "face-shape"),
-  body: tool("face-and-body", "body-shape"),
-  heal: tool("heal"),
-  reshape: tool("shape"),
-  aifill: tool("fill"),
-  detail: tool("detail"),
-  presence: tool("detail", "presence"),
-  sharpen: tool("detail", "sharpening"),
-  noise: tool("detail", "noise-reduction"),
-  film: tool("vignette-and-grain"),
-  vignette: tool("vignette-and-grain", "vignette"),
-  grain: tool("vignette-and-grain", "grain"),
-  backdrop: tool("backdrop"),
-  relight: tool("relight"),
-  pixelSort: tool("pixel-sort"),
+  heal: { path: "heal" },
+  reshape: { path: "shape" },
   ...{ step: panel("steps"), steps: panel("steps") },
   versions: panel("versions"),
   presets: panel("presets"),
@@ -68,8 +33,8 @@ export const GuidePages: Readonly<Record<string, Spot.Spot | null>> = {
   troubleshooting: { path: "troubleshooting" },
 };
 
-/** The headings about the parts that don't change how a photo looks. */
-export const PartHeadings = [
+/** The guides that modules of one kind share, each beside the code of those. */
+export const SharedGuides = [
   "people",
   "previews",
   "watermark",
@@ -78,35 +43,32 @@ export const PartHeadings = [
   "answers-in-ask",
   "keys-of-other-apps",
 ] as const;
+export type SharedGuide = (typeof SharedGuides)[number];
 
-export const partPage = (part: (typeof PartHeadings)[number]): Spot.Spot =>
-  tool("other-modules", part);
+/** The part of the page of a module that is its guide. `vite.config.ts` too. */
+export const GuidePart = "guide";
 
-/** A page that Fade makes of what the module itself says. */
-const madePage = (module: string): Spot.Spot => ({
-  path: `modules/${encodeURIComponent(module)}`,
-});
-
-const addressOf = (spot: Spot.Spot): string =>
-  Spot.toAddress(GuideAddress, spot);
+/** The guide of a module, which is a part of its page under Modules. */
+export const moduleGuideAddress = (
+  module: string,
+  workspace?: string,
+): string =>
+  `/modules/${encodeURIComponent(module)}${searchOf(workspace)}#${GuidePart}`;
 
 /**
- * The guide of what has this id in the editor. What people added goes there by
- * the id that its tool or its panel has.
+ * The guide of what has this id in the editor. A tool that several modules are
+ * joined in has that of the first one, which leads to the others.
  */
-export function guideOf(id: string): string | undefined {
-  const spot = Object.hasOwn(GuidePages, id) ? GuidePages[id] : madePage(id);
-  return spot ? addressOf(spot) : undefined;
+export function guideOf(id: string, workspace?: string): string | undefined {
+  if (!Object.hasOwn(GuidePages, id)) {
+    return moduleGuideAddress(joinedTool(id)?.parts[0] ?? id, workspace);
+  }
+  const spot = GuidePages[id];
+  return spot ? Spot.toAddress(GuideAddress, spot) : undefined;
 }
 
-/** The page that was written for a module that Fade comes with. */
-export function writtenPageOf(module: Module): Spot.Spot | undefined {
+/** What the guide that was written for a module goes by, for one of Fade's. */
+export function writtenGuideOf(module: Module): string | undefined {
   if (module._tag === "part") return module.guide;
-  return module._tag === "tool"
-    ? (GuidePages[module.id] ?? undefined)
-    : undefined;
+  return module._tag === "tool" ? module.id : undefined;
 }
-
-/** The guide of a module. Every one has a page. */
-export const guideOfModule = (module: Module): string =>
-  addressOf(writtenPageOf(module) ?? madePage(module.id));

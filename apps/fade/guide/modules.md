@@ -30,7 +30,8 @@ Three more tags follow what you do:
    on the left, and with it on the right.
 2. Drag the line on a photo to compare.
 3. Press a module to open its page. There you see the photo larger, and can move
-   the module's sliders. Nothing is saved.
+   the module's sliders. Nothing is saved. Its **Guide** is below, with what
+   each setting does.
 
 ![The modules, each on the open photo, without it on the left of a line and with it on the right](./images/modules.webp)
 
@@ -43,8 +44,8 @@ Without an open photo, Fade shows a picture of its own. Modules that need people
 in the photo, the crop, and those that aren't about how a photo looks have no
 picture.
 
-The **?** beside a module opens its guide: what it's for, and what each setting
-does. Every module has one, also those that other people made.
+The **?** beside a module, or beside a tool in the editor, leads straight to
+that guide. Every module has one, also those that other people made.
 
 **Modules**, above the page, leads back to your list.
 

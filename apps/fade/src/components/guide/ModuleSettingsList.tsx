@@ -1,12 +1,6 @@
-import type { AddedEffect } from "@shikanime-studio/images";
 import type { Module } from "../../lib/plugins/modules";
 import { useContentLines } from "../../hooks/market/useContentLines";
 import { useWords } from "../../i18n/messages";
-
-interface ModuleSettingsListProps {
-  module: Module;
-  effect: AddedEffect | null;
-}
 
 /** What a preset sets, here or in the marketplace. */
 function presetOf(module: Module) {
@@ -15,24 +9,17 @@ function presetOf(module: Module) {
   return listed?._tag === "preset" ? listed.modules : undefined;
 }
 
-/** The sliders of an effect, or where a preset puts those of Fade. */
-export function ModuleSettingsList({
-  module,
-  effect,
-}: ModuleSettingsListProps) {
+/** Where a preset puts the sliders of Fade. */
+export function ModuleSettingsList({ module }: { module: Module }) {
   const t = useWords();
   const linesOf = useContentLines();
   const modules = presetOf(module);
-  const sliders = Object.values(effect?.declaration.sliders ?? {});
-  const lines = modules
-    ? linesOf({ _tag: "preset", modules })
-    : sliders.map(({ group, label }) => (group ? `${group}, ${label}` : label));
-  if (lines.length === 0) return null;
+  if (!modules) return null;
   return (
     <>
-      <h2>{t(modules ? "moduleGuide.settings" : "moduleGuide.sliders")}</h2>
+      <h3>{t("moduleGuide.settings")}</h3>
       <ul>
-        {lines.map((line) => (
+        {linesOf({ _tag: "preset", modules }).map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>

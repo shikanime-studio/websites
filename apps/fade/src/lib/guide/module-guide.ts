@@ -39,7 +39,7 @@ const paragraphsOf = (text: string): readonly string[] =>
 
 interface Telling {
   readonly module: Module;
-  /** What it does, in a sentence. */
+  /** What its page says that it does. */
   readonly about: string | undefined;
   /** What the module is, for one that draws. */
   readonly effect: AddedEffect | null;
@@ -47,9 +47,9 @@ interface Telling {
 }
 
 /**
- * The guide of a module, a paragraph at a time: first what it does, and then
- * what its author wrote. It is from people whom nobody here knows, so it is only
- * ever shown as plain text.
+ * What the author of a module wrote about how to use it, a paragraph at a time,
+ * and what it does, where its page doesn't say so. It is from people whom nobody
+ * here knows, so it is only ever shown as plain text.
  */
 export function toldOf({
   module,
@@ -59,8 +59,9 @@ export function toldOf({
 }: Telling): readonly string[] {
   const declared = declaredBy(module, effect);
   const guide = declared?.guide ?? listedGuide(module, language);
-  const told = [about ?? declared?.hint, guide]
+  const told = [about === undefined ? declared?.hint : undefined, guide]
     .filter((text) => text !== undefined)
     .flatMap(paragraphsOf);
-  return [...new Set(told)];
+  const said = new Set(paragraphsOf(about ?? ""));
+  return [...new Set(told)].filter((paragraph) => !said.has(paragraph));
 }

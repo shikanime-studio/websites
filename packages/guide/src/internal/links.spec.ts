@@ -34,6 +34,15 @@ describe("resolveLink", () => {
     );
   });
 
+  it("leaves an address in the app as it is", async () => {
+    await fc.assert(
+      fc.property(file, word, part, (from, module, heading) => {
+        const link = `/modules/${module}${heading ? `#${heading}` : ""}`;
+        expect(resolveLink(base, from, link)).toBe(link);
+      }),
+    );
+  });
+
   it("leaves other sites and headings of the same page alone", async () => {
     await fc.assert(
       fc.property(file, word, fc.webUrl(), (from, heading, url) => {
@@ -52,7 +61,7 @@ describe("brokenLinks", () => {
   const linked = (paths: readonly string[], heading: string) =>
     new Map(
       paths.map((from) => [
-        from,
+        `${base}/${from}`,
         `<h2 id="${heading}"></h2><a href="#${heading}"></a>${paths
           .map((to) => `<a href="${base}/${to}#${heading}"></a>`)
           .join(
@@ -64,7 +73,7 @@ describe("brokenLinks", () => {
   it("finds none among pages that are there", async () => {
     await fc.assert(
       fc.property(guide, ({ paths, heading }) => {
-        expect(brokenLinks(base, linked(paths, heading))).toEqual([]);
+        expect(brokenLinks([base], linked(paths, heading))).toEqual([]);
       }),
     );
   });
@@ -74,8 +83,8 @@ describe("brokenLinks", () => {
       fc.property(guide, ({ paths, heading }) => {
         const pages = linked(paths, heading);
         const [gone = "", ...others] = paths;
-        pages.delete(gone);
-        expect(brokenLinks(base, pages)).toHaveLength(others.length);
+        pages.delete(`${base}/${gone}`);
+        expect(brokenLinks([base], pages)).toHaveLength(others.length);
       }),
     );
   });
@@ -85,8 +94,8 @@ describe("brokenLinks", () => {
       fc.property(guide, ({ paths, heading }) => {
         const pages = linked(paths, heading);
         const [first = ""] = paths;
-        pages.set(first, "<h2></h2>");
-        expect(brokenLinks(base, pages)).toHaveLength(paths.length - 1);
+        pages.set(`${base}/${first}`, "<h2></h2>");
+        expect(brokenLinks([base], pages)).toHaveLength(paths.length - 1);
       }),
     );
   });
