@@ -73,7 +73,7 @@ export const changes: readonly Change[] = [
       },
       fr: {
         title: "Vos photos arrivent dans Fade à la prise de vue",
-        text: "Dans la bibliothèque, appuyez sur Ajouter des photos puis Connecter un appareil photo, et suivez les étapes. Cela marche avec les appareils Sony et Fujifilm, sur un ordinateur avec macOS ou Linux.",
+        text: "Dans la Galerie, appuyez sur Ajouter des photos puis Connecter un appareil photo, et suivez les étapes. Cela marche avec les appareils Sony et Fujifilm, sur un ordinateur avec macOS ou Linux.",
       },
       ja: {
         title: "撮影した写真がそのまま Fade に届きます",
