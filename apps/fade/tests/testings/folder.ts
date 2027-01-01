@@ -37,11 +37,14 @@ const largerThanItsPlace = (canvas: Locator) =>
     );
   });
 
+/** By how many pixels a drawing that fits its place can be larger. */
+const Rounding = 2;
+
 /** Where a photo shows, and is drawn for its place: its colors stay then. */
 async function shownInPlace(page: Page, name: string) {
   const canvas = photo(page, name);
   await expect(canvas).toBeVisible({ timeout: 60000 });
-  await expect.poll(() => largerThanItsPlace(canvas)).toBeLessThan(2);
+  await expect.poll(() => largerThanItsPlace(canvas)).toBeLessThan(Rounding);
 }
 
 /** From now on, the folder picker answers with a folder of these files. */
@@ -251,13 +254,7 @@ export async function chooseFile(
 }
 
 export type Workspace =
-  | "Library"
-  | "Crop"
-  | "Color"
-  | "People"
-  | "Repair"
-  | "Effects"
-  | "Export";
+  "Library" | "Crop" | "Color" | "People" | "Repair" | "Effects" | "Export";
 
 /**
  * Go to other tools, in a window that is wide enough for panels: those for all
@@ -468,7 +465,10 @@ export const picture = (page: Page, name: string) =>
     return [canvas.width, canvas.height, ...new Uint8Array(hash)].join(",");
   });
 
-/** What is shown once the frames of the last change have all arrived. */
+/**
+ * What is shown once the frames of the last change have all arrived, and the
+ * photo is drawn for the place it has by then.
+ */
 export async function settled(page: Page, name: string) {
   let last = await picture(page, name);
   await expect
@@ -476,7 +476,8 @@ export async function settled(page: Page, name: string) {
       async () => {
         const before = last;
         last = await picture(page, name);
-        return last === before;
+        const extra = await largerThanItsPlace(photo(page, name));
+        return last === before && extra < Rounding;
       },
       { intervals: [300] },
     )
