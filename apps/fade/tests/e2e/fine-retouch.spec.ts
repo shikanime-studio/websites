@@ -58,7 +58,7 @@ const Fixes: ReadonlyArray<{
   readonly left: Partial<Record<Part, number>>;
 }> = [
   { press: "Remove red eyes", left: { eyes: 0.2 } },
-  { press: "Soften neck lines", left: { neck: 0.6 } },
+  { press: "Soften neck lines", left: { neck: 0.7 } },
   {
     press: "Soften creases in clothes",
     left: { clothes: 0.7, moire: 0.7 },
