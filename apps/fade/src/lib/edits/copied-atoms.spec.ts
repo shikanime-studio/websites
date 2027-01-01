@@ -1,5 +1,5 @@
 import type { PhotoEdits } from "./edits";
-import { Effect, Layer, Option } from "effect";
+import { Effect, Layer, Option, Stream } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -39,6 +39,8 @@ describe("pasteOn", () => {
             registry.set(activeEditsAtom, { key, edits, saved: edits });
           };
           const store = Layer.succeed(EditsStore, {
+            savedElsewhere: Stream.empty,
+            greet: () => Effect.void,
             keys: Effect.succeed(new Set<string>()),
             remove: () => Effect.void,
             load: () =>

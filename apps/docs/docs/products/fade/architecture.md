@@ -154,6 +154,11 @@ The draft is also in the TIFF beside a photo and in the one in Boites, so that
 nothing is lost with a device. Others leave it alone until it is a version, as
 each would make one of its own of it.
 
+Two **windows** with the same photo can only put versions together. So a window
+says when it opens a photo (`greet`), and from then on each rest is a version in
+both (`meetOther` in `edit-session.ts`). A draft that the other one made a version
+of is not made into a second one.
+
 **Undo** goes along a trail of where the edits rested (`trail.ts`). It changes the
 draft and what is shown, and never a version. It starts with the versions that
 led to the draft, so it also works after a reload. What is undone and then edited
@@ -168,6 +173,12 @@ An export that arrived, on this device or in the drive, leaves a mark as well,
 on the version that was drawn. The mark is out of date once the line of that
 version went on after the export and looks another way. That is worked out when
 it is shown, and not saved.
+
+A photo can be open in several windows. Saving **adds to** what is kept
+(`withKept`, the same merge as between devices), and the windows take turns at
+it. Each tells the others which photo it saved, and a window with that photo
+open goes on from there. When both changed it in the same moment, one of the two
+becomes a fork.
 
 Every change is a **command**: plain data that a schema checks, which names the
 overlay it is for. `run` answers with the new edits, or says why it refused.
@@ -460,7 +471,8 @@ sequenceDiagram
 - The scopes are counted on the graphics card, for each frame, and only those
   that are shown: in front of a space that is open, or switched on on a phone.
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
-  that closes does not wait for a database.
+  that closes does not wait for a database. A note that is still there is added
+  to, and not replaced.
 
 ## Exports
 

@@ -16,7 +16,7 @@ import {
   refreshOpened,
 } from "../projects/project-atoms";
 import { chosenAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
-import { shotName } from "./shot-name";
+import { lastAlike, shotName } from "./shot-name";
 
 /** A photo that was just taken goes in the project that is open, and on screen. */
 
@@ -25,7 +25,10 @@ export interface Arrived {
   /** What they are in. Another one may be open by then. */
   readonly place: Place | null;
   readonly names: readonly string[];
-  /** The photo that came before them, or that was on screen at first. */
+  /**
+   * The last photo of the same camera, as each has colors of its own. Without
+   * one, the photo that came before them, or that was on screen at first.
+   */
   readonly after: string | null;
 }
 export const arrivedAtom = keepAlive(make<readonly Arrived[]>([]));
@@ -92,6 +95,18 @@ const shownName = Effect.fnUntraced(function* (
   return shown?.name ?? null;
 });
 
+/** The last photo of the camera that took these, in the project that is open. */
+function lastOfCamera(names: readonly string[], registry: AtomRegistry) {
+  const [first] = names;
+  if (first === undefined) return null;
+  const photos = registry.get(openedProjectAtom)?.photos ?? [];
+  const before = photos.map(({ name }) => name);
+  return lastAlike(
+    first,
+    before.filter((name) => !names.includes(name)),
+  );
+}
+
 /**
  * Waits until photos are in, and shows the newest to who looks at the one that
  * came before.
@@ -103,7 +118,7 @@ export const arrive = Effect.fnUntraced(function* <E, R>(
 ) {
   const before = yield* Ref.get(last);
   const follows = isFollowing(before, registry);
-  const after = before ?? registry.get(selectedNameAtom);
+  const shownBefore = registry.get(selectedNameAtom);
   const names = yield* adding;
   const newest = names.at(-1);
   if (newest === undefined) return;
@@ -114,5 +129,6 @@ export const arrive = Effect.fnUntraced(function* <E, R>(
   if (shown !== null && follows) registry.set(selectedNameAtom, shown);
   yield* Ref.set(last, shown ?? newest);
   const place = registry.get(openPlaceAtom);
+  const after = lastOfCamera(names, registry) ?? before ?? shownBefore;
   registry.update(arrivedAtom, (all) => [...all, { place, names, after }]);
 });

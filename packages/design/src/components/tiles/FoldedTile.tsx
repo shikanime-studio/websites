@@ -47,7 +47,6 @@ export function FoldedTile({
   );
 }
 
-/** What opens a folded panel, and what that is called. */
 function useOpening({ id, name }: TilePanel) {
   const { tileShow } = useStudioWords();
   const { change } = useTiles();

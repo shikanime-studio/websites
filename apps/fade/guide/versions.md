@@ -31,9 +31,10 @@ the next edit starts another one, when you:
 - name the version, pin it, or write a note on it
 - open another version or photo, or close Fade
 
-With several photos chosen, each one gets a version whenever you rest.
+With several photos chosen, each one gets a version whenever you rest. So does a
+photo that is open in two windows, as each window shows what you do in the other.
 
-Undoing makes no version either, until you go on from there.
+Undoing makes no version in one window, until you go on from there.
 
 ## See an earlier version
 

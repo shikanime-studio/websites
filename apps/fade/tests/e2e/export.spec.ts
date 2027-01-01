@@ -314,9 +314,7 @@ test("a photo is exported in every format, with its camera", async ({
     await choose(page, "Format", format);
     const file = await download(page, extension);
     expect(file.toString("latin1", 0, 16)).toContain(start);
-    // The browser writes a WebP by itself, without one.
-    const hasCamera = file.includes("ILCE-7CM2\0");
-    expect(hasCamera).toBe(format !== "WebP");
+    expect(file.includes("ILCE-7CM2\0")).toBe(true);
   }
 });
 
@@ -447,7 +445,7 @@ test("a photo is made smaller by a press, or by typing its longest side", async 
   await expect(whole).toBeVisible();
 });
 
-test("a file has the name, the sharpness and the camera data asked for", async ({
+test("a file has the name, the sharpness and the metadata asked for", async ({
   page,
 }) => {
   await forgetPicker(page);
@@ -462,7 +460,7 @@ test("a file has the name, the sharpness and the camera data asked for", async (
   expect(sharp.length).toBeGreaterThan(plain.length);
 
   expect(sharp.includes("ILCE-7CM2")).toBe(true);
-  await choose(page, "Camera data", "None");
+  await choose(page, "Metadata", "None");
   await tools.getByRole("spinbutton", { name: "Resolution" }).fill("254");
   await tools
     .getByRole("textbox", { name: "File name" })

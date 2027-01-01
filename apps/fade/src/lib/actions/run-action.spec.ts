@@ -1,6 +1,6 @@
 import type { PhotoEdits } from "../edits/edits";
 import type { FileItem } from "../photos/fs";
-import { Effect, Layer, Option } from "effect";
+import { Effect, Layer, Option, Stream } from "effect";
 import { KeyValueStoreError } from "effect/persistence/KeyValueStore";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
@@ -32,6 +32,8 @@ function storeWithout(broken: readonly string[]) {
   const saved = new Map<string, PhotoEdits>();
   const full = new KeyValueStoreError({ message: "Full", method: "set" });
   const layer = Layer.succeed(EditsStore, {
+    savedElsewhere: Stream.empty,
+    greet: () => Effect.void,
     keys: Effect.sync(() => new Set(saved.keys())),
     remove: () => Effect.void,
     load: (key) => Effect.sync(() => Option.fromUndefinedOr(saved.get(key))),

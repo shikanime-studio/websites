@@ -1,12 +1,12 @@
 import type { PhotoEdits } from "./edits";
-import { Effect, Exit, Layer, Option, Scope } from "effect";
+import { Effect, Exit, Layer, Option, Queue, Scope, Stream } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { lookOfPhoto } from "../presets/look-of-photo";
 import { editPhoto } from "./edit-session";
-import { isSaved } from "./edits";
+import { commit, history, isSaved, setParam, systemStamp } from "./edits";
 import { activeEditsAtom, editActionAtom } from "./edits-atoms";
 import { EditsStore, photoKey } from "./edits-store";
 
@@ -18,10 +18,12 @@ const files = {
 };
 type Name = keyof typeof files;
 
-/** Remembers every save, by photo. */
-function fakeStore() {
+/** Remembers every save, by photo. The `told` come from another window. */
+function fakeStore(told: Stream.Stream<string> = Stream.empty) {
   const saves: Array<readonly [string, PhotoEdits]> = [];
   const layer = Layer.succeed(EditsStore, {
+    savedElsewhere: told,
+    greet: () => Effect.void,
     keys: Effect.sync(() => new Set(saves.map(([key]) => key))),
     remove: () => Effect.void,
     load: (key) =>
@@ -139,6 +141,59 @@ describe("editPhoto", () => {
           yield* photo.close;
         }).pipe(
           Effect.provide([layer, TestClock.layer()]),
+          Effect.scoped,
+          Effect.runPromise,
+        );
+      }),
+    );
+  });
+
+  it("goes on from what another window saves of the photo", async () => {
+    const params = fc.uniqueArray(
+      fc.constantFrom("exposure", "contrast", "shadows", "whites"),
+      { minLength: 1 },
+    );
+    await fc.assert(
+      fc.property(params, fc.boolean(), async (params, isFirst) => {
+        const key = photoKey(files.a);
+        await Effect.gen(function* () {
+          const told = yield* Queue.unbounded<string>();
+          const { saves, layer } = fakeStore(Stream.fromQueue(told));
+          const registry = AtomRegistry.make();
+          const adjust = (param: string) =>
+            registry.set(editActionAtom, {
+              ...{ _tag: "adjust", module: "light", param },
+              value: 0.5,
+            });
+          yield* editPhoto(key, registry).pipe(
+            Effect.provide(layer),
+            Effect.forkScoped,
+          );
+          yield* TestClock.adjust(0);
+          // It says that it is there, so that each rest is a version.
+          yield* Queue.offer(told, key);
+          yield* TestClock.adjust(0);
+          for (const [i, param] of params.entries()) {
+            if ((i % 2 === 0) === isFirst) {
+              adjust(param);
+              yield* TestClock.adjust(Delay);
+              continue;
+            }
+            const { saved } = registry.get(activeEditsAtom)!;
+            const theirs = setParam(saved, "global", "light", param, 0.5);
+            saves.push([key, commit(theirs, systemStamp)]);
+            const count = saves.length;
+            yield* Queue.offer(told, key);
+            yield* TestClock.adjust(Delay);
+            // It is kept already.
+            expect(saves).toHaveLength(count);
+          }
+          const { edits } = registry.get(activeEditsAtom)!;
+          const { light = {} } = lookOfPhoto(edits.draft);
+          expect(Object.keys(light)).toEqual(expect.arrayContaining(params));
+          expect(history(edits)).toHaveLength(params.length + 1);
+        }).pipe(
+          Effect.provide(TestClock.layer()),
           Effect.scoped,
           Effect.runPromise,
         );

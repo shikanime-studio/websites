@@ -6,7 +6,6 @@ import { docsPages } from "../pages";
 import { namedTrailOf } from "../trail";
 import { headings } from "./headings";
 
-/** A page, or a part of one, for the search. */
 export interface Place {
   readonly kind: "section" | "page" | "part";
   readonly label: string;

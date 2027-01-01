@@ -14,7 +14,6 @@ import { inBucket } from "./stores";
 export const clearExpired = (files: Stores): Promise<void> =>
   removeTransfers(files, lte(transfers.expiresAt, new Date()));
 
-/** All bytes that are there or on their way. */
 const heldBytes = async ({ db }: Stores): Promise<number> => {
   const [all] = await db
     .select({

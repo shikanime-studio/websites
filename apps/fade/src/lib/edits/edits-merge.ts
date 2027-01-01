@@ -1,6 +1,13 @@
 import type { PhotoEdits, Stamp, Version } from "./edits";
 import { Equal } from "effect";
-import { commit, currentFork, isSaved, open, withoutDraft } from "./edits";
+import {
+  commit,
+  currentFork,
+  isSaved,
+  open,
+  shownVersion,
+  withoutDraft,
+} from "./edits";
 import { hasMarks, mergeMarks, sameMarks } from "./marks";
 import { newestOf } from "./written-edits";
 
@@ -101,6 +108,17 @@ function settleForks(versions: Versions, forks: readonly Fork[]): Fork[] {
 export const isUntouched = (edits: PhotoEdits): boolean =>
   edits.versions.length === 1 && edits.forks.length === 1 && !hasMarks(edits);
 
+/** What is no version yet becomes one, unless they made one of the same. */
+function withVersion(mine: PhotoEdits, theirs: PhotoEdits, stamp: Stamp) {
+  const { id } = shownVersion(mine);
+  const isMade =
+    mine.shown === undefined &&
+    theirs.versions.some(
+      ({ parent, stack }) => parent === id && Equal.equals(stack, mine.draft),
+    );
+  return isMade ? withoutDraft(mine) : commit(mine, stamp);
+}
+
 /**
  * My edits, with theirs. I stay on my own line, which moves forward when they
  * went on from it, unless I am looking at an older version of it. What is not a
@@ -111,7 +129,7 @@ export function mergeEdits(
   theirs: PhotoEdits,
   stamp: Stamp,
 ): PhotoEdits {
-  const saved = commit(mine, stamp);
+  const saved = withVersion(mine, theirs, stamp);
   const isMineBlank = isUntouched(saved);
   if (isUntouched(theirs)) {
     const isTheirsFirst =
@@ -183,6 +201,20 @@ export function sameHistory(a: PhotoEdits, b: PhotoEdits): boolean {
     }) &&
     sameMarks(a, b)
   );
+}
+
+/**
+ * What to keep of a photo where something is kept already, which another window
+ * may have added to. Mine stay as they are, unless that has more than they do.
+ */
+export function withKept(
+  mine: PhotoEdits,
+  kept: PhotoEdits,
+  stamp: Stamp,
+): PhotoEdits {
+  const { stack } = shownVersion(mine);
+  const all = mergeEdits({ ...mine, draft: stack }, kept, stamp);
+  return sameHistory(all, mine) ? mine : mergeEdits(mine, kept, stamp);
 }
 
 /** Whether both also go on from it in the same way, version or not. */

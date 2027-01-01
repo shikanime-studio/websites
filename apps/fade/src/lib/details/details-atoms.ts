@@ -149,3 +149,18 @@ export const changeDetailsAtom = keepAlive(
     { concurrent: true },
   ),
 );
+
+/** What a photo says, once all that someone changed is in its file. */
+export const settledDetails = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  item: FileItem,
+) {
+  if (registry.get(changeDetailsAtom).waiting) {
+    yield* Effect.exit(
+      getResult(registry, changeDetailsAtom, { suspendOnWaiting: true }),
+    );
+  }
+  return yield* getResult(registry, detailsAtom(item), {
+    suspendOnWaiting: true,
+  });
+});

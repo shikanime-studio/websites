@@ -1,6 +1,6 @@
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { PhotoEdits } from "./edits";
-import { Effect, Fiber, Option, Stream } from "effect";
+import { Effect, Fiber, Option, Ref, Stream } from "effect";
 import { runtime } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
 import { PAGE_POLICY } from "../config";
@@ -14,6 +14,7 @@ import {
   lastSubjectAtom,
   shownUpToAtom,
 } from "./edits-atoms";
+import { mergeEdits, sameHistory, withKept } from "./edits-merge";
 import { EditsStore } from "./edits-store";
 import { noteStored } from "./stored-atoms";
 import { beginTrail, followTrail } from "./trail-atoms";
@@ -71,6 +72,52 @@ const editsIn = (store: typeof EditsStore.Service, key: string) =>
     Effect.map(Option.getOrElse(() => createEdits(systemStamp))),
   );
 
+/**
+ * Takes in what another window saved of this photo, so that both go on from the
+ * same. What is not saved here yet stays, and is saved with it.
+ */
+const takeSaved = Effect.fnUntraced(function* (
+  store: typeof EditsStore.Service,
+  registry: AtomRegistry,
+  key: string,
+) {
+  const stored = yield* Effect.orElseSucceed(store.load(key), Option.none);
+  const active = activeOf(registry, key);
+  if (!active || Option.isNone(stored)) return;
+  // Nothing new: do not cut short what the user is doing.
+  if (withKept(active.saved, stored.value, systemStamp) === active.saved) {
+    return;
+  }
+  const edits = mergeEdits(active.edits, stored.value, systemStamp);
+  const isKept = sameHistory(edits, stored.value);
+  const saved = isKept ? edits : active.saved;
+  registry.set(activeEditsAtom, { key, edits, saved });
+});
+
+interface Meeting {
+  /** Whether another window has the photo open too. */
+  readonly isShared: Ref.Ref<boolean>;
+  readonly saveVersion: Effect.Effect<void>;
+}
+
+/**
+ * Goes on together with another window. Only versions can be put together, so
+ * each rest is one from then on. Answers once, so that the other knows too.
+ */
+const meetOther = Effect.fnUntraced(function* (
+  store: typeof EditsStore.Service,
+  registry: AtomRegistry,
+  key: string,
+  { isShared, saveVersion }: Meeting,
+) {
+  // First, as it may have made a version of what is only kept here.
+  yield* takeSaved(store, registry, key);
+  const wasShared = yield* Ref.getAndSet(isShared, true);
+  if (wasShared) return;
+  yield* saveVersion;
+  yield* store.greet(key);
+});
+
 /** Takes the edits off the screen, and waits until they are saved. */
 const leave = Effect.fnUntraced(function* (
   registry: AtomRegistry,
@@ -117,12 +164,23 @@ export const editPhoto = Effect.fnUntraced(function* (
     () => leave(registry, key, saveVersion),
   );
   yield* saveAsPageCloses(saveVersion);
+  const isShared = yield* Ref.make(false);
+  const meet = meetOther(store, registry, key, { isShared, saveVersion });
+  yield* store.savedElsewhere.pipe(
+    Stream.filter((saved) => saved === key),
+    Stream.runForEach(() => meet),
+    Effect.forkScoped({ startImmediately: true }),
+  );
+  yield* store.greet(key);
+  const saveRested = Effect.flatMap(Ref.get(isShared), (shared) =>
+    shared ? saveVersion : saveDraft,
+  );
   const changes = toStream(registry, activeEditsAtom);
   yield* Effect.all(
     [
       Stream.runForEach(
         Stream.debounce(changes, PAGE_POLICY.rest.edits),
-        () => saveDraft,
+        () => saveRested,
       ),
       Stream.runForEach(
         Stream.debounce(changes, PAGE_POLICY.rest.version),

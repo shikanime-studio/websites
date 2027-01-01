@@ -28,7 +28,6 @@ export const pages = sqliteTable("page", {
   about: text("about"),
 });
 
-/** One link of someone's page. */
 export const pageLinks = sqliteTable(
   "page_link",
   {

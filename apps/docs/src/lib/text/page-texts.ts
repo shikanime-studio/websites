@@ -12,7 +12,6 @@ const texts = {
 const start = "../../../../../";
 const own = "apps/docs/";
 
-/** A file as it is named from here. */
 const nameOf = (file: string) =>
   file.startsWith(own)
     ? `../../../${file.slice(own.length)}`
@@ -21,7 +20,6 @@ const nameOf = (file: string) =>
 const loads = new Map<string, Promise<PageText>>();
 const loaded = new Map<string, PageText>();
 
-/** Loads the text of a file of the repository, once. */
 export function loadPageText(file: string): Promise<PageText> {
   const before = loads.get(file);
   if (before) return before;
@@ -37,6 +35,5 @@ export function loadPageText(file: string): Promise<PageText> {
   return loading;
 }
 
-/** The text of a file, if it is there already. */
 export const pageTextNow = (file: string): PageText | undefined =>
   loaded.get(file);

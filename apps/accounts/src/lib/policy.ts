@@ -84,7 +84,14 @@ export const programPolicy = Config.all({
    * long the later one hears the same answer, over having both signed out.
    */
   renewTogether: Settings.span("PROGRAMS_RENEW_TOGETHER", "30 seconds"),
+  /** How long a program has to come for what was just allowed. */
+  codeHoldsFor: Settings.span("PROGRAMS_CODE_HOLDS_FOR", "10 minutes"),
+  /** Then it renews its access by itself. */
+  accessHoldsFor: Settings.span("PROGRAMS_ACCESS_HOLDS_FOR", "1 hour"),
+  /** Someone who does not use it for so long signs in again. */
+  signInHoldsFor: Settings.span("PROGRAMS_SIGN_IN_HOLDS_FOR", "30 days"),
 });
+export type ProgramPolicy = Config.Success<typeof programPolicy>;
 
 /** What Accounts signs for the other apps, each for the call after it. */
 export const tokenPolicy = Config.all({

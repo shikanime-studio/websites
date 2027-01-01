@@ -259,6 +259,21 @@ describe("mergeEdits", () => {
     expect(merged.draft).toEqual(expose(shared, 2).draft);
   });
 
+  it("makes no second version of what they made one of already", async () => {
+    await fc.assert(
+      fc.property(steps, fc.integer({ min: 5, max: 9 }), (list, value) => {
+        const here = device("a");
+        const before = work(createEdits(here), list, here);
+        const saved = switchFork(before, before.fork, here);
+        const mine = expose(saved, value);
+        const theirs = commit(mine, device("b", 99));
+        const all = merge(mine, theirs);
+        expect(sameHistory(all, theirs)).toBe(true);
+        expect(all.draft).toEqual(mine.draft);
+      }),
+    );
+  });
+
   it("takes their edits when mine has none, although I opened it", () => {
     const theirs = commit(expose(createEdits(device("b")), 1), device("c"));
     const merged = merge(createEdits(device("a")), theirs);

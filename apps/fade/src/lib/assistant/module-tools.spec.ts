@@ -1,7 +1,7 @@
 // @vitest-environment node
 import type { Reply } from "@shikanime-studio/mcp";
 import type { PhotoEdits } from "../edits/edits";
-import { Effect, Layer, Option, Schema } from "effect";
+import { Effect, Layer, Option, Schema, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { registryWithTools } from "../../testings/assistant";
@@ -24,6 +24,8 @@ async function openPhoto() {
   registry.set(openPlaceAtom, await memoryPlace([[photo, jpeg]]));
   let saved: PhotoEdits | undefined;
   const store = Layer.succeed(EditsStore, {
+    savedElsewhere: Stream.empty,
+    greet: () => Effect.void,
     keys: Effect.succeed(new Set<string>()),
     remove: () => Effect.void,
     load: () => Effect.sync(() => Option.fromUndefinedOr(saved)),

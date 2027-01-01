@@ -45,7 +45,6 @@ const Path = Schema.String.check(
 
 const ToldNewsSchema = Schema.Struct({
   words: NewsWordsSchema,
-  /** The page it is about. */
   path: Path,
   /** What it is about, such as `date/12`. An app says it once for each. */
   key: text(200),

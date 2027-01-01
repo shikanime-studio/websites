@@ -69,6 +69,10 @@ export const pagePolicy = Config.all({
   typingPause: Settings.span("VITE_TYPING_PAUSE", "200 millis"),
   /** Then the people that the device knows have to do. */
   peoplePatience: Settings.span("VITE_PEOPLE_PATIENCE", "2 seconds"),
+  /** To type the next letter of a place, which others are asked for. */
+  placePause: Settings.span("VITE_PLACE_PAUSE", "350 millis"),
+  /** Fewer letters than these find places everywhere. */
+  placeLetters: Settings.size("VITE_PLACE_LETTERS", 3),
 
   /** How long the pages wait for what the apps around Sorties say. */
   studioWithin: Settings.span("VITE_STUDIO_WITHIN", "20 seconds"),

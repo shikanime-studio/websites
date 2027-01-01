@@ -84,9 +84,10 @@ SELECT
 FROM `character`;
 CREATE TRIGGER `character_named` AFTER INSERT ON `character`
 BEGIN
-    INSERT INTO `character_name` (
-        `rowid`, `name`, `japanese_name`, `character_id`
-    )
+    INSERT INTO
+        `character_name` (
+            `rowid`, `name`, `japanese_name`, `character_id`
+        )
     VALUES (new.`rowid`, new.`name`, new.`japanese_name`, new.`id`);
 END;
 CREATE TRIGGER `character_renamed` AFTER UPDATE ON `character`
