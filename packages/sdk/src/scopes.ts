@@ -17,6 +17,8 @@ export const accessScopes = {
   "sorties-files": "sorties.files.send",
   /** Plan a sortie that is theirs. */
   "sorties-plan": "sorties.plan",
+  /** Show a sortie on someone's page of links. */
+  "links-sorties": "links.sorties.show",
 } as const;
 
 /** What an app can be allowed to do in another one. */
@@ -30,6 +32,7 @@ export const accessApps = {
   sorties: "sorties",
   "sorties-files": "sorties",
   "sorties-plan": "sorties",
+  "links-sorties": "links",
 } as const satisfies Record<Access, SiteName>;
 
 export const isAccess = (name: string): name is Access =>

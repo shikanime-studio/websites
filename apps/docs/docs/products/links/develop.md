@@ -48,8 +48,19 @@ A link shows the mark of its service. The marks are in
 
 ## Bring something from another app
 
-`addSortiePage` of `packages/links-sdk` gives the address that opens Links with
-a sortie to add. For something else, add it to `AddedSchema` there.
+`SortieLinks` of `packages/links-sdk` shows a sortie on someone's page from the
+server of another app, with the permission `links.sorties.show` that the person
+gives once. Sorties does it from the page of a sortie. Someone who never came to
+Links gets the account there that signing in would have made.
+
+`src/lib/links/sorties-server.ts` answers it at `/rpc/sorties`.
+
+## Choose a handle
+
+Accounts keeps the handles. The page of Links asks it directly at
+`/rpc/own-handle`, with the cookies of Accounts, as every app does for the news.
+It sends the email address of who is signed in to Links, and Accounts refuses
+when it knows someone else in that browser.
 
 ## Source map
 

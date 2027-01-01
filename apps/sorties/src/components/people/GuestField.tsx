@@ -8,7 +8,7 @@ import { useGuestSource } from "../../hooks/useGuestSource";
 import { useWords } from "../../i18n/messages";
 import { MostGuests } from "../../lib/inputs";
 import { guestItem, guestsOf } from "../../lib/people/guests";
-import { GUESTS_OPEN } from "../../lib/sortie/page-search";
+import { peoplePermission } from "../../lib/studio/studio";
 import { Connect } from "../delivery/Connect";
 import { GuestLine } from "./GuestLine";
 
@@ -22,14 +22,14 @@ const isOption = (next: EventTarget | null) =>
   next instanceof HTMLElement && next.role === "option";
 
 /** Asks to be allowed to find people in Accounts. */
-function ConnectPeople() {
+function ConnectPeople({ onAllowed }: { onAllowed: () => void }) {
   const t = useWords();
   return (
     <Connect
-      access="people"
       hint={t("guest.connectHint")}
       label={t("guest.connect")}
-      backTo={GUESTS_OPEN}
+      onAllowed={onAllowed}
+      permission={peoplePermission}
     />
   );
 }
@@ -43,7 +43,7 @@ export function GuestField({
 }: GuestFieldProps) {
   const t = useWords();
   const invalid = t("form.guestsInvalid", { list: unfinished });
-  const { source, isRefused } = useGuestSource();
+  const { source, isRefused, tryAgain } = useGuestSource();
   const connectRef = useRef<HTMLDivElement>(null);
   const { round, setTyped, pick, finish } = useGuestPicks(picks);
   return (
@@ -77,7 +77,7 @@ export function GuestField({
       />
       {isRefused ? (
         <div ref={connectRef}>
-          <ConnectPeople />
+          <ConnectPeople onAllowed={tryAgain} />
         </div>
       ) : null}
     </>

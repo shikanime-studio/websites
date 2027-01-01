@@ -1,13 +1,11 @@
 import { Button } from "@astryxdesign/core/Button";
-import {
-  StudioLeavingButton,
-  StudioPageHeader,
-} from "@shikanime-studio/design";
+import { StudioPageHeader } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
-import { ACCOUNTS_SITE, SITE } from "../../lib/config";
+import { SITE } from "../../lib/config";
 import { pageOf } from "../../lib/profiles";
 import { CodeWindow } from "./CodeWindow";
 import { CopyAddress } from "./CopyAddress";
+import { HandleWindow } from "./HandleWindow";
 
 /** Where the page is for others, or how to give it a place. */
 export function OwnHeader({
@@ -22,13 +20,7 @@ export function OwnHeader({
   if (handle === null) {
     return (
       <StudioPageHeader
-        actions={
-          <StudioLeavingButton
-            href={`${ACCOUNTS_SITE}/settings/profile`}
-            label={t("own.chooseHandle")}
-            variant="primary"
-          />
-        }
+        actions={<HandleWindow />}
         lede={t("own.noHandle")}
         title={t("own.title")}
       />

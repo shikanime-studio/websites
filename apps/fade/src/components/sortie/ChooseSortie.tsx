@@ -45,7 +45,7 @@ export function ChooseSortie({
         </RadioList>
       </div>
       {sending.cause && chosen && (
-        <NotSent cause={sending.cause} token={chosen.token} />
+        <NotSent cause={sending.cause} onAllowed={() => void sendTo(chosen)} />
       )}
       <Needing of="connection">
         {(off) => (

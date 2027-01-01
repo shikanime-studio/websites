@@ -25,6 +25,7 @@ const found = (token: string) =>
 | `./prices`                  | what each use costs                                                    |
 | `./own-credit`              | the credit of someone, as Accounts shows it to them                    |
 | `./handle`                  | what a handle looks like, and which ones nobody can take               |
+| `./own-handle` | `OwnHandleRpcs`: choosing one's handle from the page of any app |
 | `./news`                    | `NewsRpcs`: the news of every app, for the bell and the settings       |
 | `./newsroom`                | `Newsroom`: how the server of an app tells people something            |
 | `./one-tap`                 | what the prompt of Accounts and the app around it tell each other      |

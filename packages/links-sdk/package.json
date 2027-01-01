@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./adding": "./src/adding.ts",
-    "./contract": "./src/contract.ts"
+    "./contract": "./src/contract.ts",
+    "./sorties": "./src/sorties.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",

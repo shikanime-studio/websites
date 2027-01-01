@@ -27,6 +27,7 @@ import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
 import { Route as RpcCreditRouteImport } from "./routes/rpc/credit";
 import { Route as RpcHandlesRouteImport } from "./routes/rpc/handles";
 import { Route as RpcNewsRouteImport } from "./routes/rpc/news";
+import { Route as RpcOwnHandleRouteImport } from "./routes/rpc/own-handle";
 import { Route as RpcPeopleRouteImport } from "./routes/rpc/people";
 import { Route as RpcRolesRouteImport } from "./routes/rpc/roles";
 import { Route as RpcSessionEndRouteImport } from "./routes/rpc/session-end";
@@ -131,6 +132,11 @@ const RpcNewsRoute = RpcNewsRouteImport.update({
   path: "/rpc/news",
   getParentRoute: () => rootRouteImport,
 } as any);
+const RpcOwnHandleRoute = RpcOwnHandleRouteImport.update({
+  id: "/rpc/own-handle",
+  path: "/rpc/own-handle",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const RpcPeopleRoute = RpcPeopleRouteImport.update({
   id: "/rpc/people",
   path: "/rpc/people",
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   "/rpc/credit": typeof RpcCreditRoute;
   "/rpc/handles": typeof RpcHandlesRoute;
   "/rpc/news": typeof RpcNewsRoute;
+  "/rpc/own-handle": typeof RpcOwnHandleRoute;
   "/rpc/people": typeof RpcPeopleRoute;
   "/rpc/roles": typeof RpcRolesRoute;
   "/rpc/session-end": typeof RpcSessionEndRoute;
@@ -247,6 +254,7 @@ export interface FileRoutesByTo {
   "/rpc/credit": typeof RpcCreditRoute;
   "/rpc/handles": typeof RpcHandlesRoute;
   "/rpc/news": typeof RpcNewsRoute;
+  "/rpc/own-handle": typeof RpcOwnHandleRoute;
   "/rpc/people": typeof RpcPeopleRoute;
   "/rpc/roles": typeof RpcRolesRoute;
   "/rpc/session-end": typeof RpcSessionEndRoute;
@@ -281,6 +289,7 @@ export interface FileRoutesById {
   "/rpc/credit": typeof RpcCreditRoute;
   "/rpc/handles": typeof RpcHandlesRoute;
   "/rpc/news": typeof RpcNewsRoute;
+  "/rpc/own-handle": typeof RpcOwnHandleRoute;
   "/rpc/people": typeof RpcPeopleRoute;
   "/rpc/roles": typeof RpcRolesRoute;
   "/rpc/session-end": typeof RpcSessionEndRoute;
@@ -316,6 +325,7 @@ export interface FileRouteTypes {
     | "/rpc/credit"
     | "/rpc/handles"
     | "/rpc/news"
+    | "/rpc/own-handle"
     | "/rpc/people"
     | "/rpc/roles"
     | "/rpc/session-end"
@@ -348,6 +358,7 @@ export interface FileRouteTypes {
     | "/rpc/credit"
     | "/rpc/handles"
     | "/rpc/news"
+    | "/rpc/own-handle"
     | "/rpc/people"
     | "/rpc/roles"
     | "/rpc/session-end"
@@ -381,6 +392,7 @@ export interface FileRouteTypes {
     | "/rpc/credit"
     | "/rpc/handles"
     | "/rpc/news"
+    | "/rpc/own-handle"
     | "/rpc/people"
     | "/rpc/roles"
     | "/rpc/session-end"
@@ -415,6 +427,7 @@ export interface RootRouteChildren {
   RpcCreditRoute: typeof RpcCreditRoute;
   RpcHandlesRoute: typeof RpcHandlesRoute;
   RpcNewsRoute: typeof RpcNewsRoute;
+  RpcOwnHandleRoute: typeof RpcOwnHandleRoute;
   RpcPeopleRoute: typeof RpcPeopleRoute;
   RpcRolesRoute: typeof RpcRolesRoute;
   RpcSessionEndRoute: typeof RpcSessionEndRoute;
@@ -550,6 +563,13 @@ declare module "@tanstack/react-router" {
       path: "/rpc/news";
       fullPath: "/rpc/news";
       preLoaderRoute: typeof RpcNewsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/own-handle": {
+      id: "/rpc/own-handle";
+      path: "/rpc/own-handle";
+      fullPath: "/rpc/own-handle";
+      preLoaderRoute: typeof RpcOwnHandleRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/rpc/people": {
@@ -688,6 +708,7 @@ const rootRouteChildren: RootRouteChildren = {
   RpcCreditRoute: RpcCreditRoute,
   RpcHandlesRoute: RpcHandlesRoute,
   RpcNewsRoute: RpcNewsRoute,
+  RpcOwnHandleRoute: RpcOwnHandleRoute,
   RpcPeopleRoute: RpcPeopleRoute,
   RpcRolesRoute: RpcRolesRoute,
   RpcSessionEndRoute: RpcSessionEndRoute,
