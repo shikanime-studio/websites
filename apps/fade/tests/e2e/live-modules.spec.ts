@@ -63,12 +63,13 @@ for (const [device, viewport] of [
     await expect(mayEdit).not.toBeChecked();
 
     await openFolder(page, [camera]);
-    const before = await settled(page, camera.name);
     const press = page.getByRole("button", { name: button, exact: true });
     if (device === "phone") {
       await page.getByRole("tab", { name: label, exact: true }).click();
     }
     await expect(page.getByText(text, { exact: true })).toBeVisible();
+    // A photo is drawn as large as its place, which a panel makes smaller.
+    const before = await settled(page, camera.name);
     await press.click();
     const question = page.getByRole("group", {
       name: `Let ${label} change how your photos are edited?`,

@@ -118,7 +118,7 @@ test("a module is found, added, used, switched off and deleted", async ({
 
   await leavePlugins(page);
   await enter(page, "Effects");
-  expect(await settled(page, name)).toBe(original);
+  await expect.poll(() => settled(page, name)).toBe(original);
   await press(page, "Pixel size", "End");
   await expect.poll(() => picture(page, name)).not.toBe(original);
   const large = await settled(page, name);
@@ -349,7 +349,7 @@ for (const { label, id, slider: moved, isNew } of [
       await expect(moduleSwitch(opened)).toBeChecked({ timeout: 40000 });
     }
     await backToPhotos(page).click();
-    expect(await settled(page, name)).toBe(original);
+    await expect.poll(() => settled(page, name)).toBe(original);
   });
 }
 
@@ -381,7 +381,7 @@ test("a preset is added to the presets, used, and deleted", async ({
     .getByRole("list", { name: "Presets" })
     .getByRole("button", { name: label, exact: true });
   await expect(offered).toHaveCount(0);
-  expect(await settled(page, name)).toBe(given);
+  await expect.poll(() => settled(page, name)).toBe(given);
 
   await openPlugins(page);
   await openModule(page, label);
@@ -393,7 +393,7 @@ test("a preset is added to the presets, used, and deleted", async ({
   await expect(moduleSwitch(page)).not.toBeChecked();
   await backToPhotos(page).click();
   // The photo keeps it.
-  expect(await settled(page, name)).toBe(given);
+  await expect.poll(() => settled(page, name)).toBe(given);
 });
 
 test("without a photo they are shown on a sample", async ({ page }) => {
@@ -425,7 +425,7 @@ test("every effect and preset there is can be added, and changes nothing at firs
   for (const { name: label } of listedLooks) await install(page, label);
   await expect(page.getByRole("button", { name: "again" })).toHaveCount(0);
   await leavePlugins(page);
-  expect(await settled(page, name)).toBe(original);
+  await expect.poll(() => settled(page, name)).toBe(original);
 });
 
 test("an update comes at a click, and asks before it replaces changes", async ({
