@@ -8,12 +8,17 @@ import type { Effect } from "effect";
 import type { Stores } from "./stores";
 import { Database } from "@shikanime-studio/platform";
 import { usualDetails } from "@shikanime-studio/transfert-sdk/details";
+import {
+  addressesIn,
+  isAtHandle,
+} from "@shikanime-studio/transfert-sdk/recipients";
 import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { hashPassword } from "better-auth/crypto";
 import { and, asc, desc, eq, gt, inArray, isNull, sql, sum } from "drizzle-orm";
 import {
   receivedTransfers,
   transferFiles,
+  transferHandles,
   transferRecipients,
   transfers,
 } from "../schema";
@@ -74,6 +79,7 @@ export interface NewTransfer {
   readonly id?: string;
   readonly details?: Details | undefined;
   readonly sentWith?: string | null;
+  /** The addresses that it is about to go to. */
   readonly recipients?: readonly string[] | undefined;
   /** The request that it answers, and who sends it. */
   readonly answers?: Answers | undefined;
@@ -135,12 +141,17 @@ const insertFiles = (db: Db, id: string, files: readonly Named[]) => {
   );
 };
 
-const insertRecipients = (db: Db, id: string, emails: readonly string[]) =>
-  emails.map((email) =>
-    db
-      .insert(transferRecipients)
-      .values({ transferId: id, email })
-      .onConflictDoNothing(),
+const insertRecipients = (db: Db, id: string, written: readonly string[]) =>
+  addressesIn(written.join(" ")).addresses.map((address) =>
+    isAtHandle(address)
+      ? db
+          .insert(transferHandles)
+          .values({ transferId: id, handle: address.slice(1) })
+          .onConflictDoNothing()
+      : db
+          .insert(transferRecipients)
+          .values({ transferId: id, email: address })
+          .onConflictDoNothing(),
   );
 
 const insertAnswers = (db: Db, id: string, answers: Answers | undefined) =>
@@ -278,17 +289,33 @@ export async function takeTransfer(
   return { id, expiresAt, arrived: await arrivedOf(store, before) };
 }
 
-/** The live links that someone made, the newest first. */
-export async function sentTransfers(db: Db, userId: string) {
+/** Everyone that the live links of someone were sent to, in an order. */
+async function recipientsOf(db: Db, userId: string) {
   const mine = db
     .select({ id: transfers.id })
     .from(transfers)
     .where(liveOf(userId));
-  const recipients = await db
-    .select()
-    .from(transferRecipients)
-    .where(inArray(transferRecipients.transferId, mine))
-    .orderBy(asc(transferRecipients.email));
+  const [told, emailed] = await db.batch([
+    db
+      .select()
+      .from(transferHandles)
+      .where(inArray(transferHandles.transferId, mine))
+      .orderBy(asc(transferHandles.handle)),
+    db
+      .select()
+      .from(transferRecipients)
+      .where(inArray(transferRecipients.transferId, mine))
+      .orderBy(asc(transferRecipients.email)),
+  ]);
+  return [
+    ...told.map(({ handle, ...row }) => ({ ...row, address: `@${handle}` })),
+    ...emailed.map(({ email, ...row }) => ({ ...row, address: email })),
+  ];
+}
+
+/** The live links that someone made, the newest first. */
+export async function sentTransfers(db: Db, userId: string) {
+  const recipients = await recipientsOf(db, userId);
   const rows = await db
     .select({
       transfer: transfers,

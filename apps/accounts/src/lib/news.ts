@@ -1,4 +1,5 @@
 import type {
+  HolderTold,
   News,
   NewsApp,
   NewsSwitch,
@@ -13,7 +14,7 @@ import { newsScope } from "@shikanime-studio/accounts-sdk/scopes";
 import { Database } from "@shikanime-studio/platform";
 import { accessScopes } from "@shikanime-studio/sdk/scopes";
 import { siteOf } from "@shikanime-studio/sdk/site";
-import { and, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { Duration, Option, Schema } from "effect";
 import { mutedApps, news, oauthConsents, users } from "../schema";
 import { speakingApp } from "./own-name";
@@ -68,12 +69,16 @@ export interface Arrived {
   words: NewsWords;
 }
 
-export interface Told {
-  to: readonly string[];
+/** What an app tells, whoever it is for. */
+export interface Said {
   words: NewsWords;
   path: string;
   key: string;
   replaces: boolean;
+}
+
+export interface Told extends Said {
+  to: readonly string[];
 }
 
 /** Who let `app` use their account, or let another app use it for them. */
@@ -150,18 +155,14 @@ function writeNews(
   return kept.returning({ id: news.id, userId: news.userId });
 }
 
-/**
- * Keeps what `app` tells, for those who let it use their account, or let
- * another app use it for them, and did not mute it. Says who has something new.
- */
-export async function tellNews(
+/** Keeps what `app` tells for these people. Says who has something new. */
+async function keepNews(
   db: Database.Db,
   app: NewsApp,
-  { to, words, path, key, replaces }: Told,
+  people: readonly string[],
+  { words, path, key, replaces }: Said,
   keeping: Keeping,
 ): Promise<Arrived[]> {
-  if (to.length === 0) return [];
-  const people = await listening(db, app, to);
   const rows = people.map((userId) => ({
     id: crypto.randomUUID(),
     userId,
@@ -178,6 +179,56 @@ export async function tellNews(
     arrived.push(...kept.map((row) => ({ ...row, words })));
   }
   return arrived;
+}
+
+/**
+ * Keeps what `app` tells, for those who let it use their account, or let
+ * another app use it for them, and did not mute it. Says who has something new.
+ */
+export async function tellNews(
+  db: Database.Db,
+  app: NewsApp,
+  { to, ...said }: Told,
+  keeping: Keeping,
+): Promise<Arrived[]> {
+  if (to.length === 0) return [];
+  const people = await listening(db, app, to);
+  return keepNews(db, app, people, said, keeping);
+}
+
+/** Whose handle it is, unless they are banned. */
+async function holderOf(
+  db: Database.Db,
+  handle: string,
+): Promise<string | undefined> {
+  const [holder] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(
+      and(
+        eq(users.username, handle),
+        or(isNull(users.banned), eq(users.banned, false)),
+      ),
+    );
+  return holder?.id;
+}
+
+/**
+ * Keeps what someone sends by `app` to who has a handle. They chose it to be
+ * reached by it, so they need not have used the app. Muting it still counts.
+ */
+export async function tellHolder(
+  db: Database.Db,
+  app: NewsApp,
+  { handle, ...said }: Said & { handle: string },
+  keeping: Keeping,
+): Promise<{ outcome: HolderTold; arrived: Arrived[] }> {
+  const holder = await holderOf(db, handle);
+  if (holder === undefined) return { outcome: "nobody", arrived: [] };
+  const muted = await muting(db, app, [holder]);
+  if (muted.has(holder)) return { outcome: "muted", arrived: [] };
+  const arrived = await keepNews(db, app, [holder], said, keeping);
+  return { outcome: "told", arrived };
 }
 
 /** What every app told someone, the newest first. */

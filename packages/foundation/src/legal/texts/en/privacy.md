@@ -30,7 +30,10 @@ For each device that you are signed in on, we keep its IP address, its browser
 and the time. You see them in Accounts, where you can sign the others out.
 
 If you choose a handle, Accounts keeps it, and it is public: it is in the
-addresses of your pages. The studio's apps can look up whose it is.
+addresses of your pages. The studio's apps can look up whose it is. Anyone who
+knows it can send you files with [Transfert](#transfert), which you find in your
+notifications, unless you turned Transfert off there. They don't get your email
+address, but they see that someone has the handle.
 
 Accounts also keeps your notifications: which app told you what, when, and
 whether you read it, with the apps that you turned off. The names of people,
@@ -92,6 +95,9 @@ you added and used, and when, until your account is deleted.
 - The email addresses that you have a link sent to, until the link is gone. Each
   gets your name, your address, the name and the message of the link, and no word
   of the others. Only you see the list.
+- The handles that you have a link sent to, until the link is gone. Accounts puts
+  your name and the name of the link in that person's notifications, not your
+  address. Only you see the list.
 - The password of a link, scrambled so that nobody can read it, us included.
 - What you ask others for with a link, and the message, until its end. Who has the
   link sees them, with your name.

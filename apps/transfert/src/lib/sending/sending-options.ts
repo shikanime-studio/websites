@@ -1,10 +1,11 @@
 import type { Caller } from "@shikanime-studio/sdk/caller";
 import type { SendingOptions } from "./sending-server";
 import { callersOf } from "@shikanime-studio/sdk/caller";
-import { Effect, Option, Schema } from "effect";
+import { Effect, Layer, Option, Schema } from "effect";
 import { mailer, sized } from "../../platform";
 import { ACCOUNTS_SITE, SITE } from "../config";
 import { decided } from "../decided";
+import { newsroom } from "../newsroom";
 import { sendingRules } from "../plan-limits";
 import { emailPolicy } from "../policy";
 import { authSecret } from "../secrets";
@@ -35,7 +36,7 @@ export const sendingOptions = (): SendingOptions => ({
   profileOf,
   site: SITE,
   secret: Effect.runSync(authSecret),
-  mailer: mailer(),
+  reaching: Layer.merge(mailer(), newsroom),
   ...sendingRules,
   emails: Effect.runSync(decided(emailPolicy)),
   telemetry,

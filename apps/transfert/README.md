@@ -9,7 +9,8 @@ link can look at the files and download them, without an account.
   Boites, for who has room there.
 - A name, a message, a password and an end for each link, which can be changed
   after it was sent.
-- A link can be emailed, and the sender sees how that went for each address.
+- A link can be sent to email addresses and to handles of the studio, and the
+  sender sees how that went for each.
 - Files and folders can be dropped on the page, and left out before they go.
 - Files chosen without a connection wait on the device, and are sent later.
 - Previews of images, RAW photos, video, sound, PDF and text.

@@ -16,6 +16,23 @@ export const receivedNews = (
   replaces: false,
 });
 
+/** Tells someone of a link that another person sent them. */
+export const sentNews = (
+  transfer: string,
+  from: string,
+  { about, isLocked }: { about: string; isLocked: boolean },
+) => ({
+  words: newsWords((language) => ({
+    title: filledIn(language, "email.title", { name: from }),
+    body: isLocked
+      ? `${about} · ${filledIn(language, "email.password", { name: from })}`
+      : about,
+  })),
+  path: `/t/${transfer}`,
+  key: `sent/${transfer}`,
+  replaces: false,
+});
+
 /** Tells who sent a link that someone has downloaded from it, the first time. */
 export const downloadedNews = (transfer: string, name: string) => ({
   words: newsWords((language) => ({

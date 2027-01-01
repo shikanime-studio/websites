@@ -17,12 +17,12 @@ const link = Effect.flatMap(Sending, ({ open }) =>
 
 | Entry | Gives |
 | --- | --- |
-| `./sending` | `Sending`: a new link, its files, emailing it, and taking it back |
+| `./sending` | `Sending`: a new link, its files, sending it to people, and taking it back |
 | `./links` | `LinkRpcs`: what is behind a link, for whoever has it |
 | `./handover` | `HandoverRpcs`: how an app leaves files with Transfert, in the browser |
 | `./transfer` | what a transfer is, its limits, and its addresses. For pages too |
 | `./details` | what can be said of a link: its name, its end, its password |
-| `./recipients` | whom a link is emailed to, and how that went |
+| `./recipients` | whom a link is sent to, by email or by handle, and how that went |
 | `./requests` | `RequestRpcs`: asking others for files, on the pages of Transfert |
 | `./contract` | `TransfertRpcs`: what else the pages of Transfert ask its server |
 
