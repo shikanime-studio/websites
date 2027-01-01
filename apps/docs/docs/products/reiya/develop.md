@@ -83,12 +83,15 @@ the note beside `pagesAnHour` first.
 
 ## API
 
-`getCategories`, `getMerchs`, `getArtists`, `getEvents`,
-`getCharacters` and `getShowcases` take nothing. All of the API only reads, and
+`getCategories`, `getMerchs`, `getArtists`, `getEvents` and `getCharacters` take
+nothing. All of the API only reads, and
 all but the first answer with the same shape, `CardData`.
 
 `getCharacters` answers with the 60 best known. `findCharacters` takes words, and
 looks through the names of all characters and of their series, in Japanese too.
+
+`getItem` and `getArtist` take an id, and answer with what the page of an item
+or an artist shows, or with nothing.
 
 `getConvention` takes the name that a convention has in its address, and answers
 with its days, place, booths and merch, or with nothing.
@@ -106,6 +109,8 @@ of their reader. What it holds is in `packages/sdk/src/subjects.ts`. See
 | `src/rpc/client.ts`                | one atom per request                                      |
 | `src/rpc/page-data.ts`             | what a page needs before it opens                         |
 | `src/lib/items.ts`                 | reads from the database                                   |
+| `src/lib/merch.ts`                 | merch with its maker, series and conventions              |
+| `src/lib/merch-filter.ts`          | what Explore narrows merch by, and what that finds        |
 | `src/platform.ts` | all that comes from Cloudflare |
 | `src/lib/policy.ts`                | the limits and times, each with its variable              |
 | `src/server.ts`                    | answers requests, and reads the sources every hour        |
@@ -119,7 +124,8 @@ of their reader. What it holds is in `packages/sdk/src/subjects.ts`. See
 | `src/rpc/subjects.ts` | answers the other apps |
 | `src/lib/price.ts`                 | reads a price, and writes it in a language                |
 | `src/hooks/useCardResult.ts`       | says once that a list could not be loaded                 |
-| `src/components/gallery/OpenableCards.tsx` | cards, and the window that opens, in `?open=` |
+| `src/components/gallery/OpenableCards.tsx` | cards, and the window of a character, in `?open=` |
+| `src/components/item`, `src/components/artist` | the pages of an item and an artist |
 | `src/lib/search.ts` | what a search finds among the cards |
 | `src/lib/kinds.ts`                 | the kinds, in `?tab=` of **Following** and `?type=` of **Explore** |
 | `src/i18n/messages.ts`             | the texts in English, French and Japanese                 |
