@@ -15,14 +15,14 @@ import { RadialShape } from "./RadialShape";
 import { ShapePin } from "./ShapePin";
 
 /**
- * Where the steps with a shape are on the photo, to pull at and to choose. The
- * hand goes through them.
+ * Where the steps with a shape are on the photo, to pull at and to choose. A
+ * tool that was taken goes through them.
  */
 export function ShapeMarks() {
   const shown = useAtomValue(shownPlaceAtom);
   const view = useAtomValue(shapeViewAtom);
   const { chosen, others } = useAtomValue(shownShapesAtom);
-  const hasHand = useAtomValue(photoToolAtom) === "hand";
+  const isUnderTool = useAtomValue(photoToolAtom) !== null;
   if (!shown || !view || (!chosen && others.length === 0)) return null;
   const { place, ratio } = shown;
   return (
@@ -30,7 +30,7 @@ export function ShapeMarks() {
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
       <svg
         viewBox={`0 0 ${place.width} ${place.height}`}
-        className={`absolute overflow-visible ${hasHand ? "**:pointer-events-none" : ""}`}
+        className={`absolute overflow-visible ${isUnderTool ? "**:pointer-events-none" : ""}`}
         style={{
           ...onPage(place, ratio),
           // Seen on a light photo as on a dark one.

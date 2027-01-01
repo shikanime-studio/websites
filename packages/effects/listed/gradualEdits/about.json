@@ -6,5 +6,10 @@
     "en": "Leads a time-lapse from the edits of its first photo to those of its last.",
     "fr": "Mène un time-lapse des retouches de sa première photo à celles de la dernière.",
     "ja": "タイムラプスの最初の写真の編集から最後の写真の編集へ、少しずつ変えていきます。"
+  },
+  "guide": {
+    "en": "For a time-lapse, or any row of photos in which the light changes slowly.\nEdit the first photo, and then the last one. Choose the whole row, and start it. Each photo between gets every slider a step further.\nIt needs at least three photos, in the order of the project.",
+    "fr": "Pour un time-lapse, ou toute suite de photos où la lumière change lentement.\nRetouchez la première photo, puis la dernière. Choisissez toute la suite, et lancez-le. Chaque photo entre les deux reçoit des curseurs un peu plus avancés.\nIl faut au moins trois photos, dans l'ordre du projet.",
+    "ja": "タイムラプスなど、光が少しずつ変わる一連の写真に使います。\n最初の写真と最後の写真を編集します。全体を選んで実行すると、間の写真のスライダーが少しずつ変わります。\nプロジェクトの順に並んだ、3 枚以上の写真が必要です。"
   }
 }

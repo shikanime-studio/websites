@@ -4,6 +4,7 @@ import type { ModulesAsked } from "./ModuleFrame";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useWords } from "../../i18n/messages";
 import { keyOf, triedOf } from "../../lib/plugins/modules";
+import { ModuleGuideLink } from "../guide/ModuleGuideLink";
 import { ModuleWhere } from "../kept/ModuleWhere";
 import { AddStep } from "./AddStep";
 import { CardPicture } from "./CardPicture";
@@ -52,6 +53,7 @@ export function ModuleCard({ shown, asked }: ModuleCardProps) {
         <div className="flex min-h-10 items-center sm:min-h-8 justify-between gap-2">
           <Tags tags={shown.tags} />
           <div className="relative flex shrink-0 items-center gap-1">
+            <ModuleGuideLink shown={shown} />
             <AddStep isShort shown={shown} />
             <ModuleSwitch shown={shown} />
           </div>

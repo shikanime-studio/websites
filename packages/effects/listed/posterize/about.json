@@ -7,5 +7,12 @@
     "fr": "Quelques aplats de couleur, comme sur une sérigraphie.",
     "ja": "シルクスクリーンのように、少ない色で平らに塗ります。"
   },
-  "shown": { "strength": 1 }
+  "guide": {
+    "en": "Raise Strength to see the flat colors.\nSteps says how many shades each color keeps. Few of them look like a print, and many change little.",
+    "fr": "Montez Strength pour voir les aplats.\nSteps dit combien de nuances garde chaque couleur. Peu de nuances font penser à une affiche, beaucoup ne changent presque rien.",
+    "ja": "Strength を上げると、色が平らになります。\nSteps は各色に残す階調の数です。少ないと版画のようになり、多いとほとんど変わりません。"
+  },
+  "shown": {
+    "strength": 1
+  }
 }

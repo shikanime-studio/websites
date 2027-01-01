@@ -4,7 +4,7 @@ position: 17
 
 # Explain
 
-A question mark that opens a few sentences, with a tap, a click or the keyboard.
+A question mark that leads to the page of the guide about what is beside it.
 
 ```example
 StudioExplain tall
@@ -24,5 +24,7 @@ StudioExplain
 
 ## Good to know
 
-- Say first what the thing does, then how to go about it, each on its own line.
+- Link to the heading that tells of this one thing, not to the top of a long
+  page.
+- The page opens in the app, so going back leads to where someone was.
 - Leave it out where the name says enough.

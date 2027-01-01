@@ -6,7 +6,13 @@ import { luma } from "../color-math";
 import { defineColorPlugin, paramTable } from "../plugin";
 import { Gray, mixRgb, shadeRgb, toneTrack, vividTrack } from "../tracks";
 import { CurveKnots } from "./curve";
-import { freePoints, LevelSteps, LevelTable, levelTable } from "./level-curve";
+import {
+  freePoints,
+  LevelSteps,
+  LevelTable,
+  levelTable,
+  movablePoints,
+} from "./level-curve";
 
 /** The points of a curve over how strong a color is, from gray to pure. */
 const Strengths = ["Grays", "Muted", "Medium", "Strong", "Pure"] as const;
@@ -48,7 +54,16 @@ const Curves = [
 
 const Free = Curves.map(({ id, group }) => freePoints(id, group, group));
 
-const params = paramTable([
+const Movable = Curves.map(({ id, group, knots, changes }) =>
+  movablePoints(
+    knots.map((knot, at) => ({
+      ...{ param: `${id}${knot}`, at: at / 4 },
+      ...{ label: `${knot} ${changes}`, group },
+    })),
+  ),
+);
+
+const params = paramTable<string>([
   ...Curves.flatMap(({ id, group, knots, changes }) =>
     knots.map(
       (knot) =>
@@ -63,13 +78,13 @@ const params = paramTable([
         ] as const,
     ),
   ),
-  ...Free.flatMap(({ params: free }) => free),
+  ...[...Movable, ...Free].flatMap(({ params: places }) => places),
 ]);
 
-const controls = Curves.map(({ id, group, axis, knots }, i): CurveControl => ({
+const controls = Curves.map(({ id, group, axis }, i): CurveControl => ({
   ...{ kind: "curve", label: group, group, axis },
   ...{ ground: Grounds[id], added: Free[i]!.added },
-  points: knots.map((knot, at) => ({ param: `${id}${knot}`, at: at / 4 })),
+  points: Movable[i]!.points,
 }));
 
 /** Curves for how strong colors are, by how bright or how strong they were. */

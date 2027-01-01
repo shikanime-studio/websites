@@ -502,15 +502,15 @@ that has its words only where there is room gives `isIconOnly`:
 
 ## What a name does not explain
 
-`StudioExplain` is a question mark that opens a few sentences, with a tap, a
-click or the keyboard. It goes beside the title of what it explains:
+`StudioExplain` is a question mark that leads to the page of the guide about a
+thing. It goes beside the title of what it explains:
 
 ```tsx
-<StudioExplain label={t("explain", { name })} text={t("explain.curve")} />
+<StudioExplain href="/guide/tools/curve" label={t("explain", { name })} />
 ```
 
-Say first what the thing does, then how to go about it, each as a line of the
-text. Leave it out where the name says enough. A reason why something can't be
+The page says first what the thing does, then how to go about it. Leave it out
+where the name says enough. A reason why something can't be
 used now is not for it: that stands beside the key.
 
 ## How an action went

@@ -108,7 +108,7 @@ describe("checkPlugins", () => {
     await fc.assert(
       fc.property(plugin, places, (defined, ats) => {
         const param = Object.keys(defined.params)[0]!;
-        const points = ats.map((at) => ({ param, at: at / 100 }));
+        const points = ats.map((at) => ({ param, at: at / 100, place: param }));
         const curve: Control = {
           ...{ kind: "curve", label: "Curve", axis: "tone", points },
           added: [],
