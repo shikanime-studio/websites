@@ -307,6 +307,20 @@ test("edits on the small pictures", async ({ page }) => {
   await shoot(FadeNews, page, "small-pictures");
 });
 
+test("an effect that looks the same however small", async ({ page }) => {
+  const name = "_DSC0385.JPG";
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture(name)]);
+  await enter(page, "Effects");
+  await press(page, "Length", "ArrowRight", 30);
+  await page.mouse.move(0, 0);
+  await settled(page, name);
+  // The small ones are drawn after it, and the one in the list last.
+  const small = listedPhoto(page, name).locator("canvas");
+  await expect(small).toBeVisible();
+  await shoot(FadeNews, page, "same-everywhere");
+});
+
 /** Duotone, as a model could change it when asked to spare the light. */
 const shadowInk = readFileSync(
   new URL(

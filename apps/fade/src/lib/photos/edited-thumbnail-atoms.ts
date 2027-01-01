@@ -13,6 +13,7 @@ import { isPhoto } from "./chosen-atoms";
 import { inTurn } from "./nearby-atoms";
 import { openPhotoAtom } from "./photo-atoms";
 import { engineRuntime } from "./photo-engine";
+import { onThisScreen } from "./viewport-atoms";
 
 /** What photos look like in a list with their edits. */
 
@@ -59,7 +60,8 @@ export const editedThumbnailAtom = family((item: FileItem) =>
           // It leaves the graphics card with the last who holds it.
           yield* mount(get.registry, opened);
           const { photo } = yield* getResult(get.registry, opened);
-          const options = { longEdge: PAGE_POLICY.edge.thumbnail };
+          const { thumbnail, finest } = PAGE_POLICY.edge;
+          const options = { longEdge: onThisScreen(thumbnail), finest };
           const { bitmap } = yield* photo.render({ overlays, options });
           return bitmap;
         }).pipe(Effect.scoped);

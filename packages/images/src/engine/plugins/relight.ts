@@ -314,6 +314,7 @@ export const relight = definePassPlugin({
   id: "relight",
   label: "Relight",
   icon: "lamp",
+  looksAlike: true,
   stage: "finish",
   controls: [
     { kind: "wheel", label: "Lamp color", hue: "hue", amount: "richness" },
