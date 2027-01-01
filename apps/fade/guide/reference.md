@@ -45,9 +45,12 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 strongly. The crop, the lens, retouching and shaping cover the whole photo, so
 their steps have no such settings.
 
-**Sort** is for many photos at once. It finds [blur, closed eyes, copies and
-similar photos](./sort-a-shoot.md), and suggests which to edit first. It is beside
-the photos, folded at first, or on a phone under **Details**.
+These are beside the photos, folded at first, or on a phone under **Details**:
+
+- **Info** has what a photo says, such as its title, date and location, [to
+  change there](./choose-photos.md#change-what-a-photo-says).
+- **Sort** is for many photos at once. It finds [blur, closed eyes, copies and
+  similar photos](./sort-a-shoot.md), and suggests which to edit first.
 
 Over all photos is [what is shown of them](./choose-photos.md), and **Add
 photos**. Once you choose some, a bar has stars, marks and the rest. Behind its
@@ -80,7 +83,7 @@ looks closer.
 | `Space`, held              | the hand, until you let go          |
 | `o`                        | show what the chosen step covers    |
 | `Shift`+`O`                | hide or show all that is drawn over the photo |
-| `F2`                       | rename the chosen step              |
+| `F2`                       | rename the chosen step or version   |
 | `1` to `5`, `0`            | give stars, take them away          |
 | `p` / `x` / `u`            | pick, reject, take the mark away    |
 | `Ctrl`+`K`                 | search                              |
@@ -103,7 +106,8 @@ but `Escape`, or have
 | Photo in a list              |                      | pick, reject, give stars, copy and paste edits |
 | Name of a project            | rename it            | open, rename, delete                         |
 | Step                         | rename it            | rename, move, split, remove                  |
-| Version                      | change its note      | show, pin, write a note, fork                |
+| Name of a version            | rename it            | show, rename, pin, write a note, fork        |
+| Note on a version            | change it            |                                              |
 | Name of your preset          | rename it            | use, make a favorite, rename, delete         |
 | Name of your layout          | rename it            | use, rename, delete                          |
 | Number of a slider           | type a value         |                                              |

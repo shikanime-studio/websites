@@ -3,10 +3,11 @@ import { useAtomValue } from "@effect/atom-react";
 import { StudioLoading } from "@shikanime-studio/design";
 import { Cause } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useRoom } from "../../hooks/photos/useRoom";
 import { useWords } from "../../i18n/messages";
 import { whyPlain } from "../../lib/photos/draw-reason";
 import { drawingAtom } from "../../lib/photos/photo-atoms";
-import { PhotoTrouble } from "../attention/PhotoTrouble";
+import { PhotoTrouble } from "../troubles/PhotoTrouble";
 import { EditedPhoto } from "./EditedPhoto";
 import { PlainPhoto } from "./PlainPhoto";
 import { StillDrawing } from "./StillDrawing";
@@ -18,8 +19,10 @@ export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
   const drawing = useAtomValue(drawingAtom(fileItem));
   const bitmap = AsyncResult.isSuccess(drawing) ? drawing.value.bitmap : null;
   return (
-    <>
-      <PhotoTrouble fileItem={fileItem} />
+    <div
+      ref={useRoom()}
+      className="flex h-full w-full min-w-0 items-center justify-center"
+    >
       {AsyncResult.match(drawing, {
         onInitial: () => (
           <StudioLoading label={t("photos.loading")} size="lg" />
@@ -32,6 +35,7 @@ export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
         ),
         onSuccess: ({ value }) => (
           <>
+            <PhotoTrouble fileItem={fileItem} />
             <EditedPhoto fileItem={fileItem} bitmap={value.bitmap} />
             <StillDrawing fileItem={fileItem} />
           </>
@@ -40,6 +44,6 @@ export function PhotoViewer({ fileItem }: { fileItem: FileItem }) {
       {!AsyncResult.isFailure(drawing) && (
         <WholeWindow fileItem={fileItem} bitmap={bitmap} />
       )}
-    </>
+    </div>
   );
 }

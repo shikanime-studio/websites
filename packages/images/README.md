@@ -159,6 +159,11 @@ those pixels to a color, which unit tests can call.
 
 Distances in a pass are in pixels of the drawing, which is smaller on screen
 than in an export. `scale` and `photo` say by how much, so that both look alike.
+Dividing by it is never quite enough: a grain or a run of sorted pixels finer
+than a pixel of the screen can't be drawn there. So passes are drawn larger
+first, as [What a file will show](#what-a-file-will-show) says. One that looks
+the same at any size, as it changes only what is wide, says `looksAlike` and
+saves that work. `tests/e2e/any-size.spec.ts` of Fade checks it.
 
 The engine lays what a pass draws over the picture through the mask. A pass that
 has to know where that is, such as `backdrop.ts`, which must not mix people into
@@ -330,6 +335,24 @@ rectangle of the photo as it is at `view.scale`, where 1 is full size. It is the
 same as that part of the whole, since what the effects need around it is drawn
 too. The frame says what it shows (`area`, in a drawing of `whole` pixels).
 
+### What a file will show
+
+With `finest`, a drawing for the screen shows what the file looks like from
+afar. While an effect goes by pixels, the photo is drawn at its own size, or
+with `finest` pixels on its longest side if that is less, and each pixel that is
+shown is the average of those it covers (`engine/fine.ts`).
+
+- It is done in bands of `bandPixels`, 4 million unless the worker is told
+  otherwise, so that it fits in the memory of a phone. Other drawings get their
+  turn between two bands.
+- `photo.frames` stays quick while the edits change: it draws no larger than is
+  shown, and that frame `isRough`. The one a file will show follows once nothing
+  newer has come for `patience.rest`, 150 ms.
+- An effect that only changes colors is drawn at the size that is shown. Strong
+  contrast can then differ from the file by a level or two of 255.
+- `within` takes the room there is, and the photo is drawn to fit in it. A
+  browser that scales a picture itself makes a fine pattern of it.
+
 ### Scopes
 
 With `scopes: ["waveform", "vectorscope"]` a frame also says where its colors
@@ -386,10 +409,16 @@ only the first directory and the packet, check where each says it is, and fail
 with `NotesDamaged`. `smallTiff` makes a TIFF of a small picture, for notes on a
 photo that has no edits yet.
 
-Every format but WebP gets the camera, lens and exposure of the original, or as
-much of them as `notes` says, and how many pixels go to an inch. The
-rest of its EXIF is left out: its thumbnail would show what a crop removed, and
-its location is private.
+`readDetails` reads what a photo says in words, and when and where it was taken
+(`codec/details`). `putDetailsInJpeg` and `putDetailsInPacket` tell which bytes
+to change for other ones. An empty one is said to be none, and one that is left
+out stays as it is.
+
+Every format gets the camera, lens and exposure of the original, or as much of
+them as `notes` says, and how many pixels go to an inch. `details` goes in the
+place of its own title, author and date, in EXIF and in XMP. The location is there
+only for `place`, and only the one in `details`. The rest of its EXIF is left out:
+its thumbnail would show what a crop removed.
 
 ### Demosaic
 

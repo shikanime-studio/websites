@@ -275,7 +275,6 @@ export const news = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    /** The app that told it. */
     clientId: text("client_id").notNull().$type<NewsApp>(),
     /** What it is about, for an app that tells it again. */
     topic: text("topic").notNull(),

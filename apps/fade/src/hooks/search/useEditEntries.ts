@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
-import { isAskOpenAtom } from "../../lib/ask/ask-atoms";
 import {
   canPasteAtom,
   copiedEditsAtom,
@@ -32,6 +31,7 @@ import {
 } from "../../lib/edits/together-atoms";
 import { LayerIcons, toolIcon } from "../../lib/icons";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
+import { useAskBar } from "../ask/useAskBar";
 import { useStepActions } from "../edits/useStepActions";
 import { useWhereabouts } from "../pointing/useWhereabouts";
 import { useIsPhone } from "../useIsPhone";
@@ -40,13 +40,13 @@ import { useWorkspace } from "../workspace/useWorkspace";
 
 /** Opens what one asks in: a bar on a phone, and elsewhere a panel. */
 function useOpenAsk() {
-  const openBar = useAtomSet(isAskOpenAtom);
+  const bar = useAskBar();
   const { place, panel, change } = usePanels();
   const { open } = useWorkspace();
   const isPhone = useIsPhone();
   return () => {
     if (isPhone) {
-      openBar(true);
+      bar.open();
       return;
     }
     // The Library has no panel to ask in.
@@ -71,7 +71,7 @@ function useDeeds(): readonly SearchEntry[] {
   const steps = useStepActions();
   const ask = {
     ...{ label: t("ask"), icon: WandSparkles, run: useOpenAsk() },
-    where: useIsPhone() ? where.key("ask") : where.panel("ask"),
+    where: where.panel("ask"),
   };
   const copy = useAtomSet(copiedEditsAtom);
   const paste = useAtomSet(pasteAtom);

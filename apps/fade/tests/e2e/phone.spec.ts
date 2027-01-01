@@ -26,6 +26,7 @@ import {
   photo,
   slider,
   toAllPhotos,
+  versions,
 } from "../testings/folder";
 
 /** Editing on a phone held upright, with fingers only. */
@@ -270,7 +271,7 @@ test("a phone that can't open folders is only told where one is asked for", asyn
   await pageTab(page, "Photos").tap();
   const add = button(page, "Add photos");
   await expect(add).toBeVisible();
-  const warning = page.locator("button[aria-label^='Needs attention']");
+  const warning = page.getByText("Not in this browser");
   await expect(warning).toHaveCount(0);
   await add.tap();
   await expect(
@@ -544,7 +545,7 @@ test("a finger picks a brightness from the photo for the curve", async ({
   expect(Math.abs(Number(from) - Number(to))).toBeLessThan(0.02);
 });
 
-test("the header fits any phone beside a photo, whatever is wrong", async ({
+test("the header fits any phone beside a photo, with or without a connection", async ({
   context,
   page,
 }) => {
@@ -565,7 +566,6 @@ test("the header fits any phone beside a photo, whatever is wrong", async ({
   };
   await expectFit();
   await context.setOffline(true);
-  await expect(page.locator(".studio-attention__key")).toBeVisible();
   await expectFit();
 });
 
@@ -670,4 +670,26 @@ test("the tabs of a project wait until one is open", async ({ page }) => {
   await bar.getByRole("link", { name: "Photos" }).tap();
   await expect(photo(page, camera.name)).toBeVisible();
   await expect(pageTab(page, "Photos")).toHaveAttribute("aria-current", "page");
+});
+
+test("a version gets a name with two taps, in a list of what changed", async ({
+  page,
+}) => {
+  const title = await generated("title", fc.stringMatching(/^[a-z]{3,12}$/));
+  await openFolder(page, [camera]);
+  await tab(page, "Color").tap();
+  await addStep(page, "Radial gradient");
+  await button(page, "Versions").tap();
+  const row = versions(page).first();
+  const name = row.getByText("Add Radial 1");
+  await name.tap();
+  await name.tap();
+  const field = row.getByRole("textbox", { name: "Name of Add Radial 1" });
+  await field.fill(title);
+  await field.press("Enter");
+  await expect(
+    row.getByRole("button", { name: title, exact: true }),
+  ).toBeVisible();
+  await expect(row.getByRole("list")).toHaveText("Add Radial 1");
+  await expectFitForPhone(page);
 });

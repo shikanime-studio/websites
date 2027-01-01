@@ -115,7 +115,6 @@ export function waysOf({ passes, reads }: PassesPlan): readonly string[][] {
   return [[], ...reads.flatMap(from)];
 }
 
-/** One for each pass that there may be. */
 const each = <A>(one: fc.Arbitrary<A>) =>
   fc.array(one, { minLength: MostPasses, maxLength: MostPasses });
 

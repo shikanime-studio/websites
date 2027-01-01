@@ -3,7 +3,7 @@ import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { StudioPicture } from "@shikanime-studio/design";
 import { FileIcon, mediaTypeOf } from "@shikanime-studio/preview";
 import { getOrElse } from "effect/reactivity/AsyncResult";
-import { storedCropAtom } from "../../lib/crop/stored-crop-atoms";
+import { usePhotoFit } from "../../hooks/photos/usePhotoFit";
 import { editedThumbnailAtom } from "../../lib/photos/edited-thumbnail-atoms";
 import { thumbnailAtom } from "../../lib/photos/photo-atoms";
 import { PhotoCanvas } from "./PhotoCanvas";
@@ -18,15 +18,11 @@ export function Thumbnail({ fileItem }: { fileItem: FileItem }) {
   );
 }
 
-/** It fills the square, but a cropped photo shows all that is left of it. */
-const useFit = (fileItem: FileItem) =>
-  useAtomValue(storedCropAtom(fileItem)) ? "object-contain" : "object-cover";
-
 /** Lies over the photo as it was taken, which has its name. */
 function WithEdits({ fileItem }: { fileItem: FileItem }) {
   const drawn = useAtomValue(editedThumbnailAtom(fileItem));
   const bitmap = getOrElse(drawn, () => null);
-  const fit = useFit(fileItem);
+  const fit = usePhotoFit(fileItem);
   return (
     bitmap && (
       <PhotoCanvas
@@ -39,7 +35,7 @@ function WithEdits({ fileItem }: { fileItem: FileItem }) {
 
 function AsTaken({ fileItem }: { fileItem: FileItem }) {
   const url = useAtomSuspense(thumbnailAtom(fileItem)).value;
-  const fit = useFit(fileItem);
+  const fit = usePhotoFit(fileItem);
   const icon = (
     <div className="flex h-full w-full items-center justify-center">
       <FileIcon

@@ -86,7 +86,6 @@ async function signInOn(
   return cookie;
 }
 
-/** One person, signed in on a device for each of the given tokens. */
 async function signedInOn(devices: readonly AppTokens[]) {
   const accounts = await accountsOfAnn();
   const { auth } = accounts;

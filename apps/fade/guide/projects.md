@@ -35,6 +35,7 @@ until you open it.
 
 Fade always starts there. A refresh stays where you are, with the same project,
 photo and filter. Two tabs can each have a project of their own.
+They can also show the same photo: what you change in one shows in the other.
 
 A project always opens with all its photos. The one you worked on last is in
 view. Press a photo to open it.

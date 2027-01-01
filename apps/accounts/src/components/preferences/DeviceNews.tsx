@@ -41,7 +41,6 @@ export function DeviceNews() {
     <StudioSetting hint={words.newsDeviceHint} name={words.newsDevice}>
       {isKnown ? (
         <Off
-          id="notifications"
           reason={
             isSignedIn && state === "missing" ? missingIn(words) : undefined
           }

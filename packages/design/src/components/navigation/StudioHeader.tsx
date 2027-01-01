@@ -10,7 +10,6 @@ import { PageLink } from "./PageLink";
 import { StudioApps } from "./StudioApps";
 import { StudioMoreLink } from "./StudioMoreLink";
 import { StudioSearchKey } from "./StudioSearchKey";
-import { StudioSearchLine } from "./StudioSearchLine";
 import { StudioSkip } from "./StudioSkip";
 
 /** The first page of an app. It is called Home where the app gives no name. */
@@ -77,12 +76,7 @@ export interface StudioHeaderProps {
   center?: ReactNode;
   /** The app's own keys, such as an editor's tools. */
   actions?: ReactNode;
-  /** The warning sign, there only while something is wrong. */
-  attention?: ReactNode;
-  /**
-   * Opens the search of the app. It has a key of its own, and on a phone it is
-   * behind the app's name.
-   */
+  /** Opens the search of the app, with a key of its own at every width. */
   search?: StudioSearch;
   /** The bell, in an app that people sign in to. */
   news?: ReactNode;
@@ -130,7 +124,6 @@ export function StudioHeader({
           home={home}
           pages={[...links.filter(isMorePage), ...more]}
           renderLink={renderLink}
-          search={search}
         />
         <HeaderLinks
           label={brand.name}
@@ -150,12 +143,10 @@ function Brand({
   home,
   pages,
   renderLink,
-  search,
 }: {
   home: StudioHeaderLink & { name: string };
   pages: readonly StudioMorePage[];
   renderLink: RenderLink;
-  search: StudioSearch | undefined;
 }) {
   return (
     <div className="studio-brand">
@@ -168,18 +159,15 @@ function Brand({
         })}
       </Tooltip>
       <StudioApps current={home.name}>
-        {search || pages.length > 0 ? (
-          <>
-            {search ? <StudioSearchLine {...search} /> : null}
-            {pages.map((page) => (
+        {pages.length > 0
+          ? pages.map((page) => (
               <StudioMoreLink
                 key={page.href}
                 page={page}
                 renderLink={renderLink}
               />
-            ))}
-          </>
-        ) : null}
+            ))
+          : null}
       </StudioApps>
     </div>
   );
@@ -237,7 +225,6 @@ function HeaderLink({
 /** The app's own keys, those that every app has, and the user. */
 function HeaderKeys({
   actions,
-  attention,
   install,
   news,
   settings,
@@ -246,13 +233,12 @@ function HeaderKeys({
   search,
 }: Pick<
   StudioHeaderProps,
-  "actions" | "attention" | "install" | "news" | "settings" | "user"
+  "actions" | "install" | "news" | "settings" | "user"
 > & { renderLink: RenderLink; search: StudioSearch | undefined }) {
   return (
     <div className="studio-header__actions">
       <div className="studio-header__own">{actions}</div>
       <div className="studio-header__group">
-        {attention ? <div className="studio-attention">{attention}</div> : null}
         {search ? <StudioSearchKey {...search} /> : null}
         {news}
         <SettingsKey

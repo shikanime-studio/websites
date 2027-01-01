@@ -1,5 +1,6 @@
 import type { EncodeFailed } from "@shikanime-studio/encoders/errors";
 import type { Scope } from "effect";
+import type { SaidDetails } from "../codec/details/details";
 import type { ExifTagEntry } from "../codec/exif/exif";
 import type { ImageSource } from "../codec/source";
 import type { Look, Pixels } from "../engine/passes/deliver";
@@ -11,22 +12,31 @@ import type { ExportFormat, SettledOptions } from "./formats";
 import type { Channels } from "./pixels";
 import { Effect, Stream } from "effect";
 import {
+  DescriptionTagId,
   resolutionTags,
   rightsTags,
-  writeExif,
 } from "../codec/exif/exif-write";
 import { PictureEncoder } from "../encoder/picture-encoder";
 import { WhiteNits } from "../engine/passes/deliver";
 import { DrawFailed, messageOf } from "../errors";
 import { withAvifNotes } from "./avif-notes";
 import { colorSpaces } from "./color-space";
+import { detailsFor, exifWith, packetWith, tagsWith } from "./export-details";
 import { withGainMap } from "./gain-map";
 import { iccProfile } from "./icc";
-import { exifSegment, profileSegment, withSegments } from "./jpeg";
+import {
+  exifSegment,
+  fitsXmp,
+  profileSegment,
+  withSegments,
+  xmpSegment,
+} from "./jpeg";
+import { withJxlPacket } from "./jxl-notes";
 import { encodeLayers } from "./photoshop";
 import { pickChannels, toBytes, toDepth, toFileBytes } from "./pixels";
 import { encodePng } from "./png";
 import { encodeTiff } from "./tiff";
+import { withWebpNotes } from "./webp-notes";
 
 /** What of the camera's data goes in the file, and what the file adds. */
 export function notesOf(
@@ -35,10 +45,14 @@ export function notesOf(
 ): ExifTagEntry[] {
   const added = resolutionTags(resolution);
   // That of the original says nothing about the new file.
-  const replaced = new Set(added.map(({ tagId }) => tagId));
+  const replaced = new Set([
+    ...added.map(({ tagId }) => tagId),
+    // Cameras put their own name there.
+    DescriptionTagId,
+  ]);
   const kept = tags.filter(
     ({ tagId }) =>
-      (notes === "all" && !replaced.has(tagId)) ||
+      ((notes === "all" || notes === "place") && !replaced.has(tagId)) ||
       (notes === "rights" && rightsTags.has(tagId)),
   );
   return [...kept, ...added];
@@ -51,8 +65,13 @@ export interface Taken {
   readonly hasOpacity: boolean;
   /** For a file with layers, from the lowest. */
   readonly layers?: readonly TakenLayer[] | undefined;
-  /** A packet of XMP, for a TIFF. */
+  /** A packet of XMP. Without one, a file has one for its details. */
   readonly packet?: Uint8Array | undefined;
+  /**
+   * What someone says of the photo, in the place of what its tags do. Without
+   * them, the tags are all there is.
+   */
+  readonly details?: SaidDetails | undefined;
 }
 
 export interface TakenLayer {
@@ -65,6 +84,19 @@ export interface TakenLayer {
     Scope.Scope
   >;
 }
+
+const exifOf = ({ tags, details = {} }: Taken) => exifWith(tags, details);
+
+/** As much of what is known of a photo as its file is to say. */
+const toSay = (taken: Taken, options: SettledOptions): Taken => {
+  const tags = notesOf(taken.tags, options);
+  if (!taken.details) return { ...taken, tags };
+  const details = detailsFor(taken.details, options.notes);
+  return {
+    ...{ ...taken, details, tags: tagsWith(tags, details) },
+    packet: taken.packet ?? packetWith(details),
+  };
+};
 
 const opaque = /jpeg|raf/;
 
@@ -184,7 +216,8 @@ const mapSize = ({ width, height }: Drawing) => ({
   height: Math.ceil(height / 2),
 });
 
-const jpeg: Encode = Effect.fnUntraced(function* (drawing, options, { tags }) {
+const jpeg: Encode = Effect.fnUntraced(function* (drawing, options, taken) {
+  const { packet, details = {} } = taken;
   const { quality, space, range, headroom } = options;
   const encoded = { type: "image/jpeg", quality } as const;
   const look: Look = { ...lookOf(options, "gain"), encoding: "standard" };
@@ -193,11 +226,14 @@ const jpeg: Encode = Effect.fnUntraced(function* (drawing, options, { tags }) {
     bytesOf,
   );
   const segments = [
-    exifSegment(writeExif(tags)),
+    exifSegment(exifOf(taken)),
     profileSegment(iccProfile(colorSpaces[space])),
   ];
   if (range === "standard") {
-    return new Blob([withSegments(photo, segments)], { type: encoded.type });
+    const note = packet && fitsXmp(packet) ? xmpSegment(packet) : null;
+    return new Blob([withSegments(photo, [...segments, note])], {
+      type: encoded.type,
+    });
   }
   const map = yield* Effect.flatMap(
     throughCanvas(
@@ -208,13 +244,27 @@ const jpeg: Encode = Effect.fnUntraced(function* (drawing, options, { tags }) {
     ),
     bytesOf,
   );
-  return new Blob([withGainMap({ photo, map, headroom, segments })], {
+  const describe = (note: Bytes) => packetWith(details, note) ?? note;
+  return new Blob([withGainMap({ photo, map, headroom, segments, describe })], {
     type: encoded.type,
   });
 });
 
-const webp: Encode = (drawing, options) =>
-  throughCanvas(drawing, lookOf(options, "pq"), drawing, options);
+const webp: Encode = Effect.fnUntraced(function* (drawing, options, taken) {
+  const look = lookOf(options, "pq");
+  const { width, height } = drawing;
+  const file = yield* Effect.flatMap(
+    throughCanvas(drawing, look, drawing, options),
+    bytesOf,
+  );
+  const picture = { width, height, hasOpacity: taken.hasOpacity };
+  const notes = { exif: exifOf(taken), packet: taken.packet };
+  return yield* Effect.try({
+    try: () =>
+      new Blob([withWebpNotes(file, picture, notes)], { type: options.type }),
+    catch: failed,
+  });
+});
 
 /** Rows as they are in a file, a few at a time. */
 const fileRows = (
@@ -243,7 +293,8 @@ const png: Encode = (drawing, options, taken) => {
             name: colorSpaces[space].name,
             bytes: iccProfile(colorSpaces[space]),
           },
-    exif: writeExif(taken.tags),
+    exif: exifOf(taken),
+    packet: taken.packet,
     resolution,
   });
 };
@@ -309,10 +360,17 @@ const jxl: Encode = Effect.fnUntraced(function* (drawing, options, taken) {
       transfer: isHigh ? "pq" : curve,
       ...(isHigh && { peakNits: WhiteNits * 2 ** headroom }),
       distance: loss === "none" ? 0 : distanceOf(quality),
-      exif: writeExif(taken.tags),
+      exif: exifOf(taken),
     })
     .pipe(Effect.mapError(refused));
-  return new Blob([file], { type: "image/jxl" });
+  const { packet } = taken;
+  return yield* Effect.try({
+    try: () =>
+      new Blob([packet ? withJxlPacket(file, packet) : file], {
+        type: "image/jxl",
+      }),
+    catch: failed,
+  });
 });
 
 const avif: Encode = Effect.fnUntraced(function* (drawing, options, taken) {
@@ -339,9 +397,10 @@ const avif: Encode = Effect.fnUntraced(function* (drawing, options, taken) {
     })
     .pipe(Effect.mapError(refused));
   const codes = codesOf(options) ?? [1, CurveCodes.standard];
+  const notes = { exif: exifOf(taken), packet: taken.packet };
   return yield* Effect.try({
     try: () =>
-      new Blob([withAvifNotes(file, codes, writeExif(taken.tags))], {
+      new Blob([withAvifNotes(file, codes, notes)], {
         type: "image/avif",
       }),
     catch: failed,
@@ -359,7 +418,7 @@ const encoders: Readonly<Record<ExportFormat, Encode>> = {
 
 /** A drawn photo as a file, which says what its colors are and how it was taken. */
 export const encodeDrawing: Encode = (drawing, options, taken) =>
-  encoders[options.type](drawing, options, {
-    ...taken,
-    tags: notesOf(taken.tags, options),
-  });
+  Effect.flatMap(
+    Effect.try({ try: () => toSay(taken, options), catch: failed }),
+    (said) => encoders[options.type](drawing, options, said),
+  );

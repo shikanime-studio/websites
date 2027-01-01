@@ -4,8 +4,10 @@ import type {
 } from "@astryxdesign/core/Typeahead";
 import type { PlaceType } from "../../lib/place/place";
 import { Typeahead, TypeaheadItem } from "@astryxdesign/core/Typeahead";
+import { Duration } from "effect";
 import { useRef } from "react";
 import { useWords } from "../../i18n/messages";
+import { PAGE_POLICY } from "../../lib/config";
 import { findPlaces } from "../../lib/place/ask-places";
 import { typedPlace } from "../../lib/place/place";
 
@@ -50,10 +52,10 @@ export function PlaceSearch({
   return (
     <div onBlur={keepTyped}>
       <Typeahead
-        debounceMs={350}
+        debounceMs={Duration.toMillis(PAGE_POLICY.placePause)}
         isOptional
         label={t("place.label")}
-        minQueryLength={3}
+        minQueryLength={PAGE_POLICY.placeLetters}
         onChange={(item) => {
           typedRef.current = "";
           onChange(item?.auxiliaryData ?? null);
