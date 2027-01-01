@@ -443,8 +443,16 @@ sequenceDiagram
   last picture that stayed the same and goes on from there, also between the
   edits of one step ("What is remembered" in
   [`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images#what-is-remembered)).
-- On screen, only as many pixels are drawn as the window has. Up close, only the
-  part in view.
+- On screen, only as many pixels are drawn as the photo's place has. Up close,
+  only the part in view.
+- Effects that go by pixels, such as Pixel sort, sharpening and grain, would look
+  stronger there than in the file. So the photo is then drawn at its own size and
+  scaled down ("What a file will show" in
+  [`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images#what-a-file-will-show)).
+  While a slider moves it is drawn the quick way, and right again 150 ms after.
+- The small picture of a photo in the grid is drawn from the same size, so that
+  both look alike. Those of steps, versions and presets go by a photo of at most
+  2048 pixels, which is `finestSmall` in `policy.ts`, as one photo has many.
 - The scopes are counted on the graphics card, for each frame, and only those
   that are shown: in front of a space that is open, or switched on on a phone.
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page

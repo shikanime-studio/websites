@@ -94,6 +94,36 @@ describe("a picture", () => {
   });
 });
 
+describe("the ring of a picture", () => {
+  it("goes all the way round, and on from there", async () => {
+    const turn = 500;
+    const { container } = await render(
+      <>
+        <style>{`:root { --duration-slow-min: ${turn}ms; --duration-medium-min: 0s; --ease-standard: linear; } ${parts}`}</style>
+        <span data-picture="loading" />
+      </>,
+    );
+    const place = container.querySelector("[data-picture]")!;
+    const turning = place
+      .getAnimations({ subtree: true })
+      .find((one) => one.effect?.getTiming().iterations === Infinity)!;
+    turning.pause();
+    const angleAt = (time: number) => {
+      turning.currentTime = time;
+      const { transform } = getComputedStyle(place, "::before");
+      const { a, b } = new DOMMatrix(transform);
+      return Math.atan2(b, a);
+    };
+    const time = fc.double({ min: 0, max: 5 * turn, noNaN: true });
+    await fc.assert(
+      fc.asyncProperty(time, async (time) => {
+        const apart = angleAt(time) - (time / turn) * 2 * Math.PI;
+        expect(Math.cos(apart)).toBeCloseTo(1, 4);
+      }),
+    );
+  });
+});
+
 describe("someone's picture", () => {
   it("has a ring only for an address, and initials if that fails", async () => {
     await fc.assert(
