@@ -120,6 +120,9 @@ Some tags are for modules that don't change how photos look:
 - **Export**: the kinds of file besides JPEG, and the
   [watermark](./export.md#put-a-watermark-on-your-photos). What's off isn't
   offered, and an assistant can't ask for that kind of file.
+- **Panel**: what stands beside your photo, such as
+  [Troubleshooting](./troubleshooting.md#see-what-is-slow-or-went-wrong), which
+  is off until you need it.
 - **Keys**: the [keys of another app](./customize.md#use-the-keys-of-another-app),
   such as Lightroom. One at a time is on, and at first none is.
 - **Assistant**: what an [assistant](./assistant.md) can ask for, such as editing

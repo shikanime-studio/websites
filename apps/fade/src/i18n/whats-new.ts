@@ -46,10 +46,36 @@ import size from "../../whats-new/images/size.webp";
 import smallPictures from "../../whats-new/images/small-pictures.webp";
 import sortie from "../../whats-new/images/sortie.webp";
 import stepLayouts from "../../whats-new/images/step-layouts.webp";
+import troubleshootingModule from "../../whats-new/images/troubleshooting-module.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Troubleshooting is a module",
+        text: "It is off until you need it, and then takes no place. Switch it on in Modules, or press Ctrl K and type its name. It already knows what just went wrong.",
+      },
+      fr: {
+        title: "Dépannage est un module",
+        text: "Il est désactivé tant que vous n'en avez pas besoin, et ne prend alors aucune place. Activez-le dans Modules, ou tapez son nom après Ctrl K. Il sait déjà ce qui vient d'échouer.",
+      },
+      ja: {
+        title: "トラブルシューティングがモジュールに",
+        text: "必要になるまではオフで、場所も取りません。「モジュール」でオンにするか、Ctrl K を押して名前を入力します。直前に起きた問題もわかります。",
+      },
+    },
+    picture: {
+      src: troubleshootingModule,
+      alt: {
+        en: "Troubleshooting in Modules, with its switch on",
+        fr: "Dépannage dans Modules, avec son interrupteur activé",
+        ja: "「モジュール」のトラブルシューティング。スイッチがオンになっている",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

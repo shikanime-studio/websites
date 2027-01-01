@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { makeRecorder } from "./recorder";
-import { noDrag, watchPage, withGap } from "./watch-page";
+import { noDrag, watchErrors, watchPage, withGap } from "./watch-page";
 
 /** Frames come when the test says so. */
 let frame: FrameRequestCallback | null = null;
@@ -57,7 +57,7 @@ it("notes what nobody caught, until it stops listening", async () => {
       const recorder = makeRecorder(sessionStorage, () => 0);
       const before = recorder.record().troubles.length;
       expect(before).toBe(0);
-      const stop = watchPage(recorder);
+      const stop = watchErrors(recorder);
       const fail = (error: Error | null) =>
         window.dispatchEvent(new ErrorEvent("error", { error }));
       fail(new RangeError(message));

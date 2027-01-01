@@ -164,6 +164,24 @@ it("forgets all but what runs when it is cleared", async () => {
   );
 });
 
+it("keeps all but what runs when nobody hears how that goes on", async () => {
+  await fc.assert(
+    fc.property(troubles, drags, names, time, (trouble, drag, name, since) => {
+      const before = run([
+        { _tag: "trouble", trouble },
+        { _tag: "dragged", drag },
+      ]);
+      const after = run([
+        { _tag: "trouble", trouble },
+        { _tag: "dragged", drag },
+        { _tag: "started", id: "one", name, since },
+        { _tag: "left" },
+      ]);
+      expect(after).toEqual(before);
+    }),
+  );
+});
+
 it("has a median that half are over and half are under", async () => {
   await fc.assert(
     fc.property(fc.array(time, { minLength: 1 }), (times) => {
