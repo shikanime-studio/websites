@@ -31,6 +31,4 @@ test("a character is found by its Japanese name, and says where it comes from", 
   await expect(
     window.getByRole("link", { name: "Sample license" }),
   ).toBeVisible();
-  // Nobody sells it.
-  await expect(window.getByText("Request this style")).toHaveCount(0);
 });

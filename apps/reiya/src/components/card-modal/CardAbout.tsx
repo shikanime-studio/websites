@@ -9,7 +9,7 @@ export function CardAbout({ card }: { card: Card }) {
   const from = useArtistName()(card.artist);
 
   return (
-    <div className="flex flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 pt-2 pb-8 md:px-8">
+    <div className="flex flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 pt-6 pb-8 md:px-8">
       <div className="flex flex-col gap-2">
         <p className="text-sm text-secondary">{from}</p>
         <h2 className="studio-heading text-3xl">{card.title}</h2>

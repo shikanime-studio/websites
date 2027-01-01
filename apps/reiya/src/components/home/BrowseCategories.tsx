@@ -3,14 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useCategoryName } from "../../hooks/useCategoryName";
 import { useWords } from "../../i18n/messages";
 
-type Category = Pick<typeof CategorySchema.Type, "icon" | "name">;
-
-/** Shown while the database has no categories yet. */
-const Fallback: readonly Category[] = [
-  { name: "Stickers", icon: "🏷️" },
-  { name: "Prints", icon: "🎨" },
-  { name: "Mugs", icon: "☕" },
-];
+type Category = Pick<typeof CategorySchema.Type, "icon" | "id" | "name">;
 
 /** The kinds of merch, each leading to where it is found. */
 export function BrowseCategories({
@@ -20,7 +13,7 @@ export function BrowseCategories({
 }) {
   const t = useWords();
   const categoryName = useCategoryName();
-  const shown = categories.length > 0 ? categories : Fallback;
+  if (categories.length === 0) return null;
   return (
     <section className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-4">
@@ -33,9 +26,10 @@ export function BrowseCategories({
         </Link>
       </div>
       <div className="flex flex-wrap gap-2">
-        {shown.map((category) => (
+        {categories.map((category) => (
           <Link
-            key={category.name}
+            key={category.id}
+            search={{ category: category.id }}
             to="/explore"
             className="border-border hover:border-primary inline-flex min-h-10 items-center gap-2 border px-3.5 py-2 text-sm transition-colors"
           >

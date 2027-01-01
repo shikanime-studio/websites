@@ -1,8 +1,10 @@
+import type { RenderPlugin } from "../plugin";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { anyColor, anyLevel, applyPlugin } from "../../testings/plugin";
 import { checkPlugins, compareStages, paramsOf, slidersOf } from "../plugin";
 import { builtinPlugins } from "./index";
+import * as made from "./made";
 
 /** The rules every module follows, whatever it does. */
 describe("builtinPlugins", () => {
@@ -91,7 +93,12 @@ describe("builtinPlugins", () => {
     },
   );
 
-  const colorPlugins = builtinPlugins.filter(({ kind }) => kind === "color");
+  // Those that are made have a shader and nothing else, which only a GPU can run.
+  // `packages/effects` has the same tests for them.
+  const isMade = new Set<RenderPlugin>(Object.values(made));
+  const colorPlugins = builtinPlugins.filter(
+    (plugin) => plugin.kind === "color" && !isMade.has(plugin),
+  );
 
   it.each(colorPlugins)(
     "$id leaves any color alone by default",

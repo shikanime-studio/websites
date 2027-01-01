@@ -2,7 +2,7 @@ import type { Database } from "@shikanime-studio/platform";
 import type { ShownPolicy } from "./policy";
 import { readEach } from "@shikanime-studio/foundation/read-each";
 import { desc, eq, sql } from "drizzle-orm";
-import { Effect, Schema } from "effect";
+import { Schema } from "effect";
 import {
   characters,
   characterSeries,
@@ -15,61 +15,18 @@ import {
   sources,
 } from "../schema";
 
-/** Zero when it is not known. */
-const Length = Schema.Finite.pipe(
-  Schema.catchDecoding(() => Effect.succeedSome(0)),
-  Schema.withDecodingDefaultTypeKey(Effect.succeed(0)),
-);
-
-/** D1 returns `images` as text when the row came from a raw SQL seed; rows
- *  written through drizzle come back parsed. Accept both, never trust either. */
-export const normalizeImages = readEach(
-  Schema.Struct({ src: Schema.String, width: Length, height: Length }),
-);
-
-export function getItemsWithMakers(db: Database.Db) {
-  return db
-    .select({
-      id: items.id,
-      name: items.name,
-      price: items.price,
-      images: items.images,
-      maker: {
-        name: makers.name,
-        avatarImageUrl: makers.avatarImageUrl,
-        avatarImageWidth: makers.avatarImageWidth,
-        avatarImageHeight: makers.avatarImageHeight,
-      },
-    })
-    .from(items)
-    .leftJoin(makers, eq(items.makerId, makers.id))
-    .orderBy(desc(items.createdAt));
-}
-
-export function getRecentItems(db: Database.Db, limit = 10) {
-  return db
-    .select({
-      id: items.id,
-      name: items.name,
-      price: items.price,
-      images: items.images,
-      availability: items.availability,
-      maker: {
-        name: makers.name,
-        avatarImageUrl: makers.avatarImageUrl,
-        avatarImageWidth: makers.avatarImageWidth,
-        avatarImageHeight: makers.avatarImageHeight,
-      },
-    })
-    .from(items)
-    .leftJoin(makers, eq(items.makerId, makers.id))
-    .orderBy(desc(items.createdAt))
-    .limit(limit);
-}
-
 export function getAllMakers(db: Database.Db) {
   return db.select().from(makers).orderBy(makers.name);
 }
+
+export const getMaker = (db: Database.Db, id: string) =>
+  db.select().from(makers).where(eq(makers.id, id)).get();
+
+/** The addresses in a list that raw SQL may have written as text. */
+export const readLinks = readEach(Schema.String);
+
+export const getAllItemIds = (db: Database.Db) =>
+  db.select({ id: items.id, updatedAt: items.updatedAt }).from(items);
 
 export function getAllEvents(db: Database.Db) {
   return db.select().from(events).orderBy(desc(events.startsOn));
@@ -182,27 +139,4 @@ export function getEventMakers(db: Database.Db, id: string) {
     .innerJoin(makers, eq(eventMakers.makerId, makers.id))
     .where(eq(eventMakers.eventId, id))
     .orderBy(makers.name);
-}
-
-/** What those who have a booth at an event make. */
-export function getEventItems(db: Database.Db, id: string) {
-  return db
-    .select({
-      id: items.id,
-      name: items.name,
-      price: items.price,
-      images: items.images,
-      makerId: makers.id,
-      maker: {
-        name: makers.name,
-        avatarImageUrl: makers.avatarImageUrl,
-        avatarImageWidth: makers.avatarImageWidth,
-        avatarImageHeight: makers.avatarImageHeight,
-      },
-    })
-    .from(items)
-    .innerJoin(makers, eq(items.makerId, makers.id))
-    .innerJoin(eventMakers, eq(eventMakers.makerId, makers.id))
-    .where(eq(eventMakers.eventId, id))
-    .orderBy(desc(items.createdAt));
 }

@@ -1,11 +1,37 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 import convention from "../../whats-new/images/convention.webp";
+import merch from "../../whats-new/images/merch.webp";
 import planSortie from "../../whats-new/images/plan-sortie.webp";
 import yourSorties from "../../whats-new/images/your-sorties.webp";
 
 /** What changed in Reiya, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Find merch by kind, convention and series",
+        text: "On Explore, choose what you are looking for and leave out what is sold out. Each item and each artist now has a page that you can share.",
+      },
+      fr: {
+        title: "Trouvez des goodies par type, convention et série",
+        text: "Dans Explorer, choisissez ce que vous cherchez et masquez ce qui est épuisé. Chaque article et chaque artiste a maintenant une page à partager.",
+      },
+      ja: {
+        title: "種類、イベント、作品からグッズを探せます",
+        text: "「探す」で条件を選び、売り切れを除くことができます。グッズとアーティストには、共有できるページができました。",
+      },
+    },
+    picture: {
+      src: merch,
+      alt: {
+        en: "Explore, with kinds of merch and filters above the cards",
+        fr: "La page Explorer, avec les types de goodies et les filtres au-dessus des cartes",
+        ja: "グッズの種類と絞り込みがカードの上に並ぶ「探す」のページ",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

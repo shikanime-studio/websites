@@ -7,7 +7,7 @@ import { getOrElse } from "effect/reactivity/AsyncResult";
 import { CalendarDays, Package, Search, Smile, UserRound } from "lucide-react";
 import { useArtistName } from "../../hooks/useArtistName";
 import { useWords } from "../../i18n/messages";
-import { isConventionAddress } from "../../lib/conventions";
+import { opensInWindow } from "../../lib/card";
 import { kindAtoms } from "../../lib/kind-atoms";
 import { KINDS } from "../../lib/kinds";
 
@@ -29,12 +29,12 @@ export function SearchedCards({ children }: SearchedProps) {
     artists: getOrElse(useAtomValue(kindAtoms.artists), () => []),
     characters: getOrElse(useAtomValue(kindAtoms.characters), () => []),
   };
-  /** A convention has a page. The rest opens over what the search shows. */
+  /** A character opens over what the search shows. The rest has a page. */
   const open = ({ href, title }: Card) =>
     void navigate({
-      href: isConventionAddress(href)
-        ? href
-        : `/explore?${new URLSearchParams({ q: title, open: href })}`,
+      href: opensInWindow(href)
+        ? `/explore?${new URLSearchParams({ q: title, open: href })}`
+        : href,
     });
   return children([
     ...KINDS.flatMap((kind) => {

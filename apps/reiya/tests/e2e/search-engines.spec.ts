@@ -2,12 +2,13 @@ import { expect, test } from "@playwright/test";
 import { readHead, testSearch } from "@shikanime-studio/config/search-page";
 
 testSearch({
-  found: ["/", "/explore"],
+  found: ["/", "/explore", "/items/1", "/artists/1"],
   hidden: [
     "/explore?q=anything",
     "/following",
     "/settings",
     "/events/no-such-convention",
+    "/items/no-such-item",
   ],
   sitemap: "/sitemap.xml",
 });

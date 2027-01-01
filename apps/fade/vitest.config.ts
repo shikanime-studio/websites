@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { componentTests } from "@shikanime-studio/config/vitest";
 import { sealedEffects } from "@shikanime-studio/effects/vite";
 import { sealedModules } from "@shikanime-studio/modules/vite";
@@ -5,6 +6,14 @@ import typegpu from "unplugin-typegpu/vite";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  // What Fade's own effects import, for the tests that run one.
+  resolve: {
+    alias: {
+      fade: fileURLToPath(
+        new URL("../../packages/effects/src/fade.ts", import.meta.url),
+      ),
+    },
+  },
   plugins: [sealedEffects(), sealedModules(), typegpu()],
   test: componentTests({
     pages: [

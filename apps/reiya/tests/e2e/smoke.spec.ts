@@ -51,11 +51,12 @@ test("search carries the query into explore", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("an item opens in a window, and Escape puts it away", async ({ page }) => {
+test("a character opens in a window, and Escape puts it away", async ({
+  page,
+}) => {
   await page.goto("/explore");
-  await expect(
-    page.getByRole("tab", { name: "Merch Findings" }),
-  ).toHaveAttribute("aria-selected", "true");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("tab", { name: "Characters" }).click();
 
   const item = page
     .getByRole("tabpanel")
@@ -66,9 +67,6 @@ test("an item opens in a window, and Escape puts it away", async ({ page }) => {
   await item.click();
 
   const window = page.getByRole("dialog", { name: title });
-  await expect(
-    window.getByRole("button", { name: "Request this style" }),
-  ).toBeVisible();
   await expect(window.getByRole("button", { name: "Close" })).toBeVisible();
 
   await page.keyboard.press("Escape");
