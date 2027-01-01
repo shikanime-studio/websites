@@ -15,7 +15,7 @@ import { PhotoGrid } from "../photos/PhotoGrid";
  * that no photo moves away from who is about to press it.
  */
 export function AllPhotos() {
-  const { openPlace } = useWorkspace();
+  const { show } = useWorkspace();
   const { files } = useGallery();
   const [way] = useWay();
   return (
@@ -25,7 +25,7 @@ export function AllPhotos() {
         <MainViewer />
       ) : (
         <div className="relative flex min-h-0 flex-1 flex-col">
-          {way === "grid" && <PhotoGrid onOpen={() => openPlace("edit")} />}
+          {way === "grid" && <PhotoGrid onOpen={() => show("one")} />}
           {way === "one" && <OneByOne />}
           {way === "duel" && <HeadToHead />}
           {way === "several" && <SeveralAtOnce />}

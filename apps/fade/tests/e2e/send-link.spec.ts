@@ -6,7 +6,7 @@ import { developmentSite } from "@shikanime-studio/design/ports";
 import { transferUrl } from "@shikanime-studio/transfert-sdk/transfer";
 import * as fc from "fast-check";
 import { bitmapFile } from "../testings/chart";
-import { enter, openFolder } from "../testings/folder";
+import { enter, openFolder, openOnPhone } from "../testings/folder";
 import { FakeTransfert, linkButton, linkWindow } from "../testings/transfert";
 
 /** Sending photos to anyone with a link, without leaving Fade. */
@@ -193,7 +193,7 @@ test.describe("on the narrowest phone", () => {
   test.use(phone(320));
   test("the window fits, and the photo goes", async ({ page, context }) => {
     await begin(page, context);
-    await page.getByRole("link", { name: "Export", exact: true }).click();
+    await openOnPhone(page, "Export");
     await linkButton(page).click();
     await expect(field(page, "Name")).toBeVisible();
     await expectFitForPhone(page);

@@ -10,7 +10,7 @@ others.
 
 ## Choose the photos
 
-Choose photos in the **Library** or in the row of photos:
+Choose them among all photos, or in the row beside an open one:
 
 - **With ticks:** press the circle in the corner of each photo. Press it again to
   take the photo out. Once one is chosen, a press on any other photo chooses it
@@ -25,8 +25,8 @@ To choose by stars, marks or edits, show only those first. See
 
 ![Two of three photos are chosen, and a bar says so.](./images/several.webp)
 
-A bar says how many are chosen. The arrow keys go from one to the next. In
-**Edit**, a press on a chosen photo shows it large, and all stay chosen.
+A bar says how many are chosen. The arrow keys go from one to the next.
+**Open**, in that bar, shows one of them large, and all stay chosen.
 
 ## Edit them together
 
@@ -40,9 +40,9 @@ While several photos are chosen, each edit goes to all of them:
 
 The crop, healed spots, shaping and versions stay with their own photo.
 
-To undo the last change on all of them at once, press the arrow in the bar. In
-the Library it is behind the three dots. A photo that you edited since is left
-as it is. Each photo also has the change as a version of its own, so you can go
+To undo the last change on all of them at once, press the arrow in the bar. Over
+all photos it is behind the three dots. A photo that you edited since is left as
+it is. Each photo also has the change as a version of its own, so you can go
 back on one of them later.
 
 ## Copy edits from one photo
@@ -57,7 +57,7 @@ The crop, the healed spots and the shaping go along only when you choose them.
 Photos of one shoot can differ in light and colors, because the sun moved or the
 camera chose for itself. Fade can make them look like one of them:
 
-1. In the **Library**, choose the photo that looks right, and then the others.
+1. Choose the photo that looks right, and then the others.
 2. Open **Match colors** beside the photos, or on a phone under **Details**, and
    press **Match other photos**.
 
@@ -80,7 +80,7 @@ each photo:
 1. Open **Modules**, choose the tag **Action**, and add **Gradual edits**. Press
    **Allow and add**.
 2. Edit the first photo of the row and the last one.
-3. In the **Library**, choose them and all photos between, at least three.
+3. Choose them and all photos between, at least three.
 4. Open the menu with the three dots in the bar, and press **Gradual edits**.
 5. Look at the row, with **Before** and **After**. A frame marks the photos that
    stay as they are. Press **Change** when you like it.

@@ -1,5 +1,9 @@
-import { NotKept } from "@shikanime-studio/transfert-sdk/handover";
-import { Effect } from "effect";
+import { Effect, Schema } from "effect";
+
+/** The browser has no room for the files, or lets Transfert keep nothing. */
+export class NotKept extends Schema.TaggedError<NotKept>()("NotKept", {
+  cause: Schema.Defect(),
+}) {}
 
 /**
  * A store of IndexedDB, which can keep the contents of files. It has a database

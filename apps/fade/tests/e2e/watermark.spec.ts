@@ -16,7 +16,6 @@ import {
   openOnPhone,
   openPanel,
   openPlugins,
-  slider,
 } from "../testings/folder";
 
 /** The watermark that exported photos get. */
@@ -37,6 +36,7 @@ const forgetPicker = (page: Page) =>
 
 /** A TIFF of the photo, in which every number can be read. */
 async function exportTiff(page: Page) {
+  await openPanel(page, "Export");
   const [file] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "This device" }).click(),
@@ -131,11 +131,15 @@ test("a logo is in the file where it is on the screen, and can be dragged", asyn
   await expect(onPhoto(page)).toHaveCount(0);
   await kind(page, "Logo").click();
   // No photo leaves without the logo that someone wants.
+  await openPanel(page, "Export");
   await page.getByRole("button", { name: "This device" }).click();
   await expect(page.getByText("has no logo yet")).toBeVisible();
+  await openPanel(page, "Watermark");
   await chooseFile(page, "Choose a picture", flat("logo.bmp", 120, 60, ink));
   await expect(onPhoto(page)).toBeVisible();
-  await slider(page, "Opacity").press("End");
+  // A step has one of that name as well.
+  const mark = page.getByRole("region", { name: "Watermark", exact: true });
+  await mark.getByRole("slider", { name: "Opacity" }).press("End");
 
   const corner = await shownArea(page);
   expect(corner.left).toBeGreaterThan(0.5);
@@ -161,13 +165,13 @@ test("a logo is in the file where it is on the screen, and can be dragged", asyn
   await page.mouse.down();
   await page.mouse.move(photo.x + 20, photo.y + 20, { steps: 5 });
   await page.mouse.up();
+  await openPanel(page, "Watermark");
   await expect(page.getByRole("radio", { name: "Top left" })).toBeChecked();
   const moved = await shownArea(page);
   expect(moved.left).toBeLessThan(0.1);
   expectSame(changedArea(await exportTiff(page), paper)!, moved);
 
   // In a file with layers it is one of them, which can be hidden.
-  await openPanel(page, "Export");
   await page.getByRole("switch", { name: "Layers" }).click();
   const layered = await exportTiff(page);
   const { layers } = await readLayers(layered.bytesOf(37724));

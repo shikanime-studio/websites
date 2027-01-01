@@ -1,6 +1,13 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { enter, fixture, openFolder, photo } from "../testings/folder";
+import {
+  enter,
+  fixture,
+  openFolder,
+  openPhoto,
+  photo,
+  toAllPhotos,
+} from "../testings/folder";
 
 /** Choosing between photos in the Library, by putting them side by side. */
 
@@ -12,10 +19,6 @@ const shots = [
 const files = names.map((name, at) => ({
   ...{ name, bytes: fixture(shots[at]!).bytes },
 }));
-
-/** From the header, or from the bar under the photo on a phone. */
-const openLibrary = (page: Page) =>
-  page.getByRole("link", { name: "Library", exact: true }).click();
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: true });
@@ -50,7 +53,7 @@ for (const [name, use] of Object.entries(windows)) {
     test.use(use);
     test.beforeEach(async ({ page }) => {
       await openFolder(page, files);
-      await openLibrary(page);
+      await toAllPhotos(page);
     });
 
     test("the better of two photos stays and meets the next", async ({
@@ -157,7 +160,7 @@ test("the arrow keys say which of two is better, and nothing else", async ({
   page,
 }) => {
   await openFolder(page, files);
-  await openLibrary(page);
+  await toAllPhotos(page);
   await look(page, "Head to head");
   await expect(better(page, "b.JPG")).toBeVisible();
   await page.keyboard.press("ArrowRight");
@@ -181,7 +184,8 @@ test("a key marks the large photo and goes on, but not in Edit", async ({
   await page.keyboard.press("x");
   await expect(page.getByText("3 of 5")).toBeVisible();
   await expectMarks(page, 1, 1);
-  await page.getByRole("link", { name: "Edit", exact: true }).click();
+  await look(page, "Grid");
+  await openPhoto(page);
   await expect(photo(page, "c.JPG")).toBeVisible();
   await page.keyboard.press("p");
   await expect(photo(page, "c.JPG")).toBeVisible();

@@ -8,24 +8,13 @@ import { fixture, openFolder } from "../testings/folder";
 const { bytes } = fixture("_DSC0385.JPG");
 const files = ["a.JPG", "b.JPG", "c.JPG"].map((name) => ({ name, bytes }));
 
-/** The panels of each place, by their ids. */
-const Panels = {
-  Edit: [
-    ...["versions", "steps", "photos", "tools"],
-    ...["histogram", "waveform", "parade", "vectorscope"],
-    ...["frame", "color", "effects"],
-  ],
-  Export: ["export", "exportTo", "watermark", "versions"],
-  Library: ["project", "sort", "copy", "filter"],
-};
-const cases = fc.oneof(
-  ...(["Edit", "Export", "Library"] as const).map((place) =>
-    fc.record({
-      place: fc.constant(place),
-      id: fc.constantFrom(...Panels[place]),
-    }),
-  ),
-);
+/** The panels, by their ids: those around one photo, and around all. */
+const ForOne = [
+  ...["versions", "steps", "photos", "tools"],
+  ...["histogram", "waveform", "parade", "vectorscope"],
+  ...["frame", "color", "effects", "export", "watermark"],
+];
+const ForAll = ["project", "sort", "copy", "filter"];
 
 /** One panel beside the preview, or under it, and the others folded. */
 const gridWith = (id: string, axis: "row" | "column", size: number) => {
@@ -38,10 +27,7 @@ const gridWith = (id: string, axis: "row" | "column", size: number) => {
       space(["preview"], false),
       { ...space([id], false), size },
       space(
-        [
-          ...[...Panels.Edit, ...Panels.Library],
-          ...["exportTo", "watermark"],
-        ].filter((one) => one !== id),
+        [...ForOne, ...ForAll].filter((one) => one !== id),
         true,
       ),
     ],
@@ -52,7 +38,7 @@ const gridWith = (id: string, axis: "row" | "column", size: number) => {
 async function arrange(page: Page, grid: object) {
   await page.evaluate((stored) => {
     const settings = {
-      grids: { edit: stored, export: stored, library: stored },
+      grids: { edit: stored },
     };
     localStorage.setItem("fade-settings", JSON.stringify(settings));
   }, grid);
@@ -87,12 +73,11 @@ test("whatever the size of a panel, all of it is in there", async ({
 }) => {
   await fc.assert(
     fc.asyncProperty(
-      cases,
+      fc.constantFrom(...ForOne, ...ForAll),
       fc.constantFrom("row" as const, "column" as const),
       fc.integer({ min: 180, max: 600 }),
-      async ({ place, id }, axis, size) => {
+      async (id, axis, size) => {
         await arrange(page, gridWith(id, axis, size));
-        await page.getByRole("link", { name: place, exact: true }).click();
         const panel = page.locator(`[data-panel="${id}"]`);
         await expect(panel.locator("button").nth(1)).toBeVisible();
         // Its tools come a moment later.

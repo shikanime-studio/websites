@@ -5,7 +5,7 @@ import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
 import { FakePlanning } from "@shikanime-studio/foundation/testings/planning";
 import * as fc from "fast-check";
 import { bitmapFile } from "../testings/chart";
-import { enter, openFolder } from "../testings/folder";
+import { enter, openFolder, openOnPhone } from "../testings/folder";
 import { FakeSorties } from "../testings/sorties";
 
 /** Sending photos to everyone on a sortie, without leaving Fade. */
@@ -172,7 +172,7 @@ test.describe("on the narrowest phone", () => {
   test.use(phone(320));
   test("the window fits, and the photo goes", async ({ page, context }) => {
     await begin(page, context);
-    await page.getByRole("link", { name: "Export", exact: true }).click();
+    await openOnPhone(page, "Export");
     await sortieButton(page).click();
     await expect(send(page)).toBeVisible();
     await expectFitForPhone(page);

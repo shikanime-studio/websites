@@ -20,7 +20,7 @@ import { PAGE_POLICY } from "../config";
 import { shownPlaceAtom } from "../photos/zoom-atoms";
 import { pluginsOffAtom } from "../plugins/off-atoms";
 import { keepStorage } from "../projects/place";
-import { workspaceAtom } from "../workspace/workspace-atoms";
+import { isExportingAtom } from "../workspace/workspace-atoms";
 import { readLogo } from "./logo";
 import {
   ChoiceSchema,
@@ -102,9 +102,9 @@ const openedAtom = make((get) =>
   ),
 );
 
-/** What draws it over the photo on screen, which only Export does. */
+/** What draws it over the photo on screen, while the export is there. */
 export const shownWatermarkAtom = make((get) => {
-  if (get(workspaceAtom) !== "export" || !get(wantedAtom)) return null;
+  if (!get(isExportingAtom) || !get(wantedAtom)) return null;
   const draw = AsyncResult.getOrElse(get(openedAtom), () => null);
   const laying = layingOf(get(watermarkChoiceAtom));
   return draw && ((photo: Parameters<typeof draw>[0]) => draw(photo, laying));

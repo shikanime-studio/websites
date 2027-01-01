@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from "./routes/__root";
 import { Route as IndexRouteImport } from "./routes/index";
 import { Route as R404RouteImport } from "./routes/404";
 import { Route as BoitesRouteImport } from "./routes/boites";
-import { Route as HandoverRouteImport } from "./routes/handover";
 import { Route as SettingsRouteImport } from "./routes/settings";
 import { Route as SignInFailedRouteImport } from "./routes/sign-in-failed";
 import { Route as WhatsNewRouteImport } from "./routes/whats-new";
@@ -44,11 +43,6 @@ const R404Route = R404RouteImport.update({
 const BoitesRoute = BoitesRouteImport.update({
   id: "/boites",
   path: "/boites",
-  getParentRoute: () => rootRouteImport,
-} as any);
-const HandoverRoute = HandoverRouteImport.update({
-  id: "/handover",
-  path: "/handover",
   getParentRoute: () => rootRouteImport,
 } as any);
 const SettingsRoute = SettingsRouteImport.update({
@@ -141,7 +135,6 @@ export interface FileRoutesByFullPath {
   "/": typeof IndexRoute;
   "/404": typeof R404Route;
   "/boites": typeof BoitesRoute;
-  "/handover": typeof HandoverRoute;
   "/settings": typeof SettingsRoute;
   "/sign-in-failed": typeof SignInFailedRoute;
   "/whats-new": typeof WhatsNewRoute;
@@ -164,7 +157,6 @@ export interface FileRoutesByTo {
   "/": typeof IndexRoute;
   "/404": typeof R404Route;
   "/boites": typeof BoitesRoute;
-  "/handover": typeof HandoverRoute;
   "/settings": typeof SettingsRoute;
   "/sign-in-failed": typeof SignInFailedRoute;
   "/whats-new": typeof WhatsNewRoute;
@@ -188,7 +180,6 @@ export interface FileRoutesById {
   "/": typeof IndexRoute;
   "/404": typeof R404Route;
   "/boites": typeof BoitesRoute;
-  "/handover": typeof HandoverRoute;
   "/settings": typeof SettingsRoute;
   "/sign-in-failed": typeof SignInFailedRoute;
   "/whats-new": typeof WhatsNewRoute;
@@ -213,7 +204,6 @@ export interface FileRouteTypes {
     | "/"
     | "/404"
     | "/boites"
-    | "/handover"
     | "/settings"
     | "/sign-in-failed"
     | "/whats-new"
@@ -236,7 +226,6 @@ export interface FileRouteTypes {
     | "/"
     | "/404"
     | "/boites"
-    | "/handover"
     | "/settings"
     | "/sign-in-failed"
     | "/whats-new"
@@ -259,7 +248,6 @@ export interface FileRouteTypes {
     | "/"
     | "/404"
     | "/boites"
-    | "/handover"
     | "/settings"
     | "/sign-in-failed"
     | "/whats-new"
@@ -283,7 +271,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   R404Route: typeof R404Route;
   BoitesRoute: typeof BoitesRoute;
-  HandoverRoute: typeof HandoverRoute;
   SettingsRoute: typeof SettingsRoute;
   SignInFailedRoute: typeof SignInFailedRoute;
   WhatsNewRoute: typeof WhatsNewRoute;
@@ -324,13 +311,6 @@ declare module "@tanstack/react-router" {
       path: "/boites";
       fullPath: "/boites";
       preLoaderRoute: typeof BoitesRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/handover": {
-      id: "/handover";
-      path: "/handover";
-      fullPath: "/handover";
-      preLoaderRoute: typeof HandoverRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/settings": {
@@ -459,7 +439,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R404Route: R404Route,
   BoitesRoute: BoitesRoute,
-  HandoverRoute: HandoverRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
   WhatsNewRoute: WhatsNewRoute,

@@ -9,7 +9,6 @@ import { usePerform } from "@shikanime-studio/foundation/outbox-atoms";
 import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { Cause, Effect, Exit, Predicate, Schema } from "effect";
 import { isOfBoites } from "../lib/boites/picking";
-import { dropContents, noteSentAs } from "../lib/handover/handovers";
 import { PhaseEvent } from "../lib/phase";
 import {
   bytesToSend,
@@ -74,14 +73,11 @@ function useSendUsual() {
   return async (
     transfer: SendFilesType,
     files: readonly File[],
-    /** Run once they are kept, just before they go. */
-    beforeSending: () => Promise<void>,
   ): Promise<Sent> => {
     if (!user) return Exit.fail("signedOut");
     const { id } = transfer;
     // Before they are sent, so that closing the page loses nothing.
     const kept = await Effect.runPromiseExit(keepFiles(id, user.id, files));
-    await beforeSending();
     const exit = Exit.isSuccess(kept)
       ? await perform(transfer)
       : await sendNow({ transfer, files });
@@ -89,16 +85,6 @@ function useSendUsual() {
     return exit;
   };
 }
-
-/** Notes for the app that handed the files over what became of them. */
-const notesFor = (handover: string | null) => ({
-  sentAs: (id: string | null) =>
-    Effect.runPromise(
-      handover === null ? Effect.void : noteSentAs(handover, id),
-    ),
-  sent: () =>
-    Effect.runPromise(handover === null ? Effect.void : dropContents(handover)),
-});
 
 /** Puts files behind a link: now, or as soon as there is a connection. */
 export function useSendFiles() {
@@ -109,8 +95,6 @@ export function useSendFiles() {
     files: readonly ChosenFile[],
     details: Details,
     recipients: readonly string[],
-    /** What another app handed over, when the files are from it. */
-    handover: string | null,
   ): Promise<PhaseEvent> => {
     const id = randomTransferId();
     const transferOf = (chosen: readonly ChosenFile[]) =>
@@ -121,7 +105,6 @@ export function useSendFiles() {
         ...(recipients.length > 0 ? { recipients, language } : {}),
       });
     const mine = files.filter(isFile);
-    const note = notesFor(handover);
     const isLarge = bytesToSend(files) > MAX_UPLOAD_SIZE;
     const transfer = transferOf(files);
     if (!isLarge && !canBeSent(transfer)) return failed;
@@ -130,16 +113,12 @@ export function useSendFiles() {
           ...{ id, files: mine },
           transferOf: (entries) => transferOf(inPlaceOf(files, entries)),
         })
-      : // Before as well: the app may ask what became of it at any time.
-        await sendUsual(transfer, mine, () => note.sentAs(id));
+      : await sendUsual(transfer, mine);
     if (Exit.isFailure(exit)) {
-      await note.sentAs(null);
       const reason = problemOf(Cause.squash(exit.cause));
       const needsBoites = isLarge && reason === "notAllowed";
       return PhaseEvent.Fail({ reason: needsBoites ? "needsBoites" : reason });
     }
-    if (isLarge) await note.sentAs(id);
-    await note.sent();
     if (exit.value === "waiting") return PhaseEvent.Wait();
     const access = details.password === null ? "link" : "password";
     return PhaseEvent.LinkReady({ id, access });

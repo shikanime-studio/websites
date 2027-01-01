@@ -46,11 +46,6 @@ function RootComponent() {
   const isReceiving = useRouterState({
     select: ({ location }) => location.pathname.startsWith("/t/"),
   });
-  // Another app opens it, and nobody sees it.
-  const isOutOfSight = useRouterState({
-    select: ({ location }) => location.pathname === "/handover",
-  });
-  if (isOutOfSight) return <Outlet />;
   return (
     <StudioRoot
       catalogs={catalogs}

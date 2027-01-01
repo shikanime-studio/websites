@@ -11,18 +11,22 @@ import { drawnPicture } from "../testings/drawn-pictures";
 import { FakeDrive } from "../testings/drive";
 import {
   addStep,
+  allPhotos,
   changeStep,
   enter,
   fixture,
   groupTab,
   openFolder,
   openPanel,
+  openPhoto,
   openPlugins,
+  pageTab,
   photo,
   picture,
   press,
   settled,
   slider,
+  takeLayout,
   unopened,
 } from "../testings/folder";
 import { openModule } from "../testings/live";
@@ -89,7 +93,7 @@ test("the window", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await settled(page, dancer.name);
   const marked = [
-    page.getByRole("banner").getByRole("link", { name: "Library" }),
+    page.getByRole("banner").getByRole("link", { name: "Photos" }),
     page.getByRole("group", { name: /^Photo/ }).first(),
     panel(page, "Photos"),
     panel(page, "Steps"),
@@ -139,35 +143,26 @@ test("two photos head to head", async ({ page }) => {
   await shoot(Guide, page, "head-to-head");
 });
 
-test("the library", async ({ page }) => {
+test("all photos", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await enter(page, "Library");
-  await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
+  await expect(allPhotos(page)).toBeVisible();
   await page.waitForTimeout(1500);
   await shoot(Guide, page, "library");
 
-  await button(page, "Layouts").click();
-  const layouts = page.getByRole("dialog", { name: "Layouts" });
-  await layouts.getByText("Sorting", { exact: true }).click();
-  await expect(layouts).toHaveCount(0);
+  await takeLayout(page, "Choosing");
   await rest(page);
   await page.waitForTimeout(1500);
   await shoot(Guide, page, "library-panels");
-  await button(page, "Layouts").click();
-  await layouts.getByText("Fade's own", { exact: true }).click();
-  await expect(layouts).toHaveCount(0);
+  await takeLayout(page, "Fade's own");
   await rest(page);
   await page.waitForTimeout(1500);
 
-  await page
-    .getByRole("group", { name: "All photos" })
-    .getByRole("checkbox")
-    .first()
-    .click();
+  await allPhotos(page).getByRole("checkbox").first().click();
   await page.getByRole("checkbox", { name: `Choose ${vampire.name}` }).click();
   await rest(page);
   await shoot(Guide, page, "several", [
-    page.getByRole("group", { name: "All photos" }),
+    allPhotos(page),
     page.getByRole("group", { name: "Chosen photos" }),
   ]);
 });
@@ -225,26 +220,18 @@ test("a phone", async ({ page }) => {
     );
     await button(page, "Create project").click();
     await unopened(page).first().click();
-    await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
+    await expect(allPhotos(page)).toBeVisible();
   }).toPass({ timeout: 120_000 });
   const shots = [];
-  await page
-    .getByRole("navigation", { name: "Fade on a phone" })
-    .getByRole("link", { name: "Edit" })
-    .click();
+  await openPhoto(page);
   await button(page, "Color").click();
   await settled(page, dancer.name);
   shots.push(await page.screenshot());
-  await page
-    .getByRole("navigation", { name: "Fade on a phone" })
-    .getByRole("link", { name: "Library" })
-    .click();
+  await pageTab(page, "Photos").click();
   await page.waitForTimeout(1500);
   shots.push(await page.screenshot());
-  await page
-    .getByRole("navigation", { name: "Fade on a phone" })
-    .getByRole("link", { name: "Export" })
-    .click();
+  await openPhoto(page);
+  await button(page, "Export").click();
   await page.waitForTimeout(800);
   shots.push(await page.screenshot());
   await saveBeside("phone", shots);
@@ -450,12 +437,11 @@ test("the export", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await settled(page, dancer.name);
   await enter(page, "Export");
-  await expect(slider(page, "Exposure")).toHaveCount(0);
   await rest(page);
   await page.waitForTimeout(800);
   await shoot(Guide, page, "export", [
+    panel(page, "Preview"),
     panel(page, "Export"),
-    panel(page, "Versions"),
   ]);
 });
 
@@ -492,7 +478,7 @@ test("the search", async ({ page }) => {
   await save(Guide, "search", await page.screenshot());
 });
 
-test("a photo in Edit", async ({ page }) => {
+test("a photo that is open", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await settled(page, dancer.name);
   await expect(groupTab(page, "Color")).toBeVisible();

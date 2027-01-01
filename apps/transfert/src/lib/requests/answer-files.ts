@@ -15,12 +15,7 @@ import { Effect, Match } from "effect";
 /** Everything that can keep files from who asked for them. */
 export type AnswerFailure =
   | RequestGone
-  | Exclude<
-      SendFailure,
-      {
-        readonly _tag: "NotKept" | "NotSignedIn" | "TransfertAway";
-      }
-    >;
+  | Exclude<SendFailure, { readonly _tag: "NotSignedIn" }>;
 type OwnFailure = Extract<
   AnswerFailure,
   { readonly _tag: "LinkGone" | "NoRoom" | "RequestGone" | "TooFast" }

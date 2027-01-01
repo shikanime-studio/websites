@@ -25,7 +25,7 @@ The names differ a little from model to model.
 ## Start a shoot
 
 1. Sign in to your account at the top right of Fade.
-2. In the **Library**, press **Add photos** and then **Connect a camera**. For a
+2. Over all photos, press **Add photos** and then **Connect a camera**. For a
    new shoot, press **New project** and choose **Connect a camera** there.
 3. Copy the command that Fade shows, and run it in a terminal. It needs
    [Nix](https://nixos.org/download/). Leave the terminal open.
@@ -41,8 +41,8 @@ after you refresh the page.
 
 ## Look at the photos as they come
 
-Each new photo opens by itself, so leave **Edit** open to see it large. When you
-go to another photo, or choose several, Fade stays there. Go back to the newest
+Each new photo opens by itself, so leave one open to see it large. When you go
+to another photo, or choose several, Fade stays there. Go back to the newest
 one, and the next photos open by themselves again.
 
 ## Where your photos are

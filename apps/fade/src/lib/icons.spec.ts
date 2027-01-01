@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   LayerIcons,
   ownToolIds,
-  PlaceIcons,
   SomeModuleIcon,
   toolIcon,
   WorkspaceIcons,
@@ -27,7 +26,6 @@ describe("icons", () => {
     const all = [
       ...tools.map(toolIcon),
       ...Object.values(WorkspaceIcons),
-      PlaceIcons.edit,
       ...Object.values(ofSteps),
     ];
     expect(new Set(all).size).toBe(all.length);

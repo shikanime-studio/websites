@@ -6,7 +6,13 @@ import { goOffline } from "@shikanime-studio/config/offline-tests";
 import * as fc from "fast-check";
 import { takeModel } from "../testings/browser-model";
 import { FakeDrive } from "../testings/drive";
-import { enter, fixture, openAsk, openFolder } from "../testings/folder";
+import {
+  enter,
+  fixture,
+  openAsk,
+  openFolder,
+  openOnPhone,
+} from "../testings/folder";
 import { playSignIn } from "../testings/provider";
 import { FakeStudio } from "../testings/studio";
 
@@ -79,7 +85,8 @@ for (const [device, viewport] of [
       context,
     }) => {
       await openFolder(page, [camera]);
-      await page.getByRole("link", { name: "Export", exact: true }).click();
+      if (device === "phone") await openOnPhone(page, "Export");
+      else await enter(page, "Export");
       const sent = ["A Transfert link", "A sortie"].map((name) =>
         button(page, name),
       );

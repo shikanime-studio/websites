@@ -1,7 +1,9 @@
+import type { Middle } from "../../lib/workspace/middle-address";
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { placesAtom } from "../../lib/plugins/plugin-atoms";
+import { askedMiddle, middleAt } from "../../lib/workspace/middle-address";
 import {
   addressOf,
   isWorkspace,
@@ -11,35 +13,47 @@ import {
 import { useIsPhone } from "../useIsPhone";
 
 /**
- * The workspace in the address, so that a refresh and the back button keep to
- * it. Without one a phone shows only the photos, and any other window has Edit.
+ * What the address says of the page, so that a refresh and the back button keep
+ * to it: the workspace, and whether the middle has all photos or one. Without a
+ * workspace a phone shows only the photos. Any other window has all of them.
  */
 export function useWorkspace() {
-  const { workspace: address } = useSearch({ from: "/project/{-$project}" });
+  const { workspace: address, photos } = useSearch({
+    from: "/project/{-$project}",
+  });
   const places = useAtomValue(placesAtom);
   const navigate = useNavigate();
   const isPhone = useIsPhone();
   const place = placeAt(address, places);
+  const middle = middleAt(address, photos);
 
-  const go = (workspace: string | undefined, details?: "open") => {
+  const go = (
+    workspace: string | undefined,
+    next: Middle,
+    details?: "open",
+  ) => {
     void navigate({
       to: ".",
       search: (prev: Record<string, unknown>) => ({
         ...prev,
-        ...{ workspace, details },
+        ...{ workspace, details, photos: askedMiddle(workspace, next) },
       }),
     });
   };
-  const openPlace = (next: string) => go(addressOf(next));
-  /** On a phone, the tools of the Library are in its details. */
-  const open = (next: Workspace | undefined) =>
-    go(next, isPhone && next === "library" ? "open" : undefined);
+  /** Another place, around the same photos. */
+  const openPlace = (next: string) => go(addressOf(next), middle);
+  /** A phone has the tools under one photo, but for those of all of them. */
+  const open = (next: Workspace | undefined) => {
+    if (!isPhone) return go(next, middle);
+    return next === "library" ? go(next, "all", "open") : go(next, "one");
+  };
+  const show = (next: Middle) =>
+    // A phone goes back to where one came from, with no tools open.
+    go(next === "all" ? addressOf(place) : address, next);
 
   return {
     workspace: isWorkspace(address) ? address : undefined,
-    place,
-    open,
-    openPlace,
+    ...{ place, middle, open, openPlace, show },
   };
 }
 
