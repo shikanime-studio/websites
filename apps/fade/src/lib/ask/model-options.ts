@@ -5,7 +5,7 @@ import type { Answerer } from "./ask-model";
 import { OwnKey } from "@shikanime-studio/harness";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { make } from "effect/reactivity/Atom";
-import { keptAtom, modelsAtom } from "./accounts";
+import { choiceOf, keptAtom, modelsAtom } from "./accounts";
 
 /** The models that one can choose from, as a list to pick in. */
 
@@ -76,8 +76,9 @@ export function optionsOf(
   const provided = lists.map((list): SelectorSection => ({
     type: "section",
     title: OwnKey.providers[list.provider].name,
-    options: shownOf(list, chosen).map(({ id, name, isFree = false }) => {
-      const choice = { provider: list.provider, model: id, name };
+    options: shownOf(list, chosen).map((listed) => {
+      const { name, isFree = false } = listed;
+      const choice = choiceOf(list.provider, listed);
       choices.set(nameOf(choice), choice);
       return {
         ...{ value: nameOf(choice), label: name },

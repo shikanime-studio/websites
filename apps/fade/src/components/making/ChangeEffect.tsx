@@ -49,6 +49,7 @@ export function ChangeEffect({ module, subject, search }: ChangeEffectProps) {
               onStop={stop}
             />
             <State answering={answering} now={making.now} />
+            {answering.otherModel}
           </>
         )}
       </WithModel>
@@ -66,7 +67,7 @@ function State({ now, answering }: { now: Now; answering: Answering }) {
     if (ending === "cutShort") return t("making.cutShort");
     if (ending !== "done") return t(`ask.ended.${ending}`);
     // What it says of itself may be wrong, so what it did is said by Fade.
-    return `${t("ask.nothing")} ${said}`.trim();
+    return `${t("making.nothing")} ${said}`.trim();
   };
   return (
     <div aria-label={t("ask.result")} role="status">

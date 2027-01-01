@@ -1,5 +1,5 @@
 import type { Message, Turn } from "../model";
-import type { Description } from "../tool";
+import type { Description, Picture } from "../tool";
 import { Option, Schema } from "effect";
 
 /**
@@ -13,6 +13,7 @@ export const MostCalls = 4;
 export interface Prompt {
   readonly role: "system" | "user" | "assistant";
   readonly content: string;
+  readonly pictures: ReadonlyArray<Picture>;
 }
 
 /** The part of a JSON Schema that is worth saying in few words. */
@@ -57,16 +58,21 @@ const systemOf = ({ instructions, tools }: Turn): string =>
 const promptOf = (message: Message): Prompt => {
   switch (message._tag) {
     case "Asked":
-      return { role: "user", content: message.text };
+      return {
+        ...{ role: "user", content: message.text },
+        pictures: message.pictures ?? [],
+      };
     case "Replied":
       return {
         role: "assistant",
         content: JSON.stringify({ calls: message.calls, say: message.text }),
+        pictures: [],
       };
     case "Answered":
       return {
         role: "user",
         content: `${message.tool} ${message.outcome === "done" ? "answers" : "refused"}: ${message.text}`,
+        pictures: message.pictures ?? [],
       };
   }
 };
@@ -74,7 +80,7 @@ const promptOf = (message: Message): Prompt => {
 /** What to say first, and what then waits for an answer. */
 export function promptsOf(turn: Turn): {
   readonly before: ReadonlyArray<Prompt>;
-  readonly last: string;
+  readonly last: Prompt;
 } {
   const prompts: Array<Prompt> = [];
   for (const prompt of turn.messages.map(promptOf)) {
@@ -82,15 +88,19 @@ export function promptsOf(turn: Turn): {
     // Several tools answer one reply, and are one message to the model.
     if (previous?.role === "user" && prompt.role === "user") {
       const content = `${previous.content}\n${prompt.content}`;
-      prompts.splice(-1, 1, { role: "user", content });
+      const pictures = [...previous.pictures, ...prompt.pictures];
+      prompts.splice(-1, 1, { role: "user", content, pictures });
     } else {
       prompts.push(prompt);
     }
   }
   const last = prompts.at(-1)?.role === "user" ? prompts.pop() : undefined;
   return {
-    before: [{ role: "system", content: systemOf(turn) }, ...prompts],
-    last: last?.content ?? "Go on.",
+    before: [
+      { role: "system", content: systemOf(turn), pictures: [] },
+      ...prompts,
+    ],
+    last: last ?? { role: "user", content: "Go on.", pictures: [] },
   };
 }
 

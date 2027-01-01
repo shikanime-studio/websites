@@ -1,5 +1,4 @@
 import type { SiteOfApp, ToolApp } from "./apps";
-import type { ToolDefinition } from "./apps/inputs";
 import type { AppBridge } from "./bridge";
 import type { Answer, ToldTool } from "./messages";
 import {
@@ -8,16 +7,16 @@ import {
   Equal,
   Layer,
   Option,
-  Record,
   Result,
   Schema,
   Stream,
   SubscriptionRef,
 } from "effect";
-import { McpProtocol, McpSchema, McpServer, Tool } from "effect/ai";
+import { McpProtocol, McpSchema, McpServer } from "effect/ai";
 import { Base64 } from "effect/encoding";
 import { appNames, apps } from "./apps";
 import { Bridge } from "./bridge";
+import { inputSchemaOf } from "./input-schema";
 import { nameOf } from "./names";
 import { showCode } from "./pairing";
 
@@ -45,29 +44,6 @@ export interface Setting {
 
 const howToConnect = (app: ToolApp, { code, siteOfApp }: Setting) =>
   `${apps[app].title} is not connected. Ask the user to open ${siteOfApp(app)}${apps[app].settings}?section=assistant in a browser on this computer, and to enter this code there: ${showCode(code)}. The page has to stay open. Then try again.`;
-
-const readProperties = Schema.decodeUnknownSync(
-  Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.Unknown)),
-);
-
-/** Without fields, a schema also takes a list, which is no input for a tool. */
-function inputSchemaOf(
-  { input }: ToolDefinition,
-  items: Readonly<Record<string, object>> = {},
-) {
-  if (Object.keys(input.fields).length === 0) {
-    return { type: "object", additionalProperties: false };
-  }
-  const schema = Tool.getJsonSchemaFromSchema(input);
-  const properties = Record.map(
-    readProperties(schema.properties),
-    (property, name) => {
-      const own = items[name];
-      return own ? { ...property, items: own } : property;
-    },
-  );
-  return { ...schema, properties };
-}
 
 const failed = (text: string) =>
   new McpSchema.CallToolResult({

@@ -100,8 +100,8 @@ on that is under
   [open them on another device](./other-devices.md) of yours,
   [send them with a link](./export.md#send-photos-with-a-link) or
   [connect an assistant](./assistant.md). If you
-  [ask for an edit](./ask.md) through a provider, your
-  words and where the sliders are go to the provider, and the photo does not.
+  [ask for an edit](./ask.md) through a provider, your words and edits go to the
+  provider, and your photos only once you allow it.
   If you [have a part filled](./edit-photos.md#fill-a-part), that part
   and what is around it go to OpenRouter.
 - **Signing in is optional.** It shows your name and picture, and is needed for

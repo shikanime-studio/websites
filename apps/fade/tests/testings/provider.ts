@@ -1,4 +1,4 @@
-import type { BrowserContext } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import type { Answer } from "./browser-model";
 import { createHash } from "node:crypto";
 
@@ -21,9 +21,9 @@ const signIns = {
     give: "/api/v1/auth/keys",
     given: (key: string) => ({ key }),
     list: "/api/v1/models/user",
-    model: (name: string) => ({
+    model: (name: string, takes: ReadonlyArray<string>) => ({
       ...{ id: `some/${idOf(name)}`, name, supported_parameters: ["tools"] },
-      architecture: { output_modalities: ["text"] },
+      architecture: { input_modalities: takes, output_modalities: ["text"] },
       pricing: { prompt: "0", completion: "0" },
     }),
   },
@@ -34,8 +34,9 @@ const signIns = {
     give: "/oauth/token",
     given: (key: string) => ({ access_token: key }),
     list: "/v1/models",
-    model: (name: string) => ({
+    model: (name: string, takes: ReadonlyArray<string>) => ({
       id: `some/${name}`,
+      architecture: { input_modalities: takes },
       providers: [{ status: "live", supports_tools: true }],
     }),
   },
@@ -104,6 +105,7 @@ export async function playSignIn(
     code,
     answers,
     models = ["Some model"],
+    takes = ["text"],
     returns = "agreed",
     pictures,
   }: {
@@ -112,6 +114,8 @@ export async function playSignIn(
     answers: ReadonlyArray<Answer>;
     /** None when the provider does not say which it has. */
     models?: ReadonlyArray<string>;
+    /** What can be sent to them: "text", and "image" for those that see. */
+    takes?: ReadonlyArray<string>;
     /** How the person comes back. */
     returns?: "agreed" | "access_denied" | "server_error";
     /** The models that make pictures, and how they make them. */
@@ -165,7 +169,7 @@ export async function playSignIn(
     if (url.pathname === at.list) {
       return route.fulfill({
         ...{ status: models.length > 0 ? 200 : 503, headers: cors },
-        json: { data: models.map((name) => at.model(name)) },
+        json: { data: models.map((name) => at.model(name, takes)) },
       });
     }
     const pictured =
@@ -198,4 +202,20 @@ export async function playSignIn(
     });
   });
   return sent;
+}
+
+export const signIn = (page: Page, provider: SignInName) =>
+  page.getByRole("link", { name: `Sign in with ${provider}` });
+
+/** Presses the button, and gives the window that it opened. */
+export async function pressed(page: Page, provider: SignInName) {
+  const opened = page.waitForEvent("popup");
+  await signIn(page, provider).click();
+  return opened;
+}
+
+/** Signs in, after which the window is gone. */
+export async function signedIn(page: Page, provider: SignInName) {
+  const other = await pressed(page, provider);
+  if (!other.isClosed()) await other.waitForEvent("close");
 }

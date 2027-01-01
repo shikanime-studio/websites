@@ -1,0 +1,121 @@
+import type { Ended, Exchange, Part } from "../../lib/ask/chat";
+import {
+  ChatMessage,
+  ChatMessageBubble,
+  ChatSystemMessage,
+} from "@astryxdesign/core/Chat";
+import { Spinner } from "@astryxdesign/core/Spinner";
+import { Text } from "@astryxdesign/core/Text";
+import { Thumbnail } from "@astryxdesign/core/Thumbnail";
+import { useAtomValue } from "@effect/atom-react";
+import { useWords } from "../../i18n/messages";
+import { addressOf } from "../../lib/ask/added-pictures";
+import { wantsToLookAtom } from "../../lib/ask/looking";
+import { AskStep } from "./AskStep";
+import { AskUndo } from "./AskUndo";
+
+const keyOf = (part: Part) =>
+  part._tag === "Words" ? `words-${part.message}` : `step-${part.id}`;
+
+/** With its own lines, and a long word cut rather than the chat widened. */
+const SaidWords = ({ text }: { text: string }) => (
+  <div className="break-words whitespace-pre-wrap">
+    <Text>{text}</Text>
+  </div>
+);
+
+interface AskExchangeProps {
+  exchange: Exchange;
+  /** Whether the assistant knows nothing of what stands above. */
+  isForgotten: boolean;
+}
+
+/** What the person said, and what the assistant said and did then. */
+export function AskExchange({ exchange, isForgotten }: AskExchangeProps) {
+  const t = useWords();
+  return (
+    <>
+      {isForgotten && exchange.talk !== "" && (
+        <ChatSystemMessage variant="divider">
+          {t("ask.forgotten")}
+        </ChatSystemMessage>
+      )}
+      <Asked exchange={exchange} />
+      <ChatMessage sender="assistant">
+        <ChatMessageBubble variant="ghost">
+          <div className="flex flex-col items-start gap-1">
+            {exchange.parts.map((part) => (
+              <PartOf key={keyOf(part)} exchange={exchange} part={part} />
+            ))}
+            {exchange._tag === "Working" ? (
+              <WorkingOnIt />
+            ) : (
+              <HowItEnded ended={exchange} />
+            )}
+          </div>
+        </ChatMessageBubble>
+      </ChatMessage>
+    </>
+  );
+}
+
+function Asked({ exchange: { text, added } }: { exchange: Exchange }) {
+  return (
+    <ChatMessage sender="user">
+      <ChatMessageBubble>
+        <div className="flex flex-col gap-2">
+          {added.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {added.map(({ id, name, picture }) => (
+                <Thumbnail key={id} label={name} src={addressOf(picture)} />
+              ))}
+            </div>
+          )}
+          <SaidWords text={text} />
+        </div>
+      </ChatMessageBubble>
+    </ChatMessage>
+  );
+}
+
+function PartOf({ part, exchange }: { part: Part; exchange: Exchange }) {
+  if (part._tag === "Words") return <SaidWords text={part.text.trim()} />;
+  // The model tries again by itself after a step that was refused.
+  if (part.state === "refused") return null;
+  return <AskStep photo={exchange.photo} step={part} />;
+}
+
+function WorkingOnIt() {
+  const t = useWords();
+  // Then it is the person's turn.
+  const isWaiting = useAtomValue(wantsToLookAtom) !== null;
+  return (
+    <div className="flex items-center gap-2" role="status">
+      {!isWaiting && (
+        <>
+          <Spinner size="sm" />
+          <Text type="supporting">{t("ask.working")}</Text>
+        </>
+      )}
+    </div>
+  );
+}
+
+function HowItEnded({ ended }: { ended: Ended }) {
+  const t = useWords();
+  const { ending, touched } = ended;
+  const isSame = touched.length === 0;
+  return (
+    <>
+      <div role="status">
+        <Text type="supporting">
+          {/* What it says of itself may be wrong, so Fade says what it did. */}
+          {ending === "done"
+            ? isSame && t("ask.nothing")
+            : t(`ask.ended.${ending}`)}
+        </Text>
+      </div>
+      {!isSame && <AskUndo ended={ended} />}
+    </>
+  );
+}
