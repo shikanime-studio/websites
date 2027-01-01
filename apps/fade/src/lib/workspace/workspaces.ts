@@ -22,7 +22,7 @@ export type Workspace = (typeof Workspaces)[number];
 export const isWorkspace = Schema.is(Schema.Literals(Workspaces));
 
 /** The place that Fade comes with. Plugins can add more, see `places.ts`. */
-const OwnPlace = "edit";
+export const OwnPlace = "edit";
 
 /** What Edit holds, as groups of tools under each other. */
 export const EditGroups = [
@@ -121,5 +121,5 @@ export const hasSteps = (workspace: string | undefined): boolean =>
   workspace === OwnPlace || (isEditGroup(workspace) && workspace !== "frame");
 
 /** Whether the tools of a group are for the photo, whatever step is chosen. */
-export const isForPhoto = (group: string): boolean =>
+export const isForPhoto = (group: string | undefined): boolean =>
   group === "frame" || group === "retouch";

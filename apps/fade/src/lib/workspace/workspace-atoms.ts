@@ -8,6 +8,7 @@ import {
 } from "../edits/edits-atoms";
 import { pluginIdsAtom } from "../plugins/plugin-atoms";
 import { retouchActionAtom } from "../retouch/retouch-atoms";
+import { isForPhoto, OwnPlace } from "./workspaces";
 
 /** What changes the meaning of a finger or a click on the photo. */
 export const FrameToolSchema = Schema.Literals(["crop", "heal", "reshape"]);
@@ -38,16 +39,12 @@ const currentAtom = keepAlive(make<string | undefined>(undefined));
 
 /**
  * The workspace or the place on screen, as the address says; none while a phone
- * shows only the photo. The tools of Frame are put away on the way out.
+ * shows only the photo. The tools of Crop and Repair are put away on the way out.
  */
 export const workspaceAtom = writable(
   (get) => get(currentAtom),
   (ctx, workspace: string | undefined) => {
-    if (
-      workspace !== "frame" &&
-      workspace !== "retouch" &&
-      workspace !== "edit"
-    )
+    if (workspace !== OwnPlace && !isForPhoto(workspace))
       ctx.set(frameToolAtom, null);
     ctx.set(currentAtom, workspace);
   },
