@@ -1,27 +1,19 @@
 import { StudioLeavingLink } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
-import shrine from "../../assets/scenes/gate.webp?w=960;1920&format=avif;webp&withoutEnlargement&as=picture";
 import { useWords } from "../../i18n/messages";
 import { game, source } from "../../lib/addresses";
-import { Scene } from "../pictures/Scene";
-import { Torii } from "./Torii";
+import { PlaceChoice } from "./PlaceChoice";
+import { PlaceWindows } from "./PlaceWindows";
 
-/** Scrolling walks through the gate, where the browser can do that. */
+/** What the game is, beside a round window onto one of its places. */
 export function Gate() {
   const words = useWords();
   return (
     <section className="gate">
       <div className="view">
-        <Scene
-          className="land"
-          isFirst
-          picture={shrine}
-          sizes="(orientation: portrait) 180vh, 100vw"
-        />
-        <div className="dusk" />
-        <Torii />
+        <PlaceWindows />
         <div className="words">
-          <h1 className="written">{game}</h1>
+          <h1>{game}</h1>
           <p className="lede">{words["gate.lede"]}</p>
           <p className="ways">
             <RouterLink className="key" href="#duel">
@@ -30,9 +22,10 @@ export function Gate() {
             <StudioLeavingLink className="quiet-link" href={source}>
               {words.code}
             </StudioLeavingLink>
-            <span>{words["gate.state"]}</span>
           </p>
+          <p className="state">{words["gate.state"]}</p>
         </div>
+        <PlaceChoice />
       </div>
       <p className="premise">{words["gate.premise"]}</p>
     </section>

@@ -29,7 +29,7 @@ pnpm build
 ## Change the words
 
 They are in `src/i18n/messages.ts`, in every language. The class `written` gives
-a name the font of the brush.
+a name the font of the headings.
 
 The styles of each part are in `src/assets/parts`, under the class of that part.
 
@@ -37,7 +37,8 @@ The styles of each part are in `src/assets/parts`, under the class of that part.
 
 The pictures in `src/assets/scenes` are the game's own screen, without its bars,
 at 1920 by 1080. Take new ones from the game when its look changes, and save
-them as WebP. The board of the duel is drawn over `duel.webp`, so its place is
+them as WebP. Those of the places are brighter than in the game, as on a clear
+day. The board of the duel is drawn over `duel.webp`, so its place is
 in `board` and `middle` of `src/lib/duel.ts`.
 
 Hakurei is a fan work. Follow the
@@ -49,10 +50,10 @@ page.
 
 | Path                       | What it holds                                 |
 | -------------------------- | --------------------------------------------- |
-| `src/components/gate/`     | the torii that one walks through              |
+| `src/components/gate/`     | the round window, and the choice of a place   |
 | `src/components/cards/`    | the four cards without a name                 |
 | `src/components/duel/`     | the turn to play                              |
-| `src/components/land/`     | the picture scroll of the regions             |
+| `src/components/land/`     | the row of regions                            |
 | `src/components/story/`    | the chapters                                  |
 | `src/components/terms/`    | what the game promises                        |
 | `src/components/closing/`  | the state of the game, and the notices        |

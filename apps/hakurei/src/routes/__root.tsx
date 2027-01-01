@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import brush from "@fontsource/yuji-boku/files/yuji-boku-latin-400-normal.woff2?url";
-import title from "@fontsource/zen-antique/files/zen-antique-latin-400-normal.woff2?url";
+import title from "@fontsource/kaisei-tokumin/files/kaisei-tokumin-latin-800-normal.woff2?url";
 import { StudioWrittenHead } from "@shikanime-studio/design";
 import { preloadFont } from "@shikanime-studio/design/fonts";
 import { hiddenPage } from "@shikanime-studio/design/search/page-tags";
@@ -24,7 +23,7 @@ export const Route = createRootRoute({
       css: appCss,
       meta: [hiddenPage],
       links: [
-        ...[brush, title].map(preloadFont),
+        preloadFont(title),
         { rel: "sitemap", href: "/sitemap-index.xml" },
       ],
     }),
@@ -52,7 +51,16 @@ function RootDocument({ children }: { children: ReactNode }) {
     >
       <head>
         {/* Before that of the other apps, as a browser takes the first. */}
-        <meta content="#120d24" name="theme-color" />
+        <meta
+          content="#f7fafc"
+          media="(prefers-color-scheme: light)"
+          name="theme-color"
+        />
+        <meta
+          content="#121b29"
+          media="(prefers-color-scheme: dark)"
+          name="theme-color"
+        />
         <StudioWrittenHead
           name={game}
           page={hakurei.has(path) ? path : undefined}
