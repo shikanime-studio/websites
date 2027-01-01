@@ -74,13 +74,12 @@ const closed = (opened: Window) =>
  * For another app to get its own permission: `url` is the page of its window
  * there. It can't tell this page that it is done, which looks whether it closed.
  */
-export const windowOf = (url: string) => ({
-  openAtom: fn(() =>
-    Effect.flatMap(opening(url), (opened) =>
-      Effect.raceFirst(comeBack(url), closed(opened)),
-    ),
-  ),
-});
+export const windowOf = (url: string) => {
+  const open = Effect.flatMap(opening(url), (opened) =>
+    Effect.raceFirst(comeBack(url), closed(opened)),
+  );
+  return { open, openAtom: fn(() => open) };
+};
 
 const tellAndClose = (page: string) =>
   Effect.sync(() => {

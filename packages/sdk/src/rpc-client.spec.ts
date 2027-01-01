@@ -4,7 +4,7 @@ import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import { Rpc, RpcGroup } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { studioRpc } from "./rpc-client";
+import { onePerSite, studioRpc } from "./rpc-client";
 import { answerRpc } from "./rpc-server";
 
 const group = RpcGroup.make(Rpc.make("where", { success: Schema.String }));
@@ -49,4 +49,18 @@ describe("the clients on one page", () => {
       { numRuns: 10 },
     );
   });
+});
+
+it("makes what talks to a site once for each", async () => {
+  await fc.assert(
+    fc.property(fc.array(fc.string()), (sites) => {
+      const made: string[] = [];
+      const of = onePerSite((site) => {
+        made.push(site);
+        return { site };
+      });
+      for (const site of sites) expect(of(site)).toBe(of(site));
+      expect(made).toEqual([...new Set(sites)]);
+    }),
+  );
 });

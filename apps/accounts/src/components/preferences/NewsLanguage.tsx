@@ -2,13 +2,16 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { sectionInAddress } from "@shikanime-studio/design/settings";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import {
+  EmailNewsKeys,
+  newsPlacesAt,
+} from "@shikanime-studio/foundation/news/places";
 import { useSearch } from "@tanstack/react-router";
 import { Effect, Fiber, Schema } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
-import { emailNewsAtom, EmailNewsKeys } from "../../lib/atoms";
+import { SITE } from "../../lib/config";
 import { readThisDevice } from "../../lib/push/this-device";
-import { Client } from "../../rpc/client";
 
 const isNewsOpen = Schema.is(
   Schema.Struct({ [sectionInAddress]: Schema.Literal("notifications") }),
@@ -35,10 +38,9 @@ export function NewsLanguage() {
 /** When it fails they keep the one before, and the next visit tries again. */
 function EmailLanguage() {
   const page = useLanguage();
-  const chosen = getOrElse(useAtomValue(emailNewsAtom), () => null);
-  const set = useAtomSet(Client.mutation("setEmailNews"), {
-    mode: "promiseExit",
-  });
+  const { emailAtom, setEmailAtom } = newsPlacesAt(SITE);
+  const chosen = getOrElse(useAtomValue(emailAtom), () => null);
+  const set = useAtomSet(setEmailAtom, { mode: "promiseExit" });
   const isOn = chosen?.state === "on";
   const language = chosen?.language;
   useEffect(() => {
