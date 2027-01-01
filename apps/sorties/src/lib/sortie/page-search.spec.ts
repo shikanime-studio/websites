@@ -31,6 +31,19 @@ describe("readPageSearch", () => {
     );
   });
 
+  it("opens one of the files only while the files are shown", async () => {
+    const files = fc.string({ minLength: 1 });
+    const place = fc.integer({ min: 1, max: 50 }).map(String);
+    const stray = fc.constantFrom("0", "-1", "1.5", "last", 1, null);
+    await fc.assert(
+      fc.property(files, place, stray, (files, file, stray) => {
+        expect(readPageSearch({ files, file })).toEqual({ files, file });
+        expect(readPageSearch({ files, file: stray })).toEqual({ files });
+        expect(readPageSearch({ file })).toEqual({});
+      }),
+    );
+  });
+
   it("knows no day that the calendar does not have", async () => {
     await fc.assert(
       fc.property(
