@@ -1,3 +1,4 @@
+import type { SaidDetails } from "../codec/details/details";
 import type { LensProfile } from "../codec/sensor/lens-profile";
 import type { ImageSource } from "../codec/source";
 import type {
@@ -58,6 +59,8 @@ export type DrawnExport = ExportOptions &
     readonly named?: NamedSteps | undefined;
     /** A packet of XMP to put in a TIFF. */
     readonly packet?: Uint8Array | undefined;
+    /** What someone says of the photo, to have in the file. */
+    readonly details?: SaidDetails | undefined;
     readonly watermark?: Watermark | undefined;
   };
 
