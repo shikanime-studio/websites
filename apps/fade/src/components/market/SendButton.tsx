@@ -38,6 +38,7 @@ function useSending() {
         SharesTooMany: "market.tooMany",
         SharedModuleNotFound: "market.notYours",
         SharedModuleStopped: "market.isStopped",
+        UnfitPictures: "market.unfitPictures",
         UnfitSettings: "market.unfit",
       },
     );

@@ -51,44 +51,20 @@ describe("moveBytes", () => {
       from: fc.nat(source.length - 1),
       to: fc.nat(source.length - 1),
       length: fc.nat(source.length),
+      chunk: fc.integer({ min: 1, max: 300 }),
     }),
   );
 
-  it("does what `copyWithin` does in memory", async () => {
+  it("does what `copyWithin` does, however much it copies at once", async () => {
     await fc.assert(
-      fc.property(move, ({ source, from, to, length }) => {
+      fc.property(move, ({ source, from, to, length, chunk }) => {
         const size = Math.min(length, source.length - Math.max(from, to));
         const store = createMemoryStore(source);
-        moveBytes(store, from, to, size);
+        moveBytes(store, from, to, size, { chunk });
         expect(contents(store)).toEqual(
           new Uint8Array(source).copyWithin(to, from, from + size),
         );
       }),
-    );
-  });
-
-  it("does so over the size it copies at once, in both directions", async () => {
-    const Chunk = 1024 * 1024;
-    const source = Uint8Array.from(
-      { length: 2.5 * Chunk },
-      (_, i) => (i * 7) % 251,
-    );
-    await fc.assert(
-      fc.property(fc.nat(Chunk), fc.nat(Chunk), (from, to) => {
-        const size = source.length - Math.max(from, to);
-        const store = createMemoryStore(source);
-        moveBytes(store, from, to, size);
-        const expected = new Uint8Array(source).copyWithin(
-          to,
-          from,
-          from + size,
-        );
-        // Comparing megabytes with a matcher would take seconds.
-        expect(contents(store).every((byte, i) => byte === expected[i])).toBe(
-          true,
-        );
-      }),
-      { numRuns: 5 },
     );
   });
 });

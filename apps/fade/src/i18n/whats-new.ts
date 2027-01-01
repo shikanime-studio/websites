@@ -12,6 +12,7 @@ import library from "../../guide/images/library.webp";
 import modules from "../../guide/images/modules.webp";
 import newProject from "../../guide/images/new-project.webp";
 import phone from "../../guide/images/phone.webp";
+import pictureEffect from "../../guide/images/picture-effect.webp";
 import presetSliders from "../../guide/images/preset-sliders.webp";
 import removed from "../../guide/images/removed.webp";
 import retouchPeople from "../../guide/images/retouch-people.webp";
@@ -36,6 +37,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Put paper, dust or a light leak over your photos",
+        text: "In Effects, press Add effect, then From a picture, and choose the picture. Your photo has it at once. Choose how it goes over the photo, and how strong. You can share the effect, and its picture goes along.",
+      },
+      fr: {
+        title: "Posez du papier, de la poussière ou une fuite de lumière",
+        text: "Dans Effets, appuyez sur « Ajouter un effet », puis « À partir d'une image », et choisissez l'image. Elle est tout de suite sur votre photo. Choisissez comment elle s'y pose, et sa force. Vous pouvez partager l'effet, et son image part avec lui.",
+      },
+      ja: {
+        title: "紙、ほこり、光漏れを写真に重ねる",
+        text: "「エフェクト」で「エフェクトを追加」を押し、「画像から」で画像を選びます。すぐに写真に重なります。重ね方と強さは変えられます。エフェクトを共有すると、画像もいっしょに届きます。",
+      },
+    },
+    picture: {
+      src: pictureEffect,
+      alt: {
+        en: "A photo with an orange light leak at its top, and the effect with its picture and sliders",
+        fr: "Une photo avec une fuite de lumière orange en haut, et l'effet avec son image et ses curseurs",
+        ja: "上からオレンジ色の光が漏れている写真と、画像とスライダーのあるエフェクト",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

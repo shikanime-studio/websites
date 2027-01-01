@@ -1,11 +1,12 @@
 import type { TgpuRoot } from "typegpu";
 import type { Graph } from "../graph/graph";
 import type { Size } from "../passes/framing";
-import type { PassInput, PassPlugin, WorkingTexture } from "../plugin";
+import type { PassInput, PassPlugin, Picture, WorkingTexture } from "../plugin";
 import type { PassesPlan, PassStep } from "./effect-passes";
 import { Schema } from "effect";
 import { d } from "typegpu";
 import { overlaysOf } from "../graph/graph";
+import { MostPictures, PictureIdSchema } from "../graph/picture-id";
 import {
   isActive,
   ParamName,
@@ -22,6 +23,9 @@ import {
   paramsSchemaOf,
   passesLayoutOf,
   passInShader,
+  pictureInShader,
+  picturesLayoutOf,
+  samplerLayout,
 } from "./effect-layout";
 import {
   drawsOf,
@@ -95,6 +99,12 @@ const PassesSchema = Schema.Record(
   }),
 ).check(Schema.isMaxProperties(MostPasses));
 
+/** The pictures that an effect draws with, by what is in them. */
+const PicturesSchema = Schema.Record(
+  Name,
+  Schema.Struct({ id: PictureIdSchema }),
+).check(Schema.isMaxProperties(MostPictures));
+
 /** What an effect says of itself. */
 export const EffectDeclarationSchema = Schema.Struct({
   id: Name,
@@ -107,6 +117,7 @@ export const EffectDeclarationSchema = Schema.Struct({
   sliders: SlidersSchema,
   reach: Schema.optionalKey(ReachSchema),
   passes: Schema.optionalKey(PassesSchema),
+  pictures: Schema.optionalKey(PicturesSchema),
 }).check(
   Schema.makeFilter(
     ({ sliders, reach, passes = {} }) =>
@@ -198,6 +209,13 @@ function createDrawings(root: TgpuRoot, { width, height }: Size) {
   };
 }
 
+/** How many groups there are after the first. That of passes can be empty. */
+const groupsAfter = ({
+  passNames,
+  pictures,
+}: Readonly<Record<"passNames" | "pictures", readonly unknown[]>>): number =>
+  pictures.length > 0 ? 3 : passNames.length > 0 ? 1 : 0;
+
 /** The shaders of an effect, and the places that they read from. */
 function createShaders(root: TgpuRoot, effect: AddedEffect) {
   const { device } = root;
@@ -205,13 +223,17 @@ function createShaders(root: TgpuRoot, effect: AddedEffect) {
   const plan = planOf(effect);
   const steps = stepsOf(plan);
   const passNames = plan.passes.map(({ name }) => name);
+  const pictures = Object.entries(effect.declaration.pictures ?? {});
   const layout = effectLayoutOf(names);
   const passesLayout = passesLayoutOf(passNames);
+  const picturesLayout = picturesLayoutOf(pictures.map(([name]) => name));
   // With places of our own, a shader that asks for others does not start.
   const pipelineLayout = device.createPipelineLayout({
     bindGroupLayouts: [
       root.unwrap(layout),
-      ...(passNames.length === 0 ? [] : [root.unwrap(passesLayout)]),
+      ...[passesLayout, picturesLayout, samplerLayout]
+        .slice(0, groupsAfter({ passNames, pictures }))
+        .map((one) => root.unwrap(one)),
     ],
   });
   // However often it draws, a pixel takes no longer than that of one pass may.
@@ -229,7 +251,10 @@ function createShaders(root: TgpuRoot, effect: AddedEffect) {
       .filter(({ name }) => steps.some((step) => step.name === name))
       .map(({ name, code }) => [name, pipelineOf(code)]),
   );
-  return { names, steps, passNames, layout, passesLayout, last, pipelines };
+  return {
+    ...{ names, steps, passNames, pictures, last, pipelines },
+    ...{ layout, passesLayout, picturesLayout },
+  };
 }
 type Shaders = ReturnType<typeof createShaders>;
 
@@ -265,11 +290,36 @@ const paramsInShader = (
     names.map((name) => [paramInShader(name), values[name] ?? 0]),
   );
 
-/** Runs one shader over the whole picture. */
-function createRunner(
+type PictureOf = (id: string) => Picture | null;
+
+/** The pictures of an effect, which are all there when it draws. */
+function createPictureGroups(
   root: TgpuRoot,
-  { names, passNames, layout, passesLayout }: Shaders,
+  { pictures, picturesLayout }: Shaders,
 ) {
+  const smooth = root.createSampler({
+    ...{ magFilter: "linear", minFilter: "linear", mipmapFilter: "linear" },
+    ...{ addressModeU: "mirror-repeat", addressModeV: "mirror-repeat" },
+  });
+  return {
+    smooth: root.createBindGroup(samplerLayout, { smooth }),
+    of: (pictureOf: PictureOf) =>
+      root.createBindGroup(
+        picturesLayout,
+        Object.fromEntries(
+          pictures.flatMap(([name, { id }]) => {
+            const picture = pictureOf(id);
+            return picture ? [[pictureInShader(name), picture.view]] : [];
+          }),
+        ),
+      ),
+  };
+}
+
+/** Runs one shader over the whole picture. */
+function createRunner(root: TgpuRoot, shaders: Shaders) {
+  const { names, passNames, layout, passesLayout } = shaders;
+  const pictureGroups = createPictureGroups(root, shaders);
   const drawing = root.createBuffer(DrawingSchema).$usage("uniform");
   const params = root.createBuffer(paramsSchemaOf(names)).$usage("uniform");
 
@@ -294,7 +344,7 @@ function createRunner(
     });
 
   const run = (
-    { input, frame, origin, photo, ...size }: EffectPass,
+    { input, frame, origin, photo, pictureOf, ...size }: EffectPass,
     kept: Kept,
     pipeline: GPUComputePipeline,
     target: WorkingTexture,
@@ -305,10 +355,15 @@ function createRunner(
       origin: d.vec2f(origin.x, origin.y),
       ...{ unit: unitOf(photo), round },
     });
-    const passes =
-      passNames.length === 0 ? [] : [root.unwrap(passesGroup(input, kept))];
-    const groups = [root.unwrap(groupOf(input, target)), ...passes];
-    dispatch(root, pipeline, groups, size);
+    // Only as many as the shader has.
+    const others = [
+      () => passesGroup(input, kept),
+      () => pictureGroups.of(pictureOf),
+      () => pictureGroups.smooth,
+    ].slice(0, groupsAfter(shaders));
+    const groups = [groupOf(input, target), ...others.map((make) => make())];
+    const raw = groups.map((group) => root.unwrap(group));
+    dispatch(root, pipeline, raw, size);
   };
 
   return {
@@ -320,10 +375,15 @@ function createRunner(
 
 const createPass = (effect: AddedEffect) => (root: TgpuRoot) => {
   const shaders = createShaders(root, effect);
-  const { steps, last, pipelines } = shaders;
+  const { steps, pictures, last, pipelines } = shaders;
   const { run, setParams } = createRunner(root, shaders);
 
   return (pass: EffectPass) => {
+    if (pictures.some(([, { id }]) => pass.pictureOf(id) === null)) {
+      // Without its picture, an effect leaves the photo as it is.
+      pass.output.copyFrom(pass.input);
+      return;
+    }
     setParams(pass.params);
     const drawings = createDrawings(root, pass);
     const kept = new Map<string, WorkingTexture>();
@@ -346,18 +406,27 @@ const createPass = (effect: AddedEffect) => (root: TgpuRoot) => {
   };
 };
 
+/** Ids of the pictures that an effect draws with, each once. */
+export const picturesOf = ({
+  declaration: { pictures = {} },
+}: Pick<AddedEffect, "declaration">): readonly string[] => [
+  ...new Set(Object.values(pictures).map(({ id }) => id)),
+];
+
 /** An added effect as the engine knows all others. */
 export function toRenderPlugin(effect: AddedEffect): PassPlugin {
-  const { reach, sliders, passes = {}, ...declaration } = effect.declaration;
+  const { declaration } = effect;
+  const { reach, sliders, passes = {}, ...said } = declaration;
   const plan = planOf(effect);
   const isKnown = furthest(plan, (name) => {
     const far = name === null ? reach : passes[name]?.reach;
     return far === undefined ? undefined : 0;
   });
   return {
-    ...declaration,
+    ...said,
     params: sliders,
     kind: "pass",
+    pictures: picturesOf(effect),
     // Without it, all of the photo.
     ...(isKnown !== undefined && {
       reach: ({ params, photo }) => {

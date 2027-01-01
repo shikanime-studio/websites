@@ -5,11 +5,14 @@ import {
   paramInShader,
   passesLayoutOf,
   passInShader,
+  pictureInShader,
+  picturesLayoutOf,
+  samplerLayout,
 } from "@shikanime-studio/images/effect-layout";
 import tgpu, { d, std } from "typegpu";
 
-export type PhotoPixel = PhotoEffect<string, string>["pixel"];
-export type PassPixel = Pass<string, string>["pixel"];
+export type PhotoPixel = PhotoEffect<string, string, string>["pixel"];
+export type PassPixel = Pass<string, string, string>["pixel"];
 
 /** What draws a pixel of the photo, or four numbers for a pass. */
 export type Drawn =
@@ -20,6 +23,7 @@ export type Drawn =
 export interface Named {
   readonly sliders: readonly string[];
   readonly passes: readonly string[];
+  readonly pictures: readonly string[];
 }
 
 export interface Shader {
@@ -39,6 +43,7 @@ export const brightness = (color: d.v3f): number => {
 
 type Layout = ReturnType<typeof effectLayoutOf>;
 type PassesLayout = ReturnType<typeof passesLayoutOf>;
+type PicturesLayout = ReturnType<typeof picturesLayoutOf>;
 
 /** An object that asks `get` for each of these names, when it is read. */
 const readLate = (names: readonly string[], get: (name: string) => unknown) =>
@@ -76,6 +81,38 @@ const passReaders = (layout: Layout, passesLayout: PassesLayout) => {
       const place = d.vec2i(std.floor(at.sub(layout.$.drawing.origin)));
       const inside = std.clamp(place, d.vec2i(0), last);
       return std.textureLoad(pass.drawing, inside, 0);
+    };
+  };
+  return readerOf;
+};
+
+/** Reads the pictures of the effect, by their names. */
+const pictureReaders = (layout: Layout, picturesLayout: PicturesLayout) => {
+  const readerOf = (name: string) => {
+    const picture = {
+      get drawing() {
+        return picturesLayout.$[pictureInShader(name)]!;
+      },
+    };
+    return (at: d.v2f): d.v4f => {
+      "use gpu";
+      const size = d.vec2f(std.textureDimensions(picture.drawing, 0));
+      const photo = layout.$.drawing.size;
+      // It stands or lies as the photo does.
+      const isTurned = (size.x - size.y) * (photo.x - photo.y) < 0;
+      const covering = std.select(size, size.yx, isTurned);
+      // How many pixels of the photo one of the picture covers.
+      const scale = std.max(photo.x / covering.x, photo.y / covering.y);
+      const from = at.sub(photo.mul(0.5));
+      const turned = std.select(from, d.vec2f(from.y, -from.x), isTurned);
+      const place = turned.div(size.mul(scale)).add(0.5);
+      const smaller = std.max(0, -std.log2(scale));
+      return std.textureSampleLevel(
+        picture.drawing,
+        samplerLayout.$.smooth,
+        place,
+        smaller,
+      );
     };
   };
   return readerOf;
@@ -133,8 +170,12 @@ const mainsWith = (layout: Layout) => ({
 export function shaderOf(drawn: Drawn, named: Named): Shader {
   const layout = effectLayoutOf(named.sliders);
   const readerOf = passReaders(layout, passesLayoutOf(named.passes));
+  const pictureOf = pictureReaders(layout, picturesLayoutOf(named.pictures));
   const reads = new Set<string>();
   const readers = new Map(named.passes.map((name) => [name, readerOf(name)]));
+  const pictures = new Map(
+    named.pictures.map((name) => [name, pictureOf(name)]),
+  );
   const tools = {
     sliders: readLate(
       named.sliders,
@@ -146,6 +187,7 @@ export function shaderOf(drawn: Drawn, named: Named): Shader {
       reads.add(name);
       return readers.get(name);
     }),
+    pictures: readLate(named.pictures, (name) => pictures.get(name)),
     brightness,
   };
   const mainOf = mainsWith(layout);

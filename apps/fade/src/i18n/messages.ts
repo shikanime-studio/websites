@@ -6,6 +6,7 @@ import { explainMessages } from "./explain-messages";
 import { makingMessages } from "./making-messages";
 import { marketMessages } from "./market-messages";
 import { moduleMessages } from "./module-messages";
+import { pictureEffectMessages } from "./picture-effect-messages";
 import { watermarkMessages } from "./watermark-messages";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
@@ -16,6 +17,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...watermarkMessages.en,
     ...marketMessages.en,
     ...makingMessages.en,
+    ...pictureEffectMessages.en,
     ...explainMessages.en,
     guide: "Guide",
     "app.description": "A photo editor that keeps your photos on your device",
@@ -1365,6 +1367,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...watermarkMessages.fr,
     ...marketMessages.fr,
     ...makingMessages.fr,
+    ...pictureEffectMessages.fr,
     ...explainMessages.fr,
     guide: "Guide",
     "app.description":
@@ -2753,6 +2756,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...watermarkMessages.ja,
     ...marketMessages.ja,
     ...makingMessages.ja,
+    ...pictureEffectMessages.ja,
     ...explainMessages.ja,
     guide: "ガイド",
     "app.description":

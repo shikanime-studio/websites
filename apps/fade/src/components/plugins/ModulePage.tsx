@@ -10,6 +10,7 @@ import { useWords } from "../../i18n/messages";
 import { subjectOf } from "../../lib/making/drafts";
 import { triedOf } from "../../lib/plugins/modules";
 import { searchOf } from "../../lib/workspace/workspaces";
+import { EffectPicture } from "../effects/EffectPicture";
 import { ChangeEffect } from "../making/ChangeEffect";
 import { ModuleAbout } from "./ModuleAbout";
 import { ModuleFrame } from "./ModuleFrame";
@@ -75,6 +76,7 @@ function Shown({ shown, asked, isUnreviewed }: ShownProps) {
         <div className="flex flex-col gap-4">
           {isUnreviewed && <p className="m-0">{t("market.unreviewedWhy")}</p>}
           <ModuleAbout asked={asked} shown={shown} />
+          {module._tag === "effect" && <EffectPicture effect={module.effect} />}
           {tried && (
             <TrySliders
               tool={module._tag === "tool" ? module : undefined}

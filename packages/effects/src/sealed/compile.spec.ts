@@ -1,6 +1,10 @@
 import type { Slider } from "../slider";
 import type { Answer } from "./answer";
-import { EffectDeclarationSchema, ParamName } from "@shikanime-studio/images";
+import {
+  EffectDeclarationSchema,
+  MostPictures,
+  ParamName,
+} from "@shikanime-studio/images";
 import { anyPassesPlan } from "@shikanime-studio/images/testings/added-effect";
 import { Schema } from "effect";
 import * as fc from "fast-check";
@@ -117,6 +121,35 @@ describe("compile", () => {
         });
       }),
       { numRuns: 20 },
+    );
+  });
+
+  it("reads each picture from a place of its own, by its name", async () => {
+    const id = fc.stringMatching(/^[0-9a-f]{32}$/);
+    const pictures = fc.dictionary(
+      names.map(([name]) => name!),
+      id.map((id) => ({ id })),
+      { minKeys: 1, maxKeys: MostPictures },
+    );
+    await fc.assert(
+      fc.property(pictures, (pictures) => {
+        const names = Object.keys(pictures);
+        const answer = compile(`import { d, PhotoEffect } from "fade";
+          export default PhotoEffect.make({
+            id: "mine", label: "Mine", sliders: ${JSON.stringify({ slider })},
+            pictures: ${JSON.stringify(pictures)},
+            pixel: ({ pictures }) => (at) => {
+              "use gpu";
+              return d.vec3f()${names.map((name) => `.add(pictures.${name}(at).xyz)`).join("")};
+            },
+          });`);
+        const code = shaderIn(answer);
+        for (const name of names) {
+          expect(code).toContain(`var picture_${name}: texture_2d<f32>`);
+        }
+        expect(answer.declaration).toMatchObject({ pictures });
+      }),
+      { numRuns: 25 },
     );
   });
 

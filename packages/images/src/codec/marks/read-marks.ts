@@ -1,9 +1,11 @@
 import type { UnreadablePhoto, XmpDamaged } from "../../errors";
+import type { NotesLimits } from "../../usual";
 import type { ImageSource } from "../source";
 import type { JpegNotes } from "./jpeg-notes";
 import type { Marks } from "./marks";
 import { Effect, Result } from "effect";
 import { NotesDamaged } from "../../errors";
+import { usualNotes } from "../../usual";
 import { DateTimeOriginalTagId, ExifDataView } from "../exif/exif";
 import { readPreview } from "../preview";
 import { readBytes } from "../source";
@@ -16,11 +18,6 @@ import { decodeXmp } from "./xmp";
  * Finds the marks in a photo and beside it, and reads no more than it needs. A
  * photo whose notes don't fit together says nothing.
  */
-
-/** Notes come before the picture, most often within this many bytes. */
-const FirstRead = 128 * 1024;
-/** Some cameras put a second small picture among the notes. */
-const MostRead = 32 * 1024 * 1024;
 
 const TakenPattern = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)$/;
 
@@ -69,8 +66,9 @@ export function marksOfJpeg({
 
 const inJpeg = Effect.fnUntraced(function* (
   file: Blob,
+  { first, most }: NotesLimits,
 ): Effect.fn.Return<Noted, MarksFailure> {
-  for (let size = FirstRead; ; size *= 4) {
+  for (let size = first; ; size *= 4) {
     const bytes = yield* readBytes(file.slice(0, size));
     const notes = yield* Effect.fromResult(notesOfJpeg(new Uint8Array(bytes)));
     if (notes) {
@@ -78,7 +76,7 @@ const inJpeg = Effect.fnUntraced(function* (
       const takenAt = takenAtOf(notes);
       return { marks, ...(takenAt !== undefined && { takenAt }) };
     }
-    if (size >= file.size || size >= MostRead) {
+    if (size >= file.size || size >= most) {
       return yield* new NotesDamaged({ reason: "Its notes don't end" });
     }
   }
@@ -97,16 +95,18 @@ export interface Noted {
 /** What is noted inside of a photo. Nothing where Fade can't look into it. */
 export const readNoted = (
   source: ImageSource,
+  limits: NotesLimits = usualNotes,
 ): Effect.Effect<Noted, MarksFailure> =>
   source.mimeType === "image/jpeg" || source.mimeType === Fuji
     ? // A camera writes the stars it was given into the JPEG of its RAW.
-      Effect.flatMap(readPreview(source), inJpeg)
+      Effect.flatMap(readPreview(source), (file) => inJpeg(file, limits))
     : Effect.succeed({ marks: {} });
 
 export const readMarks = (
   source: ImageSource,
+  limits?: NotesLimits,
 ): Effect.Effect<Marks, MarksFailure> =>
-  Effect.map(readNoted(source), ({ marks }) => marks);
+  Effect.map(readNoted(source, limits), ({ marks }) => marks);
 
 /** The marks in the TIFF beside a photo. */
 export const readSidecarMarks = (

@@ -5,6 +5,7 @@
 
 export * as EditAction from "./edit-action";
 export * as PhotoEffect from "./photo-effect";
+export * as Picture from "./picture";
 export * as Slider from "./slider";
 /** Types and functions of shaders, from TypeGPU. */
 export { d, std } from "typegpu";

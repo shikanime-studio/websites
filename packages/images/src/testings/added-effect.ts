@@ -9,6 +9,7 @@ import {
   mostKept,
   MostPasses,
 } from "../engine/added/effect-passes";
+import { MostPictures } from "../engine/graph/picture-id";
 import { Stages } from "../engine/plugin";
 
 const number = fc.integer({ min: -1e6, max: 1e6 }).map((n) => n / 100);
@@ -36,6 +37,19 @@ const anySlider = fc
     ...{ min: range[0]!, default: range[1]!, max: range[2]! },
   }));
 
+/** What pictures are called: hexadecimal numbers. */
+export const anyPictureId = fc
+  .array(fc.constantFrom(..."0123456789abcdef"), {
+    ...{ minLength: 32, maxLength: 32 },
+  })
+  .map((digits) => digits.join(""));
+
+const anyPictures = fc.dictionary(
+  anyName,
+  fc.record({ id: anyPictureId }, { noNullPrototype: true }),
+  { maxKeys: MostPictures, noNullPrototype: true },
+);
+
 /** Anything that an effect can say of itself. */
 export const anyDeclaration = fc
   .dictionary(anyName, anySlider, { minKeys: 1, maxKeys: 6 })
@@ -50,6 +64,7 @@ export const anyDeclaration = fc
           number.map(Math.abs),
           fc.constantFrom(...Object.keys(sliders)),
         ),
+        pictures: anyPictures,
       },
       { requiredKeys: ["id", "label", "sliders"] },
     ),

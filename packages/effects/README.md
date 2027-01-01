@@ -85,7 +85,36 @@ export default PhotoEffect.make({
   needs 3 drawings at once at most, as each is as large as the photo.
   Fade says which of these is broken.
 
-An effect can't use a picture from a file. A pass can draw one, such as paper.
+## Pictures
+
+An effect can draw with up to 4 pictures, such as paper or a light leak:
+
+```ts
+import { PhotoEffect, Picture } from "fade";
+
+export default PhotoEffect.make({
+  // …
+  pictures: { paper: Picture.make({ id: "3f…" }) },
+  pixel:
+    ({ read, pictures }) =>
+    (at) => {
+      "use gpu";
+      return read(at).mul(pictures.paper(at).xyz);
+    },
+});
+```
+
+- The `id` is the start of the SHA-256 of the file, in 32 hexadecimal digits. The
+  code only names a picture, so it stays a text that a person can read. Whoever
+  draws with the effect has the files.
+- `pictures.paper(at)` is the picture at that place of the photo, with how solid
+  it is as the last number. It covers the photo, in its middle, and stands or
+  lies as the photo does. Past its edge it goes on in a mirror.
+- While a picture is missing, the effect leaves the photo as it is.
+
+[`picture.ts`](examples/picture.ts) is what Fade makes of a picture that someone
+chooses. Fade finds the picture and `blend` in its code and changes them there,
+so both are written the way they are in the example.
 
 ## Actions
 
