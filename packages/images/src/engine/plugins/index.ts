@@ -58,12 +58,7 @@ export {
 };
 export { cropValues, frameCrop, SmallestCrop } from "./crop";
 export type { CropParams } from "./crop";
-export {
-  CurveChannels,
-  CurveKnots,
-  toneCurveAt,
-  toneCurveOf,
-} from "./curve";
+export { CurveChannels, CurveKnots, toneCurveAt, toneCurveOf } from "./curve";
 export { levelCurveOf } from "./level-curve";
 
 /** In the order they run: the frame and the lens first. Whole-image passes follow the color plugins. */
