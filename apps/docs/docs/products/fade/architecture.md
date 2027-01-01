@@ -1018,9 +1018,11 @@ values, as one version.
 ## Assistants
 
 An assistant reaches Fade in one of two ways, which are the same for every app:
-at the address `/mcp` of Fade, or through a program on the same computer. Both
-are
-[`packages/mcp`](https://github.com/shikanime-studio/websites/tree/main/packages/mcp).
+at the address `/mcp` of Fade, or through a program on the same computer. The
+tools of both are in
+[`packages/mcp`](https://github.com/shikanime-studio/websites/tree/main/packages/mcp),
+and the program is the
+[companion](https://github.com/shikanime-studio/websites/tree/main/packages/companion#use-the-apps-from-an-assistants-own-app).
 A page can't be called from outside, so the page is the one that connects.
 
 ```mermaid
@@ -1046,7 +1048,7 @@ Through the program, there is no server while Fade is open on the same computer:
 ```mermaid
 sequenceDiagram
   participant A as Assistant
-  participant P as studio-mcp
+  participant P as Companion
   participant F as Fade's tab
   F->>P: connect to 127.0.0.1
   Note over P,F: each proves that it has the key from Accounts
@@ -1058,7 +1060,7 @@ sequenceDiagram
 
 When Fade is not open there, the program calls the address itself, as in the
 first picture. See [how it finds the
-app](https://github.com/shikanime-studio/websites/tree/main/packages/mcp#how-the-program-finds-the-app).
+app](https://github.com/shikanime-studio/websites/tree/main/packages/companion#how-it-finds-the-app).
 
 A tool names a photo by an id that only Fade can read. It says nothing of where
 the photo is kept or drawn, so both can move without changing a tool.

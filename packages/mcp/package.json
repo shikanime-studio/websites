@@ -7,14 +7,15 @@
     ".": "./src/index.ts",
     "./accounts": "./src/apps/accounts.ts",
     "./answers": "./src/answers.ts",
+    "./apps": "./src/apps.ts",
+    "./asking": "./src/asking.ts",
     "./boites": "./src/apps/boites.ts",
     "./fade": "./src/apps/fade.ts",
     "./fade-commands": "./src/apps/fade-commands.json",
     "./input-schema": "./src/input-schema.ts",
-    "./local-key": "./src/local-key.ts",
     "./messages": "./src/messages.ts",
+    "./names": "./src/names.ts",
     "./once": "./src/once.ts",
-    "./policy": "./src/lib/policy.ts",
     "./reiya": "./src/apps/reiya.ts",
     "./room": "./src/room.ts",
     "./sorties": "./src/apps/sorties.ts",
@@ -22,7 +23,6 @@
     "./transfert": "./src/apps/transfert.ts"
   },
   "scripts": {
-    "build": "vite build",
     "check": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -30,13 +30,11 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@effect/platform-node": "catalog:runtime",
-    "@shikanime-studio/accounts-sdk": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
-    "@shikanime-studio/std": "workspace:*",
     "effect": "catalog:runtime"
   },
   "devDependencies": {
+    "@effect/platform-node": "catalog:runtime",
     "@shikanime-studio/config": "workspace:*",
     "@types/node": "catalog:types",
     "eslint": "catalog:lint",

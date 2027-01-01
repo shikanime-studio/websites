@@ -31,6 +31,19 @@ pub struct CameraPolicy {
     pub part: usize,
 }
 
+/// How it stands between an assistant app and the tabs.
+#[derive(Clone, Debug)]
+pub struct ToolPolicy {
+    /// For a tab to answer. Fade may have to develop a photo.
+    pub answer: Duration,
+    /// So long before its end a token is renewed, as an app reads it later.
+    pub margin: Duration,
+    /// Whether the apps are those of the development servers of this computer.
+    pub is_development: bool,
+    /// Another address of Fade than the usual one.
+    pub fade: Option<String>,
+}
+
 #[derive(Clone, Debug)]
 pub struct Policy {
     /// The address of Fade, the only one that is let in.
@@ -58,6 +71,7 @@ pub struct Policy {
     /// The folders in which this computer looks for programs.
     pub searched: String,
     pub camera: CameraPolicy,
+    pub tools: ToolPolicy,
 }
 
 type Look<'a> = &'a dyn Fn(&str) -> Option<String>;
@@ -112,13 +126,14 @@ impl Policy {
                 text.parse().ok().filter(|size| *size > 0)
             })
         };
+        let is = |name, usual| setting(look, name, usual, |text| text.parse().ok());
         let millis = Duration::from_millis;
         Ok(Self {
             site: setting(look, "STUDIO_FADE", FADE.to_owned(), read_site)?,
             accounts: setting(look, "STUDIO_ACCOUNTS", ACCOUNTS.to_owned(), read_site)?,
             sign_in: span("STUDIO_SIGN_IN_TIME", millis(600_000))?,
             answer: span("STUDIO_ACCOUNTS_TIME", millis(10_000))?,
-            is_opening: setting(look, "STUDIO_OPENS_BROWSER", true, |text| text.parse().ok())?,
+            is_opening: is("STUDIO_OPENS_BROWSER", true)?,
             greeting: span("STUDIO_GREETING_TIME", millis(10_000))?,
             message: size("STUDIO_LARGEST_MESSAGE", 32 * 1024 * 1024)?,
             port: setting(look, "STUDIO_COMPANION_PORT", PORT, |text| {
@@ -136,6 +151,12 @@ impl Policy {
                 named: span("STUDIO_CAMERA_NAMED", millis(5000))?,
                 look: span("STUDIO_CAMERA_LOOK", millis(10))?,
                 part: size("STUDIO_CAMERA_PART", 1024 * 1024)?,
+            },
+            tools: ToolPolicy {
+                answer: span("STUDIO_ANSWER_TIME", millis(60_000))?,
+                margin: span("STUDIO_TOKEN_MARGIN", millis(30_000))?,
+                is_development: is("STUDIO_DEVELOPMENT", false)?,
+                fade: setting(look, "STUDIO_FADE", None, |text| read_site(text).map(Some))?,
             },
         })
     }
