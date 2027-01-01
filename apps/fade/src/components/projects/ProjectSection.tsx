@@ -14,6 +14,7 @@ import { openPlaceAtom } from "../../lib/ui-atoms";
 import { CameraConnection } from "../camera/CameraConnection";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { SourceList } from "./SourceList";
+import { WatchedFolder } from "./WatchedFolder";
 
 /** What the open project is made of. */
 export function ProjectSection() {
@@ -31,6 +32,7 @@ export function ProjectSection() {
             <SourceList project={project} />
           </Part>
           {project.photos.length > 0 && <ConnectedCamera />}
+          <WatchedFolder />
         </div>
       ) : (
         <MakeProject />

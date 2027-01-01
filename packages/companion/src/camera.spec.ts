@@ -1,3 +1,4 @@
+import type * as Messages from "./messages";
 import type { FromCamera } from "./page";
 import { Effect, Exit, Queue, Scope, Stream } from "effect";
 import * as fc from "fast-check";
@@ -15,6 +16,10 @@ const names = fc.uniqueArray(fc.stringMatching(/^DSCF\d{4}\.(?:JPG|RAF)$/), {
   maxLength: 4,
 });
 const contents = fc.uint8Array({ maxLength: 4000, size: "max" });
+
+const found = (...cameras: ReadonlyArray<Messages.Plugged>) => ({
+  ...{ _tag: "found", cameras },
+});
 
 /** A page that listens, and what it hears one after the other. */
 const listen = Effect.fnUntraced(function* (port: number) {
@@ -35,10 +40,14 @@ const listen = Effect.fnUntraced(function* (port: number) {
       if (one._tag === "Photo") return one;
     }
   });
-  /** From then on, no photo that is taken is missed. */
-  const ready = Effect.repeat(Queue.take(heard), {
-    until: (one) => one._tag === "State" && one.state._tag === "ready",
-  });
+  /** So many are there. From then on, no photo that is taken is missed. */
+  const ready = (count = 1) =>
+    Effect.repeat(Queue.take(heard), {
+      until: (one) =>
+        one._tag === "State" &&
+        one.state._tag === "found" &&
+        one.state.cameras.length === count,
+    });
   return { state, photo, ready };
 });
 
@@ -50,7 +59,7 @@ const withCamera = (
 ) => {
   const camera = makeCamera();
   return withCompanion([], (port) => use(port, camera), {
-    camera: camera.folder,
+    cameras: [camera.folder],
   });
 };
 
@@ -60,7 +69,7 @@ describe("the photos of a camera", () => {
       Effect.gen(function* () {
         camera.plugIn(model);
         const { state, photo } = yield* listen(port);
-        expect(yield* state).toEqual({ _tag: "ready", model });
+        expect(yield* state).toEqual(found({ model, state: "ready" }));
         yield* Effect.promise(() =>
           fc.assert(
             fc.asyncProperty(
@@ -92,7 +101,7 @@ describe("the photos of a camera", () => {
       Effect.gen(function* () {
         camera.plugIn(model);
         const { photo, ready, state } = yield* listen(port);
-        yield* ready;
+        yield* ready();
         camera.press("DSCF0001.MOV", new Uint8Array(largest + 1));
         expect(yield* state).toBe("DSCF0001.MOV");
         camera.press("DSCF0002.RAF", new Uint8Array(largest));
@@ -106,7 +115,7 @@ describe("the photos of a camera", () => {
         camera.openSlowly();
         camera.plugIn(model);
         const { photo, ready } = yield* listen(port);
-        yield* ready;
+        yield* ready();
         camera.press("DSCF0001.RAF", new Uint8Array(3));
         expect((yield* photo).name).toBe("DSCF0001.RAF");
       }).pipe(Effect.scoped),
@@ -127,12 +136,96 @@ describe("the photos of a camera", () => {
           const again = yield* photo;
           expect(again).toMatchObject({ name: "DSCF0001.RAF" });
           yield* again.kept;
-          yield* ready;
+          yield* ready();
           // The next one is another, so that one was not in line any more.
           camera.press("DSCF0002.RAF", new Uint8Array(3));
           expect((yield* photo).name).toBe("DSCF0002.RAF");
         }).pipe(Effect.scoped);
       }),
+    ));
+});
+
+describe("several cameras at once", () => {
+  const other = "Sony Alpha-A7C II (PC Control)";
+
+  const withTwo = (
+    use: (
+      port: number,
+      first: ReturnType<typeof makeCamera>,
+      second: ReturnType<typeof makeCamera>,
+    ) => Effect.Effect<void, unknown>,
+  ) => {
+    const [first, second] = [makeCamera(), makeCamera()];
+    return withCompanion([], (port) => use(port, first, second), {
+      cameras: [first.folder, second.folder],
+    });
+  };
+
+  it("send all that they take, also under the same names", () =>
+    withTwo((port, first, second) =>
+      Effect.gen(function* () {
+        first.plugIn(model);
+        second.plugIn(other);
+        const { photo, ready } = yield* listen(port);
+        yield* ready(2);
+        yield* Effect.promise(() =>
+          fc.assert(
+            fc.asyncProperty(
+              fc.uuid(),
+              fc.array(fc.tuple(fc.nat(1), contents), { maxLength: 4 }),
+              async (shoot, taken) => {
+                // Pressed one after the other, with nobody taking them yet.
+                for (const [index, [which, bytes]] of taken.entries()) {
+                  const camera = which === 0 ? first : second;
+                  camera.press(`${shoot}-${index}.RAF`, bytes);
+                }
+                const same = `${shoot}.RAF`;
+                first.press(same, Uint8Array.of(0));
+                second.press(same, Uint8Array.of(1));
+                const came: string[] = [];
+                for (let left = taken.length + 2; left > 0; left -= 1) {
+                  const one = await Effect.runPromise(photo);
+                  came.push(`${one.name} ${one.bytes.join()}`);
+                  await Effect.runPromise(one.kept);
+                }
+                expect(came.toSorted()).toEqual(
+                  [
+                    ...taken.map(
+                      ([, bytes], index) =>
+                        `${shoot}-${index}.RAF ${bytes.join()}`,
+                    ),
+                    ...[`${same} 0`, `${same} 1`],
+                  ].toSorted(),
+                );
+              },
+            ),
+            { numRuns: 10 },
+          ),
+        );
+      }).pipe(Effect.scoped),
+    ));
+
+  it("come and go by themselves, and the others stay", () =>
+    withTwo((port, first, second) =>
+      Effect.gen(function* () {
+        first.plugIn(model);
+        const { photo, state } = yield* listen(port);
+        const ready = { model, state: "ready" } as const;
+        expect(yield* state).toEqual(found(ready));
+        second.take();
+        second.plugIn(other);
+        expect(yield* state).toEqual(
+          found(ready, { model: other, state: "busy" }),
+        );
+        second.giveBack();
+        expect(yield* state).toEqual(
+          found(ready, { model: other, state: "ready" }),
+        );
+        first.pullOut();
+        expect(yield* state).toEqual(found({ model: other, state: "ready" }));
+        second.press("DSC00001.ARW", new Uint8Array(3));
+        expect((yield* photo).name).toBe("DSC00001.ARW");
+      }).pipe(Effect.scoped),
     ));
 });
 
@@ -144,14 +237,16 @@ describe("how it is with the camera", () => {
         expect(yield* state).toEqual({ _tag: "searching" });
         camera.take();
         camera.plugIn(model);
-        expect(yield* state).toEqual({ _tag: "busy" });
+        expect(yield* state).toEqual(found({ model, state: "busy" }));
         camera.giveBack();
-        expect(yield* state).toEqual({ _tag: "ready", model });
+        expect(yield* state).toEqual(found({ model, state: "ready" }));
         camera.pullOut();
         expect(yield* state).toEqual({ _tag: "searching" });
         const card = "Sony Alpha-A7 IV (MTP mode)";
         camera.plugIn(card);
-        expect(yield* state).toEqual({ _tag: "wrongMode", model: card });
+        expect(yield* state).toEqual(
+          found({ model: card, state: "wrongMode" }),
+        );
       }).pipe(Effect.scoped),
     ));
 
@@ -161,11 +256,11 @@ describe("how it is with the camera", () => {
         camera.plugIn(model);
         const first = yield* Scope.make();
         const { state } = yield* Scope.provide(listen(port), first);
-        expect(yield* state).toMatchObject({ _tag: "ready" });
+        expect(yield* state).toMatchObject({ _tag: "found" });
         const second = yield* listen(port);
         expect(yield* second.state).toEqual({ _tag: "busy" });
         yield* Scope.close(first, Exit.void);
-        expect(yield* second.state).toMatchObject({ _tag: "ready" });
+        expect(yield* second.state).toMatchObject({ _tag: "found" });
       }).pipe(Effect.scoped),
     ));
 

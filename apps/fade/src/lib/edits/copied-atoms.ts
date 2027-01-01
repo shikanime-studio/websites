@@ -48,14 +48,15 @@ export const pasteOn = (
 
 /**
  * Paste what was copied. A photo that cannot be read or saved does not keep the
- * others from having it. Answers with how many do, and how many do not.
+ * others from having it. Without options, it goes by those of the Copy tile.
+ * Answers with how many do, and how many do not.
  */
-export const pasteAtom = editsRuntime.fn((_: void, get) =>
+export const pasteAtom = editsRuntime.fn((options: PasteOptions | void, get) =>
   Effect.gen(function* () {
     const copied = get(copiedEditsAtom);
     const targets = copied ? get(pasteTargetsAtom) : [];
     if (!copied || targets.length === 0) return { pasted: 0, failed: 0 };
-    const change = pasting(copied, get(pasteOptionsAtom));
+    const change = pasting(copied, options ?? get(pasteOptionsAtom));
     const { failed } = yield* changeAll(targets, change, get.registry);
     return { pasted: targets.length - failed, failed };
   }),
