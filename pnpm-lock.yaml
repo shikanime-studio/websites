@@ -2249,6 +2249,43 @@ importers:
         specifier: catalog:test
         version: 4.1.12(@types/node@22.20.1)(@vitest/browser-playwright@4.1.12)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1))
 
+  packages/modules:
+    dependencies:
+      '@effect/platform-browser':
+        specifier: catalog:runtime
+        version: 4.1.2(effect@4.1.2)
+      '@shikanime-studio/effects':
+        specifier: workspace:*
+        version: link:../effects
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../std
+      effect:
+        specifier: catalog:runtime
+        version: 4.1.2
+    devDependencies:
+      '@shikanime-studio/config':
+        specifier: workspace:*
+        version: link:../config
+      '@webgpu/types':
+        specifier: catalog:types
+        version: 0.1.72
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vite:
+        specifier: 8.3.7
+        version: 8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1)
+      vitest:
+        specifier: catalog:test
+        version: 4.1.12(@types/node@26.4.1)(@vitest/browser-playwright@4.1.12)(vite@8.3.7(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1))
+
   packages/offline:
     dependencies:
       vite:
