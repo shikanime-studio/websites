@@ -23,9 +23,8 @@ At first they are here:
   it. Its steps are under that, and the presets are a tab beside those.
 - **Right:** what changes the photo: the scopes, and under them the tools.
 
-Some wait folded at the right: **Export**, **Info**, **Match colors** and **Copy
-edits**. Press one to open it. The filter is a menu over the photos, and **Open
-Filter as a panel** keeps it open.
+**Export** and **Info** wait folded at the right. Press one to open it. The
+filter is a menu over the photos, and **Open Filter as a panel** keeps it open.
 
 ![All photos, with the filter on the left, and Info on the right.](./images/library-panels.webp)
 

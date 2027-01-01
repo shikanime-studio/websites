@@ -342,8 +342,6 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Info: "584 × 876",
       Camera: "f/4",
       Project: "shoot",
-      "Match colors": "Match the others",
-      "Copy edits": "Paste the crop",
     },
     Crop: { Crop: "Framing", Lens: "Distortion" },
     Color: {

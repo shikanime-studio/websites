@@ -6,14 +6,15 @@ import { filtered } from "../testings/filtered";
 import {
   colorsAt,
   enter,
-  enterLibrary,
   fixture,
   openFolder,
   openPanel,
   select,
   settled,
   slider,
+  tick,
   versions,
+  withChosen,
 } from "../testings/folder";
 
 /** Sorting a shoot by what was found in its photos, and matching their colors. */
@@ -149,13 +150,14 @@ test("a photo takes the light and colors of another, in a step of its own", asyn
     "brightness(0.7) sepia(0.3)",
   );
   await openFolder(page, [street, dark]);
-  await enterLibrary(page, "Match colors");
-  await expect(button(page, "Match the others")).toBeDisabled();
-  await listedPhoto(page, dark.name).click({ modifiers: ["Shift"] });
-  await button(page, "Match 1 other photo").click();
-  await expect(page.getByRole("status", { name: "Match result" })).toHaveText(
-    "Matched 1 photo",
-  );
+  await enter(page, "Library");
+  await tick(page, street.name);
+  await tick(page, dark.name);
+  await withChosen(page, "Match colors");
+  await expect(
+    page.getByRole("status", { name: "What was changed" }),
+  ).toHaveText("1 of 1 photos changed");
+  await page.keyboard.press("Escape");
 
   const places = [0.2, 0.4, 0.6, 0.8].flatMap((x) =>
     [0.2, 0.5, 0.8].map((y) => [x, y] as const),

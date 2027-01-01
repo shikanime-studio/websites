@@ -14,7 +14,7 @@ const ForOne = [
   ...["histogram", "waveform", "parade", "vectorscope"],
   ...["frame", "color", "people", "retouch", "effects", "export"],
 ];
-const ForAll = ["info", "match", "copy", "filter"];
+const ForAll = ["info", "filter"];
 
 /** One panel beside the preview, or under it, and the others folded. */
 const gridWith = (id: string, axis: "row" | "column", size: number) => {

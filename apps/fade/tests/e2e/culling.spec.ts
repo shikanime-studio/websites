@@ -268,7 +268,7 @@ test("a panel that opens leaves the photos in sight where they are", async ({
   await expect.poll(inSight).not.toContain(first);
   const order = await generated(
     "the panels, in turn",
-    fc.shuffledSubarray(["Info", "Match colors", "Copy edits", "Export"], {
+    fc.shuffledSubarray(["Info", "Export"], {
       minLength: 2,
     }),
   );

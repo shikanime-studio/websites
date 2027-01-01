@@ -19,7 +19,7 @@ const titles: readonly Title[] = [
   ...(["versions", "steps", "photos", "tools", "ask"] as const).map(
     (id) => `panel.${id}` as const,
   ),
-  ...(["info", "workspace.export", "filter", "match", "copy.title"] as const),
+  ...(["info", "workspace.export", "filter"] as const),
   ...(["retouch.heal", "reshape", "crop", "presets", "effects.own"] as const),
   ...plugins,
 ];

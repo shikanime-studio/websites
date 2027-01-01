@@ -338,12 +338,15 @@ export async function openWatermark(page: Page) {
   await expect(title).toHaveAttribute("aria-expanded", "true");
 }
 
+/** What opens the menu of all photos, or only some of them. */
+export const viewsKey = (page: Page) =>
+  page
+    .getByRole("group", { name: "Filter and add" })
+    .getByRole("button", { name: AnyView });
+
 /** All photos, or only some of them, as the menu over them has it. */
 export async function chooseView(page: Page, name: string) {
-  await page
-    .getByRole("group", { name: "Filter and add" })
-    .getByRole("button", { name: AnyView })
-    .click();
+  await viewsKey(page).click();
   await page
     .getByRole("menuitemradio", { name: new RegExp(`^${name} \\d+$`) })
     .click();

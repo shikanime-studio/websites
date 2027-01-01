@@ -1,17 +1,16 @@
 import type { Page } from "@playwright/test";
 import type { Color } from "../testings/folder";
 import { expect, test } from "@playwright/test";
-import { button, listedPhoto } from "../testings/controls";
 import { DrawnFaces, drawnPeople, DrawnSize } from "../testings/drawn-face";
 import {
-  choose,
   colorsAt,
   enter,
-  enterLibrary,
   openFolder,
   select,
   settled,
+  tick,
   versions,
+  withChosen,
 } from "../testings/folder";
 
 /** The same backdrop in all photos, on drawn people before two walls. */
@@ -63,16 +62,13 @@ test("the backdrop of one photo is given to others, and nobody changes", async (
   const before = await colorsOf(page, two);
   await select(page, one);
 
-  await enterLibrary(page, "Match colors");
-  await listedPhoto(page, two).click({ modifiers: ["Shift"] });
-  await choose(page, "What to match", "Backdrop");
-  await button(page, "Match 1 other photo").focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("status", { name: "Match result" })).toHaveText(
-    "Matched 1 photo",
-    { timeout: 120_000 },
-  );
-  await expect(button(page, "Match 1 other photo")).toBeFocused();
+  await enter(page, "Library");
+  await tick(page, one);
+  await tick(page, two);
+  await withChosen(page, "Match backdrops");
+  await expect(
+    page.getByRole("status", { name: "What was changed" }),
+  ).toHaveText("1 of 1 photos changed", { timeout: 120_000 });
   // Only that one: with several chosen, a press leaves one out.
   await page.keyboard.press("Escape");
   await select(page, two);

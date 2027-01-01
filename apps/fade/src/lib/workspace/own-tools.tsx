@@ -3,7 +3,6 @@ import type { ScopeId } from "../scopes/scopes";
 import type { Tool } from "./tools";
 import { crop } from "@shikanime-studio/images";
 import { CropSection } from "../../components/crop/CropSection";
-import { CopySection } from "../../components/edits/CopySection";
 import { JoinedSection } from "../../components/edits/JoinedSection";
 import { ModuleSection } from "../../components/edits/ModuleSection";
 import { PresetsSection } from "../../components/edits/PresetsSection";
@@ -17,7 +16,6 @@ import { ProjectSection } from "../../components/projects/ProjectSection";
 import { ReshapeSection } from "../../components/reshape/ReshapeSection";
 import { RetouchSection } from "../../components/retouch/RetouchSection";
 import { ScopeSection } from "../../components/scopes/ScopeSection";
-import { MatchSection } from "../../components/shoot/MatchSection";
 import { ScopeIds } from "../scopes/scopes";
 import { placedModules } from "./module-tools";
 import { StepToolId } from "./tools";
@@ -69,14 +67,6 @@ export const ownTools: readonly Tool[] = [
   {
     ...{ id: "project", label: "project", workspaces: ["library"], order: 30 },
     render: () => <ProjectSection />,
-  },
-  {
-    ...{ id: "match", label: "match", workspaces: ["library"], order: 36 },
-    render: () => <MatchSection />,
-  },
-  {
-    ...{ id: "copy", label: "copy.title", workspaces: ["library"], order: 40 },
-    render: () => <CopySection />,
   },
   {
     ...{ id: "files", label: "info.files", workspaces: ["library"], order: 60 },

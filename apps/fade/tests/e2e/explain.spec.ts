@@ -61,12 +61,8 @@ test("every tool and panel that needs it can be asked what it is for", async ({
     await expect(about(page, panel)).toBeVisible();
   }
   await enter(page, "Library");
-  for (const name of ["Info", "Match colors", "Copy edits"]) {
-    const panel = await openPanel(page, name);
-    await expect(
-      panel.getByRole("button", { name: `About ${name}` }),
-    ).toHaveCount(Plain.includes(name) ? 0 : 1);
-  }
+  const info = await openPanel(page, "Info");
+  await expect(info.getByRole("button", { name: "About Info" })).toHaveCount(0);
 });
 
 test("an explanation opens and closes with the keyboard, and folds nothing", async ({

@@ -119,7 +119,6 @@ export const ScopeIcons: Readonly<Record<ScopeId, LucideIcon>> = {
 const ToolIcons: ReadonlyMap<string, LucideIcon> = new Map([
   ["info", Info],
   ["camera", Camera],
-  ["match", Contrast],
   ["copy", ClipboardCopy],
   ["drive", Cloud],
   ["files", Files],

@@ -33,7 +33,7 @@ const { left, right } = SideWidth;
 const waves = ["histogram", "waveform", "parade"];
 const scopes = [...waves, "vectorscope"];
 /** What is seldom asked for, folded under the tools. */
-const aside = [AsideId, "info", "match", "copy"];
+const aside = [AsideId, "info"];
 const besidesInfo = aside.filter((id) => id !== "info");
 const under = ["steps", "presets"];
 

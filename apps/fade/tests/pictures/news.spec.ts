@@ -23,7 +23,6 @@ import {
   addStep,
   choose,
   enter,
-  enterLibrary,
   fixture,
   leavePlugins,
   openAsk,
@@ -610,11 +609,8 @@ test("a button that says that it worked", async ({ page }) => {
     fixture("_DSC0455.JPG"),
     fixture("_DSC0466.JPG"),
   ]);
-  await press(page, "Exposure", "ArrowRight", 4);
-  await enterLibrary(page, "Copy edits");
-  await button(page, "Copy edits").click();
-  await listedPhoto(page, "_DSC0466.JPG").click({ modifiers: ["Shift"] });
-  await button(page, "Paste edits on 3 photos").click();
+  await enter(page, "Crop");
+  await button(page, "Level").click();
   await expect(page.getByText("Done", { exact: true })).toBeVisible();
   await shoot(News, page, "pressed");
 });
