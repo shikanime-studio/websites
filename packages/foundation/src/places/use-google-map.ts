@@ -8,6 +8,9 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 const mapAtom = () =>
   fn((open: Effect.Effect<google.maps.Map, unknown>) => open);
 
+/** The keys move the map, and nothing else of the page. */
+const keepKey = (event: KeyboardEvent) => event.stopPropagation();
+
 /** A map that is made once, in the element that takes `hostRef`. */
 export function useGoogleMap(
   open: (host: HTMLElement) => Promise<google.maps.Map>,
@@ -18,7 +21,10 @@ export function useGoogleMap(
   const openIn = useEffectEvent(open);
   useEffect(() => {
     const host = hostRef.current;
-    if (host) make(Effect.tryPromise(() => openIn(host)));
+    if (!host) return undefined;
+    host.addEventListener("keydown", keepKey);
+    make(Effect.tryPromise(() => openIn(host)));
+    return () => host.removeEventListener("keydown", keepKey);
   }, [make]);
   return {
     hostRef,

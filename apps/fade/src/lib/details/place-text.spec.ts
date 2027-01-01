@@ -1,7 +1,7 @@
 import { placeAt } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { mapOf, placeOf, textOfPlace } from "./place-text";
+import { mapOf, pinOf, placeOf, textOfPin, textOfPlace } from "./place-text";
 
 /** In whole ten thousandths, which no program writes with an exponent. */
 const degrees = (most: number) =>
@@ -22,6 +22,7 @@ describe("placeOf", () => {
         const written = [
           textOfPlace(place),
           mapOf(place),
+          textOfPin(pinOf(place)),
           `  ${n} ${e} `,
           `${comma(n)}; ${comma(e)}`,
           `${Math.abs(n)}° ${side(n, ["N", "S"])}, ${Math.abs(e)}° ${side(e, ["E", "W"])}`,

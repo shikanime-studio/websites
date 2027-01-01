@@ -154,4 +154,3 @@ export const placesPolicy = Config.all({
   /** How long browsers keep an answer. */
   keptFor: Settings.span("PLACES_KEPT_FOR", "1 day"),
 });
-export type PlacesPolicy = Config.Success<typeof placesPolicy>;

@@ -99,8 +99,11 @@ can change it. Press it, type, and press `Enter`. `Escape` leaves it as it was.
 
 - **Location** takes two numbers, such as `48.8584, 2.2945`, or the long link of
   a place in Google Maps, Apple Maps or OpenStreetMap. Clear it to take the
-  location out of the photo. **Map** shows it on OpenStreetMap, which then gets
-  these two numbers.
+  location out of the photo.
+- **Map** opens a map under it. Press the map where the photo was taken, or
+  search the place by its name. Each press changes the photo at once. **Google
+  Maps** opens the same place there. Google hears of you only once you open the
+  map, and then gets the place that it shows, but never the photo.
 - **Keywords** have commas between them.
 - **Description** can have several lines: `Shift`+`Enter` starts another one.
 

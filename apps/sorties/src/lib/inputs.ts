@@ -23,7 +23,6 @@ const EMAIL =
   /^(?:[\w'+-]+\.)*[\w'+-]*[\w+-]@(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,}$/i;
 const SHARE_TOKEN = /^[a-f0-9]{24}$/;
 const DATE_AND_TIME = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/;
-const COORDINATES = /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/;
 
 /** Text without the spaces around it. */
 const line = (longest: number) => Schema.Trim.check(isMaxLength(longest));
@@ -73,23 +72,6 @@ export const NewSortie = Schema.Struct({
   ),
   guests: Guests,
 });
-
-/** "48.85,2.35" */
-export const CoordinatesText = Schema.String.check(isPattern(COORDINATES)).pipe(
-  Schema.decodeTo(
-    Schema.Tuple([Schema.Finite, Schema.Finite]),
-    SchemaTransformation.transform({
-      decode: (text) => {
-        const [lat = "", lon = ""] = text.split(",");
-        return [Number(lat), Number(lon)] as const;
-      },
-      encode: ([lat, lon]) => `${String(lat)},${String(lon)}`,
-    }),
-  ),
-);
-
-/** Part of the name of a place. */
-export const PlaceQuery = line(120).check(isMinLength(3));
 
 /** Which field the page has for what is wrong. */
 const FIELDS = new Map<unknown, typeof Unfit.Type.field>([

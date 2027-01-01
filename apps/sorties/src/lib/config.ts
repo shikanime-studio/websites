@@ -51,6 +51,12 @@ export const GOOGLE_MAPS_KEY = Effect.runSync(
   ),
 );
 
+/** What Google's map is opened with. */
+export const MAP_OPTIONS = {
+  key: GOOGLE_MAPS_KEY,
+  closeZoom: PAGE_POLICY.closeZoom,
+};
+
 const google = "https://www.googleapis.com";
 
 /** The end-to-end tests stand in for Google here. */

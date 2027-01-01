@@ -96,10 +96,6 @@ test("a photo says what was typed, also to who opens it again", async ({
     `https://www.openstreetmap.org/#map=12/${north}/${east}`,
     `${north}, ${east}`,
   );
-  await expect(page.getByRole("link", { name: "Map" })).toHaveAttribute(
-    "href",
-    new RegExp(`mlat=${north}&mlon=${east}`),
-  );
   // In the photo itself, and in nothing beside it.
   const bytes = await onDisk(page, shot.name);
   expect(bytes?.includes(Buffer.from(title))).toBe(true);
@@ -112,7 +108,6 @@ test("a photo says what was typed, also to who opens it again", async ({
   await expect(saying(page, "Location", `${north}, ${east}`)).toBeVisible();
 
   await say(page, "Location", "", "None");
-  await expect(page.getByRole("link", { name: "Map" })).toHaveCount(0);
 });
 
 test("what is no place is told, and changes nothing", async ({ page }) => {

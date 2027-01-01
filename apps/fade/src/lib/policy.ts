@@ -322,8 +322,19 @@ const detailsPolicy = Config.all({
   lines: Settings.size("VITE_DETAIL_LINES", 4),
 });
 
+/** The map of where a photo was taken, and its search. */
+const mapPolicy = Config.all({
+  /** Close enough to tell one corner of a street from another. */
+  closeZoom: Settings.size("VITE_CLOSE_ZOOM", 15),
+  /** How long someone stops typing before their text is searched. */
+  rest: Settings.span("VITE_PLACES_REST", "350 millis"),
+  /** The fewest letters that are searched. The server takes no less than 3. */
+  fewest: Settings.size("VITE_PLACES_FEWEST", 3),
+});
+
 export const pagePolicy = Config.all({
   details: detailsPolicy,
+  map: mapPolicy,
   companion: companionPolicy,
   rest: restPolicy,
   round: roundPolicy,
@@ -341,6 +352,16 @@ export const pagePolicy = Config.all({
   versions: versionsPolicy,
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;
+
+/** The search of places by their name. */
+export const placesPolicy = Config.all({
+  /** How long the search of places has to answer. */
+  patience: Settings.span("PLACES_PATIENCE", "5 seconds"),
+  /** How many places are offered. */
+  mostOffered: Settings.size("PLACES_MOST", 6),
+  /** How long browsers keep an answer. */
+  keptFor: Settings.span("PLACES_KEPT_FOR", "1 day"),
+});
 
 /** The projects that people share. */
 export const sharingPolicy = Config.all({
