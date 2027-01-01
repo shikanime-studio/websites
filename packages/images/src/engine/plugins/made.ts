@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import { AddedEffectSchema, toRenderPlugin } from "../added/added-effect";
 import grainMade from "../made/grain.json";
+import noiseMade from "../made/noise.json";
 import sharpenMade from "../made/sharpen.json";
 
 /**
@@ -16,3 +17,6 @@ export const sharpen = toRenderPlugin(madeFrom(sharpenMade));
 
 /** The grain of film. It lies on the frame, and is as large at any zoom. */
 export const grain = toRenderPlugin(madeFrom(grainMade));
+
+/** Averages a pixel with those around it that look like it, so edges stay. */
+export const noise = toRenderPlugin(madeFrom(noiseMade));
