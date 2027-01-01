@@ -82,9 +82,6 @@ nowhere else.
 
 ## Use Codex or Claude on your computer
 
-This is not ready yet: it comes with the new sign-in of all apps. Until then,
-**Connect** is gray.
-
 If you have [Codex](https://openai.com/codex/) or
 [Claude Code](https://claude.com/claude-code) on your computer, they can edit
 your photos from this chat. This doesn't work on a phone or a tablet.
@@ -93,7 +90,8 @@ your photos from this chat. This doesn't work on a phone or a tablet.
 2. Open **Ask**, and copy the command under **Use Codex or Claude**. If you have
    a model already, press that name first.
 3. Run the command in a terminal. It needs [Nix](https://nixos.org/download/).
-   Leave the terminal open.
+   Leave the terminal open. The first time, a page opens: sign in, and press
+   **Allow**.
 4. Press **Connect**. The browser may ask whether Fade can reach other apps on
    this computer: allow it.
 

@@ -156,7 +156,7 @@ test("a preset that retouches people", async ({ page }) => {
 test("two photos head to head", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await enter(page, "Library");
-  await button(page, "Grid").click();
+  await button(page, "View").click();
   await page.getByRole("menuitemradio", { name: "Head to head" }).click();
   await expect(
     page.getByRole("button", { name: /is better$/ }).getByRole("img"),

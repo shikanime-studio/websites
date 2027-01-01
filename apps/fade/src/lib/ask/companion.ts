@@ -1,13 +1,13 @@
 import type { Messages } from "@shikanime-studio/companion";
 import type { Scope } from "effect";
 import { Companion as Page } from "@shikanime-studio/companion";
-import { localKeyAtom } from "@shikanime-studio/foundation/assistant/local-key";
 import { Model } from "@shikanime-studio/harness";
 import { Data, Effect, Queue, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
 import { PAGE_POLICY } from "../config";
+import { isNobodyAtom, programKeyAtom } from "../program-key";
 import { keptAtom } from "./accounts";
 import { isComputerRefused } from "./can-reach";
 
@@ -20,9 +20,9 @@ import { isComputerRefused } from "./can-reach";
 /* eslint-disable ts/no-empty-object-type -- Data.taggedEnum requires {} members */
 export type Companion = Data.TaggedEnum<{
   Off: {};
-  /** This browser has no key yet, so nothing can be connected to it. */
+  /** Nobody is signed in to Accounts here, so no program could be theirs. */
   SignedOut: {};
-  /** It isn't running, or not yet found. */
+  /** It isn't running, nobody signed in to it, or it is not yet found. */
   Away: {};
   /** The browser keeps Fade away from it. */
   Refused: {};
@@ -63,7 +63,7 @@ const watch = (options: Page.PageOptions) =>
   });
 
 const watchedAtom = make((get) => {
-  const secret = get(localKeyAtom);
+  const secret = get(programKeyAtom);
   return secret === null
     ? Stream.never
     : watch({ port: PAGE_POLICY.companion.port, secret });
@@ -77,7 +77,7 @@ const isWantedAtom = make((get) => get(keptAtom).companion === "on");
  */
 export const companionAtom = keepAlive(
   make((get): Companion => {
-    if (get(localKeyAtom) === null) return Companion.SignedOut();
+    if (get(isNobodyAtom)) return Companion.SignedOut();
     if (!get(isWantedAtom)) return Companion.Off();
     return AsyncResult.getOrElse(get(watchedAtom), () => Companion.Away());
   }),

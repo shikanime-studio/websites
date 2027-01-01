@@ -3,6 +3,9 @@ import {
   assistantApps,
   assistantNamed,
   assistantScopes,
+  programsAddress,
+  programsClient,
+  programsScope,
 } from "@shikanime-studio/sdk/assistants";
 import { signInScopes } from "@shikanime-studio/sdk/scopes";
 import { siteOf } from "@shikanime-studio/sdk/site";
@@ -14,14 +17,22 @@ import { siteOf } from "@shikanime-studio/sdk/site";
  * Those of the real apps are in a migration, as looking for each of them would
  * slow down every request.
  */
-export const developmentAddresses = assistantApps.map((app) => ({
-  identifier: assistantAddress(siteOf(app, undefined, true)),
-  name: app,
-  // An app can't tell when access is taken back, so it has to be asked for
-  // again soon.
-  accessTokenTtl: 600,
-  allowedScopes: [...signInScopes, assistantScopes[app]],
-}));
+export const developmentAddresses = [
+  {
+    identifier: programsAddress(siteOf("accounts", undefined, true)),
+    name: programsClient,
+    accessTokenTtl: 600,
+    allowedScopes: ["offline_access", programsScope],
+  },
+  ...assistantApps.map((app) => ({
+    identifier: assistantAddress(siteOf(app, undefined, true)),
+    name: app,
+    // An app can't tell when access is taken back, so it has to be asked for
+    // again soon.
+    accessTokenTtl: 600,
+    allowedScopes: [...signInScopes, assistantScopes[app]],
+  })),
+];
 
 const isRedirect = ({ status }: Response) => status >= 300 && status < 400;
 

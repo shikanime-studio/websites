@@ -18,6 +18,24 @@ export const everywhere: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Sign in once for the assistant on your computer",
+        text: "With our program on your computer, there is no code to type any more. Ask your assistant about one of the apps, press Allow on the page that opens, and it works in every app. If an app is only open on your phone, your assistant reaches it there.",
+      },
+      fr: {
+        title:
+          "Connectez-vous une seule fois pour l'assistant de votre ordinateur",
+        text: "Avec notre programme sur votre ordinateur, il n'y a plus de code à saisir. Parlez d'une app à votre assistant, appuyez sur Autoriser dans la page qui s'ouvre, et il fonctionne dans toutes les apps. Si une app n'est ouverte que sur votre téléphone, il la trouve là.",
+      },
+      ja: {
+        title: "パソコンのアシスタントは一度のログインで",
+        text: "パソコンのプログラムを使うとき、コードの入力は不要になりました。アシスタントにアプリのことを聞き、開いたページで「許可する」を押すと、すべてのアプリで使えます。スマートフォンでだけ開いているアプリにもつながります。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Choose where notifications come, in any app",
         text: "In the settings of every app, Notifications now has the switches for this device and for email. You no longer have to open Accounts for it. What you choose counts for all apps.",
       },

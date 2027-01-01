@@ -1,7 +1,10 @@
 import { limitApi } from "@shikanime-studio/foundation/limits/api-limit";
-import { bySession, byToken } from "@shikanime-studio/foundation/limits/askers";
+import {
+  byAssistant,
+  bySession,
+  byToken,
+} from "@shikanime-studio/foundation/limits/askers";
 import { loggedAnswer } from "@shikanime-studio/foundation/logged-answer";
-import { assistantAddress } from "@shikanime-studio/sdk/assistants";
 import start from "@tanstack/react-start/server-entry";
 import { answerAssistant } from "./lib/assistant/assistant-room";
 import { ACCOUNTS_SITE, SITE } from "./lib/config";
@@ -19,7 +22,7 @@ const limit = {
       accountsSite: ACCOUNTS_SITE,
       site: SITE,
     }),
-    byToken({ accountsSite: ACCOUNTS_SITE, site: assistantAddress(SITE) }),
+    byAssistant({ accountsSite: ACCOUNTS_SITE, app: "transfert", site: SITE }),
   ],
   people: paces.people,
   addresses: paces.addresses,

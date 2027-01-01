@@ -6,7 +6,6 @@ import type { Answering as Module } from "../ask/answering";
 import type { Values } from "../plugins/tried";
 import type { Made } from "./change-tool";
 import type { Draft, Making, Subject } from "./drafts";
-import { localKeyAtom } from "@shikanime-studio/foundation/assistant/local-key";
 import { Deferred, Effect, Exit, Option, Stream } from "effect";
 import { family, keepAlive, make } from "effect/reactivity/Atom";
 import { answererAtom } from "../ask/ask-model";
@@ -24,6 +23,7 @@ import { readSource, tryDrawing } from "../effects/try-effect";
 import { idsIn } from "../effects/write-effects";
 import { engineRuntime } from "../photos/photo-engine";
 import { answeringAtom } from "../plugins/plugin-atoms";
+import { programKeyAtom } from "../program-key";
 import { changeTool } from "./change-tool";
 import { withCredit } from "./credit";
 import { drafted, lastDraft, NotMaking, Now, shownWith } from "./drafts";
@@ -165,7 +165,7 @@ export const askChangeAtom = family((module: string) =>
         {
           answerer,
           modules: registry.get(answeringAtom),
-          secret: registry.get(localKeyAtom),
+          secret: registry.get(programKeyAtom),
         },
         (event) => {
           if (event._tag === "CutShort")
