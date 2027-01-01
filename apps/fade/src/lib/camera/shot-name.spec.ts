@@ -5,6 +5,8 @@ import { plainName } from "../projects/place";
 import { cameraIn, lastAlike, shotName } from "./shot-name";
 
 const model = fc.stringMatching(/^[A-Z][\w-]{0,8}[A-Z0-9]$/);
+/** A name has one dash for several signs in a row that it can't have. */
+const inName = (camera: string) => camera.replace(/_+/g, "-");
 const two = (most: number, least = 0) =>
   fc.integer({ min: least, max: most }).map((one) => `${one}`.padStart(2, "0"));
 const takenAt = fc
@@ -28,7 +30,7 @@ describe("the name of a photo from a camera", () => {
         expect(baseName(shotName(`${jpeg}.jpg`, one))).toBe(called);
         const same =
           one.takenAt === other.takenAt &&
-          one.model.replaceAll("_", "-") === other.model.replaceAll("_", "-");
+          inName(one.model) === inName(other.model);
         expect(baseName(shotName(`${raw}.raf`, other)) === called).toBe(same);
       }),
     );
@@ -49,7 +51,7 @@ describe("the name of a photo from a camera", () => {
     await fc.assert(
       fc.property(model, unset, name, (camera, time, file) => {
         const called = shotName(file, { model: camera, takenAt: time });
-        expect(called).toBe(`${camera.replaceAll("_", "-")} ${file}`);
+        expect(called).toBe(`${inName(camera)} ${file}`);
       }),
     );
   });
@@ -84,7 +86,7 @@ describe("the name of a photo from a camera", () => {
     await fc.assert(
       fc.property(shot, fc.integer({ min: 2, max: 99 }), (one, count) => {
         const called = shotName("a.raf", one);
-        const camera = one.model.replaceAll("_", "-");
+        const camera = inName(one.model);
         expect(cameraIn(called)).toBe(camera);
         expect(cameraIn(called.replace(".", ` (${count}).`))).toBe(camera);
       }),

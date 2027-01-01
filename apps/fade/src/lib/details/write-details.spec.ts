@@ -24,6 +24,7 @@ const kinds = fc.constantFrom(
     ["a.JPG", "a.RAF"],
   ],
 );
+/** Others here only have the name of their format, and are refused. */
 const isJpeg = (name: string) => name.toLowerCase().endsWith(".jpg");
 
 /** As it is read again: six digits of a degree are ten centimeters. */

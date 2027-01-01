@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   answerFolder,
   fixture,
+  newProject,
   photo,
   select,
   startProject,
@@ -36,8 +37,7 @@ test("imports an image and adjusts lighting controls", async ({ page }) => {
     timeout: 45000,
   });
   await answerFolder(page, "figures", [first, second].map(fixture));
-  await page.getByRole("button", { name: "New project" }).click();
-  await page.getByRole("button", { name: "Choose a folder" }).click();
+  await newProject(page, "Folder");
   await startProject(page);
   await select(page, second);
   await expect(photo(page, second)).toBeVisible();

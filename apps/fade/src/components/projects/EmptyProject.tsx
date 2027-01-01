@@ -7,6 +7,7 @@ import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
 import { useWords } from "../../i18n/messages";
 import { boxStateAtom } from "../../lib/box/box-atoms";
 import { boxStatus } from "../../lib/box/box-message";
+import { cameraAtom } from "../../lib/camera/camera-atoms";
 import { BoxHelp } from "../box/BoxHelp";
 import { CameraConnection } from "../camera/CameraConnection";
 import { AddPhotos } from "./AddPhotos";
@@ -17,6 +18,7 @@ export function EmptyProject({ project }: { project: Project }) {
   const t = useWords();
   const { add, isAdding } = useAddPhotos();
   const box = useAtomValue(boxStateAtom);
+  const isShooting = useAtomValue(cameraAtom)._tag !== "Off";
   const isEmpty = project.photos.length === 0;
   if (isEmpty && project.sync === "on" && !box.isSynced) {
     return box.stopped ? (
@@ -39,7 +41,10 @@ export function EmptyProject({ project }: { project: Project }) {
       />
       {isEmpty ? (
         <div className="flex flex-col gap-3">
-          <AddPhotos isDisabled={isAdding} onPick={(one) => void add(one)} />
+          {/* A shoot waits for its first photo, and not for a folder. */}
+          {!isShooting && (
+            <AddPhotos isDisabled={isAdding} onPick={(one) => void add(one)} />
+          )}
           <CameraConnection />
         </div>
       ) : (

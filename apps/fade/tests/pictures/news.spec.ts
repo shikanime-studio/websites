@@ -188,6 +188,18 @@ test("the hand beside the arrow", async ({ page }) => {
   await shoot(FadeNews, page, "hand");
 });
 
+test("what is drawn over the photo, put away", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await addStep(page, "Radial gradient");
+  await press(page, "Exposure", "ArrowRight", 10);
+  const overlays = page.getByRole("button", { name: "Show overlays" });
+  await page.keyboard.press("Shift+o");
+  await overlays.hover();
+  await expect(page.getByRole("tooltip")).toBeVisible();
+  await shoot(FadeNews, page, "overlays");
+});
+
 test("the sizes in Export", async ({ page }) => {
   await page.setViewportSize(Wide);
   await openFolder(page, [fixture("_DSC0385.JPG")]);
@@ -293,6 +305,20 @@ test("edits on the small pictures", async ({ page }) => {
   }
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "small-pictures");
+});
+
+test("an effect that looks the same however small", async ({ page }) => {
+  const name = "_DSC0385.JPG";
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture(name)]);
+  await enter(page, "Effects");
+  await press(page, "Length", "ArrowRight", 30);
+  await page.mouse.move(0, 0);
+  await settled(page, name);
+  // The small ones are drawn after it, and the one in the list last.
+  const small = listedPhoto(page, name).locator("canvas");
+  await expect(small).toBeVisible();
+  await shoot(FadeNews, page, "same-everywhere");
 });
 
 /** Duotone, as a model could change it when asked to spare the light. */

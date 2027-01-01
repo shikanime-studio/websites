@@ -1,5 +1,6 @@
 import type { ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
 import type { Writable } from "effect/reactivity/Atom";
+import { Place } from "@shikanime-studio/foundation/places/place";
 import { SubjectSchema } from "@shikanime-studio/sdk/subjects";
 import { Schema } from "effect";
 import { layerMemory, layerStorage } from "effect/persistence/KeyValueStore";
@@ -10,7 +11,6 @@ import {
   runtime,
   withServerValue,
 } from "effect/reactivity/Atom";
-import { Place } from "./place/place";
 
 /**
  * What someone has typed and not sent yet. It lives as long as the tab: a

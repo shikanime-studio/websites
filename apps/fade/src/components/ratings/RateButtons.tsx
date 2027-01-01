@@ -1,9 +1,18 @@
 import type { LucideIcon } from "lucide-react";
-import type { Flag, Rating, StarCount } from "../../lib/ratings/ratings";
+import type {
+  Flag,
+  Rating,
+  RatingChange,
+  StarCount,
+} from "../../lib/ratings/ratings";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { Ban, Flag as FlagIcon, Star } from "lucide-react";
 import { useWords } from "../../i18n/messages";
-import { StarCounts, starsAfterPress } from "../../lib/ratings/ratings";
+import {
+  flagAfterPress,
+  StarCounts,
+  starsAfterPress,
+} from "../../lib/ratings/ratings";
 
 const Marks = [
   { flag: "picked", Icon: FlagIcon },
@@ -14,18 +23,12 @@ interface RateButtonsProps {
   rating: Rating;
   /** What is rated, where there is more than one on the page. */
   label?: string;
-  onStars: (stars: StarCount) => void;
-  /** The mark that was pressed, also when the photo has it already. */
-  onFlag: (flag: Flag) => void;
+  /** A second press on the same stars or mark takes them away. */
+  onRate: (change: RatingChange) => void;
 }
 
 /** The stars and marks of Fade, the same wherever photos are rated. */
-export function RateButtons({
-  rating,
-  label,
-  onStars,
-  onFlag,
-}: RateButtonsProps) {
+export function RateButtons({ rating, label, onRate }: RateButtonsProps) {
   const t = useWords();
   return (
     <div
@@ -39,7 +42,7 @@ export function RateButtons({
             key={count}
             count={count}
             stars={rating.stars}
-            onPress={onStars}
+            onPress={(stars) => onRate({ stars })}
           />
         ))}
       </div>
@@ -49,7 +52,7 @@ export function RateButtons({
             key={mark.flag}
             {...mark}
             now={rating.flag}
-            onPress={onFlag}
+            onPress={(flag) => onRate({ flag })}
           />
         ))}
       </div>
@@ -101,7 +104,7 @@ function MarkButton({
       isPressed={now === flag}
       label={label}
       tooltip={label}
-      onPressedChange={() => onPress(flag)}
+      onPressedChange={() => onPress(flagAfterPress(now, flag))}
       size="sm"
     />
   );

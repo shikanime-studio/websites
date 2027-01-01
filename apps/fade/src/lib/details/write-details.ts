@@ -9,25 +9,28 @@ import type { Origin, ProjectPlace } from "../projects/project-place";
 import type { DrawSmall, WriteFailure } from "../ratings/write-files";
 import type { ChangeDetails } from "./changes";
 import {
+  canHoldDetails,
   changed,
   detailsOfPacket,
   emptyPacket,
   NoDetails,
-  putDetailsInJpeg,
   putDetailsInPacket,
+  putDetailsInPhoto,
   smallTiff,
   withRoom,
 } from "@shikanime-studio/images";
 import { PhotoReader } from "@shikanime-studio/images/reader";
 import { Effect, Result } from "effect";
+import { PAGE_POLICY } from "../config";
 import { changeFile } from "../photos/change-file";
 import { isPhoto } from "../photos/fs";
 import { changeSidecar, readSidecar, writeSidecar } from "../photos/sidecar";
 
 /**
- * What a photo says in words, and when and where it was taken. A JPEG has it
- * inside. For all others, and a JPEG whose notes are damaged, it goes into the
- * TIFF beside it, which counts for more than what is inside.
+ * What a photo says in words, and when and where it was taken. It goes inside
+ * where the format has room for it. For a RAW, which nothing here writes into,
+ * and a photo whose notes are damaged, it goes into the TIFF beside it, which
+ * counts for more than what is inside.
  */
 
 /** Nothing for a photo without one, or whose TIFF is not for Fade to read. */
@@ -72,12 +75,19 @@ const isDamaged = (error: unknown): error is WriteMarksFailure =>
 
 type Inside = "written" | "refused";
 
+/** Told before the file is opened, which takes long for a RAW. */
+const hasRoom = ({ mimeType, size }: FileItem): boolean =>
+  canHoldDetails(mimeType) && size <= PAGE_POLICY.effort.written;
+
 /** Answers whether the photo could take it. */
 const writeInside = (
   { vfs, file }: Origin,
+  { mimeType }: FileItem,
   said: SaidDetails,
 ): Effect.Effect<Inside, WriteFailure> =>
-  changeFile(vfs, file, (bytes) => putDetailsInJpeg(bytes, said)).pipe(
+  changeFile(vfs, file, (bytes) =>
+    putDetailsInPhoto({ bytes, mimeType }, said),
+  ).pipe(
     Effect.as<Inside>("written"),
     Effect.catchIf(isDamaged, (error) =>
       Effect.as(
@@ -142,9 +152,7 @@ export const writeDetails = Effect.fnUntraced(function* (
     const origin = place.originOf(file.id);
     if (!origin) continue;
     written.push(
-      file.mimeType === "image/jpeg"
-        ? yield* writeInside(origin, said)
-        : "refused",
+      hasRoom(file) ? yield* writeInside(origin, file, said) : "refused",
     );
   }
   const origin = place.originOf(item.id);

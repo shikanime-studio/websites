@@ -6,6 +6,7 @@ import {
   answerFolder,
   enter,
   fixture,
+  newProject,
   openFolder,
   photo,
   press,
@@ -101,9 +102,8 @@ test("two projects keep a look each in the same file", async ({ page }) => {
   await expect.poll(() => projectsIn(page), saved).toHaveLength(1);
   await toProjects(page);
   await answerFolder(page, "shoot", [shot]);
-  await page.getByRole("button", { name: "New project" }).click();
-  await page.getByRole("button", { name: "Choose a folder" }).click();
-  await startProject(page, "Other look");
+  await newProject(page, "Folder");
+  await startProject(page);
   await enter(page, "Color");
   await expect(photo(page, shot.name)).toBeVisible();
   await expect(versions(page)).toHaveCount(1);
@@ -127,7 +127,7 @@ test("a folder that may not be changed keeps the edits in Fade, until it may", a
   await brighten(page, await generated("steps", steps));
   const told = await troubleIn(
     page,
-    "Preview",
+    "Photos",
     "What you did to 1 photo is only in Fade",
   );
   expect(await notesBeside(page)).toBe("");

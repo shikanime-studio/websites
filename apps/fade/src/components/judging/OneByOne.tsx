@@ -35,11 +35,7 @@ export function OneByOne() {
         says={t("judge.at", { at: selectedIndex + 1, count: files.length })}
         onUndo={past > 0 ? () => undo() : undefined}
       >
-        <RateButtons
-          rating={rating}
-          onStars={(stars) => rate({ stars })}
-          onFlag={(flag) => rate({ flag })}
-        />
+        <RateButtons rating={rating} onRate={rate} />
       </JudgingBar>
     </div>
   );

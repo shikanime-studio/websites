@@ -8,10 +8,12 @@ import { isMasked, layersIn, stepsIn } from "./edit-graph";
 import { createEdits, GlobalLayerId, systemStamp } from "./edits";
 import {
   activeEditsAtom,
+  areMarksShownAtom,
   editActionAtom,
   editedLayerAtom,
   glancedStepAtom,
   isCroppingAtom,
+  isMaskShownAtom,
   isReshapingAtom,
   isRetouchingAtom,
   lookAtom,
@@ -519,6 +521,82 @@ describe("what a step covers", () => {
         expect(shown()).toBe(1);
         vi.advanceTimersByTime(5000);
         expect(shown()).toBeUndefined();
+      }),
+    );
+  });
+});
+
+describe("areMarksShownAtom", () => {
+  const areas = fc.constantFrom("linear", "radial", "brush", "people");
+  const shownMask = (registry: ReturnType<typeof open>["registry"]) =>
+    registry.get(shownEditsAtom)?.maskOf;
+
+  it("puts the mask away with all else, and brings it back", async () => {
+    await fc.assert(
+      fc.property(areas, fc.boolean(), (kind, isKept) => {
+        const { registry, act } = open();
+        act({ _tag: "addLayer", kind, id: "one" });
+        act({ _tag: "adjust", module: "light", param: "exposure", value: 1 });
+        registry.set(glancedStepAtom, null);
+        registry.set(isMaskShownAtom, isKept);
+        registry.set(areMarksShownAtom, false);
+        expect(registry.get(isMaskShownAtom)).toBe(false);
+        registry.set(pointedStepAtom, "one");
+        expect(shownMask(registry)).toBeUndefined();
+        registry.set(pointedStepAtom, null);
+        registry.set(areMarksShownAtom, true);
+        expect(registry.get(isMaskShownAtom)).toBe(isKept);
+
+        // To ask for the mask is to ask for what is drawn.
+        registry.set(areMarksShownAtom, false);
+        registry.set(isMaskShownAtom, true);
+        expect(registry.get(areMarksShownAtom)).toBe(true);
+        expect(shownMask(registry)).toBe(1);
+      }),
+    );
+  });
+
+  const use = fc.oneof(
+    fc.record({
+      _tag: fc.constantFrom("show" as const, "heal" as const),
+      isOn: fc.boolean(),
+    }),
+    fc.record({ _tag: fc.constant("slide" as const), isOn: fc.boolean() }),
+    fc.record({
+      _tag: fc.constant("add" as const),
+      kind: fc.constantFrom("whole", "linear", "radial", "brush", "people"),
+    }),
+  );
+
+  it("comes back for a new area or the tool for spots, and for nothing else", async () => {
+    await fc.assert(
+      fc.property(fc.array(use), (uses) => {
+        const { registry, act } = open();
+        registry.get(areMarksShownAtom);
+        let [areShown, isHealing] = [true, false];
+        for (const now of uses) {
+          switch (now._tag) {
+            case "show":
+              registry.set(areMarksShownAtom, now.isOn);
+              areShown = now.isOn;
+              break;
+            case "heal":
+              registry.set(isRetouchingAtom, now.isOn);
+              if (now.isOn && !isHealing) areShown = true;
+              isHealing = now.isOn;
+              break;
+            case "slide":
+              act({
+                ...({ _tag: "adjust", module: "light" } as const),
+                ...{ param: "exposure", value: now.isOn ? 1 : 0.5 },
+              });
+              break;
+            case "add":
+              act({ _tag: "addLayer", kind: now.kind });
+              if (now.kind !== "whole") areShown = true;
+          }
+          expect(registry.get(areMarksShownAtom)).toBe(areShown);
+        }
       }),
     );
   });

@@ -1,4 +1,5 @@
 import type { TiffDirectory, TiffEntry } from "../tiff-directory";
+import { Bytes } from "@shikanime-studio/std";
 import { Result } from "effect";
 import { NotesDamaged } from "../../errors";
 import { readDirectory } from "../tiff-directory";
@@ -260,8 +261,6 @@ function open(bytes: Uint8Array): Opened {
   return { isLittle, main: directoryAt(bytes, start, isLittle) };
 }
 
-const textOf = (bytes: Uint8Array): string => bytes.join(" ");
-
 /** Where the bytes of a value are, also of one in its entry. */
 const bytesOf = (entry: TiffEntry): Range =>
   rangeOf(entry) ?? {
@@ -275,30 +274,39 @@ interface Saying {
   readonly isMeant: (tag: number) => boolean;
 }
 
-/** What tags of a directory say, as bytes. */
+/** What something says: what kind of value, and its bytes. */
+interface Said {
+  readonly kind: string;
+  readonly bytes: Uint8Array;
+}
+
+/** What tags of a directory say. */
 const saidIn = (
   bytes: Uint8Array,
   { directory }: Found,
   { name, isMeant }: Saying,
-) =>
+): ReadonlyArray<readonly [name: string, said: Said]> =>
   Array.from(directory.entries)
     .filter(([tag]) => isMeant(tag))
     .map(([tag, entry]) => {
       const { start, end } = bytesOf(entry);
-      const value = textOf(bytes.subarray(start, end));
+      const kind = `${entry.type} ${entry.count}`;
       return [
         `${name} ${tag}`,
-        `${entry.type} ${entry.count} ${value}`,
+        { kind, bytes: bytes.subarray(start, end) },
       ] as const;
     });
 
 /** What the small picture is, which an app shows in a list. */
-function pictureIn(bytes: Uint8Array, found: Found, isLittle: boolean) {
+function pictureIn(bytes: Uint8Array, found: Found, isLittle: boolean): Said {
   const [at, length] = [PictureAt, PictureLength].map((tag) => {
     const entry = found.directory.entries.get(tag);
     return entry ? viewOf(bytes).getUint32(entry.valueAt, isLittle) : 0;
   });
-  return textOf(bytes.subarray(at, (at ?? 0) + (length ?? 0)));
+  return {
+    kind: "picture",
+    bytes: bytes.subarray(at, (at ?? 0) + (length ?? 0)),
+  };
 }
 
 /** What a directory says that stays, next to what changes of it. */
@@ -343,7 +351,7 @@ const hasTags = (bytes: Uint8Array, { directory }: Found, tags: TagChanges) =>
     if (!value || !entry) return !value && !entry;
     const { start } = bytesOf(entry);
     const said = bytes.subarray(start, start + value.bytes.length);
-    return entry.count === value.count && textOf(said) === textOf(value.bytes);
+    return entry.count === value.count && Bytes.isSame(said, value.bytes);
   });
 
 function hasChanges(bytes: Uint8Array, { main: tags, subs }: ExifChanges) {
@@ -359,11 +367,14 @@ function hasChanges(bytes: Uint8Array, { main: tags, subs }: ExifChanges) {
 }
 
 const isSame = (
-  one: ReadonlyMap<string, string>,
-  other: ReadonlyMap<string, string>,
+  one: ReadonlyMap<string, Said>,
+  other: ReadonlyMap<string, Said>,
 ): boolean =>
   one.size === other.size &&
-  [...one].every(([key, value]) => other.get(key) === value);
+  [...one].every(([key, { kind, bytes }]) => {
+    const now = other.get(key);
+    return now?.kind === kind && Bytes.isSame(now.bytes, bytes);
+  });
 
 function edited(tiff: Uint8Array, changes: ExifChanges) {
   const before = othersIn(tiff, changes);

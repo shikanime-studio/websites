@@ -19,15 +19,12 @@ an account, and nothing is uploaded.
 ## Create a project
 
 1. Open [fade.shikanime.studio](https://fade.shikanime.studio).
-2. Press **New project**, and give it a name.
-3. Press **Choose a folder**, and choose a folder with photos. In Safari and
-   Firefox, press **Choose photos** instead.
-4. Press **Create project**.
+2. Press **New project**, then **Folder**, and choose a folder with photos. In
+   Safari and Firefox, press **Photos** instead.
 
-![The window for a new project, with its name and the ways to add photos.](./images/new-project.webp)
+![The menu under New project, with the places that photos come from.](./images/new-project.webp)
 
-The project is now the first on the page, marked **New**. Press it to open it,
-with all your photos.
+The project opens, with all your photos.
 
 ## Edit a photo
 

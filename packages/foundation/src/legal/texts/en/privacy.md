@@ -155,6 +155,10 @@ For photos in a folder on your computer, Fade also saves the finished photo and
 your edits in a file beside each photo, if you let it change the folder. Whoever
 you give that file to can read them, with your notes on versions.
 
+When you open the map of a photo's location, Google shows it. When you search a
+place there, our server passes your words on to Photon. Neither gets the photo.
+See [Who else gets it](#who-else-gets-it).
+
 When you are signed in, your own devices find each other by themselves. While
 Fade is open with a project made of a folder, our server knows which browser and
 system that device has. When you open it from another one, our server passes on
@@ -281,15 +285,16 @@ the law requires it.
   with servers all over the world, certified under the EU-US Data Privacy
   Framework. It also delivers our emails, so it handles your address and what they
   say.
-- **Google** signs you in, gives the calendar and the maps in Sorties, and keeps
-  the files of your drive if you connect your Google Drive. When
-  you look at a map, Google gets your IP address and the place that it shows. It
-  is certified under the same framework.
+- **Google** signs you in, gives the calendar in Sorties and the maps in Sorties
+  and Fade, and keeps the files of your drive if you connect your Google Drive.
+  When you look at a map, Google gets your IP address and the place that it
+  shows. It is certified under the same framework.
 - **The maker of your browser** (Google, Mozilla, Apple or Microsoft) delivers
   notifications to your device, if you turned them on there. It can't read them,
   but it knows that one was sent.
-- **Photon**, a service of the German company komoot, finds places in Sorties by
-  their name or on the map. It gets what you look for, but not your IP address.
+- **Photon**, a service of the German company komoot, finds places in Sorties
+  and Fade by their name, and in Sorties also on the map. It gets what you look
+  for, but not your IP address.
 - **placehold.co** gives Reiya some of its pictures, and gets your IP address.
 - **Mixpanel** no longer gets anything from us. It may still have what it recorded
   [before](#cookies-and-earlier-recordings), in the European Union.
