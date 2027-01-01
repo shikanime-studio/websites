@@ -37,18 +37,6 @@ const at = {
   within: "5 seconds",
 } as const;
 
-/** Asks as Support does, with a token of its own. */
-const askHelpers = (token: string) =>
-  askApp(RolesRpcs, { ...at, token }, (app) =>
-    Effect.all([
-      app.may({ person: someone.id, right: "ticket:treat" }),
-      app.whoMay({ right: "ticket:treat" }),
-    ]),
-  ).pipe(
-    Effect.provideService(FetchHttpClient.Fetch, send),
-    Effect.runPromiseExit,
-  );
-
 /** Asks as Fade does, with a token of its own. */
 const ask = (token: string, person: string) =>
   askApp(RolesRpcs, { ...at, token }, (app) => app.roleOf({ person })).pipe(
@@ -61,7 +49,7 @@ const roles: readonly unknown[] = RoleSchema.literals;
 /** What the database can hold, also from another version of Accounts. */
 const kept = fc.oneof(
   fc.constantFrom(...RoleSchema.literals),
-  fc.constantFrom(null, "", "ADMIN", "admin,user", "owner"),
+  fc.constantFrom(null, "", "ADMIN", "admin,user", "owner", "support"),
 );
 
 describe("asking what someone is in the studio", () => {
@@ -79,14 +67,6 @@ describe("asking what someone is in the studio", () => {
           someone.id,
         );
         const isRole = roles.includes(role);
-        const helps = (role === "admin" || role === "support") && !isBanned;
-        expect(await askHelpers(token)).toEqual(
-          Exit.succeed([
-            helps,
-            // Their name is their address, in these tests.
-            helps ? [{ id: someone.id, name: someone.email }] : [],
-          ]),
-        );
         expect(await ask(token, someone.id)).toEqual(
           Exit.succeed(isRole && !isBanned ? role : "user"),
         );

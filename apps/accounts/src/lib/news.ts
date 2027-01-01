@@ -3,13 +3,11 @@ import type {
   NewsApp,
   NewsSwitch,
   NewsWords,
-  TellingApp,
 } from "@shikanime-studio/accounts-sdk/news";
 import type { NewsPolicy } from "./policy";
 import {
   NewsAppSchema,
   NewsWordsSchema,
-  TellingAppSchema,
 } from "@shikanime-studio/accounts-sdk/news";
 import { newsScope } from "@shikanime-studio/accounts-sdk/scopes";
 import { Database } from "@shikanime-studio/platform";
@@ -29,8 +27,7 @@ const oldestAt = ({ now, keptFor }: Keeping) =>
   new Date(now.getTime() - Duration.toMillis(keptFor));
 
 const isWords = Schema.is(NewsWordsSchema);
-const isApp = Schema.is(TellingAppSchema);
-const hasSwitch = Schema.is(NewsAppSchema);
+const isApp = Schema.is(NewsAppSchema);
 
 /** The provider writes its lists as text, which the database then quotes. */
 const decodeScopes = Schema.decodeUnknownOption(
@@ -49,7 +46,7 @@ const access: Readonly<Partial<Record<string, string>>> = accessScopes;
  * Whether these scopes let an app use `app` in someone's name. Who sends files
  * from Sorties uses Transfert, even if they never opened it.
  */
-const opens = (app: TellingApp, scopes: unknown): boolean => {
+const opens = (app: NewsApp, scopes: unknown): boolean => {
   const scope = access[app];
   return scope !== undefined && readScopes(scopes).includes(scope);
 };
@@ -59,7 +56,7 @@ export async function appOf(
   db: Database.Db,
   authorization: string | undefined,
   now: Date,
-): Promise<TellingApp | null> {
+): Promise<NewsApp | null> {
   const app = await speakingApp(db, authorization, newsScope, now);
   return isApp(app) ? app : null;
 }
@@ -82,7 +79,7 @@ export interface Told {
 /** Who let `app` use their account, or let another app use it for them. */
 async function allowing(
   db: Database.Db,
-  app: TellingApp,
+  app: NewsApp,
   people: readonly string[],
 ): Promise<Set<string>> {
   const consents = await db
@@ -103,7 +100,7 @@ async function allowing(
 /** Who wants to hear nothing from `app`. */
 async function muting(
   db: Database.Db,
-  app: TellingApp,
+  app: NewsApp,
   people: readonly string[],
 ): Promise<Set<string>> {
   const muted = await db
@@ -117,7 +114,7 @@ async function muting(
 
 async function listening(
   db: Database.Db,
-  app: TellingApp,
+  app: NewsApp,
   people: readonly string[],
 ): Promise<string[]> {
   const [allowed, muted] = await Promise.all([
@@ -159,7 +156,7 @@ function writeNews(
  */
 export async function tellNews(
   db: Database.Db,
-  app: TellingApp,
+  app: NewsApp,
   { to, words, path, key, replaces }: Told,
   keeping: Keeping,
 ): Promise<Arrived[]> {
@@ -219,7 +216,7 @@ export async function newsOf(
           ]
         : [],
     ),
-    muted: muted.map(({ app }) => app).filter(hasSwitch),
+    muted: muted.map(({ app }) => app).filter(isApp),
   };
 }
 

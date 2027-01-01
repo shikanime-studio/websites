@@ -92,7 +92,7 @@ it [was registered](./guides/register-an-app.md#register-it-with-the-script).
 | ----------------------- | --------------------------------------- | ---------- |
 | `accounts.notify`       | tell people something                   | every app  |
 | `accounts.handles.read` | ask who has a handle                    | every app  |
-| `accounts.roles.read`   | ask what someone is, what their role allows, and who else it allows that | Fade, Support |
+| `accounts.roles.read`   | ask what someone is | Fade |
 | `accounts.credit.take`  | take from the [credit](#credit) of someone | Boites |
 | `boites.own`            | open the boxes that it made, for anyone | no app yet |
 
