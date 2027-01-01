@@ -1,6 +1,7 @@
 import { Option, Schema } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
 import { attempt } from "./attempt";
+import { AutocropSchema } from "./crop/autocrop";
 import { OrderSchema } from "./library/order";
 import { StoredPartSchema } from "./workspace/stored-grid";
 import { ToolGroupSchema } from "./workspace/tool-groups";
@@ -29,6 +30,8 @@ export const SettingsSchema = Schema.Struct({
   libraryOrder: Schema.optional(OrderSchema),
   /** Whether they are put together by scene. */
   libraryScenes: Flag,
+  /** How photos are cropped by themselves. */
+  autocrop: Schema.optional(AutocropSchema),
   /** What a phone has under the photo: the others, or the presets. */
   underPhoto: Schema.optional(Schema.Literals(["photos", "presets"])),
   /** Ids of the presets to have first. */

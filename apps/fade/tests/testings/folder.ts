@@ -325,8 +325,31 @@ async function openGroup(page: Page, name: string) {
   while ((await folded.count()) > 0) await folded.first().click();
 }
 
+/**
+ * Opens a photo. The row only has those near the screen, so it is scrolled until
+ * the photo is there. It may still be on its way to the open one meanwhile.
+ */
 export const select = (page: Page, name: string) =>
-  page.getByRole("button", { name: `Select ${name}` }).click();
+  expect(async () => {
+    const key = page.getByRole("button", { name: `Select ${name}` });
+    if (!(await key.isVisible())) await scrollRow(page);
+    await key.click({ timeout: 3000 });
+  }).toPass();
+
+/** Scrolls the row of photos by its width, as with a wheel, and round again. */
+async function scrollRow(page: Page) {
+  const row = page.getByRole("group", { name: "Filmstrip", exact: true });
+  if (!(await row.isVisible())) return;
+  const { by, isAtEnd, all } = await row.evaluate(
+    ({ scrollLeft, clientWidth, scrollWidth }) => ({
+      by: clientWidth,
+      isAtEnd: scrollLeft + clientWidth >= scrollWidth - 1,
+      all: scrollWidth,
+    }),
+  );
+  await row.hover();
+  await page.mouse.wheel(isAtEnd ? -all : by, 0);
+}
 
 export type Color = readonly [number, number, number];
 
