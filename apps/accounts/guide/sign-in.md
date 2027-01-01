@@ -28,6 +28,14 @@ When you're signed out of an app, it shows a small prompt over its page:
 The prompt says what the app will read. Close it, and no app shows it for a
 week.
 
+## Sign out
+
+Press your photo in the header of any app, then **Sign out**. You're signed out
+of Accounts and of every app in this browser. Your other devices stay signed in.
+
+To sign those out, open
+[`/settings/security`](https://accounts.shikanime.studio/settings/security).
+
 ## What's next
 
 - [Manage your account](./manage-account.md)

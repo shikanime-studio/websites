@@ -334,6 +334,10 @@ export const identity = studioIdentity(createAuth);
 - `identity.handlers` answers the route `/api/auth/$`.
 - `identity.userOf(headers)` says who sent a request, for plain routes.
 - `identity.layer` goes with the handlers of the app's calls.
+- Signing out of an app signs out of Accounts and every other app, and the other
+  way around. It is the plugin `oneSession`, which `studioAuth` adds for an app
+  with `accounts`. The app needs the column `accounts_session_id` of
+  `./auth/tables`.
 - An app gives its Better Auth plugins to `studioAuth`, which puts the ones of
   every app before them. A `plugins` next to it would replace those.
 - Every app answers in the reader's language: the one chosen in the

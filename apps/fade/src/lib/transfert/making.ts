@@ -44,8 +44,8 @@ export const MakingEvent = Data.taggedEnum<MakingEvent>();
 
 /** What was heard last of each address. */
 const heardOf = (before: Recipients, told: Recipients): Recipients => {
-  const last = new Map(told.map((one) => [one.email, one]));
-  return before.map((one) => last.get(one.email) ?? one);
+  const last = new Map(told.map((one) => [one.address, one]));
+  return before.map((one) => last.get(one.address) ?? one);
 };
 
 /** Every event leads to a state. What comes after a stop changes nothing. */

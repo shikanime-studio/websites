@@ -29,6 +29,7 @@ import { Route as RpcHandlesRouteImport } from "./routes/rpc/handles";
 import { Route as RpcNewsRouteImport } from "./routes/rpc/news";
 import { Route as RpcPeopleRouteImport } from "./routes/rpc/people";
 import { Route as RpcRolesRouteImport } from "./routes/rpc/roles";
+import { Route as RpcSessionEndRouteImport } from "./routes/rpc/session-end";
 import { Route as RpcVisitorRouteImport } from "./routes/rpc/visitor";
 import { Route as SettingsIndexRouteImport } from "./routes/settings/index";
 import { Route as SettingsAppsRouteImport } from "./routes/settings/apps";
@@ -140,6 +141,11 @@ const RpcRolesRoute = RpcRolesRouteImport.update({
   path: "/rpc/roles",
   getParentRoute: () => rootRouteImport,
 } as any);
+const RpcSessionEndRoute = RpcSessionEndRouteImport.update({
+  id: "/rpc/session-end",
+  path: "/rpc/session-end",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const RpcVisitorRoute = RpcVisitorRouteImport.update({
   id: "/rpc/visitor",
   path: "/rpc/visitor",
@@ -211,6 +217,7 @@ export interface FileRoutesByFullPath {
   "/rpc/news": typeof RpcNewsRoute;
   "/rpc/people": typeof RpcPeopleRoute;
   "/rpc/roles": typeof RpcRolesRoute;
+  "/rpc/session-end": typeof RpcSessionEndRoute;
   "/rpc/visitor": typeof RpcVisitorRoute;
   "/settings/apps": typeof SettingsAppsRoute;
   "/settings/people": typeof SettingsPeopleRoute;
@@ -242,6 +249,7 @@ export interface FileRoutesByTo {
   "/rpc/news": typeof RpcNewsRoute;
   "/rpc/people": typeof RpcPeopleRoute;
   "/rpc/roles": typeof RpcRolesRoute;
+  "/rpc/session-end": typeof RpcSessionEndRoute;
   "/rpc/visitor": typeof RpcVisitorRoute;
   "/settings/apps": typeof SettingsAppsRoute;
   "/settings/people": typeof SettingsPeopleRoute;
@@ -275,6 +283,7 @@ export interface FileRoutesById {
   "/rpc/news": typeof RpcNewsRoute;
   "/rpc/people": typeof RpcPeopleRoute;
   "/rpc/roles": typeof RpcRolesRoute;
+  "/rpc/session-end": typeof RpcSessionEndRoute;
   "/rpc/visitor": typeof RpcVisitorRoute;
   "/settings/apps": typeof SettingsAppsRoute;
   "/settings/people": typeof SettingsPeopleRoute;
@@ -309,6 +318,7 @@ export interface FileRouteTypes {
     | "/rpc/news"
     | "/rpc/people"
     | "/rpc/roles"
+    | "/rpc/session-end"
     | "/rpc/visitor"
     | "/settings/apps"
     | "/settings/people"
@@ -340,6 +350,7 @@ export interface FileRouteTypes {
     | "/rpc/news"
     | "/rpc/people"
     | "/rpc/roles"
+    | "/rpc/session-end"
     | "/rpc/visitor"
     | "/settings/apps"
     | "/settings/people"
@@ -372,6 +383,7 @@ export interface FileRouteTypes {
     | "/rpc/news"
     | "/rpc/people"
     | "/rpc/roles"
+    | "/rpc/session-end"
     | "/rpc/visitor"
     | "/settings/apps"
     | "/settings/people"
@@ -405,6 +417,7 @@ export interface RootRouteChildren {
   RpcNewsRoute: typeof RpcNewsRoute;
   RpcPeopleRoute: typeof RpcPeopleRoute;
   RpcRolesRoute: typeof RpcRolesRoute;
+  RpcSessionEndRoute: typeof RpcSessionEndRoute;
   RpcVisitorRoute: typeof RpcVisitorRoute;
   UnsubscribeTokenRoute: typeof UnsubscribeTokenRoute;
   RpcIndexRoute: typeof RpcIndexRoute;
@@ -553,6 +566,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof RpcRolesRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/rpc/session-end": {
+      id: "/rpc/session-end";
+      path: "/rpc/session-end";
+      fullPath: "/rpc/session-end";
+      preLoaderRoute: typeof RpcSessionEndRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/rpc/visitor": {
       id: "/rpc/visitor";
       path: "/rpc/visitor";
@@ -670,6 +690,7 @@ const rootRouteChildren: RootRouteChildren = {
   RpcNewsRoute: RpcNewsRoute,
   RpcPeopleRoute: RpcPeopleRoute,
   RpcRolesRoute: RpcRolesRoute,
+  RpcSessionEndRoute: RpcSessionEndRoute,
   RpcVisitorRoute: RpcVisitorRoute,
   UnsubscribeTokenRoute: UnsubscribeTokenRoute,
   RpcIndexRoute: RpcIndexRoute,

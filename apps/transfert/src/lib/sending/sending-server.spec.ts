@@ -69,7 +69,7 @@ const optionsWith = (options: Partial<SendingOptions>): SendingOptions => ({
   site: Site,
   emails: usualEmails,
   secret: Redacted.make("secret"),
-  mailer: Layer.empty,
+  reaching: Layer.empty,
   callerOf,
   profileOf: ({ subject }) => Promise.resolve(profileFor(subject)),
   sized: async (body, size) => {
@@ -396,7 +396,7 @@ describe("a link that an app opens with an id of its own", () => {
           );
         expect(await email(who)).toEqual(
           Result.succeed(
-            addresses.map((email) => ({ email, outcome: "unreachable" })),
+            addresses.map((address) => ({ address, outcome: "unreachable" })),
           ),
         );
         expect(await email(other)).toEqual(Result.fail(new LinkGone()));

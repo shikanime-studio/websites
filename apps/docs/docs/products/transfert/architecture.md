@@ -126,29 +126,35 @@ sequenceDiagram
 | `transfer_file`      | a file behind it: its position, name and size, and where its content is: our own bucket, or the sender's Boites |
 | `boites_keep`        | what Boites keeps for a link: the box, and the id to let go of it with |
 | `transfer_recipient` | who a link was emailed to, and how that went                                                                                                                       |
+| `transfer_handle` | whose handle a link was sent to, and how that went |
 | `file_request`       | a link where others send files: who asks, what for, a message, and when it ends                                                                                    |
 | `received_transfer`  | that a transfer came by a request: which one, what the sender calls themselves, and when it was whole                                                              |
-| `sent_email`         | which emails went out in the last 30 days, without an address: see `packages/email`                                                                                |
+| `sent_email`         | which emails and news of links went out in the last 30 days, without an address: see `packages/email`                                                                                |
 
 The other tables belong to better-auth.
 
-## Emailing a link
+## Sending a link to people
 
-The emails go after the files, so nobody opens a link that is not whole. Each
-person gets one of their own, through `@shikanime-studio/email`. What happened to
-each address is kept, and one that fails holds up neither the others nor the
-link:
+An address is an email address, or a handle with an `@` before it. Both go after
+the files, so nobody opens a link that is not whole. An email address gets an
+email of its own, through `@shikanime-studio/email`. For a handle, Transfert
+calls `tellHolder` of [Accounts](../accounts/architecture.md#notifications),
+which puts the link in the bell of that person. Transfert never learns who they
+are. What happened to each address is kept, and one that fails holds up neither
+the others nor the link:
 
 | Outcome       | Why                                                                                                                 |
 | ------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `waiting`     | nobody tried, or the answer got lost                                                                                |
 | `sent`        | the service took it, which doesn't say that it arrived                                                              |
-| `refused`     | the address takes nothing from us                                                                                   |
-| `tooMany`     | the sender had 50 in 24 hours                                                                                       |
+| `refused` | the address takes nothing from us, or the person turned off the news of Transfert |
+| `nobody` | nobody has this handle |
+| `tooMany` | the sender had 50 in 24 hours, emails and handles together |
 | `unreachable` | the service is on its free plan, which only reaches addresses that are confirmed in the studio's Cloudflare account |
-| `unavailable` | the service did not answer                                                                                          |
+| `unavailable` | the service, or Accounts, did not answer |
 
-An email never has the password of the link, and says who had it sent.
+Neither ever has the password of the link, and both say who had it sent. Only the
+email has the address of the sender.
 
 ## Asking others for files
 

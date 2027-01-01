@@ -1,5 +1,6 @@
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type {
+  Address,
   EmailOutcome,
   Recipient,
 } from "@shikanime-studio/transfert-sdk/recipients";
@@ -9,10 +10,12 @@ import type { OpenedTransfer } from "../transfer-store";
 import { formattingTag } from "@shikanime-studio/design/i18n/languages";
 import { Email, Letter, Mailer, Outgoing } from "@shikanime-studio/email";
 import { FileSize } from "@shikanime-studio/std";
+import { isAtHandle } from "@shikanime-studio/transfert-sdk/recipients";
 import { transferUrl } from "@shikanime-studio/transfert-sdk/transfer";
 import { Effect, Option, Schema } from "effect";
 import { filledIn } from "../../i18n/messages";
-import { transferRecipients } from "../../schema";
+import { transferHandles, transferRecipients } from "../../schema";
+import { tellHandle } from "./link-news";
 
 /** The emails that bring people a link, one to each of them. */
 
@@ -132,36 +135,47 @@ const tell = (
 const keep = (
   db: Stores["db"],
   transferId: string,
-  email: string,
+  address: Address,
   outcome: EmailOutcome,
 ) =>
   Effect.promise(() =>
-    db
-      .insert(transferRecipients)
-      .values({ transferId, email, outcome })
-      .onConflictDoUpdate({
-        target: [transferRecipients.transferId, transferRecipients.email],
-        set: { outcome },
-      }),
+    isAtHandle(address)
+      ? db
+          .insert(transferHandles)
+          .values({ transferId, handle: address.slice(1), outcome })
+          .onConflictDoUpdate({
+            target: [transferHandles.transferId, transferHandles.handle],
+            set: { outcome },
+          })
+      : db
+          .insert(transferRecipients)
+          .values({ transferId, email: address, outcome })
+          .onConflictDoUpdate({
+            target: [transferRecipients.transferId, transferRecipients.email],
+            set: { outcome },
+          }),
   );
 
 /**
- * Emails a link to each of these people, once. Everyone gets an email of their
- * own, and the sender is told how each went.
+ * Sends a link to each of these people, once: by email, or in the bell of who
+ * has a handle. The sender is told how each went.
  */
 export const emailLink = Effect.fn("emailLink")(function* (
   db: Stores["db"],
   email: LinkEmail,
-  addresses: readonly Email.Address[],
+  addresses: readonly Address[],
   policy: EmailPolicy,
 ) {
+  const news = { ...email, most: policy.mostEmails };
   return yield* Effect.forEach(
     addresses,
-    (to) =>
+    (address) =>
       Effect.gen(function* () {
-        const outcome = yield* tell(db, email, to, policy);
-        yield* keep(db, email.link.transfer.id, to, outcome);
-        return { email: to, outcome } satisfies Recipient;
+        const outcome = yield* isAtHandle(address)
+          ? tellHandle(db, news, address)
+          : tell(db, email, address, policy);
+        yield* keep(db, email.link.transfer.id, address, outcome);
+        return { address, outcome } satisfies Recipient;
       }),
     { concurrency: policy.emailsTogether },
   );

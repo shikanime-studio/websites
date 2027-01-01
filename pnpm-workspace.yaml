@@ -150,6 +150,10 @@ overrides:
   "mongodb@<7.9.0": ^7.9.0
   "es-toolkit@<1.53.1": ^1.53.1
   "semver@<6.3.2": ^6.3.2
+patchedDependencies:
+  # How it tells the apps that a session is over does not run on Cloudflare. It
+  # does from 1.8 on, which then needs no patch.
+  "@better-auth/oauth-provider@1.7.16": patches/@better-auth__oauth-provider@1.7.16.patch
 shellEmulator: true
 trustPolicy: no-downgrade
 trustPolicyExclude:

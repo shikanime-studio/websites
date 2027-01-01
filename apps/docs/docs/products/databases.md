@@ -280,6 +280,7 @@ See [Sorties architecture](./sorties/architecture.md#the-data).
 | `transfer`           | a link to files                              | `user`                                                   |
 | `transfer_file`      | a file behind it                             | goes with `transfer`                                     |
 | `transfer_recipient` | who it was emailed to                        | goes with `transfer`                                     |
+| `transfer_handle` | whose handle it was sent to | goes with `transfer` |
 | `file_request`       | a link where others send files               | `user`                                                   |
 | `received_transfer`  | that a transfer came by one, and who sent it | goes with `transfer`. `file_request`, until that is gone |
 | `sent_email`         | that an email went out, for a month          | `user.id` of Accounts, without a foreign key             |

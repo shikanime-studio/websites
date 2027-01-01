@@ -60,6 +60,11 @@ The script also lets the app do two things in its own name: notify people, with
 the permission `accounts.notify`, and read [handles](../api.md#handles), with
 `accounts.handles.read`. An app that was registered on the page has neither.
 
+It also gives Accounts the address where the app hears that
+[a session is over](../architecture.md#signing-out): `/api/auth/session-ended`, at
+the site of the first `--redirect`. An app that was registered on the page is not
+told, and keeps its own session.
+
 ## Registered studio apps
 
 | App       | Client      | Callback                      |

@@ -87,7 +87,10 @@ describe("making a link, by way of Fade's server", () => {
         const opened = {
           ...{ id: wanted.id, expiresAt: 1, uploadKey: "key", arrived: [0] },
         };
-        const told = to.map((email) => ({ email, outcome: "sent" as const }));
+        const told = to.map((address) => ({
+          address,
+          outcome: "sent" as const,
+        }));
         const answers = {
           open: vi.fn(() => Effect.succeed(opened)),
           email: vi.fn(() => Effect.succeed(told)),
