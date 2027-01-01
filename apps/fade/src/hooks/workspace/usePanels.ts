@@ -13,7 +13,7 @@ import { layoutAtom } from "../../lib/workspace/layout-atoms";
 import { nameIn } from "../../lib/workspace/panel-atoms";
 import { isIn } from "../../lib/workspace/panels";
 import { useGallery } from "../photos/useGallery";
-import { useIsSmall, useIsWide } from "../useIsPhone";
+import { useRoomFor } from "./useRoomFor";
 import { useWorkspace } from "./useWorkspace";
 
 /** The panels of the place, where they are, and a way to change that. */
@@ -22,24 +22,15 @@ export function usePanels() {
   const { place } = useWorkspace();
   const { selectedFile } = useGallery();
   const [layouts, change] = useAtom(layoutAtom);
-  const isWide = useIsWide();
-  const isSmall = useIsSmall();
+  const hasRoomFor = useRoomFor();
 
   const panels: readonly Panel[] = all.filter((one) => isIn(one, place));
   const panel = (id: string) => panels.find((one) => one.id === id);
 
-  // Until one is folded by hand, the photo comes first.
-  const starts: Readonly<Record<Panel["startsIn"], boolean>> = {
-    any: true,
-    medium: !isSmall,
-    wide: isWide && !isSmall,
-    asked: false,
-  };
-  const hasRoomFor = (startsIn: Panel["startsIn"]) => starts[startsIn];
   const isFolded = (space: Space): boolean =>
     !holdsPreview(space) &&
     (space.isFolded ??
-      !space.panels.some((id) => starts[panel(id)?.startsIn ?? "wide"]));
+      !space.panels.some((id) => hasRoomFor(panel(id)?.startsIn ?? "wide")));
 
   const grid = layouts[place] ?? previewPart;
   const hasUse = ({ isFor }: Panel): boolean => isFor?.(selectedFile) ?? true;

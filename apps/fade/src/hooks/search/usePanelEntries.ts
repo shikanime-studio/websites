@@ -1,10 +1,9 @@
 import type { SearchEntry } from "../../lib/workspace/search-entry";
-import { useAtomSet } from "@effect/atom-react";
 import { holdsPreview, spaceOf } from "@shikanime-studio/design/tiles/grid";
 import { LayoutDashboard, RotateCcw } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { useTitles } from "../../i18n/titles";
-import { isShowingDesksAtom } from "../../lib/desks/desk-atoms";
+import { useAllDesks } from "../desks/useAllDesks";
 import { useDesks } from "../desks/useDesks";
 import { useStarts } from "../desks/useStarts";
 import { useWhereabouts } from "../pointing/useWhereabouts";
@@ -59,7 +58,7 @@ function useDeskEntries(): readonly SearchEntry[] {
   const t = useWords();
   const { lastUsed, current, go } = useDesks();
   const starts = useStarts();
-  const show = useAtomSet(isShowingDesksAtom);
+  const showAll = useAllDesks();
   const where = useWhereabouts();
   const shared = { group: t("workspaces"), icon: LayoutDashboard };
   const others = lastUsed.filter(({ desk }) => desk.id !== current?.id);
@@ -67,7 +66,7 @@ function useDeskEntries(): readonly SearchEntry[] {
     {
       ...{ ...shared, id: "workspaces", label: t("desk.all") },
       where: where.key("workspaces"),
-      run: () => show(true),
+      run: showAll,
     },
     ...others.map(({ desk, name }) => ({
       ...{ ...shared, id: `desk:${desk.id}`, label: t("desk.go", { name }) },

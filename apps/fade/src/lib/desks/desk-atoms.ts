@@ -142,6 +142,3 @@ export const desksAtom = writable(
     }
   },
 );
-
-/** Whether the window with all of them is open. */
-export const isShowingDesksAtom = make(false);

@@ -7,15 +7,22 @@ import { use } from "react";
 import { useWords } from "../../i18n/messages";
 import { inOrder, lastUsedFirst } from "../../lib/desks/desk";
 import { currentDeskAtom, desksAtom } from "../../lib/desks/desk-atoms";
+import { keepCopies } from "../../lib/desks/desk-copies";
 import { filterIn } from "../../lib/library/filter-text";
 import { filterAtom } from "../../lib/library/shown-atoms";
 import { projectsAtom } from "../../lib/projects/project-atoms";
 import { titleOfStart } from "../../lib/workspace/layout-atoms";
+import { middleAt } from "../../lib/workspace/middle-address";
 
 /** One with what it is called. */
 export interface NamedDesk {
   readonly desk: Desk;
+  /** By itself, also among others of the same project. */
   readonly name: string;
+  /** What is over the note about it: its own name, or that of its project. */
+  readonly title: string;
+  /** What is done there: with all photos or one, and the work it is for. */
+  readonly note: string;
 }
 
 /**
@@ -33,12 +40,18 @@ function useNamed() {
   const names = new Map(
     AsyncResult.getOrElse(projects, () => []).map(({ id, name }) => [id, name]),
   );
+  const noteOf = (desk: Desk) => {
+    const middle = middleAt(desk.at.workspace, desk.at.photos);
+    const seen = t(middle === "all" ? "photos.all" : "desk.onePhoto");
+    return [seen, ...startOf(desk)].join(", ");
+  };
   const named = (desks: readonly Desk[]): readonly NamedDesk[] =>
     desks.flatMap((desk) => {
       const project = names.get(desk.project);
-      return project === undefined
-        ? []
-        : [{ desk, name: desk.name ?? [project, ...startOf(desk)].join(", ") }];
+      if (project === undefined) return [];
+      const name = desk.name ?? [project, ...startOf(desk)].join(", ");
+      const title = desk.name ?? project;
+      return [{ desk, name, title, note: noteOf(desk) }];
     });
   return { named, isWaiting: AsyncResult.isInitial(projects) };
 }
@@ -47,6 +60,9 @@ const addressOf = ({ id, project, at }: Desk) => ({
   ...({ to: "/project/{-$project}", params: { project } } as const),
   search: { ...at, desk: id },
 });
+
+const isEditor = ({ pathname }: { pathname: string }) =>
+  pathname.startsWith("/project/");
 
 /** The workspaces, and what can be done with them. */
 export function useDesks() {
@@ -59,9 +75,9 @@ export function useDesks() {
   const navigate = useNavigate();
   const { named, isWaiting } = useNamed();
 
-  /** The projects have none in sight, though the last one is still open. */
+  /** Other pages have none in sight, though the last one is still open. */
   const isInSight = ({ id }: Desk) =>
-    id === current?.id && router.latestLocation.pathname !== "/";
+    id === current?.id && isEditor(router.latestLocation);
   const go = (desk: Desk) => {
     // The address leaves out a filter that is empty, and would keep this one.
     filter(filterIn(desk.at.only ?? ""));
@@ -73,18 +89,23 @@ export function useDesks() {
     const started = registry.get(currentDeskAtom);
     if (started) go(started);
   };
+  const before = (from: Desk) =>
+    named(lastUsedFirst(registry.get(desksAtom))).find(
+      ({ desk }) => desk.id !== from.id,
+    )?.desk;
   /** To the one before, or to the projects without any. */
   const goBack = (from: Desk) => {
-    const [next] = named(lastUsedFirst(registry.get(desksAtom))).filter(
-      ({ desk }) => desk.id !== from.id,
-    );
-    if (next) go(next.desk);
-    else void navigate({ to: "/" });
+    const next = before(from);
+    return next ? go(next) : void navigate({ to: "/" });
   };
   const close = (desk: Desk) => {
     change({ _tag: "close", id: desk.id });
-    // The projects stay where they are, whatever is closed there.
-    if (isInSight(desk)) goBack(desk);
+    keepCopies(registry.get(desksAtom));
+    if (isInSight(desk)) return goBack(desk);
+    if (desk.id !== current?.id) return;
+    // Another page stays where it is, and leads back to the one before.
+    const next = before(desk);
+    if (next) change({ _tag: "enter", project: next.project, asked: next.id });
   };
   /** In a window of its own, and no longer in this one. */
   const moveOut = (desk: Desk) => {

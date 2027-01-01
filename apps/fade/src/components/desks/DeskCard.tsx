@@ -1,5 +1,4 @@
 import type { NamedDesk } from "../../hooks/desks/useDesks";
-import { SelectableCard } from "@astryxdesign/core/SelectableCard";
 import {
   StudioContextMenu,
   StudioEditableText,
@@ -7,11 +6,9 @@ import {
 } from "@shikanime-studio/design";
 import { AppWindow, Pencil, PictureInPicture2, X } from "lucide-react";
 import { useState } from "react";
-import { useTilesOf } from "../../hooks/desks/useTilesOf";
 import { useWords } from "../../i18n/messages";
 import { menuOf } from "../../lib/menu";
-import { DeskPhoto } from "./DeskPhoto";
-import { DeskPicture } from "./DeskPicture";
+import { DeskView } from "./DeskView";
 
 interface DeskCardProps extends NamedDesk {
   isCurrent: boolean;
@@ -21,11 +18,10 @@ interface DeskCardProps extends NamedDesk {
   onRename: (to: string) => void;
 }
 
-/** A workspace as it looks, with a way to rename and to close it. */
+/** A workspace as it looks, with its name and what is done there under it. */
 export function DeskCard(props: DeskCardProps) {
-  const { desk, name, isCurrent, onChoose, onClose } = props;
+  const { desk, name, title, note, isCurrent, onChoose, onClose } = props;
   const t = useWords();
-  const tilesOf = useTilesOf();
   const [isEditing, setIsEditing] = useState(false);
   const rename = () => setIsEditing(true);
   const items = [
@@ -40,47 +36,42 @@ export function DeskCard(props: DeskCardProps) {
   return (
     <li>
       <StudioContextMenu label={t("desk.more", { name })} items={menuOf(items)}>
-        <div className="flex flex-col gap-1">
-          <SelectableCard
-            isSelected={isCurrent}
-            label={name}
-            padding={2}
-            onChange={onChoose}
-          >
-            <DeskPicture grid={tilesOf(desk)}>
-              <DeskPhoto desk={desk} />
-            </DeskPicture>
-          </SelectableCard>
-          <NameBar {...props} {...{ isEditing, setIsEditing }} />
+        <div className="group relative flex flex-col gap-2">
+          <div className="relative">
+            <DeskView desk={desk} />
+            {/* Over the page in there, which has buttons of its own. */}
+            <button
+              type="button"
+              aria-current={isCurrent}
+              aria-label={name}
+              className="border-border hover:border-primary aria-current:border-accent-bg absolute inset-0 cursor-pointer border-2 bg-transparent p-0"
+              onClick={onChoose}
+            />
+          </div>
+          <Keys {...props} />
+          <div className="flex items-baseline justify-between gap-4">
+            <div className="text-primary min-w-0 flex-1 font-mono uppercase">
+              <StudioEditableText
+                isEditing={isEditing}
+                label={t("desk.name")}
+                value={title}
+                onEditingChange={setIsEditing}
+                onKeep={props.onRename}
+              />
+            </div>
+            <span className="text-secondary shrink-0">{note}</span>
+          </div>
         </div>
       </StudioContextMenu>
     </li>
   );
 }
 
-function NameBar({
-  name,
-  isEditing,
-  setIsEditing,
-  onClose,
-  onMoveOut,
-  onRename,
-}: DeskCardProps & {
-  isEditing: boolean;
-  setIsEditing: (isEditing: boolean) => void;
-}) {
+/** Over its corner, once one is at it. A finger has them all the time. */
+function Keys({ name, onClose, onMoveOut }: DeskCardProps) {
   const t = useWords();
   return (
-    <div className="flex items-center justify-between gap-1">
-      <div className="text-primary min-w-0 flex-1 text-sm">
-        <StudioEditableText
-          isEditing={isEditing}
-          label={t("desk.name")}
-          value={name}
-          onEditingChange={setIsEditing}
-          onKeep={onRename}
-        />
-      </div>
+    <div className="bg-surface absolute top-2 right-2 flex opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
       <StudioIconButton
         icon={<PictureInPicture2 className="h-4 w-4" />}
         label={t("desk.moveOut", { name })}

@@ -3,19 +3,22 @@ import { useAtomValue } from "@effect/atom-react";
 import { StudioPicture, WarningIcon } from "@shikanime-studio/design";
 import { Part } from "@shikanime-studio/foundation/loading/part";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { copyOf } from "../../lib/desks/desk-copies";
 import { galleryFilesAtom } from "../../lib/photos/gallery-files-atom";
 import { coverAtom, openedProjectAtom } from "../../lib/projects/project-atoms";
 import { Thumbnail } from "../photos/Thumbnail";
 
 /**
  * The photo that a workspace is at. Photos of a project that isn't open can't
- * be read without asking, so that one shows the first on its card.
+ * be read without asking, so that one shows the first on its card. So does one
+ * that nobody was at since the page was loaded, as only the editor reads them.
  */
 export function DeskPhoto({ desk }: { desk: Desk }) {
   const opened = useAtomValue(openedProjectAtom);
   const files = useAtomValue(galleryFilesAtom);
+  const wasOpen = copyOf(desk.id) !== undefined;
   const file =
-    opened?.id === desk.project
+    wasOpen && opened?.id === desk.project
       ? files.find(({ id }) => id === desk.at.photo)
       : undefined;
   return file ? (

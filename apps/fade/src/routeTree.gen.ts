@@ -19,6 +19,7 @@ import { Route as SignedInRouteImport } from "./routes/signed-in";
 import { Route as SortiesRouteImport } from "./routes/sorties";
 import { Route as TransfertRouteImport } from "./routes/transfert";
 import { Route as WhatsNewRouteImport } from "./routes/whats-new";
+import { Route as WorkspacesRouteImport } from "./routes/workspaces";
 import { Route as DotwellKnownOauthCimdRouteImport } from "./routes/[.]well-known/oauth-cimd";
 import { Route as ApiFailuresRouteImport } from "./routes/api/failures";
 import { Route as ApiPlacesRouteImport } from "./routes/api/places";
@@ -87,6 +88,11 @@ const TransfertRoute = TransfertRouteImport.update({
 const WhatsNewRoute = WhatsNewRouteImport.update({
   id: "/whats-new",
   path: "/whats-new",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const WorkspacesRoute = WorkspacesRouteImport.update({
+  id: "/workspaces",
+  path: "/workspaces",
   getParentRoute: () => rootRouteImport,
 } as any);
 const DotwellKnownOauthCimdRoute = DotwellKnownOauthCimdRouteImport.update({
@@ -197,6 +203,7 @@ export interface FileRoutesByFullPath {
   "/sorties": typeof SortiesRoute;
   "/transfert": typeof TransfertRoute;
   "/whats-new": typeof WhatsNewRoute;
+  "/workspaces": typeof WorkspacesRoute;
   "/.well-known/oauth-cimd": typeof DotwellKnownOauthCimdRoute;
   "/api/failures": typeof ApiFailuresRoute;
   "/api/places": typeof ApiPlacesRoute;
@@ -228,6 +235,7 @@ export interface FileRoutesByTo {
   "/sorties": typeof SortiesRoute;
   "/transfert": typeof TransfertRoute;
   "/whats-new": typeof WhatsNewRoute;
+  "/workspaces": typeof WorkspacesRoute;
   "/.well-known/oauth-cimd": typeof DotwellKnownOauthCimdRoute;
   "/api/failures": typeof ApiFailuresRoute;
   "/api/places": typeof ApiPlacesRoute;
@@ -260,6 +268,7 @@ export interface FileRoutesById {
   "/sorties": typeof SortiesRoute;
   "/transfert": typeof TransfertRoute;
   "/whats-new": typeof WhatsNewRoute;
+  "/workspaces": typeof WorkspacesRoute;
   "/.well-known/oauth-cimd": typeof DotwellKnownOauthCimdRoute;
   "/api/failures": typeof ApiFailuresRoute;
   "/api/places": typeof ApiPlacesRoute;
@@ -293,6 +302,7 @@ export interface FileRouteTypes {
     | "/sorties"
     | "/transfert"
     | "/whats-new"
+    | "/workspaces"
     | "/.well-known/oauth-cimd"
     | "/api/failures"
     | "/api/places"
@@ -324,6 +334,7 @@ export interface FileRouteTypes {
     | "/sorties"
     | "/transfert"
     | "/whats-new"
+    | "/workspaces"
     | "/.well-known/oauth-cimd"
     | "/api/failures"
     | "/api/places"
@@ -355,6 +366,7 @@ export interface FileRouteTypes {
     | "/sorties"
     | "/transfert"
     | "/whats-new"
+    | "/workspaces"
     | "/.well-known/oauth-cimd"
     | "/api/failures"
     | "/api/places"
@@ -387,6 +399,7 @@ export interface RootRouteChildren {
   SortiesRoute: typeof SortiesRoute;
   TransfertRoute: typeof TransfertRoute;
   WhatsNewRoute: typeof WhatsNewRoute;
+  WorkspacesRoute: typeof WorkspacesRoute;
   DotwellKnownOauthCimdRoute: typeof DotwellKnownOauthCimdRoute;
   ApiFailuresRoute: typeof ApiFailuresRoute;
   ApiPlacesRoute: typeof ApiPlacesRoute;
@@ -478,6 +491,13 @@ declare module "@tanstack/react-router" {
       path: "/whats-new";
       fullPath: "/whats-new";
       preLoaderRoute: typeof WhatsNewRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/workspaces": {
+      id: "/workspaces";
+      path: "/workspaces";
+      fullPath: "/workspaces";
+      preLoaderRoute: typeof WorkspacesRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/.well-known/oauth-cimd": {
@@ -627,6 +647,7 @@ const rootRouteChildren: RootRouteChildren = {
   SortiesRoute: SortiesRoute,
   TransfertRoute: TransfertRoute,
   WhatsNewRoute: WhatsNewRoute,
+  WorkspacesRoute: WorkspacesRoute,
   DotwellKnownOauthCimdRoute: DotwellKnownOauthCimdRoute,
   ApiFailuresRoute: ApiFailuresRoute,
   ApiPlacesRoute: ApiPlacesRoute,

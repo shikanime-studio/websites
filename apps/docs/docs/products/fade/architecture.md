@@ -405,6 +405,10 @@ of its own in `localStorage`, so that two windows don't write over each other's.
 - A new one starts as the panels were left last. One that was started with a
   layout of `ready-layouts.ts` doesn't change how others start.
 - Only the one in sight is drawn. Going to another one is a change of address.
+- The page `/workspaces` shows each as it looked when one was last there. A page
+  can't take a picture of itself, so `desk-copies.ts` copies its elements, with
+  what was on each canvas, and the copy is shown small. Copies are in memory
+  only. After a refresh there is the photo on the card of the project.
 - There are at most `desks.most` of them. Beyond that, the one that was used the
   longest time ago goes, but for those with a name.
 
