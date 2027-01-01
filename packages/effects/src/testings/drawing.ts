@@ -67,7 +67,13 @@ export function applyColor(
     specs,
     ({ default: initial }, name) => set[name] ?? initial,
   );
-  const table = { $: levelTable(curvesAsControls(curves), values) };
+  let heights: ReturnType<typeof levelTable> | undefined;
+  const table = {
+    /** Large, so only for an effect that reads its curves. */
+    get $() {
+      return (heights ??= levelTable(curvesAsControls(curves), values));
+    },
+  };
   const colorAt = color({
     ...{ sliders: values, curves: curvesFrom(curves, table), brightness },
   });

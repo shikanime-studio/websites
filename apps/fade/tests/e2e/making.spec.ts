@@ -143,8 +143,8 @@ for (const [device, viewport] of [
       // The one that it was made from is still there to add.
       await page.getByRole("link", { name: "Modules" }).last().click();
       await expect(
-        page.getByRole("button", { name: "Add Scan lines" }),
-      ).toBeVisible();
+        page.getByRole("switch", { name: "Scan lines", exact: true }),
+      ).not.toBeChecked();
     });
   });
 }

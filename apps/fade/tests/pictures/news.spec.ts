@@ -259,7 +259,7 @@ test("Gradual edits, for the chosen photos", async ({ page }) => {
   await slider(page, "Exposure").press("PageUp");
   await slider(page, "Exposure").press("PageUp");
   await openPlugins(page);
-  await page.getByRole("button", { name: "Add Gradual edits" }).click();
+  await page.getByRole("switch", { name: "Gradual edits" }).click();
   await page.getByRole("button", { name: "Allow and add" }).click();
   await expect(
     page.getByRole("switch", { name: "Gradual edits", exact: true }),
@@ -481,6 +481,31 @@ test("a tool that the assistant made", async ({ page, context }) => {
   await expect(question.getByRole("button", { name: "Always" })).toBeEnabled();
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "ask-tool");
+});
+
+test("modules that someone added, and one of them synced", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 750 });
+  const me = { id: "ada", name: "Ada", email: "ada@example.com" };
+  await new FakeStudio().signIn(context, me);
+  await new FakeDrive().serve(context);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await openPlugins(page);
+  for (const name of ["Pixelate", "Duotone", "Halation"]) {
+    await page.getByRole("switch", { name, exact: true }).click();
+  }
+  await page.getByRole("button", { name: /^Added by you/ }).click();
+  await expect(page.getByRole("switch")).toHaveCount(3, { timeout: 90_000 });
+  await page.getByRole("link", { name: "Duotone", exact: true }).click();
+  await page.getByRole("switch", { name: "Sync with Boites" }).click();
+  await expect(page.getByText("Synced", { exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText("Synced", { exact: true })).toBeVisible();
+  await page.waitForTimeout(3000);
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "kept-modules");
 });
 
 test("an effect that is changed by asking", async ({ page }) => {
@@ -705,11 +730,8 @@ test("a button that says that it worked", async ({ page }) => {
     fixture("_DSC0455.JPG"),
     fixture("_DSC0466.JPG"),
   ]);
-  await press(page, "Exposure", "ArrowRight", 4);
-  await enterLibrary(page, "Copy edits");
-  await button(page, "Copy edits").click();
-  await listedPhoto(page, "_DSC0466.JPG").click({ modifiers: ["Shift"] });
-  await button(page, "Paste edits on 3 photos").click();
+  await enter(page, "Crop");
+  await button(page, "Level").click();
   await expect(page.getByText("Done", { exact: true })).toBeVisible();
   await shoot(News, page, "pressed");
 });

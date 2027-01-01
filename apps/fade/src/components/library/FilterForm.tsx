@@ -2,8 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
-import { useAtom, useAtomValue } from "@effect/atom-react";
-import { useIsPhone } from "../../hooks/useIsPhone";
+import { useAtom, useAtomMount, useAtomValue } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
 import {
   countBesides,
@@ -16,18 +15,24 @@ import {
   withView,
 } from "../../lib/library/filter";
 import { filterAtom } from "../../lib/library/shown-atoms";
-import { isShootKnownAtom } from "../../lib/shoot/findings-atoms";
+import {
+  isShootKnownAtom,
+  rememberShootAtom,
+} from "../../lib/shoot/findings-atoms";
+import { ShootCheck } from "../shoot/ShootCheck";
+import { Suggestions } from "../shoot/Suggestions";
 import { OrderChoice } from "./OrderChoice";
 import { StarsFilter } from "./StarsFilter";
 
-/** The groups of traits that no tab and no other part of this has. */
-const Shown = ["found", "types"] as const;
-
-/** What photos can be told apart by, besides the tabs over them. */
+/**
+ * What photos can be told apart by, besides the tabs over them. What is in them
+ * is known once they are checked.
+ */
 export function FilterForm() {
   const t = useWords();
-  const isPhone = useIsPhone();
   const [filter, setFilter] = useAtom(filterAtom);
+  const isChecked = useAtomValue(isShootKnownAtom);
+  useAtomMount(rememberShootAtom);
   return (
     <div className="flex flex-col gap-3">
       <TextInput
@@ -37,12 +42,13 @@ export function FilterForm() {
         value={filter.name}
         onChange={(name) => setFilter({ ...filter, name })}
       />
-      {isPhone && <OrderChoice />}
+      <OrderChoice />
       <StarsFilter />
       <UndoneFilter />
-      {Shown.map((facet) => (
-        <TraitsFilter key={facet} facet={facet} />
-      ))}
+      <ShootCheck />
+      <TraitsFilter facet="found" isKnown={isChecked} />
+      <Suggestions />
+      <TraitsFilter facet="types" />
       <Button
         isDisabled={countBesides(filter) === 0}
         label={t("filter.clear")}
@@ -79,11 +85,15 @@ function UndoneFilter() {
 }
 
 /** One group of traits, of which a photo has to have one. */
-function TraitsFilter({ facet }: { facet: (typeof Shown)[number] }) {
+function TraitsFilter({
+  facet,
+  isKnown = true,
+}: {
+  facet: "found" | "types";
+  isKnown?: boolean;
+}) {
   const t = useWords();
   const [filter, setFilter] = useAtom(filterAtom);
-  const isChecked = useAtomValue(isShootKnownAtom);
-  const isKnown = facet !== "found" || isChecked;
   const title = t(`filter.${facet}`);
   return (
     <div role="group" aria-label={title} className="flex flex-col gap-1">
@@ -100,7 +110,6 @@ function TraitsFilter({ facet }: { facet: (typeof Shown)[number] }) {
           />
         ))}
       </div>
-      {!isKnown && <Text type="supporting">{t("filter.checkFirst")}</Text>}
     </div>
   );
 }

@@ -4,7 +4,14 @@ import { frameCrop, PhotoParts } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { drawPicture } from "../../testings/picture";
-import { autocropOf, withoutPeople } from "./autocrop";
+import {
+  autocropOf,
+  framingIn,
+  levelCropOf,
+  leveled,
+  reshaped,
+  withoutPeople,
+} from "./autocrop";
 import { Aspects, uncropped } from "./crop";
 import { Closenesses, intoFrame } from "./frame-people";
 
@@ -181,6 +188,70 @@ describe("cropping a photo by what is in it", () => {
         if (lean === null || !want.straightens) expect(angle).toBe(0);
         else expect(angle).toBeCloseTo(before.mirrored === 1 ? lean : -lean);
       }),
+    );
+  });
+});
+
+describe("cropping a photo by one thing alone", () => {
+  it("levels it and leaves the rest as it was", async () => {
+    await fc.assert(
+      fc.property(tilt, turned, (lean, before) => {
+        const { angle, ...rest } = leveled(before, lean);
+        const { angle: old, ...others } = before;
+        expect(rest).toEqual(others);
+        const upright = before.mirrored === 1 ? lean : -(lean ?? 0);
+        expect(angle).toBeCloseTo(lean === null ? old : upright!);
+      }),
+    );
+  });
+
+  it("keeps who is in the frame when it levels a photo", async () => {
+    const people = fc.constantFrom(...(["body", "half", "face"] as const));
+    await fc.assert(
+      fc.property(
+        ...([photo, standing, turned, tilt, people] as const),
+        fc.constantFrom(...Aspects),
+        (size, one, turn, lean, first, shape) => {
+          const found = { photo: size, people: mapOf([one]), tilt: lean };
+          const wanted = { shape, close: first, straightens: false };
+          const before = autocropOf(turn, found, wanted, limits);
+          const level = levelCropOf(before, found, limits);
+          expect(level.angle).toBeCloseTo(leveled(before, lean).angle);
+          const shapes = [...Aspects];
+          const said = framingIn(level, found, { shapes, first }, limits);
+          expect(said).not.toBeNull();
+        },
+      ),
+      {
+        // Almost square, where a square is also the shape of the photo.
+        examples: [
+          [
+            { width: 2000, height: 2016 },
+            { x: 0.25, top: 0.1, wide: 0.15, high: 0.4 },
+            { ...uncropped, turns: 1 },
+            0.157,
+            "body",
+            "1:1",
+          ],
+        ],
+      },
+    );
+  });
+
+  it("gives it a shape, whichever way it is turned, and keeps its lean", async () => {
+    await fc.assert(
+      fc.property(
+        ...([photo, turned, tilt, fc.constantFrom(...Aspects)] as const),
+        (size, turn, lean, shape) => {
+          const before = leveled(turn, lean);
+          const crop = reshaped(before, size, shape);
+          expect(crop.angle).toBe(before.angle);
+          const [across, down] = shape.split(":").map(Number);
+          if (!across || !down) return;
+          const { width, height } = frameCrop(size, crop).size;
+          expect(width / height / (across / down)).toBeCloseTo(1, 1);
+        },
+      ),
     );
   });
 });

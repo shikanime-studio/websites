@@ -4,8 +4,10 @@ import { expect, test } from "@playwright/test";
 import {
   addStep,
   colorsAt,
+  enter,
   fixture,
   openFolder,
+  openOnPhone,
   photo,
   picture,
   settled,
@@ -112,10 +114,10 @@ test("blemishes are found, covered, and brought back in one step", async ({
   page,
 }) => {
   const file = await withBlemishes(page);
-  await openFolder(page, [file], "frame");
+  await openFolder(page, [file]);
   const plain = await settled(page, file.name);
   const spots = await colorsAt(page, file.name, Blemishes);
-  await page.getByRole("button", { name: "Heal spots" }).click();
+  await enter(page, "Repair");
   await page.getByRole("button", { name: "Find blemishes" }).click();
   await expect(page.getByText(/^\d+ blemishes covered$/)).toBeVisible();
   // Green is what a red spot has too little of.
@@ -144,12 +146,9 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   test("blemishes can be found with a thumb", async ({ page }) => {
-    await openFolder(page, [two], "frame");
+    await openFolder(page, [two]);
     await expect(photo(page, name)).toBeVisible();
-    await page
-      .getByRole("tablist", { name: "Tools" })
-      .getByRole("tab", { name: "Heal" })
-      .tap();
+    await openOnPhone(page, "Repair");
     const find = page.getByRole("button", { name: "Find blemishes" });
     await find.tap();
     await expect(page.getByText(/blemish(es)? (covered|found)$/)).toBeVisible();

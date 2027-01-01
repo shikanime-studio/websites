@@ -17,6 +17,7 @@ import {
   select,
   settled,
   slider,
+  toolButton,
   versions,
   wav,
 } from "../testings/folder";
@@ -69,11 +70,11 @@ test("an effect that is off is not drawn, and is back with its settings", async 
   await page.reload();
   await expect(photo(page, name)).toBeVisible();
   await expect.poll(() => picture(page, name)).toBe(original);
-  const told = await troubleIn(page, "Edit", "This photo uses Light");
+  const told = await troubleIn(page, "Effects", "This photo uses Light");
   await told.getByRole("button", { name: "Switch on" }).click();
   await expect.poll(() => picture(page, name)).toBe(bright);
   await expect(anyTrouble(page)).toHaveCount(0);
-  await expectNotWarned(page, "Edit");
+  await expectNotWarned(page, "Effects");
   await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "1");
 });
 
@@ -101,18 +102,18 @@ test("without the crop, a photo is shown and exported whole", async ({
   page,
 }) => {
   await openFolder(page, [camera]);
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await page.getByRole("button", { name: "Turn right", exact: true }).click();
   await enter(page, "Export");
   await expect(exportedSize(page)).toHaveText("876 × 584 pixels");
   await page.keyboard.press("Escape");
 
   await turn(page, "Crop", false);
-  await enter(page, "Frame");
-  await expect(page.getByRole("button", { name: "Crop photo" })).toHaveCount(0);
+  await enter(page, "Crop");
+  await expect(page.getByRole("combobox", { name: "Framing" })).toHaveCount(0);
   await enter(page, "Export");
   await expect(exportedSize(page)).toHaveText("584 × 876 pixels");
-  await troubleIn(page, "Edit", "This photo uses Crop");
+  await troubleIn(page, "Effects", "This photo uses Crop");
 
   await page.evaluate(() => {
     Reflect.deleteProperty(window, "showSaveFilePicker");
@@ -182,15 +183,13 @@ test.describe("on a phone", () => {
       page
         .getByRole("navigation", { name: "Workspaces" })
         .getByRole("button", { name: label });
-    const tool = (label: string) =>
-      page.getByRole("tab", { name: label, exact: true });
-    await tab("Frame").tap();
-    await expect(tool("Lens")).toHaveAttribute("aria-selected", "true");
-    await expect(tool("Crop")).toHaveCount(0);
+    await tab("Crop").tap();
+    await expect(toolButton(page, "Lens")).toBeVisible();
+    await expect(toolButton(page, "Crop")).toHaveCount(0);
     await expect(page.getByRole("img", { name: "Crop frame" })).toHaveCount(0);
     await tab("Effects").tap();
     await expect(page.getByRole("region", { name: "Effects" })).toBeVisible();
-    await expect(tool("Grain")).toHaveCount(0);
+    await expect(toolButton(page, "Vignette and grain")).toHaveCount(0);
     await tab("Color").tap();
     await expect(slider(page, "Exposure")).toBeVisible();
   });

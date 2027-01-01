@@ -64,6 +64,12 @@ notice out where the tile says it by itself, as [greyed tools](./off.md) do.
   panel. Offer that elsewhere, as Fade does in its search: a `move` with a spot.
 - `within` has a panel shown in another one until it is dragged out, and `tabOf`
   has it start as a tab. `was` names a panel of before that it took the place of.
+- A panel that is in parts gives them as `tabs`, which stand in the row of the
+  tile in place of its name. So no tile has [tabs under
+  tabs](../foundations/layout.md#one-row-of-tabs). Give each the role `tab` and
+  the class `studio-tiles__own`.
+- The name of a panel has three words at most, in every language, so that it fits
+  in its tab.
 - A panel that is moved starts anew only when it comes to the front or goes
   behind. The preview never does, so a video goes on.
 - `usePanelDrag` makes something else in a panel drag it, such as the tab of a

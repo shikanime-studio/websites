@@ -131,7 +131,13 @@ choosing a step ends it. `lookAtom` does the same for as long as a mouse rests o
 the picture of a step or a version.
 
 The crop is an edit like any other. Its frame is on the photo while the crop is
-what is worked on, and any other action takes it away (`keepsCrop`).
+what is worked on, and any other action takes it away (`keepsCrop`). Touching
+any of its tools brings it back (`holdCropAtom`), so no button starts it.
+
+What the tools of the crop say is read from the crop itself
+(`src/lib/crop/framing-atoms.ts`): its shape, and how close it is to the people
+in the photo. Who is in it is only known once someone asked for a framing, so a
+crop from before the page was opened is "Custom" until then.
 
 A **version** is a whole graph, with the version it came from. A **fork** is a
 named line of versions. Versions are never rewritten:
@@ -249,28 +255,46 @@ sequenceDiagram
 A tool is a component that stands on its own: it reads and changes the edits
 through atoms, and does not know where it is shown. Each is a plugin that adds
 itself to a list, and says in which workspaces it is and in which order. A wide
-window shows all tools of a workspace beside the photo, and a phone shows one of
-them at a time under the photo.
+window shows all tools of a workspace beside the photo, and a phone has them in
+one list under it.
 
 There is one place, Photos. Its middle has all photos or the one that is open
-(`middle-address.ts`), and the tools around them stay. Frame, Color and Effects
-are tabs in one panel of a wide window, and with Export a row of buttons under
-the photo on a phone. Which is which is in `workspaces.ts`.
+(`middle-address.ts`), and the tools around them stay. There are five groups:
+Crop, Color, People, Repair and Effects. They are the tabs of one panel in a
+wide window, and with Export a row of buttons under the photo on a phone. Which
+is which is in `workspaces.ts`.
 
 Both are in the address, so a refresh and the back button keep to them.
 `?photos=all` shows all photos, and `?workspace=effects` one, with that group
 open. A wide window and a phone read the same addresses.
 
+### One tool for what changes the same thing
+
+Several modules can change the same thing, such as `skin` and `whiten`. For who
+edits they are one tool, and `joined-tools.ts` says which. A module stays what
+it was: it has its own settings in a step, its own switch and its own page, and
+a tool is there as long as one of its modules is on. `toolOfModule` leads from a
+module to the tool, for the search and the "?".
+
+- An automatic way to do something is a setting of the tool that does it by
+  hand. So the crop around people is **Framing** beside the shape, which reads
+  what the crop is now, and not a tool or a button of its own.
+- Opening a group takes in hand what it works with (`group-frame-tool.ts`): the
+  frame in Crop, the brush in Repair. Nothing has to be started, and nothing is
+  confirmed.
+- A dot beside the name of a tool says that the chosen step changes something
+  with it.
+
 ### Groups of tools
 
-In a wide window people group the tools of Color and Effects themselves, and
+In a wide window people group the tools of all but Crop themselves, and
 `tool-groups.ts` has the rules. A group has an id, a name if it was given one,
 and the ids of its tools in order. The settings keep only that.
 
 - Whatever was stored, every tool is in one group, once. One that is new, such
   as that of a plugin just added, is where it says it starts.
-- Color and Effects are always there, and a group that people made is gone with
-  its last tool. Frame takes no other tools and gives none away, as it is about
+- The five groups are always there, and a group that people made is gone with
+  its last tool. Crop takes no other tools and gives none away, as it is about
   the whole photo.
 - A group that people made is a panel like any other (`group-atoms.ts`), which
   starts within the tools. So a tool on its own is a group of one, without a
@@ -284,16 +308,17 @@ A press opens a photo in place, a tick chooses it. What comes up for the photos
 lies over the grid and takes no room from it, so no photo moves from under a
 finger.
 
-They are in the same panel as the open photo, which has the others in a row under
-it. Nothing around that panel moves when a photo opens, closes or changes: a
-panel that has no use for the photo (`isFor`) says so, and keeps its place. Only
-what people ask for comes and goes (`isNeeded`). Each tool for all
-photos is a panel too (`library-panels.ts`), and so is Export. They
-`startsIn: "asked"`, which is folded in any window until someone opens one. An
-open panel takes its room from the photos, and the first one in sight stays
-there. The filter is `within` the photos, as a menu, until it is made a panel. A
-phone has no panels: there the tools are the details, in the address as
-`details=open`, so back closes them.
+They are in the same panel as the open photo, which has the others in a row
+under it. Nothing around that panel moves when a photo opens, closes or changes:
+a panel that has no use for the photo (`isFor`) says so, and keeps its place.
+Only what people ask for comes and goes (`isNeeded`). Each tool for all photos
+is a panel too (`library-panels.ts`), and so is Export. They `startsIn:
+"asked"`, which is folded in any window until someone opens one. An open panel
+takes its room from the photos, and the first one in sight stays there. The
+filter is `within` the photos, as a menu, until it is made a panel. It has the
+order of the photos and the check for blur and closed eyes too, as all of them
+decide which photos one sees. A phone has no panels: there the tools are the
+details, in the address as `details=open`, so back closes them.
 
 There, as nowhere else, one ticked photo is already a choice: `tickedFilesAtom`
 is what the bar is about. The first that was ticked is the one on screen, which
@@ -357,9 +382,10 @@ ask for a panel by its name to lay it out. The ones that Fade has are in
 `own-panels.tsx`, and `PanelArea.tsx` hands them to the tiles.
 
 Each place has one grid. A grid of an earlier Fade says `photo` where the
-preview is, which `stored-grid.ts` reads. Frame, Color and Effects say that they
-are `within` the tools, so that they can be pulled out of them. The four scopes
-say that they `was` one panel, `scopes`.
+preview is, which `stored-grid.ts` reads. The five groups say that they are
+`within` the tools, so that they can be pulled out of them. The tools give them
+as their own `tabs`, so that there is one row of tabs and none under it. The
+four scopes say that they `was` one panel, `scopes`.
 
 All layouts start from one plan, so that nothing changes sides between them:
 what is worked on is at the left, what changes it at the right, and the photo in
@@ -582,7 +608,7 @@ gave it, a UUID, and that is how `isSharedModule` knows one.
 The code of an effect names a picture by the start of its SHA-256, as an edit
 names that of a backdrop, and the file is kept in the same place. So the code
 stays all that is read, reviewed and compared. A picture is made to fit in 600 kB
-when it's chosen, and goes along when the effect is sent or kept in the drive.
+when it's chosen, and goes along when the effect is sent or kept in Boites.
 The server checks that it is a picture, that it has that hash and that the code
 names it, and keeps 10 MB for each person. It drops a picture with the last
 version that names it. A device that lacks one asks the server for it by its
@@ -940,17 +966,18 @@ what the scene is called. The mark goes by the name of the photo and when it was
 taken, because the size and the date of a file change when stars are written
 into it.
 
-## Cropping by itself
+## Framing people
 
-`src/lib/crop/autocrop-atoms.ts` crops the chosen photos one after the other, as
-one change that is taken back at once. For each photo:
+Choosing a framing crops to the people in a photo, and **Level** straightens it.
+`src/lib/crop/autocrop-atoms.ts` does either to the chosen photos one after the
+other, as one change that is taken back at once. For each photo:
 
 1. The people plugin finds the parts of people and their faces. Without the
-   plugin, a photo is only straightened and cut to its shape around its middle.
-2. `tilt.ts` runs in the web worker that also checks photos. It gathers long
-   edges that are nearly upright or level, and says by how much they lean.
-   People are left out of it, because they lean on purpose. With too few lines
-   it says nothing, and the angle stays.
+   plugin, a photo is only cut to its shape around its middle.
+2. To level a photo, `tilt.ts` runs in the web worker that also checks photos.
+   It gathers long edges that are nearly upright or level, and says by how much
+   they lean. People are left out of it, because they lean on purpose. With too
+   few lines it says nothing, and the angle stays. Who was framed stays so.
 3. `frame-people.ts` turns the people with the photo, and puts the smallest frame
    of the wanted shape around them. Who is much smaller than the largest person
    isn't counted. When not all faces fit, the largest person decides.
@@ -1464,11 +1491,31 @@ other app reaches projects.
   the projects go by that. A project keeps the id of the drive that its photos
   are from. When Fade has no drive with that id, those photos are left out, and
   are back with the drive.
-- **Effects in the drive are only offered.** Those that someone added are files
-  in `Fade/Plugins`, one each. They are code, so a device never adds or changes
-  one by itself. Each remembers the code that both sides had last: with that,
-  `standingOf` tells who changed it, and nothing is written over what this
-  device has not seen.
+- **What someone adds is on their device, and they sync it one by one.** It goes
+  by the rules of a project: nothing is sent until they turn on **Sync with
+  Boites** for a module, and a change, a sign-in or another device never turns it
+  on. Each synced effect, preset, action and module with a panel is a file in
+  `Fade/Plugins`, and arrives on each device where they are signed in and let Fade
+  into Boites. `src/lib/kept` compares them in rounds: after a change, when the
+  network is back, and every five minutes while Fade is on screen. For who syncs
+  no module on a device, Boites is asked only while they are on **Modules**, which
+  is how a new device finds what the others synced. Each device remembers, by
+  person, which modules are synced and what both sides had last, and `verdictOn`
+  tells from that what to do. So nothing is written over what this device has not
+  seen, a module that is only here is left alone whatever is in Boites, and what
+  one person syncs never goes to another in the same browser.
+- **Deleting a synced module deletes it everywhere, and no longer syncing it
+  deletes nothing.** Its file then only says which of the two it was, without the
+  code, so that a device which was away hears of it. After the second, each device
+  keeps its own. A missing file deletes nothing, and a change made elsewhere since
+  wins over the deletion.
+- **A new step that is asked for on the page of a module waits for the editor.**
+  Edits load and are saved there. `askedStepAtom` keeps what was asked for, and
+  the editor adds it once the edits of the photo are there, then shows its
+  sliders.
+- **Code comes along, and consent doesn't.** A module that arrives is one that
+  the same person added elsewhere, and it runs in the seal like there. What it
+  may do, what it keeps and whether it is off stay with each device.
 - **The drive comes last.** A photo is looked for in memory (128 MB), then in
   the browser's storage (4 GB), and only then in the drive, so it is downloaded
   once. A copy is named after its content, so it is never out of date. Folders

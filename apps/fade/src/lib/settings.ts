@@ -43,11 +43,7 @@ export const SettingsSchema = Schema.Struct({
   sidebarSectionCollapsedCrop: Flag,
   sidebarSectionCollapsedRetouch: Flag,
   sidebarSectionCollapsedReshape: Flag,
-  sidebarSectionCollapsedStep: Flag,
   sidebarSectionCollapsedPresets: Flag,
-  sidebarSectionCollapsedCopy: Flag,
-  sidebarSectionCollapsedSort: Flag,
-  sidebarSectionCollapsedMatch: Flag,
   sidebarSectionCollapsedOwnEffects: Flag,
   sidebarSectionCollapsedDrive: Flag,
   sidebarSectionCollapsedCamera: Flag,
@@ -67,8 +63,6 @@ export const SettingsSchema = Schema.Struct({
   keymap: Schema.optional(Schema.String),
   /** The model that fills parts of photos, as its provider calls it. */
   fillModel: Schema.optional(Schema.String),
-  /** Whether the effects that were added are sent to the drive. */
-  effectsInDrive: Flag,
   /** Of those, the effects of people that took too long to draw. */
   pluginsSlow: Schema.optional(Schema.Array(Schema.String)),
 });

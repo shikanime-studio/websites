@@ -183,9 +183,12 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
   README of `packages/design`.
 - **A new tool:** write a component, and add it to `own-tools.tsx` with its
   workspaces and its order. It then shows on phones, in wide windows and in the
-  search. Its icon goes in `icons.ts`, under its id. Unless its name says it all,
-  explain it in `src/i18n/explain-messages.ts`, under the same id. A panel is
-  explained there too.
+  search. Its icon goes in `icons.ts`, under its id, and its name has three
+  words at most. Unless its name says it all, explain it in
+  `src/i18n/explain-messages.ts`, under the same id. A panel is explained there
+  too.
+- **A module that changes what another does too:** add it to the `parts` of that
+  tool in `joined-tools.ts`, and not as one more tool.
 - **A new edit:** add a pure function to `edits.ts` and a command to
   `edit-commands.ts`, with what it is refused for. Dispatch it from a component.
 - **Something new that Fade needs of a browser:** add it to `features.ts` in

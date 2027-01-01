@@ -146,11 +146,16 @@ If you connect Codex on your computer, it gets the same from Fade, and sends it
 to OpenAI, on your own account and under its terms, and never to us. The sign-in
 to it stays with its program on your computer. Fade doesn't see it.
 
-A module with a panel that you add to Fade is kept in your browser, with what it
-remembers and what you allowed it. It sees or changes your photos, and sends
-something to an address, only once you allow that, and you can take it back on
-its page. When an assistant uses such a module, what the module answers goes to
-whoever runs the model of that assistant, like the rest of your chat.
+What you add to Fade, such as effects, presets and modules with a panel, is kept
+in your browser. If you sync one of them, it is kept in your [Boites](#boites)
+too, so that your other devices have it. When you delete it or no longer sync it,
+its content is erased there.
+
+What a module with a panel remembers and what you allowed it stays in your
+browser. It sees or changes your photos, and sends something to an address, only
+once you allow that, and you can take it back on its page. When an assistant uses
+such a module, what the module answers goes to whoever runs the model of that
+assistant, like the rest of your chat.
 
 For photos in a folder on your computer, Fade also saves the finished photo and
 your edits in a file beside each photo, if you let it change the folder. Whoever

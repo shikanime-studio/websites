@@ -50,7 +50,7 @@ test("a graphics card that is refused is told from no WebGPU", async ({
   await page.reload();
   await expectWarned(
     page,
-    "Edit",
+    "Color",
     /This browser has WebGPU, but not for this graphics card\./,
   );
 });

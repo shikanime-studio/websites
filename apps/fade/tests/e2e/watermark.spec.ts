@@ -16,6 +16,7 @@ import {
   openOnPhone,
   openPanel,
   openPlugins,
+  openWatermark,
 } from "../testings/folder";
 
 /** The watermark that exported photos get. */
@@ -127,18 +128,17 @@ test("a logo is in the file where it is on the screen, and can be dragged", asyn
   await choose(page, "Format", "TIFF");
   expect(changedArea(await exportTiff(page), paper)).toBeNull();
 
-  await openPanel(page, "Watermark");
+  await openWatermark(page);
   await expect(onPhoto(page)).toHaveCount(0);
   await kind(page, "Logo").click();
   // No photo leaves without the logo that someone wants.
-  await openPanel(page, "Export");
   await page.getByRole("button", { name: "This device" }).click();
   await expect(page.getByText("has no logo yet")).toBeVisible();
-  await openPanel(page, "Watermark");
+  await openWatermark(page);
   await chooseFile(page, "Choose a picture", flat("logo.bmp", 120, 60, ink));
   await expect(onPhoto(page)).toBeVisible();
   // A step has one of that name as well.
-  const mark = page.getByRole("region", { name: "Watermark", exact: true });
+  const mark = page.getByRole("region", { name: "Export", exact: true });
   await mark.getByRole("slider", { name: "Opacity" }).press("End");
 
   const corner = await shownArea(page);
@@ -165,7 +165,7 @@ test("a logo is in the file where it is on the screen, and can be dragged", asyn
   await page.mouse.down();
   await page.mouse.move(photo.x + 20, photo.y + 20, { steps: 5 });
   await page.mouse.up();
-  await openPanel(page, "Watermark");
+  await openWatermark(page);
   await expect(page.getByRole("radio", { name: "Top left" })).toBeChecked();
   const moved = await shownArea(page);
   expect(moved.left).toBeLessThan(0.1);
@@ -192,7 +192,7 @@ test("a text is remembered, and gone when the module is switched off", async ({
   await openFolder(page, [flat(Photo.name, Photo.width, Photo.height, paper)]);
   await enter(page, "Export");
   await choose(page, "Format", "TIFF");
-  await openPanel(page, "Watermark");
+  await openWatermark(page);
   await kind(page, "Text").click();
   const field = page.getByRole("textbox", { name: "Text" });
   // Something to see at once.
@@ -203,7 +203,7 @@ test("a text is remembered, and gone when the module is switched off", async ({
 
   await page.reload();
   await forgetPicker(page);
-  await openPanel(page, "Watermark");
+  await openWatermark(page);
   await expect(field).toHaveValue(text);
   await expect(onPhoto(page)).toBeVisible();
   const area = changedArea(await exportTiff(page), paper)!;
@@ -216,7 +216,9 @@ test("a text is remembered, and gone when the module is switched off", async ({
   await enter(page, "Export");
   await expect(page.getByRole("button", { name: "This device" })).toBeEnabled();
   await expect(onPhoto(page)).toHaveCount(0);
-  await expect(page.getByRole("tab", { name: "Watermark" })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Watermark", exact: true }),
+  ).toHaveCount(0);
   await forgetPicker(page);
   expect(changedArea(await exportTiff(page), paper)).toBeNull();
 });
@@ -224,14 +226,14 @@ test("a text is remembered, and gone when the module is switched off", async ({
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test("the watermark has a tab beside Export, under the photo", async ({
+  test("the watermark is set with the export, under the photo", async ({
     page,
   }) => {
     await openFolder(page, [
       flat(Photo.name, Photo.width, Photo.height, [30, 40, 50]),
     ]);
     await openOnPhone(page, "Export");
-    await page.getByRole("tab", { name: "Watermark" }).tap();
+    await openWatermark(page);
     await kind(page, "Text").tap();
     await expect(onPhoto(page)).toBeVisible();
     await page.getByRole("radio", { name: "Top left" }).check();

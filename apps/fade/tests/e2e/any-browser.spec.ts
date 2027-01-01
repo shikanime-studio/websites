@@ -127,7 +127,7 @@ test(
     const color = page
       .getByRole("navigation", { name: "Workspaces" })
       .getByRole("button", { name: "Color", exact: true })
-      .or(page.getByRole("tab", { name: "Edit", exact: true }));
+      .or(page.getByRole("tab", { name: "Color", exact: true }));
     await expect(color).toHaveAccessibleDescription(/no WebGPU/);
     await page.keyboard.press("ArrowRight");
     await isDrawn(page, second);
@@ -182,7 +182,7 @@ test("what this browser can't do is there, but off, with the reason", async ({
 test("what won't work is on the title of its tile, with what to do", async ({
   page,
 }) => {
-  await expectWarned(page, "Edit", /has no WebGPU.*use Chrome/);
+  await expectWarned(page, "Color", /has no WebGPU.*use Chrome/);
   // What works has no sign, and the greyed tools say the rest by themselves.
   await expectNotWarned(page, "Export");
   await expect(anyTrouble(page)).toHaveCount(0);
@@ -191,7 +191,7 @@ test("what won't work is on the title of its tile, with what to do", async ({
   await page.reload();
   await isDrawn(page, first);
   await expect(page.getByText("Not in this browser").first()).toBeVisible();
-  await expectWarned(page, "Edit", /has no WebGPU/);
+  await expectWarned(page, "Color", /has no WebGPU/);
 
   // For who helps, the report says it for every feature.
   // Only some browsers can watch a folder.
@@ -199,7 +199,7 @@ test("what won't work is on the title of its tile, with what to do", async ({
   await expect(async () => {
     await page.getByRole("button", { name: "Copy report" }).click();
     await expect(page.getByRole("textbox", { name: "The report" })).toHaveValue(
-      /edits: no .*\nfolders: no .*\nwatching: .*\ncopies: yes\nprojects: yes\n/,
+      /edits: no .*\nfolders: no .*\nwatching: (?:yes|no .*)\ncopies: yes\nprojects: yes\n/,
       { timeout: 1000 },
     );
   }).toPass();
@@ -207,7 +207,7 @@ test("what won't work is on the title of its tile, with what to do", async ({
 
 test("all photos and one open, and the camera is known", async ({ page }) => {
   await toAllPhotos(page);
-  const tools = await openPanel(page, "Camera");
+  const tools = await openPanel(page, "Info");
   await expect(tools.getByText("SONY ILCE-7CM2")).toBeVisible();
   await expect(tools.getByText("1/640s")).toBeVisible();
   await openPhoto(page);
@@ -216,7 +216,7 @@ test("all photos and one open, and the camera is known", async ({ page }) => {
   await slider(page, "Exposure").focus();
   await expect(slider(page, "Exposure")).not.toBeFocused();
   await page.getByRole("tab", { name: "Effects" }).click();
-  await expect(page.getByText("Presence", { exact: true })).toBeVisible();
+  await expect(page.getByText("Detail", { exact: true })).toBeVisible();
 });
 
 test(

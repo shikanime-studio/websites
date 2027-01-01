@@ -6,12 +6,12 @@ import {
   enterLibrary,
   fixture,
   openFolder,
-  openPanel,
   press,
   select,
   slider,
   tick,
   versions,
+  withChosen,
 } from "../testings/folder";
 
 /** Taking the edits of one photo to others. */
@@ -25,13 +25,11 @@ test("edits are copied to several photos at once, and can be undone", async ({
   await press(page, "Exposure", "ArrowRight", 4);
   await addStep(page, "Linear gradient");
   await press(page, "Contrast", "End");
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await button(page, "Turn right").click();
-  await enterLibrary(page, "Copy edits");
-  await expect(button(page, "Paste edits on 1 photo")).toBeDisabled();
-  await button(page, "Copy edits").click();
-  const result = page.getByRole("status", { name: "Paste result" });
-  await expect(result).toHaveText("Copied");
+  await enter(page, "Library");
+  await tick(page, names[0]);
+  await withChosen(page, "Copy edits");
 
   // The one on screen, and all up to the last.
   await listedPhoto(page, names[2]).click({ modifiers: ["Shift"] });
@@ -41,10 +39,11 @@ test("edits are copied to several photos at once, and can be undone", async ({
       "true",
     );
   }
-  await button(page, "Paste edits on 3 photos").click();
-  // The button says it, where the press was, and the words stay.
-  await expect(page.getByText("Done", { exact: true })).toBeVisible();
-  await expect(result).toHaveText("Pasted on 3 photos");
+  await withChosen(page, "Paste edits");
+  // The one that they come from has them already.
+  await expect(
+    page.getByRole("status", { name: "What was changed" }),
+  ).toHaveText("2 of 3 photos changed");
 
   await enter(page, "Color");
   for (const name of names.slice(1)) {
@@ -76,33 +75,26 @@ test("edits are copied to several photos at once, and can be undone", async ({
   await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "0");
 });
 
-test("the keyboard copies and pastes, with what is asked for", async ({
+test("the keyboard copies and pastes, and the menu also the crop", async ({
   page,
 }) => {
   await openFolder(page, names.map(fixture));
   await press(page, "Exposure", "ArrowRight", 2);
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await button(page, "Turn right").click();
   await page.keyboard.press("Control+Shift+C");
-  await enterLibrary(page, "Copy edits");
-  await page.getByRole("switch", { name: "Paste the crop" }).click();
-  await openPanel(page, "Info");
-  const info = page.getByRole("region", { name: "Info" });
+  const info = await enterLibrary(page, "Info");
   await tick(page, names[1]);
   await expect(info.getByText("584 × 876")).toBeVisible();
+  // The keys leave out what is made for one photo, and the menu can take it.
   await page.keyboard.press("Control+Shift+V");
+  await expect(versions(page).first()).toContainText("Paste edits");
+  await expect(info.getByText("584 × 876")).toBeVisible();
+  await withChosen(page, "Paste with crop and spots");
   await expect(info.getByText("876 × 584")).toBeVisible();
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     "0.1",
   );
-
-  // Chosen one by one, and let go again.
-  await enterLibrary(page, "Copy edits");
-  await expect(button(page, "Paste edits on 1 photo")).toBeEnabled();
-  await listedPhoto(page, names[0]).click({ modifiers: ["Control"] });
-  await expect(button(page, "Paste edits on 2 photos")).toBeEnabled();
-  await listedPhoto(page, names[0]).click({ modifiers: ["Control"] });
-  await expect(button(page, "Paste edits on 1 photo")).toBeEnabled();
 });

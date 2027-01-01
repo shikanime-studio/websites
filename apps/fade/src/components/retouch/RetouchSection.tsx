@@ -3,7 +3,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { Trash2 } from "lucide-react";
 import { useWords } from "../../i18n/messages";
-import { activeEditsAtom, isRetouchingAtom } from "../../lib/edits/edits-atoms";
+import { activeEditsAtom } from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
 import {
   retouchActionAtom,
@@ -23,31 +23,23 @@ import { KindChoice } from "./KindChoice";
 export function RetouchSection() {
   const t = useWords();
   const active = useAtomValue(activeEditsAtom);
-  const isRetouching = useAtomValue(isRetouchingAtom);
   const holdFrameTool = useAtomSet(frameToolAtom);
   if (!active) return null;
   return (
     <CollapsibleSection
-      title={t("retouch")}
+      title={t("retouch.heal")}
       id="sidebarSectionCollapsedRetouch"
       icon={toolIcon("heal")}
     >
-      <div className="flex flex-col gap-3 max-md:portrait:gap-4">
-        <Button
-          label={t(isRetouching ? "retouch.stop" : "retouch.start")}
-          size="sm"
-          variant={isRetouching ? "primary" : "secondary"}
-          onClick={() => holdFrameTool(isRetouching ? null : "heal")}
-        />
-        {isRetouching && (
-          <>
-            <BlemishFinder />
-            <BystanderRemover />
-            <KindChoice />
-            <BrushSize />
-            <SpotRows />
-          </>
-        )}
+      <div
+        className="flex flex-col gap-3 max-md:portrait:gap-4"
+        onPointerDownCapture={() => holdFrameTool("heal")}
+      >
+        <KindChoice />
+        <BrushSize />
+        <BlemishFinder />
+        <BystanderRemover />
+        <SpotRows />
       </div>
     </CollapsibleSection>
   );

@@ -8,9 +8,11 @@ import {
   colorsAt,
   enter,
   openFolder,
+  openOnPhone,
   photo,
   press,
   settled,
+  unfold,
   versions,
 } from "../testings/folder";
 
@@ -60,7 +62,7 @@ async function onPage(page: Page, [x, y]: Place) {
 }
 
 async function takeTool(page: Page, kind: "Push" | "Enlarge" | "Shrink") {
-  await page.getByRole("button", { name: "Shape by hand" }).click();
+  await unfold(page, "Shape");
   await page.getByRole("radio", { name: kind, exact: true }).click();
   await press(page, "Strength", "End");
 }
@@ -76,7 +78,7 @@ const step = (page: Page, text: string) =>
   versions(page).getByRole("button", { name: text, exact: true }).first();
 
 test("what is pushed goes along, and the rest stays", async ({ page }) => {
-  await openFolder(page, [map], "frame");
+  await openFolder(page, [map], "retouch");
   const plain = await settled(page, name);
   const others = await colorsAt(page, name, Far);
   expect(await off(page, To!, To!)).toBeLessThan(Near);
@@ -94,12 +96,10 @@ test("what is pushed goes along, and the rest stays", async ({ page }) => {
   await expect.poll(() => settled(page, name)).toBe(bent);
   await page.getByRole("button", { name: "Undo all shaping" }).click();
   await expect.poll(() => settled(page, name)).toBe(plain);
-  await page.getByRole("button", { name: "Done shaping" }).click();
-  await expect(page.getByRole("slider", { name: "Ring size" })).toHaveCount(0);
 });
 
 test("a click makes what is under it larger, or smaller", async ({ page }) => {
-  await openFolder(page, [map], "frame");
+  await openFolder(page, [map], "retouch");
   const beside: readonly Place[] = [
     [To![0] - 0.02, To![1]],
     [To![0] + 0.02, To![1]],
@@ -123,12 +123,15 @@ test("a click makes what is under it larger, or smaller", async ({ page }) => {
 });
 
 test("a turned photo is bent where it is touched", async ({ page }) => {
-  await openFolder(page, [map], "frame");
+  await openFolder(page, [map], "retouch");
   await takeTool(page, "Push");
   await push(page);
   await expect.poll(() => off(page, To!, From!)).toBeLessThan(Near);
   // Turned a quarter to the left, what was at the right is at the top.
+  await enter(page, "Crop");
   await page.getByRole("button", { name: "Turn left" }).click();
+  await enter(page, "Repair");
+  await takeTool(page, "Push");
   const turned: Place = [To![1], 1 - To![0]];
   await expect.poll(() => off(page, turned, From!)).toBeLessThan(Near);
   // Bent once more, now on its side.
@@ -144,7 +147,7 @@ test("the export is bent as well", async ({ page }) => {
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, "showSaveFilePicker");
   });
-  await openFolder(page, [map], "frame");
+  await openFolder(page, [map], "retouch");
   await takeTool(page, "Push");
   await push(page);
   await expect.poll(() => off(page, To!, From!)).toBeLessThan(Near);
@@ -176,13 +179,10 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   test("a finger bends, and two only move the photo", async ({ page }) => {
-    await openFolder(page, [map], "frame");
+    await openFolder(page, [map]);
     await expect(photo(page, name)).toBeVisible();
-    await page
-      .getByRole("tablist", { name: "Tools" })
-      .getByRole("tab", { name: "Shape" })
-      .tap();
-    await press(page, "Strength", "End");
+    await openOnPhone(page, "Repair");
+    await takeTool(page, "Push");
     const client = await page.context().newCDPSession(page);
     const touch = async (
       type: "touchStart" | "touchMove" | "touchEnd",

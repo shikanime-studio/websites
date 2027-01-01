@@ -25,11 +25,13 @@ import {
   openPanel,
   openPhoto,
   openPlugins,
+  openWatermark,
   pageTab,
   photo,
   picture,
   press,
   saveIn,
+  search,
   settled,
   slider,
   sourceItem,
@@ -169,7 +171,7 @@ test("new photos that come in by themselves", async ({ page }) => {
   await openFolder(page, [fixture("_DSC0385.JPG")]);
   await enter(page, "Color");
   await press(page, "Temperature", "ArrowRight", 20);
-  await enterLibrary(page, "Project");
+  await enterLibrary(page, "Info");
   await page.getByRole("switch", { name: "Watch for new photos" }).click();
   const came = page.getByRole("status", { name: "New photos" });
   await expect(came).toContainText("by themselves");
@@ -179,6 +181,9 @@ test("new photos that come in by themselves", async ({ page }) => {
   }
   // The small pictures are drawn again with the edits.
   await page.waitForTimeout(8000);
+  await page
+    .getByRole("switch", { name: "Watch for new photos" })
+    .scrollIntoViewIfNeeded();
   await rest(page);
   await shoot(Guide, page, "watch");
 });
@@ -256,8 +261,8 @@ test("the scenes of a shoot", async ({ page }) => {
     ),
   );
   await enter(page, "Library");
-  await button(page, "Order").click();
-  await page.getByRole("menuitemcheckbox", { name: "Group by scene" }).click();
+  await button(page, "Filter").click();
+  await button(page, "Group by scene").click();
   await page.keyboard.press("Escape");
   await button(page, "More for Scene 1").click();
   await page.getByRole("menuitem", { name: "Rename" }).click();
@@ -406,10 +411,9 @@ test("steps and versions", async ({ page }) => {
 
 test("cropping", async ({ page }) => {
   await openFolder(page, [vampire]);
-  await enter(page, "Frame");
-  await button(page, "Crop photo").click();
-  await expect(page.getByRole("img", { name: "Crop frame" })).toBeVisible();
+  await enter(page, "Crop");
   await press(page, "Straighten", "ArrowRight", 30);
+  await expect(page.getByRole("img", { name: "Crop frame" })).toBeVisible();
   await settled(page, vampire.name);
   await rest(page);
   await shoot(Guide, page, "crop");
@@ -424,8 +428,7 @@ test("an object that goes", async ({ page }) => {
   await openFolder(page, [{ ...spoilt, name }]);
   const plain = await settled(page, name);
   const before = await drawn(page, name);
-  await enter(page, "Frame");
-  await button(page, "Heal spots").click();
+  await enter(page, "Repair");
   await page.getByRole("radio", { name: "Remove", exact: true }).click();
   await press(page, "Spot size", "ArrowRight", 2);
   const [start, ...path] = Cable;
@@ -478,11 +481,14 @@ test("a crop that Fade finds", async ({ page }) => {
   await openFolder(page, [photo]);
   await settled(page, photo.name);
   const before = await drawn(page, photo.name);
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await choose(page, "Shape", "4:5");
-  await choose(page, "How close", "The whole person");
-  await button(page, "Crop automatically").click();
-  await expect(page.getByText("Cropped 1 photo")).toBeVisible();
+  await choose(page, "Framing", "Whole person");
+  await button(page, "Level").click();
+  await expect(slider(page, "Straighten")).not.toHaveAttribute(
+    "aria-valuenow",
+    "0",
+  );
   await enter(page, "Color");
   await settled(page, photo.name);
   await saveBeside("autocrop", [before, await drawn(page, photo.name)]);
@@ -550,7 +556,8 @@ test("the watermark", async ({ page }) => {
   await openFolder(page, [dancer]);
   await settled(page, dancer.name);
   await enter(page, "Export");
-  await openPanel(page, "Watermark");
+  await openPanel(page, "Export");
+  await openWatermark(page);
   await page
     .getByRole("radiogroup", { name: "Watermark", exact: true })
     .getByRole("radio", { name: "Text", exact: true })
@@ -562,7 +569,7 @@ test("the watermark", async ({ page }) => {
   await rest(page);
   await shoot(Guide, page, "watermark", [
     panel(page, "Photos"),
-    panel(page, "Watermark"),
+    panel(page, "Export"),
   ]);
 });
 
@@ -590,10 +597,10 @@ test("a photo that is open", async ({ page }) => {
 test("a group of one's own", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await settled(page, dancer.name);
-  await button(page, "New group of tools").click();
+  await search(page, "New group of tools");
   const dialog = page.getByRole("dialog", { name: "New group of tools" });
   await dialog.getByRole("textbox").fill("Portraits");
-  for (const tool of ["Light", "Skin", "Makeup"])
+  for (const tool of ["Light", "Skin and eyes", "Makeup"])
     await dialog.getByRole("checkbox", { name: tool, exact: true }).click();
   await rest(page);
   await page.waitForTimeout(400);

@@ -2,8 +2,7 @@ import type { Line, Part, Space } from "@shikanime-studio/design/tiles/grid";
 import type { MessageKey } from "../../i18n/messages";
 import type { Panel } from "./panel-atoms";
 import { previewPart } from "@shikanime-studio/design/tiles/grid";
-import { WatermarkId } from "../watermark/watermark";
-import { AsideId, FilterId, SideWidth } from "./panels";
+import { AsideId, FilterId, SideWidth, ToolsId } from "./panels";
 import { photos } from "./places";
 
 /** A layout that Fade comes with, for one kind of work. */
@@ -33,9 +32,9 @@ const folded = (panels: readonly string[]): Space => ({
 const { left, right } = SideWidth;
 const waves = ["histogram", "waveform", "parade"];
 const scopes = [...waves, "vectorscope"];
-const about = ["info", "camera", "files"];
-const project = ["project", "sort", "match", "copy"];
-const exporting = [AsideId, WatermarkId];
+/** What is seldom asked for, folded under the tools. */
+const aside = [AsideId, "info"];
+const besidesInfo = aside.filter((id) => id !== "info");
 const under = ["steps", "presets"];
 
 /** Versions, as icons at the left. */
@@ -53,15 +52,7 @@ const layouts: readonly Omit<ReadyLayout, "place">[] = [
     grid: line("row", [
       foldedLeft,
       line("column", [previewPart, folded(under)]),
-      line(
-        "column",
-        [
-          folded(scopes),
-          open(["tools"]),
-          folded([...exporting, ...about, ...project]),
-        ],
-        right,
-      ),
+      line("column", [folded(scopes), open([ToolsId]), folded(aside)], right),
     ]),
   },
   {
@@ -74,11 +65,7 @@ const layouts: readonly Omit<ReadyLayout, "place">[] = [
       line("column", [previewPart, folded(under)]),
       line(
         "column",
-        [
-          open(about, 220),
-          { ...open(project), front: "sort" },
-          folded([...scopes, "tools", ...exporting]),
-        ],
+        [open(["info"]), folded([...scopes, ToolsId, ...besidesInfo])],
         right,
       ),
     ]),
@@ -95,11 +82,7 @@ const layouts: readonly Omit<ReadyLayout, "place">[] = [
         [open(["vectorscope"]), { ...open(waves, 400), front: "waveform" }],
         right,
       ),
-      line(
-        "column",
-        [open(["tools"]), folded([...exporting, ...about, ...project])],
-        right,
-      ),
+      line("column", [open([ToolsId]), folded(aside)], right),
     ]),
   },
   {
@@ -111,7 +94,7 @@ const layouts: readonly Omit<ReadyLayout, "place">[] = [
       line("column", [previewPart, folded(under)]),
       line(
         "column",
-        [open(exporting), folded([...scopes, "tools", ...about, ...project])],
+        [open([AsideId]), folded([...scopes, ToolsId, ...aside.slice(1)])],
         right,
       ),
     ]),

@@ -269,7 +269,7 @@ test("all that is drawn over the photo can be put away, and comes back", async (
 test("a shape stays under the pointer in a turned, zoomed photo", async ({
   page,
 }) => {
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await button(page, "Turn right").click();
   await enter(page, "Color");
   await expect

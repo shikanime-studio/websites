@@ -3,8 +3,10 @@ import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet } from "@effect/atom-react";
 import { useState } from "react";
+import { useDeleteWhy } from "../../hooks/plugins/useDeleteWhy";
 import { useWords } from "../../i18n/messages";
 import { presetUpdateFor } from "../../lib/plugins/marketplace";
+import { keyOf } from "../../lib/plugins/modules";
 import { presetsAtom } from "../../lib/presets/presets";
 import { ActionUpkeep } from "../actions/ActionUpkeep";
 import { DeleteLive } from "../live/DeleteLive";
@@ -25,6 +27,7 @@ function PresetUpkeep({ module }: { module: PresetModule }) {
   const t = useWords();
   const change = useAtomSet(presetsAtom);
   const [isAsking, setIsAsking] = useState(false);
+  const why = useDeleteWhy(keyOf(module));
   const { preset, listed } = module;
   const { id, name } = preset;
   const update = presetUpdateFor(preset, listed ? [listed] : []);
@@ -46,7 +49,7 @@ function PresetUpkeep({ module }: { module: PresetModule }) {
       />
       <AlertDialog
         actionLabel={t("plugins.deletePreset", { name })}
-        description={t("plugins.deletePresetWhy")}
+        description={why(t("plugins.deletePresetWhy"))}
         isOpen={isAsking}
         onAction={() => change({ _tag: "delete", id })}
         onOpenChange={setIsAsking}
