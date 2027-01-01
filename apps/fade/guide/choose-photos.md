@@ -31,17 +31,22 @@ photo with the arrows, and press:
 Over the photos, the icon beside **Filter** changes how you look at them. The
 grid is there at first.
 
-- **One at a time** shows one large photo. **Pick** or **Reject** it, and the
-  next one comes. `P` and `X` do the same.
-- **Head to head** puts two photos against each other. Press the better one. It
-  stays and meets the next photo, and the other one is rejected. **Both** picks
-  one and goes on with the other, and **Neither** rejects both. The last one
-  that stays is picked.
+- **One at a time** shows one large photo. Pick or reject it, and the next one
+  comes.
+- **Head to head** puts two photos against each other. Reject the weaker one, and
+  the next photo takes its place beside the one that stays. A photo that you pick
+  gives its place to the next as well.
 - **Several at once** shows four photos, or up to six that
-  [look alike](./sort-a-shoot.md#choose-the-photos-of-a-kind). Press the weak
-  ones, then **Keep** the others. Those are picked, and the next ones come.
+  [look alike](./sort-a-shoot.md#choose-the-photos-of-a-kind). The next ones come
+  once each has its mark. Or reject only the weak ones, and press **Keep** to
+  pick the others.
 
-![Two photos side by side, with Neither and Both under them.](./images/head-to-head.webp)
+The stars, the flag and the sign to reject are the same everywhere, and so are
+[the keys](#rate-a-photo). Stars leave a photo where it is. Side by side, the keys
+are for the photo with the frame. Press another one, or an arrow key, to go to
+it.
+
+![Two photos side by side, each with its stars, a flag and a sign to reject under it.](./images/head-to-head.webp)
 
 The magnifier shows all photos on screen up close, at the same spot. Drag one,
 and the others follow. The arrow at the other end takes back your last answer.
@@ -61,8 +66,9 @@ Fade writes them into your photos, so that other apps show them too.
   small picture.
 
 The first time, your browser wants to know whether Fade may change files in the
-folder. If you say no, your ratings stay in Fade. Press the warning sign and
-then **Allow changes** when you change your mind.
+folder. If you say no, your ratings stay in Fade, and **Only in Fade**
+stands in the bar above the photos. Press it, then **Allow changes**, when you
+change your mind.
 
 Fade writes only the rating. It then reads the whole photo again, and puts the
 old file back if anything else is different. It leaves a photo alone whose notes
@@ -84,6 +90,31 @@ app. It reads them in JPEG and RAF files.
 - What you rate in Fade counts more, until it is in the file.
 - A photo or TIFF that is damaged is not believed, and shows no stars.
 - Photos in a drive or on another device don't show theirs yet.
+
+## Change what a photo says
+
+**Info** has what a photo says about itself: its title, description, keywords,
+author, copyright, when it was taken, and where. Dots under a text mean that you
+can change it. Press it, type, and press `Enter`. `Escape` leaves it as it was.
+
+- **Location** takes two numbers, such as `48.8584, 2.2945`, or the long link of
+  a place in Google Maps, Apple Maps or OpenStreetMap. Clear it to take the
+  location out of the photo. **Map** shows it on OpenStreetMap, which then gets
+  these two numbers.
+- **Keywords** have commas between them.
+- **Description** can have several lines: `Shift`+`Enter` starts another one.
+
+While several photos are chosen, a change goes to all of them. Each keeps the
+keywords that you didn't touch. A new date moves the others by as much, so a
+camera whose clock was wrong is put right in one go.
+
+A JPEG gets all this inside the file, where other apps find it. Any other
+photo, such as a RAW, PNG or HEIC, is never changed: it goes in the TIFF beside
+it, such as `DSC1.fade.tif`. What is in there counts more than what is in the
+photo, which still has what it said before. So to share a RAW without its
+location, don't send the RAW itself.
+
+Photos in a drive or on another device only show what they say.
 
 ## Show only some photos
 

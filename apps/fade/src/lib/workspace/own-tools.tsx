@@ -3,6 +3,7 @@ import type { ScopeId } from "../scopes/scopes";
 import type { Tool } from "./tools";
 import { crop } from "@shikanime-studio/images";
 import { CropSection } from "../../components/crop/CropSection";
+import { DetailsSection } from "../../components/details/DetailsSection";
 import { CopySection } from "../../components/edits/CopySection";
 import { ModuleSection } from "../../components/edits/ModuleSection";
 import { PresetsSection } from "../../components/edits/PresetsSection";
@@ -53,7 +54,12 @@ const scopeTool = (id: ScopeId, index: number): Tool => ({
 export const ownTools: readonly Tool[] = [
   {
     ...{ id: "info", label: "info", workspaces: ["library"], order: 10 },
-    render: (fileItem) => <GeneralSection fileItem={fileItem} />,
+    render: (fileItem) => (
+      <>
+        <GeneralSection fileItem={fileItem} />
+        <DetailsSection fileItem={fileItem} />
+      </>
+    ),
   },
   {
     ...{ id: "camera", label: "info.camera", workspaces: ["library"] },

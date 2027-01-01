@@ -170,7 +170,6 @@ export class PrivateFiles extends Context.Service<
 const removeCopy = (root: FileSystemDirectoryHandle, id: string) =>
   storage(() => root.removeEntry(id, { recursive: true }));
 
-/** The names of all copies. */
 const namesIn = (root: FileSystemDirectoryHandle) =>
   storage(async () => {
     const all: string[] = [];

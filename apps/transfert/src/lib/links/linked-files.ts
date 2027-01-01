@@ -1,4 +1,4 @@
-import type { AllowedPolicy } from "../policy";
+import type { AllowedPolicy, ZipPolicy } from "../policy";
 import type { Transfer, TransferFile } from "../transfer-store";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import {
@@ -28,6 +28,8 @@ export interface Linked {
 export interface LinkedFilesOptions {
   /** The pages that may ask with the cookies of who looks at them. */
   readonly origins: readonly string[];
+  /** What Transfert puts in a zip. */
+  readonly zipped: ZipPolicy;
   readonly find: (id: string) => Promise<Linked | null>;
   readonly mayOpen: (
     transfer: Linked["transfer"],
@@ -73,7 +75,7 @@ export const allowReading = (
 
 export async function answerLinks(
   request: Request,
-  { origins, find, mayOpen }: LinkedFilesOptions,
+  { origins, zipped, find, mayOpen }: LinkedFilesOptions,
 ): Promise<Response> {
   const handlers = LinkRpcs.toLayer({
     look: Effect.fnUntraced(function* ({ id }) {
@@ -90,7 +92,7 @@ export async function answerLinks(
       }
       return {
         title: transfer.title,
-        isZipped: canZip(files),
+        isZipped: canZip(files, zipped),
         files: files.map(({ position, filename, sizeBytes }) => ({
           ...{ position, name: filename, size: sizeBytes },
         })),

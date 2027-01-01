@@ -1,11 +1,13 @@
 import type { Device } from "@shikanime-studio/vfs/device";
+import { Banner } from "@astryxdesign/core/Banner";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { useAtomValue } from "@effect/atom-react";
 import { SignedIn } from "@shikanime-studio/foundation/auth/client";
 import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
 import { ChevronRight, MonitorSmartphone } from "lucide-react";
 import { useWords } from "../../i18n/messages";
-import { devicesAtom } from "../../lib/devices/device-atoms";
+import { devicesAtom, isDoorStuckAtom } from "../../lib/devices/device-atoms";
 import { DeviceProblem } from "./DeviceProblem";
 
 /** The other devices that are open now, for who is signed in. */
@@ -20,9 +22,26 @@ export function DeviceList({
       icon={<MonitorSmartphone className="h-12 w-12 opacity-30" />}
       why={t("devices.signIn")}
     >
-      {() => <OpenDevices onOpen={onOpen} />}
+      {() => (
+        <div className="flex flex-col gap-4">
+          <OpenDevices onOpen={onOpen} />
+          <DoorStuck />
+        </div>
+      )}
     </SignedIn>
   );
+}
+
+/** The others have the same list, and this device is not in it then. */
+function DoorStuck() {
+  const t = useWords();
+  return useAtomValue(isDoorStuckAtom) ? (
+    <Banner
+      description={t("devices.stuckHelp")}
+      status="warning"
+      title={t("devices.stuck")}
+    />
+  ) : null;
 }
 
 function OpenDevices({

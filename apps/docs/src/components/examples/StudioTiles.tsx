@@ -1,4 +1,5 @@
 import type { PanelSpot } from "@shikanime-studio/design/tiles/panels";
+import { TroubleText } from "@shikanime-studio/design";
 import { StudioTiles } from "@shikanime-studio/design/tiles";
 import { complete, previewPart } from "@shikanime-studio/design/tiles/grid";
 import { changeGrid } from "@shikanime-studio/design/tiles/grid-changes";
@@ -28,6 +29,11 @@ const dot = (
   </svg>
 );
 
+const tooSmall = {
+  said: "The poster is too small to print.",
+  notice: <TroubleText what="The poster is too small to print." />,
+};
+
 export default function Example() {
   const [grid, setGrid] = useState(() => complete(previewPart, spots));
   return (
@@ -41,6 +47,7 @@ export default function Example() {
           ...one,
           name: names.get(one.id) ?? one.id,
           icon: dot,
+          trouble: one.id === "size" ? tooSmall : undefined,
         }))}
         renderPanel={(id) => <p style={{ padding: 12 }}>{names.get(id)}</p>}
       />

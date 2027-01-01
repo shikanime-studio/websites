@@ -6,7 +6,6 @@ import { useSight } from "./useSight";
 
 interface Looked {
   readonly layout: GraphLayout;
-  /** The step that is chosen. */
   readonly chosen: PlacedNode | undefined;
   /** What the graph is of. Another one is looked at anew. */
   readonly subject: string | undefined;

@@ -18,7 +18,6 @@ export function Allowed({
   home,
 }: {
   readonly permission: Permission;
-  /** The name of the app. */
   readonly app: string;
   /** Where to go on in a browser that keeps the window open. */
   readonly home: string;

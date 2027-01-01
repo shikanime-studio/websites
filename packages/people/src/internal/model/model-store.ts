@@ -24,7 +24,6 @@ const unavailable = (reason: ModelUnavailable["reason"]) => () =>
   new ModelUnavailable({ reason });
 
 export const make = Effect.fnUntraced(function* (options: {
-  /** At which address a model is, by its id. */
   readonly modelUrl: (id: string) => string;
 }) {
   const cache = yield* ModelCache.ModelCache;

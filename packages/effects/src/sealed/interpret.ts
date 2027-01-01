@@ -79,7 +79,6 @@ function listOf(value: unknown): readonly unknown[] {
   throw new TypeError("This is not a list");
 }
 
-/** The names that a pattern gives a value to. */
 function namesIn(pattern: t.Node | null): readonly string[] {
   switch (pattern?.type) {
     case "Identifier":
@@ -429,7 +428,6 @@ class Interpreter {
     return exit;
   }
 
-  /** Gives the names in a pattern what is in the value. */
   #bind(pattern: t.Node, value: unknown, scope: Scope, give: Give): void {
     this.#step(pattern);
     switch (pattern.type) {

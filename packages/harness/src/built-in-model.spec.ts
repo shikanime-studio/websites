@@ -47,7 +47,6 @@ interface Prompt {
   readonly content: string;
 }
 
-/** A browser with a model that answers `written`. */
 function browser(written: unknown) {
   const told: Array<Prompt> = [];
   const asked: Array<unknown> = [];

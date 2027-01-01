@@ -1,6 +1,7 @@
 import {
   appLint,
   choicesLint,
+  commentsLint,
   failureLint,
   platformLint,
   smallFunctionsLint,
@@ -14,4 +15,5 @@ export default appLint(
   platformLint,
   smallFunctionsLint,
   choicesLint,
+  commentsLint(),
 );

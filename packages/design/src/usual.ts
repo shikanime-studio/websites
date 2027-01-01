@@ -28,3 +28,9 @@ export const usualWaits: Waits = { quiet: 200, stays: 300, patience: 1000 };
 export const usualCards = 6;
 /** How many rows an outline has. */
 export const usualRows = 3;
+
+/**
+ * In milliseconds: how long typing pauses before a text is handed over. A plain
+ * number, as above.
+ */
+export const usualTypingPause = 250;

@@ -470,12 +470,13 @@ test("a project that can't be kept says why, and what helps", async ({
   );
 });
 
+const refuseFolder = (name: string) => {
+  StorageManager.prototype.getDirectory = () =>
+    Promise.reject(new DOMException("No", name));
+};
 /** A browser whose own storage for the site fails in this way. */
 const failStorage = (page: Page, name: string) =>
-  page.addInitScript((name) => {
-    StorageManager.prototype.getDirectory = () =>
-      Promise.reject(new DOMException("No", name));
-  }, name);
+  page.addInitScript(refuseFolder, name);
 
 const choosePhotos = async (page: Page) => {
   await page.goto("/?new=true");
@@ -502,11 +503,24 @@ test("a private window keeps a project, also after a refresh", async ({
   await expect(photo(page, first.name)).toBeVisible();
 });
 
-test("a browser that fails to keep photos does not blame the connection", async ({
+test("a browser that can't keep photos is not given any, and says why", async ({
   page,
 }) => {
   await failStorage(page, "InvalidStateError");
+  await page.goto("/?new=true");
+  const choose = page.getByRole("button", { name: "Choose photos" });
+  await expect(choose).toBeDisabled();
+  await expect(choose).toHaveAccessibleDescription(
+    /Single photos can't be added\..*The browser lets Fade keep no files\./,
+  );
+});
+
+test("a browser that fails to keep photos does not blame the connection", async ({
+  page,
+}) => {
   await choosePhotos(page);
+  // It worked until then, or none could be chosen.
+  await page.evaluate(refuseFolder, "InvalidStateError");
   const form = page.getByRole("dialog");
   await form.getByRole("button", { name: "Create" }).click();
   const said = form.getByText("The project could not be made.");

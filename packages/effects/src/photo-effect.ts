@@ -8,7 +8,6 @@ export interface Tools<
   Pass extends string = never,
   Pictures extends string = never,
 > {
-  /** Where the sliders are. */
   readonly sliders: { readonly [Key in Name]: number };
   readonly drawing: {
     /** Of the photo within its crop, as it is drawn now, in pixels. */

@@ -24,7 +24,6 @@ async function person(browser: Browser, name: string) {
   return context.newPage();
 }
 
-/** A picture with nothing on it. */
 const picture = {
   name: "picture.png",
   mimeType: "image/png",

@@ -23,6 +23,7 @@ import {
   noteOn,
   pinVersion,
   writeNote,
+  writeTitle,
 } from "./marks";
 
 /** Ids of its own for each device, and clocks that do not agree. */
@@ -43,6 +44,7 @@ const step = fc.record({
     "pin",
     "unpin",
     "note",
+    "title",
     "export",
   ),
   pick: fc.nat(20),
@@ -77,6 +79,8 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
     }
     case "note":
       return writeNote(edits, at(edits.versions, pick).id, `${value}`, stamp);
+    case "title":
+      return writeTitle(edits, at(edits.versions, pick).id, `${value}`, stamp);
     case "export":
       return markExported(edits, at(edits.versions, pick).id, stamp.now());
   }

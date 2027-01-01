@@ -161,7 +161,6 @@ export class ReiyaRpcs extends RpcGroup.make(
     payload: Schema.Struct({ id: ThingId }),
     success: Schema.NullOr(Artist),
   }),
-  /** Whether who asks lets Reiya see their sorties. */
   Rpc.make("maySeeSorties", { error: NotConnected }).middleware(SignedIn),
   /** The sorties to a convention that who asks is on. */
   Rpc.make("getMySorties", {

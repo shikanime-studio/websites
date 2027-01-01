@@ -12,10 +12,9 @@ and this package puts the rest around it:
 | Entry              | Gives                                                                           |
 | ------------------ | ------------------------------------------------------------------------------- |
 | `./address`        | `orNothing`, `text`: what the address of a page can say, for `validateSearch`   |
-| `./attention`         | `useAttention`: puts something wrong behind the warning sign of the header      |
 | `./attention/connection`| `useConnection`: the need of a connection, with its words, for `needing`        |
 | `./attention/needing` | `needing`: what the tools of an app can need, and greys those that lack it      |
-| `./attention/off`     | `Off`: greys what lacks something, with a label, and tells the sign             |
+| `./attention/off`     | `Off`: greys what lacks something, with a label                                 |
 | `./assistant`      | `linkAssistant`: lets assistants use the app that is open                       |
 | `./assistant/server` | `answerAssistants`: the address of an app for them                            |
 | `./assistant/room` | `hostRoom`: what the Durable Object between an assistant and a tab does          |
@@ -218,7 +217,7 @@ export const getSortie = (token: string) =>
   else, is signed in.
 - Don't keep what would be dangerous when it is old, such as the list of
   sessions in Accounts, nor what is large, such as photos.
-- The warning sign of `AppHeader` says that the connection is gone.
+- `StudioSurface` says once that the connection is gone.
 - What someone changed is on top of the copy: see below.
 
 ## What is read
@@ -251,9 +250,9 @@ why when there is no answer, with a key that tries again:
 
 ## What is wrong
 
-What stays wrong is told in one place: the warning sign in `AppHeader`. It shows
-only while there is something in it. A toast is for what was just pressed, and
-the bell for what others did.
+What is wrong is told where it matters, and never in the header. A tool that
+lacks something is greyed, with the reason. A toast is for what was just pressed,
+and the bell for what others did.
 
 An app lists once what its tools can need, each with a hook that says why it is
 missing:
@@ -270,8 +269,8 @@ export const Needing = needing({
 ```
 
 A tool names its need, and nothing else. While it lacks it, the tool is greyed
-with the label, and the sign tells of it once for all tools on the page. Every
-app has the needs `connection` and `signIn` without listing them:
+with the label. Every app has the needs `connection` and `signIn` without listing
+them:
 
 ```tsx
 <Needing of="location">
@@ -284,15 +283,11 @@ app has the needs `connection` and `signIn` without listing them:
 - **Words of one tool**: `say={{ signIn: { what: t("report.signIn") } }}`.
 - **Not known yet**: the hook gives `"unknown"`. A key waits greyed, without a
   label, and nothing says that it can't be used.
-- **Only to be set up**: a reason with `kind: "toSetUp"`, such as signing in, is
-  not wrong, so the sign says nothing of it. Its `link` or `remedy` stands beside
-  the label.
+- **Only to be set up**, such as signing in: the reason has a `link` or a
+  `remedy`, which stands beside the label.
 
 Where a label has no room, as in a row or a menu, a key takes `useOnlineOnly()`,
 and a switch or a list `useOnlineField()`.
-
-What no tool lacks, such as a change that was refused, goes there with
-`useAttention({ id, what, help, actions })`.
 
 ## Changes without a connection
 
@@ -323,8 +318,8 @@ function useLeave(token: string) {
 - **What needs an answer does not wait**: a date that may be taken, an
   invitation, a photo. It is greyed, as [above](#what-is-wrong).
 - **In order.** One that gets no answer holds up the ones after it. One that is
-  refused does not: `SendChanges` puts it behind the warning sign, to try again
-  or to discard.
+  refused does not: `SendChanges` tells it over every page, to try again or to
+  discard, until someone decides.
 - **A page shows a change at once.** The app puts what `useWaiting` gives on top
   of what it read. That must change nothing once the server has it: see
   `src/lib/changes.ts` of Sorties, and its test. `WaitingNote` stands next to it,
