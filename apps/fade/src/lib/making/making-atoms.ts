@@ -5,6 +5,7 @@ import type { Answerer } from "../ask/ask-model";
 import type { Values } from "../plugins/tried";
 import type { Made } from "./change-tool";
 import type { Draft, Making, Subject } from "./drafts";
+import { localKeyAtom } from "@shikanime-studio/foundation/assistant/local-key";
 import { Deferred, Effect, Exit, Option, Stream } from "effect";
 import { family, keepAlive, make } from "effect/reactivity/Atom";
 import { answererAtom } from "../ask/ask-model";
@@ -101,11 +102,17 @@ const failedAs = (
   });
 };
 
+interface Answering {
+  readonly answerer: Answerer;
+  /** What the program with the assistants of this computer knows too. */
+  readonly secret: string | null;
+}
+
 /** Asks until there is an effect that works, or the model gives up. */
 const converse = Effect.fnUntraced(function* (
   { source, shown, other, before }: Start,
   { text, language }: NewChange,
-  answerer: Answerer,
+  { answerer, secret }: Answering,
   onHeard: (event: Event) => void,
 ) {
   const Conversation = yield* Effect.promise(loadConversation);
@@ -118,7 +125,7 @@ const converse = Effect.fnUntraced(function* (
       Effect.andThen(Deferred.succeed(done, made), Effect.never),
   });
   const { ask } = yield* Conversation.make({
-    model: yield* openModel(answerer, language),
+    model: yield* openModel(answerer, language, { secret }),
     ...{ instructions: Instructions, spawn },
     tools: [tool],
   });
@@ -148,7 +155,10 @@ export const askChangeAtom = family((module: string) =>
       yield* converse(
         start,
         change,
-        registry.get(answererAtom(language)),
+        {
+          answerer: registry.get(answererAtom(language)),
+          secret: registry.get(localKeyAtom),
+        },
         (event) => {
           if (event._tag === "CutShort")
             unmade = { ...unmade, isCutShort: true };

@@ -1,10 +1,10 @@
-import type { OwnKey } from "@shikanime-studio/harness";
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { Answered } from "@shikanime-studio/mcp/answers";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { Ability } from "../assistant/assistant-tools";
 import type { EditsStore } from "../edits/edits-store";
 import type { Input } from "./ask-work";
+import type { MakerId } from "./makers";
 import { Tool } from "@shikanime-studio/harness";
 import { Effect, Schema } from "effect";
 import { moduleOfTool, moduleTool } from "../assistant/module-tools";
@@ -29,7 +29,7 @@ import { askToLook, mayLook } from "./looking";
 export interface Asker {
   readonly registry: AtomRegistry;
   /** Where the model runs, or null when that is this device. */
-  readonly provider: OwnKey.ProviderId | null;
+  readonly provider: MakerId | null;
 }
 
 /** What tells of the photos, and not only of their sliders. */

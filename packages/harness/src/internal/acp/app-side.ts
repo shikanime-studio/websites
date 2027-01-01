@@ -1,5 +1,6 @@
 import type {
   Stream as AcpStream,
+  ClientContext,
   McpRequestHandler,
   NewSessionRequest,
   PromptRequest,
@@ -53,17 +54,31 @@ const answerOf = (
 const readCall = Schema.decodeUnknownOption(ToolCall);
 const NoCall: typeof ToolCall.Type = { name: "" };
 
+/** What MCP of 2026-07-28 wants with every answer, older ones ignore it. */
+const complete = { resultType: "complete" };
+/** Nothing of an app is to be kept: its tools change while it is used. */
+const fresh = { ...complete, ttlMs: 0, cacheScope: "private" };
+
+/** How an assistant that speaks MCP itself gets to know the server. */
+const discovered = {
+  ...fresh,
+  supportedVersions: ["2026-07-28"],
+  capabilities: { tools: {} },
+  serverInfo: { name: "app", version: "1" },
+};
+
 /** The tools of an app, as an MCP server that never leaves the page. */
 export const serverOf =
   (tools: ReadonlyArray<Tool>, run: Run): McpRequestHandler =>
   ({ method, params, signal }) => {
+    if (method === "server/discover") return { result: discovered };
     if (method === "tools/list") {
       const listed: typeof Listed.Type = {
         tools: tools.map(({ name, description, inputSchema }) => ({
           ...{ name, description, inputSchema },
         })),
       };
-      return { result: listed };
+      return { result: { ...fresh, ...listed } };
     }
     const call = method === "tools/call" ? readCall(params) : Option.none();
     const { name, arguments: input } = Option.getOrElse(call, () => NoCall);
@@ -73,7 +88,7 @@ export const serverOf =
     }
     return run(
       Effect.map(Effect.exit(tool.run(input)), (exit) => ({
-        result: answerOf(exit),
+        result: { ...complete, ...answerOf(exit) },
       })),
       { signal },
     );
@@ -109,10 +124,58 @@ const promptOf = ({ parts, pictures }: Words): PromptRequest["prompt"] => [
   ...pictures.map(picturePart),
 ];
 
+export interface ConnectOptions {
+  readonly tools: ReadonlyArray<Tool>;
+  readonly onUpdate: (update: SessionUpdate) => void;
+  /** For an assistant that isn't ours, and so wasn't told yet. */
+  readonly instructions?: string;
+}
+
+const isSignedOut = Schema.is(Schema.Struct({ code: Schema.Literal(-32000) }));
+
+/** Begins a session, and has an assistant ask for its sign-in if it must. */
+const beginWith = (
+  agent: ClientContext,
+  start: NewSessionRequest,
+  signIn: string | undefined,
+) => {
+  const begin = Effect.tryPromise({
+    try: () => agent.request(methods.agent.session.new, start),
+    catch: (cause) => cause,
+  });
+  return begin.pipe(
+    Effect.catchIf(
+      (cause) => signIn !== undefined && isSignedOut(cause),
+      (cause) =>
+        Effect.tryPromise(() =>
+          agent.request(methods.agent.authenticate, { methodId: signIn ?? "" }),
+        ).pipe(
+          // Why it can't be used is the more useful of the two.
+          Effect.mapError(() => cause),
+          Effect.andThen(begin),
+        ),
+    ),
+  );
+};
+
+const startOf = (
+  declaration: NewSessionRequest["mcpServers"][number],
+  instructions: string | undefined,
+): NewSessionRequest => ({
+  // ACP comes from editors of code: an app has no folder to work in.
+  cwd: "/",
+  mcpServers: [declaration],
+  ...(instructions !== undefined && {
+    systemPrompt: {
+      mode: "append",
+      content: [{ type: "text", text: instructions }],
+    },
+  }),
+});
+
 /** Starts a conversation with the harness at the other end of `stream`. */
 export const connect = Effect.fnUntraced(function* (
-  tools: ReadonlyArray<Tool>,
-  onUpdate: (update: SessionUpdate) => void,
+  { tools, onUpdate, instructions }: ConnectOptions,
   stream: AcpStream,
   run: Run,
 ) {
@@ -122,19 +185,18 @@ export const connect = Effect.fnUntraced(function* (
     name: "app",
     handler: serverOf(tools, run),
   });
-  yield* Effect.tryPromise(() =>
-    agent.request(methods.agent.initialize, {
-      protocolVersion: PROTOCOL_VERSION,
-      clientCapabilities: {},
-    }),
-  );
-  const start: NewSessionRequest = {
-    // ACP comes from editors of code: an app has no folder to work in.
-    cwd: "/",
-    mcpServers: [server.declaration],
-  };
-  const { sessionId } = yield* Effect.tryPromise(() =>
-    agent.request(methods.agent.session.new, start),
+  const { authMethods } = yield* Effect.tryPromise({
+    try: () =>
+      agent.request(methods.agent.initialize, {
+        protocolVersion: PROTOCOL_VERSION,
+        clientCapabilities: {},
+      }),
+    catch: (cause) => cause,
+  });
+  const { sessionId } = yield* beginWith(
+    agent,
+    startOf(server.declaration, instructions),
+    authMethods?.[0]?.id,
   );
   return {
     /** Ends when all is done, with the reason that it ended. */

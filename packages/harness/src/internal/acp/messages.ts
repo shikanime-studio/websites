@@ -1,8 +1,15 @@
+import type { AnyMessage } from "@agentclientprotocol/sdk/unstable";
 import { Schema } from "effect";
 import { ModelFailed } from "../../model";
 import { Description, Picture } from "../../tool";
 
 /** What both sides send each other inside of ACP's own messages. */
+
+const isOfAcp = Schema.is(Schema.Struct({ jsonrpc: Schema.Literal("2.0") }));
+
+/** The SDK of ACP reads all of it at either end. This only tells it apart. */
+export const isMessage = (value: unknown): value is AnyMessage =>
+  isOfAcp(value);
 
 /** The tools of an app, as MCP lists them. */
 export const Listed = Schema.Struct({ tools: Schema.Array(Description) });
