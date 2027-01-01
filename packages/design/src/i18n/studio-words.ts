@@ -1,5 +1,6 @@
 const en = {
   loading: "Loading",
+  done: "Done",
   signIn: "Sign in",
   signInFirst: "Sign in first",
   signOut: "Sign out",
@@ -164,6 +165,7 @@ export const studioWords = {
   en,
   fr: {
     loading: "Chargement",
+    done: "C'est fait",
     signIn: "Se connecter",
     signInFirst: "Connectez-vous d'abord",
     signOut: "Se déconnecter",
@@ -335,6 +337,7 @@ export const studioWords = {
   },
   ja: {
     loading: "読み込み中",
+    done: "完了しました",
     signIn: "ログイン",
     signInFirst: "先にログインしてください",
     signOut: "ログアウト",

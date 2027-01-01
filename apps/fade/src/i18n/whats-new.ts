@@ -23,6 +23,7 @@ import steps from "../../guide/images/steps.webp";
 import watermark from "../../guide/images/watermark.webp";
 import boites from "../../whats-new/images/boites.webp";
 import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
+import drawing from "../../whats-new/images/drawing.webp";
 import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
@@ -35,6 +36,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "See when your photo is still being drawn",
+        text: "When an edit takes a moment, a small ring turns in the corner of the photo until it shows your last change.",
+      },
+      fr: {
+        title: "Voyez quand votre photo se dessine encore",
+        text: "Quand une retouche demande un moment, un petit cercle tourne dans le coin de la photo jusqu'à ce qu'elle montre votre dernier réglage.",
+      },
+      ja: {
+        title: "写真の描画中がわかります",
+        text: "編集の反映に時間がかかるとき、最後の変更が表示されるまで、写真の隅で小さな輪が回ります。",
+      },
+    },
+    picture: {
+      src: drawing,
+      alt: {
+        en: "A small ring in the corner of a photo that is being drawn",
+        fr: "Un petit cercle dans le coin d'une photo qui se dessine",
+        ja: "描画中の写真の隅で回る小さな輪",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

@@ -48,6 +48,7 @@ function Yours({ slug }: { slug: string }) {
         <p className="text-secondary text-sm">{t("sorties.away")}</p>
         <div>
           <Button
+            isLoading={result.waiting}
             label={t("sorties.retry")}
             onClick={retry}
             size="sm"

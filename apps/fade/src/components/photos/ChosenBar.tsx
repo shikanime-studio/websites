@@ -1,5 +1,5 @@
 import { Text } from "@astryxdesign/core/Text";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { CheckCheck, Undo2, X } from "lucide-react";
 import { useGallery } from "../../hooks/photos/useGallery";
@@ -40,7 +40,7 @@ export function ChosenBar() {
 function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
   const t = useWords();
   const choose = useAtomSet(chooseAtom);
-  const undo = useAtomSet(undoAllAtom);
+  const [{ waiting: isUndoing }, undo] = useAtom(undoAllAtom);
   const canUndo = useAtomValue(lastSharedChangeAtom) !== null;
   const isChanging = useAtomValue(isChangingAllAtom);
   const result = useAtomValue(sharedResultAtom);
@@ -75,6 +75,7 @@ function Choice({ count, hasSeveral }: { count: number; hasSeveral: boolean }) {
         <StudioIconButton
           icon={<Undo2 className="h-4 w-4" />}
           isDisabled={!canUndo || isChanging}
+          isLoading={isUndoing}
           label={t("chosen.undoAll")}
           onClick={() => undo()}
           size="sm"

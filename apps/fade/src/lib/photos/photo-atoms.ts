@@ -19,6 +19,7 @@ import { drawnWithAtom } from "../plugins/plugin-atoms";
 import { shownScopesAtom } from "../scopes/scope-atoms";
 import { kindsFor } from "../scopes/scopes";
 import { watched } from "../troubleshooting/watch";
+import { followedBy } from "./drawing-atoms";
 import { scanPlace } from "./fs";
 import { loadedPhotoAtom } from "./loaded-photo-atom";
 import { inTurn } from "./nearby-atoms";
@@ -160,7 +161,7 @@ const drawnAtom = family((item: FileItem) =>
         Stream.tap(({ overlays, options }) =>
           Effect.sync(() => noteDrawing(addedIn(overlays, options.added))),
         ),
-        frames,
+        followedBy(get.registry, item, "whole", frames),
         Stream.tap(() => Effect.sync(() => noteDrawing([]))),
         Stream.tap(
           Result.match({

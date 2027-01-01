@@ -6,13 +6,22 @@ import { coverAtom } from "../../lib/projects/project-atoms";
 
 const ProjectIcon = toolIcon("project");
 
-/** The first photos: a large one, and two beside it. */
-export function ProjectCover({ id }: { id: string }) {
+/**
+ * The first photos: a large one, and two beside it. A ring is over them
+ * while the project opens.
+ */
+export function ProjectCover({
+  id,
+  isOpening,
+}: {
+  id: string;
+  isOpening: boolean;
+}) {
   const cover = useAtomValue(coverAtom(id));
   const urls = AsyncResult.getOrElse(cover, () => []);
   const [first, ...others] = urls;
   return (
-    <span className="border-border bg-card group-hover:border-border-strong flex aspect-3/2 gap-1 overflow-hidden border">
+    <span className="border-border bg-card relative group-hover:border-border-strong flex aspect-3/2 gap-1 overflow-hidden border">
       {first ? (
         <StudioPicture
           alt=""
@@ -36,6 +45,11 @@ export function ProjectCover({ id }: { id: string }) {
               src={url}
             />
           ))}
+        </span>
+      )}
+      {isOpening && (
+        <span className="bg-card/70 absolute inset-0">
+          <StudioPictureLoading />
         </span>
       )}
     </span>

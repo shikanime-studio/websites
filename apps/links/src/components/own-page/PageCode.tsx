@@ -1,5 +1,5 @@
 import type { QrCode } from "../../lib/qr-code/qr-code";
-import { Button } from "@astryxdesign/core/Button";
+import { StudioActionButton } from "@shikanime-studio/design";
 import { useChange } from "@shikanime-studio/foundation/use-change";
 import { Download } from "@shikanime-studio/std/browser";
 import { Effect } from "effect";
@@ -23,7 +23,7 @@ export function PageCode({
   name: string;
 }) {
   const t = useWords();
-  const { change, isChanging } = useChange();
+  const { action, change } = useChange();
   const width = code.size + 2 * Margin;
   const save = () =>
     void change(
@@ -47,8 +47,8 @@ export function PageCode({
         <path d={pathOf(code)} fill="currentColor" />
       </svg>
       <p className="text-center wrap-anywhere">{address}</p>
-      <Button
-        isLoading={isChanging}
+      <StudioActionButton
+        state={action}
         label={t("code.save")}
         onClick={save}
         variant="primary"

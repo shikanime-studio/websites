@@ -2,7 +2,7 @@ import type { Exit } from "effect";
 import type { Common } from "./failure";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Effect } from "effect";
-import { Task } from "./task";
+import { actionOf, Task } from "./task";
 import { useTask } from "./use-task";
 
 /** Runs one change at a time, and says why when it did not work. */
@@ -12,6 +12,8 @@ export function useChange() {
     onFailed: (why) => toast({ body: why, type: "error" }),
   });
   return {
+    /** For the button that asked, which shows how it ended. */
+    action: actionOf(task),
     isChanging: Task.$is("Running")(task),
     change: <E>(
       ask: () => Promise<Exit.Exit<unknown, E | Common>>,

@@ -1,11 +1,6 @@
 import type { Drive } from "../../lib/drive/drives";
 import { Button } from "@astryxdesign/core/Button";
-import {
-  useAtom,
-  useAtomMount,
-  useAtomSet,
-  useAtomValue,
-} from "@effect/atom-react";
+import { useAtom, useAtomMount, useAtomValue } from "@effect/atom-react";
 import {
   StudioSetting,
   StudioSettingsRows,
@@ -38,10 +33,11 @@ export function DriveSettings() {
 
 function Connected({ drive: { name } }: { drive: Drive }) {
   const t = useWords();
-  const disconnect = useAtomSet(disconnectDriveAtom);
+  const [leaving, disconnect] = useAtom(disconnectDriveAtom);
   return (
     <StudioSetting hint={t("drive.connected")} name={name}>
       <Button
+        isLoading={leaving.waiting}
         label={t("drive.disconnect")}
         onClick={() => disconnect()}
         size="sm"
@@ -64,7 +60,7 @@ function Offered({ drive }: { drive: Drive }) {
         name={drive.name}
       >
         <Button
-          isDisabled={connecting.waiting}
+          isLoading={connecting.waiting}
           label={t("drive.connect")}
           onClick={() => connect(drive)}
           size="sm"

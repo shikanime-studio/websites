@@ -27,6 +27,7 @@ export function SharedPeople({ project }: { project: ProjectPage }) {
             person={person}
             isYou={person.id === you}
             isDisabled={role !== "owner" || changes.isChanging}
+            isChanging={changes.changing === person.id}
             onRole={(next) => void changes.changeRole(person.id, next)}
             onRemove={() => setRemoving(person)}
           />
@@ -35,6 +36,7 @@ export function SharedPeople({ project }: { project: ProjectPage }) {
       {invited.length > 0 && (
         <InvitedPeople
           invited={invited}
+          changing={changes.changing}
           isDisabled={changes.isChanging}
           onCancel={(id) => void changes.cancelInvitation(id)}
         />
@@ -60,6 +62,8 @@ interface PersonRowProps {
   person: Person;
   isYou: boolean;
   isDisabled: boolean;
+  /** Whether something of them is being changed now. */
+  isChanging: boolean;
   onRole: (role: GivenRole) => void;
   onRemove: () => void;
 }
@@ -89,6 +93,7 @@ function PersonRow({ isYou, ...row }: PersonRowProps) {
 function PersonKeys({
   person: { name },
   role,
+  isChanging,
   isDisabled,
   onRole,
   onRemove,
@@ -101,6 +106,7 @@ function PersonKeys({
         isLabelHidden
         role={role}
         isDisabled={isDisabled}
+        isLoading={isChanging}
         onChange={onRole}
       />
       <StudioIconButton

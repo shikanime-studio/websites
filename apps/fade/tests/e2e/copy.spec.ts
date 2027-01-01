@@ -30,6 +30,8 @@ test("edits are copied to several photos at once, and can be undone", async ({
   await enterLibrary(page, "Copy edits");
   await expect(button(page, "Paste edits on 1 photo")).toBeDisabled();
   await button(page, "Copy edits").click();
+  const result = page.getByRole("status", { name: "Paste result" });
+  await expect(result).toHaveText("Copied");
 
   // The one on screen, and all up to the last.
   await listedPhoto(page, names[2]).click({ modifiers: ["Shift"] });
@@ -40,9 +42,9 @@ test("edits are copied to several photos at once, and can be undone", async ({
     );
   }
   await button(page, "Paste edits on 3 photos").click();
-  await expect(page.getByRole("status", { name: "Paste result" })).toHaveText(
-    "Pasted on 3 photos",
-  );
+  // The button says it, where the press was, and the words stay.
+  await expect(page.getByText("Done", { exact: true })).toBeVisible();
+  await expect(result).toHaveText("Pasted on 3 photos");
 
   await enter(page, "Color");
   for (const name of names.slice(1)) {

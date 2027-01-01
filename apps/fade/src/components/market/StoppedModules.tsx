@@ -1,6 +1,7 @@
 import type { Review } from "@shikanime-studio/fade-sdk/shared-module";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet } from "@effect/atom-react";
+import { useState } from "react";
 import { useChange } from "../../hooks/sharing/useChange";
 import { useWords } from "../../i18n/messages";
 import { Market } from "../../lib/market/market-atoms";
@@ -13,6 +14,7 @@ export function StoppedModules({ stopped }: Pick<Review, "stopped">) {
     mode: "promiseExit",
   });
   const { change, isChanging } = useChange();
+  const [pressed, setPressed] = useState<string | null>(null);
   if (stopped.length === 0) return null;
   return (
     <section className="flex flex-col gap-1">
@@ -30,14 +32,16 @@ export function StoppedModules({ stopped }: Pick<Review, "stopped">) {
             </div>
             <Button
               isDisabled={isChanging}
+              isLoading={isChanging && pressed === module}
               label={t("market.resume", { name })}
               size="sm"
               variant="secondary"
-              onClick={() =>
+              onClick={() => {
+                setPressed(module);
                 void change(() =>
                   resume({ payload: { module }, reactivityKeys: Market }),
-                )
-              }
+                );
+              }}
             >
               {t("market.resumeShort")}
             </Button>

@@ -1,5 +1,5 @@
-import { Button } from "@astryxdesign/core/Button";
 import { useAtomRefresh } from "@effect/atom-react";
+import { StudioActionButton } from "@shikanime-studio/design";
 import { askAuth, nothingOwn } from "@shikanime-studio/foundation/failure";
 import { useChange } from "@shikanime-studio/foundation/use-change";
 import { Effect } from "effect";
@@ -11,7 +11,7 @@ import { authClient } from "../../lib/auth-client";
 export function SignOutOthers() {
   const t = useWords();
   const refresh = useAtomRefresh(sessionsAtom);
-  const { change, isChanging } = useChange();
+  const { action, change } = useChange();
 
   async function signOut() {
     const isDone = await change(
@@ -23,11 +23,11 @@ export function SignOutOthers() {
   }
 
   return (
-    <Button
+    <StudioActionButton
       label={t("security.signOutOthers")}
       variant="secondary"
       size="sm"
-      isLoading={isChanging}
+      state={action}
       onClick={() => {
         void signOut();
       }}

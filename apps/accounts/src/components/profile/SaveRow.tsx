@@ -28,9 +28,10 @@ export function SaveRow({
           </Text>
         )}
         <Button
-          label={isSaving ? t("profile.saving") : label}
+          label={label}
           variant="primary"
-          isDisabled={isSaving || !canSave}
+          isDisabled={!canSave}
+          isLoading={isSaving}
           onClick={onSave}
         />
       </div>

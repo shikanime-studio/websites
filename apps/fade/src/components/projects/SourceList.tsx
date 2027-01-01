@@ -3,12 +3,7 @@ import type { SourceState } from "../../lib/projects/project-place";
 import type { Project } from "../../lib/projects/projects";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
-import {
-  useAtom,
-  useAtomSet,
-  useAtomSuspense,
-  useAtomValue,
-} from "@effect/atom-react";
+import { useAtom, useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { Cause, Effect, Exit, Option } from "effect";
 import { useWords } from "../../i18n/messages";
 import { boxStateAtom } from "../../lib/box/box-atoms";
@@ -49,7 +44,7 @@ function problemOf(
 export function SourceList({ project }: { project: Project }) {
   const t = useWords();
   const states = useAtomSuspense(sourcesAtom).value;
-  const askAgain = useAtomSet(askAgainAtom);
+  const [asking, askAgain] = useAtom(askAgainAtom);
   const box = boxTrouble(useAtomValue(boxStateAtom));
   return (
     <ul
@@ -82,6 +77,7 @@ export function SourceList({ project }: { project: Project }) {
                   isAsking(state) ? "source.allowOf" : "source.tryOf",
                   { name: source.name },
                 )}
+                isLoading={asking.waiting}
                 onClick={() => askAgain()}
                 size="sm"
                 variant="secondary"
