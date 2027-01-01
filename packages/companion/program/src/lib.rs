@@ -5,6 +5,7 @@ mod accounts;
 mod adapters;
 mod agent;
 mod assistants;
+mod browser;
 mod camera;
 mod cameras;
 mod children;
@@ -22,6 +23,7 @@ mod policy;
 mod programs;
 mod sign_in;
 
+pub use browser::open_browser;
 pub use companion::{Companion, NotStarted};
 pub use local_key::{LocalKey, Show};
 pub use mcp::serve;

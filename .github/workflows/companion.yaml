@@ -35,6 +35,16 @@ jobs:
           cd desktop
           # shellcheck disable=SC2086
           npx --yes @tauri-apps/cli@2.13.1 build --ci $FLAGS -- --locked
+      # On Windows an app with an icon has no stdout, unless it is given one.
+      - env:
+          MADE: ${{ matrix.made }}
+        name: Start it as an assistant app does
+        run: |
+          hello='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{'
+          hello+='"protocolVersion":"2025-06-18","capabilities":{},'
+          hello+='"clientInfo":{"name":"test","version":"1"}}}'
+          echo "$hello" | "${MADE%%/bundle/*}/studio-companion-desktop" mcp |
+            grep shikanime-studio
       - uses: actions/upload-artifact@v7
         with:
           if-no-files-found: error

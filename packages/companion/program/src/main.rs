@@ -2,8 +2,7 @@
 //! assistant app starts to use our apps.
 
 use std::error::Error;
-use std::process::{Command, Stdio};
-use studio_companion::{Companion, LocalKey, Policy, serve};
+use studio_companion::{Companion, LocalKey, Policy, open_browser, serve};
 
 /// Until the person asks it to end, in the way of this computer.
 async fn goodbye() -> std::io::Result<()> {
@@ -20,27 +19,10 @@ async fn goodbye() -> std::io::Result<()> {
     tokio::signal::ctrl_c().await
 }
 
-/// Without a browser nothing happens, and the person has the link.
-fn open_browser(link: &str) {
-    let (program, given): (_, &[_]) = if cfg!(target_os = "macos") {
-        ("open", &[])
-    } else if cfg!(windows) {
-        ("rundll32", &["url.dll,FileProtocolHandler"])
-    } else {
-        ("xdg-open", &[])
-    };
-    let mut command = Command::new(program);
-    command.args(given).arg(link).stdin(Stdio::null());
-    let _ = command.stdout(Stdio::null()).stderr(Stdio::null()).spawn();
-}
-
-fn local_key(policy: &Policy, is_for_assistant: bool) -> LocalKey {
+fn local_key(policy: &Policy) -> LocalKey {
     let is_opening = policy.is_opening;
     let show = move |link: &str| {
-        // An assistant app reads what is printed, and hears of the link itself.
-        if !is_for_assistant {
-            println!("Sign in with your studio account, on this page: {link}");
-        }
+        println!("Sign in with your studio account, on this page: {link}");
         if is_opening {
             open_browser(link);
         }
@@ -55,8 +37,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     match given.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         [] => wait_for_fade(policy).await,
         ["mcp"] => {
-            let key = local_key(&policy, true);
-            serve(policy, key).await?;
+            serve(policy).await?;
             // Nothing is left to do, and stdin may still be read.
             std::process::exit(0);
         }
@@ -65,7 +46,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 }
 
 async fn wait_for_fade(policy: Policy) -> Result<(), Box<dyn Error>> {
-    let key = local_key(&policy, false);
+    let key = local_key(&policy);
     let companion = Companion::start(policy, key.clone()).await?;
     println!(
         "The companion is running on {}. Leave this open while you use Fade.",

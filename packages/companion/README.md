@@ -74,6 +74,15 @@ it. In the settings of Claude's desktop app:
 }
 ```
 
+Who installed the app has the command already, as the app takes `mcp` too. Then
+it shows no icon. Its `command` is:
+
+| System  | Command                                                                     |
+| ------- | --------------------------------------------------------------------------- |
+| Mac     | `/Applications/Studio Companion.app/Contents/MacOS/studio-companion-desktop` |
+| Windows | `%LOCALAPPDATA%\Studio Companion\studio-companion-desktop.exe`, with the folder written out |
+| Linux   | the AppImage, wherever it is                                                |
+
 Then ask the assistant for something in one of the apps. The browser opens a page
 of Accounts. Sign in and press **Allow**, and it goes on to the app, which
 connects by itself. The browser asks once for each app whether it may reach

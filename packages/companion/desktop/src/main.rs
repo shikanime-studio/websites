@@ -9,7 +9,7 @@ mod updates;
 mod words;
 
 use std::sync::Mutex;
-use studio_companion::{Companion, LocalKey, Policy};
+use studio_companion::{Companion, LocalKey, Policy, serve};
 use tauri::async_runtime::{JoinHandle, block_on, spawn};
 use tauri::{App, AppHandle, Manager, RunEvent};
 use tauri_plugin_autostart::MacosLauncher;
@@ -100,7 +100,22 @@ fn set_up(app: &App) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// What an assistant's own app starts to use our apps, without an icon. So who
+/// installed this app needs no other program for that.
+fn serve_assistant() -> Result<(), Box<dyn std::error::Error>> {
+    block_on(serve(Policy::from_env()?))?;
+    Ok(())
+}
+
 fn main() -> tauri::Result<()> {
+    if std::env::args().nth(1).as_deref() == Some("mcp") {
+        let ended = serve_assistant();
+        if let Err(error) = &ended {
+            eprintln!("{error}");
+        }
+        // Nothing is left to do, and stdin may still be read.
+        std::process::exit(i32::from(ended.is_err()));
+    }
     let builder = tauri::Builder::default()
         // Opened twice, it stays one, and shows what it is for.
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
