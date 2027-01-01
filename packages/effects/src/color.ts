@@ -5,4 +5,5 @@ export {
   hueColor as ofHue,
   tintOf as tint,
   rotateHue as turn,
+  withLuma as withBrightness,
 } from "@shikanime-studio/images/color-math";

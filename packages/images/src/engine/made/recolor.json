@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "declaration": {
+    "id": "recolor",
+    "label": "Recolor",
+    "icon": "paint-bucket",
+    "hint": "Meant for a mask of people, with hair, clothes or irises.",
+    "workspace": "effects",
+    "sliders": {
+      "amount": {
+        "label": "Recolor",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      "hue": {
+        "label": "New hue",
+        "default": 0.6,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "track": [
+          [1, 0, 0],
+          [1, 0.5, 0],
+          [1, 1, 0],
+          [0.5, 1, 0],
+          [0, 1, 0],
+          [0, 1, 0.5],
+          [0, 1, 1],
+          [0, 0.5, 1],
+          [0, 0, 1],
+          [0.5, 0, 1],
+          [1, 0, 1],
+          [1, 0, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "richness": {
+        "label": "New richness",
+        "default": 0.6,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "track": {
+          "hueOf": "hue"
+        }
+      },
+      "lightness": {
+        "label": "Bleach or darken",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "track": [
+          [0, 0, 0],
+          [1, 1, 1]
+        ]
+      }
+    },
+    "controls": [
+      {
+        "kind": "wheel",
+        "label": "New color",
+        "hue": "hue",
+        "amount": "richness"
+      }
+    ]
+  },
+  "code": "@group(0) @binding(3) var target_1: texture_storage_2d<rgba16float, write>;\n\n@group(0) @binding(2) var source: texture_2d<f32>;\n\nvar<private> last: vec2i;\n\nfn begin() {\n  last = (vec2i(textureDimensions(source)) - 1i);\n}\n\nstruct DrawingSchema {\n  size: vec2f,\n  origin: vec2f,\n  unit: f32,\n  round: f32,\n  scale: f32,\n}\n\n@group(0) @binding(0) var<uniform> drawing: DrawingSchema;\n\nfn placeOf(at: vec2f) -> vec2i {\n  let place = vec2i((at - drawing.origin));\n  return clamp(place, vec2i(), last);\n}\n\nfn read_1(at: vec2f) -> vec3f {\n  return textureLoad(source, placeOf(at), 0).xyz;\n}\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nstruct item_3 {\n  slider_amount: f32,\n  slider_hue: f32,\n  slider_richness: f32,\n  slider_lightness: f32,\n}\n\n@group(0) @binding(1) var<uniform> params: item_3;\n\nfn bleached(bright: f32, lightness: f32) -> f32 {\n  let lift = max(lightness, 0f);\n  let more = ((12f * lift) * lift);\n  let lighter = ((bright * (1f + more)) / (1f + (more * bright)));\n  return (lighter * (1f - (0.85f * max(-(lightness), 0f))));\n}\n\nfn withLuma(color: vec3f, bright: f32) -> vec3f {\n  let even = (color * (bright / max(luma(color), 1e-5f)));\n  let top = max(max(even.x, even.y), even.z);\n  let most = max(1f, bright);\n  let over = saturate(((top - most) / max((top - bright), 1e-4f)));\n  return mix(even, vec3f(bright), over);\n}\n\nfn hueColor(hue: f32) -> vec3f {\n  let wheel = fract((vec3f(hue) + vec3f(1, 0.6666666865348816, 0.3333333432674408)));\n  return saturate((abs(((wheel * 6f) - 3f)) - 1f));\n}\n\nfn item_2(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let under = max(color, vec3f());\n  let bright = bleached(luma(under), params.slider_lightness);\n  let lit = withLuma(under, bright);\n  let old = select(lit, color, (params.slider_lightness == 0f));\n  let hue = hueColor(params.slider_hue);\n  let pigment = mix(vec3f(1), hue, params.slider_richness);\n  let painted = withLuma(pigment, luma(lit));\n  return mix(old, painted, params.slider_amount);\n}\n\nfn item_1(at: vec2f) -> vec3f {\n  return item_2(read_1(at), (at / drawing.size));\n}\n\n@compute @workgroup_size(8, 8) fn item(@builtin(global_invocation_id) id: vec3u) {\n  let size = textureDimensions(target_1);\n  if (((id.x >= size.x) || (id.y >= size.y))) {\n    return;\n  }\n  begin();\n  let at = ((vec2f(id.xy) + 0.5f) + drawing.origin);\n  let before = textureLoad(source, id.xy, 0);\n  let darkest = min(before.xyz, vec3f());\n  let color = max(item_1(at), darkest);\n  textureStore(target_1, id.xy, vec4f(color, before.w));\n}",
+  "colors": "struct item {\n  slider_amount: f32,\n  slider_hue: f32,\n  slider_richness: f32,\n  slider_lightness: f32,\n}\n\nvar<private> now: item;\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nfn bleached(bright: f32, lightness: f32) -> f32 {\n  let lift = max(lightness, 0f);\n  let more = ((12f * lift) * lift);\n  let lighter = ((bright * (1f + more)) / (1f + (more * bright)));\n  return (lighter * (1f - (0.85f * max(-(lightness), 0f))));\n}\n\nfn withLuma(color: vec3f, bright: f32) -> vec3f {\n  let even = (color * (bright / max(luma(color), 1e-5f)));\n  let top = max(max(even.x, even.y), even.z);\n  let most = max(1f, bright);\n  let over = saturate(((top - most) / max((top - bright), 1e-4f)));\n  return mix(even, vec3f(bright), over);\n}\n\nfn hueColor(hue: f32) -> vec3f {\n  let wheel = fract((vec3f(hue) + vec3f(1, 0.6666666865348816, 0.3333333432674408)));\n  return saturate((abs(((wheel * 6f) - 3f)) - 1f));\n}\n\nfn item_1(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let under = max(color, vec3f());\n  let bright = bleached(luma(under), now.slider_lightness);\n  let lit = withLuma(under, bright);\n  let old = select(lit, color, (now.slider_lightness == 0f));\n  let hue = hueColor(now.slider_hue);\n  let pigment = mix(vec3f(1), hue, now.slider_richness);\n  let painted = withLuma(pigment, luma(lit));\n  return mix(old, painted, now.slider_amount);\n}\n\nfn inner(before: vec3f, place: vec2f) -> vec3f {\n  return item_1(before, place);\n}\nfn colors_main(color: vec3f, place: vec2f, slider0: f32, slider1: f32, slider2: f32, slider3: f32) -> vec3f {\n  now = item(slider0, slider1, slider2, slider3);\n  return inner(color, place);\n}"
+}

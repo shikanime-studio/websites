@@ -19,9 +19,13 @@ export interface Slider {
   readonly group?: string;
   /**
    * The colors that it leads to, from its lowest value to its highest, as red,
-   * green and blue from 0 to 1. Or the slider whose hue this one is more of.
+   * green and blue from 0 to 1. Or the slider whose hue this one is more of,
+   * or a darker shade of.
    */
-  readonly track?: Track | { readonly hueOf: string };
+  readonly track?:
+    | Track
+    | { readonly hueOf: string }
+    | { readonly darkerOf: string };
 }
 
 type Rgb = readonly [red: number, green: number, blue: number];
