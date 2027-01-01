@@ -15,7 +15,7 @@ import {
   placeOnCurve,
   plotCurveOf,
 } from "../edits/curve-picks";
-import { drawnGraph, filterSteps, layersIn } from "../edits/edit-graph";
+import { drawnGraph, drawnPlaceOf, filterSteps } from "../edits/edit-graph";
 import {
   chosenPointAtom,
   editActionAtom,
@@ -84,7 +84,7 @@ const pickRange = Effect.fnUntraced(function* (get: FnContext, pick: Pick) {
   if (!layer?.range) return;
   const { id } = layer;
   const visible = visibleSteps(get(stackAtom));
-  const place = layersIn(visible).findIndex((one) => one.id === id);
+  const place = drawnPlaceOf(visible, id);
   const isAdding = pick.isAdding || get(pickModeAtom) === "add";
   const colors = yield* colorsBefore(get, visible, place, pick.places);
   const now = get(selectedLayerAtom);

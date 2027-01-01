@@ -21,7 +21,8 @@ export function sendableOf(
 ): readonly Sendable[] {
   return [
     ...presets
-      .filter(({ origin }) => origin === undefined)
+      // The marketplace has no place for what a preset does to people yet.
+      .filter(({ origin, people }) => origin === undefined && !people)
       .map(({ id, name, modules }): Sendable => ({
         ...{ id, name },
         content: { _tag: "preset", modules },

@@ -1,15 +1,19 @@
 import type { ListedPreset } from "@shikanime-studio/effects/listed";
 import type { ModuleSettings } from "@shikanime-studio/images";
+import type { PeopleEdit } from "../edits/edit-graph";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { ModuleSettingsSchema } from "@shikanime-studio/images";
 import { Schema } from "effect";
 import { keepAlive, kvs, runtime, writable } from "effect/reactivity/Atom";
+import { PeopleEditSchema } from "../edits/edit-graph";
 
 /** Settings with a name, to put on any photo. */
 export const PresetSchema = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
   modules: ModuleSettingsSchema,
+  /** What it does to the people in a photo. */
+  people: Schema.optionalKey(Schema.Array(PeopleEditSchema)),
   /** What the user keeps it with. */
   group: Schema.optionalKey(Schema.String),
   /** Which preset of the marketplace it is. */
@@ -72,6 +76,7 @@ export type PresetAction =
       readonly _tag: "save";
       readonly name: string;
       readonly modules: ModuleSettings;
+      readonly people?: readonly PeopleEdit[];
       readonly group?: string;
     }
   | { readonly _tag: "delete"; readonly id: string }
@@ -131,6 +136,7 @@ export const presetsAtom = writable(
       ...{ id: crypto.randomUUID(), name, modules },
       ...(origin !== undefined && { origin }),
       ...(!install && action.group && { group: action.group }),
+      ...(!install && action.people?.length && { people: action.people }),
     };
     ctx.set(storedPresetsAtom, [...presets, preset]);
   },

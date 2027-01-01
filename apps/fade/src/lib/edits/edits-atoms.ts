@@ -1,9 +1,9 @@
-import type { ModuleSettings } from "@shikanime-studio/images";
 import type { Chosen } from "../ui-atoms";
 import type { CurveId } from "./curve-picks";
 import type { DraftCommand, EditCommand } from "./edit-commands";
 import type { Branch, Graph, Layer, Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
+import type { PresetLook } from "./preset-step";
 import { Duration, Effect, Equal, Result } from "effect";
 import {
   family,
@@ -21,6 +21,7 @@ import { chosenAtom } from "../ui-atoms";
 import { run } from "./edit-commands";
 import {
   drawnGraph,
+  drawnPlaceOf,
   filterSteps,
   graphUpTo,
   isMasked,
@@ -93,10 +94,7 @@ export const presetStepAtom = make(
  * What a pointer or the keyboard rests on, to see it on the photo: a preset,
  * none of them, or the one that the photo has.
  */
-export type PointedPreset =
-  | { readonly modules: ModuleSettings }
-  | "none"
-  | "given";
+export type PointedPreset = PresetLook | "none" | "given";
 export const pointedPresetAtom = make<PointedPreset | null>(null);
 
 /** The preset whose settings the sliders show with those of the chosen step. */
@@ -281,10 +279,7 @@ const shownMaskAtom = make((get): number | undefined => {
   const revealed = get(revealedLayerAtom);
   const isElsewhere = get(lookedGraphAtom) !== null;
   if (!revealed || get(isFramingAtom) || isElsewhere) return undefined;
-  const { id } = revealed;
-  const visible = filterSteps(get(stackAtom), (step) => step.visible);
-  const drawn = layersIn(visible);
-  const index = drawn.findIndex((layer) => layer.id === id);
+  const index = drawnPlaceOf(get(stackAtom), revealed.id);
   return index < 0 ? undefined : index;
 });
 
