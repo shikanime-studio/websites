@@ -5,8 +5,10 @@ import {
   choose,
   enter,
   fixture,
+  leavePlugins,
   openFolder,
   openOnPhone,
+  openPlugins,
   photo,
   slider,
 } from "../testings/folder";
@@ -45,10 +47,14 @@ test("chosen photos are straightened and cropped, each in its own way", async ({
   await page.keyboard.press("Control+a");
   await enter(page, "Frame");
   await choose(page, "Shape", "4:5");
-  await button(page, "Crop 3 photos").click();
+  await button(page, "Crop 3 photos").focus();
+  await page.keyboard.press("Enter");
+  // The same key stops it, so that a keyboard isn't left without a place.
+  await expect(button(page, "Stop cropping")).toBeFocused();
   await expect(section(page)).toHaveText("Cropped 3 photos", {
     timeout: 120_000,
   });
+  await expect(button(page, "Crop 3 photos")).toBeFocused();
   // The row of photos shows what is left of each.
   const small = page.getByRole("img", { name: "left.jpg" });
   const ratio = () =>
@@ -68,6 +74,19 @@ test("chosen photos are straightened and cropped, each in its own way", async ({
       .poll(async () => Math.abs((await angle(page)) - turned))
       .toBeLessThan(1);
   }
+});
+
+test("how close is grey without people, and says why", async ({ page }) => {
+  await openFolder(page, [plain]);
+  await openPlugins(page);
+  await page.getByRole("switch", { name: "People", exact: true }).click();
+  await leavePlugins(page);
+  await enter(page, "Frame");
+  const close = page.getByRole("combobox", { name: "How close" });
+  await expect(close).toBeDisabled();
+  await expect(close).toHaveAccessibleDescription(
+    "Finding people is switched off in Settings.",
+  );
 });
 
 test.describe("on a phone", () => {

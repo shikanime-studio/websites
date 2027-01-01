@@ -31,6 +31,25 @@ describe("a small picture that is cropped", () => {
     );
   });
 
+  it("is as large as asked, whichever side is cut off", async () => {
+    const edge = 240;
+    await fc.assert(
+      fc.property(sizes, crops, (photo, crop) => {
+        const upright = { ...crop, angle: 0 };
+        const scale =
+          (edge * spareFor(upright)) / Math.max(photo.width, photo.height);
+        const size = {
+          width: photo.width * scale,
+          height: photo.height * scale,
+        };
+        const cropped = frameCrop(size, upright).size;
+        expect(Math.max(cropped.width, cropped.height)).toBeGreaterThanOrEqual(
+          edge - 1,
+        );
+      }),
+    );
+  });
+
   it("is made of a larger one the more is cut off, and never a smaller", async () => {
     await fc.assert(
       fc.property(crops, side, (crop, more) => {

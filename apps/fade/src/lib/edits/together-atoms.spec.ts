@@ -180,6 +180,36 @@ describe("editing together", () => {
     );
   });
 
+  it("hands out edits that wait to all photos, also when it is stopped", async () => {
+    const stops = fc.integer({ min: 3, max: 6 }).chain((count) =>
+      fc.record({
+        count: fc.constant(count),
+        at: fc.integer({ min: 1, max: count - 1 }),
+      }),
+    );
+    await fc.assert(
+      fc.asyncProperty(stops, async ({ count, at }) => {
+        const stop = { now: () => {} };
+        const { registry, names, exposureOf, adjust, store, undo } = open(
+          count,
+          undefined,
+          (key) => {
+            if (key === `${at}.jpg`) stop.now();
+          },
+        );
+        adjust(1);
+        const settling = Effect.runFork(
+          settleEdits(registry).pipe(Effect.provide(store)),
+        );
+        stop.now = () => void Effect.runFork(Fiber.interrupt(settling));
+        await Effect.runPromise(Fiber.await(settling));
+        expect(new Set(names.map(exposureOf))).toEqual(new Set([1]));
+        await undo();
+        expect(new Set(names.map(exposureOf))).toEqual(new Set([undefined]));
+      }),
+    );
+  });
+
   it("keeps a crop to the photo on screen", async () => {
     const { registry, editsOf, undo } = open(2);
     registry.set(editActionAtom, { _tag: "crop", patch: { turns: 1 } });

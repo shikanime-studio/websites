@@ -157,6 +157,7 @@ const settleOne = Effect.fnUntraced(function* (
   note(registry, [...own, ...photos], items.length);
 });
 
+/** Not to be stopped, as it takes them all out of the line first. */
 const settle = (registry: AtomRegistry) =>
   Effect.suspend(() => {
     const waiting = registry.get(waitingEditsAtom);
@@ -169,7 +170,7 @@ const settle = (registry: AtomRegistry) =>
         ),
       { discard: true },
     );
-  });
+  }).pipe(Effect.uninterruptible);
 
 /** Hands out the edits that still wait, for who is about to read them. */
 export const settleEdits = (registry: AtomRegistry) =>

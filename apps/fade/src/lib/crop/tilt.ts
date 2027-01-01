@@ -52,6 +52,11 @@ function edgesOf(picture: Blemish.Picture): Edge[] {
   const { width, height } = picture;
   const light = brightnessOf(picture);
   const isClear = (at: number) => picture.data[at * 4 + 3] === 0;
+  /** What lies beside a clear place would give the outline of what was cut. */
+  const isByClear = (at: number) =>
+    [at - width, at, at + width].some(
+      (middle) => isClear(middle - 1) || isClear(middle) || isClear(middle + 1),
+    );
   const edges: Edge[] = [];
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) {
@@ -63,7 +68,7 @@ function edgesOf(picture: Blemish.Picture): Edge[] {
       const down =
         (diagonal - other + 2 * (light[at + width]! - light[at - width]!)) / 8;
       if (Math.hypot(right, down) < LeastEdge) continue;
-      if (isClear(at)) continue;
+      if (isByClear(at)) continue;
       const isLevel = Math.abs(down) > Math.abs(right);
       // Clockwise, as the eye sees it: y goes down.
       const lean = isLevel

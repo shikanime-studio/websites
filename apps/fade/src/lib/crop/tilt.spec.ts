@@ -43,6 +43,27 @@ describe("how far a photo leans", () => {
     );
   });
 
+  it("is not told by the outline of what was cut out", async () => {
+    const lean = fc.double({ min: -7.5, max: 7.5, noNaN: true });
+    await fc.assert(
+      fc.property(lean, wide, fc.boolean(), (angle, width, isLevel) => {
+        const radians = (angle * Math.PI) / 180;
+        const [cos, sin] = [Math.cos(radians), Math.sin(radians)];
+        // Dark boards before a light wall, all of them cut out.
+        const cut = drawPicture(Width, Height, () => [200, 200, 200]);
+        for (let y = 0; y < Height; y++) {
+          for (let x = 0; x < Width; x++) {
+            const across = isLevel ? y * cos - x * sin : x * cos + y * sin;
+            if (Math.floor(across / width) % 2 === 0) continue;
+            cut.data.set([20, 20, 20, 0], (y * Width + x) * 4);
+          }
+        }
+        expect(tiltOf(cut, limits)).toBeNull();
+      }),
+      { numRuns: 20 },
+    );
+  });
+
   it("is not told by what is transparent, or soft", async () => {
     await fc.assert(
       fc.property(anyTiles, wide, (tiles, width) => {

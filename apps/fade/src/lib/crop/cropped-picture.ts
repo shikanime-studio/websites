@@ -12,10 +12,13 @@ import { Effect } from "effect";
 /** A crop that leaves less than this of a photo looks soft in a list. */
 const LeastShare = 0.1;
 
-/** How much larger a picture has to be, for its crop to be as large as asked. */
+/**
+ * How much larger a picture has to be, for its crop to be as large as asked. The
+ * longest side of a photo isn't known yet, so it goes by the one cut off most.
+ */
 export function spareFor({ left, top, right, bottom }: CropParams): number {
   const [across, down] = [1 - left - right, 1 - top - bottom];
-  return 1 / Math.max(LeastShare, Math.min(1, Math.max(across, down)));
+  return 1 / Math.max(LeastShare, Math.min(1, across, down));
 }
 
 /** Where a canvas as large as the crop has the photo, which is 1 by 1. */

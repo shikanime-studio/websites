@@ -71,8 +71,8 @@ function CloseSelector({
     <Selector
       label={t("autocrop.close")}
       size="sm"
-      // Finding people is switched off in the settings.
       isDisabled={!canFind}
+      disabledMessage={t("people.off")}
       options={Closenesses.map((one) => ({
         value: one,
         label: t(`autocrop.${one}`),
@@ -85,32 +85,22 @@ function CloseSelector({
   );
 }
 
+/** One key that starts and stops, so that who pressed it stays on it. */
 function CropKey({ status }: { status: string }) {
   const t = useWords();
   const crop = useAtomSet(autocropAtom);
   const isCropping = useAtomValue(autocropAtom).waiting;
   const count = useAtomValue(autocropTargetsAtom).length;
-  if (isCropping) {
-    return (
-      <Button
-        label={t("autocrop.stop")}
-        size="sm"
-        variant="secondary"
-        aria-describedby={status}
-        onClick={() => crop(Interrupt)}
-      />
-    );
-  }
   return (
     <Needing of="edits">
       {(off) => (
         <Button
-          label={t("autocrop.do", { count })}
+          label={t(isCropping ? "autocrop.stop" : "autocrop.do", { count })}
           size="sm"
           variant="secondary"
-          isDisabled={count === 0 || off.isDisabled === true}
+          isDisabled={!isCropping && (count === 0 || off.isDisabled === true)}
           aria-describedby={off["aria-describedby"] ?? status}
-          onClick={() => crop()}
+          onClick={() => (isCropping ? crop(Interrupt) : crop())}
         />
       )}
     </Needing>
