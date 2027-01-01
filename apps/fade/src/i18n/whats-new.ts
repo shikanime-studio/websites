@@ -143,6 +143,23 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Work on a photo in two windows",
+        text: "Open Fade in two windows, one on each screen. What you change in one shows in the other, and the edits of both are kept.",
+      },
+      fr: {
+        title: "Travailler sur une photo dans deux fenêtres",
+        text: "Ouvrez Fade dans deux fenêtres, une par écran. Ce que vous changez dans l'une apparaît dans l'autre, et les modifications des deux sont gardées.",
+      },
+      ja: {
+        title: "2 つのウィンドウで 1 枚の写真を編集",
+        text: "Fade を 2 つのウィンドウで開き、画面ごとに並べられます。片方での変更はもう片方にも表示され、両方の編集が残ります。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Change what your photos say about themselves",
         text: "Info now has the title, description, keywords, author, copyright, date and location of a photo. Press one to change it, for all chosen photos at once. A JPEG gets it inside the file, where other apps find it. For a RAW or a PNG, it goes in the file beside it. Your exports say it too, but the location only if you choose so under More options.",
       },

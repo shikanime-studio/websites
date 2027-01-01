@@ -31,6 +31,7 @@ All paths are in
 | `src/lib/presets/preset-picture-atoms.ts` | the open photo with each preset            |
 | `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
+| `src/lib/edits/other-windows.ts` | telling the other windows what this one saved       |
 | `src/lib/edits/sidecar-edits.ts` | edits in the notes of the TIFF beside a photo. Pure |
 | `src/lib/edits/sidecar-atoms.ts` | drawing those TIFFs as one edits, and reading them  |
 | `src/lib/photos/change-file.ts`  | changing a few bytes of a file, and checking it     |
