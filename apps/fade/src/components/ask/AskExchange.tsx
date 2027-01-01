@@ -12,6 +12,7 @@ import { useWords } from "../../i18n/messages";
 import { addressOf } from "../../lib/ask/added-pictures";
 import { wantsToLookAtom } from "../../lib/ask/looking";
 import { offersAtom } from "../../lib/ask/offers";
+import { askingInAskAtom } from "../../lib/live/live-asking";
 import { AskOffer } from "./AskOffer";
 import { AskStep } from "./AskStep";
 import { AskUndo } from "./AskUndo";
@@ -96,7 +97,9 @@ function PartOf({ part, exchange }: { part: Part; exchange: Exchange }) {
 function WorkingOnIt() {
   const t = useWords();
   // Then it is the person's turn.
-  const isWaiting = useAtomValue(wantsToLookAtom) !== null;
+  const isLooking = useAtomValue(wantsToLookAtom) !== null;
+  const isAsking = useAtomValue(askingInAskAtom) !== null;
+  const isWaiting = isLooking || isAsking;
   return (
     <div className="flex items-center gap-2" role="status">
       {!isWaiting && (

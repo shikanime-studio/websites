@@ -26,6 +26,8 @@ import {
   shownVersion,
   systemStamp,
 } from "../edits/edits";
+import { liveModulesAtom } from "../live/live-modules";
+import { liveOfTool } from "../live/live-tools";
 import { galleryActionAtom } from "../photos/gallery-atoms";
 import { exifAtom, openPhotoAtom } from "../photos/photo-atoms";
 import { pluginsAtom } from "../plugins/plugin-atoms";
@@ -327,9 +329,11 @@ const toolNamed = Effect.fnUntraced(function* (
   const tool = registry.get(abilitiesAtom).find(isIt);
   if (!tool) {
     const module = moduleOfTool(name);
+    const live = liveOfTool(registry.get(liveModulesAtom), name);
+    const title = module?.label ?? live?.declaration.label;
     return yield* cannot(
-      module || registry.get(ownAssistantToolsAtom).some(isIt)
-        ? `The user switched ${module?.label ?? name} off. Go on without it, or ask them to switch it on in Fade, on the page Modules.`
+      title !== undefined || registry.get(ownAssistantToolsAtom).some(isIt)
+        ? `The user switched ${title ?? name} off. Go on without it, or ask them to switch it on in Fade, on the page Modules.`
         : `Fade has no tool named ${name}. Reload Fade.`,
     );
   }

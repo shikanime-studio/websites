@@ -170,7 +170,9 @@ leur programme, sur votre ordinateur. Fade ne la voit pas.
 Un module avec un panneau que vous ajoutez à Fade est gardé dans votre
 navigateur, avec ce qu'il retient et ce que vous lui avez permis. Il ne voit ou
 ne modifie vos photos, et n'envoie quelque chose à une adresse, que si vous
-l'autorisez, et vous pouvez revenir là-dessus sur sa page.
+l'autorisez, et vous pouvez revenir là-dessus sur sa page. Quand un assistant
+utilise un tel module, ce que le module répond va à qui fait tourner le modèle de
+cet assistant, comme le reste de votre discussion.
 
 Pour les photos d'un dossier de votre ordinateur, Fade enregistre aussi la photo
 finie et vos retouches dans un fichier à côté de chaque photo, si vous

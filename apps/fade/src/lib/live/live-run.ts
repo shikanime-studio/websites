@@ -9,7 +9,7 @@ import { PAGE_POLICY } from "../config";
 import { editsRuntime } from "../edits/edit-session";
 import { allowanceAtom, idOf, liveOnAtom } from "./live-modules";
 import { primitivesFor } from "./live-primitives";
-import { liveShownAtom, LiveState, Nothing } from "./live-shown";
+import { callerAtom, liveShownAtom, LiveState, Nothing } from "./live-shown";
 
 /** Runs a module while it is on, and keeps what its panel shows. */
 
@@ -35,7 +35,7 @@ const askIn = (registry: AtomRegistry, id: string, show: Show) =>
     return answer;
   });
 
-const { beat, patience } = PAGE_POLICY.live;
+const { beat, patience, within } = PAGE_POLICY.live;
 
 const startIn = Effect.fnUntraced(function* (
   registry: AtomRegistry,
@@ -44,8 +44,10 @@ const startIn = Effect.fnUntraced(function* (
 ) {
   const { id } = declaration;
   return yield* Running.make(source, {
-    ...{ beat, patience },
-    primitives: yield* primitivesFor(registry, declaration),
+    ...{ beat, patience, within },
+    primitives: yield* primitivesFor(registry, declaration, () =>
+      registry.get(callerAtom(id)),
+    ),
     kept: () => registry.get(allowanceAtom)[id] ?? [],
     ask: askIn(registry, id, show),
   });

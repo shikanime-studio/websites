@@ -29,6 +29,7 @@ import watermark from "../../guide/images/watermark.webp";
 import askChat from "../../whats-new/images/ask-chat.webp";
 import askMakes from "../../whats-new/images/ask-makes.webp";
 import askSkills from "../../whats-new/images/ask-skills.webp";
+import askTool from "../../whats-new/images/ask-tool.webp";
 import boites from "../../whats-new/images/boites.webp";
 import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
 import drawing from "../../whats-new/images/drawing.webp";
@@ -51,6 +52,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Teach the assistant something new",
+        text: "Ask it to make a tool that Fade doesn't have, such as one that makes every photo equally bright. Press Keep, and from then on it can use it. Fade asks you before the tool first sees or edits a photo.",
+      },
+      fr: {
+        title: "Apprenez quelque chose à l'assistant",
+        text: "Demandez-lui de créer un outil que Fade n'a pas, par exemple pour donner la même luminosité à chaque photo. Gardez-le, et il pourra s'en servir. Fade vous demande votre accord avant que l'outil ne voie ou ne modifie une photo pour la première fois.",
+      },
+      ja: {
+        title: "アシスタントに新しいことを教える",
+        text: "どの写真も同じ明るさにする道具など、Fade にないものを作るよう頼めます。「残す」を押すと、それからはアシスタントが使えます。初めて写真を見たり編集したりする前に、Fade が確認します。",
+      },
+    },
+    picture: {
+      src: askTool,
+      alt: {
+        en: "The chat beside a photo, where Fade asks whether the tool Even light may see the photos",
+        fr: "La discussion à côté d'une photo, où Fade demande si l'outil Even light peut voir les photos",
+        ja: "写真の横のチャットで、道具 Even light に写真を見せるかを Fade が確認している",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

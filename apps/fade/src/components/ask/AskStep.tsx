@@ -15,6 +15,8 @@ import { idOf } from "../../lib/assistant/assistant-photos";
 import { moduleOfTool } from "../../lib/assistant/module-tools";
 import { activeEditsAtom, editActionAtom } from "../../lib/edits/edits-atoms";
 import { holderOf } from "../../lib/edits/transactions";
+import { liveModulesAtom } from "../../lib/live/live-modules";
+import { liveOfTool } from "../../lib/live/live-tools";
 import { galleryViewAtom } from "../../lib/photos/gallery-atoms";
 import { workspaceOf } from "../../lib/workspace/workspaces";
 
@@ -27,9 +29,15 @@ interface AskStepProps {
 /** One thing that the assistant did. That with sliders leads to them. */
 export function AskStep({ step, photo }: AskStepProps) {
   const t = useWords();
+  const added = useAtomValue(liveModulesAtom);
   const module = moduleOfTool(step.tool);
   if (module) return <SliderStep module={module} photo={photo} step={step} />;
   if (step.tool === Skill.toolName) return <SkillStep step={step} />;
+  const live = liveOfTool(added, step.tool);
+  if (live) {
+    const name = live.declaration.label;
+    return <Text type="supporting">{t("live.used", { name })}</Text>;
+  }
   const key = `assistant.tool.${step.tool}`;
   const { label } = inputOf(step.input);
   return (

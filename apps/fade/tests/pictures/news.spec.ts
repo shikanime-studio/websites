@@ -14,6 +14,7 @@ import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
 import { buildArw } from "@shikanime-studio/images/testings/arw";
 import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
+import { ToolExample } from "@shikanime-studio/modules/writing";
 import { assistantAddress } from "@shikanime-studio/sdk/assistants";
 import { answer, ask, bar } from "../testings/ask";
 import { giveModel, takeModel } from "../testings/browser-model";
@@ -40,6 +41,7 @@ import {
   troubleshoot,
   withChosen,
 } from "../testings/folder";
+import { openModule } from "../testings/live";
 import { playSignIn, signedIn } from "../testings/provider";
 import { slowDown } from "../testings/slow-drawing";
 import { FakeSorties } from "../testings/sorties";
@@ -408,6 +410,38 @@ test("an effect that the assistant makes", async ({ page, context }) => {
   await expect(answer(page).locator("[aria-busy=false]")).toBeVisible();
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "ask-makes");
+});
+
+test("a tool that the assistant made", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1200, height: 750 });
+  await openModule(page, ToolExample);
+  await expect(
+    page.getByRole("heading", { name: "Even light", exact: true }),
+  ).toBeVisible();
+  await takeModel(context);
+  const input = { brightness: 0.5 };
+  await playSignIn(context, "OpenRouter", {
+    ...{ key: `sk-or-v1-${"0".repeat(64)}`, code: "a".repeat(32) },
+    ...{ models: ["Some model"], takes: ["text", "image"] },
+    answers: [
+      { calls: [{ tool: "module_evenlight_even_light", input }], say: "" },
+    ],
+  });
+  await page.goto("/settings?section=ai");
+  await signedIn(page, "OpenRouter");
+  await choose(page, "Model", "Some model");
+  const photo = fixture("_DSC0385.JPG");
+  await openFolder(page, [photo]);
+  await settled(page, photo.name);
+  // Room for the chat.
+  await page.getByRole("button", { name: "Hide Photos" }).click();
+  await openAsk(page);
+  await ask(page, "Make it as bright as the others");
+  await bar(page).getByRole("button", { name: "Allow" }).click();
+  const question = bar(page).getByRole("group", { name: "Let Even light" });
+  await expect(question.getByRole("button", { name: "Always" })).toBeEnabled();
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "ask-tool");
 });
 
 test("an effect that is changed by asking", async ({ page }) => {

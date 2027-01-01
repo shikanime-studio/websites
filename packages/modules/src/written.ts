@@ -8,6 +8,7 @@ import type {
   Pixels,
   Settings,
 } from "./primitives";
+import type { Input, Tool } from "./tool";
 import { Option } from "effect";
 import { fromKey } from "./capability";
 
@@ -44,6 +45,14 @@ export interface Tools {
   readonly keep: (kept: Kept) => Promise<void>;
 }
 
+/** What an assistant can have it do, and how. */
+export interface WrittenTool extends Omit<Tool, "takes"> {
+  /** Nothing when left out. */
+  readonly takes?: Tool["takes"];
+  /** What it gives back is told to the assistant. */
+  readonly run: (tools: Tools, input: Input) => Maybe<unknown>;
+}
+
 /** What a module gives to `define`. */
 export interface Written {
   readonly id: string;
@@ -51,7 +60,9 @@ export interface Written {
   readonly hint?: string;
   /** Such as "look", or "network:api.example.com". */
   readonly needs?: ReadonlyArray<string>;
-  readonly start: (tools: Tools) => Maybe<unknown>;
+  /** What it starts with. One that only has tools can go without. */
+  readonly start?: (tools: Tools) => Maybe<unknown>;
+  readonly tools?: ReadonlyArray<WrittenTool>;
 }
 
 /** What the app is told of it. The app checks the rest. */
@@ -60,6 +71,7 @@ export const declarationOf = ({
   label,
   hint,
   needs = [],
+  tools = [],
 }: Written): Declaration => ({
   id,
   label,
@@ -70,6 +82,9 @@ export const declarationOf = ({
       () => new Error(`There is nothing called "${key}" to need`),
     ),
   ),
+  ...(tools.length > 0 && {
+    tools: tools.map(({ name, hint, takes = {} }) => ({ name, hint, takes })),
+  }),
 });
 
 /** What to do with what a person did, by the id of the control. */

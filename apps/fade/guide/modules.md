@@ -85,6 +85,12 @@ time, Fade shows you what, and waits for you:
 - **Only this time**: until it stops, such as when you close Fade.
 - **No**: what needs it turns grey.
 
+A module can also give the [assistant](./ask.md#have-it-make-what-is-missing)
+something new that it can do, instead of a panel or beside it. Its page says
+what, under **An assistant can have it do this**. The question then comes up in
+the chat. Each time, the edit is one version, and **Undo** under the answer takes
+it back. The model of the browser can't use such modules.
+
 The page of the module has all of this under **What it may do**, with a switch
 for each. Turn one off to take it back at once. A module with other code under
 the same name has to be allowed again.

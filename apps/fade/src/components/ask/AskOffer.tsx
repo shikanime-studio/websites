@@ -11,6 +11,7 @@ import { useWords } from "../../i18n/messages";
 import { dropOfferAtom, keepOfferAtom } from "../../lib/ask/offer-atoms";
 import { mayIn } from "../../lib/live/capability-words";
 import { LiveCode } from "../live/LiveCode";
+import { LiveTools } from "../live/LiveTools";
 import { ContentText } from "../market/ContentText";
 import { CardPicture } from "../plugins/CardPicture";
 
@@ -75,6 +76,7 @@ function MadeModule({ made }: { made: Extract<Offered, { _tag: "Module" }> }) {
           ))}
         </ul>
       )}
+      <LiveTools live={made.live} />
     </div>
   );
 }

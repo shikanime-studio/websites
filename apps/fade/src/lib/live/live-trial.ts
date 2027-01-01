@@ -22,7 +22,7 @@ const primitives: Primitives.Primitives = {
   ...{ kept: Effect.succeed({}), keep: () => Effect.void },
 };
 
-const { beat, patience, trial, longestText } = PAGE_POLICY.live;
+const { beat, patience, trial, within, longestText } = PAGE_POLICY.live;
 
 /** Ends with the first panel that has something in it. */
 const firstPanel = ({ panel }: Running.Running): Effect.Effect<Panel.Panel> =>
@@ -50,12 +50,16 @@ const starting = Effect.fnUntraced(function* (
 > {
   const asked = yield* Deferred.make<void>();
   const running = yield* Running.make(source, {
-    ...{ beat, patience, primitives, kept: () => [] },
+    ...{ beat, patience, within, primitives, kept: () => [] },
     // It waits for an answer, so it works up to there.
     ask: () => Effect.andThen(Deferred.succeed(asked, undefined), Effect.never),
   });
   yield* running.start;
-  yield* Effect.raceFirst(firstPanel(running), Deferred.await(asked)).pipe(
+  // One with tools need not show anything.
+  const begun = running.declaration.tools
+    ? Effect.raceFirst(firstPanel(running), running.ready)
+    : firstPanel(running);
+  yield* Effect.raceFirst(begun, Deferred.await(asked)).pipe(
     Effect.raceFirst(firstTrouble(running)),
     Effect.raceFirst(running.stopped),
   );

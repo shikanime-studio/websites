@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import { Capability } from "./capability";
 import { Name, Words } from "./internal/words";
+import { Tools } from "./tool";
 
 /** More than any module needs. */
 const MostNeeds = 20;
@@ -14,5 +15,7 @@ export const Declaration = Schema.Struct({
   hint: Schema.optionalKey(Words(300)),
   /** All that it may ever ask for. */
   needs: Schema.Array(Capability).check(Schema.isMaxLength(MostNeeds)),
+  /** What an assistant can have it do. */
+  tools: Schema.optionalKey(Tools),
 });
 export type Declaration = typeof Declaration.Type;

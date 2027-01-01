@@ -17,6 +17,7 @@ import {
 import { resumeWritingAtom } from "../../lib/ratings/writing-atoms";
 import { AskMemory } from "../ask/AskMemory";
 import { AssistantExport } from "../assistant/AssistantExport";
+import { AssistantModule } from "../assistant/AssistantModule";
 import { BoxStopped } from "../attention/BoxStopped";
 import { CameraStopped } from "../attention/CameraStopped";
 import { DriveStopped } from "../attention/DriveStopped";
@@ -47,6 +48,7 @@ export function Background() {
     <>
       <AskMemory />
       <AssistantExport />
+      <AssistantModule />
       <BoxStopped />
       <CameraStopped />
       <DriveStopped />

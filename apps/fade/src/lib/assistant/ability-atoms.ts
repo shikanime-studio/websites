@@ -3,6 +3,7 @@ import type { Ability } from "./assistant-tools";
 import { ToldToolSchema } from "@shikanime-studio/mcp";
 import { Schema } from "effect";
 import { make } from "effect/reactivity/Atom";
+import { liveToolsAtom } from "../live/live-tools";
 import { assistantToolsAtom, pluginsAtom } from "../plugins/plugin-atoms";
 import { moduleTool } from "./module-tools";
 
@@ -18,6 +19,7 @@ const moduleToolsAtom = make((get) =>
 export const abilitiesAtom = make((get): readonly Ability[] => [
   ...get(assistantToolsAtom),
   ...get(moduleToolsAtom),
+  ...get(liveToolsAtom),
 ]);
 
 const isTold = Schema.is(ToldToolSchema);

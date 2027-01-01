@@ -7,7 +7,9 @@ import type { Input } from "./ask-work";
 import type { MakerId } from "./makers";
 import { Tool } from "@shikanime-studio/harness";
 import { Effect, Schema } from "effect";
+import { idOf } from "../assistant/assistant-photos";
 import { moduleOfTool, moduleTool } from "../assistant/module-tools";
+import { selectedItemAtom } from "../photos/gallery-atoms";
 import {
   isOvertaken,
   OnScreen,
@@ -49,13 +51,14 @@ const isOpen = ({ registry, provider }: Asker) =>
 
 /** Nothing of the photos goes to a provider before the person allowed it. */
 const allowed = Effect.fnUntraced(function* (
-  { id }: Pick<Ability, "id">,
+  { id, ofModule }: Ability,
   input: Input,
   asker: Asker,
 ) {
   const { registry, provider } = asker;
   if (provider === null || isOpen(asker)) return;
-  if (!Looks.has(id)) {
+  if (ofModule && !ofModule.looks) return;
+  if (!ofModule && !Looks.has(id)) {
     if (photosIn(input).every((photo) => photo === OnScreen)) return;
     return yield* refuse(
       `Only "${OnScreen}" is known here. Use list_photos first, which asks the person.`,
@@ -104,16 +107,40 @@ const hidden = (said: string | Tool.Shown, asker: Asker) => {
 /** Notes what the model now knows, and what it has changed. */
 const noteDone = (
   id: string,
-  input: Input,
+  photos: readonly string[],
   asker: Asker,
   before: Effect.Success<ReturnType<typeof versionsOf>>,
 ) =>
-  Effect.map(versionsOf(asker.registry, photosIn(input)), (after) =>
+  Effect.map(versionsOf(asker.registry, photos), (after) =>
     asker.registry.update(workAtom, (work) => ({
       ...worked(work, before, after),
-      ...(id === "show_photo" && { photo: photosIn(input)[0] ?? work.photo }),
+      ...(id === "show_photo" && { photo: photos[0] ?? work.photo }),
     })),
   );
+
+/** A tool of a module works on what is on screen, whatever the ask is about. */
+const onScreen = Effect.fnUntraced(function* (registry: AtomRegistry) {
+  const { photo } = registry.get(workAtom);
+  const item = registry.get(selectedItemAtom);
+  if (item && idOf(item) === photo) return [photo];
+  return yield* refuse(
+    "This only works on the photo on screen, which is another one now.",
+  );
+});
+
+/** What it is given, with the photos that it is about. */
+const readFor = Effect.fnUntraced(function* (
+  { id, ofModule }: Ability,
+  input: Input,
+  registry: AtomRegistry,
+) {
+  if (ofModule) return { given: input, photos: yield* onScreen(registry) };
+  const { photo: shown, known } = registry.get(workAtom);
+  const named = withPhotos(input, (photo) =>
+    photo === OnScreen ? shown : photo,
+  );
+  return { given: withBase(id, named, known), photos: photosIn(named) };
+});
 
 /** Does what the model asks of one of Fade's own tools. */
 const use = (ability: Ability, asker: Asker) =>
@@ -123,16 +150,9 @@ const use = (ability: Ability, asker: Asker) =>
       const { registry } = asker;
       const input = yield* readInput(given);
       yield* allowed(ability, input, asker);
-      const { photo: shown, known } = registry.get(workAtom);
-      const named = withPhotos(input, (photo) =>
-        photo === OnScreen ? shown : photo,
-      );
-      const before = yield* versionsOf(registry, photosIn(named));
-      const answered = yield* answer(
-        withBase(id, named, known),
-        registry,
-        "",
-      ).pipe(
+      const { given: read, photos } = yield* readFor(ability, input, registry);
+      const before = yield* versionsOf(registry, photos);
+      const answered = yield* answer(read, registry, "").pipe(
         Effect.tapError(() =>
           Effect.sync(() => {
             if (!hasBase(id)) return;
@@ -144,7 +164,7 @@ const use = (ability: Ability, asker: Asker) =>
           }),
         ),
       );
-      yield* noteDone(id, named, asker, before);
+      yield* noteDone(id, photos, asker, before);
       return hidden(toldAs(id, answered), asker);
     },
     Effect.mapError(
