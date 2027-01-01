@@ -55,6 +55,11 @@ impl Token {
         }
     }
 
+    /// Whether Accounts renews it no more, and only another sign-in helps.
+    pub fn is_ended(&self) -> bool {
+        self.file.read().is_some_and(|kept| kept.renewal.is_none())
+    }
+
     /// Nothing for nobody, for who took the access back, and without a connection.
     pub async fn get(&self) -> Option<String> {
         let mut held = self.held.lock().await;

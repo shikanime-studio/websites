@@ -49,6 +49,6 @@ export function keepSignIn(
   const file = join(folder, "sign-in.json");
   if (isNew) return file;
   mkdirSync(folder, { recursive: true });
-  writeFileSync(file, JSON.stringify({ key, renewal: null }));
+  writeFileSync(file, JSON.stringify({ key, renewal: "a-renewal" }));
   return file;
 }

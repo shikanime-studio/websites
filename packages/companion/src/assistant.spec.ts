@@ -312,7 +312,7 @@ describe("signing in from an assistant app", () => {
     await accounts.stop();
   });
 
-  it("keeps the key for this computer once the access is taken back", async () => {
+  it("asks for another sign-in once the access is taken back", async () => {
     const accounts = await startAccounts();
     await withAssistant(
       (assistant) =>
@@ -320,10 +320,16 @@ describe("signing in from an assistant app", () => {
           const link = linkIn(textOf(await assistant.call("list_photos")));
           await signIn(link ?? "");
           accounts.takeBack();
-          await assistant.call("list_photos");
+          const ended = textOf(await assistant.call("list_photos"));
+          expect(ended).toContain("sign in again");
+          // A tab on this computer may still know the key.
           expect(JSON.parse(readFileSync(assistant.kept, "utf8"))).toEqual({
             ...{ key: accounts.key, renewal: null },
           });
+          expect(linkIn(ended)).not.toBe(link);
+          await signIn(linkIn(ended) ?? "");
+          const closed = await assistant.call("list_photos");
+          expect(textOf(closed)).toContain("is not open");
         }),
       {
         isSignedIn: false,

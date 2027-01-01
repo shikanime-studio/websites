@@ -21,7 +21,8 @@ test("an assistant sees notifications and apps, and no address", async ({
 }) => {
   const { email } = await signIn(page);
   const away = await assistant.call("list_news");
-  expect(away.content[0]?.text).toContain("/preferences?section=assistant");
+  // Accounts never gave what this program has of an earlier sign-in.
+  expect(away.content[0]?.text).toContain("sign in again");
   await connectAssistant(page, assistant, { settings: "/preferences" });
 
   const news = await assistant.call("list_news");
