@@ -311,6 +311,40 @@ test("a chat about a photo", async ({ page, context }) => {
   await shoot(FadeNews, page, "ask-chat");
 });
 
+test("a skill that the assistant uses", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1200, height: 750 });
+  await takeModel(context);
+  const said = "It has the faded blacks, soft lights and grain of film now.";
+  await playSignIn(context, "OpenRouter", {
+    ...{ key: `sk-or-v1-${"0".repeat(64)}`, code: "a".repeat(32) },
+    ...{ models: ["Some model"], takes: ["text", "image"] },
+    answers: [
+      { calls: [{ tool: "use_skill", input: { name: "film-look" } }], say: "" },
+      {
+        calls: [
+          { tool: "adjust_light", input: { blacks: 0.2, highlights: -0.3 } },
+          { tool: "adjust_color", input: { saturation: -0.15 } },
+          { tool: "adjust_grain", input: { amount: 0.25 } },
+        ],
+        say: "",
+      },
+      { calls: [], say: said },
+    ],
+  });
+  await page.goto("/settings?section=ai");
+  await signedIn(page, "OpenRouter");
+  await choose(page, "Model", "Some model");
+  const photo = fixture("_DSC0385.JPG");
+  await openFolder(page, [photo]);
+  await settled(page, photo.name);
+  await openAsk(page);
+  await ask(page, "Make it look like film");
+  await expect(answer(page)).toContainText(said);
+  await settled(page, photo.name);
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "ask-skills");
+});
+
 test("an effect that is changed by asking", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 750 });
   await giveModel(page, {

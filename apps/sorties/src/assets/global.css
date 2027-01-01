@@ -4,6 +4,7 @@
  */
 @import "@shikanime-studio/design/styles.css";
 @import "@shikanime-studio/foundation/styles.css";
+@import "@shikanime-studio/preview/styles.css";
 
 @layer components {
   /* The agenda, a column for each day. The more people are busy, the darker. */

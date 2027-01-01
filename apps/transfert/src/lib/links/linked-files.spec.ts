@@ -6,6 +6,7 @@ import { FetchHttpClient } from "effect/http";
 import { RpcClient, RpcSerialization } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { canZip } from "../transfert";
 import { allowReading, answerLinks, readableFrom } from "./linked-files";
 
 /** What a page of another app learns of a link. */
@@ -18,7 +19,11 @@ const link = fc.record({
   isLocked: fc.boolean(),
   isReceived: fc.boolean(),
   files: fc.array(
-    fc.record({ filename: fc.string({ minLength: 1 }), sizeBytes: fc.nat() }),
+    fc.record({
+      filename: fc.string({ minLength: 1 }),
+      sizeBytes: fc.nat(),
+      storedIn: fc.constantFrom("bucket" as const, "boites" as const),
+    }),
     { minLength: 1, maxLength: 5 },
   ),
 });
@@ -69,6 +74,7 @@ describe("what is behind a link", () => {
               ? Result.fail(isReceived ? "LinkPrivate" : "LinkLocked")
               : Result.succeed({
                   title,
+                  isZipped: canZip(files),
                   files: files.map(({ filename, sizeBytes }, position) => ({
                     ...{ position, name: filename, size: sizeBytes },
                   })),
