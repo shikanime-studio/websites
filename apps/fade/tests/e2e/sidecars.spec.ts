@@ -127,7 +127,7 @@ test("a folder that may not be changed keeps the edits in Fade, until it may", a
   await brighten(page, await generated("steps", steps));
   const told = await troubleIn(
     page,
-    "Preview",
+    "Photos",
     "What you did to 1 photo is only in Fade",
   );
   expect(await notesBeside(page)).toBe("");

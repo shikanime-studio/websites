@@ -209,7 +209,7 @@ test("it can be switched off, and says so where it is missed", async ({
   await expect(
     people(page).getByRole("checkbox", { name: "Hair", exact: true }),
   ).toBeDisabled();
-  const told = await troubleIn(page, "Edit", "This photo uses");
+  const told = await troubleIn(page, "Color", "This photo uses");
   await told.getByRole("button", { name: "Switch on" }).click();
   await expect.poll(() => picture(page, name)).toBe(dark);
 });

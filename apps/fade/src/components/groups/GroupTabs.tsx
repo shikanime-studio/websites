@@ -50,6 +50,7 @@ function GroupTab({ group, isShown }: { group: ToolGroup; isShown: boolean }) {
       <button
         type="button"
         role="tab"
+        aria-label={titleOf(group)}
         aria-selected={isShown}
         {...{ [GroupTabAttribute]: group.id }}
         className="studio-tiles__own studio-tiles__grip studio-label"

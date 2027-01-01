@@ -48,7 +48,8 @@ to another photo, or choose several, Fade stays there. Go back to the newest
 one, and the next photos open by themselves again.
 
 Each new photo starts with the edits of the one before it. Edit one, and the next
-ones look like it.
+ones look like it. With several cameras, it is the one before it from the same
+camera, as each camera has colors of its own.
 
 ## Where your photos are
 
