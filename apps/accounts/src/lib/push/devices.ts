@@ -71,6 +71,30 @@ export async function forgetDevice(
     );
 }
 
+const ofSignIn = ({ userId, sessionId }: SignIn) =>
+  and(eq(pushDevices.sessionId, sessionId), eq(pushDevices.userId, userId));
+
+/** Whether the browser of a sign-in shows news, as it has one of its own. */
+export async function showsNews(
+  db: Database.Db,
+  owner: SignIn,
+): Promise<boolean> {
+  const rows = await db
+    .select({ id: pushDevices.id })
+    .from(pushDevices)
+    .where(ofSignIn(owner))
+    .limit(1);
+  return rows.length > 0;
+}
+
+/** The browser learns it from the next page of Accounts that it opens. */
+export async function forgetDevicesOf(
+  db: Database.Db,
+  owner: SignIn,
+): Promise<void> {
+  await db.delete(pushDevices).where(ofSignIn(owner));
+}
+
 /**
  * The browser was removed, the person took their permission back, or the address
  * was made for a key that Accounts had before.

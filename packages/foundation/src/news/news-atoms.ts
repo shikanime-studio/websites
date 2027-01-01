@@ -7,7 +7,7 @@ import {
   NewsSchema,
 } from "@shikanime-studio/accounts-sdk/news";
 import * as Copies from "@shikanime-studio/sdk/copies";
-import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
+import { onePerSite, studioRpc } from "@shikanime-studio/sdk/rpc-client";
 import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { Duration, Effect, Layer } from "effect";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
@@ -20,23 +20,17 @@ import { useSession } from "../auth/use-session";
 import { studioOutbox, usePerform, useWaiting } from "../outbox-atoms";
 import { usualLeaving } from "../usual";
 import { NewsChangeSchema, newsWith } from "./news-changes";
-
-/**
- * The cookies of Accounts say who is asking, as every app of the studio is on
- * its domain. A call goes on when the page it was made from is left.
- */
-const send: typeof fetch = (input, init) =>
-  fetch(input, { ...init, credentials: "include", keepalive: true });
+import { sendToAccounts } from "./send";
 
 /** What reads the news. */
 const newsKey = "news";
 
 /** The news that Accounts keeps, by where Accounts is. */
-const newsAt = family((accountsSite: string) => {
+const newsAt = onePerSite((accountsSite: string) => {
   const { Client, kept } = studioRpc(
     "studio/News",
     NewsRpcs,
-    () => send,
+    () => sendToAccounts,
     Layer.empty,
     `${accountsSite}${newsPath}`,
   );

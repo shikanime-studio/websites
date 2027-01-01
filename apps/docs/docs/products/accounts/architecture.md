@@ -97,15 +97,15 @@ The apps reach each other in the name of a person who allowed it. What an app
 does [in its own name](#in-an-apps-own-name) is apart from that. A permission is
 named after the app and what it lets others do.
 
-| Permission             | Lets an app                                          | Used by       |
-| ---------------------- | ---------------------------------------------------- | ------------- |
-| `transfert.send`       | send files, email their link, and revoke those       | Fade, Sorties |
-| `boites.files`         | keep files, and open those                           | Fade, Transfert |
-| `accounts.people.find` | find people who agreed to it by name, to invite them | Sorties       |
-| `sorties.about.read` | see the sorties of a person that are about a thing of that app | Reiya |
-| `sorties.files.send` | see which sorties a person is on, and send files to everyone on one | Fade |
-| `sorties.plan` | plan a sortie that is theirs | Fade, Reiya |
-| `links.sorties.show` | show sorties on the page of links of a person, and see whether they are there | Sorties |
+| Permission             | Lets an app                                                                   | Used by         |
+| ---------------------- | ----------------------------------------------------------------------------- | --------------- |
+| `transfert.send`       | send files, email their link, and revoke those                                | Fade, Sorties   |
+| `boites.files`         | keep files, and open those                                                    | Fade, Transfert |
+| `accounts.people.find` | find people who agreed to it by name, to invite them                          | Sorties         |
+| `sorties.about.read`   | see the sorties of a person that are about a thing of that app                | Reiya           |
+| `sorties.files.send`   | see which sorties a person is on, and send files to everyone on one           | Fade            |
+| `sorties.plan`         | plan a sortie that is theirs                                                  | Fade, Reiya     |
+| `links.sorties.show`   | show sorties on the page of links of a person, and see whether they are there | Sorties         |
 
 - It is asked apart from signing in, when someone first needs it.
 - The token names the one app it is for, and is refused by the others. It lasts
@@ -125,13 +125,13 @@ Sometimes nobody is there to ask for, such as when a guest opens a link. An app
 then asks with a token of its own, for a permission that the studio gave it when
 it [was registered](./guides/register-an-app.md#register-it-with-the-script).
 
-| Permission              | Lets an app                             | Used by    |
-| ----------------------- | --------------------------------------- | ---------- |
-| `accounts.notify`       | tell people something                   | every app  |
-| `accounts.handles.read` | ask who has a handle                    | every app  |
-| `accounts.roles.read`   | ask what someone is | Fade |
-| `accounts.credit.take`  | take from the [credit](#credit) of someone | Boites |
-| `boites.own`            | open the boxes that it made, for anyone | no app yet |
+| Permission              | Lets an app                                | Used by    |
+| ----------------------- | ------------------------------------------ | ---------- |
+| `accounts.notify`       | tell people something                      | every app  |
+| `accounts.handles.read` | ask who has a handle                       | every app  |
+| `accounts.roles.read`   | ask what someone is                        | Fade       |
+| `accounts.credit.take`  | take from the [credit](#credit) of someone | Boites     |
+| `boites.own`            | open the boxes that it made, for anyone    | no app yet |
 
 `ownToken` in `packages/sdk/src/own-token.ts` gets one with the client
 secret, and `appsOf` in `caller.ts` checks it. A token that a person gave an app
@@ -209,8 +209,12 @@ sequenceDiagram
 
 ### On the phone or computer itself
 
-Someone can turn this on for a device, in the settings of Accounts. Accounts
-alone does it for every app, so a device has one switch and shows news once.
+Someone can turn this on for a device, in the settings of any app. Accounts alone
+does it for every app, so a device shows news once. A browser only lets a page of
+Accounts turn that on, so another app opens `/device-news` in a small window,
+which closes once it is done. Whether it is on, turning it off, and the choice
+of news by email are asked at `/rpc/news-places` with the cookies of Accounts, as
+the bell does at `/rpc/news`.
 
 ```mermaid
 sequenceDiagram
@@ -238,6 +242,8 @@ sequenceDiagram
 - A device belongs to a sign-in, so signing out of Accounts ends it. If someone
   never signed out, the first page of Accounts that is opened without them, such
   as the one to sign in, ends it too.
+- Turned off in another app, it ends in Accounts at once. The browser forgets its
+  address when it next opens a page of Accounts.
 - An address that no longer works is deleted the first time it is used.
 - The app that tells has its answer before anything is sent, and never fails
   with it. A device that is off gets the message for a day.
@@ -321,18 +327,18 @@ The prices are in `packages/accounts-sdk/src/prices.ts`.
 
 ## The data
 
-| Tables                                       | Hold                                           |
-| -------------------------------------------- | ---------------------------------------------- |
-| `user`, `session`, `account`, `verification` | people, their role, how they sign in           |
-| `oauth_client`                               | the apps, with a hash of their secret          |
-| `oauth_consent`                              | who allowed what to which app                  |
-| `oauth_access_token`, `oauth_refresh_token`  | what apps were given                           |
-| `jwks`                                       | the keys that sign tokens                      |
-| `news`, `muted_app`                          | what the apps told, and who turned which off   |
-| `push_device`                                | the browsers that show news with no app open   |
+| Tables                                       | Hold                                               |
+| -------------------------------------------- | -------------------------------------------------- |
+| `user`, `session`, `account`, `verification` | people, their role, how they sign in               |
+| `oauth_client`                               | the apps, with a hash of their secret              |
+| `oauth_consent`                              | who allowed what to which app                      |
+| `oauth_access_token`, `oauth_refresh_token`  | what apps were given                               |
+| `jwks`                                       | the keys that sign tokens                          |
+| `news`, `muted_app`                          | what the apps told, and who turned which off       |
+| `push_device`                                | the browsers that show news with no app open       |
 | `credit_entry`                               | what was paid, used and refunded, and what is left |
-| `sent_email`                                 | which emails went out, so that none goes twice |
-| `rate_limits`                                | how often `/api/auth` was asked                |
+| `sent_email`                                 | which emails went out, so that none goes twice     |
+| `rate_limits`                                | how often `/api/auth` was asked                    |
 
 ## Why it is like this
 

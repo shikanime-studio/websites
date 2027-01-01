@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from "./routes/__root";
 import { Route as IndexRouteImport } from "./routes/index";
 import { Route as R404RouteImport } from "./routes/404";
 import { Route as ConsentRouteImport } from "./routes/consent";
+import { Route as DeviceNewsRouteImport } from "./routes/device-news";
 import { Route as LoginRouteImport } from "./routes/login";
 import { Route as OneTapRouteImport } from "./routes/one-tap";
 import { Route as PreferencesRouteImport } from "./routes/preferences";
@@ -27,6 +28,7 @@ import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
 import { Route as RpcCreditRouteImport } from "./routes/rpc/credit";
 import { Route as RpcHandlesRouteImport } from "./routes/rpc/handles";
 import { Route as RpcNewsRouteImport } from "./routes/rpc/news";
+import { Route as RpcNewsPlacesRouteImport } from "./routes/rpc/news-places";
 import { Route as RpcOwnHandleRouteImport } from "./routes/rpc/own-handle";
 import { Route as RpcPeopleRouteImport } from "./routes/rpc/people";
 import { Route as RpcRolesRouteImport } from "./routes/rpc/roles";
@@ -55,6 +57,11 @@ const R404Route = R404RouteImport.update({
 const ConsentRoute = ConsentRouteImport.update({
   id: "/consent",
   path: "/consent",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const DeviceNewsRoute = DeviceNewsRouteImport.update({
+  id: "/device-news",
+  path: "/device-news",
   getParentRoute: () => rootRouteImport,
 } as any);
 const LoginRoute = LoginRouteImport.update({
@@ -132,6 +139,11 @@ const RpcNewsRoute = RpcNewsRouteImport.update({
   path: "/rpc/news",
   getParentRoute: () => rootRouteImport,
 } as any);
+const RpcNewsPlacesRoute = RpcNewsPlacesRouteImport.update({
+  id: "/rpc/news-places",
+  path: "/rpc/news-places",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const RpcOwnHandleRoute = RpcOwnHandleRouteImport.update({
   id: "/rpc/own-handle",
   path: "/rpc/own-handle",
@@ -207,6 +219,7 @@ export interface FileRoutesByFullPath {
   "/": typeof IndexRoute;
   "/404": typeof R404Route;
   "/consent": typeof ConsentRoute;
+  "/device-news": typeof DeviceNewsRoute;
   "/login": typeof LoginRoute;
   "/one-tap": typeof OneTapRoute;
   "/preferences": typeof PreferencesRoute;
@@ -221,6 +234,7 @@ export interface FileRoutesByFullPath {
   "/rpc/credit": typeof RpcCreditRoute;
   "/rpc/handles": typeof RpcHandlesRoute;
   "/rpc/news": typeof RpcNewsRoute;
+  "/rpc/news-places": typeof RpcNewsPlacesRoute;
   "/rpc/own-handle": typeof RpcOwnHandleRoute;
   "/rpc/people": typeof RpcPeopleRoute;
   "/rpc/roles": typeof RpcRolesRoute;
@@ -241,6 +255,7 @@ export interface FileRoutesByTo {
   "/": typeof IndexRoute;
   "/404": typeof R404Route;
   "/consent": typeof ConsentRoute;
+  "/device-news": typeof DeviceNewsRoute;
   "/login": typeof LoginRoute;
   "/one-tap": typeof OneTapRoute;
   "/preferences": typeof PreferencesRoute;
@@ -254,6 +269,7 @@ export interface FileRoutesByTo {
   "/rpc/credit": typeof RpcCreditRoute;
   "/rpc/handles": typeof RpcHandlesRoute;
   "/rpc/news": typeof RpcNewsRoute;
+  "/rpc/news-places": typeof RpcNewsPlacesRoute;
   "/rpc/own-handle": typeof RpcOwnHandleRoute;
   "/rpc/people": typeof RpcPeopleRoute;
   "/rpc/roles": typeof RpcRolesRoute;
@@ -275,6 +291,7 @@ export interface FileRoutesById {
   "/": typeof IndexRoute;
   "/404": typeof R404Route;
   "/consent": typeof ConsentRoute;
+  "/device-news": typeof DeviceNewsRoute;
   "/login": typeof LoginRoute;
   "/one-tap": typeof OneTapRoute;
   "/preferences": typeof PreferencesRoute;
@@ -289,6 +306,7 @@ export interface FileRoutesById {
   "/rpc/credit": typeof RpcCreditRoute;
   "/rpc/handles": typeof RpcHandlesRoute;
   "/rpc/news": typeof RpcNewsRoute;
+  "/rpc/news-places": typeof RpcNewsPlacesRoute;
   "/rpc/own-handle": typeof RpcOwnHandleRoute;
   "/rpc/people": typeof RpcPeopleRoute;
   "/rpc/roles": typeof RpcRolesRoute;
@@ -311,6 +329,7 @@ export interface FileRouteTypes {
     | "/"
     | "/404"
     | "/consent"
+    | "/device-news"
     | "/login"
     | "/one-tap"
     | "/preferences"
@@ -325,6 +344,7 @@ export interface FileRouteTypes {
     | "/rpc/credit"
     | "/rpc/handles"
     | "/rpc/news"
+    | "/rpc/news-places"
     | "/rpc/own-handle"
     | "/rpc/people"
     | "/rpc/roles"
@@ -345,6 +365,7 @@ export interface FileRouteTypes {
     | "/"
     | "/404"
     | "/consent"
+    | "/device-news"
     | "/login"
     | "/one-tap"
     | "/preferences"
@@ -358,6 +379,7 @@ export interface FileRouteTypes {
     | "/rpc/credit"
     | "/rpc/handles"
     | "/rpc/news"
+    | "/rpc/news-places"
     | "/rpc/own-handle"
     | "/rpc/people"
     | "/rpc/roles"
@@ -378,6 +400,7 @@ export interface FileRouteTypes {
     | "/"
     | "/404"
     | "/consent"
+    | "/device-news"
     | "/login"
     | "/one-tap"
     | "/preferences"
@@ -392,6 +415,7 @@ export interface FileRouteTypes {
     | "/rpc/credit"
     | "/rpc/handles"
     | "/rpc/news"
+    | "/rpc/news-places"
     | "/rpc/own-handle"
     | "/rpc/people"
     | "/rpc/roles"
@@ -413,6 +437,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   R404Route: typeof R404Route;
   ConsentRoute: typeof ConsentRoute;
+  DeviceNewsRoute: typeof DeviceNewsRoute;
   LoginRoute: typeof LoginRoute;
   OneTapRoute: typeof OneTapRoute;
   PreferencesRoute: typeof PreferencesRoute;
@@ -427,6 +452,7 @@ export interface RootRouteChildren {
   RpcCreditRoute: typeof RpcCreditRoute;
   RpcHandlesRoute: typeof RpcHandlesRoute;
   RpcNewsRoute: typeof RpcNewsRoute;
+  RpcNewsPlacesRoute: typeof RpcNewsPlacesRoute;
   RpcOwnHandleRoute: typeof RpcOwnHandleRoute;
   RpcPeopleRoute: typeof RpcPeopleRoute;
   RpcRolesRoute: typeof RpcRolesRoute;
@@ -458,6 +484,13 @@ declare module "@tanstack/react-router" {
       path: "/consent";
       fullPath: "/consent";
       preLoaderRoute: typeof ConsentRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/device-news": {
+      id: "/device-news";
+      path: "/device-news";
+      fullPath: "/device-news";
+      preLoaderRoute: typeof DeviceNewsRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/login": {
@@ -563,6 +596,13 @@ declare module "@tanstack/react-router" {
       path: "/rpc/news";
       fullPath: "/rpc/news";
       preLoaderRoute: typeof RpcNewsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/news-places": {
+      id: "/rpc/news-places";
+      path: "/rpc/news-places";
+      fullPath: "/rpc/news-places";
+      preLoaderRoute: typeof RpcNewsPlacesRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/rpc/own-handle": {
@@ -694,6 +734,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R404Route: R404Route,
   ConsentRoute: ConsentRoute,
+  DeviceNewsRoute: DeviceNewsRoute,
   LoginRoute: LoginRoute,
   OneTapRoute: OneTapRoute,
   PreferencesRoute: PreferencesRoute,
@@ -708,6 +749,7 @@ const rootRouteChildren: RootRouteChildren = {
   RpcCreditRoute: RpcCreditRoute,
   RpcHandlesRoute: RpcHandlesRoute,
   RpcNewsRoute: RpcNewsRoute,
+  RpcNewsPlacesRoute: RpcNewsPlacesRoute,
   RpcOwnHandleRoute: RpcOwnHandleRoute,
   RpcPeopleRoute: RpcPeopleRoute,
   RpcRolesRoute: RpcRolesRoute,
