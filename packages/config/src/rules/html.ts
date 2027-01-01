@@ -126,7 +126,6 @@ const everyRole = words(
 const known = `${checks} ${cells}`;
 const edited = "combobox searchbox spinbutton textbox";
 
-/** What only some roles have, and which. */
 const byRole: Readonly<Record<string, ReadonlySet<string>>> = {
   "aria-activedescendant": words(
     groups,

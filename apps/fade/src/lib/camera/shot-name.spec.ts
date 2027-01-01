@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { baseName } from "../photos/fs";
 import { plainName } from "../projects/place";
-import { shotName } from "./shot-name";
+import { cameraIn, lastAlike, shotName } from "./shot-name";
 
 const model = fc.stringMatching(/^[A-Z][\w-]{0,8}[A-Z0-9]$/);
 const two = (most: number, least = 0) =>
@@ -77,6 +77,47 @@ describe("the name of a photo from a camera", () => {
         });
         expect(plainName(called)).toBe(called);
       }),
+    );
+  });
+
+  it("tells the camera again, also when it is one of several alike", async () => {
+    await fc.assert(
+      fc.property(shot, fc.integer({ min: 2, max: 99 }), (one, count) => {
+        const called = shotName("a.raf", one);
+        const camera = one.model.replaceAll("_", "-");
+        expect(cameraIn(called)).toBe(camera);
+        expect(cameraIn(called.replace(".", ` (${count}).`))).toBe(camera);
+      }),
+    );
+  });
+});
+
+describe("the photo before it, of the same camera", () => {
+  it("is the last of that camera, whatever the others took since", async () => {
+    const cameras = fc.uniqueArray(
+      model.filter((one) => !one.includes("_")),
+      {
+        ...{ minLength: 2, maxLength: 2 },
+      },
+    );
+    await fc.assert(
+      fc.property(
+        cameras,
+        fc.array(fc.tuple(fc.nat(1), takenAt)),
+        takenAt,
+        ([own, other], taken, now) => {
+          const named = (camera: string | undefined, time: string) =>
+            shotName("a.raf", { model: camera, takenAt: time });
+          const before = taken.map(([which, time]) =>
+            named(which === 0 ? own : other, time),
+          );
+          const mine = taken.filter(([which]) => which === 0).at(-1);
+          expect(lastAlike(named(own, now), before)).toBe(
+            mine ? named(own, mine[1]) : null,
+          );
+          expect(lastAlike("DSCF0001.RAF", before)).toBeNull();
+        },
+      ),
     );
   });
 });

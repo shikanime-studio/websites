@@ -8,7 +8,6 @@ import { RouterLink } from "@shikanime-studio/design/router";
 import { useHelpPages } from "../../guide/use-help-pages";
 import { useOpenSearch } from "../../search/use-open-search";
 import { AssistantButton } from "../assistant/AssistantButton";
-import { Attention } from "../attention/Attention";
 import { SessionMenu } from "../auth/SessionMenu";
 import { InstallChoice } from "../install/InstallChoice";
 import { InstallInvitation } from "../install/InstallInvitation";
@@ -95,7 +94,6 @@ export function AppHeader({
             <AssistantButton settings={settings} />
           </>
         }
-        attention={<Attention />}
         brand={{ name: oneTapApps[app], ...home }}
         install={<InstallChoice app={oneTapApps[app]} />}
         links={links}

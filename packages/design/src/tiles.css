@@ -74,7 +74,35 @@
     height: 0.875rem;
   }
 
-  .studio-tiles__grip > span {
+  /* A folded icon is no larger for its sign, which lies on its corner. */
+  .studio-tiles__warned {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .studio-tiles__warned > .studio-warning-icon {
+    position: absolute;
+    inset-block-start: -0.375rem;
+    inset-inline-end: -0.5rem;
+  }
+
+  .studio-tiles__warned > .studio-warning-icon svg,
+  .studio-tiles__warned > svg,
+  .studio-tiles__grip > .studio-warning-icon svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .studio-tiles__notice {
+    flex-shrink: 0;
+    max-height: 60%;
+    padding: 0.75rem;
+    overflow-y: auto;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .studio-tiles__grip > span:not([class]) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

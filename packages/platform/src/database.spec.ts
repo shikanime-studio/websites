@@ -29,7 +29,6 @@ describe.each(Object.entries(databases))("the database %s", (_, open) => {
   });
   afterAll(() => opened.dispose());
 
-  /** The database, empty. */
   const empty = async () => {
     await opened.db.delete(words);
     return opened.db;

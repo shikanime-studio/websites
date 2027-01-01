@@ -41,11 +41,11 @@ CREATE UNIQUE INDEX `maker_user_id_unique` ON `maker` (`user_id`);
 
 -- The kinds that the pages have a word for, so that artists can choose one.
 INSERT OR IGNORE INTO `category` (`id`, `name`, `icon`) VALUES
-('stickers', 'Stickers', '🏷️'),
-('prints', 'Prints', '🎨'),
-('mugs', 'Mugs', '☕'),
-('keychains', 'Keychains', '🔑'),
-('apparel', 'Apparel', '👕'),
-('plushies', 'Plushies', '🧸'),
-('pins', 'Pins', '📍'),
-('doujinshi', 'Doujinshi', '📚');
+    ('stickers', 'Stickers', '🏷️'),
+    ('prints', 'Prints', '🎨'),
+    ('mugs', 'Mugs', '☕'),
+    ('keychains', 'Keychains', '🔑'),
+    ('apparel', 'Apparel', '👕'),
+    ('plushies', 'Plushies', '🧸'),
+    ('pins', 'Pins', '📍'),
+    ('doujinshi', 'Doujinshi', '📚');

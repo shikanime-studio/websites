@@ -18,8 +18,7 @@ config files, as its tools look for them, but each holds only what is its own.
 | `./reported-failure` | `testReportedFailure`                                              | `tests/e2e`                             |
 | `./picture-run`      | `pictureRun`                                                       | `playwright.pictures.config.ts`         |
 | `./playwright`       | `offlineBrowserTests`                                              | `playwright.offline.config.ts`          |
-| `./offline-tests`    | `opensOffline`, `saysWhenOffline`, `visit`, `goOffline`            | tests in `tests/offline`                |
-| `./attention`        | `warningSign`, `trouble`, `troubleWith`                            | tests of what is wrong                  |
+| `./offline-tests`    | `opensOffline`, `saysWhenOffline`, `connectionGone`, `refusedChange`, `visit`, `goOffline` | tests in `tests/offline`                |
 | `./phone-page`       | `testOnPhones`, `expectSameNavbar`, `phone`                        | `tests/e2e/phone.spec.ts`               |
 | `./accessible-page` | `testAccessible`, `expectAccessible`, `expectKeyboard` | `tests/e2e`, for windows and pages behind a sign-in |
 | `./steady-page`      | `expectSteady`                                                     | `tests/e2e`, for pages behind a sign-in |
@@ -121,6 +120,10 @@ in `src/rules`, as short rules of our own:
 - `modern/…` — Older ways to write something that the language has a shorter or
   safer one for. A new one is a line in `modern.ts`: what to refuse, as a
   selector of ESLint, and what to write in its place
+- `comments/echo` — A comment that only says what the line under it says. A
+  workspace takes it with `commentsLint()`, and a package with
+  `commentsLint({ isInDocs: true })`, which leaves the comments of its exports
+  alone, as Docs shows them. `packageLint` has it already
 - `names/one-name` — A second name for the same thing, `const a = b`. One that is
   there for a reason, such as what a public API calls it, says the reason after
   an `eslint-disable-next-line`

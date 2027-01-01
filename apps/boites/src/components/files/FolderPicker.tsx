@@ -31,7 +31,6 @@ export function FolderPicker({
 }: {
   /** The folders on the way to the open one, and that one. */
   way: readonly FolderEntry[];
-  /** The folders in it. */
   folders: readonly FolderEntry[];
   onGo: (way: readonly FolderEntry[]) => void;
 }) {

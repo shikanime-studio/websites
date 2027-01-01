@@ -7,7 +7,7 @@ import { readTiff } from "../../testings/tiff";
 import { tiffWith } from "../../testings/tiff-with-notes";
 import { packetWith, putInPacket, textOfPacket } from "./packet-text";
 import { changeTiffNotes, withRoom, xmpOfTiff } from "./tiff-notes";
-import { changed } from "./write-marks";
+import { changed } from "./write-notes";
 
 const name = { namespace: "https://fade.test/", prefix: "fade", name: "edits" };
 const packetOf = (text: string) => Result.getOrThrow(packetWith(name, text));

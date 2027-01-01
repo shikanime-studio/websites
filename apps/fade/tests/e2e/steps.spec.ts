@@ -130,9 +130,6 @@ test("the crop is a step of its own, wherever one is in the graph", async ({
   await expect.poll(isTall).toBe(false);
   // It covers all of the photo, so it has no mask and no opacity.
   await step(page, "Crop").click();
-  await expect(
-    page.getByText("This step is for the whole photo."),
-  ).toBeVisible();
   await expect(slider(page, "Opacity")).toHaveCount(0);
 
   await step(page, "Hide Crop").click();
@@ -149,6 +146,9 @@ test("the crop is a step of its own, wherever one is in the graph", async ({
   // Edits don't go into it, but on in the last step that is for them.
   await step(page, "Crop").click();
   await enter(page, "Color");
+  await expect(
+    page.getByText("This step is for the whole photo."),
+  ).toBeVisible();
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
     "0.2",

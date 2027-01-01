@@ -22,8 +22,7 @@ or in Safari and Firefox, press **Photos** instead.
 
 The program of your camera, such as Imaging Edge Desktop or FUJIFILM X
 Acquire, can save each photo in a folder on your computer. Make a project of that
-folder, open **Project** beside the photos, and switch on **Watch for new
-photos**.
+folder, open **Info** beside the photos, and switch on **Watch for new photos**.
 
 ![Three photos of a project, two of which came in by themselves with the edits of the first.](./images/watch.webp)
 

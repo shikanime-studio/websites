@@ -1,6 +1,6 @@
 // @vitest-environment node
 import type { Tool } from "@shikanime-studio/harness";
-import { Effect, Layer, Option } from "effect";
+import { Effect, Layer, Option, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { registryWithTools } from "../../testings/assistant";
@@ -18,6 +18,7 @@ const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0]);
 const photo = "secret-name.jpg";
 
 const store = Layer.succeed(EditsStore, {
+  savedElsewhere: Stream.empty,
   keys: Effect.succeed(new Set<string>()),
   remove: () => Effect.void,
   load: () => Effect.succeed(Option.none()),

@@ -183,8 +183,8 @@ test("new photos that come in by themselves", async ({ page }) => {
   }
   // The small pictures are drawn again with the edits.
   await page.waitForTimeout(8000);
+  await watching.scrollIntoViewIfNeeded();
   await rest(page);
-  await came.scrollIntoViewIfNeeded();
   await shoot(Guide, page, "watch");
 });
 
@@ -213,7 +213,7 @@ test("two photos head to head", async ({ page }) => {
   await button(page, "View").click();
   await page.getByRole("menuitemradio", { name: "Head to head" }).click();
   await expect(
-    page.getByRole("button", { name: /is better$/ }).getByRole("img"),
+    page.getByRole("button", { name: /^Select / }).getByRole("img"),
   ).toHaveCount(2);
   await page.waitForTimeout(3000);
   await rest(page);

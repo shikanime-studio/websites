@@ -3,7 +3,7 @@ import type { Reply, Request } from "@shikanime-studio/mcp";
 import type { DraftCommand } from "../edits/edit-commands";
 import type { PhotoEdits } from "../edits/edits";
 import { expectBuilt } from "@shikanime-studio/design/testings/built-file";
-import { Effect, Layer, Option } from "effect";
+import { Effect, Layer, Option, Stream } from "effect";
 import { Tool } from "effect/ai";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -35,6 +35,7 @@ async function openFolder() {
   registry.set(openPlaceAtom, place);
   const saved = new Map<string, PhotoEdits>();
   const store = Layer.succeed(EditsStore, {
+    savedElsewhere: Stream.empty,
     keys: Effect.sync(() => new Set(saved.keys())),
     remove: () => Effect.void,
     load: (key) => Effect.sync(() => Option.fromUndefinedOr(saved.get(key))),

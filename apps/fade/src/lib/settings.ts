@@ -38,6 +38,7 @@ export const SettingsSchema = Schema.Struct({
   /** Ids of the presets to have first. */
   favoritePresets: Schema.optional(Schema.Array(Schema.String)),
   sidebarSectionCollapsedInfo: Flag,
+  sidebarSectionCollapsedDetails: Flag,
   sidebarSectionCollapsedProject: Flag,
   sidebarSectionCollapsedCrop: Flag,
   sidebarSectionCollapsedRetouch: Flag,

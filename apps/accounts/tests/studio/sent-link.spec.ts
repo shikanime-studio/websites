@@ -35,7 +35,7 @@ test("a photo is sent from Fade with a link", async ({ browser }) => {
         .click();
       await allowInWindow(dialog, "Transfert");
       await expect(
-        dialog.getByRole("textbox", { name: "Name", exact: true }),
+        dialog.getByRole("textbox", { name: "Title", exact: true }),
       ).toHaveValue(title, { timeout: 30_000 });
       await dialog.getByRole("button", { name: "Get a link" }).click();
       await expect(dialog.getByText("Link ready")).toBeVisible({

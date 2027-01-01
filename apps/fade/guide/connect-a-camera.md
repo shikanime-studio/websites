@@ -48,14 +48,15 @@ to another photo, or choose several, Fade stays there. Go back to the newest
 one, and the next photos open by themselves again.
 
 Each new photo starts with the edits of the one before it. Edit one, and the next
-ones look like it.
+ones look like it. With several cameras, it is the one before it from the same
+camera, as each camera has colors of its own.
 
 ## Where your photos are
 
 - **On the card of the camera.** Fade never deletes anything there.
-- **In this browser**, as with **Photos**. They take up room on your
-  computer. If there is none left, the warning sign at the top says so, and the
-  photos wait on your computer until Fade can take them.
+- **In this browser**, as with **Photos**. They take up room on your computer.
+  If there is none left, a label above the photos says so, and they wait on your
+  computer until Fade can take them.
 
 ## What your photos are called
 

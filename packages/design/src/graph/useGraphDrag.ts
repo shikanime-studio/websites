@@ -74,7 +74,6 @@ function usePickingUp(view: GraphView, draggable: Draggable) {
   return { ...carrying, wasDraggedRef, drag, letGo, pickUp, waitOn, forget };
 }
 
-/** What a pointer that is down does as it moves. */
 function moveWith(
   event: PointerEvent,
   picked: ReturnType<typeof usePickingUp>,

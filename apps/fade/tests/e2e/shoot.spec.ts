@@ -156,7 +156,7 @@ test("a photo takes the light and colors of another, in a step of its own", asyn
   await withChosen(page, "Match colors");
   await expect(
     page.getByRole("status", { name: "What was changed" }),
-  ).toHaveText("1 of 1 photos changed");
+  ).toHaveText("1 of 1 photo changed");
   await page.keyboard.press("Escape");
 
   const places = [0.2, 0.4, 0.6, 0.8].flatMap((x) =>
