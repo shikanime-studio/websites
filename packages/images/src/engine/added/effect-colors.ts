@@ -1,13 +1,15 @@
 import type { ColorPlugin } from "../plugin";
 import type { AddedEffect } from "./added-effect";
 import tgpu, { d } from "typegpu";
-import { PointSchema } from "../plugin";
-import { slidersAsParams } from "./added-effect";
+import { defineColorPlugin, PointSchema } from "../plugin";
+import { levelTable } from "../plugins/level-curve";
+import { saidBy } from "./added-effect";
+import { curvesAsControls } from "./effect-curves";
 import {
   ColorsMain,
+  ColorsSchemaOf,
   paramInShader,
   paramsInShader,
-  paramsSchemaOf,
 } from "./effect-layout";
 import { withoutComments } from "./limit-loops";
 
@@ -43,14 +45,18 @@ const startOf = (id: string) => `own_${id}_`;
  */
 export function toColorPlugin(effect: AddedEffect): ColorPlugin {
   const { declaration, colors } = effect;
-  const { sliders, reach: _reach, passes: _passes, ...said } = declaration;
   if (colors === undefined) {
     throw new Error(`${declaration.id} is not an effect of colors`);
   }
-  const names = Object.keys(sliders);
-  const ValuesSchema = paramsSchemaOf(names);
+  const names = Object.keys(declaration.sliders);
+  const curves = curvesAsControls(declaration.curves ?? {});
+  const hasCurves = curves.length > 0;
+  const ValuesSchema = ColorsSchemaOf(names, hasCurves);
   const start = startOf(declaration.id);
-  const given = names.map((name) => `values.${paramInShader(name)}`);
+  const given = [
+    ...names.map((name) => `values.${paramInShader(name)}`),
+    ...(hasCurves ? ["values.levels"] : []),
+  ];
   const inPlace = ["color", "at.inFrame", ...given].join(", ");
   const apply = tgpu
     .fn(
@@ -61,14 +67,15 @@ export function toColorPlugin(effect: AddedEffect): ColorPlugin {
       `(color, values, at) { shader return ${start}${ColorsMain}(${inPlace}); }`,
     )
     .$uses({ shader: tgpu["~unstable"].declare(namedApart(colors, start)) });
-  return {
-    ...said,
-    kind: "color",
-    params: slidersAsParams(sliders),
+  return defineColorPlugin({
+    ...saidBy(declaration),
     prepared: {
       schema: ValuesSchema,
-      from: (values) => paramsInShader(names, values),
+      from: (values) => ({
+        ...paramsInShader(names, values),
+        ...(hasCurves && { levels: levelTable(curves, values) }),
+      }),
     },
     apply,
-  };
+  });
 }

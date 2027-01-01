@@ -8,17 +8,17 @@ import { purityTrack } from "../tracks";
 const Share = Schema.Finite.check(Schema.isBetween({ minimum: 0, maximum: 1 }));
 const MostColors = 24;
 
+/** Colors that are evenly spaced. */
+export const ColorsSchema = Schema.Array(
+  Schema.Tuple([Share, Share, Share]),
+).check(Schema.isBetweenLength(2, MostColors));
+
 /**
  * The colors that a slider leads to, or the slider whose hue this one has more
  * and more of.
  */
 export const trackSchema = <Name extends Schema.Top>(name: Name) =>
-  Schema.Union([
-    Schema.Array(Schema.Tuple([Share, Share, Share])).check(
-      Schema.isBetweenLength(2, MostColors),
-    ),
-    Schema.Struct({ hueOf: name }),
-  ]);
+  Schema.Union([ColorsSchema, Schema.Struct({ hueOf: name })]);
 
 type TrackData = Track | { readonly hueOf: string };
 
