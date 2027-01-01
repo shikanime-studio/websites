@@ -1,8 +1,8 @@
 import type { XmpDamaged } from "../../errors";
-import type { Change } from "./write-marks";
+import type { Change } from "./write-notes";
 import type { XmpValue } from "./write-xmp";
 import { Result } from "effect";
-import { changeBetween } from "./write-marks";
+import { changeBetween } from "./write-notes";
 import { emptyXmp, encodeXmp, setXmp } from "./write-xmp";
 import { damaged, decodeXmp, readXmp } from "./xmp";
 

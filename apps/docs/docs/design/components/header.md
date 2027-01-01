@@ -5,10 +5,9 @@ position: 2
 # Header
 
 The bar on top of every app has one order: the logo, the name of the app and its
-pages. Then come the keys, in groups: the app's own, what the studio has to tell
-([the warning sign](./attention.md) while something is wrong, the search and
-the bell), how it looks and works (theme, language, settings), and who is
-signed in.
+pages. Then come the keys, in groups: the app's own, what every app has (the
+search and the bell), how it looks and works (theme, language, settings), and
+who is signed in.
 
 ```example
 StudioHeader
@@ -39,9 +38,10 @@ StudioHeader
 - `install` puts the app on the device, from what the key of the settings opens.
   `AppHeader` brings it, and with it the card that invites who comes back on a
   later day, on the first page of the app only. One answer is enough for good.
-- `search` adds the key of the search. On a phone there is no room for it, so it
-  is the first line behind the name of the app. `AppHeader` brings the search
-  itself: an app only says what can be found in it.
+- `search` adds the key of the search, at every width. `AppHeader` brings the
+  search itself: an app only says what can be found in it.
+- Nothing in it says that something is wrong. That is told [where it
+  matters](../patterns/empty-and-failed.md#something-stays-wrong).
 - Every icon in it is 16 px, whatever size it was given.
 - It adds **Home** itself, so `links` never has the first page.
 - The name of the app opens the list of all apps, from

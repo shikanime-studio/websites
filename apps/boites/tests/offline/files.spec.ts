@@ -1,7 +1,10 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { troubleWith } from "@shikanime-studio/config/attention";
-import { goOffline, visit } from "@shikanime-studio/config/offline-tests";
+import {
+  goOffline,
+  refusedChange,
+  visit,
+} from "@shikanime-studio/config/offline-tests";
 import { add, newFiles, newNames } from "../testings/new-files";
 import {
   act,
@@ -221,7 +224,7 @@ test("what there is no room for can be given up", async ({
   await expect(waitingIn(page)).toBeVisible();
   await filled(person, async () => {
     await context.setOffline(false);
-    const refused = await troubleWith(page, file.name);
+    const refused = refusedChange(page).filter({ hasText: file.name });
     await expect(refused).toContainText("There is not enough room left.");
     await refused.getByRole("button", { name: "Discard" }).click();
     await expect(waitingIn(page)).toHaveCount(0);
