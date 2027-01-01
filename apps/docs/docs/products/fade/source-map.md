@@ -130,6 +130,12 @@ All paths are in
 | `src/lib/scenes/scenes.ts`       | where one scene of a shoot ends, and the next starts. Pure |
 | `src/lib/scenes/scene-atoms.ts`  | the scenes of the open photos, and changing them    |
 | `src/lib/scenes/grid-rows.ts`    | the rows of the grid, of photos and of headings. Pure |
+| `src/lib/crop/tilt.ts` | how far a photo leans, by its long lines. Pure |
+| `src/lib/crop/frame-people.ts` | the frame around the people in a photo. Pure |
+| `src/lib/crop/autocrop.ts` | the crop that suits what was found in a photo. Pure |
+| `src/lib/crop/autocrop-atoms.ts` | cropping all chosen photos by themselves |
+| `src/lib/crop/stored-crop-atoms.ts` | how each photo is cropped, on screen or not |
+| `src/lib/crop/cropped-picture.ts` | crops a small picture for a list |
 | `src/lib/shoot/findings-atoms.ts` | what was found in the photos of a place            |
 | `src/lib/ratings/ratings.ts`     | stars and marks. Pure                               |
 | `src/lib/ratings/found.ts`       | the stars and marks that other apps wrote in files  |

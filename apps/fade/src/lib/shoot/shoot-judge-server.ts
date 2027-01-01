@@ -3,6 +3,7 @@ import type { Layer as Layers } from "effect";
 import type { WorkerRunner } from "effect/workers";
 import * as WorkerService from "@shikanime-studio/std/worker-service";
 import { Effect, Layer } from "effect";
+import { tiltOf } from "../crop/tilt";
 import { pictureOf } from "../retouch/picture";
 import { digestOf, findingsOf } from "./findings";
 import { sortShoot } from "./shoot";
@@ -38,6 +39,8 @@ export const shootJudgeLayer = (
               catch: failed,
             });
           }).pipe(Effect.mapError(failed)),
+        tilt: ({ picture, limits }) =>
+          Effect.sync(() => tiltOf(picture, limits)),
         sort: ({ shoot }) => Effect.sync(() => sortShoot(shoot)),
       }),
     ),

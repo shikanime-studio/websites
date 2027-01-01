@@ -16,7 +16,7 @@ export const explainMessages = {
     "explain.drive":
       "Keeps the project's photos and edits in your drive, so that you find them on your other devices.",
     "explain.crop":
-      "Keeps a part of the photo, and turns or straightens it.\nWhat you cut off is only hidden. Crop again to bring it back.",
+      "Keeps a part of the photo, and turns or straightens it.\nWhat you cut off is only hidden. Crop again to bring it back.\nFade can also find the crop by itself, for one photo or for all that are chosen.",
     "explain.heal":
       "Covers what should not be there with a piece of the same photo: a spot, dust, or a whole object.\nHeal blends the piece in, Copy takes it as it is, and Remove takes away what you paint over.\nWhere people show, it can also find blemishes on skin and lint on clothes.",
     "explain.reshape":
@@ -102,7 +102,7 @@ export const explainMessages = {
     "explain.drive":
       "Garde les photos et les retouches du projet dans votre espace de stockage, pour les retrouver sur vos autres appareils.",
     "explain.crop":
-      "Garde une partie de la photo, la tourne ou la redresse.\nCe que vous coupez est seulement caché. Recadrez à nouveau pour le retrouver.",
+      "Garde une partie de la photo, la tourne ou la redresse.\nCe que vous coupez est seulement caché. Recadrez à nouveau pour le retrouver.\nFade peut aussi trouver le recadrage, pour une photo ou pour toutes celles choisies.",
     "explain.heal":
       "Couvre ce qui gêne avec un morceau de la même photo : une tache, une poussière ou un objet entier.\nCorriger fond le morceau dans l'image, Copier le prend tel quel, et Effacer enlève ce que vous peignez.\nS'il y a des personnes, il cherche aussi les imperfections de la peau et les peluches des vêtements.",
     "explain.reshape":
@@ -188,7 +188,7 @@ export const explainMessages = {
     "explain.drive":
       "プロジェクトの写真と編集をドライブに保存し、ほかの端末でも使えるようにします。",
     "explain.crop":
-      "写真の一部を残し、回転や傾きの補正もできます。\n切り取った部分は隠れているだけです。もう一度切り抜けば元に戻せます。",
+      "写真の一部を残し、回転や傾きの補正もできます。\n切り取った部分は隠れているだけです。もう一度切り抜けば元に戻せます。\n一枚でも、選んだ写真全部でも、自動でトリミングできます。",
     "explain.heal":
       "しみ、ほこり、不要な物を、同じ写真の別の部分で覆います。\n「修正」は周りになじませ、「コピー」はそのまま写し、「消去」は塗った物を取り除きます。\n人物がいる写真では、肌の気になる点や服のほこりも探せます。",
     "explain.reshape":
