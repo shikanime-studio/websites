@@ -11,9 +11,6 @@ export const developmentPorts = {
   links: 3105,
   reiya: 3103,
   sorties: 3107,
-  // Its code is gone, but it is online until its last tickets are answered.
-  // Accounts still knows it, and nothing starts here.
-  support: 3110,
   transfert: 5173,
   www: 3106,
 } as const;

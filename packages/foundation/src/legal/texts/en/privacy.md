@@ -1,7 +1,7 @@
 ---
 title: Privacy
 summary: What our apps know about you, who else gets it, and how to have it deleted.
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 ## In short
@@ -190,18 +190,6 @@ links that you sent with Transfert, your notifications, and which apps use your
 account. It gets no passwords and no email addresses. Nothing is connected until
 you enter its code in the settings of an app, and you can stop it there.
 
-### Support
-
-When you write to us in Support, it becomes a ticket. The ticket keeps what you
-and we write in it, which app it is about, when each message was sent, and who
-looks after it. If you are signed in, it is tied to your account, with your
-name, so that you can read our answer. If you aren't, it keeps your email
-address only if you leave it there for an answer. Only you and the people of the
-studio whose role is to answer, or who are admins, read it. You see the name of
-who answers. A ticket is erased a year after its last change, the next time that
-someone opens one. If you sign in to Support, it keeps the copy of your name,
-email address and picture.
-
 ### When something breaks
 
 When a page of an app breaks, your browser tells our server what kind of error it
@@ -300,7 +288,6 @@ and `studio-measuring`, are no longer used, and end within a year.
 
 - **Your account and plans**: until you ask us to delete them.
 - **Files**: as said under Transfert and Boites.
-- **Tickets and feedback**: a year after the last change, as said under Support.
 - **Technical logs and reports of errors**: up to seven days.
 - **Earlier recordings of visits**: 30 days for what can be played back, and
   up to five years for the rest.

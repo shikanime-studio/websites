@@ -79,12 +79,6 @@ export async function answerForAccounts(
     RolesRpcs.toLayer({
       roleOf: ({ person: asked }) =>
         Effect.succeed(asked === person.sub ? role : "user"),
-      may: ({ person: asked }) =>
-        Effect.succeed(asked === person.sub && role === "admin"),
-      whoMay: () =>
-        Effect.succeed(
-          role === "admin" ? [{ id: person.sub, name: "Admin" }] : [],
-        ),
     }),
     Layer.succeed(RolesAccess, (answer) => answer),
     RpcSerialization.layerJson,

@@ -1,5 +1,5 @@
 import type { EmailNewsChoice } from "@shikanime-studio/accounts-sdk/email-news";
-import type { TellingApp } from "@shikanime-studio/accounts-sdk/news";
+import type { NewsApp } from "@shikanime-studio/accounts-sdk/news";
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { MessageKey } from "../../i18n/messages";
 import type { Arrived } from "../news";
@@ -50,7 +50,7 @@ const unsubscribeAt = ({ site, unsubscribing }: EmailOptions, person: string) =>
   `${site}/unsubscribe/${unsubscribing.tokenOf(person)}`;
 
 const letterOf = (
-  app: TellingApp,
+  app: NewsApp,
   { id, words }: Arrived,
   language: Language,
   site: string,
@@ -98,7 +98,7 @@ const readers = (db: Database.Db, people: readonly string[]) =>
   ).pipe(Effect.map(Array.flatten));
 
 interface Telling {
-  readonly app: TellingApp;
+  readonly app: NewsApp;
   readonly day: string;
   readonly options: EmailOptions;
 }
@@ -151,7 +151,7 @@ const today = Clock.currentTimeMillis.pipe(
 export const emailNews = Effect.fnUntraced(
   function* (
     db: Database.Db,
-    app: TellingApp,
+    app: NewsApp,
     arrived: readonly Arrived[],
     options: EmailOptions,
   ) {

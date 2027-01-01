@@ -15,17 +15,6 @@ export const newsApps = {
 export const NewsAppSchema = Schema.Literals(Struct.keys(newsApps));
 export type NewsApp = (typeof NewsAppSchema)["Type"];
 
-/**
- * The apps whose news is in the bell. Support tells people that their ticket is
- * answered, and helpers of new ones. They asked for either, so the settings have
- * no switch for it.
- */
-export const TellingAppSchema = Schema.Literals([
-  ...Struct.keys(newsApps),
-  "support",
-]);
-export type TellingApp = (typeof TellingAppSchema)["Type"];
-
 /** Where Accounts answers the calls below. */
 export const newsPath = "/rpc/news";
 
@@ -69,7 +58,7 @@ export type ToldNews = (typeof ToldNewsSchema)["Type"];
 
 export const NewsItemSchema = Schema.Struct({
   id: Schema.NonEmptyString,
-  app: TellingAppSchema,
+  app: NewsAppSchema,
   words: NewsWordsSchema,
   path: Path,
   /** In milliseconds. */
@@ -102,7 +91,7 @@ export const SwitchNewsSchema = Schema.Struct({
 });
 
 /** The app that sent a call, in what answers one behind `FromApp`. */
-export class CallingApp extends Context.Service<CallingApp, TellingApp>()(
+export class CallingApp extends Context.Service<CallingApp, NewsApp>()(
   "@shikanime-studio/accounts-sdk/CallingApp",
 ) {}
 

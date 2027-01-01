@@ -3,7 +3,7 @@ title: Confidentialité
 summary:
   Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire
   supprimer.
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 ## En bref
@@ -212,19 +212,6 @@ et les apps qui utilisent votre compte. Il ne reçoit ni mot de passe, ni adress
 e-mail. Rien n'est connecté tant que vous n'avez pas saisi son code dans les
 réglages d'une app, et vous pouvez l'arrêter au même endroit.
 
-### Support
-
-Quand vous nous écrivez dans Support, cela devient un ticket. Le ticket garde ce
-que vous et nous y écrivons, l'app dont il s'agit, la date de chaque message et
-le nom de la personne qui s'en occupe. Si vous êtes connecté, il est lié à votre
-compte, avec votre nom, pour que vous puissiez lire notre réponse. Sinon, il ne
-garde votre adresse e-mail que si vous la laissez pour recevoir une réponse.
-Seuls vous, les administrateurs et les personnes du studio chargées de répondre
-le lisent. Vous voyez le nom de la personne qui répond. Un ticket est effacé un
-an après son dernier changement, à l'ouverture d'un prochain ticket. Si vous
-vous connectez à Support, il garde la copie de votre nom, de votre adresse
-e-mail et de votre photo.
-
 ### Quand quelque chose casse
 
 Quand une page d'une app casse, votre navigateur indique à notre serveur le type
@@ -336,8 +323,6 @@ n'est plus chargé. Si vous aviez dit oui, vous pouvez faire supprimer ce qui a
 - **Votre compte et vos sorties** : jusqu'à ce que vous demandiez leur
   suppression.
 - **Les fichiers** : comme indiqué sous Transfert et Boites.
-- **Les tickets et les avis** : un an après le dernier changement, comme indiqué
-  sous Support.
 - **Les journaux techniques et les signalements d'erreurs** : jusqu'à sept jours.
 - **Les anciens enregistrements de visites** : 30 jours pour ce qui peut
   être rejoué, et jusqu'à cinq ans pour le reste.
