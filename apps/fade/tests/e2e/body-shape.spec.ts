@@ -10,12 +10,12 @@ import { drawnPeople } from "../testings/drawn-face";
 import {
   addStep,
   colorsAt,
+  enter,
   openFolder,
   photo,
   press,
   settled,
   slider,
-  unfold,
 } from "../testings/folder";
 
 /**
@@ -103,7 +103,7 @@ test("a slider makes both waists slimmer, evenly, and nothing else", async ({
 test("only the person that is chosen changes", async ({ page }) => {
   const name = await openDrawn(page);
   await addShape(page);
-  const people = page.getByRole("group", { name: "People", exact: true });
+  const people = page.getByRole("group", { name: "Who", exact: true });
   await people.getByRole("combobox", { name: "Who" }).click();
   await page.getByRole("option", { name: "Person 2, from the left" }).click();
   await press(page, "Hip width", "End");
@@ -132,9 +132,9 @@ async function drawnHeads(page: Page) {
 
 test("it says why nothing changes where no body shows", async ({ page }) => {
   const file = await drawnHeads(page);
-  await openFolder(page, [file], "effects");
+  await openFolder(page, [file]);
   await settled(page, file.name);
-  await unfold(page, "Face and body");
+  await enter(page, "People");
   await press(page, "Waist width", "Home");
   await expect(status(page).filter({ hasText: "No body" })).toBeVisible();
 });
@@ -154,7 +154,7 @@ test("without a connection for its model, masks still work", async ({
   const failed = status(page).filter({ hasText: "could not be downloaded" });
   await expect(failed).toBeVisible();
   await expect(
-    page.getByRole("group", { name: "People", exact: true }),
+    page.getByRole("group", { name: "Who", exact: true }),
   ).not.toContainText("could not be downloaded");
   isOffline = false;
   await page.getByRole("button", { name: "Try again" }).click();

@@ -91,6 +91,7 @@ test("a corner cuts the photo, and history brings it back", async ({
   );
   const frame = page.getByRole("img", { name: "Crop frame" });
   // Nothing starts it: the frame comes with the first thing that is touched.
+  await button(page, "More settings").click();
   await expect(frame).toBeVisible();
   await pull(frame, "top-left", 0.25, 0.5);
   // The mouse is on whole pixels of the screen, the crop is not.
@@ -131,6 +132,7 @@ test("a crop needs no confirmation: what is done next is on what is left", async
         Math.abs(canvas.width / canvas.height - whole) < 0.01,
       width / height,
     );
+  await button(page, "More settings").click();
   await press(page, "Crop left", "ArrowRight", cut);
   await dimensions(page, Math.round(width * (1 - cut / 100)), height);
   await expect(frame).toBeVisible();
@@ -260,6 +262,7 @@ test("the shapes are in the window, however low it is", async ({ page }) => {
 });
 
 test("each side can be cut by its slider", async ({ page }) => {
+  await button(page, "More settings").click();
   for (const [side, w, h] of [
     ["Crop left", 0.9, 1],
     ["Crop right", 0.8, 1],

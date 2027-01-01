@@ -17,7 +17,6 @@ import {
   press,
   settled,
   slider,
-  unfold,
 } from "../testings/folder";
 
 /**
@@ -89,7 +88,7 @@ test("a slider makes both faces slimmer, evenly, and nothing else", async ({
 test("only the person that is chosen changes", async ({ page }) => {
   const name = await openDrawn(page);
   await addShape(page);
-  const people = page.getByRole("group", { name: "People", exact: true });
+  const people = page.getByRole("group", { name: "Who", exact: true });
   await people.getByRole("combobox", { name: "Who" }).click();
   await page.getByRole("option", { name: "Person 2, from the left" }).click();
   await press(page, "Face width", "Home");
@@ -110,9 +109,9 @@ test("it says why nothing changes where no face is found", async ({ page }) => {
     return [...new Uint8Array(await blob.arrayBuffer())];
   });
   const wall = { name: "wall.png", bytes: Uint8Array.from(bytes) };
-  await openFolder(page, [wall], "effects");
+  await openFolder(page, [wall]);
   await settled(page, wall.name);
-  await unfold(page, "Face and body");
+  await enter(page, "People");
   await press(page, "Face width", "Home");
   await expect(status(page).filter({ hasText: "No people" })).toBeVisible();
 

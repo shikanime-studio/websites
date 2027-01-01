@@ -110,7 +110,7 @@ test("dark hair can be bleached until a color shows on it", async ({
   const name = await openDrawn(page);
   const before = await look(page, name);
   await add(page, "Change hair color");
-  const people = page.getByRole("group", { name: "People", exact: true });
+  const people = page.getByRole("group", { name: "Who", exact: true });
   await people.getByRole("combobox", { name: "Who" }).click();
   await page.getByRole("option", { name: "Person 2, from the left" }).click();
   await press(page, "Recolor", "End");

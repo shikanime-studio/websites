@@ -52,7 +52,7 @@ async function lightness(page: Page): Promise<Lightness> {
 }
 
 const people = (page: Page) =>
-  page.getByRole("group", { name: "People", exact: true });
+  page.getByRole("group", { name: "Who", exact: true });
 
 const Parts = [
   "Face",
