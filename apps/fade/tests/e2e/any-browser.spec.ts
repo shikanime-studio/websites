@@ -58,6 +58,8 @@ const test = base.extend<{ context: BrowserContext }>({
       });
     });
     await run(context);
+    // A worker may still be on its way when a test ends.
+    await context.unrouteAll({ behavior: "ignoreErrors" });
     await context.close();
     await rm(folder, { recursive: true, force: true });
   },
@@ -151,7 +153,7 @@ test("what this browser can't do is there, but off, with the reason", async ({
   await isDrawn(page, first);
   const zoom = page.getByRole("group", { name: "Zoom" });
   await expect(zoom).toHaveAccessibleDescription(/no WebGPU/);
-  await expect(zoom.getByRole("button")).toHaveCount(6);
+  await expect(zoom.getByRole("button")).toHaveCount(7);
   for (const button of await zoom.getByRole("button").all()) {
     await expect(button).toBeDisabled();
   }

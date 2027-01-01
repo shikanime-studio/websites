@@ -70,7 +70,6 @@ function SignedInAccount({ provider }: { provider: OwnKey.ProviderId }) {
           </StudioLeavingLink>
         </div>
       }
-      hint={<span role="status">{t("ask.signedIn", { provider: name })}</span>}
       name={name}
     >
       <Button

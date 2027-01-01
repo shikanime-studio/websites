@@ -337,7 +337,7 @@
   }
 
   .studio-reticle {
-    animation: studio-turn 4.8s ease-out;
+    animation: studio-settle 4.8s ease-out;
   }
 }
 
@@ -353,7 +353,7 @@
   }
 }
 
-@keyframes studio-turn {
+@keyframes studio-settle {
   from {
     transform: rotate(-36deg);
   }
@@ -2085,7 +2085,13 @@ body:has(.studio-one-tap[aria-hidden="false"]) .studio-install {
   translate: -50% -50%;
   animation:
     studio-arrive var(--duration-medium-min) var(--ease-standard) 0.2s backwards,
-    studio-turn var(--duration-slow-min) linear infinite;
+    studio-ring var(--duration-slow-min) linear infinite;
+}
+
+@keyframes studio-ring {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

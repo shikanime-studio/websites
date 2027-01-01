@@ -191,6 +191,7 @@ export const wig = definePassPlugin({
   id: "wig",
   label: "Wig",
   icon: "wand-sparkles",
+  looksAlike: true,
   stage: "detail",
   hint: "Meant for a mask of people, with hair. For loose strands, add the backdrop to it.",
   params,

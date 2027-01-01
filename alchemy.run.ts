@@ -28,7 +28,7 @@ const repository = {
 };
 
 /** It follows `main` in rounds: see `.github/workflows/live.yaml`. */
-const branch = "live";
+const branch = "release-unstable";
 
 /** It may deploy Workers, and change databases, for their migrations. */
 const buildToken = "Workers Builds - 2025-12-02 20:16";

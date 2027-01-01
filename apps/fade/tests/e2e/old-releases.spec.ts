@@ -82,7 +82,9 @@ test("an old release is a pinned version of each of its photos", async ({
   await page.reload();
   const pinned = page
     .getByRole("list", { name: "Pinned versions" })
-    .getByRole("listitem");
+    .getByRole("listitem")
+    // Each holds a list of what changed in it.
+    .filter({ has: page.getByRole("button", { name: /^Unpin/ }) });
   await expect(pinned).toHaveCount(1, { timeout: 30_000 });
   await expect(pinned).toContainText(`Release ${old.number}`);
   await expect(pinned).toContainText(old.name);

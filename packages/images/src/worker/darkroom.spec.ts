@@ -41,6 +41,7 @@ const frame = {
     histogram: null,
     scopes: null,
     whole: size,
+    isRough: false,
     area: { left: 0, top: 0, ...size },
   },
 };
