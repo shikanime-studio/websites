@@ -5,7 +5,7 @@ import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import {
   addLink,
-  chooseHandle,
+  chooseHandleInLinks,
   planSortie,
   showOnLinks,
 } from "../testings/links";
@@ -13,7 +13,6 @@ import { enterApp, person } from "../testings/people";
 
 /** Someone makes a page of links, puts a sortie on it, and sends it around. */
 
-const accounts = developmentSite("accounts");
 const links = developmentSite("links");
 const sorties = developmentSite("sorties");
 
@@ -33,9 +32,6 @@ test("a page of links with a sortie on it", async ({ browser }) => {
 
   await test.step("they make their page", async () => {
     await enterApp(who, "links");
-    await expect(
-      page.getByRole("link", { name: "Choose your handle" }),
-    ).toHaveAttribute("href", `${accounts}/settings/profile`);
     for (const [url, name] of [
       ["github.com/ghost", "GitHub"],
       ["example.com/me", "example.com"],
@@ -48,8 +44,7 @@ test("a page of links with a sortie on it", async ({ browser }) => {
   });
 
   await test.step("they get an address", async () => {
-    await chooseHandle(page, handle);
-    await page.goto(links);
+    await chooseHandleInLinks(page, handle);
     await expect(page.getByText(`/${handle}`)).toBeVisible();
   });
 
@@ -71,6 +66,7 @@ test("a page of links with a sortie on it", async ({ browser }) => {
     await enterApp(who, "sorties");
     await planSortie(page, title);
     await showOnLinks(page);
+    await page.goto(links);
     await expect(rows(page).filter({ hasText: title })).toBeVisible();
   });
 

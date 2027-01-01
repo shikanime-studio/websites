@@ -13,7 +13,8 @@ You can send files as soon as the sortie exists. Once its day has passed,
 
 ## Send files
 
-1. The first time, press **Allow sending with Transfert**, and accept.
+1. The first time, press **Allow sending with Transfert**, and accept in
+   the window that opens.
 2. Choose the files: up to 50 at a time, 100 MiB each. Send as often as you
    like.
 

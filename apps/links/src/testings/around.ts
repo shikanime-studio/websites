@@ -86,5 +86,5 @@ export async function linksWith(
   const run = <A, E>(
     effect: Effect.Effect<A, E, Database.Database | Handles | Invitations>,
   ) => Effect.runPromise(Effect.provide(effect, world));
-  return { around, run };
+  return { around, run, world };
 }

@@ -1,33 +1,35 @@
-import type { Access } from "@shikanime-studio/sdk/scopes";
+import type { Permission } from "@shikanime-studio/foundation/access/permission";
 import { Button } from "@astryxdesign/core/Button";
+import { useAtom } from "@effect/atom-react";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
-import { useConnect } from "../../hooks/delivery/useConnect";
 
-/** Asks Accounts to let Sorties do this in someone's name. */
+/** Asks them to let Sorties do something, in a window of its own. */
 export function Connect({
-  access,
+  permission,
   hint,
   label,
-  backTo,
+  onAllowed,
 }: {
-  access: Access;
+  permission: Permission;
   hint: string;
   label: string;
-  /** What the address says of the page to come back to. */
-  backTo?: string;
+  /** Once they are back. Whoever said no is told the same again. */
+  onAllowed: () => void;
 }) {
   const onlineOnly = useOnlineOnly();
-  const { isConnecting, connect } = useConnect(access, backTo);
-
+  const [allowing, allow] = useAtom(permission.openAtom, {
+    mode: "promiseExit",
+  });
   return (
     <div className="flex flex-col items-start gap-3">
       <p className="text-secondary text-sm">{hint}</p>
       <Button
-        isLoading={isConnecting}
+        isLoading={allowing.waiting}
         label={label}
         {...onlineOnly}
-        onClick={() => {
-          void connect();
+        onClick={async () => {
+          await allow();
+          onAllowed();
         }}
         variant="secondary"
       />

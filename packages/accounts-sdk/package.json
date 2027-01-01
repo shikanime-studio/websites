@@ -14,6 +14,7 @@
     "./newsroom": "./src/newsroom.ts",
     "./one-tap": "./src/one-tap.ts",
     "./own-credit": "./src/own-credit.ts",
+    "./own-handle": "./src/own-handle.ts",
     "./people": "./src/people.ts",
     "./prices": "./src/prices.ts",
     "./role": "./src/role.ts",

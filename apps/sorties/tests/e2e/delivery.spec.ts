@@ -8,7 +8,12 @@ import { whenAlive } from "@shikanime-studio/config/when-alive";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
 import { makeQuickly } from "../testings/people";
-import { allow, expireTokens, studioPerson } from "../testings/studio-people";
+import {
+  allow,
+  allowInWindow,
+  expireTokens,
+  studioPerson,
+} from "../testings/studio-people";
 
 /**
  * The files of a sortie, from Sorties to Transfert, with the permission that
@@ -68,13 +73,11 @@ async function planned({ page }: { page: Page }): Promise<string> {
 }
 
 async function connect(page: Page) {
-  await panel(page)
-    .getByRole("button", { name: "Allow sending with Transfert" })
-    .click();
-  await expect(
-    page.getByText("Send files with Transfert in your name"),
-  ).toBeVisible({ timeout: 30_000 });
-  await allow(page);
+  const button = panel(page).getByRole("button", {
+    name: "Allow sending with Transfert",
+  });
+  await allowInWindow(button);
+  await expect(button).toHaveCount(0);
 }
 
 /**
@@ -97,9 +100,9 @@ test("the files of a sortie reach the people on it", async ({ browser }) => {
   const guest = await studioPerson(browser, guestName, phone);
   const link = await planned(host);
 
-  // Allowing it comes back to the sortie, and is asked once.
+  // Allowing it leaves the sortie open, and is asked once.
   await connect(host.page);
-  await expect(host.page).toHaveURL(`${link}#files`);
+  await expect(host.page).toHaveURL(link);
   await send(host.page);
   await fits(host.page);
 
@@ -178,7 +181,7 @@ test("friends share the photos they each took on a day out", async ({
   await whenAlive(friend.page);
   await friend.page.getByRole("button", { name: "Join" }).click();
   await connect(friend.page);
-  await expect(friend.page).toHaveURL(`${link}#files`);
+  await expect(friend.page).toHaveURL(link);
   await send(friend.page);
 
   // The host is told, and gets them, but can't take them back.

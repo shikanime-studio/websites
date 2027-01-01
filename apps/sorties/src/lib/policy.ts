@@ -70,6 +70,9 @@ export const pagePolicy = Config.all({
   /** Then the people that the device knows have to do. */
   peoplePatience: Settings.span("VITE_PEOPLE_PATIENCE", "2 seconds"),
 
+  /** How long the pages wait for what the apps around Sorties say. */
+  studioWithin: Settings.span("VITE_STUDIO_WITHIN", "20 seconds"),
+
   /** How long a device has to find where it is. */
   locatePatience: Settings.span("VITE_LOCATE_PATIENCE", "8 seconds"),
   /** Close enough on a map to tell one entrance from another. */

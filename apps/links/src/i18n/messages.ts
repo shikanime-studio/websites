@@ -27,6 +27,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "code.noPicture": "This browser could not make a picture.",
     "own.chooseHandle": "Choose your handle",
     "own.noHandle": "Your page needs a handle to have an address.",
+    "handle.label": "Handle",
+    "handle.rule":
+      "2 to 48 letters, digits or dashes. It is the same in every app.",
+    "handle.refused":
+      "Use 2 to 48 letters, digits or dashes. Some names are reserved.",
+    "handle.taken": "This handle is taken.",
+    "handle.someoneElse":
+      "Accounts is signed in as {other} in this browser. Sign out, then sign in again.",
+    "handle.away": "Accounts did not answer. Try again in a moment.",
+    "handle.save": "Use this handle",
     "own.about": "About you",
     "own.aboutNone": "A few words about you",
     "own.aboutEdit": "Edit the words about you",
@@ -94,6 +104,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "own.chooseHandle": "Choisir votre identifiant",
     "own.noHandle":
       "Il faut un identifiant pour que votre page ait une adresse.",
+    "handle.label": "Identifiant",
+    "handle.rule":
+      "De 2 à 48 lettres, chiffres ou tirets. C'est le même dans toutes les apps.",
+    "handle.refused":
+      "Utilisez de 2 à 48 lettres, chiffres ou tirets. Certains noms sont réservés.",
+    "handle.taken": "Cet identifiant est déjà pris.",
+    "handle.someoneElse":
+      "Accounts est connecté en tant que {other} dans ce navigateur. Déconnectez-vous, puis reconnectez-vous.",
+    "handle.away": "Accounts n'a pas répondu. Réessayez dans un instant.",
+    "handle.save": "Prendre cet identifiant",
     "own.about": "À propos de vous",
     "own.aboutNone": "Quelques mots sur vous",
     "own.aboutEdit": "Modifier les mots sur vous",
@@ -160,6 +180,17 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "code.noPicture": "このブラウザでは画像を作成できませんでした。",
     "own.chooseHandle": "ユーザー名を選ぶ",
     "own.noHandle": "ページのアドレスにはユーザー名が必要です。",
+    "handle.label": "ユーザー名",
+    "handle.rule":
+      "半角英数字とハイフンで 2〜48 文字。すべてのアプリで共通です。",
+    "handle.refused":
+      "半角英数字とハイフンで 2〜48 文字にしてください。使えない名前もあります。",
+    "handle.taken": "このユーザー名はすでに使われています。",
+    "handle.someoneElse":
+      "このブラウザーの Accounts には {other} でログインしています。ログアウトしてから、もう一度ログインしてください。",
+    "handle.away":
+      "Accounts が応答しませんでした。少し待ってから、もう一度お試しください。",
+    "handle.save": "このユーザー名にする",
     "own.about": "自己紹介",
     "own.aboutNone": "ひとこと自己紹介",
     "own.aboutEdit": "自己紹介を編集",

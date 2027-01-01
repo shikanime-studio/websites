@@ -506,11 +506,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.sent":
       "{count, plural, one {The photo is in “{title}”. Everyone on it was told.} other {# photos are in “{title}”. Everyone on it was told.}}",
     "sortie.open": "Open the sortie",
+    "sortie.allowTransfert": "Allow sending with Transfert",
     "sortie.noDate": "No date yet",
     "sortie.none": "You are on no sortie yet.",
     "sortie.notAllowed": "Fade needs your permission to send to your sorties.",
-    "sortie.notConnected":
-      "Sorties needs your permission to use Transfert. Open the sortie, allow it under its files, then send again.",
+    "sortie.notConnected": "Sorties needs your permission to use Transfert.",
     "sortie.gone":
       "This sortie was removed, or you are not on it any more. Choose another one.",
     "sortie.away": "Sorties does not answer now. Try again in a while.",
@@ -1929,12 +1929,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.sent":
       "{count, plural, one {La photo est dans « {title} ». Tout le monde y est prévenu.} other {# photos sont dans « {title} ». Tout le monde y est prévenu.}}",
     "sortie.open": "Ouvrir la sortie",
+    "sortie.allowTransfert": "Autoriser l'envoi avec Transfert",
     "sortie.noDate": "Pas encore de date",
     "sortie.none": "Vous n'êtes encore dans aucune sortie.",
     "sortie.notAllowed":
       "Fade a besoin de votre autorisation pour envoyer à vos sorties.",
     "sortie.notConnected":
-      "Sorties a besoin de votre autorisation pour utiliser Transfert. Ouvrez la sortie, autorisez-le sous ses fichiers, puis renvoyez.",
+      "Sorties a besoin de votre autorisation pour utiliser Transfert.",
     "sortie.gone":
       "Cette sortie a été supprimée, ou vous n'y êtes plus. Choisissez-en une autre.",
     "sortie.away": "Sorties ne répond pas. Réessayez dans un moment.",
@@ -3354,11 +3355,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.sent":
       "「{title}」に写真{count}枚を送り、参加者全員に知らせました。",
     "sortie.open": "予定を開く",
+    "sortie.allowTransfert": "Transfert での送信を許可",
     "sortie.noDate": "日付は未定",
     "sortie.none": "参加している予定はまだありません。",
     "sortie.notAllowed": "予定に送るには、Fade への許可が必要です。",
-    "sortie.notConnected":
-      "Sorties が Transfert を使うには許可が必要です。予定を開いてファイル欄で許可してから、もう一度送ってください。",
+    "sortie.notConnected": "Sorties が Transfert を使うには許可が必要です。",
     "sortie.gone":
       "この予定は削除されたか、もう参加していません。ほかの予定を選んでください。",
     "sortie.away":

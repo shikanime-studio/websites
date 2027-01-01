@@ -3,7 +3,11 @@ import { generated } from "@shikanime-studio/config/generated";
 import { whenAlive } from "@shikanime-studio/config/when-alive";
 import * as fc from "fast-check";
 import { makeQuickly, person, plan } from "../testings/people";
-import { agreeToBeFound, allow, studioPerson } from "../testings/studio-people";
+import {
+  agreeToBeFound,
+  allowInWindow,
+  studioPerson,
+} from "../testings/studio-people";
 
 const PHONE = { width: 390, height: 844 };
 const word = fc.stringMatching(/^[A-Z][a-z]{5,10}$/);
@@ -110,19 +114,17 @@ test("someone of the studio who agreed to it is found by name", async ({
 
   const { page } = await studioPerson(browser, hostName!, { viewport: PHONE });
   await makeQuickly(page, "Tea");
-  const link = page.url();
   await page.getByRole("button", { name: "Invite people" }).click();
   const field = page.getByRole("combobox", { name: "Who to invite" });
   const chosen = page.getByRole("group", { name: "Who to invite" });
 
-  // Asked for only once it would help, and the field is open again after it.
+  // Asked for only once it would help, and the field stays open.
   const connect = page.getByRole("button", { name: "Allow finding people" });
   await expect(connect).toHaveCount(0);
   await field.fill(agreedName!);
-  await connect.click();
-  await allow(page);
-  await expect(page).toHaveURL(`${link}?open=guests`);
-  await whenAlive(page);
+  await allowInWindow(connect);
+  await expect(connect).toHaveCount(0);
+  await expect(field).toHaveValue(agreedName!);
 
   await field.fill(silentName!);
   await expect(
