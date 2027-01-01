@@ -6,6 +6,7 @@ import { FetchHttpClient } from "effect/http";
 import { RpcClient, RpcSerialization } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { usualZips } from "../../testings/policy";
 import { canZip } from "../transfert";
 import { allowReading, answerLinks, readableFrom } from "./linked-files";
 
@@ -31,6 +32,7 @@ type Link = typeof link extends fc.Arbitrary<infer Made> ? Made : never;
 
 const optionsFor = (links: readonly Link[]): LinkedFilesOptions => ({
   origins: ["https://fade.test"],
+  zipped: usualZips,
   find: (wanted) => {
     const found = links.find(({ id }) => id === wanted);
     if (!found) return Promise.resolve(null);
@@ -74,7 +76,7 @@ describe("what is behind a link", () => {
               ? Result.fail(isReceived ? "LinkPrivate" : "LinkLocked")
               : Result.succeed({
                   title,
-                  isZipped: canZip(files),
+                  isZipped: canZip(files, usualZips),
                   files: files.map(({ filename, sizeBytes }, position) => ({
                     ...{ position, name: filename, size: sizeBytes },
                   })),

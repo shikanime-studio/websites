@@ -14,7 +14,6 @@ export { tracing, waitUntil } from "cloudflare:workers";
 /** What this app is told where it runs. It is read with `Settings`. */
 export const told: object = env;
 
-/** The database of this app. */
 export const openDatabase = () => openD1(env.DB);
 
 /** Where the contents of files are, but for those in Boites. */

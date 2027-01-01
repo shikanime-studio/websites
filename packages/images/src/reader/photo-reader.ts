@@ -1,3 +1,4 @@
+import type { SaidDetails } from "../codec/details/details";
 import type { ExifTagEntry } from "../codec/exif/exif";
 import type { ImageSource } from "../codec/source";
 import type { Shortfall } from "../engine/photo-source";
@@ -19,6 +20,8 @@ export class PhotoReader extends Context.Service<
     readonly exif: (
       source: Picked,
     ) => Effect.Effect<readonly ExifTagEntry[], NotRead>;
+    /** What the file says in words, and when and where it was taken. */
+    readonly details: (source: Picked) => Effect.Effect<SaidDetails, NotRead>;
     /** A small WebP of the photo as the camera made it. */
     readonly thumbnail: (
       source: Picked,
@@ -41,6 +44,7 @@ export class PhotoReader extends Context.Service<
       (ask) =>
         PhotoReader.of({
           exif: (source) => ask((reader) => reader.exif(source)),
+          details: (source) => ask((reader) => reader.details(source)),
           thumbnail: (source, longEdge) =>
             ask((reader) => reader.thumbnail({ ...source, longEdge })),
           shortfall: (source) => ask((reader) => reader.shortfall(source)),

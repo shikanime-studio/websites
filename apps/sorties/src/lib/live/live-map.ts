@@ -1,9 +1,9 @@
+import type { Point } from "@shikanime-studio/foundation/places/place";
 import type { LivePerson } from "@shikanime-studio/sorties-sdk/live";
-import type { Point } from "../place/place";
 import type { LivePolicy } from "../policy";
+import { newMap, PIN } from "@shikanime-studio/foundation/places/google-map";
 import { Duration } from "effect";
-import { PAGE_POLICY } from "../config";
-import { newMap, PIN } from "../place/google-map";
+import { MAP_OPTIONS } from "../config";
 
 export interface OnMap {
   readonly people: readonly LivePerson[];
@@ -58,7 +58,7 @@ export function boundsOf(
 
 /** A map of everyone who shares, and of the place they go to. */
 export async function openLiveMap(host: HTMLElement): Promise<google.maps.Map> {
-  const map = await newMap(host);
+  const map = await newMap(host, MAP_OPTIONS);
   // Two people at one table don't need every tile of the room.
   map.setOptions({ maxZoom: 18 });
   map.data.setStyle((feature) =>
@@ -132,5 +132,5 @@ export function fitEveryone(
     return;
   }
   map.setCenter({ lat: first.lat, lng: first.lng });
-  map.setZoom(PAGE_POLICY.closeZoom);
+  map.setZoom(MAP_OPTIONS.closeZoom);
 }

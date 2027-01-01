@@ -1,7 +1,7 @@
 // @vitest-environment node
 import type { AssistantTool } from "./assistant-tools";
 import { toolNames } from "@shikanime-studio/mcp/fade";
-import { Effect, Layer, Option } from "effect";
+import { Effect, Layer, Option, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
@@ -13,6 +13,7 @@ import { answerAssistant, ownAssistantTools } from "./assistant";
 import { assistantSwitch, ownAssistantToolsAtom } from "./assistant-tools";
 
 const store = Layer.succeed(EditsStore, {
+  savedElsewhere: Stream.empty,
   keys: Effect.succeed(new Set<string>()),
   remove: () => Effect.void,
   load: () => Effect.succeed(Option.none()),

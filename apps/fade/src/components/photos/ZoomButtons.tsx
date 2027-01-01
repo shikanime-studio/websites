@@ -14,15 +14,17 @@ const percentOf = (scale: number | null) =>
 
 interface ZoomButtonsProps {
   isOff: boolean;
+  /** Whether the size is only read out, to make room for what comes after. */
+  isNarrow: boolean;
   steps: ReturnType<typeof useZoomSteps>;
 }
 
 /** On a phone, two fingers do what the buttons beside the size do. */
-export function ZoomButtons({ isOff, steps }: ZoomButtonsProps) {
+export function ZoomButtons({ isOff, isNarrow, steps }: ZoomButtonsProps) {
   const isClose = useAtomValue(closeUpAtom) !== null;
   const isPhone = useIsPhone();
   // A whole photo is as large as the phone, which has little room to say so.
-  const hasScale = !isPhone || isClose;
+  const isSizeHidden = isNarrow || (isPhone && !isClose);
   return (
     <>
       {!isPhone && (
@@ -32,11 +34,11 @@ export function ZoomButtons({ isOff, steps }: ZoomButtonsProps) {
           onClick={steps.further}
         />
       )}
-      {hasScale && <ShownScale />}
+      <ShownScale isHidden={isSizeHidden} />
       {!isPhone && (
         <StepButton way="in" isDisabled={isOff} onClick={steps.closer} />
       )}
-      {hasScale && <BarLine />}
+      {!isSizeHidden && <BarLine />}
       <WholeOrFull isDisabled={isOff} onClick={steps.toggle} />
     </>
   );
@@ -68,11 +70,13 @@ function StepButton({ way, ...key }: KeyProps & { way: keyof typeof Ways }) {
   );
 }
 
-function ShownScale() {
+function ShownScale({ isHidden }: { isHidden: boolean }) {
   const t = useWords();
   return (
     <span
-      className="w-12 text-center font-mono text-xs tabular-nums"
+      className={
+        isHidden ? "sr-only" : "w-12 text-center font-mono text-xs tabular-nums"
+      }
       role="status"
       aria-label={t("zoom.level")}
     >

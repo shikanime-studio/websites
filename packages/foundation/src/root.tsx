@@ -24,6 +24,7 @@ import { ClientOnly, HeadContent, Scripts } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { SessionContext } from "./auth/use-session";
 import { OneTapPrompt } from "./components/auth/OneTapPrompt";
+import { ConnectionNews } from "./components/page/ConnectionNews";
 import { isShell } from "./shell";
 // Listens from the start, as a browser offers to install the app only once.
 import "./install/offers";
@@ -69,6 +70,7 @@ export function StudioSurface({
           <SessionContext value={session}>
             <Messages>
               {isShell() ? <ClientOnly>{children}</ClientOnly> : children}
+              <ConnectionNews />
               {oneTap && <OneTapPrompt {...oneTap} />}
               <StudioDevtools />
             </Messages>

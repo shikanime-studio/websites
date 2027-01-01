@@ -1,8 +1,10 @@
 import type { TilePanel } from "../../tiles/tiles-context";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
+import { inBubble } from "../../tiles/in-bubble";
 import { TabAttribute } from "../../tiles/marks";
 import { useTiles } from "../../tiles/tiles-context";
 import { usePanelDrag } from "../../tiles/usePanelDrag";
+import { PanelIcon } from "./PanelIcon";
 
 /** Its panel starts anew when it comes to the front, and the tab with it. */
 const focusTab = (id: string) =>
@@ -17,12 +19,13 @@ const focusTab = (id: string) =>
  * with, two fold them all, and a drag moves it.
  */
 export function TileTab({
-  panel: { id, name, icon },
+  panel,
   look,
 }: {
   panel: TilePanel;
   look: "front" | "named" | "icon";
 }) {
+  const { id, name } = panel;
   const { change } = useTiles();
   const { handlers } = usePanelDrag([id]);
   const isFront = look === "front";
@@ -35,7 +38,10 @@ export function TileTab({
     if (isFront) change({ _tag: "fold", ids: [id], isFolded: true });
   };
   return (
-    <Tooltip content={name} isEnabled={look === "icon"}>
+    <Tooltip
+      content={inBubble(name, panel)}
+      isEnabled={look === "icon" || panel.trouble !== undefined}
+    >
       <button
         type="button"
         role="tab"
@@ -48,7 +54,7 @@ export function TileTab({
         onClick={show}
         onDoubleClick={fold}
       >
-        {icon}
+        <PanelIcon isNamed={look !== "icon"} panel={panel} />
         {look === "icon" ? null : <span>{name}</span>}
       </button>
     </Tooltip>

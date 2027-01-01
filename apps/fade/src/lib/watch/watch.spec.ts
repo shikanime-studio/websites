@@ -1,4 +1,4 @@
-import { Effect, Fiber, Result, Stream } from "effect";
+import { Deferred, Effect, Fiber, Result, Stream } from "effect";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { changesIn, wholeOf } from "./watch";
@@ -91,12 +91,15 @@ describe("watching a folder", () => {
     let told = 0;
     await Effect.runPromise(
       Effect.gen(function* () {
+        const begun = yield* Deferred.make<void>();
+        const hear = Effect.suspend(() => {
+          told++;
+          return Deferred.succeed(begun, undefined);
+        });
         const fiber = yield* Effect.forkChild(
-          Stream.runForEach(changesIn(folder), () =>
-            Effect.sync(() => void told++),
-          ),
+          Stream.runForEach(changesIn(folder), () => hear),
         );
-        yield* Effect.sleep(5);
+        yield* Deferred.await(begun);
         yield* Fiber.interrupt(fiber);
       }),
     );

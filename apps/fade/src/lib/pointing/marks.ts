@@ -8,6 +8,6 @@ export const sliderId = (tool: string, param: string): string =>
 export const VersionAttribute = "data-version";
 /** One of the editor's own keys in the header. */
 export const KeyAttribute = "data-key";
-export type Key = "ask" | "layouts" | "versions";
+export type Key = "layouts" | "versions";
 /** One project in the list of them. */
 export const ProjectAttribute = "data-project";

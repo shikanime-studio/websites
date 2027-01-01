@@ -183,7 +183,6 @@ function uploadsTo(
   };
 }
 
-/** Sends the bytes of a whole file at once. */
 function wholeFilesTo(
   { send }: Calls,
   { begin }: Pick<ReturnType<typeof uploadsTo>, "begin">,
@@ -209,7 +208,6 @@ function wholeFilesTo(
   };
 }
 
-/** Sends the bytes of a file in parts. */
 function partsWith({ send }: Calls) {
   /** Sends bytes, or none to only ask. Answers how many arrived in all. */
   const sendTo = Effect.fnUntraced(function* (

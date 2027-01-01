@@ -31,7 +31,6 @@ export interface Outbox<C, R> {
   readonly list: (owner: string) => Effect.Effect<readonly Waiting<C, R>[]>;
   /** Sends what waits, in order, and gives what the server took. */
   readonly send: (owner: string) => Effect.Effect<readonly C[]>;
-  /** Gives up on a change. */
   readonly drop: (id: string) => Effect.Effect<void>;
   /** Lets a change that was refused be sent once more. */
   readonly again: (id: string) => Effect.Effect<void>;

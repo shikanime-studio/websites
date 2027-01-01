@@ -57,7 +57,6 @@ export function statusAt(sortie: Timed, now: number): SortieStatus {
   return sortie.startsLocal === null ? "planning" : "scheduled";
 }
 
-/** The sortie, with what it is by now. */
 export const asOf = <S extends Timed>(sortie: S, now: number): S => ({
   ...sortie,
   status: statusAt(sortie, now),

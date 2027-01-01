@@ -22,7 +22,6 @@ function rafAround(jpeg: Buffer): Buffer {
   return Buffer.concat([header, jpeg, Buffer.alloc(1024 * 1024)]);
 }
 
-/** A second of silence. */
 function silence(): Buffer {
   const rate = 8000;
   const header = Buffer.alloc(44);

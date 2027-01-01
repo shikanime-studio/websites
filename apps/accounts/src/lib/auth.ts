@@ -1,3 +1,4 @@
+import type { ProgramPolicy } from "./policy";
 import { cimd } from "@better-auth/cimd";
 import { oauthProvider } from "@better-auth/oauth-provider";
 import { handlesScope, newsScope } from "@shikanime-studio/accounts-sdk/scopes";
@@ -57,6 +58,14 @@ const refuseBefore = createAuthMiddleware(async (ctx) => {
   }
 });
 
+/** How long what a program was given goes on, as Better Auth asks for it. */
+const lasting = (policy: ProgramPolicy) => ({
+  codeExpiresIn: Duration.toSeconds(policy.codeHoldsFor),
+  accessTokenExpiresIn: Duration.toSeconds(policy.accessHoldsFor),
+  refreshTokenExpiresIn: Duration.toSeconds(policy.signInHoldsFor),
+  refreshTokenReuseInterval: Duration.toSeconds(policy.renewTogether),
+});
+
 /** What an app may ask of someone, and who may look after which app. */
 const provider = () =>
   oauthProvider({
@@ -87,12 +96,7 @@ const provider = () =>
     // Admins look after the studio's apps together, others after theirs.
     clientReference: ({ user }) =>
       may(roleOfUser(user), "app", "oversee") ? STUDIO : undefined,
-    codeExpiresIn: 600,
-    accessTokenExpiresIn: 3600,
-    refreshTokenExpiresIn: 2_592_000,
-    refreshTokenReuseInterval: Duration.toSeconds(
-      Effect.runSync(decided(programPolicy)).renewTogether,
-    ),
+    ...lasting(Effect.runSync(decided(programPolicy))),
   });
 
 /**

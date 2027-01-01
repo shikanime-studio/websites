@@ -1,6 +1,7 @@
 import {
   appLint,
   choicesLint,
+  commentsLint,
   failureLint,
   platformLint,
   smallFunctionsLint,
@@ -13,6 +14,7 @@ export default appLint(
   platformLint,
   smallFunctionsLint,
   choicesLint,
+  commentsLint(),
   {
     // A legal text, in English only until someone who can answers for it.
     files: ["src/routes/privacy-notices.tsx"],

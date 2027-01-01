@@ -11,9 +11,11 @@ import { identity } from "../../../lib/auth";
 import { ownBoites } from "../../../lib/boites/boites-server";
 import { addressesIn, isInBoites } from "../../../lib/boites/keeping";
 import { BOITES_SITE, READING_SITES } from "../../../lib/config";
+import { decided } from "../../../lib/decided";
 import { mayOpen } from "../../../lib/links/link-pass";
 import { readableFrom } from "../../../lib/links/linked-files";
 import { downloadedNews } from "../../../lib/news";
+import { zipPolicy } from "../../../lib/policy";
 import { authSecret } from "../../../lib/secrets";
 import { telemetry } from "../../../lib/telemetry";
 import { tell } from "../../../lib/tell";
@@ -149,7 +151,9 @@ async function readFiles(
       ? sendToBoites(first, isPreview)
       : sendFile(first, part, isPreview);
   }
-  if (!canZip(files)) return new Response("one by one", { status: 413 });
+  if (!canZip(files, Effect.runSync(decided(zipPolicy)))) {
+    return new Response("one by one", { status: 413 });
+  }
   const open = await openerOf(files);
   if (!open) return new Response("try again", { status: 503 });
   const zip = zipOf(

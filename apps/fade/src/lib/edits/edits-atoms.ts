@@ -1,10 +1,11 @@
+import type { Writable } from "effect/reactivity/Atom";
 import type { Chosen } from "../ui-atoms";
 import type { CurveId } from "./curve-picks";
 import type { DraftCommand, EditCommand } from "./edit-commands";
 import type { Branch, Graph, Layer, Step } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
 import type { PresetLook } from "./preset-step";
-import { Duration, Effect, Equal, Result } from "effect";
+import { Duration, Effect, Equal, Option, Result } from "effect";
 import {
   family,
   keepAlive,
@@ -209,8 +210,36 @@ export const chosenPointAtom = make<{
   readonly slot: number;
 } | null>(null);
 
-/** Whether the photo shows what the selected overlay covers. */
-export const isMaskShownAtom = keepAlive(make(false));
+/**
+ * Whether what is drawn over the photo is in sight: shapes, spots and masks.
+ * Who takes the tool for spots has to see them, and can still put them away.
+ */
+export const areMarksShownAtom: Writable<boolean> = keepAlive(
+  writable(
+    (get) =>
+      get(isRetouchingAtom) ||
+      Option.getOrElse(get.self<boolean>(), () => true),
+    (ctx, areShown: boolean) => {
+      // Only what has been read hears of the tool.
+      ctx.get(areMarksShownAtom);
+      ctx.setSelf(areShown);
+    },
+  ),
+);
+
+const isMaskKeptAtom = keepAlive(make(false));
+
+/**
+ * Whether the photo shows what the selected overlay covers. It is a mark like
+ * the others: it goes and comes back with them, and who asks for it gets them.
+ */
+export const isMaskShownAtom = writable(
+  (get) => get(areMarksShownAtom) && get(isMaskKeptAtom),
+  (ctx, isShown: boolean) => {
+    if (isShown) ctx.set(areMarksShownAtom, true);
+    ctx.set(isMaskKeptAtom, isShown);
+  },
+);
 
 /** The step that the pointer rests on, to show what it covers. */
 export const pointedStepAtom = make<string | null>(null);
@@ -258,7 +287,9 @@ export const hasMaskAtom = make((get) => {
 
 /** The overlay whose mask is asked for. The one that is pointed at goes first. */
 const revealedLayerAtom = make((get): Layer | null => {
-  const pointed = get(pointedStepAtom) ?? get(glancedStepAtom);
+  const pointed = get(areMarksShownAtom)
+    ? (get(pointedStepAtom) ?? get(glancedStepAtom))
+    : null;
   const step = pointed === null ? undefined : nodeOf(get(stackAtom), pointed);
   if (step && "modules" in step && isMasked(step)) return step;
   const layer = get(selectedLayerAtom);
@@ -511,6 +542,11 @@ function areaSetBy(command: EditCommand, chosen: string): string | null {
   }
 }
 
+/** Whether a command gives a step a part of the photo, to place it there. */
+const placesArea = (command: EditCommand): boolean =>
+  (command._tag === "addLayer" && command.kind !== "whole") ||
+  (command._tag === "placeLayer" && command.area !== "whole");
+
 /**
  * Shows for a moment where a step works once that has changed, if there is
  * nothing else to see of it.
@@ -518,6 +554,7 @@ function areaSetBy(command: EditCommand, chosen: string): string | null {
 const glanceAfterAtom = writable(
   () => null,
   (ctx, command: EditCommand) => {
+    if (placesArea(command)) ctx.set(areMarksShownAtom, true);
     const blank = ctx.get(blankStepAtom);
     if (blank && areaSetBy(command, blank.id) === blank.id) {
       ctx.set(glancedStepAtom, blank.id);

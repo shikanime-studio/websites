@@ -7,7 +7,6 @@ import { Config } from "effect";
  */
 
 export const pagePolicy = Config.all({
-  /** How many links one page has. */
   mostLinks: Settings.size("PAGE_LINKS_MOST", 50),
   /** How long what Sorties said of a sortie is shown before it is asked again. */
   sortieKnownFor: Settings.span("PAGE_SORTIE_KNOWN_FOR", "5 minutes"),

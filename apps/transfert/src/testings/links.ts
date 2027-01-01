@@ -4,7 +4,6 @@ import type { Platform } from "./platform";
 import { findTransfer, reserveTransfer } from "../lib/transfer-store";
 import { newPerson, storesOf } from "./platform";
 
-/** Someone new, who sends links. */
 export async function newSender(platform: Platform): Promise<LinkSender> {
   const { id, name, email } = await newPerson(platform, "Mika");
   return { person: id, name, email };
