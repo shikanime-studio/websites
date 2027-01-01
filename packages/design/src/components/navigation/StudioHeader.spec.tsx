@@ -126,7 +126,7 @@ describe("home", () => {
           ([link]) => link,
         );
         expect(greyed).toHaveLength(pages.others.length);
-        for (const link of greyed) expect(link).not.toContain("href");
+        for (const link of greyed) expect(link).not.toContain(" href=");
       }),
     );
   });
