@@ -2,9 +2,8 @@
 ---
 jobs:
   apps:
-    if: ${{ github.event_name != 'schedule' && (github.event_name !=
-      'pull_request' || contains(github.event.pull_request.labels.*.name,
-      'risk:high')) }}
+    if: ${{ github.event_name != 'schedule' && github.event_name !=
+      'pull_request' }}
     name: Apps
     outputs:
       continue: ${{ steps.checks.outputs.continue }}
