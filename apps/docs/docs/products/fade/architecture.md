@@ -801,6 +801,10 @@ A linear or radial mask can be pulled at over the photo.
 the part that is held, and the places of the photo that the pointer came from and
 is at. It knows nothing of the screen.
 
+- Shapes, spots and the red veil are put away and brought back together, by
+  `areMarksShownAtom` in `src/lib/edits/edits-atoms.ts`. A new area, or the tool
+  for spots, brings them back, since neither can be used unseen. The ring of a
+  brush always shows, as it stands for the pointer.
 - Every move starts again from the mask as it was when it was taken, so nothing
   is lost when the pointer goes beyond a limit and comes back.
 - What is drawn goes through the same framing as the photo. So a shape stays on

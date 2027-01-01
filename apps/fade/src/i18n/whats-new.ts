@@ -43,6 +43,7 @@ import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import onePage from "../../whats-new/images/one-page.webp";
+import overlays from "../../whats-new/images/overlays.webp";
 import panelWarning from "../../whats-new/images/panel-warning.webp";
 import photoDetails from "../../whats-new/images/photo-details.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
@@ -77,6 +78,48 @@ export const changes: readonly Change[] = [
         en: "The menu under New project, with the places that photos come from",
         fr: "Le menu sous Nouveau projet, avec les endroits d'où viennent les photos",
         ja: "「新規プロジェクト」の下のメニュー。写真の取り込み元が並んでいます",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Hide all that is drawn over your photo",
+        text: "Press Show overlays in the bar over the photo, or Shift+O, and gradients, healed spots and masks are out of the way. Press again to have them back. Your edits stay.",
+      },
+      fr: {
+        title: "Masquez tout ce qui est dessiné sur la photo",
+        text: "Appuyez sur Afficher les repères dans la barre sur la photo, ou sur Maj+O, et les dégradés, les retouches et les masques ne gênent plus. Appuyez encore pour les retrouver. Vos modifications restent.",
+      },
+      ja: {
+        title: "写真の上の線や印をまとめて隠す",
+        text: "写真の上のバーで「オーバーレイを表示」を押すか、Shift+O を押すと、グラデーションや修復の印、マスクが隠れます。もう一度押すと戻ります。編集はそのままです。",
+      },
+    },
+    picture: {
+      src: overlays,
+      alt: {
+        en: "A photo with a radial gradient and nothing drawn over it, and the button that hides it",
+        fr: "Une photo avec un dégradé radial sans rien de dessiné dessus, et le bouton qui le masque",
+        ja: "円形グラデーションを使った写真。上には何も描かれておらず、隠すボタンが見える",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Names of buttons show right over them",
+        text: "In some browsers, the name of a button in the bar over the photo showed beside the bar. It is where it belongs again.",
+      },
+      fr: {
+        title: "Le nom d'un bouton s'affiche juste au-dessus",
+        text: "Dans certains navigateurs, le nom d'un bouton de la barre sur la photo s'affichait à côté de la barre. Il est de nouveau à sa place.",
+      },
+      ja: {
+        title: "ボタンの名前がボタンの真上に出ます",
+        text: "一部のブラウザーで、写真の上のバーにあるボタンの名前がずれて表示されていました。正しい位置に戻りました。",
       },
     },
   },
