@@ -61,6 +61,8 @@ export default defineConfig({
       // Wrangler asks before it migrates, unless nobody is there to answer.
       CI: "true",
       CLOUDFLARE_INCLUDE_PROCESS_ENV: "true",
+      // Any value: the tests stand in for the map.
+      VITE_PUBLIC_GOOGLE_MAPS_KEY: "only-for-the-browser-tests",
       ACCOUNTS_CLIENT_SECRET: randomUUID(),
       BETTER_AUTH_SECRET: randomUUID(),
     },

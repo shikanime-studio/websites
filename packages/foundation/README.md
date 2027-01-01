@@ -56,6 +56,10 @@ and this package puts the rest around it:
 | `./shell`          | `answerShell`: the page that opens at any address without a connection          |
 | `./whats-new`      | `WhatsNew`: the page that says what changed in the app                          |
 | `./studio-pages`   | `forStudioPages`: lets our other apps, and the studio's site, call this one     |
+| `./places/ask`     | `findPlaces`, `nameOf`: places of OpenStreetMap by name, and by position        |
+| `./places/map`     | `PlaceMap`: a Google map with one pin, which a tap moves                        |
+| `./places/google-map` | `newMap`, `openMap`, `showPin`: Google's map, loaded once it is asked for    |
+| `./places/server`  | `placesHandlers`: what `/api/places` of an app does                             |
 | `./page-failed`    | `PageFailed`: a page that could not be read, with a way to try again            |
 
 ## The root of an app

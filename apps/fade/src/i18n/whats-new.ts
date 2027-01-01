@@ -101,16 +101,33 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Say on a map where a photo was taken",
+        text: "Under Location in Info, Map opens Google's map. Press it where the photo was taken, or search the place by its name. It goes to all chosen photos at once. Google hears of you only once you open the map, and never gets the photo.",
+      },
+      fr: {
+        title: "Indiquez sur une carte où une photo a été prise",
+        text: "Sous Lieu, dans Infos, Carte ouvre la carte de Google. Appuyez là où la photo a été prise, ou cherchez le lieu par son nom. Toutes les photos choisies le reçoivent à la fois. Google n'apprend rien de vous avant que vous ouvriez la carte, et ne reçoit jamais la photo.",
+      },
+      ja: {
+        title: "撮影場所を地図で指定する",
+        text: "「情報」の「位置情報」にある「地図」を押すと、Google マップが開きます。撮影した場所を地図で押すか、名前で検索してください。選択中のすべての写真にまとめて書き込まれます。地図を開くまで Google には何も伝わらず、写真が送られることもありません。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Change what your photos say about themselves",
-        text: "Info now has the title, description, keywords, author, copyright, date and location of a photo. Press one to change it, for all chosen photos at once. A JPEG gets it inside the file, where other apps find it. For a RAW or a PNG, it goes in the file beside it. Your exports say it too, but the location only if you choose so under More options.",
+        text: "Info now has the title, description, keywords, author, copyright, date and location of a photo. Press one to change it, for all chosen photos at once. It goes into the photo itself, where other apps find it. For a RAW, it goes in the file beside it. Your exports say it too, but the location only if you choose so under More options.",
       },
       fr: {
         title: "Modifiez ce que vos photos disent d'elles-mêmes",
-        text: "Infos contient maintenant le titre, la description, les mots-clés, l'auteur, le copyright, la date et le lieu d'une photo. Appuyez dessus pour les modifier, sur toutes les photos choisies à la fois. Un JPEG les reçoit dans le fichier, où d'autres applis les trouvent. Pour un RAW ou un PNG, ils vont dans le fichier à côté. Vos exports les reprennent aussi, mais le lieu seulement si vous le choisissez dans Plus d'options.",
+        text: "Infos contient maintenant le titre, la description, les mots-clés, l'auteur, le copyright, la date et le lieu d'une photo. Appuyez dessus pour les modifier, sur toutes les photos choisies à la fois. Tout est écrit dans la photo elle-même, où d'autres applis le trouvent. Pour un RAW, c'est dans le fichier à côté. Vos exports les reprennent aussi, mais le lieu seulement si vous le choisissez dans Plus d'options.",
       },
       ja: {
         title: "写真のメタデータを書き換える",
-        text: "「情報」に、写真のタイトル、説明、キーワード、作成者、著作権、撮影日時、位置情報が表示されるようになりました。押すだけで、選択中のすべての写真をまとめて書き換えられます。JPEG ではファイルの中に書き込まれるので、ほかのアプリでも使えます。RAW や PNG では、隣のファイルに保存されます。書き出したファイルにも入りますが、位置情報は「その他のオプション」で選んだときだけです。",
+        text: "「情報」に、写真のタイトル、説明、キーワード、作成者、著作権、撮影日時、位置情報が表示されるようになりました。押すだけで、選択中のすべての写真をまとめて書き換えられます。写真のファイルの中に書き込まれるので、ほかのアプリでも使えます。RAW では、隣のファイルに保存されます。書き出したファイルにも入りますが、位置情報は「その他のオプション」で選んだときだけです。",
       },
     },
     picture: {

@@ -1043,10 +1043,17 @@ Title, description, keywords, author, copyright, date, place, city and country
 are only in the files: Fade keeps no copy. `src/lib/details` reads and writes
 them, and `packages/images/src/codec/details` knows where each of them goes.
 
-- A JPEG has them inside: in EXIF where that has a tag for it, and in XMP. A RAW
-  or any other format, and a JPEG whose notes are damaged, has them in the TIFF
-  beside it. There, an empty one says that there is none, as the photo itself
-  may still have one. What is beside it goes before what is inside.
+- A photo has them inside: in EXIF where that has a tag for it, and in XMP. A
+  RAW, a photo whose notes are damaged, and one larger than
+  `VITE_WRITTEN_BYTES`, has them in the TIFF beside it. There, an empty one says
+  that there is none, as the photo itself may still have one. What is beside it
+  goes before what is inside.
+- `codec/containers` knows where PNG, WebP, TIFF, HEIC, HEIF and AVIF keep notes.
+  In a HEIC, longer notes go to the end of the file and the lists of it, which
+  come before the picture, tell where all is then. In a TIFF, tags that grow go
+  to the end too. The picture is compared before anything is written.
+- Nothing writes into a RAW: not by its type, and not when a DNG or another TIFF
+  with a sensor in it is named `.tif`.
 - Texts are read from XMP before EXIF, as with stars. The date and the place are
   read from EXIF first.
 - `editExif` changes EXIF where it is, and moves only the values that grew. What

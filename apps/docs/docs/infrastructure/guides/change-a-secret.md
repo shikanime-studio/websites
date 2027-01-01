@@ -30,4 +30,5 @@ open it.
 Where the files are is in
 [Identity and secrets](../identity-secrets.md#secrets). The secrets of a web
 app aren't in Git: see
-[Set a secret](../../contributing/deploy-a-web-app.md#set-a-secret).
+[Set a secret](../../contributing/deploy-a-web-app.md#set-a-secret). What an app
+needs while it is built can be, in `secrets` of `websites`.

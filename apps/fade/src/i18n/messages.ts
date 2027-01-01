@@ -571,6 +571,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "details.copyright": "Copyright",
     "details.none": "None",
     "details.map": "Map",
+    "details.mapOfPlace": "Map of the location",
+    "details.findPlace": "Search a place",
+    "details.noMap": "The map can't be loaded now.",
     "details.writing": "Writing into the file",
     "details.noPlace":
       "That is not a place Fade knows. Write it as 48.8584, 2.2945, or paste the long link of a map.",
@@ -2139,6 +2142,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "details.copyright": "Copyright",
     "details.none": "Aucun",
     "details.map": "Carte",
+    "details.mapOfPlace": "Carte du lieu",
+    "details.findPlace": "Chercher un lieu",
+    "details.noMap": "La carte ne peut pas être chargée pour le moment.",
     "details.writing": "Écriture dans le fichier",
     "details.noPlace":
       "Fade ne reconnaît pas ce lieu. Écrivez-le comme 48.8584, 2.2945, ou collez le lien long d'une carte.",
@@ -3713,6 +3719,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "details.copyright": "著作権",
     "details.none": "なし",
     "details.map": "地図",
+    "details.mapOfPlace": "位置情報の地図",
+    "details.findPlace": "場所を検索",
+    "details.noMap": "今は地図を読み込めません。",
     "details.writing": "ファイルに書き込み中",
     "details.noPlace":
       "場所を読み取れませんでした。48.8584, 2.2945 のように入力するか、地図の長いリンクを貼り付けてください。",

@@ -1,6 +1,6 @@
+import type { PlaceType } from "@shikanime-studio/foundation/places/place";
 import type { CreateSortieInputType } from "@shikanime-studio/sorties-sdk/contract";
 import type { SortieDraft } from "../draft";
-import type { PlaceType } from "../place/place";
 import { Data, Result } from "effect";
 
 /** It has no title, so there is nothing to make yet. */
