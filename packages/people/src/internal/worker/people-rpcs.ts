@@ -1,5 +1,9 @@
 import type { FoundPeople } from "@shikanime-studio/images/people";
-import { BodySchema, FoundPeopleSchema } from "@shikanime-studio/images/people";
+import {
+  BodySchema,
+  FoundPeopleSchema,
+  OutlineSchema,
+} from "@shikanime-studio/images/people";
 import { cloned, isObjectWith } from "@shikanime-studio/std/cloned";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
@@ -27,6 +31,15 @@ export class PeopleRpcs extends RpcGroup.make(
       people: cloned((value): value is FoundPeople => isFound(value)),
     }),
     success: Schema.Array(BodySchema),
+    error: PeopleError,
+  }),
+  /** Their hands and nails, as outlines. It is moved as well. */
+  Rpc.make("findHands", {
+    payload: Schema.Struct({
+      photo: Transferable.schema(Bitmap, (photo) => [photo]),
+      people: cloned((value): value is FoundPeople => isFound(value)),
+    }),
+    success: Schema.Array(OutlineSchema),
     error: PeopleError,
   }),
 ) {}

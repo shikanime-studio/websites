@@ -145,6 +145,8 @@ const edgePolicy = Config.all({
   spots: Settings.size("VITE_SPOTS_EDGE", 3072),
   /** Large enough to tell colors apart, and small to even out noise. */
   colors: Settings.size("VITE_COLORS_EDGE", 1024),
+  /** Enough to see the color of a face that is small in the photo. */
+  skin: Settings.size("VITE_SKIN_EDGE", 512),
   /** Enough to see along which lines walls and horizons go. */
   lines: Settings.size("VITE_LINES_EDGE", 640),
   /** Light is the same in a small picture, and it is drawn many times. */
@@ -255,6 +257,8 @@ const autocropPolicy = Config.all({
   shortestLine: Settings.share("VITE_CROP_SHORTEST_LINE", 0.06),
   /** How much has to speak for it: one line across the photo is 1. */
   leastLines: Settings.share("VITE_CROP_LEAST_LINES", 0.2),
+  /** How much more has to speak for walls that lean in than for none. */
+  leastGain: Settings.share("VITE_CROP_LEAST_GAIN", 0.15),
   /** Who is smaller than so much of the largest person only walks by. */
   leastPerson: Settings.share("VITE_CROP_LEAST_PERSON", 0.25),
   /** Around people, as a part of the longer side of what they take. */
@@ -263,6 +267,20 @@ const autocropPolicy = Config.all({
   leastSide: Settings.share("VITE_CROP_LEAST_SIDE", 0.25),
 });
 export type AutocropPolicy = Config.Success<typeof autocropPolicy>;
+
+/** Bringing the skin of a body to the color of its face. */
+const bodyTonePolicy = Config.all({
+  /** Less skin than so much of the photo says too little of its color. */
+  leastSkin: Settings.share("VITE_BODY_TONE_LEAST_SKIN", 0.001),
+  /**
+   * How far its brightness goes to that of the face. A body is a little darker
+   * in most light, and would look cut out without it.
+   */
+  brightness: Settings.share("VITE_BODY_TONE_BRIGHTNESS", 0.7),
+  /** A difference that no one sees. */
+  nearEnough: Settings.share("VITE_BODY_TONE_NEAR_ENOUGH", 0.01),
+});
+export type BodyTonePolicy = Config.Success<typeof bodyTonePolicy>;
 
 /** What the assistant in the page may do for one ask. */
 const askPolicy = Config.all({
@@ -365,6 +383,7 @@ export const pagePolicy = Config.all({
   record: recordPolicy,
   scenes: scenesPolicy,
   autocrop: autocropPolicy,
+  bodyTone: bodyTonePolicy,
   fill: fillPolicy,
   ask: askPolicy,
   live: livePolicy,

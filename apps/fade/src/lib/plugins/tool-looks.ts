@@ -59,6 +59,7 @@ export const toolLooks: Readonly<Record<string, ToolLook>> = {
   recolor: { tags: ["cosplay", "people", "color"] },
   makeup: { tags: ["cosplay", "people", "color"] },
   skin: { tags: ["people", "detail"] },
+  fabric: { tags: ["cosplay", "people", "detail"] },
   wig: { tags: ["cosplay", "people", "detail"] },
   noise: { tags: ["detail"], shown: { brightness: 0.6, color: 0.6 } },
   presence: {

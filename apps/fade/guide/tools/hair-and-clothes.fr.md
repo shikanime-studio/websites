@@ -24,6 +24,18 @@ couleur des yeux**.
 Sur des cheveux foncés, une couleur claire ne se voit qu'après les avoir
 décolorés, comme en vrai.
 
+## Tissu
+
+Adoucit les plis, et enlève les fausses couleurs qu'un tissu fin prend en photo.
+Appuyez sur **Ajouter une étape**, puis sur **Retoucher les personnes** et
+**Adoucir les plis des vêtements** ou **Adoucir les plis du fond**.
+
+| Réglage | Ce qu'il fait |
+| --- | --- |
+| **Plis adoucis** | quelle part des plis s'en va. Les coutures et les motifs restent |
+| **Taille des plis** | à monter pour de larges plis, à baisser pour des plis fins |
+| **Moins de moiré** | enlève les fausses couleurs. Un fin motif coloré pâlit aussi |
+
 ## Perruque
 
 Enlève le brillant plastique, et les mèches folles devant un fond calme. Appuyez

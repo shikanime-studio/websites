@@ -1,6 +1,11 @@
-import type { CropParams, FoundPeople, Size } from "@shikanime-studio/images";
+import type {
+  CropParams,
+  FoundPeople,
+  LensCorrection,
+  Size,
+} from "@shikanime-studio/images";
 import type { Sides } from "./crop";
-import { frameCrop, PhotoParts } from "@shikanime-studio/images";
+import { frameCrop, PhotoParts, unbend } from "@shikanime-studio/images";
 import { fitRatio } from "./crop";
 
 /** Where the people in a photo are, and a crop that suits them. */
@@ -49,11 +54,19 @@ const around = (a: Box, b: Box): Box => ({
   bottom: Math.max(a.bottom, b.bottom),
 });
 
-/** From a place in the photo to one in it once it is turned and straightened. */
-export function intoFrame(photo: Size, turned: CropParams) {
+/**
+ * From a place in the photo as it was taken to one in it once its lens is
+ * corrected, and it is turned and straightened.
+ */
+export function intoFrame(
+  photo: Size,
+  turned: CropParams,
+  lens?: LensCorrection,
+) {
   const { x, y, center } = frameCrop(photo, { ...turned, ...NoSides });
   const scale = x[0] * y[1] - x[1] * y[0];
-  return ([across, down]: Point): Point => {
+  return (taken: Point): Point => {
+    const [across, down] = lens ? unbend(lens, taken) : taken;
     const [u, v] = [across - center[0], down - center[1]];
     return [
       0.5 + (u * y[1] - v * x[1]) / scale,
@@ -222,6 +235,8 @@ export interface Framed {
   readonly people: FoundPeople | null;
   /** How large the photo is before it is turned. */
   readonly photo: Size;
+  /** What its lens did, where that is undone. */
+  readonly lens?: LensCorrection | undefined;
   /** How it is turned, and what is cut off by now. */
   readonly crop: CropParams;
   readonly close: Closeness;
@@ -231,7 +246,7 @@ export interface Framed {
 
 /** What to cut off, so that the people fill the rest as is wanted. */
 export function framePeople(
-  { people, photo, crop, close, ratio }: Framed,
+  { people, photo, lens, crop, close, ratio }: Framed,
   { leastPerson, air, leastSide }: FrameLimits,
 ): Sides {
   const { left, top, right, bottom } = crop;
@@ -239,7 +254,7 @@ export function framePeople(
   const shape = size.width / size.height;
   const largest = sizeFor(Whole, ratio, leastSide);
   const found = people
-    ? peopleIn(people, intoFrame(photo, crop), leastPerson)
+    ? peopleIn(people, intoFrame(photo, crop, lens), leastPerson)
     : [];
   const shown = fitting(found, largest);
   const boxes = shown.map((person) => shownOf(person, close, shape));

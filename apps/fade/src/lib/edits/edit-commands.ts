@@ -162,8 +162,9 @@ export const DraftCommandSchema = Schema.TaggedUnion({
    * colors of the whole photo, and any other can have a range too. "skin",
    * "eyes", "teeth", "undereyes", "lips", "blush", "eyeshadow", "brows",
    * "haircolor", "clothescolor", "eyecolor", "eyeliner" and "contour" have a mask
-   * of people, and retouch from the start. So do "wigshine", "flyaways" and
-   * "hairline", which mend a wig, "backdrop", which puts a color behind them,
+   * of people, and retouch from the start. So do "neck", "hands", "nails", "redeyes",
+   * "creases", which softens those in clothes, and "backdropcreases". So do
+   * "wigshine", "flyaways" and "hairline", which mend a wig, "backdrop", which puts a color behind them,
    * and "blur", which blurs what is there. "relight" is for the whole photo, and
    * puts a lamp in it. "faceshape" has one of
    * faces, and changes nothing until the module "face" is set. "bodyshape" is the

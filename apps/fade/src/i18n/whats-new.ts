@@ -64,6 +64,74 @@ import versionChanges from "../../whats-new/images/version-changes.webp";
 export const changes: readonly Change[] = [
   {
     doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Upright walls",
+        text: "Walls that lean in because you took the photo from below become upright with one press: Straighten walls, under Lens in Crop. Two sliders do it by hand, also for a wall that you took from the side.",
+      },
+      fr: {
+        title: "Des murs droits",
+        text: "Les murs qui penchent parce que la photo est prise d'en bas se redressent d'un geste : Redresser les murs, sous Objectif dans Recadrage. Deux curseurs le font à la main, aussi pour un mur pris de côté.",
+      },
+      ja: {
+        title: "まっすぐな壁",
+        text: "見上げて撮って傾いた壁が、ひと押しでまっすぐになります。「切り抜き」の「レンズ」にある「壁をまっすぐに」です。2 本のスライダーで手動でも直せ、横から撮った壁にも使えます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Hands and nails",
+        text: "Press Add step, then Retouch people. Smooth hands evens out the skin of bare hands, and Brighten nails cleans up the nails. Fade finds them by itself, on your device.",
+      },
+      fr: {
+        title: "Mains et ongles",
+        text: "Appuyez sur Ajouter une étape, puis Retoucher les personnes. Lisser les mains unifie la peau des mains nues, et Éclaircir les ongles nettoie les ongles. Fade les trouve tout seul, sur votre appareil.",
+      },
+      ja: {
+        title: "手と爪",
+        text: "「ステップを追加」から「人物をレタッチ」を押します。「手をなめらかに」は素手の肌を整え、「爪を明るく」は爪をきれいにします。Fade がこの端末の中で自動で見つけます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Skin of the body like the face",
+        text: "In People, open Skin and eyes and press Match body to face. Necks, arms and hands take the color of each person's own face, also in several chosen photos.",
+      },
+      fr: {
+        title: "La peau du corps comme celle du visage",
+        text: "Dans Personnes, ouvrez Peau et yeux et appuyez sur Accorder le corps au visage. Le cou, les bras et les mains prennent la couleur du visage de chaque personne, aussi sur plusieurs photos choisies.",
+      },
+      ja: {
+        title: "体の肌色を顔に合わせる",
+        text: "「人物」の「肌と目」で「体の肌色を顔に合わせる」を押します。首、腕、手の色が、それぞれの人の顔の色に近づきます。複数の写真を選んでいれば、まとめて合わせます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Creases, moiré, neck lines and red eyes",
+        text: "Press Add step. Under Cosplay, soften creases in clothes and backdrops. It also takes out the false colors of fine fabric. Under Retouch people, soften lines on the neck, and take the red of a flash out of eyes.",
+      },
+      fr: {
+        title: "Plis, moiré, cou et yeux rouges",
+        text: "Appuyez sur Ajouter une étape. Dans Cosplay, adoucissez les plis des vêtements et des fonds, et enlevez les fausses couleurs des tissus fins. Dans Retoucher les personnes, adoucissez les plis du cou et corrigez les yeux rouges dus au flash.",
+      },
+      ja: {
+        title: "しわ、モアレ、首のしわ、赤目",
+        text: "「ステップを追加」を押します。「コスプレ」では、服や背景のしわをやわらげ、細かい布の偽の色も抑えます。「人物をレタッチ」では、首のしわをやわらげ、フラッシュによる赤目を補正します。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
     picture: {
       src: ownTones,
       alt: {

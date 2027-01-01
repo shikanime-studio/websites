@@ -13,7 +13,8 @@ your device for this.
 ## Before you begin
 
 - Fade looks for people in each photo, which takes a few seconds. The first
-  time, it also downloads about 32 MB.
+  time, it also downloads about 32 MB. Steps for hands or nails add about 8 MB,
+  once.
 - It finds up to eight people. It can be wrong, above all with wigs, face paint,
   masks and people who hold each other. Check the edges up close.
 
@@ -24,7 +25,8 @@ your device for this.
 3. Under **What of them**, choose the face, body skin, hair, clothes, belongings
    or the backdrop. **Of the face, more finely** has eyes, irises,
    eyebrows, eyelids, the lash line, the skin under the eyes, cheeks, what is
-   below the cheekbones, lips, teeth, and the hairline.
+   below the cheekbones, lips, teeth, the hairline, and the neck. **Of the
+   hands** has hands and nails.
 4. Use any tool. It changes that part, and nothing else.
 
 A red veil shows the part until the step changes something. The same step on
@@ -49,6 +51,39 @@ another photo looks for the people there, so you can
 | **Even tone**      | brings redness and patches closer to the color around them            |
 | **Less shine**     | takes the glare off a forehead or a nose                              |
 
+## Match the skin of a body to the face
+
+Arms, hands or a neck can have another color than the face: a tan line, makeup
+that ends at the jaw, or a colder light.
+
+1. Under **Skin and eyes** in **People**, press **Match body to face**. Each
+   person gets a step **Match body to face** for their own body skin.
+2. Optional: choose the step, and adjust **Exposure**, **Temperature** and
+   **Tint**, or the strength of the step.
+
+The body stays a little darker than the face, as in most light. Edits that came
+before stay. Press it again after you change the face, and it starts anew from
+there. With several photos chosen, each is matched by its own faces.
+
+It is one correction for all of a person's body skin. It doesn't tell one warm
+patch from a cold one. It needs a photo that shows both the face and some skin of
+the body. Skin with
+body paint changes too, so lower the strength there.
+
+## Smooth hands and brighten nails
+
+1. Press **Add step** at the end of the graph, then **Retouch people**, and
+   choose **Smooth hands** or **Brighten nails**.
+2. Optional: choose one person in the step.
+3. Under **Skin and eyes** in **People**, adjust the sliders. For hands, those
+   are the ones of skin. For nails, **Whiten** takes out yellow and **Brighten**
+   makes them lighter. To paint nails, use the color of **Makeup** in the same
+   step.
+
+Fade finds bare hands that show most of their fingers, and leaves gloves alone.
+It finds nails where the back of a hand shows, or where fingers curl into a palm.
+Very long nails are covered only in part.
+
 ## Cover blemishes and lint
 
 1. Open **Repair**, and press **Find blemishes** for skin, or
@@ -69,6 +104,8 @@ or a dotted pattern from lint. You can undo all spots in one step.
    | Brighten eyes         | whiter whites, and clearer eyes                           |
    | Whiten teeth          | less yellow, and brighter. Lips and gums keep their color |
    | Soften under the eyes | lighter lines, and the color of the skin around           |
+   | Soften neck lines     | the same on the neck, down to the collar                  |
+   | Remove red eyes       | takes the red of a flash out of the pupils                |
    | Add lip color         | a color on the lips, with their light and shade           |
    | Add blush             | the same on the cheeks, softly                            |
    | Add eye shadow        | the same on the eyelids                                   |
@@ -109,6 +146,24 @@ hair, choose the color of the dark hair.
 Wigs, long hair and figurines are the hardest to find, and sometimes only a part
 of the hair changes. Then paint over it instead: press **Add step** at the end
 of the graph, then **Brush**, and use **Recolor** there.
+
+## Soften creases
+
+1. Press **Add step** at the end of the graph, then **Cosplay** and **Soften
+   creases in clothes** or **Soften creases in the backdrop**.
+
+2. Under **Hair and clothes** in **People**, adjust the sliders:
+
+   | Slider              | What it does                                                    |
+   | ------------------- | --------------------------------------------------------------- |
+   | **Softer creases**  | brings creases closer to the fabric around them. The weave stays |
+   | **Crease size**     | how wide creases are. Raise it for a backdrop, or for clothes that fill the photo |
+   | **Less moiré**      | takes out the false colors that fine fabric gets in a photo     |
+
+Seams, prints and deep folds stay, as they're too dark or too colorful to be a
+crease. To take out a deep fold, [remove it as an
+object](./edit-photos.md#remove-an-object). **Less moiré** also fades a fine
+pattern in pale colors, so lower it for those.
 
 ## Fix a wig
 
