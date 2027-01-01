@@ -90,8 +90,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.done": "I have copied it",
     "apps.none": "No apps yet",
     "apps.studio": "Shikanime Studio",
-    "apps.on": "On",
-    "apps.off": "Off",
     "apps.newSecret": "New secret",
     "apps.notOwn": "Only who registered it can do this",
     "apps.newSecretTitle": "Give {name} a new secret?",
@@ -99,7 +97,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "The secret it has now stops working at once. Nobody can sign in to it until it has the new one.",
     "apps.notAllowed": "Your role does not let you do this any more.",
     "apps.switchOff": "Switch off",
-    "apps.switchOn": "Switch on",
     "apps.switchOffTitle": "Switch off {name}?",
     "apps.switchOffBody":
       "Nobody can sign in to it until it is switched on again. Who is already in stays in.",
@@ -138,7 +135,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.emailHint": "Used to sign in. Contact support to change it.",
     "profile.findable": "Let people find me by my name",
     "profile.findableHint":
-      "In the apps of the studio, someone who wants to invite you sees your name and picture. Whoever invites you gets your email address. When this is off, nobody finds you.",
+      "In the apps of the studio, someone who wants to invite you sees your name and picture. Whoever invites you gets your email address.",
     usage: "Usage",
     "overview.usage": "Your room in every app",
     "usage.of": "{used} of {most}",
@@ -325,8 +322,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.done": "Je l'ai copié",
     "apps.none": "Aucune app pour l'instant",
     "apps.studio": "Shikanime Studio",
-    "apps.on": "Active",
-    "apps.off": "Désactivée",
     "apps.newSecret": "Nouveau secret",
     "apps.notOwn": "Réservé à la personne qui l'a enregistrée",
     "apps.newSecretTitle": "Donner un nouveau secret à {name} ?",
@@ -334,7 +329,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Le secret actuel cesse aussitôt de fonctionner. Personne ne pourra s'y connecter avant qu'elle ait le nouveau.",
     "apps.notAllowed": "Votre rôle ne vous le permet plus.",
     "apps.switchOff": "Désactiver",
-    "apps.switchOn": "Activer",
     "apps.switchOffTitle": "Désactiver {name} ?",
     "apps.switchOffBody":
       "Personne ne pourra s'y connecter avant sa réactivation. Les personnes déjà connectées le restent.",
@@ -376,7 +370,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Sert à vous connecter. Contactez l'assistance pour le changer.",
     "profile.findable": "Permettre de me trouver par mon nom",
     "profile.findableHint":
-      "Dans les apps du studio, qui veut vous inviter voit votre nom et votre photo. Qui vous invite reçoit votre adresse e-mail. Sinon, personne ne vous trouve.",
+      "Dans les apps du studio, qui veut vous inviter voit votre nom et votre photo. Qui vous invite reçoit votre adresse e-mail.",
     usage: "Utilisation",
     "overview.usage": "Votre espace dans chaque app",
     "usage.of": "{used} sur {most}",
@@ -566,8 +560,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.done": "コピーしました",
     "apps.none": "アプリはまだありません",
     "apps.studio": "Shikanime Studio",
-    "apps.on": "有効",
-    "apps.off": "無効",
     "apps.newSecret": "新しいシークレット",
     "apps.notOwn": "登録した本人だけが操作できます",
     "apps.newSecretTitle": "{name} に新しいシークレットを発行しますか？",
@@ -575,7 +567,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "現在のシークレットはすぐに使えなくなります。新しいものを設定するまで、誰もログインできません。",
     "apps.notAllowed": "あなたの権限ではもうできません。",
     "apps.switchOff": "無効にする",
-    "apps.switchOn": "有効にする",
     "apps.switchOffTitle": "{name} を無効にしますか？",
     "apps.switchOffBody":
       "もう一度有効にするまで、誰もログインできません。すでにログインしている人はそのままです。",
@@ -615,7 +606,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "ログインに使います。変更するにはサポートへご連絡ください。",
     "profile.findable": "名前で見つけてもらう",
     "profile.findableHint":
-      "スタジオのアプリで、あなたを招待したい人に名前と写真が表示されます。招待した人にはメールアドレスが伝わります。オフのあいだは、誰にも見つかりません。",
+      "スタジオのアプリで、あなたを招待したい人に名前と写真が表示されます。招待した人にはメールアドレスが伝わります。",
     usage: "使用量",
     "overview.usage": "各アプリの容量",
     "usage.of": "{most} 中 {used}",

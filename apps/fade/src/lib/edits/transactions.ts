@@ -97,9 +97,8 @@ export const heldSettings = (
  * step that has the setting, or else the last one that is for the whole photo.
  */
 export function onItsStep(graph: Graph, command: DraftCommand): DraftCommand {
-  if (command._tag !== "adjust" || command.layer !== GlobalLayerId) {
-    return command;
-  }
+  const isOfPoint = command._tag === "adjust" || command._tag === "namePoint";
+  if (!isOfPoint || command.layer !== GlobalLayerId) return command;
   const { module, param } = command;
   const plugin = findPlugin(module);
   if (!plugin || plugin.kind === "lens" || plugin.kind === "frame") {

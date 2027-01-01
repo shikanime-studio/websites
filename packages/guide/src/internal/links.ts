@@ -2,11 +2,11 @@ import { Option } from "effect";
 import * as Spot from "#guide/spot";
 
 const complete = /^(?:[a-z][a-z\d+.-]*:|#)/i;
-const ending = /\.md$/;
+const ending = /(?:\.[a-z]{2})?\.md$/;
 const opening = /(?:^|\/)index$/;
 const slash = /^\//;
 
-/** The path of the page in a file: `shoots` for `shoots/index.md`. */
+/** The path of the page in a file: `shoots` for `shoots/index.fr.md`. */
 export const pathOf = (file: string): string =>
   file.replace(ending, "").replace(opening, "");
 
@@ -35,6 +35,8 @@ const attributes = (html: string, name: string): string[] =>
 export function brokenLinks(
   base: string,
   pages: ReadonlyMap<string, string>,
+  /** The one whose links to follow, or those of all. */
+  only?: string,
 ): string[] {
   const parts = new Map(
     Array.from(pages, ([path, html]) => [
@@ -43,6 +45,7 @@ export function brokenLinks(
     ]),
   );
   return [...pages].flatMap(([path, html]) => {
+    if (only !== undefined && path !== only) return [];
     const here = new URL(Spot.toAddress(base, { path }), "https://guide.test");
     return attributes(html, "href")
       .filter((link) => {

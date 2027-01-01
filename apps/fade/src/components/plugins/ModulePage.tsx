@@ -15,6 +15,7 @@ import { triedOf } from "../../lib/plugins/modules";
 import { findKeymap } from "../../lib/shortcuts/keymaps";
 import { searchOf } from "../../lib/workspace/workspaces";
 import { EffectPicture } from "../effects/EffectPicture";
+import { ModuleGuideLink } from "../guide/ModuleGuideLink";
 import { ChangeEffect } from "../making/ChangeEffect";
 import { KeymapKeys } from "../shortcuts/KeymapKeys";
 import { AddStep } from "./AddStep";
@@ -123,6 +124,7 @@ function Heading({ shown, isUnreviewed }: Omit<ShownProps, "asked">) {
           {isUnreviewed && (
             <Badge label={t("market.unreviewed")} variant="warning" />
           )}
+          <ModuleGuideLink shown={shown} />
           <AddStep shown={shown} />
           <ModuleSwitch shown={shown} />
         </div>

@@ -143,6 +143,10 @@ and what to do.
    In a long guide, `group: Work through a shoot` puts it under that heading in
    the list. Pages of a group need places that follow each other.
 
+   Beside `export.md`, `export.fr.md` and `export.ja.md` are the same page in
+   French and Japanese, with the same headings. Without them, everyone gets the
+   page in English. The pages of Fade's tools have all three.
+
 2. Link to other pages of the guide by their file, such as `./export.md`, and to
    anything else by its whole address.
 

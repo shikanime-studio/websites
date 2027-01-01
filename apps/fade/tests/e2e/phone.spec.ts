@@ -515,7 +515,8 @@ test("a finger bends the tone curve, and a button takes the point away", async (
     "aria-valuetext",
     /^From 0\.(39|40) to 0\.7[12]$/,
   );
-  await button(page, "Remove the point").tap();
+  // The strip of tones under it has such a button too.
+  await button(page, "Remove the point").first().tap();
   await expect(points).toHaveCount(2);
 });
 
@@ -529,7 +530,7 @@ test("a finger picks a brightness from the photo for the curve", async ({
     .getByRole("group", { name: "Tone curve", exact: true })
     .getByRole("slider");
   await button(page, "Pick from the photo").tap();
-  await expect(page.getByText("Press a color in the photo")).toBeVisible();
+  await expect(page.getByText("Drag a color in the photo")).toBeVisible();
   await photo(page, camera.name).tap();
   await expect(points).toHaveCount(3);
   // It is on the line, so the photo is as it was.

@@ -23,10 +23,11 @@ open.
 2. Turn on **Sync with Boites**. The first time, a window opens where you allow
    Fade to keep files there. It closes by itself.
 
-**Everything is synced** says when all of it has arrived. The photos go up as
-they are. Each photo with edits or stars gets a TIFF beside it, with a small
-picture and all its versions. The finished photo at full size is only
-[beside the photos on your computer](./versions.md#where-your-edits-are-kept).
+While photos are on their way, a line under the switch counts them. It goes away
+once all of them have arrived. The photos go up as they are. Each photo with
+edits or stars gets a TIFF beside it, with a small picture and all its versions.
+The finished photo at full size is only [beside the photos on your
+computer](./versions.md#where-your-edits-are-kept).
 
 ## Continue on another device
 

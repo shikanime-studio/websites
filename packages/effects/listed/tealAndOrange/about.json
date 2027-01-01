@@ -6,5 +6,10 @@
     "en": "Cool shadows under warm light, as in films.",
     "fr": "Des ombres froides sous une lumière chaude, comme au cinéma.",
     "ja": "映画のような、冷たい影と暖かい光にします。"
+  },
+  "guide": {
+    "en": "For scenes with people: skin stays warm and stands out from a cool backdrop.\nIf skin gets too orange, lower its saturation in the mixer after it.",
+    "fr": "Pour des scènes avec des personnes : la peau reste chaude et se détache d'un fond froid.\nSi la peau devient trop orange, baissez ensuite sa saturation dans le mélangeur.",
+    "ja": "人のいる場面に向いています。肌は暖かいまま、冷たい色の背景から浮き立ちます。\n肌がオレンジになりすぎたら、あとからカラーミキサーで彩度を下げてください。"
   }
 }

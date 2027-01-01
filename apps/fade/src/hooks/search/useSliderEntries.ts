@@ -1,11 +1,12 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { SearchEntry } from "../../lib/workspace/search-entry";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { crop, slidersOf } from "@shikanime-studio/images";
+import { crop, paramValues, slidersOf } from "@shikanime-studio/images";
 import { useAmount } from "../../i18n/amounts";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
+import { isUsable } from "../../lib/edits/grading-points";
 import { toolIcon } from "../../lib/icons";
 import { pluginsAtom } from "../../lib/plugins/plugin-atoms";
 import {
@@ -32,10 +33,15 @@ function useSetSlider() {
   };
 }
 
-/** The sides of a crop are dragged, and turns have buttons. */
+/**
+ * The sides of a crop are dragged, and turns have buttons. Wheels that people
+ * add are theirs to find.
+ */
 const searchedIn = (plugin: RenderPlugin) =>
-  slidersOf(plugin).filter(
-    ([param]) => plugin.id !== crop.id || param === "angle",
+  slidersOf(plugin).filter(([param]) =>
+    plugin.id === crop.id
+      ? param === "angle"
+      : isUsable(plugin, param, paramValues(plugin, {})),
   );
 
 /** Every slider of the tools. */

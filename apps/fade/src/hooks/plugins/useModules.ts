@@ -199,6 +199,22 @@ function useShownModules(modules: readonly Module[]): readonly ShownModule[] {
 export const useModules = (): readonly ShownModule[] =>
   useShownModules(useAtomValue(modulesAtom));
 
+/** One that is here, by what the editor calls its tool or its panel. */
+const isSwitchedBy =
+  (id: string) =>
+  ({ module }: ShownModule): boolean =>
+    module._tag !== "new" && module.switchId === id;
+
+/**
+ * The module that a page of the guide is about. A tool knows only the id of its
+ * own module, and what comes from elsewhere is found as on its page.
+ */
+export function useModuleToExplain(id: string) {
+  const here = useModules().find(isSwitchedBy(id));
+  const { shown, state } = useModuleAt(id);
+  return here ? { shown: here, state: "found" as const } : { shown, state };
+}
+
 /** The module at an address, which may be one that only its link leads to. */
 export function useModuleAt(id: string): {
   readonly shown: ShownModule | undefined;

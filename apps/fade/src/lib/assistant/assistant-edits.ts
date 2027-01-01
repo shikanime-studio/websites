@@ -51,6 +51,7 @@ const authorOf = (by: string): Author => ({
 function modulesIn(command: DraftCommand): readonly string[] {
   switch (command._tag) {
     case "adjust":
+    case "namePoint":
       return [command.module];
     case "crop":
       return [crop.id];

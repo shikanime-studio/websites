@@ -7,5 +7,12 @@
     "fr": "Fait tourner la photo autour de son centre, de moins en moins vers les bords.",
     "ja": "写真を中心から渦のように回します。端に近いほど弱くなります。"
   },
-  "shown": { "turn": 140 }
+  "guide": {
+    "en": "Turn says how far the middle turns. To the left it goes the other way.\nSwirl size says how much of the photo turns along. What lies outside stays as it is.",
+    "fr": "Turn dit de combien tourne le centre. Vers la gauche, il tourne dans l'autre sens.\nSwirl size dit quelle part de la photo tourne avec lui. Le reste ne change pas.",
+    "ja": "Turn は中心をどれだけ回すかです。左へ動かすと逆に回ります。\nSwirl size は一緒に回る範囲です。外側はそのまま残ります。"
+  },
+  "shown": {
+    "turn": 140
+  }
 }

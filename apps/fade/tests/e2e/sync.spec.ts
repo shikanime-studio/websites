@@ -16,6 +16,7 @@ import {
   versions,
 } from "../testings/folder";
 import { FakeStudio } from "../testings/studio";
+import { expectSynced } from "../testings/sync";
 
 /** A project in Boites, and the drive that exports go to. */
 
@@ -102,7 +103,7 @@ test("a synced project has its photos and edits in Boites, both ways", async ({
   await openFolder(page, [camera]);
   await openShare(page);
   await sync(page).click();
-  await expect(page.getByText("Everything is synced")).toBeVisible();
+  await expectSynced(page);
   const box = boxOf(drive, studio);
   expect([...box.files().keys()]).toEqual([camera.name]);
   expect(box.files().get(camera.name)?.equals(camera.bytes)).toBe(true);
@@ -130,7 +131,7 @@ test("a synced project has its photos and edits in Boites, both ways", async ({
   // It is as it was after a refresh, and nothing is sent twice.
   await page.reload();
   await openShare(page);
-  await expect(page.getByText("Everything is synced")).toBeVisible({
+  await expectSynced(page, {
     timeout: 60_000,
   });
   expect([...box.files().keys()].sort()).toEqual(

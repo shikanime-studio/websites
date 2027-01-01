@@ -89,6 +89,9 @@ function stepName(t: Say, name: string): string {
   const [, kind = "", number = ""] = NumberedStep.exec(name) ?? [];
   const key = StepKeys.get(kind);
   if (key) return t(key, { number });
+  // A name can end with a number of its own, such as that of a tone.
+  const whole = ToolNames.get(name);
+  if (whole) return whole(t);
   const [, tool = "", count = ""] = Numbered.exec(name) ?? [];
   const say = ToolNames.get(tool);
   return say ? `${say(t)}${count}` : name;
@@ -128,9 +131,9 @@ function settingName(t: Say, module: string, param: string): string {
 }
 
 const changeName = nameWith<[t: Say, amount: Amount]>({
-  param: ({ module, param, value }, t, amount) =>
+  param: ({ module, param, value, name }, t, amount) =>
     t("change.param", {
-      setting: settingName(t, module, param),
+      setting: name ?? settingName(t, module, param),
       value: amount(value),
     }),
   module: ({ module }, t) => {
@@ -197,10 +200,10 @@ function saidChange(t: Say, amount: Amount, change: Change): SaidChange {
   if (change.kind !== "param") {
     return { ...place, text: changeName(change, t, amount) };
   }
-  const { module, param, value } = change;
+  const { module, param, value, name } = change;
   return {
     ...place,
-    text: settingName(t, module, param),
+    text: name ?? settingName(t, module, param),
     value: amount(value),
   };
 }

@@ -33,7 +33,7 @@ with its code, its options, and when to use it. Import them from
 | [Action button](./action-button.md) | a button that shows how its action went |
 | [Icon button](./icon-button.md) | a key without a word, and its bubble |
 | [Leaving](./leaving.md) | the arrow of what leads out of the app |
-| [Explain](./explain.md) | a question mark that opens a few sentences |
+| [Explain](./explain.md) | a question mark that leads to the guide |
 | [Off](./off.md)                 | what can't be used now, greyed, with a label  |
 | [Trouble text](./trouble-text.md) | what is wrong, and what helps |
 | [Editable text](./editable-text.md) | a name that a double click changes, and the dots that say so |
