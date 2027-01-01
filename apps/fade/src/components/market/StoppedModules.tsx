@@ -1,6 +1,7 @@
 import type { Review } from "@shikanime-studio/fade-sdk/shared-module";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet } from "@effect/atom-react";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useState } from "react";
 import { useChange } from "../../hooks/sharing/useChange";
 import { useWords } from "../../i18n/messages";
@@ -10,6 +11,7 @@ import { Client } from "../../rpc/client";
 /** Those that are off on every device, and the way to give them back. */
 export function StoppedModules({ stopped }: Pick<Review, "stopped">) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const resume = useAtomSet(Client.mutation("resumeModule"), {
     mode: "promiseExit",
   });
@@ -32,6 +34,7 @@ export function StoppedModules({ stopped }: Pick<Review, "stopped">) {
             </div>
             <Button
               isDisabled={isChanging}
+              {...onlineOnly}
               isLoading={isChanging && pressed === module}
               label={t("market.resume", { name })}
               size="sm"

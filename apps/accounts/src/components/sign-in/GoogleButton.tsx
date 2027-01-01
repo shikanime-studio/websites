@@ -1,6 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { askAuth, nothingOwn } from "@shikanime-studio/foundation/failure";
 import { useFailure } from "@shikanime-studio/foundation/use-failure";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { Effect, Exit } from "effect";
 import { useSyncExternalStore } from "react";
 import { useWords } from "../../i18n/messages";
@@ -22,6 +23,7 @@ export function GoogleButton({
   onError: (message: string) => void;
 }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const failure = useFailure();
   // A page made on the server shows the button before it can answer a tap.
   const isReady = useSyncExternalStore(
@@ -45,6 +47,7 @@ export function GoogleButton({
         if (Exit.isFailure(exit)) onError(failure(exit.cause, nothingOwn));
       }}
       isDisabled={!isReady}
+      {...onlineOnly}
       label={t("login.google")}
       size="lg"
       variant="primary"

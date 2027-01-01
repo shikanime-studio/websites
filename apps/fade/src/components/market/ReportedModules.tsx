@@ -1,6 +1,7 @@
 import type { Review } from "@shikanime-studio/fade-sdk/shared-module";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet } from "@effect/atom-react";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { Link } from "@tanstack/react-router";
 import { useChange } from "../../hooks/sharing/useChange";
 import { useWords } from "../../i18n/messages";
@@ -30,6 +31,7 @@ function Reported({
   report: Review["reported"][number];
 }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const dismiss = useAtomSet(Client.mutation("dismissReports"), {
     mode: "promiseExit",
   });
@@ -56,6 +58,7 @@ function Reported({
         label={t("market.dismiss", { name })}
         size="sm"
         variant="secondary"
+        {...onlineOnly}
         onClick={() =>
           void change(() =>
             dismiss({ payload: { module }, reactivityKeys: Market }),

@@ -2385,6 +2385,11 @@ body:has(.studio-one-tap[aria-hidden="false"]) .studio-install {
   }
 }
 
+/* Without a reason, what is in it stands as if nothing were around it. */
+.studio-off-not {
+  display: contents;
+}
+
 /* What can't be used now: greyed where it is, with a short label on why. */
 .studio-off {
   display: flex;

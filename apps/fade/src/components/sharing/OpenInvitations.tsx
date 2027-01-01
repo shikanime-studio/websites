@@ -3,6 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useChange } from "../../hooks/sharing/useChange";
@@ -61,6 +62,7 @@ function Invitation({
   };
 }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const { answer, answering } = useAnswer();
   return (
     <li className="border-border flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 first:border-t-0">
@@ -79,6 +81,7 @@ function Invitation({
           size="sm"
           isDisabled={answering !== null}
           isLoading={answering === "decline"}
+          {...onlineOnly}
           onClick={() => answer("decline", id)}
         />
         <Button
@@ -87,6 +90,7 @@ function Invitation({
           size="sm"
           isDisabled={answering !== null}
           isLoading={answering === "accept"}
+          {...onlineOnly}
           onClick={() => answer("accept", id)}
         />
       </div>

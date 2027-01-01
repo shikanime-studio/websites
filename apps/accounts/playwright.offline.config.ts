@@ -7,5 +7,6 @@ export default offlineBrowserTests({
   env: {
     BETTER_AUTH_SECRET: secret,
     ACCOUNTS_CLIENT_SECRET: "unused",
+    GOOGLE_CLIENT_SECRET: "unused",
   },
 });

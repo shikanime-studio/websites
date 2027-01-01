@@ -1907,6 +1907,9 @@ importers:
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../sdk
+      '@shikanime-studio/sorties-sdk':
+        specifier: workspace:*
+        version: link:../sorties-sdk
       '@shikanime-studio/std':
         specifier: workspace:*
         version: link:../std
@@ -1947,6 +1950,9 @@ importers:
         specifier: catalog:build
         version: 0.11.7
     devDependencies:
+      '@playwright/test':
+        specifier: catalog:test
+        version: 1.66.1
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../config

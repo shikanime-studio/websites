@@ -6,27 +6,31 @@ import { useLanguage } from "@shikanime-studio/design/i18n";
 import { Interrupt } from "effect/reactivity/Atom";
 import { useAddingImages } from "../../hooks/ask/useAddingImages";
 import { askAtom, chatAtom, isWorkingAtom } from "../../lib/ask/ask-atoms";
+import { Needing } from "../attention/Needing";
 import { AskComposer } from "./AskComposer";
 import { AskExchange } from "./AskExchange";
 import { AskToLook } from "./AskToLook";
 
 /** All that was said, over the field to say more in. */
-export function AskChat({ about, otherModel, whyNot }: Answering) {
+export function AskChat({ about, otherModel, whyNot, isRemote }: Answering) {
   const chat = useAtomValue(chatAtom);
   const isWorking = useAtomValue(isWorkingAtom);
   const ask = useAtomSet(askAtom);
   const language = useLanguage();
   const images = useAddingImages();
+  const composer = (
+    <AskComposer
+      canAsk={whyNot === undefined}
+      images={images}
+      onAsk={(text) => ask({ text, added: images.take(), language })}
+      onStop={() => ask(Interrupt)}
+    />
+  );
   return (
     <div className="flex min-h-0 flex-1 flex-col" {...images.dropping}>
       <ChatLayout
         composer={
-          <AskComposer
-            canAsk={whyNot === undefined}
-            images={images}
-            onAsk={(text) => ask({ text, added: images.take(), language })}
-            onStop={() => ask(Interrupt)}
-          />
+          isRemote ? <Needing of="connection">{composer}</Needing> : composer
         }
         density="compact"
         // It keeps its room while it isn't there, and the chat has little.

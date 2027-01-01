@@ -13,8 +13,8 @@ StudioOff tall
 
 ## When to use it
 
-- For what lacks something: a feature of the browser, a connection to a drive,
-  a plugin that is switched off.
+- For what lacks something: a feature of the browser, the internet, a connection
+  to a drive, a plugin that is switched off.
 - For a single key or field, give it a function: `StudioOff` hands over what
   greys the key and describes it.
 - For many things that lack the same, such as all sliders of a panel, put them in
@@ -47,6 +47,7 @@ StudioOff
 
 ## Good to know
 
+- What is in it stays when the reason comes or goes, with what was typed there.
 - Test for the feature itself, never for the name of the browser.
 - Test before the press. A key that is pressed and then says no is too late.
 - The label opens with a tap, a click or the keyboard.

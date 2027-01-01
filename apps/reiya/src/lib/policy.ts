@@ -14,6 +14,8 @@ export const pagePolicy = Config.all({
   listsNewFor: Settings.span("VITE_LISTS_NEW_FOR", "1 minute"),
   /** The same for someone's sorties, which change in another app. */
   sortiesNewFor: Settings.span("VITE_SORTIES_NEW_FOR", "5 seconds"),
+  /** Whether Reiya may use another app, which its server says. */
+  accessWithin: Settings.span("VITE_ACCESS_WITHIN", "20 seconds"),
   /** What an assistant hears of when it does not say how much. */
   usualCards: Settings.size("VITE_ASSISTANT_CARDS", 30),
 });

@@ -11,6 +11,9 @@ export const usualAbout: Duration.Input = "5 seconds";
  */
 export const usualInvitations: Duration.Input = "3 seconds";
 
+/** How long it waits for a sortie. Sorties asks another app what it is about. */
+export const usualPlans: Duration.Input = "15 seconds";
+
 /** How long an app waits for Sorties while it sends files. */
 export interface FilesPatience {
   readonly list: Duration.Input;

@@ -69,6 +69,23 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Plan a sortie while you export",
+        text: "On no sortie yet? Press Export, then A sortie, and give one a title there. Your photos can go to it at once.",
+      },
+      fr: {
+        title: "Organisez une sortie pendant l'export",
+        text: "Pas encore de sortie ? Appuyez sur Exporter, puis sur Une sortie, et donnez-lui un titre sur place. Vos photos peuvent y partir aussitôt.",
+      },
+      ja: {
+        title: "書き出しながら予定を立てる",
+        text: "参加している予定がなくても、書き出しの画面で予定を選ぶときにタイトルを入れるだけで作れます。写真もすぐに送れます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Send photos with a link, without leaving Fade",
         text: "Choose photos and press Export, then A Transfert link. Write who gets it, or press Get a link and copy it. Your photos stay open. The first time, press Connect Transfert.",
       },
