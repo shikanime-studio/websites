@@ -333,8 +333,8 @@ Press **Pick** again to drag the photo as before.
 Scopes measure the colors of the photo with its edits, so you don't need to
 trust your eyes or your screen. They are tabs over the tools: press **Levels**,
 **Waveform**, **Parade** or **Vectorscope**. To see two at once, and larger,
-press **Workspaces** in the header, then **New** and **Color**. To choose a
-scope, see the [list of scopes](./reference.md#scopes).
+press **Workspaces** in the header and choose **Color**. To choose a scope, see
+the [list of scopes](./reference.md#scopes).
 
 ![The workspace for color, with the vectorscope and the waveform beside the tools.](./images/scopes.webp)
 

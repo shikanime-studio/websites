@@ -1,24 +1,19 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
-import { placesAtom } from "../../lib/plugins/plugin-atoms";
 import { startsAtom } from "../../lib/workspace/layout-atoms";
-import { placeAt } from "../../lib/workspace/workspaces";
-import { useRoomFor } from "../workspace/useRoomFor";
+import { usePanels } from "../workspace/usePanels";
 import { useDesks } from "./useDesks";
 
-/** The ways to open the same photos again that the window has room for. */
+/** The ways to start a workspace that the window has room for. */
 export function useStarts() {
   const t = useWords();
-  const hasRoomFor = useRoomFor();
-  const { start, current } = useDesks();
-  const places = useAtomValue(placesAtom);
-  const all = useAtomValue(startsAtom);
-  if (!current) return [];
-  const place = placeAt(current.at.workspace, places);
-  return (all[place] ?? [])
+  const { place, hasRoomFor } = usePanels();
+  const { start } = useDesks();
+  const starts = useAtomValue(startsAtom)[place] ?? [];
+  return starts
     .filter(({ startsIn }) => hasRoomFor(startsIn))
     .map((one) => ({
-      id: one.id,
+      ...{ id: one.id, grid: one.grid },
       name: typeof one.title === "string" ? t(one.title) : one.title.name,
       run: () => start(place, one),
     }));

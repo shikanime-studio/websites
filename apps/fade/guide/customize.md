@@ -53,28 +53,24 @@ A workspace is a project that is open, with its photo and its panels. Each
 project that you open gets one, and you come back to it as you left it. They stay
 on this device.
 
-Press **Workspaces** in the header to see all of them as they look, each with
-its name and what you do there. Press one to go to it. `Escape` goes back to
-where you were.
+Press **Workspaces** in the header to see all of them as pictures:
 
-- **Open another project:** press the empty one, **New**, and then **Open a
-  project**.
-- **Open the same photos again, with other panels:** press **New** and choose
-  one. **Simple** leaves only the photo and the tools open. **Choosing** is for
+- **Go to one:** press its picture.
+- **Open a project** beside them: press the empty one.
+- **Open the same photos again, with other panels:** press one of the drawings
+  below. **Simple** leaves only the photo and the tools open. **Choosing** is for
   going through a shoot, with the filter and **Info**. **Color** has two large
   scopes beside the tools, and **Export** has only what an export needs.
   **Fade's own** has the panels where they started. Only those your window has
   room for are there, with the layouts that you saved before.
 - **Name one:** press its name twice. Until then it is called after its project.
-- **Move one to a window of its own**, for a second screen: point at it and
-  press the small window. What you edit in one window shows in the other.
-- **Close one:** point at it and press the **×**. The photos and edits stay. With
-  more than twelve, the one you used the longest time ago closes by itself,
-  unless it has a name of yours.
+- **Move one to a window of its own**, for a second screen: press the small
+  window under it. What you edit in one window shows in the other.
+- **Close one:** press the **×** under it. The photos and edits stay. With more
+  than twelve, the one you used the longest time ago closes by itself, unless it
+  has a name of yours.
 
-After a refresh, a workspace shows only its photo until you go to it again.
-
-To go from one to another without that page, hold `Alt` and press `L`, as you
+To go from one to another without the window, hold `Alt` and press `L`, as you
 would go through open windows with `Alt`+`Tab`. Each press steps to the next one,
 and letting go of `Alt` takes it. One press goes back to the workspace you used
 before. `Escape` leaves everything as it is.

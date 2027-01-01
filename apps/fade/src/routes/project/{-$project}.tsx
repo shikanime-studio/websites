@@ -19,7 +19,6 @@ import { OpenedPhoto } from "../../components/workspace/OpenedPhoto";
 import { PanelArea } from "../../components/workspace/PanelArea";
 import { ToolBar } from "../../components/workspace/ToolBar";
 import { ToolSheet } from "../../components/workspace/ToolSheet";
-import { useCopyOnLeaving } from "../../hooks/desks/useCopyOnLeaving";
 import { useDeskInAddress } from "../../hooks/desks/useDeskInAddress";
 import { useCopyKeys } from "../../hooks/edits/useCopyKeys";
 import { useFilterInAddress } from "../../hooks/library/useFilterInAddress";
@@ -33,8 +32,6 @@ import { useAskedStep } from "../../hooks/workspace/useAskedStep";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { editorSearch } from "../../lib/address";
-import { currentDeskAtom } from "../../lib/desks/desk-atoms";
-import { DeskAttribute } from "../../lib/desks/desk-copies";
 import { watchEffects } from "../../lib/effects/slow-effects";
 import { tickedFilesAtom } from "../../lib/photos/chosen-atoms";
 import { ownViewers } from "../../lib/photos/own-viewers";
@@ -115,18 +112,13 @@ function GalleryContainer() {
   const isPhone = useIsPhone();
   const { place } = useWorkspace();
   useDeskInAddress();
-  const desk = useAtomValue(currentDeskAtom)?.id;
-  useCopyOnLeaving();
   useWhereOneIs();
   usePhotoInAddress();
   useFilterInAddress();
   useAskedStep();
 
   return (
-    <div
-      {...{ [DeskAttribute]: desk }}
-      className="work-area bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]"
-    >
+    <div className="work-area bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <ToolBar />
       <main className="flex min-h-0 flex-1 flex-col" id={PageId}>
         {isPhone ? <PhoneLayout /> : <PanelArea />}

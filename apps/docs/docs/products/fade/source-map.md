@@ -291,7 +291,6 @@ All paths are in
 | `src/lib/workspace/middle-address.ts` | whether all photos show or one, by the address. Pure |
 | `src/lib/desks/desk.ts` | what a workspace is, which one a project opens in, and which ones go. Pure |
 | `src/lib/desks/desk-atoms.ts` | all workspaces, the one in sight, and every way to change them |
-| `src/lib/desks/desk-copies.ts` | how each workspace looked when one was last there |
 | `src/lib/desks/kept-desks.ts` | the workspaces on this device, each under a key of its own |
 | `src/lib/desks/stepping.ts` | stepping through them with a held key. Pure |
 | `src/hooks/desks/useDeskInAddress.ts` | the workspace in the address |

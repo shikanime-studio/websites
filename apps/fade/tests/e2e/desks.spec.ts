@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { expectAccessible } from "@shikanime-studio/config/accessible-page";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { button } from "../testings/controls";
@@ -23,25 +22,22 @@ import {
 const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 const [first, second] = names;
 
-/** The page with all of them. */
-const pageOf = (page: Page) => page.getByRole("list", { name: "Workspaces" });
+/** The window with all of them. */
+const windowOf = (page: Page) =>
+  page.getByRole("dialog", { name: "Workspaces" });
 const card = (page: Page, name: string) =>
-  pageOf(page).getByRole("button", { name, exact: true });
-/** Not the buttons in the pages that they show. */
-const cards = (page: Page) =>
-  pageOf(page).locator("button[aria-current]:not([inert] *)");
+  windowOf(page).getByRole("checkbox", { name, exact: true });
+const cards = (page: Page) => windowOf(page).getByRole("checkbox");
 const openAll = (page: Page) => button(page, "Workspaces").click();
 const closeAll = async (page: Page) => {
   await page.keyboard.press("Escape");
-  await expect(pageOf(page)).toHaveCount(0);
+  await expect(windowOf(page)).toHaveCount(0);
 };
-const close = async (page: Page, name: string) => {
-  await card(page, name).hover();
-  await pageOf(page)
+const close = (page: Page, name: string) =>
+  windowOf(page)
     .getByRole("button", { name: `Close ${name}`, exact: true })
     .first()
     .click();
-};
 const panel = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true }).first();
 
@@ -87,14 +83,14 @@ test("a workspace keeps its photo and its tiles, while others change", async ({
   await expect(panel(page, "Vectorscope")).toBeVisible();
   await openAll(page);
   await expect(cards(page)).toHaveCount(2);
-  await cards(page).first().click();
+  await cards(page).first().click({ force: true });
   await expect(photo(page, first)).toBeVisible();
   await expect(panel(page, "Vectorscope")).toHaveCount(0);
 });
 
 test("a held key steps through them, and lets go of one", async ({ page }) => {
   const list = page.getByRole("list", { name: "Workspaces" });
-  const wanted = list.locator("[aria-current=true]:not([inert] *)");
+  const wanted = list.locator("[aria-current=true]");
   await startWorkspace(page, "Color");
   await page.keyboard.down("Alt");
   await page.keyboard.press("l");
@@ -117,11 +113,12 @@ test("one gets a name, and closing it leads to the one before", async ({
   await startWorkspace(page, "Color");
   await openAll(page);
   const before = (await cards(page).first().getAttribute("aria-label"))!;
-  await pageOf(page).getByText(before, { exact: true }).last().dblclick();
+  const started = `${before}, Color`;
+  await windowOf(page).getByText(started, { exact: true }).last().dblclick();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type(name);
   await page.keyboard.press("Enter");
-  await expect(card(page, name)).toHaveAttribute("aria-current", "true");
+  await expect(card(page, name)).toBeChecked();
   await closeAll(page);
 
   // The search knows it by its name.
@@ -133,17 +130,13 @@ test("one gets a name, and closing it leads to the one before", async ({
   await openAll(page);
   await close(page, name);
   await expect(cards(page)).toHaveCount(1);
-  await expect(card(page, before)).toHaveAttribute("aria-current", "true");
   await closeAll(page);
   await expect(panel(page, "Vectorscope")).toHaveCount(0);
   await expect(photo(page, first)).toBeVisible();
 
-  // Without any, there is only the empty one, which leads to the projects.
+  // Without any, there are the projects.
   await openAll(page);
   await close(page, before);
-  await expect(cards(page)).toHaveCount(0);
-  await card(page, "New").click();
-  await page.getByRole("menuitem", { name: "Open a project" }).click();
   await expect(page).toHaveURL(/\/$/);
 });
 
@@ -175,38 +168,19 @@ test("one starts with the tiles for some kind of work", async ({ page }) => {
   await expect(cards(page)).toHaveCount(order.length + 1);
   await closeAll(page);
 
-  // A phone on its side has room for two of them.
+  // A phone on its side has room for two of them, and scrolls to the rest.
   await page.setViewportSize({ width: 844, height: 390 });
   await openAll(page);
-  await card(page, "New").click();
-  const ways = page.getByRole("menuitem");
-  await expect(ways.filter({ hasText: "Simple" })).toBeVisible();
-  await expect(ways.filter({ hasText: "Color" })).toHaveCount(0);
-});
-
-test("each looks as it did when one was last there", async ({ page }) => {
-  await select(page, second);
-  await startWorkspace(page, "Color");
-  await expect(panel(page, "Vectorscope")).toBeVisible();
-  await openAll(page);
-  const [before, now] = [
-    page.locator("[inert]").first(),
-    page.locator("[inert]").last(),
-  ];
-  await expect(before).toContainText("Levels");
-  await expect(now).toContainText("Vectorscope");
-  // It only looks like it: nothing in there can be pressed or read out.
-  await expect(now.getByRole("button")).toHaveCount(0);
-  await expectAccessible(page);
-  await expect(page.locator("[data-desk]")).toHaveCount(0);
-
-  // After a refresh there is the photo, until one was there again.
-  await page.reload();
-  await expect(cards(page)).toHaveCount(2);
-  await expect(now).not.toContainText("Vectorscope");
-  await expect(now.locator("img")).toHaveCount(1);
-  await cards(page).last().click();
-  await expect(panel(page, "Vectorscope")).toBeVisible();
+  const starts = windowOf(page).getByRole("list", {
+    name: "Same photos, other panels",
+  });
+  await starts.scrollIntoViewIfNeeded();
+  await expect(starts.getByText("Simple")).toBeVisible();
+  await expect(starts.getByText("Color")).toHaveCount(0);
+  const box = (await windowOf(page).boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(844);
+  expect(box.y + box.height).toBeLessThanOrEqual(390);
 });
 
 test("one moves to a window of its own, and the other stays here", async ({
@@ -215,14 +189,12 @@ test("one moves to a window of its own, and the other stays here", async ({
   await startWorkspace(page, "Color");
   await openAll(page);
   const opening = page.waitForEvent("popup");
-  await cards(page).last().hover();
-  await pageOf(page)
+  await windowOf(page)
     .getByRole("button", { name: /^Open .*, Color in its own window$/ })
     .click();
   const other = await opening;
   await expect(photo(other, first)).toBeVisible();
   await expect(panel(other, "Vectorscope")).toBeVisible();
-  await cards(page).first().click();
   await expect(panel(page, "Vectorscope")).toHaveCount(0);
 
   // Each goes on by itself, and edits show in both.

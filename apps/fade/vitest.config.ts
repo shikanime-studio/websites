@@ -22,7 +22,6 @@ export default defineConfig({
       "src/lib/ask/sign-in.spec.ts",
       "src/lib/compatibility/checks.spec.ts",
       "src/lib/desks/desk-atoms.spec.ts",
-      "src/lib/desks/desk-copies.spec.ts",
       "src/lib/details/write-details.spec.ts",
       "src/lib/edits/edit-session.spec.ts",
       "src/lib/effects/slow-effects.spec.ts",

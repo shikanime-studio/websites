@@ -3,7 +3,6 @@ import { useAtom } from "@effect/atom-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { make } from "effect/reactivity/Atom";
 import { useEffect } from "react";
-import { copyInSight } from "../../lib/desks/desk-copies";
 import { stepOn } from "../../lib/desks/stepping";
 import { isOverNothing } from "../../lib/shortcuts/among-photos";
 import { shortcuts } from "../../lib/shortcuts/shortcuts";
@@ -24,7 +23,6 @@ export function useDeskSwitch() {
     (event) => {
       // Held down, it would run through them.
       if (event.repeat) return;
-      if (!switching) copyInSight();
       const ids = lastUsed.map(({ desk }) => desk.id);
       turn(stepOn(switching ?? { ids, at: 0 }));
     },

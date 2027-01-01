@@ -281,11 +281,12 @@ export async function enter(page: Page, workspace: Workspace) {
 /** Opens the same photos in one more workspace, with the tiles like this. */
 export async function startWorkspace(page: Page, name: string) {
   await page.getByRole("button", { name: "Workspaces", exact: true }).click();
-  await page.getByRole("button", { name: "New", exact: true }).click();
-  await page.getByRole("menuitem", { name, exact: true }).click();
-  // The pages of the others, small, have panels too.
-  const panels = page.locator("[data-panel]:not([inert] *)");
-  await expect(panels.first()).toBeVisible();
+  const list = page.getByRole("dialog", { name: "Workspaces" });
+  await list
+    .getByRole("list", { name: "Same photos, other panels" })
+    .getByText(name, { exact: true })
+    .click();
+  await expect(list).toHaveCount(0);
 }
 
 /** What a phone shows of the photo and the project, under those of Library. */

@@ -225,23 +225,23 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Keep several projects open, each in its workspace",
-        text: "Each project that you open keeps its photo and its panels. Press Workspaces in the header to see all of them as they look. New opens another project there, or the same photos with other panels. Hold Alt and press L to go from one to the next, and let go to take it. One can have a window of its own, for a second screen. On a phone, they are over your projects. Layouts that you saved are there too.",
+        text: "Each project that you open keeps its photo and its panels. Press Workspaces in the header to see all of them, or to open the same photos again with other panels. Hold Alt and press L to go from one to the next, and let go to take it. One can have a window of its own, for a second screen. On a phone, they are over your projects. Layouts that you saved are there too.",
       },
       fr: {
         title: "Gardez plusieurs projets ouverts, chacun dans son espace",
-        text: "Chaque projet ouvert garde sa photo et ses panneaux. Appuyez sur Espaces de travail dans l'en-tête pour les voir tous tels qu'ils sont. Nouveau y ouvre un autre projet, ou les mêmes photos avec d'autres panneaux. Maintenez Alt et appuyez sur L pour passer de l'un à l'autre, puis relâchez. L'un d'eux peut avoir sa propre fenêtre, pour un second écran. Sur un téléphone, ils sont au-dessus de vos projets. Vos dispositions enregistrées y sont aussi.",
+        text: "Chaque projet ouvert garde sa photo et ses panneaux. Appuyez sur Espaces de travail dans l'en-tête pour les voir tous, ou pour ouvrir les mêmes photos avec d'autres panneaux. Maintenez Alt et appuyez sur L pour passer de l'un à l'autre, puis relâchez. L'un d'eux peut avoir sa propre fenêtre, pour un second écran. Sur un téléphone, ils sont au-dessus de vos projets. Vos dispositions enregistrées y sont aussi.",
       },
       ja: {
         title: "複数のプロジェクトを、それぞれのワークスペースで",
-        text: "開いたプロジェクトごとに、写真とパネルの配置が残ります。ヘッダーの「ワークスペース」を押すと、そのままの見た目で一覧が開きます。「新規」から別のプロジェクトや、同じ写真を別のパネル配置で開けます。Alt を押したまま L を押すと順に移り、離すと決定します。2 台目の画面用に、別ウィンドウで開くこともできます。スマートフォンではプロジェクトの上に並びます。保存したレイアウトもそこにあります。",
+        text: "開いたプロジェクトごとに、写真とパネルの配置が残ります。ヘッダーの「ワークスペース」を押すと一覧が開き、同じ写真を別のパネル配置で開くこともできます。Alt を押したまま L を押すと順に移り、離すと決定します。2 台目の画面用に、別ウィンドウで開くこともできます。スマートフォンではプロジェクトの上に並びます。保存したレイアウトもそこにあります。",
       },
     },
     picture: {
       src: workspaces,
       alt: {
-        en: "Three workspaces as they look, side by side, and an empty one",
-        fr: "Trois espaces de travail tels qu'ils sont, côte à côte, et un vide",
-        ja: "そのままの見た目で並ぶ 3 つのワークスペースと、空のもの 1 つ",
+        en: "Three workspaces as small pictures with their photos, and under them the other panels to start with",
+        fr: "Trois espaces de travail en petites images avec leurs photos, et dessous les autres panneaux pour commencer",
+        ja: "写真入りの小さな図で並ぶ 3 つのワークスペースと、その下の別のパネル配置",
       },
     },
   },

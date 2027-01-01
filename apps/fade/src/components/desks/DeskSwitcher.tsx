@@ -1,8 +1,10 @@
 import type { NamedDesk } from "../../hooks/desks/useDesks";
 import { Text } from "@astryxdesign/core/Text";
 import { useDeskSwitch } from "../../hooks/desks/useDeskSwitch";
+import { useTilesOf } from "../../hooks/desks/useTilesOf";
 import { useWords } from "../../i18n/messages";
-import { DeskView } from "./DeskView";
+import { DeskPhoto } from "./DeskPhoto";
+import { DeskPicture } from "./DeskPicture";
 
 /** The workspaces while the key to step through them is held. */
 export function DeskSwitcher() {
@@ -41,12 +43,15 @@ function Step({
   named: NamedDesk;
   isWanted: boolean;
 }) {
+  const tilesOf = useTilesOf();
   return (
     <li
       aria-current={isWanted}
-      className="aria-current:border-accent-bg flex w-64 flex-col gap-1 border-2 border-transparent p-2"
+      className="aria-current:border-accent-bg flex w-40 flex-col gap-1 border-2 border-transparent p-2"
     >
-      <DeskView desk={desk} />
+      <DeskPicture grid={tilesOf(desk)}>
+        <DeskPhoto desk={desk} />
+      </DeskPicture>
       <span className="truncate text-center">
         <Text type="label">{name}</Text>
       </span>

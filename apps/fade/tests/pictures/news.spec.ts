@@ -320,7 +320,7 @@ test("one photo opened in place, and the workspaces", async ({ page }) => {
   await select(page, "_DSC0466.JPG");
   await settled(page, "_DSC0466.JPG");
   await button(page, "Workspaces").click();
-  await expect(page.getByRole("list", { name: "Workspaces" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Workspaces" })).toBeVisible();
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "workspaces");
 });
