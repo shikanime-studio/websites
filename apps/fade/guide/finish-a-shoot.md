@@ -47,6 +47,10 @@ If the light changed in between, let Fade
 [match the colors](./edit-several-photos.md#match-the-colors-of-photos) to your
 best photo.
 
+If they should all have the same shape, let Fade
+[crop them](./edit-several-photos.md#crop-many-photos-at-once). It also
+straightens those that lean.
+
 ## Give the best ones more time
 
 Open each of your favorites by itself: [crop

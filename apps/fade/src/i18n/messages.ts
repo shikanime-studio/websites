@@ -687,6 +687,23 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Matched # photo} other {Matched # photos}}",
     "match.doneSome":
       "{count, plural, one {Matched # photo} other {Matched # photos}}. {failed, plural, one {# photo} other {# photos}} could not be matched",
+    autocrop: "Automatic crop",
+    "autocrop.close": "How close",
+    "autocrop.all": "As much as fits",
+    "autocrop.body": "The whole person",
+    "autocrop.half": "Down to the waist",
+    "autocrop.face": "The face",
+    "autocrop.straighten": "Straighten too",
+    "autocrop.do":
+      "{count, plural, =0 {Crop photos} one {Crop automatically} other {Crop # photos}}",
+    "autocrop.stop": "Stop cropping",
+    "autocrop.cropping": "Cropping photo {at} of {of}",
+    "autocrop.result": "Crop result",
+    "autocrop.failed": "The photos could not be cropped.",
+    "autocrop.done":
+      "{count, plural, one {Cropped # photo} other {Cropped # photos}}",
+    "autocrop.doneSome":
+      "{count, plural, one {Cropped # photo} other {Cropped # photos}}. {failed, plural, one {# photo} other {# photos}} could not be cropped",
     copy: "Copy edits",
     "copy.title": "Copy to other photos",
     "copy.short": "Copy",
@@ -2110,6 +2127,23 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo harmonisée} other {# photos harmonisées}}",
     "match.doneSome":
       "{count, plural, one {# photo harmonisée} other {# photos harmonisées}}. {failed, plural, one {# photo n'a pas pu l'être} other {# photos n'ont pas pu l'être}}",
+    autocrop: "Recadrage automatique",
+    "autocrop.close": "Cadrage",
+    "autocrop.all": "Le plus large possible",
+    "autocrop.body": "La personne entière",
+    "autocrop.half": "Jusqu'à la taille",
+    "autocrop.face": "Le visage",
+    "autocrop.straighten": "Redresser aussi",
+    "autocrop.do":
+      "{count, plural, =0 {Recadrer des photos} one {Recadrer automatiquement} other {Recadrer # photos}}",
+    "autocrop.stop": "Arrêter le recadrage",
+    "autocrop.cropping": "Recadrage de la photo {at} sur {of}",
+    "autocrop.result": "Résultat du recadrage",
+    "autocrop.failed": "Les photos n'ont pas pu être recadrées.",
+    "autocrop.done":
+      "{count, plural, one {# photo recadrée} other {# photos recadrées}}",
+    "autocrop.doneSome":
+      "{count, plural, one {# photo recadrée} other {# photos recadrées}}. {failed, plural, one {# photo n'a pas pu être recadrée} other {# photos n'ont pas pu être recadrées}}",
     copy: "Copier les retouches",
     "copy.title": "Copier sur d'autres photos",
     "copy.short": "Copier",
@@ -3520,6 +3554,22 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "match.done": "写真{count}枚の色を合わせました",
     "match.doneSome":
       "写真{count}枚の色を合わせました。{failed}枚は合わせられませんでした",
+    autocrop: "自動トリミング",
+    "autocrop.close": "人物の大きさ",
+    "autocrop.all": "できるだけ広く",
+    "autocrop.body": "全身",
+    "autocrop.half": "腰から上",
+    "autocrop.face": "顔",
+    "autocrop.straighten": "傾きも直す",
+    "autocrop.do":
+      "{count, plural, =0 {トリミング} one {自動でトリミング} other {写真#枚をトリミング}}",
+    "autocrop.stop": "停止",
+    "autocrop.cropping": "{of}枚中{at}枚目をトリミング中",
+    "autocrop.result": "トリミングの結果",
+    "autocrop.failed": "トリミングできませんでした。",
+    "autocrop.done": "写真{count}枚をトリミングしました",
+    "autocrop.doneSome":
+      "写真{count}枚をトリミングしました。{failed}枚はできませんでした",
     copy: "編集をコピー",
     "copy.title": "ほかの写真にコピー",
     "copy.short": "コピー",

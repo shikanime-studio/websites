@@ -6,11 +6,13 @@ import { expect, test } from "@playwright/test";
 import { number, save, shoot } from "@shikanime-studio/config/pictures";
 import sharp from "sharp";
 import { takeModel } from "../testings/browser-model";
+import { drawnBodies } from "../testings/drawn-body";
 import { drawnPicture } from "../testings/drawn-pictures";
 import { FakeDrive } from "../testings/drive";
 import {
   addStep,
   changeStep,
+  choose,
   enter,
   fixture,
   groupTab,
@@ -24,6 +26,7 @@ import {
   slider,
   unopened,
 } from "../testings/folder";
+import { leaning } from "../testings/leaning";
 import { playSignIn } from "../testings/provider";
 import { FakeStudio } from "../testings/studio";
 import { takenAt } from "../testings/taken-at";
@@ -397,6 +400,37 @@ test("retouching people", async ({ page }) => {
     page.getByRole("menu").last(),
     panel(page, "Steps"),
   ]);
+});
+
+test("a crop that Fade finds", async ({ page }) => {
+  // Someone who is nobody, at a side of a wide photo of a wall with panels.
+  const people = await drawnBodies(page);
+  const alone = await sharp(people.bytes)
+    .extract({ ...{ left: 90, top: 0 }, ...{ width: 480, height: 900 } })
+    .extend({
+      ...{ left: 180, right: 1060, top: 200, bottom: 150 },
+      extendWith: "copy",
+    })
+    .toBuffer();
+  const panels = [130, 620, 1110, 1600]
+    .map((x) => `<path d="M${x} 0V972" stroke="#8d979d" stroke-width="5"/>`)
+    .join("");
+  const wall = Buffer.from(`<svg width="1720" height="1250">${panels}</svg>`);
+  const bytes = await sharp(alone)
+    .composite([{ input: wall }])
+    .toBuffer();
+  const photo = await leaning({ name: people.name, bytes }, "lean.jpg", 4);
+  await openFolder(page, [photo]);
+  await settled(page, photo.name);
+  const before = await drawn(page, photo.name);
+  await enter(page, "Frame");
+  await choose(page, "Shape", "4:5");
+  await choose(page, "How close", "The whole person");
+  await button(page, "Crop automatically").click();
+  await expect(page.getByText("Cropped 1 photo")).toBeVisible();
+  await enter(page, "Color");
+  await settled(page, photo.name);
+  await saveBeside("autocrop", [before, await drawn(page, photo.name)]);
 });
 
 test("a part to fill", async ({ context, page }) => {

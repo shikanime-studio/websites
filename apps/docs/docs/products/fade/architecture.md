@@ -450,6 +450,9 @@ there.
   nearest that waits is next, so photos that were scrolled past are skipped.
 - Three photos are decoded at once. While it is decoded, one of 45 megapixels
   takes 180 MB, and all of a folder at once would crash the tab.
+- A thumbnail is cropped as its photo is (`src/lib/crop/stored-crop-atoms.ts`),
+  on a canvas without the GPU, and made again when that changes. Other edits
+  don't show in it: each would need the whole photo on the graphics card.
 - Thumbnails stay for five minutes after they leave the screen.
 - The photo in the middle waits for none of them.
 - A file is told by the ending of its name. Only one without a known ending is
@@ -810,6 +813,24 @@ browser as a mark on the first photo of a scene: it starts one or it doesn't, an
 what the scene is called. The mark goes by the name of the photo and when it was
 taken, because the size and the date of a file change when stars are written
 into it.
+
+## Cropping by itself
+
+`src/lib/crop/autocrop-atoms.ts` crops the chosen photos one after the other, as
+one change that is taken back at once. For each photo:
+
+1. The people plugin finds the parts of people and their faces. Without the
+   plugin, a photo is only straightened and cut to its shape around its middle.
+2. `tilt.ts` runs in the web worker that also checks photos. It gathers long
+   edges that are nearly upright or level, and says by how much they lean.
+   People are left out of it, because they lean on purpose. With too few lines
+   it says nothing, and the angle stays.
+3. `frame-people.ts` turns the people with the photo, and puts the smallest frame
+   of the wanted shape around them. Who is much smaller than the largest person
+   isn't counted. When not all faces fit, the largest person decides.
+
+The result is an ordinary crop. All limits are in `src/lib/policy.ts`, and none
+were set by a real shoot yet.
 
 ## A TIFF beside each photo
 

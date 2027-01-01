@@ -1,5 +1,6 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
+import autocrop from "../../guide/images/autocrop.webp";
 import cosplay from "../../guide/images/cosplay.webp";
 import editing from "../../guide/images/editing.webp";
 import exporting from "../../guide/images/export.webp";
@@ -43,6 +44,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Crop a whole shoot at once",
+        text: "Choose photos, and in Edit look under Crop for Automatic crop. Fade straightens each one and crops it to the people in it: the whole person, down to the waist, or the face.",
+      },
+      fr: {
+        title: "Recadrez toute une séance d'un coup",
+        text: "Choisissez des photos, puis, dans la retouche, cherchez Recadrage automatique sous Recadrer. Fade redresse chacune d'elles et la recadre sur les personnes : en entier, jusqu'à la taille ou le visage.",
+      },
+      ja: {
+        title: "撮影した写真をまとめてトリミング",
+        text: "写真を選び、編集画面の切り抜きにある「自動トリミング」を使います。一枚ずつ傾きを直し、人物に合わせて切り抜きます。全身、腰から上、顔から選べます。",
+      },
+    },
+    picture: {
+      src: autocrop,
+      alt: {
+        en: "A leaning photo of someone at its side, and the same photo upright and cropped to them",
+        fr: "Une photo penchée avec une personne sur le côté, et la même photo redressée et recadrée sur elle",
+        ja: "端に人がいる傾いた写真と、傾きを直してその人に合わせて切り抜いた同じ写真",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

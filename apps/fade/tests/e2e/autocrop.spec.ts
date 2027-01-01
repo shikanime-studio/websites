@@ -1,0 +1,88 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { button } from "../testings/controls";
+import {
+  choose,
+  enter,
+  fixture,
+  openFolder,
+  openOnPhone,
+  photo,
+  slider,
+} from "../testings/folder";
+import { leaning } from "../testings/leaning";
+
+/** Photos that are straightened and cropped by what is in them. */
+
+/** Two people before a wall with upright lines, in a wide photo. */
+const two = fixture("two-people.jpg");
+const plain = fixture("_DSC0455.JPG");
+
+const section = (page: Page) =>
+  page.getByRole("status", { name: "Crop result" });
+const angle = async (page: Page) =>
+  Number(await slider(page, "Straighten").getAttribute("aria-valuenow"));
+/** What the crop leaves, as it is written over the sliders. */
+async function shape(page: Page) {
+  const text = await page
+    .getByText(/^\d+ × \d+$/)
+    .first()
+    .textContent();
+  const [width = 0, height = 0] = text!.split(" × ").map(Number);
+  return width / height;
+}
+
+test("chosen photos are straightened and cropped, each in its own way", async ({
+  page,
+}) => {
+  // In the order of their names: the first one is on screen.
+  await openFolder(page, [
+    plain,
+    await leaning(two, "left.jpg", -4),
+    await leaning(two, "right.jpg", 3),
+  ]);
+  await enter(page, "Library");
+  await page.keyboard.press("Control+a");
+  await enter(page, "Frame");
+  await choose(page, "Shape", "4:5");
+  await button(page, "Crop 3 photos").click();
+  await expect(section(page)).toHaveText("Cropped 3 photos", {
+    timeout: 120_000,
+  });
+  // The row of photos shows what is left of each.
+  const small = page.getByRole("img", { name: "left.jpg" });
+  const ratio = () =>
+    small.evaluate((image) =>
+      image instanceof HTMLImageElement
+        ? image.naturalWidth / image.naturalHeight
+        : 0,
+    );
+  await expect.poll(ratio).toBeCloseTo(4 / 5, 1);
+
+  const straightened = { "left.jpg": 4, "_DSC0455.JPG": 0, "right.jpg": -3 };
+  for (const [name, turned] of Object.entries(straightened)) {
+    await page.getByRole("button", { name: `Select ${name}` }).click();
+    await expect(photo(page, name)).toBeVisible();
+    await expect.poll(() => shape(page)).toBeCloseTo(4 / 5, 1);
+    await expect
+      .poll(async () => Math.abs((await angle(page)) - turned))
+      .toBeLessThan(1);
+  }
+});
+
+test.describe("on a phone", () => {
+  test.use({
+    viewport: { width: 360, height: 740 },
+    ...{ hasTouch: true, isMobile: true },
+  });
+
+  test("the photo on screen is cropped to its people", async ({ page }) => {
+    await openFolder(page, [two]);
+    await openOnPhone(page, "Frame");
+    await choose(page, "How close", "The whole person");
+    await button(page, "Crop automatically").tap();
+    await expect(section(page)).toHaveText("Cropped 1 photo", {
+      timeout: 120_000,
+    });
+  });
+});

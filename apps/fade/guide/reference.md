@@ -14,7 +14,7 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 
 | Tool                                  | Group   | What it does                                                                                                                     |
 | ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Crop                                  | Frame   | sides, shape, straightening, quarter turns, mirroring                                                                            |
+| Crop                                  | Frame   | sides, shape, straightening, quarter turns, mirroring, and [a crop that Fade finds](./edit-several-photos.md#crop-many-photos-at-once)                                                                            |
 | Lens                                  | Frame   | distortion, dark corners and color fringes, from the RAW file's own data                                                         |
 | Retouch                               | Frame   | heals spots, finds [blemishes](./retouch-people.md#cover-blemishes-and-lint), copies another place over them, or removes [objects](./edit-photos.md#remove-an-object) and [people in the background](./retouch-people.md#remove-people-in-the-background) |
 | Shape                                 | Frame   | [pushes, enlarges or shrinks](./edit-photos.md#change-a-shape-by-hand) what a stroke goes over                            |

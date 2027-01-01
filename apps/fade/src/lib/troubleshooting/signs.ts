@@ -16,6 +16,7 @@ const Told = {
   "Could not change a photo": "change",
   "Could not change the chosen photos": "change",
   "Could not check a photo": "find",
+  "Could not crop a photo": "change",
   "Could not draw for the assistant": "draw",
   "Could not draw the photo": "draw",
   "Could not draw the photo up close": "draw",

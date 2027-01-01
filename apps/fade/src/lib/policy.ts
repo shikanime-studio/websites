@@ -126,6 +126,8 @@ const edgePolicy = Config.all({
   spots: Settings.size("VITE_SPOTS_EDGE", 3072),
   /** Large enough to tell colors apart, and small to even out noise. */
   colors: Settings.size("VITE_COLORS_EDGE", 1024),
+  /** Enough to see along which lines walls and horizons go. */
+  lines: Settings.size("VITE_LINES_EDGE", 640),
   /** Light is the same in a small picture, and it is drawn many times. */
   light: Settings.size("VITE_LIGHT_EDGE", 128),
 });
@@ -221,6 +223,23 @@ const scenesPolicy = Config.all({
   brightness: Settings.share("VITE_SCENE_SAME_LIGHT", 0.25),
 });
 
+/** How photos are straightened and cropped by themselves. */
+const autocropPolicy = Config.all({
+  /** In degrees. Who leans the camera further does it on purpose. */
+  mostTilt: Settings.amount("VITE_CROP_MOST_TILT", 8),
+  /** The shortest line that says so, as a part of the longest side. */
+  shortestLine: Settings.share("VITE_CROP_SHORTEST_LINE", 0.06),
+  /** How much has to speak for it: one line across the photo is 1. */
+  leastLines: Settings.share("VITE_CROP_LEAST_LINES", 0.2),
+  /** Who is smaller than so much of the largest person only walks by. */
+  leastPerson: Settings.share("VITE_CROP_LEAST_PERSON", 0.25),
+  /** Around people, as a part of the longer side of what they take. */
+  air: Settings.share("VITE_CROP_AIR", 0.06),
+  /** What is left of each side at least, or too few pixels would be. */
+  leastSide: Settings.share("VITE_CROP_LEAST_SIDE", 0.25),
+});
+export type AutocropPolicy = Config.Success<typeof autocropPolicy>;
+
 /** What the assistant in the page may do for one ask. */
 const askPolicy = Config.all({
   /** Longest side of a picture that people add, in pixels. */
@@ -252,6 +271,7 @@ export const pagePolicy = Config.all({
   effort: effortPolicy,
   record: recordPolicy,
   scenes: scenesPolicy,
+  autocrop: autocropPolicy,
   fill: fillPolicy,
   ask: askPolicy,
 });

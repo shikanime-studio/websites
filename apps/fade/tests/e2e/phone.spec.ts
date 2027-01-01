@@ -348,7 +348,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       "Copy edits": "Paste the crop",
     },
     Frame: {
-      Crop: "Straighten",
+      Crop: "How close",
       Lens: "Distortion",
       Heal: "Spot size",
       Shape: "Ring size",

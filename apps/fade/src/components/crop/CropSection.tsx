@@ -15,6 +15,7 @@ import { activeEditsAtom, editActionAtom } from "../../lib/edits/edits-atoms";
 import { toolIcon } from "../../lib/icons";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { Slider } from "../controls/Slider";
+import { AutocropGroup } from "./AutocropGroup";
 import { CropButtons } from "./CropButtons";
 import { CropShape } from "./CropShape";
 import { CropSides } from "./CropSides";
@@ -82,6 +83,7 @@ export function CropSection() {
             change(uncropped);
           }}
         />
+        <AutocropGroup />
       </div>
     </CollapsibleSection>
   );
