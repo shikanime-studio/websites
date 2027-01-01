@@ -450,6 +450,9 @@ there.
   nearest that waits is next, so photos that were scrolled past are skipped.
 - Three photos are decoded at once. While it is decoded, one of 45 megapixels
   takes 180 MB, and all of a folder at once would crash the tab.
+- A photo with edits is then drawn with them, over its thumbnail, and again each
+  time they are saved. That waits in a line of its own, one photo at a time, as
+  each is on the graphics card for it.
 - Thumbnails stay for five minutes after they leave the screen.
 - The photo in the middle waits for none of them.
 - A file is told by the ending of its name. Only one without a known ending is
@@ -1101,12 +1104,13 @@ flowchart LR
   and tools that there are. Those of the person are in `localStorage`. The model
   knows their names and when to use them, and reads one with `use_skill`. The
   model of the browser has no room for them.
-- **What it makes.** With `make_effect`, `make_module` and `make_skill` a model at
-  a provider makes what Fade lacks. An effect is compiled in the seal and drawn once, as one
-  that a person writes, and its mistakes go back to the model. What works is only
-  an offer (`offers.ts`) with a picture in the chat. No tool can keep it: that is
-  `keepOfferAtom`, which only the button calls. It then adds the effect, marked
-  with `madeBy`, and edits the photo with it as one more version.
+- **What it makes.** With `make_effect`, `make_module` and `make_skill` a model
+  at a provider makes what Fade lacks. An effect is compiled in the seal and
+  drawn once, as one that a person writes, and its mistakes go back to the
+  model. What works is only an offer (`offers.ts`) with a picture in the chat.
+  No tool can keep it: that is `keepOfferAtom`, which only the button calls. It
+  then adds the effect, marked with `madeBy`, and edits the photo with it as one
+  more version.
 
 Both sides talk over ACP, in the page or to the worker. The harness can then move
 to a server without a change in Fade.

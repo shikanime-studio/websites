@@ -40,6 +40,7 @@ import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
+import smallPictures from "../../whats-new/images/small-pictures.webp";
 import sortie from "../../whats-new/images/sortie.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
@@ -67,6 +68,31 @@ export const changes: readonly Change[] = [
         en: "A panel beside the photo that wants to change it, with the buttons Always, Only this time and No",
         fr: "Un panneau à côté de la photo qui veut la modifier, avec les boutons pour l'autoriser ou non",
         ja: "写真を変えようとするパネルと、常に許可、今回だけ、許可しないのボタン",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "The small pictures show your edits",
+        text: "In the Library and in the row of photos, each photo now looks the way you edited it. So when you change several at once, you see it on all of them.",
+      },
+      fr: {
+        title: "Les vignettes montrent vos retouches",
+        text: "Dans la bibliothèque et dans la rangée de photos, chaque photo apparaît maintenant avec ses retouches. Quand vous en modifiez plusieurs à la fois, vous le voyez donc sur toutes.",
+      },
+      ja: {
+        title: "小さな写真にも編集を表示",
+        text: "ライブラリと写真の列で、どの写真も編集後の見た目で表示されます。何枚かをまとめて編集すると、すべての写真で変化がわかります。",
+      },
+    },
+    picture: {
+      src: smallPictures,
+      alt: {
+        en: "Three photos in the Library, two of them in black and white after an edit",
+        fr: "Trois photos dans la bibliothèque, dont deux en noir et blanc après une retouche",
+        ja: "ライブラリの 3 枚の写真。2 枚は編集で白黒になっている",
       },
     },
   },
