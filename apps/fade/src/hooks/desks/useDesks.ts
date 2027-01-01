@@ -44,7 +44,7 @@ function useNamed() {
 }
 
 const addressOf = ({ id, project, at }: Desk) => ({
-  ...{ to: "/project/{-$project}", params: { project } } as const,
+  ...({ to: "/project/{-$project}", params: { project } } as const),
   search: { ...at, desk: id },
 });
 
