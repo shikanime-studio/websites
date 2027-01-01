@@ -103,6 +103,30 @@
                       "properties": {
                         "_tag": {
                           "type": "string",
+                          "enum": ["namePoint"]
+                        },
+                        "layer": {
+                          "type": "string"
+                        },
+                        "module": {
+                          "type": "string"
+                        },
+                        "param": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string",
+                          "maxLength": 40
+                        }
+                      },
+                      "required": ["_tag", "layer", "module", "param", "name"],
+                      "additionalProperties": true
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "_tag": {
+                          "type": "string",
                           "enum": ["crop"]
                         },
                         "patch": {
@@ -1499,6 +1523,30 @@
                         }
                       },
                       "required": ["_tag", "layer", "module", "param", "value"],
+                      "additionalProperties": true
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "_tag": {
+                          "type": "string",
+                          "enum": ["namePoint"]
+                        },
+                        "layer": {
+                          "type": "string"
+                        },
+                        "module": {
+                          "type": "string"
+                        },
+                        "param": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string",
+                          "maxLength": 40
+                        }
+                      },
+                      "required": ["_tag", "layer", "module", "param", "name"],
                       "additionalProperties": true
                     },
                     {
