@@ -16,26 +16,25 @@ starts with the edits it had.
 ## Create a project
 
 1. On the page of your projects, press **New project**.
-2. Give it a name. Without one, it's called after the folder.
-3. Add photos from one or more places:
-   - **Choose a folder**, in Chrome and Edge
-   - **Choose photos**, in any browser
-   - **Choose from drive**, once you
-     [connected a drive](./sync-drive.md)
-   - **Choose from another device**, for a folder
+2. Choose where the photos come from:
+   - **Folder**, in Chrome and Edge. Your photos stay where they are
+   - **Photos**, in any browser. Fade keeps copies in the browser
+   - **Drive**, once you [connected a drive](./sync-drive.md)
+   - **Another device**, for a folder
      [on your computer](./other-devices.md)
-   - **Connect a camera**, to have photos come [as you take
+   - **Camera**, to have photos come [as you take
      them](./connect-a-camera.md)
-4. Press **Create project**.
 
-![The window for a new project, with its name and the ways to add photos.](./images/new-project.webp)
+![The menu under New project, with the places that photos come from.](./images/new-project.webp)
 
-You stay on the page of your projects. The new one comes first, marked **New**
-until you open it.
+The project opens at once. It's called after the folder, or after the day of its
+first photo. You can [rename it](#rename-or-delete-a-project) at any time, and
+[add more photos](#add-photos) from other places.
 
-Fade always starts there. A refresh stays where you are, with the same project,
-photo and filter. Two tabs can each have a project of their own.
-They can also show the same photo: what you change in one shows in the other.
+Fade always starts on the page of your projects. A refresh stays where
+you are, with the same project, photo and filter. Two tabs can each have a
+project of their own. They can also show the same photo: what you change in one
+shows in the other.
 
 A project always opens with all its photos. The one you worked on last is in
 view. Press a photo to open it.
@@ -68,8 +67,9 @@ the edits they have in this project. When the project is
 2. Press the three dots in the bar, and then **New project of 5 photos**. The
    number is that of the photos you chose.
 
-The new project starts with a copy of their edits. You stay in the project
-you're in, and **Open** in the message takes you to the new one.
+The new project has the same name, and starts with a copy of their edits. You
+stay in the project you're in, and **Open** in the message takes you to the new
+one.
 
 ## Rename or delete a project
 
@@ -82,10 +82,10 @@ project goes for everyone.
 
 ## Work without folders
 
-Safari, Firefox and all browsers on the iPhone can't open a folder. Use **Choose
-photos** there. Fade copies the photos into the storage that your browser has
+Safari, Firefox and all browsers on the iPhone can't open a folder. Use
+**Photos** there. Fade copies the photos into the storage that your browser has
 for it, so they're still there on your next visit. They aren't sent anywhere,
-unless you sync them. In Chrome and Edge, **Choose photos** does the same.
+unless you sync them. In Chrome and Edge, **Photos** does the same.
 
 A folder on a computer with Chrome or Edge can also be opened in those browsers,
 [from the other device](./other-devices.md).

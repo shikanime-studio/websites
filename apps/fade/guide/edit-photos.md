@@ -149,6 +149,15 @@ The other gradients show as a dot in a ring. Click one to choose its step.
 A step for [some colors](#edit-only-some-colors) shows them in color, and the
 rest in gray. A step without a mask covers all of the photo, and shows nothing.
 
+### See only the photo
+
+To hide the shapes, the marks of healed spots and the red veil, press
+`Shift`+`O`, or press the shapes in the bar over the photo. Do it again to have
+them back. The edits stay as they are, and the sliders go on working.
+
+They also come back by themselves when you add a gradient or another mask, take
+**Heal spots**, or press the mask in the bar.
+
 ### Arrange steps
 
 - To remove the chosen step, press its bin. The first step always stays.

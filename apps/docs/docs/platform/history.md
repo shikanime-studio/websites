@@ -50,7 +50,7 @@ manager, and the studio and Skynek Evolution as partners. Its motto was "sweet
 hunters of the night". By October it was "Don't just win, dominate".
 
 The studio drew for others too: overlays for other streamers, and the banner of
-Cosplay Circle, a group on Facebook. It said コスプレを文化に, "make cosplay a
+Cosplay Circle, a group on Facebook. It said コスプレを文化に，"make cosplay a
 culture". Ten years later, cosplay became a large part of the studio.
 
 ## 2016: from player to coach

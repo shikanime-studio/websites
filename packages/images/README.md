@@ -410,8 +410,12 @@ with `NotesDamaged`. `smallTiff` makes a TIFF of a small picture, for notes on a
 photo that has no edits yet.
 
 `readDetails` reads what a photo says in words, and when and where it was taken
-(`codec/details`). `putDetailsInJpeg` and `putDetailsInPacket` tell which bytes
-to change for other ones. An empty one is said to be none, and one that is left
+(`codec/details`). `putDetailsInPhoto` and `putDetailsInPacket` tell which bytes
+to change for other ones. A photo may be a JPEG, PNG, WebP, TIFF, HEIC, HEIF or
+AVIF (`codec/containers`). It fails with `NotesDamaged` for one that is not as
+its standard says, for a film, and for every RAW, also one that calls itself a
+TIFF. It reads the new file before it answers, and checks that the picture in a
+TIFF or HEIC is the same. An empty one is said to be none, and one that is left
 out stays as it is.
 
 Every format gets the camera, lens and exposure of the original, or as much of
