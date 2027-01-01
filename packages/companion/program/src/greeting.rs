@@ -2,8 +2,8 @@
 //! that took the port learns nothing, and neither does a page that only found it.
 
 use crate::connection::{Connection, Gone};
-use crate::messages::{Found, ToCompanion, ToPage, VERSION};
 use hmac::{Hmac, Mac};
+use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 
 #[derive(Clone, Copy)]
@@ -44,36 +44,47 @@ fn make_nonce() -> Option<String> {
     Some(hex::encode(bytes))
 }
 
-/// Whether the page knows the secret. It hears what assistants there are only then.
-pub async fn welcome(
+/// What a program says to every kind of page before it knows it.
+#[derive(Serialize)]
+#[serde(tag = "_tag", rename_all = "camelCase")]
+enum ToStranger {
+    Hello { version: u32, nonce: String },
+    Refused,
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "_tag", rename_all = "camelCase")]
+enum OfStranger {
+    Prove {
+        nonce: String,
+        proof: String,
+    },
+    #[serde(other)]
+    Else,
+}
+
+/// How this program proves itself to a page that knows the secret, which is the
+/// first thing that the page hears of it. Nothing for a page that doesn't know.
+pub async fn greet(
     connection: &mut Connection,
+    version: u32,
     secret: &str,
-    assistants: Vec<Found>,
-) -> Result<bool, Gone> {
+) -> Result<Option<String>, Gone> {
     let bridge = make_nonce().ok_or(Gone)?;
+    let nonce = bridge.clone();
     connection
-        .send(&ToPage::Hello {
-            version: VERSION,
-            nonce: bridge.clone(),
-        })
+        .send(&ToStranger::Hello { version, nonce })
         .await?;
-    let ToCompanion::Prove { nonce, proof } = connection.receive().await? else {
-        return Ok(false);
+    let OfStranger::Prove { nonce: page, proof } = connection.receive().await? else {
+        return Ok(None);
     };
-    let nonces = Nonces {
-        bridge,
-        page: nonce,
-    };
+    let nonces = Nonces { bridge, page };
     if !is_proven(secret, Side::Page, &nonces, &proof) {
-        connection.send(&ToPage::Refused).await?;
-        return Ok(false);
+        connection.send(&ToStranger::Refused).await?;
+        return Ok(None);
     }
     let seal = seal(secret, Side::Bridge, &nonces).ok_or(Gone)?;
-    let proof = hex::encode(seal.finalize().into_bytes());
-    connection
-        .send(&ToPage::Welcome { proof, assistants })
-        .await?;
-    Ok(true)
+    Ok(Some(hex::encode(seal.finalize().into_bytes())))
 }
 
 #[cfg(test)]

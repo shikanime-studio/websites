@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize, Serializer};
 use serde_json::{Map, Value};
 
 /// Goes up when an older page or companion would not understand.
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 
 /// One message of ACP, which only its two ends read.
 pub type AcpMessage = Map<String, Value>;
@@ -18,11 +18,10 @@ pub type AcpMessage = Map<String, Value>;
 #[serde(rename_all = "lowercase")]
 pub enum AssistantId {
     Codex,
-    Claude,
 }
 
 impl AssistantId {
-    pub const ALL: [Self; 2] = [Self::Codex, Self::Claude];
+    pub const ALL: [Self; 1] = [Self::Codex];
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -39,21 +38,34 @@ pub struct Found {
     pub state: FoundState,
 }
 
-/// How it is with the camera on a cable, as far as this computer can tell.
+/// How it is with one camera on a cable.
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PluggedState {
+    Ready,
+    /// Another program has it.
+    Busy,
+    /// It only shows its card. Its menu has to say that a computer controls it.
+    WrongMode,
+}
+
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct Plugged {
+    pub model: String,
+    pub state: PluggedState,
+}
+
+/// How it is with the cameras on a cable, as far as this computer can tell.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(tag = "_tag", rename_all = "camelCase")]
 pub enum CameraState {
     /// The program that speaks with cameras is not installed.
     Missing,
     Searching,
-    /// There is one, and another program or tab has it.
+    /// Another page has them all.
     Busy,
-    /// It only shows its card. Its menu has to say that a computer controls it.
-    WrongMode {
-        model: String,
-    },
-    Ready {
-        model: String,
+    Found {
+        cameras: Vec<Plugged>,
     },
 }
 
@@ -95,7 +107,7 @@ pub enum ToPage {
     Camera {
         state: CameraState,
     },
-    /// A file that the camera made. Its parts follow, until there are `size` bytes.
+    /// A file that a camera made. Its parts follow, until there are `size` bytes.
     Shot {
         id: String,
         name: String,
@@ -120,7 +132,7 @@ pub enum ToCompanion {
     Acp {
         message: AcpMessage,
     },
-    /// Waits for photos of a camera, until the connection ends.
+    /// Waits for photos of all cameras, until the connection ends.
     Shoot,
     /// The page has this one for good, so the copy here can go.
     Kept {

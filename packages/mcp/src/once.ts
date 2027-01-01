@@ -4,8 +4,8 @@ import { assistantPath } from "@shikanime-studio/sdk/assistants";
 import { Effect, Option, Schema } from "effect";
 import { McpProtocol, McpServer } from "effect/ai";
 import { HttpRouter } from "effect/http";
-import manifest from "../bundle/manifest.json";
-import { apps } from "./apps";
+import { version } from "../package.json";
+import { apps, studioSite } from "./apps";
 import { instructionsOf, protocols, registrationsOf } from "./server";
 
 /**
@@ -71,9 +71,9 @@ const serverFor = (options: OnceOptions) =>
       HttpRouter.toWebHandler(
         McpServer.layerHttp({
           name: `studio-${options.app}`,
-          version: manifest.version,
+          version,
           description: `${apps[options.app].title} of Shikanime Studio`,
-          websiteUrl: manifest.homepage,
+          websiteUrl: studioSite,
           instructions: instructionsOf(options.app),
           path: assistantPath,
           protocols,

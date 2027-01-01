@@ -71,6 +71,16 @@ jobs:
           # shellcheck disable=SC2086
           npx --yes @tauri-apps/cli@2.13.1 build --ci \
             --config "$RUNNER_TEMP/release.json" $FLAGS -- --locked
+      # On Windows an app with an icon has no stdout, unless it is given one.
+      - env:
+          BUNDLE: ${{ matrix.bundle }}
+        name: Start it as an assistant app does
+        run: |
+          hello='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{'
+          hello+='"protocolVersion":"2025-06-18","capabilities":{},'
+          hello+='"clientInfo":{"name":"test","version":"1"}}}'
+          echo "$hello" | "${BUNDLE%/bundle}/studio-companion-desktop" mcp |
+            grep shikanime-studio
       # The same names each time, so that a link to the newest stays right.
       - env:
           BUNDLE: ${{ matrix.bundle }}
@@ -140,8 +150,14 @@ jobs:
           packages/companion/release.sh "$version" "$files" made \
             > made/latest.json
           rm made/*.sig
+          # A draft of before makes room for this one. What is published stays.
+          gh release list --json isDraft,tagName |
+            jq -e --arg tag "$tag" \
+              'any(.[]; .isDraft and .tagName == $tag)' > /dev/null &&
+            gh release delete "$tag" --yes
           gh release create "$tag" made/* --draft --target "$GITHUB_SHA" \
-            --title "Studio Companion $version" --generate-notes
+            --notes-file packages/companion/release-notes.md \
+            --title "Studio Companion $version"
 name: Companion
 "on":
   pull_request:

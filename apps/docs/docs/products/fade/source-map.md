@@ -131,6 +131,7 @@ All paths are in
 | `src/lib/scenes/scenes.ts`       | where one scene of a shoot ends, and the next starts. Pure |
 | `src/lib/scenes/scene-atoms.ts`  | the scenes of the open photos, and changing them    |
 | `src/lib/scenes/grid-rows.ts`    | the rows of the grid, of photos and of headings. Pure |
+| `src/lib/scenes/series.ts` | which photos of several scenes are to look like which. Pure |
 | `src/lib/crop/tilt.ts` | how far a photo leans, by its long lines. Pure |
 | `src/lib/crop/frame-people.ts` | the frame around the people in a photo. Pure |
 | `src/lib/crop/autocrop.ts` | the crop that suits what was found in a photo. Pure |
@@ -145,7 +146,8 @@ All paths are in
 | `src/lib/library/filter.ts`      | which photos a filter shows. Pure                   |
 | `src/lib/library/shown-atoms.ts` | the photos that are shown, and their order          |
 | `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once, and choosing a kind     |
-| `src/lib/shoot/match.ts`         | which sliders make a photo look like another. Pure  |
+| `src/lib/shoot/match.ts`         | which sliders make a photo, or its backdrop, look like another. Pure |
+| `src/hooks/edits/useLikeOneMenu.ts` | what makes the chosen photos look like one of them, in the menu of their bar |
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
 | `src/lib/drive/drives.ts`        | what a drive is, and those that Fade comes with     |
 | `src/lib/devices/shared-folders.ts` | the folders that other devices may look into, as one place |
@@ -178,7 +180,10 @@ All paths are in
 | `src/lib/ask/offers.ts` | what the assistant made, until the person decides |
 | `src/lib/ask/offer-atoms.ts` | keeping that, or not. Only the page calls it |
 | `src/lib/ask/skill-atoms.ts` | what the settings change of skills |
-| `src/lib/ask/companion.ts` | finding the program with Codex and Claude, and starting one |
+| `src/lib/ask/companion.ts` | finding the program with Codex, and starting it |
+| `src/lib/watch/watch.ts` | hearing of changes in a folder, and which files are whole |
+| `src/lib/watch/watch-atoms.ts` | taking in the photos that are saved in the folders of a project |
+| `src/lib/watch/like-last-atoms.ts` | giving a new photo the edits of the one before it |
 | `src/lib/camera/camera-atoms.ts` | listening to the camera of this computer, and keeping its photos |
 | `src/lib/camera/arrival.ts` | putting one photo in the open project, and on screen |
 | `src/lib/camera/camera.ts` | how it can be with the camera |

@@ -38,6 +38,14 @@ export const defaultPasteOptions: PasteOptions = {
   reshaping: false,
 };
 
+/** All of it, also what was made for the one photo. */
+export const allPasteOptions: PasteOptions = {
+  overlays: true,
+  crop: true,
+  healing: true,
+  reshaping: true,
+};
+
 /** What is of one photo only, and what asks for it. */
 const OwnParts = [
   ["crop", "crop"],

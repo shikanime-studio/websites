@@ -10,7 +10,7 @@ use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::io;
 use std::net::Ipv4Addr;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -33,8 +33,8 @@ struct About {
     /// The address of this program, which the browser comes back to.
     host: String,
     accounts: Url,
-    /// Where the person goes on afterwards.
-    then: String,
+    /// Where the person goes on afterwards, which can change until then.
+    then: Arc<Mutex<String>>,
     patience: Duration,
     /// For a browser to say what it wants.
     request: Duration,
@@ -49,14 +49,18 @@ fn random_text() -> io::Result<String> {
 
 impl Attempt {
     /// Listens for one sign-in.
-    pub async fn listen(policy: &Policy, file: Arc<KeyFile>) -> io::Result<Self> {
+    pub async fn listen(
+        policy: &Policy,
+        file: Arc<KeyFile>,
+        then: Arc<Mutex<String>>,
+    ) -> io::Result<Self> {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
         let about = About {
             state: random_text()?,
             verifier: random_text()?,
             host: listener.local_addr()?.to_string(),
             accounts: Url::parse(&policy.accounts).map_err(io::Error::other)?,
-            then: format!("{}/settings?section=ai", policy.site),
+            then,
             patience: policy.answer,
             request: policy.greeting,
             file,
@@ -91,6 +95,11 @@ impl Attempt {
 }
 
 impl About {
+    fn next(&self) -> String {
+        let then = self.then.lock().map(|then| then.clone());
+        then.unwrap_or_else(|_| self.accounts.to_string())
+    }
+
     fn back(&self) -> String {
         format!("http://{}/callback", self.host)
     }
@@ -129,7 +138,7 @@ impl About {
     /// Keeps what Accounts gives for the code, and says where to go on.
     async fn finish(self: &Arc<Self>, code: Option<String>) -> String {
         let Some(code) = code else {
-            return self.then.clone();
+            return self.next();
         };
         let about = Arc::clone(self);
         let kept = tokio::task::spawn_blocking(move || {
@@ -142,12 +151,12 @@ impl About {
             kept_for(&about.accounts, &code, about.patience).map(|kept| about.file.write(kept))
         });
         match kept.await {
-            Ok(Ok(())) => return self.then.clone(),
+            Ok(Ok(())) => return self.next(),
             Ok(Err(error)) => eprintln!("Nobody was signed in: {error}"),
             Err(error) => eprintln!("Nobody was signed in: {error}"),
         }
         let failed = self.accounts.join("/sign-in-failed");
-        failed.map_or_else(|_| self.then.clone(), Into::into)
+        failed.map_or_else(|_| self.next(), Into::into)
     }
 
     /// Where to send the browser, and whether the person is back with it.

@@ -1,5 +1,5 @@
 //! What a sign-in gave is kept, so that a person signs in once for every program
-//! of the studio on this computer. `packages/mcp` reads and writes the same file.
+//! of the studio on this computer.
 
 use crate::home::base;
 use serde::{Deserialize, Serialize};
@@ -50,6 +50,15 @@ impl KeyFile {
     pub fn read(&self) -> Option<Kept> {
         let last = || self.last.lock().ok()?.clone();
         self.read_file().or_else(last)
+    }
+
+    /// Changes how the apps online are reached, unless another program or another
+    /// sign-in did so meanwhile.
+    pub fn renew(&self, old: &Kept, renewal: Option<String>) {
+        if self.read().as_ref() == Some(old) {
+            let key = old.key.clone();
+            self.write(Kept { key, renewal });
+        }
     }
 
     pub fn write(&self, kept: Kept) {

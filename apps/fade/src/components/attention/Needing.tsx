@@ -73,6 +73,9 @@ export const Needing = needing({
   folders: function useFolders() {
     return useFeature("folders", "add.noFolders");
   },
+  watching: function useWatching() {
+    return useFeature("watching", "watch.cant");
+  },
   /** What answers, in this browser or at a provider. */
   model: function useModel() {
     const answerer = useAtomValue(answererAtom(useLanguage()));

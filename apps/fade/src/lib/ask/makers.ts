@@ -19,7 +19,6 @@ interface Assistant {
 
 export const assistants: Readonly<Record<Messages.AssistantId, Assistant>> = {
   codex: { name: "Codex", company: "OpenAI" },
-  claude: { name: "Claude", company: "Anthropic" },
 };
 
 export const isAssistant = Schema.is(Messages.AssistantId);

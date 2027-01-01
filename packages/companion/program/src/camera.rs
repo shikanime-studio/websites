@@ -1,10 +1,9 @@
-//! Hands the photos of a camera on a cable to a page, as they are taken. Each
+//! Hands the photos of all cameras on a cable to a page, as they are taken. Each
 //! stays in a folder of the companion until the page says that it has it. So
 //! none is lost when a tab closes, and the next one gets those that are left.
 
 use crate::cameras::{
-    Camera, cameras_in, choose_camera, is_photo, is_waiting, lasting_name, saved_in, state_of,
-    wait_for,
+    Camera, Cameras, cameras_in, is_photo, is_waiting, lasting_name, saved_in, wait_for,
 };
 use crate::children;
 use crate::connection::{Connection, Gone, Incoming, Outgoing};
@@ -12,6 +11,8 @@ use crate::home::home_of;
 use crate::messages::{Bytes, CameraState, ToCompanion, ToPage};
 use crate::policy::{CameraPolicy, Policy};
 use crate::programs::find_program;
+use futures_util::StreamExt;
+use futures_util::stream::FuturesUnordered;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 use time::OffsetDateTime;
@@ -54,6 +55,7 @@ impl Page<'_> {
 
 struct Session<'a> {
     page: Page<'a>,
+    cameras: Mutex<Cameras>,
     program: PathBuf,
     searched: &'a str,
     /// Where photos wait, each run of the program in a folder of its own.
@@ -72,32 +74,48 @@ impl Session<'_> {
         command
     }
 
-    async fn find_camera(&self) -> std::io::Result<Option<Camera>> {
-        let said = self.command().arg("--auto-detect").output().await?;
-        let cameras = cameras_in(&String::from_utf8_lossy(&said.stdout));
-        Ok(choose_camera(&cameras).cloned())
+    /// Changes what is known of the cameras, and tells the page how it is then.
+    async fn note<T>(&self, change: impl FnOnce(&mut Cameras) -> T) -> Result<T, Gone> {
+        let mut cameras = self.cameras.lock().await;
+        let result = change(&mut cameras);
+        if let Some(state) = cameras.state() {
+            self.page.tell(state).await?;
+        }
+        Ok(result)
     }
 
-    /// Looks for a camera, again and again, and stays with the one that it finds.
-    async fn watch(&self, waiting: &UnboundedSender<PathBuf>) -> Result<(), Ended> {
+    /// Looks for cameras, again and again, and passes on each new one.
+    async fn look(&self, find: UnboundedSender<Camera>) -> Result<(), Ended> {
         loop {
-            let camera = self.find_camera().await?;
-            let state = state_of(camera.as_ref());
-            match camera {
-                Some(camera) if matches!(state, CameraState::Ready { .. }) => {
-                    self.stay_with(&camera, state, waiting).await?;
-                }
-                _ => self.page.tell(state).await?,
+            let said = self.command().arg("--auto-detect").output().await?;
+            let plugged_in = cameras_in(&String::from_utf8_lossy(&said.stdout));
+            for camera in self.note(|cameras| cameras.see(&plugged_in)).await? {
+                let _ = find.send(camera);
             }
             sleep(self.policy.round).await;
         }
     }
 
+    /// Stays with all cameras that are found, each by itself.
+    async fn watch(&self, waiting: &UnboundedSender<PathBuf>) -> Result<(), Ended> {
+        let (find, mut found) = unbounded_channel();
+        let staying = async {
+            let mut held = FuturesUnordered::new();
+            loop {
+                tokio::select! {
+                    Some(camera) = found.recv() => held.push(self.stay_with(camera, waiting)),
+                    Some(ended) = held.next() => ended?,
+                    else => return Ok(()),
+                }
+            }
+        };
+        tokio::try_join!(self.look(find), staying).map(|_| ())
+    }
+
     /// Stays with one camera until it is gone, or someone else has it.
     async fn stay_with(
         &self,
-        camera: &Camera,
-        ready: CameraState,
+        camera: Camera,
         waiting: &UnboundedSender<PathBuf>,
     ) -> Result<(), Ended> {
         let folder = self.home.join(new_id()?);
@@ -105,40 +123,37 @@ impl Session<'_> {
         free_camera().await;
         let mut command = self.command();
         command
-            .args(wait_for(camera))
+            .args(wait_for(&camera))
             .current_dir(&folder)
             .stderr(std::process::Stdio::piped());
         let mut child = children::start(command)?;
         let (say, said) = unbounded_channel();
         let reading = read_both(child.stdout(), child.stderr(), say);
-        let hearing = self.hear(said, &folder, ready, waiting);
-        let ((), after) = tokio::try_join!(reading, hearing)?;
+        tokio::try_join!(reading, self.hear(said, &folder, &camera, waiting))?;
         drop(child);
         photos_in(&folder).await;
-        Ok(self.page.tell(after).await?)
+        self.note(|cameras| cameras.let_go(&camera)).await?;
+        Ok(())
     }
 
-    /// Follows what gPhoto2 says until it ends, and returns how it is then: a
-    /// camera that never opened is taken, and one that was pulled out is looked for.
+    /// Follows what gPhoto2 says of a camera, until it ends.
     async fn hear(
         &self,
         mut said: UnboundedReceiver<String>,
         folder: &Path,
-        ready: CameraState,
+        camera: &Camera,
         waiting: &UnboundedSender<PathBuf>,
-    ) -> Result<CameraState, Ended> {
-        let mut after = CameraState::Busy;
+    ) -> Result<(), Ended> {
         while let Some(line) = said.recv().await {
             let name = saved_in(&line);
             if name.is_some() || is_waiting(&line) {
-                after = CameraState::Searching;
-                self.page.tell(ready.clone()).await?;
+                self.note(|cameras| cameras.open(camera)).await?;
             }
             if let Some(name) = name {
                 self.collect(folder.join(name), waiting).await;
             }
         }
-        Ok(after)
+        Ok(())
     }
 
     /// Puts a file in line. It gets its name a moment after the program said so.
@@ -290,6 +305,7 @@ async fn serve(connection: &mut Connection, policy: &Policy) -> Result<(), Ended
     }
     let session = Session {
         page,
+        cameras: Mutex::default(),
         program,
         home,
         searched: &policy.searched,
