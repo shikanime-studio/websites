@@ -82,15 +82,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "One backdrop color in all photos",
-        text: "Match colors can now leave the people alone and only match what is behind them. Choose the photo with the right backdrop, then the others, and set What to match to Backdrop.",
+        text: "Choose the photo with the right backdrop, then the others. Behind the three dots, press Match backdrops. Only what is behind the people changes. Copy edits and Match colors are there too.",
       },
       fr: {
         title: "Le même arrière-plan sur toutes les photos",
-        text: "L'harmonisation des couleurs peut maintenant laisser les personnes telles quelles et ne toucher qu'à ce qui est derrière elles. Choisissez la photo dont l'arrière-plan convient, puis les autres, et réglez Quoi harmoniser sur Arrière-plan.",
+        text: "Choisissez la photo dont l'arrière-plan convient, puis les autres. Derrière les trois points, appuyez sur Harmoniser les arrière-plans. Seul ce qui est derrière les personnes change. La copie des retouches et l'harmonisation des couleurs s'y trouvent aussi.",
       },
       ja: {
         title: "すべての写真の背景を同じ色に",
-        text: "色合わせで、人物はそのままに、後ろの背景だけを合わせられます。背景がよい写真を選び、ほかの写真も選んで、「合わせる部分」を「背景」にします。",
+        text: "背景がよい写真を選び、ほかの写真も選びます。3 つの点のメニューから「背景を合わせる」を押すと、人物の後ろだけが変わります。編集のコピーと色合わせも同じメニューにあります。",
       },
     },
     picture: {

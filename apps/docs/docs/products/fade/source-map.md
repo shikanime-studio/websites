@@ -149,6 +149,7 @@ All paths are in
 | `src/lib/finish/finish-changes.ts` | what it does to the edits of a photo. Pure |
 | `src/lib/finish/finish-atoms.ts` | finishing a shoot: checking, planning, saving, exporting |
 | `src/lib/shoot/match.ts`         | which sliders make a photo, or its backdrop, look like another. Pure |
+| `src/hooks/edits/useLikeOneMenu.ts` | what makes the chosen photos look like one of them, in the menu of their bar |
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
 | `src/lib/drive/drives.ts`        | what a drive is, and those that Fade comes with     |
 | `src/lib/devices/shared-folders.ts` | the folders that other devices may look into, as one place |

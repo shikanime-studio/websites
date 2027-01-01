@@ -47,10 +47,13 @@ back on one of them later.
 
 ## Copy edits from one photo
 
-1. Open the photo that has the edits, and press `Ctrl`+`Shift`+`C`.
-2. Choose the other photos, and press `Ctrl`+`Shift`+`V`.
+1. Open the photo that has the edits. Behind the three dots for the chosen
+   photos, press **Copy edits**, or press `Ctrl`+`Shift`+`C`.
+2. Choose the other photos. Behind the three dots, press **Paste edits**, or
+   press `Ctrl`+`Shift`+`V`.
 
-The crop, the healed spots and the shaping go along only when you choose them.
+The crop, the healed spots and the shaping belong to one photo, so they stay
+behind. To take them along too, press **Paste with crop and spots**.
 
 ## Crop many photos at once
 
@@ -83,17 +86,18 @@ Photos of one shoot can differ in light and colors, because the sun moved or the
 camera chose for itself. Fade can make them look like one of them:
 
 1. Choose the photo that looks right, and then the others.
-2. Open **Match colors** beside the photos, or on a phone under **Details**, and
-   press **Match other photos**.
+2. Press the three dots for the chosen photos, and then **Match colors**.
+
+The bar says which photo it is at. To end it early, press **Stop matching**
+behind the three dots.
 
 Each of the others gets a step **Match colors**, with an exposure, contrast,
 temperature, tint and saturation of its own. Their other edits stay as they are.
 You can change the sliders of that step after, or hide or remove it. Matching
 again changes the same step. The arrow in the bar takes it back on all of them.
 
-With **Whole photo** under **What to match**, it compares whole photos, so it
-works best on those that show much the same. A portrait before a white wall and
-one in a forest are not to look alike.
+It compares whole photos, so it works best on those that show much the same. A
+portrait before a white wall and one in a forest are not to look alike.
 
 ### Give the backdrop one color
 
@@ -101,10 +105,9 @@ Paper or a wall behind people often changes its color from photo to photo, as th
 light falls on it from elsewhere. To make it the same in all of them:
 
 1. Choose the photo whose backdrop looks right, and then the others.
-2. In **Match colors**, set **What to match** to **Backdrop**, and press **Match
-   other photos**.
+2. Press the three dots for the chosen photos, and then **Match backdrops**.
 
-![Three photos of the same people side by side, all before the same grey wall, and Match colors set to Backdrop.](./images/match-backdrop.webp)
+![Three photos of the same people side by side, all before the same grey wall, and the menu for the chosen photos.](./images/match-backdrop.webp)
 
 Each of the others gets a step **Match backdrop**, which only changes what is
 behind the people. Fade has to find someone in a photo for that, and leaves the

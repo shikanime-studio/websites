@@ -15,7 +15,11 @@ import { withoutPeople } from "../crop/autocrop";
 import { drawnGraph, isSplit, mapSteps } from "../edits/edit-graph";
 import { editsRuntime } from "../edits/edit-session";
 import { createEdits, systemStamp } from "../edits/edits";
-import { changeAll, settleEdits } from "../edits/together-atoms";
+import {
+  changeAll,
+  settleEdits,
+  sharedResultAtom,
+} from "../edits/together-atoms";
 import { editsOfPhoto } from "../export/draw-photo";
 import { foundPeopleAtom } from "../people/people-atoms";
 import { chosenFilesAtom, isPhoto } from "../photos/chosen-atoms";
@@ -137,12 +141,12 @@ export const findMatches = Effect.fnUntraced(function* (
 export const matchAtom = keepAlive(
   editsRuntime.fn(
     Effect.fnUntraced(
-      function* (_: void, get: FnContext) {
+      function* (wanted: MatchPart | void, get: FnContext) {
         const { registry } = get;
         const shown = registry.get(selectedItemAtom);
         const targets = registry.get(matchTargetsAtom);
         if (!shown || targets.length === 0) return { matched: 0, failed: 0 };
-        const part = registry.get(matchPartAtom);
+        const part = wanted ?? registry.get(matchPartAtom);
         yield* settleEdits(registry);
         const { found, items } = yield* findMatches(
           registry,
@@ -158,14 +162,22 @@ export const matchAtom = keepAlive(
             return places ? moveTo(edits, places, part, systemStamp) : edits;
           },
           registry,
+          targets.length,
         );
         const matched = items.length - failed;
         return { matched, failed: targets.length - matched };
       },
       (effect, _, { registry }) =>
-        Effect.ensuring(
-          effect,
-          Effect.sync(() => registry.set(matchProgressAtom, null)),
+        effect.pipe(
+          Effect.tapError(() =>
+            Effect.sync(() => {
+              const of = registry.get(matchTargetsAtom).length;
+              registry.set(sharedResultAtom, { kind: "changed", count: 0, of });
+            }),
+          ),
+          Effect.ensuring(
+            Effect.sync(() => registry.set(matchProgressAtom, null)),
+          ),
         ),
     ),
   ),

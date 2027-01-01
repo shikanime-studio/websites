@@ -188,6 +188,8 @@ export const changeAll = (
   items: readonly FileItem[],
   change: (edits: PhotoEdits, key: string) => PhotoEdits,
   registry: AtomRegistry,
+  /** How many it was meant for, when some of them may not be among these. */
+  of?: number,
 ) =>
   Effect.gen(function* () {
     yield* settle(registry);
@@ -196,7 +198,9 @@ export const changeAll = (
       (key) => (edits) => change(edits, key),
       registry,
     );
-    if (items.length > 1) note(registry, photos, items.length);
+    if (of !== undefined || items.length > 1) {
+      note(registry, photos, of ?? items.length);
+    }
     return { failed };
   }).pipe(Effect.uninterruptible, takeTurns(registry));
 

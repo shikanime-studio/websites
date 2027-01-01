@@ -550,7 +550,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.undoAll": "Undo the last change to several photos",
     "chosen.changing": "Changing the photos",
     "chosen.result": "What was changed",
-    "chosen.changed": "{count} of {of} photos changed",
+    "chosen.changed":
+      "{of, plural, one {{count} of # photo changed} other {{count} of # photos changed}}",
     "chosen.undone": "Undone on {count} of {of} photos",
     "library.bar": "Filter and add",
     view: "Which photos are shown",
@@ -684,6 +685,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "match.whole": "Whole photo",
     "match.backdrop": "Backdrop",
     "match.step": "Match backdrop",
+    "match.backdrops": "Match backdrops",
     "match.others": "Match the others",
     "match.do":
       "{count, plural, one {Match # other photo} other {Match # other photos}}",
@@ -743,6 +745,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.pasteOnPhotos":
       "{count, plural, one {Paste edits on # photo} other {Paste edits on # photos}}",
     "copy.pasteEdits": "Paste edits",
+    "copy.pasteAll": "Paste with crop and spots",
     "copy.overlays": "Paste masked overlays",
     "copy.crop": "Paste the crop",
     "copy.healing": "Paste healed spots",
@@ -2087,7 +2090,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.undoAll": "Annuler le dernier changement sur plusieurs photos",
     "chosen.changing": "Modification des photos",
     "chosen.result": "Résultat de la modification",
-    "chosen.changed": "{count} photos modifiées sur {of}",
+    "chosen.changed":
+      "{count, plural, one {# photo modifiée} other {# photos modifiées}} sur {of}",
     "chosen.undone": "Annulé sur {count} photos sur {of}",
     "library.bar": "Filtrer et ajouter",
     view: "Photos affichées",
@@ -2222,6 +2226,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "match.whole": "Photo entière",
     "match.backdrop": "Arrière-plan",
     "match.step": "Harmoniser l'arrière-plan",
+    "match.backdrops": "Harmoniser les arrière-plans",
     "match.others": "Harmoniser les autres",
     "match.do":
       "{count, plural, one {Harmoniser # autre photo} other {Harmoniser # autres photos}}",
@@ -2281,6 +2286,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.pasteOnPhotos":
       "{count, plural, one {Coller les retouches sur # photo} other {Coller les retouches sur # photos}}",
     "copy.pasteEdits": "Coller les retouches",
+    "copy.pasteAll": "Coller avec recadrage et corrections",
     "copy.overlays": "Coller les calques masqués",
     "copy.crop": "Coller le recadrage",
     "copy.healing": "Coller les corrections",
@@ -3752,6 +3758,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "match.whole": "写真全体",
     "match.backdrop": "背景",
     "match.step": "背景の色を合わせる",
+    "match.backdrops": "背景を合わせる",
     "match.others": "ほかの写真を合わせる",
     "match.do": "ほかの写真{count}枚を合わせる",
     "match.stop": "停止",
@@ -3806,6 +3813,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.pasteOn": "{count}枚に貼り付け",
     "copy.pasteOnPhotos": "写真{count}枚に編集を貼り付け",
     "copy.pasteEdits": "編集を貼り付け",
+    "copy.pasteAll": "トリミングと修復も貼り付け",
     "copy.overlays": "マスク付きレイヤーを貼り付け",
     "copy.crop": "切り抜きを貼り付け",
     "copy.healing": "スポット修正を貼り付け",

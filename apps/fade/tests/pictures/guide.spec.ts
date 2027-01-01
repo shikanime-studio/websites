@@ -7,7 +7,6 @@ import { number, save, shoot } from "@shikanime-studio/config/pictures";
 import { Example } from "@shikanime-studio/modules/writing";
 import sharp from "sharp";
 import { takeModel } from "../testings/browser-model";
-import { listedPhoto } from "../testings/controls";
 import { drawnBodies } from "../testings/drawn-body";
 import { drawnPeople } from "../testings/drawn-face";
 import { drawnPicture } from "../testings/drawn-pictures";
@@ -33,7 +32,9 @@ import {
   settled,
   slider,
   takeLayout,
+  tick,
   unopened,
+  withChosen,
 } from "../testings/folder";
 import { leaning } from "../testings/leaning";
 import { openModule } from "../testings/live";
@@ -151,16 +152,15 @@ test("one backdrop color in all photos", async ({ page }) => {
     files.push({ name, bytes });
   }
   await openFolder(page, files);
-  await enterLibrary(page, "Match colors");
-  await listedPhoto(page, "third.png").click({ modifiers: ["Shift"] });
-  await choose(page, "What to match", "Backdrop");
-  await button(page, "Match 2 other photos").click();
-  await expect(page.getByRole("status", { name: "Match result" })).toHaveText(
-    "Matched 2 photos",
-    { timeout: 180_000 },
-  );
+  await enter(page, "Library");
+  for (const { name } of files) await tick(page, name);
+  await withChosen(page, "Match backdrops");
+  await expect(
+    page.getByRole("status", { name: "What was changed" }),
+  ).toHaveText("2 of 2 photos changed", { timeout: 180_000 });
   // The small pictures are drawn again after that.
   await page.waitForTimeout(8000);
+  await button(page, "More for the chosen photos").click();
   await shoot(Guide, page, "match-backdrop");
 });
 
