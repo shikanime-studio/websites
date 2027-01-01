@@ -6,5 +6,10 @@
     "en": "The cold, quiet light after sunset.",
     "fr": "La lumière froide et calme d'après le coucher du soleil.",
     "ja": "日没後の、冷たく静かな光にします。"
+  },
+  "guide": {
+    "en": "For photos taken outside in soft light. Windows and lamps then stand out as warm spots.\nIf it gets too dark, raise Exposure in Light after it.",
+    "fr": "Pour des photos prises dehors, dans une lumière douce. Les fenêtres et les lampes ressortent alors en taches chaudes.\nSi la photo devient trop sombre, montez ensuite l'exposition dans Lumière.",
+    "ja": "やわらかい光の屋外で撮った写真に向いています。窓や街灯が暖かく浮かび上がります。\n暗くなりすぎたら、あとから「ライト」の露光量を上げてください。"
   }
 }

@@ -9,7 +9,7 @@ export function useWatchWords(): (watch: State) => string | null {
   const why = useWhy();
   return Watch.$match({
     Off: () => null,
-    Watching: ({ count }) => t("watch.came", { count }),
+    Watching: ({ count }) => (count === 0 ? null : t("watch.came", { count })),
     Stopped: ({ cause }) => why(cause, t("watch.stopped")),
   });
 }

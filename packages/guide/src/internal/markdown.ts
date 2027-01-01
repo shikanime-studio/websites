@@ -69,10 +69,16 @@ interface Written {
   readonly text: string;
   readonly folder: string;
   readonly base: string;
+  /** Those of the headings, for a translation. */
+  readonly ids?: readonly string[];
 }
 
 /** Gives links and pictures the addresses that they have in the app. */
-function addressing({ file, folder, base }: Omit<Written, "text">) {
+function addressing({
+  file,
+  folder,
+  base,
+}: Pick<Written, "file" | "folder" | "base">) {
   const pictures: string[] = [];
   const plugin: MdastPluginDefinition = {
     name: "guide-links",
@@ -127,11 +133,13 @@ export const renderPage = Effect.fnUntraced(function* ({
   text,
   folder,
   base,
+  ids = [],
 }: Written) {
   const { pictures, plugin } = addressing({ file, folder, base });
   const { html: code, headings } = yield* Markdown.render(file, text, {
     mdast: [plugin],
     hast: [elements],
+    ids,
   }).pipe(Effect.mapError(unreadable(file)));
   const sizes = yield* Effect.forEach(pictures, sizeOf, {
     concurrency: "unbounded",

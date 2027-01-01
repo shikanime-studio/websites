@@ -46,6 +46,8 @@ All paths are in
 | `src/lib/photos/viewport-atoms.ts` | how much room there is for the photo, and so how large it is drawn |
 | `src/lib/photos/edited-thumbnail-atoms.ts` | small pictures of photos with their edits  |
 | `src/lib/photos/file-trouble.ts`  | what is wrong with a photo, and the words for it    |
+| `src/lib/pull/pull.ts`           | what a drag on the photo does to curves and wheels. Pure |
+| `src/lib/pull/pull-atoms.ts`     | the press on the photo that changes a color now     |
 | `src/lib/photos/drawing.ts`       | whether a photo is still being drawn, for its ring. Pure |
 | `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
@@ -297,13 +299,13 @@ All paths are in
 | `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |
 | `src/lib/photos/own-viewers.tsx` | what Fade shows each kind of file with          |
 | `src/lib/scopes/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |
-| `src/lib/guide/trail.ts`         | the pages of the guide that were read, to go back. Pure |
-| `src/lib/guide/guide-atoms.ts`   | which page of the guide is open, and its text       |
+| `src/lib/guide/guide-pages.ts`   | where the guide tells of each tool, panel and module, for its **?**. Pure |
+| `src/lib/guide/module-guide.ts`  | what the guide says of a module that someone else made. Pure |
 | `src/hooks/workspace/useSearchEntries.ts` | what the search finds in the editor. The search itself is in [`foundation`](../../../../../packages/foundation/README.md#the-search) |
 | `src/lib/pointing/marks.ts` | the attributes that mark where a found thing is on the page |
 | `src/i18n/messages.ts`     | every word of Fade, in each language                |
 | `src/i18n/module-messages.ts` | the names of the rendering modules and sliders   |
-| `src/i18n/explain-messages.ts` | what each tool and panel is for, behind its **?** |
+| `src/i18n/explain-messages.ts` | what each module of Fade is for, on its page |
 | `src/i18n/edit-words.ts`   | saved steps and versions, in the reader's language  |
 | `src/components/`          | a folder per subject, as in `lib` and `hooks`                          |
 | `tests/e2e/`                     | Playwright tests and their photos                   |

@@ -6,5 +6,10 @@
     "en": "Pale shadows and gentle colors, as on a film for portraits.",
     "fr": "Des ombres pâles et des couleurs douces, comme sur une pellicule à portraits.",
     "ja": "ポートレート用フィルムのような、淡い影とやわらかな色にします。"
+  },
+  "guide": {
+    "en": "For portraits and daylight. Nothing gets fully black, and bright skin stays soft.\nIf the photo looks too flat, raise Contrast in Light a little after it.",
+    "fr": "Pour des portraits et la lumière du jour. Rien n'est tout à fait noir, et la peau claire reste douce.\nSi la photo paraît trop plate, montez ensuite un peu le contraste dans Lumière.",
+    "ja": "ポートレートや昼の光に向いています。真っ黒にはならず、明るい肌はやわらかいままです。\n平らに見えすぎたら、あとから「ライト」のコントラストを少し上げてください。"
   }
 }

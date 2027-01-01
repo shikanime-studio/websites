@@ -530,7 +530,7 @@ test("a finger picks a brightness from the photo for the curve", async ({
     .getByRole("group", { name: "Tone curve", exact: true })
     .getByRole("slider");
   await button(page, "Pick from the photo").tap();
-  await expect(page.getByText("Press a color in the photo")).toBeVisible();
+  await expect(page.getByText("Drag a color in the photo")).toBeVisible();
   await photo(page, camera.name).tap();
   await expect(points).toHaveCount(3);
   // It is on the line, so the photo is as it was.

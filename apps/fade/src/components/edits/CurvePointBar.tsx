@@ -7,12 +7,14 @@ import type {
 } from "../../lib/edits/plot-points";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
-import { useAtom, useAtomSet } from "@effect/atom-react";
+import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Pipette } from "lucide-react";
 import { useWords } from "../../i18n/messages";
-import { sameCurve } from "../../lib/edits/curve-picks";
-import { chosenPointAtom, pickModeAtom } from "../../lib/edits/edits-atoms";
+import { chosenPointAtom } from "../../lib/edits/edits-atoms";
 import { widestGap } from "../../lib/edits/plot-points";
+import { photoToolAtom, takenToolAtom } from "../../lib/photos/tool-atom";
+import { pullTargetAtom } from "../../lib/pull/pull-atoms";
+import { sameTarget } from "../../lib/pull/targets";
 import { AddKey, RemoveKey, RestoreKey } from "./PointKeys";
 
 interface CurvePointBarProps {
@@ -30,18 +32,20 @@ interface CurvePointBarProps {
   kind: "curve" | "strip";
 }
 
-/** Whether one picks a color in the photo for this curve. */
+/** Whether a drag on the photo changes this curve. */
 function usePicking(id: CurveId) {
   const hold = useAtomSet(chosenPointAtom);
-  const [mode, choose] = useAtom(pickModeAtom);
-  const isPicking =
-    typeof mode === "object" && mode !== null && sameCurve(mode, id);
+  const [target, aim] = useAtom(pullTargetAtom);
+  const take = useAtomSet(takenToolAtom);
+  const isPulling = useAtomValue(photoToolAtom) === "pull";
+  const own = { kind: "curve", ...id } as const;
   const pick = (isOn: boolean) => {
     // What to do next takes the place of where the chosen point is.
     hold(null);
-    choose(isOn ? id : null);
+    if (isOn) aim(own);
+    take(isOn ? "pull" : null);
   };
-  return [isPicking, pick] as const;
+  return [isPulling && sameTarget(target, own), pick] as const;
 }
 
 /** What can be done while no point is chosen. */

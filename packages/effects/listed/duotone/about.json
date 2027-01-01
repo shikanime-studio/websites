@@ -7,5 +7,12 @@
     "fr": "La photo en deux encres, une pour les ombres et une pour la lumière.",
     "ja": "影と光を、それぞれ 1 色のインクで刷ったような写真にします。"
   },
-  "shown": { "strength": 1 }
+  "guide": {
+    "en": "Raise Strength to lay the two inks over the photo.\nShadow hue is the ink of the dark parts, and Light hue that of the bright ones. Both go once around the color wheel.\nHues that lie opposite each other, such as blue and yellow, stand out most.",
+    "fr": "Montez Strength pour poser les deux encres sur la photo.\nShadow hue est l'encre des parties sombres, et Light hue celle des parties claires. Chacune fait le tour du cercle des couleurs.\nDeux teintes opposées, comme le bleu et le jaune, contrastent le plus.",
+    "ja": "Strength を上げると、2 色のインクが写真に重なります。\nShadow hue は暗い部分、Light hue は明るい部分のインクの色です。どちらも色相環を一周します。\n青と黄のように、向かい合う色がよく映えます。"
+  },
+  "shown": {
+    "strength": 1
+  }
 }

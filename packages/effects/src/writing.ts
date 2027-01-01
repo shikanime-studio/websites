@@ -21,6 +21,7 @@ export const EffectWriting = [
   `- Of std there are ${ShaderFunctions.join(", ")}. mix, max, min and clamp take the same kind of value for all they get, and mix can have a number last.`,
   "- Loops have a fixed, small number of rounds. There is no Math.random, class, async or regular expression.",
   "Sliders are Slider.make({ label, default, min, max, step }). With all of them at their default the photo stays as it is: at least one, such as a strength, starts at 0.",
+  "`guide` says how to use the effect, in a few short paragraphs of plain text, one a line, and names its sliders. People read it behind the question mark of the effect.",
   "`reach` says how far from its own place a pixel reads, in drawing.unit: a number, or the name of a slider. It is 0 when it only reads at `at`.",
   "An effect that has `pictures` draws with pictures of the person: `pictures.name(at)` is one at a place, as d.vec4f. Keep their ids as they are, and never make one up.",
   "This is a whole effect:",
