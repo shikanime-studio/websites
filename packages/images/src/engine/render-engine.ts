@@ -114,12 +114,22 @@ export interface DeliverOptions extends DrawnWith {
 export interface RenderOptions extends DrawnWith {
   /** The most pixels the whole frame may have along its longest side. */
   readonly longEdge: number;
+  /** The whole frame is no larger than this either. */
+  readonly within?: Size | undefined;
   /** Draw only this, at its own scale, instead of the whole frame. */
   readonly view?: View | undefined;
   readonly histogram?: boolean | undefined;
   readonly scopes?: readonly ScopeKind[] | undefined;
   /** Show what an overlay covers, by its place in `overlaysOf`. */
   readonly maskOf?: number | undefined;
+  /**
+   * Draw effects that go by pixels as a file would show them, and scale that to
+   * the size asked for. They are then drawn with up to so many pixels along the
+   * longest side, and never more than the photo has. That takes far longer.
+   */
+  readonly finest?: number | undefined;
+  /** Do without that for now. The frame says whether it is rough then. */
+  readonly quick?: boolean | undefined;
   /** Nothing is drawn at this size again: do not keep textures for it. */
   readonly once?: boolean | undefined;
 }
@@ -129,6 +139,8 @@ export interface Frame {
   /** What the bitmap shows, in a drawing of `whole` pixels. */
   readonly area: Area;
   readonly whole: Size;
+  /** Whether it looks another way with `finest`, which it was drawn without. */
+  readonly isRough: boolean;
   readonly histogram: Histogram | null;
   /** Without any that were asked for, nothing. */
   readonly scopes: Scopes | null;

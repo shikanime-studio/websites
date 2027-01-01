@@ -4,29 +4,27 @@ import type { Stage, Zoom, ZoomAction } from "./zoom";
 import { Effect, Result, Stream } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { readPictures } from "../backdrops/picture-atoms";
+import { PAGE_POLICY } from "../config";
 import { editedSizeAtom } from "../crop/crop-atoms";
 import { shownEditsAtom } from "../edits/edits-atoms";
 import { readDrawnPeople } from "../people/people-atoms";
 import { drawnWithAtom } from "../plugins/plugin-atoms";
 import { followedBy } from "./drawing-atoms";
 import { selectedDrawingAtom, selectedItemAtom } from "./gallery-atoms";
-import { leaveOutSlow, openPhotoAtom, windowLongEdge } from "./photo-atoms";
+import { leaveOutSlow, openPhotoAtom } from "./photo-atoms";
 import { engineRuntime } from "./photo-engine";
+import { viewportAtom } from "./viewport-atoms";
 import {
   fitScale,
   isWhole,
+  onPage,
   placeOf,
   reduceZoom,
   viewOf,
   wholeOf,
 } from "./zoom";
 
-/** The space the photo is shown in, in pixels of the screen. */
-export const viewportAtom = make<(Size & { readonly ratio: number }) | null>(
-  null,
-);
-
-export const stageAtom = make((get): Stage | null => {
+const stageAtom = make((get): Stage | null => {
   const size = get(editedSizeAtom);
   const viewport = get(viewportAtom);
   if (!size || !viewport?.width || !viewport.height) return null;
@@ -102,6 +100,14 @@ export const shownPlaceAtom = make((get) => {
   return { place: placeOf(wholeOf(stage), stage), ratio: stage.ratio };
 });
 
+/** How large the whole photo is on the page, in its pixels. */
+export const shownSizeAtom = make((get): Size | null => {
+  const shown = get(shownPlaceAtom);
+  if (!shown) return null;
+  const { width, height } = onPage(shown.place, shown.ratio);
+  return { width, height };
+});
+
 const logFailure = (error: unknown) =>
   Effect.logError("Could not draw the photo up close:", error);
 
@@ -121,7 +127,9 @@ export const closeUpFrameAtom = family((item: FileItem) =>
           overlays: shown.overlays,
           people: readDrawnPeople(read, item, shown.overlays),
           options: {
-            ...{ longEdge: windowLongEdge(), view: closeUp.view },
+            // The view says how large it is.
+            ...{ longEdge: PAGE_POLICY.edge.finest, view: closeUp.view },
+            finest: PAGE_POLICY.edge.finest,
             maskOf: shown.maskOf,
             pictures: readPictures(read, shown.overlays),
             ...read(drawnWithAtom),

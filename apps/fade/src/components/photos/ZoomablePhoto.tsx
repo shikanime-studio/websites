@@ -14,6 +14,7 @@ import { photoToolAtom } from "../../lib/photos/tool-atom";
 import {
   closeUpAtom,
   isEnlargedAtom,
+  shownSizeAtom,
   zoomActionAtom,
 } from "../../lib/photos/zoom-atoms";
 import { isEditingAtom } from "../../lib/workspace/workspace-atoms";
@@ -88,11 +89,7 @@ export function ZoomablePhoto({
         {isClose ? (
           <CloseUp fileItem={fileItem} bitmap={bitmap} />
         ) : (
-          <PhotoCanvas
-            bitmap={bitmap}
-            label={fileItem.name}
-            className="animate-fade-in max-h-full max-w-full object-contain"
-          />
+          <Whole label={fileItem.name} bitmap={bitmap} />
         )}
         <ToolMarks bitmap={bitmap} />
         <WatermarkOnPhoto />
@@ -101,5 +98,17 @@ export function ZoomablePhoto({
       <PullStrip />
       <ZoomControls />
     </div>
+  );
+}
+
+function Whole({ label, bitmap }: { label: string; bitmap: ImageBitmap }) {
+  return (
+    <PhotoCanvas
+      bitmap={bitmap}
+      label={label}
+      className="animate-fade-in max-h-full max-w-full object-contain"
+      // So that it stays as large while it is drawn for another size.
+      style={useAtomValue(shownSizeAtom) ?? {}}
+    />
   );
 }

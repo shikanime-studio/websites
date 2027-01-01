@@ -203,6 +203,7 @@ export const presence = definePassPlugin({
   id: "presence",
   label: "Presence",
   icon: "gem",
+  looksAlike: true,
   apart: true,
   stage: "detail",
   params: {

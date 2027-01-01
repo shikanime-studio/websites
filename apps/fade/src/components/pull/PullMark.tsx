@@ -1,7 +1,8 @@
 import type { Point } from "../../lib/photos/zoom";
 import { useAtomValue } from "@effect/atom-react";
 import { PAGE_POLICY } from "../../lib/config";
-import { shownPlaceAtom, stageAtom } from "../../lib/photos/zoom-atoms";
+import { viewportAtom } from "../../lib/photos/viewport-atoms";
+import { shownPlaceAtom } from "../../lib/photos/zoom-atoms";
 import { holdAtom } from "../../lib/pull/pull-atoms";
 import { PullCursor } from "./PullCursor";
 
@@ -13,8 +14,8 @@ const WordsRoom = 260;
 export function PullMark({ bitmap }: { bitmap: ImageBitmap }) {
   const hold = useAtomValue(holdAtom);
   const shown = useAtomValue(shownPlaceAtom);
-  const stage = useAtomValue(stageAtom);
-  if (!shown || !stage || hold._tag === "Free") return null;
+  const viewport = useAtomValue(viewportAtom);
+  if (!shown || !viewport || hold._tag === "Free") return null;
   const { place, ratio } = shown;
   const { at, went } = hold;
   const from: Point = {
@@ -38,7 +39,7 @@ export function PullMark({ bitmap }: { bitmap: ImageBitmap }) {
         bitmap={bitmap}
         hold={hold}
         place={to}
-        side={to.x + room > stage.viewport.width / ratio ? "left" : "right"}
+        side={to.x + room > viewport.width / ratio ? "left" : "right"}
       />
     </>
   );
