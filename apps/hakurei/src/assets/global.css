@@ -1,10 +1,8 @@
 @import "@shikanime-studio/design/styles.css";
 @import "@shikanime-studio/design/written.css";
-@import "@fontsource/yuji-boku";
-@import "@fontsource/zen-antique";
+@import "@fontsource/kaisei-tokumin/800.css";
 @import "./parts/beam.css";
 @import "./parts/gate.css";
-@import "./parts/torii.css";
 @import "./parts/cards.css";
 @import "./parts/duel.css";
 @import "./parts/board.css";
@@ -15,29 +13,42 @@
 @import "./parts/lost.css";
 
 /*
- * Lacquer, paper and night: the red and white of the shrine, and the hour at
- * which the game is played. What is a name is written with the brush, and
- * everything else is printed.
+ * Daylight: the places of the game in clear air, white panels with a corner cut
+ * off, and the red of the shrine. In the dark theme it is evening in the same
+ * places.
  */
 :root {
-  --lacquer: #d42a1c;
-  --lacquer-lit: #ee4431;
-  --lacquer-deep: #8f150f;
-  --paper: light-dark(#fff, #1d1633);
-  --ink: light-dark(#17102b, #f3effb);
-  --ink-soft: light-dark(#544c69, #bdb3d6);
-  --night: #120d24;
-  --night-soft: #cfc7e6;
+  --red: #a3202b;
+  --red-deep: #7c141e;
+  --accent: light-dark(#a3202b, #ff9d95);
+  --paper: light-dark(#f7fafc, #121b29);
+  --mist: light-dark(#e4eef5, #1a2738);
+  --panel: light-dark(#fff, #22324a);
+  --line: light-dark(#b9c7d3, #40546f);
+  --ink: light-dark(#1c2a3c, #eef4fa);
+  --ink-soft: light-dark(#4b5a6c, #b4c3d3);
+  --night: #121b29;
+  --night-soft: #b4c3d3;
   --gold: #f3c14b;
-  --brush: "Yuji Boku", "Yu Mincho", cursive;
-  --title: "Zen Antique", "Yu Mincho", "Hiragino Mincho ProN", serif;
-  --beam: 3.5rem;
+  --title: "Kaisei Tokumin", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  --beam: 3.75rem;
+  /* A corner that is cut off, as of a ticket. */
+  --cut: 1.4rem;
+  --corner: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%
+  );
   /* As wide on both sides as the notch of a phone on its side. */
   --gutter: max(
-    clamp(1.25rem, 5vw, 5rem),
+    clamp(1.25rem, 4.5vw, 4.5rem),
     env(safe-area-inset-left),
     env(safe-area-inset-right)
   );
+  /* On a wide window, as far in as the column of the page. */
+  --side: max(var(--gutter), 50vw - 41rem);
   --out: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
@@ -52,7 +63,7 @@
   }
 
   body {
-    background: var(--night);
+    background: var(--paper);
     color: var(--ink);
     font: 1.0625rem/1.6 var(--font-family-body);
   }
@@ -72,16 +83,17 @@
   h1,
   h2,
   h3 {
-    font: 400 1em/1.12 var(--title);
+    font: 800 1em/1.12 var(--title);
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
   h2 {
-    font-size: clamp(2.25rem, 5.4vw, 4.25rem);
+    font-size: clamp(2.1rem, 4.4vw, 3.5rem);
   }
 
   h2:lang(ja) {
-    font-size: clamp(1.9rem, 4.6vw, 3.6rem);
+    font-size: clamp(1.7rem, 3.7vw, 2.9rem);
     line-height: 1.3;
   }
 
@@ -90,20 +102,20 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--gold);
+    outline: 3px solid var(--accent);
     outline-offset: 3px;
   }
 }
 
 @layer components {
-  /* A name. The letters of the brush stand far apart, unlike its characters. */
+  /* A name, of a card, a place or a chapter. */
   .written {
-    font-family: var(--brush);
-    letter-spacing: -0.075em;
-    word-spacing: 0.06em;
+    font-family: var(--title);
+    font-weight: 800;
+    letter-spacing: -0.02em;
   }
 
-  .written:lang(ja):not(h1, .name) {
+  .written:lang(ja) {
     letter-spacing: 0;
   }
 
@@ -113,9 +125,9 @@
     justify-content: center;
     gap: 0.6em;
     min-height: 3rem;
-    padding: 0.5rem 1.4rem;
-    border-radius: 2px;
-    background: var(--lacquer);
+    padding: 0.5rem 2.1rem 0.5rem 1.5rem;
+    background: var(--red);
+    clip-path: polygon(0 0, 100% 0, 100% 55%, calc(100% - 1.1rem) 100%, 0 100%);
     color: #fff;
     font-weight: 700;
     line-height: 1.2;
@@ -125,21 +137,31 @@
   }
 
   .key:hover {
-    background: var(--lacquer-deep);
+    background: var(--red-deep);
+  }
+
+  /* The corner would cut the ring off, so that it goes inside. */
+  .key:focus-visible {
+    outline-color: #fff;
+    outline-offset: -5px;
   }
 
   .key--paper {
     background: #fff;
-    color: #17102b;
+    color: #1c2a3c;
   }
 
   .key--paper:hover {
-    background: #ffe1dc;
+    background: #dfe9f1;
+  }
+
+  .key--paper:focus-visible {
+    outline-color: var(--red);
   }
 
   .key:disabled {
-    background: #4a4260;
-    color: #b9b1cf;
+    background: light-dark(#d5dfe7, #34465c);
+    color: light-dark(#4b5a6c, #b4c3d3);
     cursor: default;
   }
 
