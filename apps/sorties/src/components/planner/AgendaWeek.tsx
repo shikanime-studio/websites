@@ -50,7 +50,6 @@ export function AgendaWeek(props: AgendaWeekProps) {
   );
 }
 
-/** One hour of each of the days. */
 function HourRow({
   days,
   total,

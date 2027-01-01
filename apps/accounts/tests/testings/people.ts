@@ -9,7 +9,6 @@ import * as fc from "fast-check";
 import { checkAddress, signIn } from "./sign-in";
 import { leaveGoogleOut } from "./without-google";
 
-/** The apps that people sign in to with their account. */
 export const signedInApps = [
   "boites",
   "reiya",

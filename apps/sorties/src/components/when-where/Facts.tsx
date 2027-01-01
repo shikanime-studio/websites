@@ -11,7 +11,6 @@ export type FactsShown = PlaceShown &
     readonly windowStartsOn?: string | null;
   };
 
-/** When the sortie is, how long, and where. */
 export function Facts({ sortie }: { sortie: FactsShown }) {
   const t = useWords();
   const lang = useLocale();

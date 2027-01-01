@@ -1,7 +1,6 @@
 import type { PageLinkType } from "@shikanime-studio/links-sdk/contract";
 import type { Service } from "../service-marks";
 
-/** The sites of each service whose mark is known. */
 const sites: Readonly<Record<string, Service>> = {
   "github.com": "github",
   "instagram.com": "instagram",

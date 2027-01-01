@@ -33,7 +33,6 @@ function* placesFor(size: number, isFree: (x: number, y: number) => boolean) {
   }
 }
 
-/** The code with one of the masks over its text. */
 const masked = (
   { size, fixed, text }: Drawn,
   [mask, turns]: readonly [number, IsDark],
