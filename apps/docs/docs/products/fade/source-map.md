@@ -185,7 +185,7 @@ All paths are in
 | `src/lib/ask/offers.ts` | what the assistant made, until the person decides |
 | `src/lib/ask/offer-atoms.ts` | keeping that, or not. Only the page calls it |
 | `src/lib/ask/skill-atoms.ts` | what the settings change of skills |
-| `src/lib/ask/companion.ts` | finding the program with Codex and Claude, and starting one |
+| `src/lib/ask/companion.ts` | finding the program with Codex, and starting it |
 | `src/lib/watch/watch.ts` | hearing of changes in a folder, and which files are whole |
 | `src/lib/watch/watch-atoms.ts` | taking in the photos that are saved in the folders of a project |
 | `src/lib/watch/like-last-atoms.ts` | giving a new photo the edits of the one before it |

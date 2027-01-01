@@ -18,11 +18,10 @@ pub type AcpMessage = Map<String, Value>;
 #[serde(rename_all = "lowercase")]
 pub enum AssistantId {
     Codex,
-    Claude,
 }
 
 impl AssistantId {
-    pub const ALL: [Self; 2] = [Self::Codex, Self::Claude];
+    pub const ALL: [Self; 1] = [Self::Codex];
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]

@@ -3,6 +3,7 @@ import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
 import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
 import {
   comeBack,
@@ -14,7 +15,6 @@ import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
 import { buildArw } from "@shikanime-studio/images/testings/arw";
-import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
 import { assistantAddress } from "@shikanime-studio/sdk/assistants";
 import { answer, ask, bar } from "../testings/ask";
 import { giveModel, takeModel } from "../testings/browser-model";
@@ -99,7 +99,7 @@ test("the address of an app for an assistant", async ({ page }) => {
     address.textContent = real;
   }, assistantAddress("https://fade.shikanime.studio"));
   await shoot(News, page, "assistant");
-  assistant.stop();
+  await assistant.stop();
 });
 
 test("the theme and the language, behind the settings", async ({ page }) => {

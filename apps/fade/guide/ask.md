@@ -16,8 +16,8 @@ model, and there are three ways to have one:
   models, some of them free, in any browser where Fade [can edit
   photos](./index.md#supported-browsers). You sign in, and there is nothing to
   copy.
-- **Codex or Claude on your computer** can answer here too, if you have one of
-  them. They use the account that you have there.
+- **Codex on your computer** can answer here too, if you have it. It uses the
+  account that you have there.
 
 You can have all of them, and choose which model answers from one list. Without
 any, the field is gray and says **Not set up**. Press that to see why, or **Set
@@ -80,36 +80,31 @@ does, and erased them from this browser. They still work at
 [Google](https://aistudio.google.com/apikey): delete them there if you use them
 nowhere else.
 
-## Use Codex or Claude on your computer
+## Use Codex on your computer
 
-If you have [Codex](https://openai.com/codex/) or
-[Claude Code](https://claude.com/claude-code) on your computer, they can edit
+If you have [Codex](https://openai.com/codex/) on your computer, it can edit
 your photos from this chat. This doesn't work on a phone or a tablet.
 
 1. Sign in to your account at the top right of Fade.
-2. Open **Ask**, and copy the command under **Use Codex or Claude**. If you have
-   a model already, press that name first.
+2. Open **Ask**, and copy the command under **Use Codex**. If you have a model
+   already, press that name first.
 3. Run the command in a terminal. It needs [Nix](https://nixos.org/download/).
    Leave the terminal open. The first time, a page opens: sign in, and press
    **Allow**.
 4. Press **Connect**. The browser may ask whether Fade can reach other apps on
    this computer: allow it.
 
-Without another model, the first of them that is installed answers. Otherwise
-press **Use Codex** or **Use Claude**, or choose one later under **Model** in the
-settings. To stop, press **Disconnect** there, beside **Assistants on this
-computer**.
+Without another model, Codex answers from then on. Otherwise press **Use
+Codex**, or choose it later under **Model** in the settings. To stop, press
+**Disconnect** there, beside **Assistants on this computer**.
 
 Codex uses your ChatGPT account, with the limits of your plan. The first time,
-it opens a page to sign in. Claude needs an [API
-key](https://platform.claude.com/settings/keys), which you pay for by use, as
-Anthropic doesn't let other apps use a Claude plan. Set it as `ANTHROPIC_API_KEY`
-in the terminal before you start the command. Fade never sees it. To use your
-Claude plan, [ask in Claude's own app](./assistant.md) instead.
+it opens a page to sign in. Claude can't answer here, but you can [ask in
+Claude's own app](./assistant.md) instead.
 
-In Fade, they can't read your files or run anything on your computer. They only
-have the tools of Fade. What you write goes to OpenAI or Anthropic, and your
-photos only [once you allow it](#let-it-see-your-photos).
+In Fade, it can't read your files or run anything on your computer. It only has
+the tools of Fade. What you write goes to OpenAI, and your photos only [once you
+allow it](#let-it-see-your-photos).
 
 When you close the terminal, the chat turns gray and shows the command again. It
 goes on when you run it. You can also choose another model in the meantime.
@@ -118,7 +113,7 @@ goes on when you run it. You can also choose another model in the meantime.
 
 Press **Use another model** at the top of the chat, or open **Settings** and go
 to **Assistant**. The list under **Model** has the model of your browser, those
-of each provider that you are signed in at, and Codex and Claude. The one that
+of each provider that you are signed in at, and Codex. The one that
 you choose answers from then on.
 
 To be sure that one never answers, turn it off in
@@ -211,12 +206,11 @@ The model of the browser can't make anything new.
 The model of your browser can look at the photo on screen, if it knows how to
 look at images. Nothing leaves your device for that.
 
-A model at a provider asks you first, in the chat. So do Codex and Claude. Press
+A model at a provider asks you first, in the chat. So does Codex. Press
 **Allow**, and previews and names of the photos that it looks at go to that
 provider, now and later. Press **Not now**, and it goes on without seeing them.
 To take it back, open **Settings**, go to **Assistant**, and switch off
-**OpenRouter may see your photos**, or the same for Hugging Face, Codex or
-Claude.
+**OpenRouter may see your photos**, or the same for Hugging Face or Codex.
 
 ## What it can do
 
@@ -224,7 +218,7 @@ It depends on the model:
 
 - **The model of your browser** moves the sliders of the photo on screen. It
   leaves out tools with many sliders, such as curves and color wheels.
-- **A model at a provider, Codex or Claude** can do what [other
+- **A model at a provider, or Codex,** can do what [other
   assistants](./assistant.md) can do in Fade: edit a part of a photo with a
   mask, copy edits to more photos, go back to a version, and export. Before it
   saves a file, Fade asks you.

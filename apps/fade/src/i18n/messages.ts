@@ -1466,7 +1466,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "That was too much for the model. Ask for less at once.",
     "ask.ended.unreadable": "The answer of the model made no sense. Try again.",
     "ask.ended.signedOut":
-      "The assistant on your computer isn't signed in. Codex needs a ChatGPT account, and Claude an API key.",
+      "Codex isn't signed in on your computer. It needs a ChatGPT account.",
     camera: "Camera",
     "camera.connect": "Connect a camera",
     "camera.disconnect": "Disconnect the camera",
@@ -1495,7 +1495,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Open Fade on a computer, and connect the camera there.",
     "camera.later": "Photos come as you take them",
     "ask.companion": "Assistants on this computer",
-    "ask.companion.title": "Use Codex or Claude",
+    "ask.companion.title": "Use Codex",
     "ask.companion.steps":
       "Run this on your computer with Nix, then connect. If your browser asks for access, allow it.",
     "ask.companion.help": "How it works",
@@ -1503,7 +1503,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Your browser keeps Fade away from this computer. Allow it in the settings of this site, beside the address.",
     "ask.companion.use": "Use {assistant}",
     "ask.companion.why":
-      "Codex with your ChatGPT plan, or Claude with an API key. A small program starts them, and they can use nothing but Fade's tools.",
+      "Codex, with your ChatGPT plan. A small program starts it, and it can use nothing but Fade's tools.",
     "ask.companion.phone": "Only on a computer",
     "ask.companion.signedOut": "Sign in first.",
     "ask.companion.away":
@@ -1527,7 +1527,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.companion.toInstall":
       "{assistant} has to be installed on your computer first.",
     "ask.companion.with.codex": "With your ChatGPT account",
-    "ask.companion.with.claude": "With your API key",
     "ask.ended.broken": "The model gave no answer. Try again.",
     "compat.asking.lacking":
       "This browser has no assistant of its own. Chrome on a computer can have one, or you can sign in for one in the settings.",
@@ -3055,7 +3054,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.unreadable":
       "La réponse du modèle n'avait pas de sens. Réessayez.",
     "ask.ended.signedOut":
-      "L'assistant de votre ordinateur n'est pas connecté. Codex demande un compte ChatGPT, et Claude une clé d'API.",
+      "Codex n'est pas connecté sur votre ordinateur. Il demande un compte ChatGPT.",
     camera: "Appareil photo",
     "camera.connect": "Connecter un appareil photo",
     "camera.disconnect": "Déconnecter l'appareil photo",
@@ -3087,7 +3086,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Ouvrez Fade sur un ordinateur et branchez-y l'appareil photo.",
     "camera.later": "Les photos arrivent quand vous les prenez",
     "ask.companion": "Assistants de cet ordinateur",
-    "ask.companion.title": "Utiliser Codex ou Claude",
+    "ask.companion.title": "Utiliser Codex",
     "ask.companion.steps":
       "Lancez ceci sur votre ordinateur avec Nix, puis connectez. Si votre navigateur parle d'accès, autorisez-le.",
     "ask.companion.help": "Comment ça marche",
@@ -3095,7 +3094,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Votre navigateur empêche Fade d'accéder à cet ordinateur. Autorisez-le dans les paramètres du site, à côté de l'adresse.",
     "ask.companion.use": "Utiliser {assistant}",
     "ask.companion.why":
-      "Codex avec votre abonnement ChatGPT, ou Claude avec une clé d'API. Un petit programme les lance, et ils n'ont accès qu'aux outils de Fade.",
+      "Codex, avec votre abonnement ChatGPT. Un petit programme le lance, et il n'a accès qu'aux outils de Fade.",
     "ask.companion.phone": "Seulement sur un ordinateur",
     "ask.companion.signedOut": "Connectez-vous d'abord.",
     "ask.companion.away":
@@ -3120,7 +3119,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.companion.toInstall":
       "{assistant} doit d'abord être installé sur votre ordinateur.",
     "ask.companion.with.codex": "Avec votre compte ChatGPT",
-    "ask.companion.with.claude": "Avec votre clé d'API",
     "ask.ended.broken": "Le modèle n'a pas répondu. Réessayez.",
     "compat.asking.lacking":
       "Ce navigateur n'a pas d'assistant. Chrome sur ordinateur peut en avoir un, ou vous pouvez vous connecter à un autre dans les paramètres.",
@@ -4594,7 +4592,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.unreadable":
       "モデルの答えを読み取れませんでした。もう一度お試しください。",
     "ask.ended.signedOut":
-      "パソコンのアシスタントがログインしていません。Codex には ChatGPT のアカウント、Claude には API キーが必要です。",
+      "パソコンの Codex がログインしていません。ChatGPT のアカウントが必要です。",
     camera: "カメラ",
     "camera.connect": "カメラを接続",
     "camera.disconnect": "カメラの接続を解除",
@@ -4625,7 +4623,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "パソコンで Fade を開き、そこでカメラをつないでください。",
     "camera.later": "撮るたびに写真が届きます",
     "ask.companion": "このパソコンのアシスタント",
-    "ask.companion.title": "Codex や Claude を使う",
+    "ask.companion.title": "Codex を使う",
     "ask.companion.steps":
       "Nix のあるパソコンでこれを起動し、接続します。ブラウザーがアクセスを確認したら、許可してください。",
     "ask.companion.help": "使い方",
@@ -4633,7 +4631,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "ブラウザーが Fade からこのパソコンへのアクセスを止めています。アドレスの横にあるサイトの設定で許可してください。",
     "ask.companion.use": "{assistant}を使う",
     "ask.companion.why":
-      "ChatGPT のプランで Codex、または API キーで Claude を使えます。小さなプログラムが起動し、Fade のツールだけを使わせます。",
+      "ChatGPT のプランで Codex を使えます。小さなプログラムが起動し、Fade のツールだけを使わせます。",
     "ask.companion.phone": "パソコンでのみ使えます",
     "ask.companion.signedOut": "先にログインしてください。",
     "ask.companion.away":
@@ -4657,7 +4655,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.companion.toInstall":
       "先に{assistant}をパソコンにインストールしてください。",
     "ask.companion.with.codex": "ChatGPT のアカウントで",
-    "ask.companion.with.claude": "API キーで",
     "ask.ended.broken":
       "モデルから答えがありませんでした。もう一度お試しください。",
     "compat.asking.lacking":

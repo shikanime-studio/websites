@@ -184,16 +184,15 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
-        title: "Let Codex or Claude on your computer edit photos",
+        title: "Let Codex on your computer edit photos",
         text: "Open Ask, run the command that it shows, and press Connect. You sign in once. The assistant can use nothing on your computer but Fade's tools.",
       },
       fr: {
-        title:
-          "Laissez Codex ou Claude sur votre ordinateur retoucher vos photos",
+        title: "Laissez Codex sur votre ordinateur retoucher vos photos",
         text: "Ouvrez Demander, lancez la commande affichée et appuyez sur Connecter. Vous vous connectez une seule fois. Sur votre ordinateur, l'assistant n'a accès qu'aux outils de Fade.",
       },
       ja: {
-        title: "パソコンの Codex や Claude で写真を編集",
+        title: "パソコンの Codex で写真を編集",
         text: "「頼む」を開き、表示されるコマンドを実行して「接続」を押します。ログインは一度だけです。アシスタントがパソコンの中で使えるのは Fade のツールだけです。",
       },
     },
