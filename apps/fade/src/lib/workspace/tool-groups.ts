@@ -24,7 +24,6 @@ export interface Homed {
 /** The group with the tools that hold the photo, which stay together. */
 const FixedGroup: EditGroup = "frame";
 
-export const isOwnGroup = isEditGroup;
 export const canChange = (group: string): boolean => group !== FixedGroup;
 
 const insertAt = (
@@ -79,7 +78,7 @@ export function groupsOf(
       );
   });
   const others = kept.filter(
-    ({ id, tools: held }) => !isOwnGroup(id) && held.length > 0,
+    ({ id, tools: held }) => !isEditGroup(id) && held.length > 0,
   );
   return [...own, ...others];
 }

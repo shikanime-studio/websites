@@ -10,14 +10,19 @@ itself.
 
 ## See what needs attention
 
-A yellow triangle shows beside the bell while something is wrong, and only then.
-Press it to read what it is, and what helps. It tells of:
+A panel with a problem has a yellow triangle beside its name, also while it is
+folded. In it, a short label says what is wrong, such as **Damaged**. Press the
+label to read more, and what helps:
 
-- what your browser can't do;
-- effects that your photo uses and that are switched off, with **Switch on**;
-- a drive that you're signed out of, with **Connect again**;
-- a project that no longer syncs, such as when Boites is full;
-- a lost connection.
+- **Preview** tells of a damaged file, of a folder that Fade may not change,
+  and of a project that no longer syncs, such as when Boites is full.
+- **Edit** tells of effects that your photo uses and that are switched off, with
+  **Switch on**.
+- **Export** tells of a drive that you're signed out of, with **Connect again**.
+
+On a phone, the triangle is on the tabs under the photo. Above all photos there
+is only the triangle, and you can press it too. If your connection is gone, a
+short message says so until it is back.
 
 What can't be used is greyed where it is, with a label such as **Not in this
 browser**. Press the label to read why.
@@ -94,13 +99,13 @@ the project](./sync-drive.md).
 ## A tool is missing
 
 It may be switched off. Look under **Installed** on the page of your
-[modules](./modules.md#turn-modules-off), or press the yellow triangle beside the
-bell and then **Switch on**.
+[modules](./modules.md#turn-modules-off). If your photo uses it, press
+**Switch on** in the panel **Edit**.
 
 ## A photo has a yellow triangle
 
-Something is wrong with that file. Open the photo and press the yellow triangle
-beside the bell to read what, or point at the one on the photo.
+Something is wrong with that file. Open the photo to read what, or point at the
+triangle.
 
 - **It can't be shown**: the file is damaged, or this browser can't open its
   kind, such as HEIC in Chrome. A JPEG of it opens everywhere.
@@ -113,9 +118,9 @@ Some damage only shows once you open the photo, and the triangle comes then.
 
 ## A RAW file looks like the camera's JPEG
 
-Fade shows some RAW files by the JPEG inside them. The yellow triangle beside the
-bell says so, and why. You can edit such a photo, but dark and bright parts have
-less to bring back.
+Fade shows some RAW files by the JPEG inside them. The label above the photo
+says so, and a press on it says why. You can edit such a photo, but dark and
+bright parts have less to bring back.
 
 - **The sensor data is damaged**: copy the file from the memory card again.
 - **Fade can't read how the data is stored yet**: see

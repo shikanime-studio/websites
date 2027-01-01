@@ -73,9 +73,10 @@ ON `commission_invites` (`token`);
 CREATE INDEX `commission_invites_commission_idx`
 ON `commission_invites` (`commission_id`);
 
-INSERT INTO `commission_cast` (
-    `commission_id`, `role`, `user_id`, `display_name`, `created_at`
-)
+INSERT INTO
+    `commission_cast` (
+        `commission_id`, `role`, `user_id`, `display_name`, `created_at`
+    )
 SELECT
     `c`.`id`,
     'photographer' AS `role`,
@@ -90,9 +91,10 @@ WHERE NOT EXISTS (
         `x`.`commission_id` = `c`.`id`
         AND `x`.`user_id` = `c`.`photographer_id`
 );
-INSERT INTO `commission_cast` (
-    `commission_id`, `role`, `user_id`, `display_name`, `created_at`
-)
+INSERT INTO
+    `commission_cast` (
+        `commission_id`, `role`, `user_id`, `display_name`, `created_at`
+    )
 SELECT
     `c`.`id`,
     'cosplayer' AS `role`,
@@ -109,9 +111,10 @@ WHERE
             `x`.`commission_id` = `c`.`id`
             AND `x`.`user_id` = `c`.`client_id`
     );
-INSERT INTO `commission_cast` (
-    `commission_id`, `role`, `user_id`, `display_name`, `created_at`
-)
+INSERT INTO
+    `commission_cast` (
+        `commission_id`, `role`, `user_id`, `display_name`, `created_at`
+    )
 SELECT
     `a`.`commission_id`,
     'cosplayer' AS `role`,

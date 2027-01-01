@@ -2,7 +2,7 @@ import * as QuietRpc from "@shikanime-studio/std/rpc";
 import { ReadErrors } from "@shikanime-studio/vfs";
 import { Schema } from "effect";
 import { RpcGroup } from "effect/rpc";
-import { App, BoxAccess, BoxRpcs, StorageSchema } from "./boxes";
+import { AccountsId, BoxAccess, BoxRpcs, StorageSchema } from "./boxes";
 
 /** What the page of Boites asks its server, on top of what any app may ask. */
 
@@ -22,7 +22,7 @@ export type Places = typeof PlacesSchema.Type;
 /** The room that the boxes of each app take of someone's. */
 export const AppsSchema = Schema.Array(
   Schema.Struct({
-    app: App,
+    app: AccountsId,
     used: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
   }),
 );

@@ -73,7 +73,6 @@ export const anyPage = (having = anything) =>
       .map(({ file, path, title }) => ({ file, path, title })),
   );
 
-/** The pages of a section, from its first to its last. */
 export const pagesIn = (section: string): WrittenPage[] =>
   readingOrder(written, section).flatMap(({ path }) =>
     written.filter((page) => page.path === path),

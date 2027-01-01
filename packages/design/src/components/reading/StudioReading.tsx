@@ -18,7 +18,6 @@ export interface StudioReadingProps {
   current: string;
   /** The titles in the text, of which the list has the second and third rank. */
   parts?: readonly ReadingPart[] | undefined;
-  /** The page to read before this one. */
   before?: ReadingPage | undefined;
   /** The page to read after this one. */
   after?: ReadingPage | undefined;

@@ -11,11 +11,10 @@ import { brightness, curvesFrom } from "../sealed/shader";
 
 /** Runs the pixel function of an effect on small pictures, without a GPU. */
 
-const level = fc.double({ min: 0, max: 1, noNaN: true });
-export const anyLevel = level;
+export const anyLevel = fc.double({ min: 0, max: 1, noNaN: true });
 /** Any color a photo can have. */
 export const anyColor = fc
-  .tuple(level, level, level)
+  .tuple(anyLevel, anyLevel, anyLevel)
   .map(([red, green, blue]) => d.vec3f(red, green, blue));
 
 /** Wide enough for a pixel in the middle to be far from every edge. */

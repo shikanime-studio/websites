@@ -1,3 +1,4 @@
+import { Button } from "@astryxdesign/core/Button";
 import { PageShell } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { useViewInAddress } from "@shikanime-studio/design/router";
@@ -6,6 +7,7 @@ import { publicPage } from "@shikanime-studio/foundation/public-page";
 import { useKeep } from "@shikanime-studio/foundation/use-keep";
 import { createFileRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
+import { Plus } from "lucide-react";
 import { ExploreTabs } from "../components/explore/ExploreTabs";
 import { SearchField } from "../components/search/SearchField";
 import { SearchResults } from "../components/search/SearchResults";
@@ -68,8 +70,16 @@ function ExplorePage() {
   return (
     <PageShell>
       <h1 className="sr-only">{t("hero.title")}</h1>
-      <div className="max-w-xl">
-        <SearchField />
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="max-w-xl min-w-60 flex-1">
+          <SearchField />
+        </div>
+        <Button
+          href="/your-merch"
+          icon={<Plus aria-hidden className="h-4 w-4" />}
+          label={t("own.start")}
+          variant="secondary"
+        />
       </div>
       <ExploreTabs categories={categories} kind={type} onKind={show} />
     </PageShell>

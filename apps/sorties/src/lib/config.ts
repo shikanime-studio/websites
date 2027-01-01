@@ -19,7 +19,6 @@ export const TRANSFERT_SITE = siteOf("transfert", "VITE_TRANSFERT_SITE");
 
 const decided = Settings.decided(import.meta.env);
 
-/** What the pages follow. */
 export const PAGE_POLICY = Effect.runSync(decided(pagePolicy));
 
 /** The times of live positions. */
@@ -50,6 +49,12 @@ export const GOOGLE_MAPS_KEY = Effect.runSync(
     Config.String("VITE_PUBLIC_GOOGLE_MAPS_KEY").pipe(Config.withDefault("")),
   ),
 );
+
+/** What Google's map is opened with. */
+export const MAP_OPTIONS = {
+  key: GOOGLE_MAPS_KEY,
+  closeZoom: PAGE_POLICY.closeZoom,
+};
 
 const google = "https://www.googleapis.com";
 

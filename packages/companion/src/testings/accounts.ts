@@ -10,8 +10,14 @@ export interface TestAccounts {
   readonly site: string;
   /** What it gives to who signs in. */
   readonly key: string;
-  /** What gets a program its next token. */
-  readonly renewal: string;
+  /** What gets a program its next token, until it was used. */
+  readonly renewal: () => string;
+  /** How often it was used. */
+  readonly renewals: () => number;
+  /** What lets a program in now. */
+  readonly token: () => string;
+  /** Renews nothing any more, as after someone took the access back. */
+  readonly takeBack: () => void;
   readonly stop: () => Promise<void>;
 }
 
@@ -43,7 +49,9 @@ function goBack(asked: URLSearchParams, code: string): string {
 export async function startAccounts({
   isRefusing = false,
 }: { readonly isRefusing?: boolean } = {}): Promise<TestAccounts> {
-  const [key, renewal, code, token] = [random(), random(), random(), random()];
+  const [key, code] = [random(), random()];
+  let [renewal, token] = [random(), random()];
+  let renewals = 0;
   let asked: Asked;
   const exit = (value: unknown) =>
     JSON.stringify([{ _tag: "Exit", exit: { _tag: "Success", value } }]);
@@ -58,8 +66,13 @@ export async function startAccounts({
     }
     if (pathname === "/api/auth/oauth2/token") {
       const form = new URLSearchParams(body);
-      const isRight = form.get("code") === code && isSame(asked, form);
-      if (!isRight) return response.writeHead(400).end();
+      const isNew = form.get("code") === code && isSame(asked, form);
+      const isNext = form.get("refresh_token") === renewal;
+      if (!isNew && !isNext) return response.writeHead(400).end();
+      if (isNext) {
+        renewals++;
+        [renewal, token] = [random(), random()];
+      }
       const given = { access_token: token, refresh_token: renewal };
       return response.end(JSON.stringify({ ...given, expires_in: 60 }));
     }
@@ -82,7 +95,12 @@ export async function startAccounts({
     throw new Error("Not a port");
   }
   return {
-    ...{ key, renewal, site: `http://127.0.0.1:${address.port}` },
+    ...{ key, renewal: () => renewal, token: () => token },
+    renewals: () => renewals,
+    site: `http://127.0.0.1:${address.port}`,
+    takeBack: () => {
+      renewal = random();
+    },
     stop: async () => {
       server.close();
       server.closeAllConnections();

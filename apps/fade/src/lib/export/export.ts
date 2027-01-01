@@ -53,9 +53,26 @@ const attempt = <A>(run: () => Promise<A>) =>
     catch: (cause) => new ExportFailed({ cause }),
   });
 
+/** What was exported, by its name, for as long as Fade is open. */
+const exported = new Map<string, FileSystemFileHandle[]>();
+
+/** Whether a file is an export, and not a photo that another program saved. */
+export const isExport = (
+  folder: Pick<FileSystemDirectoryHandle, "getFileHandle">,
+  name: string,
+): Effect.Effect<boolean> =>
+  Effect.tryPromise(async () => {
+    const some = exported.get(name);
+    if (!some) return false;
+    const file = await folder.getFileHandle(name);
+    const same = await Promise.all(some.map((one) => one.isSameEntry(file)));
+    return same.includes(true);
+  }).pipe(Effect.orElseSucceed(() => false));
+
 const picked = (handle: FileSystemFileHandle): Destination => ({
   write: (file) =>
     attempt(async () => {
+      exported.set(handle.name, [...(exported.get(handle.name) ?? []), handle]);
       // The file is replaced once this closes, and not before.
       const writable = await handle.createWritable();
       await writable.write(file);
@@ -122,9 +139,9 @@ export async function freeFileName(
         return free;
       }
       // A folder can have that name as well.
-      if (
-        !(cause instanceof DOMException && cause.name === "TypeMismatchError")
-      ) {
+      if (!(
+        cause instanceof DOMException && cause.name === "TypeMismatchError"
+      )) {
         throw cause;
       }
     }

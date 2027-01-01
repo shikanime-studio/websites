@@ -92,7 +92,6 @@ export interface Addition {
 
 /** What the user picked, before it goes in a project. */
 export interface Picked {
-  readonly id: string;
   readonly name: string;
   /** How many photos, as they show. */
   readonly count: number;
@@ -108,7 +107,7 @@ export interface Picked {
 const isWanted = ({ name }: FileEntry): boolean =>
   !name.startsWith(".") && !name.endsWith(EditsEnding);
 
-const newPhotoOf = (entry: FileEntry) => ({
+export const newPhotoOf = (entry: FileEntry) => ({
   file: entry.id,
   fileName: entry.name,
   size: entry.size,
@@ -336,18 +335,12 @@ export class ProjectGone extends Schema.TaggedError<ProjectGone>()(
   {},
 ) {}
 
-const additionsOf = (picked: readonly Picked[]) =>
-  Effect.map(
-    Effect.forEach(picked, ({ additions }) => additions),
-    (all) => all.flat(),
-  );
-
 /** Whether its photos are still to be taken. */
 export const isCamera = ({ from }: Picked): boolean => from === "camera";
 
 export interface ProjectToMake {
   readonly name: string;
-  readonly picked: readonly Picked[];
+  readonly picked: Picked;
   /** Whether it takes the place of the photos on screen, which it is made of. */
   readonly isOfOpen: boolean;
 }
@@ -355,32 +348,37 @@ export interface ProjectToMake {
 /** The project that was made last, until its card has pictures. */
 export const madePlaceAtom = keepAlive(make<ProjectPlace | null>(null));
 
-/** Makes a project of what was picked. What is open stays open. */
-export const createProjectAtom = projectRuntime.fn(
-  Effect.fnUntraced(function* (
-    { name, picked, isOfOpen }: ProjectToMake,
-    { registry }: FnContext,
-  ) {
-    const additions = yield* additionsOf(picked);
-    if (additions.length === 0 && !picked.some(isCamera)) {
-      return yield* new NothingPicked();
-    }
-    const project = yield* withAdditions(
-      createProject(name, systemStamp, registry.get(exportOptionsAtom)),
-      additions,
-      registry,
-    );
-    yield* saveProject(project);
-    if (isOfOpen) {
-      const shown = registry.get(selectedNameAtom);
-      const isThere = project.photos.some(({ name }) => name === shown);
-      yield* show({ ...project, shown: isThere ? shown : null }, registry);
-    } else {
-      registry.set(madePlaceAtom, yield* placeOf(project, registry));
-      registry.refresh(projectsAtom);
-    }
-    return project;
-  }),
+/**
+ * Makes a project of what was picked. What is open stays open. It goes on while
+ * another page is open, as copying photos can take a while.
+ */
+export const createProjectAtom = keepAlive(
+  projectRuntime.fn(
+    Effect.fnUntraced(function* (
+      { name, picked, isOfOpen }: ProjectToMake,
+      { registry }: FnContext,
+    ) {
+      const additions = yield* picked.additions;
+      if (additions.length === 0 && !isCamera(picked)) {
+        return yield* new NothingPicked();
+      }
+      const project = yield* withAdditions(
+        createProject(name, systemStamp, registry.get(exportOptionsAtom)),
+        additions,
+        registry,
+      );
+      yield* saveProject(project);
+      if (isOfOpen) {
+        const shown = registry.get(selectedNameAtom);
+        const isThere = project.photos.some(({ name }) => name === shown);
+        yield* show({ ...project, shown: isThere ? shown : null }, registry);
+      } else {
+        registry.set(madePlaceAtom, yield* placeOf(project, registry));
+        registry.refresh(projectsAtom);
+      }
+      return project;
+    }),
+  ),
 );
 
 /** Adds to a project as it is by then, which another tab may have changed. */
@@ -411,7 +409,7 @@ export const addToProjectAtom = projectRuntime.fn(
   Effect.fnUntraced(function* (picked: Picked, { registry }: FnContext) {
     const opened = registry.get(openedProjectAtom);
     if (!opened) return;
-    const additions = yield* additionsOf([picked]);
+    const additions = yield* picked.additions;
     if (additions.length === 0) return yield* new NothingPicked();
     const wanted = yield* addTo(opened.id, additions, registry);
     const known = new Set(opened.photos.map(({ id }) => id));

@@ -53,6 +53,7 @@ function open(server: Server, caches: PageCaches, of = server.build) {
     caches,
     fetch: server.fetch,
     patience: 1,
+    mostPictures: 200,
   });
   const ask = async (path: string, about: Partial<Asked> = {}) => {
     const request = new Request(origin + path);

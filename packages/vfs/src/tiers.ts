@@ -7,6 +7,7 @@ import { layerPrivate } from "./directory";
 import { isName } from "./entry";
 import { Full, NameTaken } from "./errors";
 import { makeMemory } from "./memory";
+import { sharedByName } from "./shared";
 import { turnsByName } from "./turns";
 import { contentsOf, measured, Vfs } from "./vfs";
 
@@ -91,7 +92,6 @@ const copiesOf = Effect.fnUntraced(function* ({ place, room }: Tier) {
 
 type Copies = Effect.Success<ReturnType<typeof copiesOf>>;
 
-/** Takes a copy out for reading. */
 const takeFrom = ({ place, isLending }: Tier, { copies, held, drop }: Copies) =>
   /** Nothing when there is no copy, or none that can be read. */
   Effect.fnUntraced(function* (name: string, size?: number) {
@@ -222,6 +222,7 @@ export const makeTiers = Effect.fnUntraced(function* (
   const look = lookIn(shelves);
   const fetch = fetchInto(shelves);
   const inTurn = turnsByName();
+  const share = sharedByName<File>();
   const downloads = yield* Semaphore.make(Downloads);
 
   return {
@@ -235,8 +236,8 @@ export const makeTiers = Effect.fnUntraced(function* (
       inTurn(name)(look(name, size)),
     /**
      * The copy with this name. Only when there is none, `contents` is asked, and
-     * once for all who want it at that time. With `size`, a copy that is not as
-     * long is none.
+     * once for all who want it at that time, also when the first of them leaves.
+     * With `size`, a copy that is not as long is none.
      */
     get: <E, R>(
       name: string,
@@ -249,7 +250,7 @@ export const makeTiers = Effect.fnUntraced(function* (
           file ??
           (yield* Semaphore.withPermit(downloads, fetch(name, contents)))
         );
-      }).pipe(inTurn(name)),
+      }).pipe(inTurn(name), (got) => share(`${String(size)} ${name}`, got)),
   };
 });
 

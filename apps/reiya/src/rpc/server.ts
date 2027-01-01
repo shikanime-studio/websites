@@ -1,12 +1,16 @@
 import type { Permission } from "../lib/sorties";
+import * as Roles from "@shikanime-studio/accounts-sdk/roles";
+import { Database } from "@shikanime-studio/platform";
 import { ReiyaRpcs } from "@shikanime-studio/reiya-sdk/contract";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import * as About from "@shikanime-studio/sorties-sdk/about";
 import { Layer } from "effect";
 import { createAuth, identity } from "../lib/auth";
 import { SORTIES_SITE } from "../lib/config";
+import { accountsClient } from "../lib/secrets";
 import * as Sorties from "../lib/sorties";
 import { telemetry } from "../lib/telemetry";
+import { openDatabase } from "../platform";
 import { handlersLayer } from "./handlers";
 
 /** The access token of a linked account, which better-auth renews when it is old. */
@@ -22,6 +26,8 @@ const services = Layer.mergeAll(
   Sorties.layer(tokenOf).pipe(
     Layer.provide(About.layer({ site: SORTIES_SITE })),
   ),
+  Roles.layer(accountsClient),
+  Layer.sync(Database.Database, openDatabase),
   identity.layer,
   telemetry,
 );

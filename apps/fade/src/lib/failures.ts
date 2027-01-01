@@ -38,6 +38,7 @@ import type {
   NothingPicked,
   ProjectGone,
 } from "./projects/project-atoms";
+import type { WatchEnded } from "./watch/watch";
 import type { LogoUnchosen, WatermarkMissing } from "./watermark/watermark";
 import { capacityIn } from "@shikanime-studio/std/out-of-capacity";
 import { Cause, Match, Option } from "effect";
@@ -85,6 +86,7 @@ export type Failure =
   | TooMany
   | RpcClientError
   | ServiceLost
+  | WatchEnded
   | WorkerError;
 
 /** Why, and what helps. One without words does not compile. */
@@ -136,6 +138,7 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
       : "failed.away";
   },
   UnreadablePhoto: () => "failed.unreadable",
+  WatchEnded: () => "watch.ended",
   WorkerError: () => "failed.engine",
   WrongSize: () => "failed.changed",
   XmpDamaged: () => "rating.damaged",

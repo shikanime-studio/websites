@@ -27,3 +27,9 @@ export type Camera = Data.TaggedEnum<{
 /* eslint-enable ts/no-empty-object-type */
 // eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
 export const Camera = Data.taggedEnum<Camera>();
+
+/** Whether photos of every camera that is plugged in come. */
+export const isReady = (camera: Camera): boolean =>
+  camera._tag === "Told" &&
+  camera.state._tag === "found" &&
+  camera.state.cameras.every(({ state }) => state === "ready");

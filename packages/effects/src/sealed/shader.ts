@@ -44,6 +44,7 @@ export interface Shader {
 }
 
 /** As the engine weighs them. */
+// eslint-disable-next-line names/one-name -- What effects know it by.
 export const brightness = luma;
 
 type PixelTools = Pick<Parameters<PhotoPixel>[0], "read" | "drawing">;

@@ -3,10 +3,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { AssistantIcon, StudioIconButton } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { sectionAddress } from "@shikanime-studio/design/settings";
-import {
-  assistantStateAtom,
-  isAssistantHereAtom,
-} from "../../assistant/assistant-atoms";
+import { assistantHereAtom } from "../../assistant/assistant-state";
 import { AssistantSection } from "../../assistant/section";
 
 /**
@@ -20,10 +17,9 @@ export function AssistantButton({
   settings: string;
 }) {
   const words = useStudioWords();
-  const isHere = useAtomValue(isAssistantHereAtom);
-  const { last } = useAtomValue(assistantStateAtom);
+  const here = useAtomValue(assistantHereAtom);
   const isSmall = useMediaQuery("(max-width: 639px)");
-  if (!isHere) return null;
+  if (here === null) return null;
   const [pathname = "", search = ""] = settings.split("?");
   return (
     <StudioIconButton
@@ -31,7 +27,7 @@ export function AssistantButton({
       icon={<AssistantIcon />}
       isIconOnly={isSmall}
       label={
-        last?.way === "room"
+        here === "online"
           ? words.assistantConnectedOnline
           : words.assistantConnected
       }

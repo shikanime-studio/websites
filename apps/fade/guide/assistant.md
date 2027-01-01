@@ -37,7 +37,7 @@ An assistant on your computer can also use a program of ours. You sign in once,
 for every app of the studio.
 
 1. Install the program that connects the two, as [its
-   README](https://github.com/shikanime-studio/websites/tree/main/packages/mcp#install-the-program)
+   README](https://github.com/shikanime-studio/websites/tree/main/packages/companion#use-the-apps-from-an-assistants-own-app)
    describes. It is one program for every app of the studio.
 2. Ask the assistant about your photos. A page opens: sign in, and press
    **Allow**.

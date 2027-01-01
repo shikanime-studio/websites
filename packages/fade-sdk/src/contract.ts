@@ -53,7 +53,6 @@ const InvitedSchema = Schema.Struct({
   role: GivenRoleSchema,
 });
 
-/** An invitation, for who got it. */
 const InvitationSchema = Schema.Struct({
   id: Schema.String,
   project: Schema.String,
@@ -119,7 +118,6 @@ const market = RpcGroup.make(
     payload: Schema.Struct({ ...inModule, reason: Note }),
     error: SharedModuleNotFound,
   }),
-  /** Whether the review page is for them. */
   Rpc.make("mayReview", { success: Schema.Boolean, error: RoleUnknown }),
   Rpc.make("listToReview", { success: ReviewSchema, error: AdminError }),
   Rpc.make("acceptModule", {
@@ -144,7 +142,6 @@ const market = RpcGroup.make(
   }),
 );
 
-/** Projects, for who is signed in. */
 const people = RpcGroup.make(
   Rpc.make("listProjects", { success: Schema.Array(ProjectWithPeopleSchema) }),
   Rpc.make("getProject", {

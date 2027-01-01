@@ -56,7 +56,6 @@ export interface LastAsked extends Request {
 export interface AssistantState {
   /** Each assistant app has a program of its own, on a port of its own. */
   readonly connected: ReadonlySet<AssistantWay>;
-  /** What it asked last. */
   readonly last: LastAsked | null;
   /** Another tab that took over is none: the one used last answers. */
   readonly problem: Exclude<TurnedAway["reason"], "replaced"> | null;
@@ -70,14 +69,28 @@ export const NoAssistant: AssistantState = {
 
 export const assistantStateAtom = keepAlive(make(NoAssistant));
 
+/** What was asked last, by one whose connection is still there. */
+export const lastHere = ({
+  connected,
+  last,
+}: AssistantState): LastAsked | null =>
+  last && connected.has(last.way) ? last : null;
+
 /**
- * Whether an assistant uses the app. That those elsewhere can reach it does not
- * count until one asks for something, as most of the time none does.
+ * How the assistant that uses the app reaches it, or null for none. That those
+ * elsewhere can reach it does not count until one asks for something, as most of
+ * the time none does.
  */
-export const isAssistantHereAtom = make((get) => {
-  const { connected, last } = get(assistantStateAtom);
-  return [...connected].some((way) => way !== "room" || last !== null);
+export const assistantHereAtom = make((get) => {
+  const state = get(assistantStateAtom);
+  if (lastHere(state)?.way === "room") return "online";
+  return [...state.connected].some((way) => way !== "room") ? "computer" : null;
 });
+
+/** Whether an assistant uses the app. */
+export const isAssistantHereAtom = make(
+  (get) => get(assistantHereAtom) !== null,
+);
 
 export interface AssistantOptions<R> {
   readonly accountsSite: string;

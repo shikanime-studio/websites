@@ -23,20 +23,21 @@ CREATE TABLE `maker` (
     `created_at` integer NOT NULL,
     `updated_at` integer NOT NULL
 );
-INSERT INTO `maker` (
-    `id`,
-    `name`,
-    `description`,
-    `avatar_image_url`,
-    `avatar_image_width`,
-    `avatar_image_height`,
-    `cover_image_url`,
-    `cover_image_width`,
-    `cover_image_height`,
-    `links`,
-    `created_at`,
-    `updated_at`
-)
+INSERT INTO
+    `maker` (
+        `id`,
+        `name`,
+        `description`,
+        `avatar_image_url`,
+        `avatar_image_width`,
+        `avatar_image_height`,
+        `cover_image_url`,
+        `cover_image_width`,
+        `cover_image_height`,
+        `links`,
+        `created_at`,
+        `updated_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     `name`,
@@ -59,9 +60,10 @@ CREATE TABLE `license` (
     `image_width` integer DEFAULT 0 NOT NULL,
     `image_height` integer DEFAULT 0 NOT NULL
 );
-INSERT INTO `license` (
-    `id`, `name`, `description`, `image_url`, `image_width`, `image_height`
-)
+INSERT INTO
+    `license` (
+        `id`, `name`, `description`, `image_url`, `image_width`, `image_height`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     `name`,
@@ -78,9 +80,10 @@ CREATE TABLE `character` (
     `image_width` integer DEFAULT 0 NOT NULL,
     `image_height` integer DEFAULT 0 NOT NULL
 );
-INSERT INTO `character` (
-    `id`, `name`, `description`, `image_url`, `image_width`, `image_height`
-)
+INSERT INTO
+    `character` (
+        `id`, `name`, `description`, `image_url`, `image_width`, `image_height`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     `name`,
@@ -108,25 +111,26 @@ CREATE TABLE `event` (
     `created_at` integer NOT NULL,
     `updated_at` integer NOT NULL
 );
-INSERT INTO `event` (
-    `id`,
-    `slug`,
-    `name`,
-    `description`,
-    `image_url`,
-    `image_width`,
-    `image_height`,
-    `starts_on`,
-    `ends_on`,
-    `location`,
-    `timezone`,
-    `location_lat`,
-    `location_lng`,
-    `event_type`,
-    `website_url`,
-    `created_at`,
-    `updated_at`
-)
+INSERT INTO
+    `event` (
+        `id`,
+        `slug`,
+        `name`,
+        `description`,
+        `image_url`,
+        `image_width`,
+        `image_height`,
+        `starts_on`,
+        `ends_on`,
+        `location`,
+        `timezone`,
+        `location_lat`,
+        `location_lng`,
+        `event_type`,
+        `website_url`,
+        `created_at`,
+        `updated_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     `slug`,
@@ -161,18 +165,19 @@ CREATE TABLE `item` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE SET NULL
 );
-INSERT INTO `item` (
-    `id`,
-    `name`,
-    `description`,
-    `image_urls`,
-    `category`,
-    `price_range`,
-    `availability_status`,
-    `maker_id`,
-    `created_at`,
-    `updated_at`
-)
+INSERT INTO
+    `item` (
+        `id`,
+        `name`,
+        `description`,
+        `image_urls`,
+        `category`,
+        `price_range`,
+        `availability_status`,
+        `maker_id`,
+        `created_at`,
+        `updated_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     `name`,
@@ -285,9 +290,10 @@ CREATE TABLE `vote` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
-INSERT INTO `vote` (
-    `id`, `user_id`, `item_id`, `type`, `created_at`, `updated_at`
-)
+INSERT INTO
+    `vote` (
+        `id`, `user_id`, `item_id`, `type`, `created_at`, `updated_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     `user_id`,
@@ -310,17 +316,18 @@ CREATE TABLE `notification` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
-INSERT INTO `notification` (
-    `id`,
-    `user_id`,
-    `type`,
-    `title`,
-    `message`,
-    `related_id`,
-    `related_type`,
-    `read_at`,
-    `created_at`
-)
+INSERT INTO
+    `notification` (
+        `id`,
+        `user_id`,
+        `type`,
+        `title`,
+        `message`,
+        `related_id`,
+        `related_type`,
+        `read_at`,
+        `created_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     `user_id`,

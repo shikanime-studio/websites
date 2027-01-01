@@ -17,6 +17,10 @@ export function readPrice(text: string | null): PriceType | null {
   return isPrice(price) ? price : null;
 }
 
+/** As the database keeps it: what `readPrice` reads. */
+export const writePrice = ({ currency, from, to }: PriceType): string =>
+  from === to ? `${currency} ${from}` : `${currency} ${from}-${to}`;
+
 /** A price as the language of a tag writes it: "¥1,500", "1 500 ¥". */
 export function priceText(
   { currency, from, to }: PriceType,

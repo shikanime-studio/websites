@@ -33,6 +33,26 @@ it or keep it.
 Press an item to open its page. From there, press the name of its artist to see
 all that they make.
 
+To buy an item, press **Buy on**, which opens the page of its artist's own shop.
+Reiya takes no orders and no money.
+
+If something is wrong with an item, press **Report** on its page, and write what.
+Only the studio reads it.
+
+## Add your merch
+
+1. On **Explore**, press **Add your merch**, and sign in.
+2. Write your name as an artist or a circle, add your links, and choose the
+   conventions where you have a booth.
+3. Press **Add an item**. Add up to six pictures, a name, a kind, a price and the
+   page where you sell it, and press **Publish**.
+
+Everyone sees it at once. Change or delete it on the same page. When something is
+sold out, edit it and switch off **Available**.
+
+The studio can take down an item, for example a copy of someone else's work. It
+is then marked on your page, and nobody else sees it.
+
 ## Meet the characters
 
 Characters come from open data. Open one to see what it is from, and who says so.
@@ -91,7 +111,7 @@ Some of what the pages show does not work yet:
 - Nobody can follow anything. **Following** shows everything to everyone.
 - Nobody can rate or review anything, and no artist is verified.
 - Characters have no page of their own. They open in a window.
-- Nobody can add content from the site. It comes from the database.
+- Artists add their merch, but nobody can add characters or conventions.
 
 ## Learn more
 

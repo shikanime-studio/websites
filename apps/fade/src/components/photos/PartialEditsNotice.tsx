@@ -13,7 +13,7 @@ export function PartialEditsNotice() {
   const [last, show] = useAtom(shownUpToAtom);
   const node = nodeOf(useAtomValue(stackAtom), last ?? "");
   return (
-    <div role="status" className="absolute top-2 left-1/2 -translate-x-1/2">
+    <div role="status" className="absolute inset-x-0 top-2 mx-auto w-fit">
       {last !== null && (
         <div className="bg-surface border-border flex items-center gap-2 border py-1 pr-1 pl-3 whitespace-nowrap">
           <Text type="label" className="max-w-[40vw] truncate">

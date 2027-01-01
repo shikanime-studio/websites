@@ -27,10 +27,6 @@ export interface PanelName {
 
 /** One of the parts around the photo. Fade draws its frame, title and edges. */
 export interface Panel extends PlacedPanel, PanelName {
-  /** Its name while the middle has all photos, and not one. */
-  readonly nameAmongAll?: PanelName;
-  /** Whether there is no use for it while all photos are in the middle. */
-  readonly isForOne?: boolean;
   /** Its name in a place, if it only holds what is of that place. */
   readonly names?: Readonly<Record<string, PanelName>>;
   /**
@@ -38,7 +34,7 @@ export interface Panel extends PlacedPanel, PanelName {
    * and "asked" stays folded in all, until someone opens it.
    */
   readonly startsIn: "any" | "medium" | "wide" | "asked";
-  /** Whether it has something to show for the chosen photo. */
+  /** Whether it has something to show for the chosen photo. If not, it says so. */
   readonly isFor?: (photo: FileItem | null) => boolean;
   /** The panel is only there while this holds. Without it, always. */
   readonly isNeeded?: Atom<boolean>;

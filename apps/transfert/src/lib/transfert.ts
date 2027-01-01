@@ -1,4 +1,5 @@
 import type { Lifetime } from "@shikanime-studio/transfert-sdk/details";
+import type { ZipPolicy } from "./policy";
 import {
   DetailsSchema,
   USUAL_LIFETIME,
@@ -9,9 +10,6 @@ import {
   MaxFiles,
 } from "@shikanime-studio/transfert-sdk/transfer";
 import { Duration, Schema } from "effect";
-
-/** Hard cap per upload (bytes), for this site as for the other apps. */
-export const MAX_UPLOAD_SIZE = MaxFileBytes;
 
 /** The id of a transfer, from the server or from the device that sends it. */
 export const TransferIdSchema = Schema.String.check(
@@ -36,24 +34,21 @@ export const isOnDevice = ({ revision }: Sized): boolean =>
 export const bytesToSend = (files: readonly Sized[]): number =>
   files.filter(isOnDevice).reduce((sum, { size }) => sum + size, 0);
 
-/** The most files of Boites in a zip, each of which is asked for apart. */
-const MostZipped = 40;
-
 /** Whether the server can put them in one zip while someone downloads it. */
 export const canZip = (
   files: readonly { readonly sizeBytes: number; readonly storedIn: string }[],
+  { mostFromBoites }: ZipPolicy,
 ): boolean =>
-  files.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0) <= MAX_UPLOAD_SIZE &&
-  files.filter(({ storedIn }) => storedIn === "boites").length <= MostZipped;
+  files.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0) <= MaxFileBytes &&
+  files.filter(({ storedIn }) => storedIn === "boites").length <=
+    mostFromBoites;
 
 const FileIntentSchema = Schema.Struct({
   filename: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)),
   size: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)),
   revision: Schema.optional(Schema.String.check(Schema.isUUID())),
 }).check(
-  Schema.makeFilter(
-    (file) => !isOnDevice(file) || file.size <= MAX_UPLOAD_SIZE,
-  ),
+  Schema.makeFilter((file) => !isOnDevice(file) || file.size <= MaxFileBytes),
 );
 
 /** The files of one transfer. */

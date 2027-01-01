@@ -6,6 +6,7 @@ import {
   answerFolder,
   enter,
   fixture,
+  newProject,
   openFolder,
   photo,
   press,
@@ -14,6 +15,7 @@ import {
   toProjects,
   versions,
 } from "../testings/folder";
+import { troubleIn } from "../testings/troubles";
 
 /** Edits that go where the photos go, in the file beside each. */
 
@@ -100,9 +102,8 @@ test("two projects keep a look each in the same file", async ({ page }) => {
   await expect.poll(() => projectsIn(page), saved).toHaveLength(1);
   await toProjects(page);
   await answerFolder(page, "shoot", [shot]);
-  await page.getByRole("button", { name: "New project" }).click();
-  await page.getByRole("button", { name: "Choose a folder" }).click();
-  await startProject(page, "Other look");
+  await newProject(page, "Folder");
+  await startProject(page);
   await enter(page, "Color");
   await expect(photo(page, shot.name)).toBeVisible();
   await expect(versions(page)).toHaveCount(1);
@@ -124,17 +125,14 @@ test("a folder that may not be changed keeps the edits in Fade, until it may", a
     Object.assign(window, { allow: () => (isAllowed = true) });
   });
   await brighten(page, await generated("steps", steps));
-  await page
-    .getByRole("banner")
-    .getByRole("button", { name: /attention|wrong/i })
-    .click();
-  const trouble = page.getByRole("dialog", { name: "Needs attention" });
-  await expect(trouble).toContainText(
+  const told = await troubleIn(
+    page,
+    "Photos",
     "What you did to 1 photo is only in Fade",
   );
   expect(await notesBeside(page)).toBe("");
   await page.evaluate("window.allow()");
-  await trouble.getByRole("button", { name: "Allow changes" }).click();
+  await told.getByRole("button", { name: "Allow changes" }).click();
   await expect.poll(() => projectsIn(page), saved).toHaveLength(1);
-  await expect(trouble).toBeHidden();
+  await expect(told).toBeHidden();
 });

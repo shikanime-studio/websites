@@ -39,6 +39,7 @@ import { shownPolicy } from "../lib/policy";
 import { Sorties, sortiesPermission } from "../lib/sorties";
 import { openDatabase } from "../platform";
 import { categories } from "../schema";
+import { ownMerchHandlers } from "./own-merch";
 
 type Card = (typeof CardData)["Type"];
 type Maker = Awaited<ReturnType<typeof getAllMakers>>[number];
@@ -125,12 +126,6 @@ const characterCard = (char: Character): Card => ({
   href: `/characters/${char.id}`,
 });
 
-export const getCategoriesRows = async () => {
-  const db = openDatabase();
-  const rows = await db.select().from(categories);
-  return rows.slice(0, 8);
-};
-
 export const getMerchCards = async () =>
   (await getMerch(openDatabase(), allMerch, new Date())).map(
     ({ card }) => card,
@@ -141,10 +136,13 @@ export async function getItem(id: string): Promise<ItemType | null> {
   const now = new Date();
   const [found] = await getMerch(db, itemOf(id), now);
   if (!found) return null;
-  const { card, description, makerId } = found;
+  const { card, description, makerId, shopUrl } = found;
   const made = makerId ? await getMerch(db, madeBy(makerId), now) : [];
   const others = made.filter((piece) => piece.card.id !== id);
-  return { card, description, more: others.map((piece) => piece.card) };
+  return {
+    ...{ card, description, shopUrl },
+    more: others.map((piece) => piece.card),
+  };
 }
 
 export async function getArtist(id: string): Promise<ArtistType | null> {
@@ -212,6 +210,12 @@ const getCharacterCards = Effect.gen(function* () {
   );
   return found.map(characterCard);
 });
+const getCategoriesRows = Effect.gen(function* () {
+  const { mostCategories } = yield* shown;
+  return yield* Effect.promise(() =>
+    openDatabase().select().from(categories).limit(mostCategories),
+  );
+});
 const findCharacterCards = Effect.fnUntraced(function* (words: string) {
   const policy = yield* shown;
   const found = yield* Effect.promise(() =>
@@ -220,7 +224,8 @@ const findCharacterCards = Effect.fnUntraced(function* (words: string) {
   return found.map(characterCard);
 });
 export const handlersLayer = ReiyaRpcs.toLayer({
-  getCategories: () => Effect.promise(getCategoriesRows),
+  ...ownMerchHandlers,
+  getCategories: () => getCategoriesRows,
   getMerchs: () => Effect.promise(getMerchCards),
   getArtists: () => Effect.promise(getArtistCards),
   getEvents: () => Effect.promise(getEventCards),

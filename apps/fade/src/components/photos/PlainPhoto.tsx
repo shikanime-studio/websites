@@ -13,6 +13,7 @@ import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
 import { plainPhotoAtom } from "../../lib/photos/photo-atoms";
 import { workspaceAtom } from "../../lib/workspace/workspace-atoms";
 import { Needing } from "../attention/Needing";
+import { PhotoTrouble } from "../troubles/PhotoTrouble";
 import { ZoomControls } from "./ZoomControls";
 
 interface PlainPhotoProps {
@@ -34,6 +35,7 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
 
   return (
     <figure className="m-0 flex h-full flex-col items-center justify-center gap-4">
+      <PhotoTrouble fileItem={fileItem} />
       <StudioPicture
         src={url}
         alt={fileItem.name}
@@ -66,10 +68,13 @@ function UnseenPhoto({ fileItem }: { fileItem: FileItem }) {
   if (!trouble) return <NoPreview type={fileItem.mimeType} />;
   const { what, help } = troubleKeys[trouble];
   return (
-    <EmptyState
-      description={t(help)}
-      icon={<WarningIcon />}
-      title={t(what, { name: fileItem.name })}
-    />
+    <>
+      <PhotoTrouble fileItem={fileItem} isToldThere />
+      <EmptyState
+        description={t(help)}
+        icon={<WarningIcon />}
+        title={t(what, { name: fileItem.name })}
+      />
+    </>
   );
 }

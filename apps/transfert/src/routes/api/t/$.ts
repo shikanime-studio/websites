@@ -4,20 +4,23 @@ import {
   downloadHeaders,
   previewHeaders,
 } from "@shikanime-studio/preview/file-headers";
+import { MaxFileBytes } from "@shikanime-studio/transfert-sdk/transfer";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect, ErrorReporter } from "effect";
 import { identity } from "../../../lib/auth";
 import { ownBoites } from "../../../lib/boites/boites-server";
 import { addressesIn, isInBoites } from "../../../lib/boites/keeping";
 import { BOITES_SITE, READING_SITES } from "../../../lib/config";
+import { decided } from "../../../lib/decided";
 import { mayOpen } from "../../../lib/links/link-pass";
 import { readableFrom } from "../../../lib/links/linked-files";
 import { downloadedNews } from "../../../lib/news";
+import { zipPolicy } from "../../../lib/policy";
 import { authSecret } from "../../../lib/secrets";
 import { telemetry } from "../../../lib/telemetry";
 import { tell } from "../../../lib/tell";
 import { countDownload, findTransfer } from "../../../lib/transfer-store";
-import { canZip, MAX_UPLOAD_SIZE } from "../../../lib/transfert";
+import { canZip } from "../../../lib/transfert";
 import { zipOf } from "../../../lib/zip";
 import { openBucket, openDatabase } from "../../../platform";
 
@@ -148,7 +151,9 @@ async function readFiles(
       ? sendToBoites(first, isPreview)
       : sendFile(first, part, isPreview);
   }
-  if (!canZip(files)) return new Response("one by one", { status: 413 });
+  if (!canZip(files, Effect.runSync(decided(zipPolicy)))) {
+    return new Response("one by one", { status: 413 });
+  }
   const open = await openerOf(files);
   if (!open) return new Response("try again", { status: 503 });
   const zip = zipOf(
@@ -181,7 +186,7 @@ export const Route = createFileRoute("/api/t/$")({
         if (!(file instanceof File)) {
           return new Response("missing file", { status: 400 });
         }
-        if (file.size > MAX_UPLOAD_SIZE || file.size !== row.sizeBytes) {
+        if (file.size > MaxFileBytes || file.size !== row.sizeBytes) {
           return new Response("payload too large", { status: 413 });
         }
         await openBucket().put(row, file);

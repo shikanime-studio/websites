@@ -44,7 +44,6 @@ export class LiveRoom extends Context.Service<
     /** Now, and each time that something changes. */
     readonly people: Stream.Stream<People>;
     readonly share: (shared: Omit<Shared, "seenAt">) => Effect.Effect<void>;
-    /** Takes away what came by a connection. */
     readonly leave: (connection: string) => Effect.Effect<void>;
     /** Takes away the position of someone, whichever way it came. */
     readonly forget: (userId: string) => Effect.Effect<void>;

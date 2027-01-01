@@ -5,7 +5,8 @@ label: Architecture
 
 # Reiya architecture
 
-One Worker serves the pages and an API that only reads.
+One Worker serves the pages and an API. Artists write their own merch with it,
+and everything else is only read.
 
 ```mermaid
 flowchart LR
@@ -47,6 +48,24 @@ sequenceDiagram
 The categories are read before the page is sent. The cards are loaded by the
 browser, with a loading state in their place. They are kept for five minutes
 after their page is left, so coming back shows them at once.
+
+## Merch of artists
+
+Who is signed in can be one artist, `maker.user_id`, and adds their own items.
+An item is public at once. Reiya takes no money: an item has the address of the
+page where it is sold.
+
+- **Pictures.** The browser draws a picture anew as a small JPEG, which also
+  leaves out where it was taken. It is kept in `item_picture` of the same
+  database, in Base64, so Reiya needs no bucket and nothing can bill. All of them
+  together have a limit, and so has each person: see `merchPolicy` in
+  `src/lib/policy.ts`. One that no item took is erased after a day.
+- **Conventions.** An artist chooses where they have a booth, and all that they
+  make is shown there. An item has no conventions of its own.
+- **Reports.** Who is signed in can report an item once, and change what they
+  said. An admin reads it at `/reports`, and keeps the item or takes it down,
+  which sets `item.hidden_since`. Nobody but its artist then sees it, and its
+  pictures are no longer answered. A copy in a browser lasts a day at most.
 
 ## Sources
 
@@ -101,6 +120,9 @@ erDiagram
   source_entry }o--o| series : "is kept as"
   source_entry }o--o| character : "is kept as"
   event }o--o{ maker : "has booths of"
+  user |o--o| maker : "is, as an artist"
+  item ||--o{ item_picture : shows
+  item ||--o{ item_report : "is reported in"
   user }o--o{ maker : follows
   user }o--o{ series : follows
   user }o--o{ character : follows

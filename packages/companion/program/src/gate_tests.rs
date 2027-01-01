@@ -84,9 +84,6 @@ fn use_of(who: AssistantId, server: &str, id: &str) -> Value {
             "rawInput": { "server": server },
             "_meta": { "is_mcp_tool_call": true },
         }),
-        AssistantId::Claude => {
-            json!({ "toolCallId": id, "name": format!("mcp__{server}__adjust_light") })
-        }
     }
 }
 
@@ -134,10 +131,11 @@ fn a_page_cannot_hand_over_a_file() {
 }
 
 #[test]
-fn only_codex_signs_in_by_itself() {
-    let asked = said(&json!({ "id": 1, "method": "authenticate", "params": {} }));
-    assert!(to_agent(gate(AssistantId::Codex).hear_page(&asked)).is_some());
-    assert!(to_agent(gate(AssistantId::Claude).hear_page(&asked)).is_none());
+fn a_page_cannot_sign_in_with_a_key() {
+    let params = json!({ "methodId": "api-key", "_meta": { "api-key": { "apiKey": "a" } } });
+    let asked = said(&json!({ "id": 1, "method": "authenticate", "params": params }));
+    let passed = to_agent(gate(AssistantId::Codex).hear_page(&asked)).unwrap_or_default();
+    assert_eq!(passed["params"], json!({ "methodId": "chat-gpt" }));
 }
 
 proptest! {
@@ -173,11 +171,11 @@ proptest! {
         let passed = to_agent(gate(who).hear_page(&said(&asked))).unwrap_or_default();
         let session = &passed["params"];
         prop_assert_eq!(&session["cwd"], FOLDER);
-        prop_assert_eq!(&session["_meta"], &assistant(who).session);
+        prop_assert!(session.get("_meta").is_none());
         let own = json!([{ "type": "acp", "serverId": "1", "name": TOOL_SERVER }]);
         prop_assert_eq!(&session["mcpServers"], &own);
         if let Some(text) = words {
-            prop_assert_eq!(&session["systemPrompt"]["mode"], assistant(who).instructions);
+            prop_assert_eq!(&session["systemPrompt"]["mode"], "append");
             prop_assert_eq!(&session["systemPrompt"]["content"][0]["text"], &text);
         }
     }
@@ -241,7 +239,7 @@ proptest! {
     ) {
         prop_assume!(method != "mcp/message");
         let asked = said(&json!({ "id": id, "method": method, "params": params }));
-        let passed = to_agent(gate(AssistantId::Claude).hear_agent(&asked)).unwrap_or_default();
+        let passed = to_agent(gate(AssistantId::Codex).hear_agent(&asked)).unwrap_or_default();
         prop_assert!(passed.get("error").is_some());
     }
 }

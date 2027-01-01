@@ -96,6 +96,33 @@ be named is a function of its own, before it needs a comment.
 `smallFunctionsLint` refuses a function of more than 50 lines, outside of tests.
 A workspace adds it once it follows. `apps/accounts` is the example.
 
+## One name
+
+What has a name keeps it. `const a = b` and `export const a = b` only make who
+reads look up what `a` is: use `b` itself. `names/one-name` refuses them.
+
+- **Fine** — A copy of what changes after (`const before = page`), and a type of
+  its own (`const Fallback: Icon = Square`)
+- **On purpose** — The second name is an abstraction, such as what a public API
+  calls it. Say why after the `eslint-disable-next-line`
+
+## Comments
+
+A comment says what the code cannot: why it is like that, what goes wrong
+without it, in which unit a number is. What the name and the type say already is
+left out. `comments/echo` refuses a comment that only has the words of the line
+under it.
+
+- **First the name** — Before you explain a line, give the thing a better name,
+  or make the part a function
+- **Short** — One sentence, or two. How a whole part works is in the README or in
+  Docs
+- **Exports of a package** — They keep their sentence, as Docs shows it. Say what
+  the thing is for, not its name again
+
+A time, a limit or an amount in the middle of a function is not explained but
+moved: see [the skill `add-setting`](../add-setting/SKILL.md).
+
 ## What comes in
 
 Data from outside is parsed once, where it comes in, into a type that says all

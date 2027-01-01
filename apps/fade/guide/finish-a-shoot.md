@@ -11,12 +11,33 @@ shoot, with the guides for each part of it.
 ## Bring the photos in
 
 1. Copy the photos from the card to a folder on your computer.
-2. In Fade, press **New project**, and choose the folder.
+2. In Fade, press **New project** and **Folder**, and choose it.
 
-![The window for a new project, with its name and the ways to add photos.](./images/new-project.webp)
+![The menu under New project, with the places that photos come from.](./images/new-project.webp)
 
 The photos stay in the folder, so a large shoot takes no more room. On a phone,
-or in Safari and Firefox, press **Choose photos** instead.
+or in Safari and Firefox, press **Photos** instead.
+
+### While you still take photos
+
+The program of your camera, such as Imaging Edge Desktop or FUJIFILM X
+Acquire, can save each photo in a folder on your computer. Make a project of that
+folder, open **Project** beside the photos, and switch on **Watch for new
+photos**.
+
+![Three photos of a project, two of which came in by themselves with the edits of the first.](./images/watch.webp)
+
+Each photo comes into the project a moment after it is saved, and starts with the
+edits of the one before it. Edit one, and the next ones look like it. The crop
+and removed spots stay with their photo.
+
+- While you look at the newest photo, the next one takes its place.
+- It works in Chrome and Edge on a computer. Elsewhere the switch is greyed.
+- Photos that were in the folder before stay as they are. What you export there
+  doesn't come in.
+- It is off again when you reload Fade.
+
+Without the program, [connect the camera](./connect-a-camera.md) to Fade.
 
 ## Keep only the good ones
 
@@ -45,7 +66,8 @@ Nothing is deleted. More about it is in [Sort a shoot](./sort-a-shoot.md).
 
 If the light changed in between, let Fade
 [match the colors](./edit-several-photos.md#match-the-colors-of-photos) to your
-best photo.
+best photo. While the photos are grouped by scene, you can choose them all: each
+scene is matched by itself.
 
 If they should all have the same shape, let Fade
 [crop them](./edit-several-photos.md#crop-many-photos-at-once). It also

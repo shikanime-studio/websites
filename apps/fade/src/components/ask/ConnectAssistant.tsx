@@ -29,7 +29,7 @@ export function OfferAssistant() {
   );
 }
 
-/** How Codex or Claude of this computer come to answer, step by step. */
+/** How Codex of this computer comes to answer, step by step. */
 export function ConnectAssistant() {
   const t = useWords();
   return (
@@ -83,7 +83,7 @@ function FirstSteps() {
             />
             <Link
               className="inline-flex min-h-10 items-center"
-              href="/guide/ask#use-codex-or-claude-on-your-computer"
+              href="/guide/ask#use-codex-on-your-computer"
               type="supporting"
             >
               {t("ask.companion.help")}

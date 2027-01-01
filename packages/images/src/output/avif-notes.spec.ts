@@ -62,9 +62,12 @@ describe("withAvifNotes", () => {
         picture,
         fc.tuple(fc.nat(0xffff), fc.nat(0xffff)),
         fc.option(fc.uint8Array({ minLength: 1, maxLength: 80 })),
-        async (it, codes, exif) => {
+        fc.option(fc.uint8Array({ minLength: 1, maxLength: 80 }), {
+          nil: undefined,
+        }),
+        async (it, codes, exif, packet) => {
           const plain = await Effect.runPromise(encodeAvifWith(program, it));
-          const file = withAvifNotes(plain, codes, exif);
+          const file = withAvifNotes(plain, codes, { exif, packet });
           const colors = boxAt(file, ["meta", "iprp", "ipco", "colr"]);
           expect(latin(colors.subarray(0, 4))).toBe("nclx");
           const view = viewOf(colors);
@@ -75,9 +78,10 @@ describe("withAvifNotes", () => {
             expect(after.get(id)).toEqual(bytes);
           }
           const added = [...after].filter(([id]) => !before.has(id));
-          expect(added.map(([, bytes]) => [...bytes])).toEqual(
-            exif ? [[0, 0, 0, 0, ...exif]] : [],
-          );
+          expect(added.map(([, bytes]) => [...bytes])).toEqual([
+            ...(exif ? [[0, 0, 0, 0, ...exif]] : []),
+            ...(packet ? [[...packet]] : []),
+          ]);
         },
       ),
       { numRuns: 40 },
@@ -88,7 +92,7 @@ describe("withAvifNotes", () => {
     await fc.assert(
       fc.property(fc.uint8Array({ maxLength: 60 }), (bytes) => {
         const file = new Uint8Array(bytes);
-        expect(() => withAvifNotes(file, [1, 13], null)).toThrow();
+        expect(() => withAvifNotes(file, [1, 13], { exif: null })).toThrow();
       }),
     );
   });

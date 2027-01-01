@@ -98,6 +98,34 @@ export const showingProgress = <A, E, R>(
     Effect.ensuring(Effect.sync(() => registry.set(exportProgressAtom, null))),
   );
 
+/** Saves photos with their edits in the place that was chosen for each. */
+const saveInto = (
+  registry: AtomRegistry,
+  items: readonly FileItem[],
+  options: ExportOptions,
+  choose: typeof chooseDestination,
+) => {
+  const pattern = registry.get(exportPatternAtom);
+  return showingProgress(registry, (onProgress) =>
+    exportEach(
+      items,
+      (item, number) =>
+        exportOne(registry, item, (draw) =>
+          exportPhoto(
+            item.name,
+            options,
+            (wanted) =>
+              // Edits may still be on their way to the chosen photos.
+              Effect.andThen(settleEdits(registry), draw(wanted)),
+            choose,
+            { pattern, number, of: items.length },
+          ),
+        ),
+      { onProgress, stops: ({ _tag }) => _tag === "PickCancelled" },
+    ),
+  );
+};
+
 /**
  * Saves photos with their edits where the user says, which is asked once. Run
  * it in the click, since it opens a picker first. Answers with `null` when the
@@ -110,25 +138,7 @@ export const saveItems = (
 ) =>
   Effect.gen(function* () {
     const choose = items.length > 1 ? yield* chooseFolder : chooseDestination;
-    const pattern = registry.get(exportPatternAtom);
-    return yield* showingProgress(registry, (onProgress) =>
-      exportEach(
-        items,
-        (item, number) =>
-          exportOne(registry, item, (draw) =>
-            exportPhoto(
-              item.name,
-              options,
-              (wanted) =>
-                // Edits may still be on their way to the chosen photos.
-                Effect.andThen(settleEdits(registry), draw(wanted)),
-              choose,
-              { pattern, number, of: items.length },
-            ),
-          ),
-        { onProgress, stops: ({ _tag }) => _tag === "PickCancelled" },
-      ),
-    );
+    return yield* saveInto(registry, items, options, choose);
   }).pipe(Effect.catchTag("PickCancelled", () => Effect.succeed(null)));
 
 export const exportAtom = editsRuntime.fn((options: ExportOptions, get) =>

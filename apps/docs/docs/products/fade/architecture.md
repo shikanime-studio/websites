@@ -152,6 +152,12 @@ on the version that was drawn. The mark is out of date once the line of that
 version went on after the export and looks another way. That is worked out when
 it is shown, and not saved.
 
+A photo can be open in several windows. Saving **adds to** what is kept
+(`withKept`, the same merge as between devices), and the windows take turns at
+it. Each tells the others which photo it saved, and a window with that photo
+open goes on from there. When both changed it in the same moment, one of the two
+becomes a fork.
+
 Every change is a **command**: plain data that a schema checks, which names the
 overlay it is for. `run` answers with the new edits, or says why it refused.
 `runAll` runs several as one version, or none of them. A version can say that an
@@ -232,9 +238,9 @@ sequenceDiagram
 - **What is shared** is the folders of the projects, those that the browser lets
   Fade read without a question. Whoever is signed in has it, without a switch.
   Only a browser with such a folder waits in the room, and only one of its tabs.
-- **When it does not work** the warning sign of the header says so, after a few
-  tries. Being offline is no reason for it. Fade tries again by itself, less
-  often the longer it takes, up to five minutes apart.
+- **When it does not work** the list of devices says so, after a few tries.
+  Being offline is no reason for it. Fade tries again by itself, less often the
+  longer it takes, up to five minutes apart.
 - **For the rest of Fade** a device is a drive that can't be written to, so its
   photos are kept in memory and in the browser as those of a drive.
 
@@ -278,9 +284,10 @@ A press opens a photo in place, a tick chooses it. What comes up for the photos
 lies over the grid and takes no room from it, so no photo moves from under a
 finger.
 
-They are in the panel of the preview, which is called Photos then
-(`nameAmongAll`). Panels that are about one photo, such as its versions, are
-away meanwhile (`isForOne`), and the grid keeps their spots. Each tool for all
+They are in the same panel as the open photo, which has the others in a row under
+it. Nothing around that panel moves when a photo opens, closes or changes: a
+panel that has no use for the photo (`isFor`) says so, and keeps its place. Only
+what people ask for comes and goes (`isNeeded`). Each tool for all
 photos is a panel too (`library-panels.ts`), and so is Export. They
 `startsIn: "asked"`, which is folded in any window until someone opens one. An
 open panel takes its room from the photos, and the first one in sight stays
@@ -295,9 +302,10 @@ copying edits and matching colors start from.
 The other ways to look at the photos are in the same tab (`components/judging`),
 and the address says which, as `way=duel`. What an answer does to the marks and
 who comes next is plain data in `lib/judging/rounds.ts`, and an atom writes it.
-Side by side no single photo is on screen, so `data-judging` keeps the keys for
-one photo away. They show the photo as the camera made it, like the grid, and
-load the next ones ahead.
+Stars and marks are the same buttons everywhere (`RateButtons`) with the same
+keys (`useRateHotkeys`). Side by side the round says which photo has the keys,
+so `data-judging` keeps those for the photo on screen away. They show the photo
+as the camera made it, like the grid, and load the next ones ahead.
 
 ## What is open is in the address
 
@@ -435,12 +443,21 @@ sequenceDiagram
   last picture that stayed the same and goes on from there, also between the
   edits of one step ("What is remembered" in
   [`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images#what-is-remembered)).
-- On screen, only as many pixels are drawn as the window has. Up close, only the
-  part in view.
+- On screen, only as many pixels are drawn as the photo's place has. Up close,
+  only the part in view.
+- Effects that go by pixels, such as Pixel sort, sharpening and grain, would look
+  stronger there than in the file. So the photo is then drawn at its own size and
+  scaled down ("What a file will show" in
+  [`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images#what-a-file-will-show)).
+  While a slider moves it is drawn the quick way, and right again 150 ms after.
+- The small picture of a photo in the grid is drawn from the same size, so that
+  both look alike. Those of steps, versions and presets go by a photo of at most
+  2048 pixels, which is `finestSmall` in `policy.ts`, as one photo has many.
 - The scopes are counted on the graphics card, for each frame, and only those
   that are shown: in front of a space that is open, or switched on on a phone.
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
-  that closes does not wait for a database.
+  that closes does not wait for a database. A note that is still there is added
+  to, and not replaced.
 
 ## Exports
 
@@ -482,13 +499,14 @@ A format only decides how its pixels reach the first texture. JPEG is decoded by
 the browser. A RAF (Fujifilm) or an ARW (Sony) has its sensor data read and
 demosaiced, for X-Trans and Bayer, with the colors and the lens correction of
 its camera. If those data are damaged or stored in an unknown way, the JPEG in
-the file stands in, and the warning sign says so. The small photos say it before
-one is opened: `PhotoReader` tells from a few small reads (`raw-check.ts`) how
-the data are stored and whether they are all there. It never warns of a photo
-that can be read, and what only shows once all is read is added then. Then every
-photo goes through the same plugins, in this order: crop, lens, light, color
-wheels, RGB mixer, curve, color, color mixer, saturation curves, color tone,
-vignette, noise reduction, presence, sharpening, pixel sort, grain.
+the file stands in, and a label in the bar above the photo says so. The small
+photos say it before one is opened: `PhotoReader` tells from a few small reads
+(`raw-check.ts`) how the data are stored and whether they are all there. It
+never warns of a photo that can be read, and what only shows once all is read is
+added then. Then every photo goes through the same plugins, in this order: crop,
+lens, light, color wheels, RGB mixer, curve, color, color mixer, saturation
+curves, color tone, vignette, noise reduction, presence, sharpening, pixel sort,
+grain.
 
 Each of these is a plugin in the page too, which a runner
 ([`packages/plugins`](https://github.com/shikanime-studio/websites/tree/main/packages/plugins))
@@ -850,6 +868,10 @@ A linear or radial mask can be pulled at over the photo.
 the part that is held, and the places of the photo that the pointer came from and
 is at. It knows nothing of the screen.
 
+- Shapes, spots and the red veil are put away and brought back together, by
+  `areMarksShownAtom` in `src/lib/edits/edits-atoms.ts`. A new area, or the tool
+  for spots, brings them back, since neither can be used unseen. The ring of a
+  brush always shows, as it stands for the pointer.
 - Every move starts again from the mask as it was when it was taken, so nothing
   is lost when the pointer goes beyond a limit and comes back.
 - What is drawn goes through the same framing as the photo. So a shape stays on
@@ -936,6 +958,26 @@ one change that is taken back at once. For each photo:
 The result is an ordinary crop. All limits are in `src/lib/policy.ts`, and none
 were set by a real shoot yet.
 
+## Watching a folder
+
+`src/lib/watch/watch-atoms.ts` takes in photos that other programs save in the
+folders of the open project:
+
+1. `FileSystemObserver` tells that something changed in a folder. It doesn't say
+   reliably what, so the folder is listed again.
+2. What was there when the switch went on is not new. Neither are files that Fade
+   exported, nor those that aren't photos by their name.
+3. A file is taken once it stayed the same for `PAGE_POLICY.rest.arrival`, as a
+   program may still write in it.
+4. It goes in the project, and on screen, as a photo of a camera on a cable does.
+   Both tell `arrivedAtom`.
+5. `like-last-atoms.ts` gives it the edits of the photo that came before, as
+   pasting does. The first one gets those of the photo on screen. A photo that
+   has edits already is left alone.
+
+A folder that can't be read is tried again every `PAGE_POLICY.round.waiting`, and
+what came meanwhile is still new.
+
 ## A camera on a cable
 
 A browser can't control a camera everywhere: two of them have no WebUSB, and a
@@ -959,6 +1001,11 @@ flowchart LR
   most that it takes as one.
 - **When it can't be kept**, such as on a full disk, Fade says why and tries
   again every `PAGE_POLICY.round.waiting`.
+- **Several cameras at once.** Each has a gPhoto2 of its own, and all photos come
+  over the one connection.
+- **Names come from the photo.** `src/lib/camera/shot-name.ts` calls it after the
+  model and the time in its EXIF. Cameras count files each in their own way, and
+  in Fade one name with two endings is one photo.
 - **The screen follows** as long as it shows the newest photo, and nobody chose
   several.
 
@@ -1061,6 +1108,34 @@ to a file, so a page that closes goes on with it on the next visit.
   and is on two devices, counts as two photos for sync. Its edits then stay on
   each device.
 
+## What a photo says
+
+Title, description, keywords, author, copyright, date, place, city and country
+are only in the files: Fade keeps no copy. `src/lib/details` reads and writes
+them, and `packages/images/src/codec/details` knows where each of them goes.
+
+- A photo has them inside: in EXIF where that has a tag for it, and in XMP. A
+  RAW, a photo whose notes are damaged, and one larger than
+  `VITE_WRITTEN_BYTES`, has them in the TIFF beside it. There, an empty one says
+  that there is none, as the photo itself may still have one. What is beside it
+  goes before what is inside.
+- `codec/containers` knows where PNG, WebP, TIFF, HEIC, HEIF and AVIF keep notes.
+  In a HEIC, longer notes go to the end of the file and the lists of it, which
+  come before the picture, tell where all is then. In a TIFF, tags that grow go
+  to the end too. The picture is compared before anything is written.
+- Nothing writes into a RAW: not by its type, and not when a DNG or another TIFF
+  with a sensor in it is named `.tif`.
+- Texts are read from XMP before EXIF, as with stars. The date and the place are
+  read from EXIF first.
+- `editExif` changes EXIF where it is, and moves only the values that grew. What
+  was there is wiped. It then reads all other tags again and refuses when one
+  has changed, so that the notes of the camera stay whole.
+- A new place takes the height, direction and time of the old one out.
+- Each change is a function of what a photo says now (`changes.ts`), so that it
+  can go to several: keywords are added and taken out, and dates are moved.
+
+## The filter and the order
+
 `src/lib/library/shown-atoms.ts` is where the filter
 and the order apply. The grid, the row of photos, the arrow keys and choosing all
 use the files it shows, so nothing goes to a photo that nobody sees. When a
@@ -1072,14 +1147,22 @@ it followed each edit, a photo would leave the filter during its first one.
 Matching colors draws a photo at 128 pixels with its sliders in other places,
 sees what each of them changes, and moves them all until the picture has the
 brightness, contrast and color of the other. What comes out are the sliders'
-values, as one version.
+values, as one version. To match only the backdrop, it leaves people out of both
+pictures, and the step has a mask of what is behind them. Those pictures are
+drawn without the crop, because people are found in the photo as it was taken.
+
+While the photos are shown by scene, `seriesToMatch` gives each scene a photo of
+its own to go by. Only photos that show the same place are matched (`inCommon`),
+as one before a white wall would spoil one before a dark one.
 
 ## Assistants
 
 An assistant reaches Fade in one of two ways, which are the same for every app:
-at the address `/mcp` of Fade, or through a program on the same computer. Both
-are
-[`packages/mcp`](https://github.com/shikanime-studio/websites/tree/main/packages/mcp).
+at the address `/mcp` of Fade, or through a program on the same computer. The
+tools of both are in
+[`packages/mcp`](https://github.com/shikanime-studio/websites/tree/main/packages/mcp),
+and the program is the
+[companion](https://github.com/shikanime-studio/websites/tree/main/packages/companion#use-the-apps-from-an-assistants-own-app).
 A page can't be called from outside, so the page is the one that connects.
 
 ```mermaid
@@ -1105,7 +1188,7 @@ Through the program, there is no server while Fade is open on the same computer:
 ```mermaid
 sequenceDiagram
   participant A as Assistant
-  participant P as studio-mcp
+  participant P as Companion
   participant F as Fade's tab
   F->>P: connect to 127.0.0.1
   Note over P,F: each proves that it has the key from Accounts
@@ -1117,7 +1200,7 @@ sequenceDiagram
 
 When Fade is not open there, the program calls the address itself, as in the
 first picture. See [how it finds the
-app](https://github.com/shikanime-studio/websites/tree/main/packages/mcp#how-the-program-finds-the-app).
+app](https://github.com/shikanime-studio/websites/tree/main/packages/companion#how-it-finds-the-app).
 
 A tool names a photo by an id that only Fade can read. It says nothing of where
 the photo is kept or drawn, so both can move without changing a tool.
@@ -1155,7 +1238,7 @@ flowchart LR
   PI -- account of the person --> PROVIDER[Provider]
   PI -- MCP over ACP --> TOOLS[Fade's tools]
   CHAT -- ACP over localhost --> COMPANION[Companion]
-  COMPANION -- ACP --> OWN[Codex or Claude]
+  COMPANION -- ACP --> OWN[Codex]
   OWN -- MCP over ACP --> TOOLS
   TOOLS --> EDITS[Edit commands]
 ```
@@ -1174,7 +1257,7 @@ flowchart LR
   OpenRouter or Hugging Face from the browser. No server of ours takes part.
   Failures are told apart by their status, and the words of the provider are
   dropped, as they could repeat the key.
-- **An assistant on the computer**, Codex or Claude, takes the place of the
+- **An assistant on the computer**, Codex, takes the place of the
   loop. A small program,
   [`packages/companion`](https://github.com/shikanime-studio/websites/tree/main/packages/companion),
   starts it and leaves it nothing but Fade's tools. `companion.ts` looks for that
@@ -1182,6 +1265,9 @@ flowchart LR
   whether Fade may reach their computer. What such an assistant is told goes to
   its maker, so it has to ask before it sees a photo, like a provider.
 - **Signing in** is the only way to give Fade such access: nobody pastes a key.
+  [Which providers
+  fit](https://github.com/shikanime-studio/websites/tree/main/packages/harness#which-providers-fit)
+  has the rule.
   `SignIn` of the harness does it, with OAuth and PKCE, in a window of its own:
   the page `/signed-in` changes the code in its address for the access, and
   closes the window. The server that sends that page can see the code, which is
@@ -1348,7 +1434,7 @@ other app reaches projects.
 - **Synced edits are files beside the photos.** Any place can hold them, so
   another drive needs no server of its own for sync. A file is only replaced
   over the revision that was read: who comes second reads again and merges.
-  Versions never change, so merging keeps them all. Of pins, notes and exports,
+  Versions never change, so merging keeps them all. Of pins, titles, notes and exports,
   which do change, the latest counts.
 - **A synced file says its format.** Fade leaves alone what a newer Fade wrote.
 - **Photos stay on the computer** unless a project is synced or shared, so there

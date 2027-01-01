@@ -4,8 +4,10 @@ import reactHooks from "eslint-plugin-react-hooks";
 import * as ts from "typescript-eslint";
 import { hiddenChoice } from "./hidden-choice";
 import { a11yRules } from "./rules/a11y";
+import { echo } from "./rules/echo";
 import { fileName } from "./rules/file-name";
 import { modernRules } from "./rules/modern";
+import { oneName } from "./rules/one-name";
 import { orderRules } from "./rules/order";
 import { reactRules } from "./rules/react";
 
@@ -204,6 +206,7 @@ export const codeRules: Linter.Config[] = [
       "eslint-comments": plugin(comments),
       files: { rules: { name: fileName } },
       modern: { rules: modernRules },
+      names: { rules: { "one-name": oneName } },
       order: { rules: orderRules },
     },
     rules: {
@@ -214,6 +217,7 @@ export const codeRules: Linter.Config[] = [
       ),
       ...own("modern", modernRules),
       ...own("order", orderRules),
+      "names/one-name": "error",
     },
   },
   {
@@ -315,3 +319,20 @@ export const choicesLint: Linter.Config = {
   plugins: { choices: { rules: { "hidden-choice": hiddenChoice } } },
   rules: { "choices/hidden-choice": "error" },
 };
+
+export interface CommentsOptions {
+  /** Whether Docs shows the comments of its exports, as it does for packages. */
+  readonly isInDocs?: boolean;
+}
+
+/**
+ * A comment says what the code does not. A workspace takes this once it
+ * follows: see the skill `write-code`.
+ */
+export const commentsLint = ({
+  isInDocs = false,
+}: CommentsOptions = {}): Linter.Config => ({
+  files: [code],
+  plugins: { comments: { rules: { echo } } },
+  rules: { "comments/echo": isInDocs ? ["error", "exports"] : "error" },
+});

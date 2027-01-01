@@ -38,11 +38,8 @@ const project = ["project", "sort", "match", "copy"];
 const exporting = [AsideId, WatermarkId];
 const under = ["steps", "presets"];
 
-/** Photos and versions, as icons at the left. */
-const foldedLeft = line("column", [
-  folded(["photos"]),
-  folded(["versions", "ask"]),
-]);
+/** Versions, as icons at the left. */
+const foldedLeft = folded(["versions", "ask"]);
 
 /**
  * None of them puts a panel at another side than Fade does, but for the filter:

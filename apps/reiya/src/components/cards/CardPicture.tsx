@@ -9,7 +9,6 @@ interface CardPictureProps {
   number: number;
 }
 
-/** One of the pictures of a card, whole. */
 export function CardPicture({ title, image, number }: CardPictureProps) {
   const t = useWords();
   return (

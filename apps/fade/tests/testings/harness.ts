@@ -1,4 +1,4 @@
-import type { Graph, View } from "@shikanime-studio/images";
+import type { Graph, Size, View } from "@shikanime-studio/images";
 import { ModelTagId } from "@shikanime-studio/images";
 import { PhotoReader } from "@shikanime-studio/images/reader";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
@@ -11,12 +11,21 @@ import { photoReaderLayer } from "../../src/lib/photos/photo-engine";
  * GPU and private file system, which unit tests replace.
  */
 
-const pixelsOf = (bitmap: ImageBitmap) => {
+interface Pixels extends Size {
+  readonly data: Float64Array | Uint8ClampedArray;
+}
+
+const readPixels = (bitmap: ImageBitmap): Pixels => {
   const { width, height } = bitmap;
   const context = new OffscreenCanvas(width, height).getContext("2d")!;
   context.drawImage(bitmap, 0, 0);
   const { data } = context.getImageData(0, 0, width, height);
-  return { width, height, data: [...data] };
+  return { width, height, data };
+};
+
+const pixelsOf = (bitmap: ImageBitmap) => {
+  const { data, ...size } = readPixels(bitmap);
+  return { ...size, data: [...data] };
 };
 
 /** The pixels of a photo through each graph, or `null` without WebGPU. */
@@ -36,6 +45,63 @@ export const draw = (
       ),
     );
     return { size: [photo.width, photo.height], frames };
+  }).pipe(
+    Effect.catchTag("NoGpu", () => Effect.succeed(null)),
+    Effect.scoped,
+    Effect.provide(workerEngine.layer),
+    Effect.runPromise,
+  );
+
+/** Each pixel that is `times` smaller is the average of what it covers. */
+function smaller({ width, height, data }: Pixels, times: number): Pixels {
+  const size = {
+    width: Math.floor(width / times),
+    height: Math.floor(height / times),
+  };
+  const sums = new Float64Array(size.width * size.height * 4);
+  for (let y = 0; y < size.height * times; y++) {
+    for (let x = 0; x < size.width * times; x++) {
+      const row = Math.floor(y / times) * size.width;
+      const to = (row + Math.floor(x / times)) * 4;
+      const from = (y * width + x) * 4;
+      for (let c = 0; c < 4; c++) sums[to + c]! += data[from + c]!;
+    }
+  }
+  return { ...size, data: sums.map((sum) => sum / times ** 2) };
+}
+
+/** How far two pictures are apart, out of 255, on average. */
+function apart(a: Pixels, b: Pixels): number {
+  let sum = 0;
+  for (const [at, value] of a.data.entries()) {
+    sum += Math.abs(value - b.data[at]!);
+  }
+  return sum / a.data.length;
+}
+
+/**
+ * For each graph, how far the photo on a screen is from its file, looked at from
+ * afar. `null` without WebGPU. Its sides have to be multiples of `times`.
+ */
+export const fromFile = (file: File, graphs: readonly Graph[], times: number) =>
+  Effect.gen(function* () {
+    const engine = yield* PhotoEngine;
+    const photo = yield* engine.open({ file, mimeType: file.type });
+    const longEdge = Math.max(photo.width, photo.height);
+    return yield* Effect.forEach(graphs, (overlays) =>
+      Effect.gen(function* () {
+        const drawn = (edge: number) =>
+          Effect.map(
+            photo.render({
+              overlays,
+              options: { longEdge: edge, finest: longEdge },
+            }),
+            ({ bitmap }) => readPixels(bitmap),
+          );
+        const whole = smaller(yield* drawn(longEdge), times);
+        return apart(whole, yield* drawn(longEdge / times));
+      }),
+    );
   }).pipe(
     Effect.catchTag("NoGpu", () => Effect.succeed(null)),
     Effect.scoped,

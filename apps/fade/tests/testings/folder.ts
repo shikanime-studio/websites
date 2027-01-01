@@ -37,22 +37,36 @@ export const answerFolder = (
     })),
   });
 
-/** Give what was picked a name. The page under the question stays. */
-export async function createProject(page: Page, name?: string) {
-  const dialog = page.getByRole("dialog", { name: "New project" });
-  if (name !== undefined) {
-    await dialog.getByRole("textbox", { name: "Name" }).fill(name);
-  }
-  await dialog
-    .getByRole("button", { name: "Create project" })
-    .click({ timeout: 20000 });
-  await expect(dialog).toBeHidden();
+type Source = "Folder" | "Photos" | "Drive" | "Another device" | "Camera";
+
+/** A place of the menu under "New project", which may be open already. */
+export async function sourceItem(page: Page, source: Source) {
+  const item = page.getByRole("menuitem", { name: source });
+  const key = page.getByRole("button", { name: "New project" });
+  await expect(key).toBeVisible();
+  if ((await key.getAttribute("aria-expanded")) !== "true") await key.click();
+  await expect(item).toBeVisible();
+  return item;
 }
 
-const openAny = /^Open /;
-/** The projects that were made and not opened yet. */
-export const unopened = (page: Page) =>
-  page.getByRole("button", { name: openAny, description: "New" });
+/** Makes a project of what is there. It opens with all its photos. */
+export const newProject = async (page: Page, source: Source) =>
+  (await sourceItem(page, source)).click({ timeout: 20_000 });
+
+/** Calls a project something else, on the page of projects. */
+export async function renameProject(page: Page, from: string, to: string) {
+  // The one that was worked on last comes first.
+  await page
+    .getByRole("button", { name: `More for ${from}` })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "Rename" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill(to);
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("article", { name: to, exact: true }),
+  ).toBeVisible();
+}
 
 /** What the address says of the project that is open, whichever that is. */
 export const expectPlace = (page: Page, middle: "all" | "one" = "one") =>
@@ -71,17 +85,9 @@ export async function goToPlace(page: Page, workspace: string) {
 
 const anyPhoto = /^Select /;
 
-/** All photos in the middle. A tall panel beside an open one has them too. */
+/** All photos in the middle. */
 export const allPhotos = (page: Page) =>
-  page
-    .getByRole("group", { name: "All photos" })
-    .and(page.locator(':not([data-panel="photos"] *)'));
-
-/** Open the project that was just made, which shows all its photos. */
-export async function openMade(page: Page) {
-  await unopened(page).first().click();
-  await expect(allPhotos(page)).toBeVisible();
-}
+  page.getByRole("group", { name: "All photos" });
 
 /** The pages of Fade, at the foot of a phone. */
 export const pageTab = (page: Page, name: string) =>
@@ -131,10 +137,9 @@ export async function openOnPhone(page: Page, workspace: string) {
   await tools.click();
 }
 
-/** Make a project of what was picked, and look at its first photo in Edit. */
-export async function startProject(page: Page, name?: string) {
-  await createProject(page, name);
-  await openMade(page);
+/** Looks at the first photo of the project that was just made. */
+export async function startProject(page: Page) {
+  await expectPlace(page, "all");
   await openPhoto(page);
 }
 
@@ -154,9 +159,7 @@ export async function openFolder(
   await expect(async () => {
     await page.goto("/?new=true");
     await answerFolder(page, "shoot", files);
-    await page
-      .getByRole("button", { name: "Choose a folder" })
-      .click({ timeout: 20000 });
+    await newProject(page, "Folder");
     await startProject(page);
     if (workspace !== undefined) await goToPlace(page, workspace);
     await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 60000 });
@@ -182,6 +185,34 @@ async function prepareFolder({
   }
   (window as any).showDirectoryPicker = async () => folder;
 }
+
+/** Saves a file in two parts, as the program of a camera does. */
+export const saveIn = (
+  page: Page,
+  folder: string,
+  { name, bytes }: FolderFile,
+) =>
+  page.evaluate(
+    async ({ folder, name, base64 }) => {
+      const root = await navigator.storage.getDirectory();
+      const into = await root.getDirectoryHandle(folder);
+      const file = await into.getFileHandle(name, { create: true });
+      const all = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const half = Math.floor(all.length / 2);
+      for (const [start, end] of [
+        [0, half],
+        [half, all.length],
+      ] as const) {
+        const writable = await file.createWritable({ keepExistingData: true });
+        await writable.write({
+          ...{ type: "write", position: start },
+          data: all.slice(start, end),
+        });
+        await writable.close();
+      }
+    },
+    { folder, name, base64: Buffer.from(bytes).toString("base64") },
+  );
 
 /** Press a button that asks for a file, and answer with this one. */
 export async function chooseFile(
@@ -252,8 +283,8 @@ export async function openPanel(page: Page, name: string) {
 /** Where to ask for an edit: a panel, or on a phone a bar under the photo. */
 export async function openAsk(page: Page) {
   const key = page
-    .getByRole("banner")
-    .getByRole("button", { name: "Ask for an edit" });
+    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("button", { name: "Ask", exact: true });
   const tabs = page.getByRole("navigation", { name: "Fade on a phone" });
   if (await tabs.isVisible()) await key.click();
   else await openPanel(page, "Ask");
@@ -438,7 +469,8 @@ export async function choose(page: Page, name: string, option: string) {
 export const versions = (page: Page) =>
   page
     .getByRole("list", { name: "Versions", exact: true })
-    .getByRole("listitem");
+    // What changed in each is a list too.
+    .locator("> li");
 
 const Parts = [
   ...["Whole photo", "Linear gradient", "Radial gradient", "Brush"],

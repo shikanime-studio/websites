@@ -11,17 +11,16 @@ the theme. To switch off the tools you don't need, see
 
 ## Arrange the panels
 
-**Photos** is made of panels: **Preview** with the photo, **Versions**, **Ask**,
-**Steps**, **Photos**, the scopes and the tools. Each has a tab with its name,
-and panels that share a space are tabs beside each other. Fade remembers how you
-arrange them, and they stay there whether you see all photos or one.
+This page is made of panels: **Photos**, **Versions**, **Ask**, **Steps**, the
+scopes and the tools. Each has a tab with its name, and panels that share a
+space are tabs beside each other. Fade remembers how you arrange them, and none
+of them moves when you open a photo or go to another.
 
 At first they are here:
 
-- **Left:** the row of photos, and under it the versions of the one you see.
-  Both are only there while a photo is open.
-- **Middle:** all photos, or the one that is open. Its steps are under it, and
-  the presets are a tab beside those.
+- **Left:** the versions of the photo that is open, or was last.
+- **Middle:** all photos, or the one that is open with the others in a row under
+  it. Its steps are under that, and the presets are a tab beside those.
 - **Right:** what changes the photo: the scopes, and under them the tools.
 
 Some wait folded at the right: **Export**, **Watermark**, **Info**, **Camera**,
@@ -32,7 +31,7 @@ it open.
 ![All photos, with the filter on the left, and Info and Sort on the right.](./images/library-panels.webp)
 
 - **Move:** drag a panel by its tab. A dashed box shows where it goes: next to
-  another panel, or along a whole side. The preview moves like the others.
+  another panel, or along a whole side. The photos move like the others.
 - **Group:** let a panel go on the tab of another one, and they share its space.
   Press a tab to see its panel. Drag a tab along the others to change their
   order, or out of them to have it by itself. Drag the empty part of the bar to
@@ -42,7 +41,7 @@ it open.
 - **Resize:** drag the edge between two panels.
 - **Fold:** press the **−** beside its tab, press the tab twice, or drag its
   edge all the way. Press what stays, its title or its icon, to unfold it.
-  The preview doesn't fold: it takes the room that the others leave.
+  **Photos** doesn't fold: it takes the room that the others leave.
 - **Pull out:** drag Frame, Color or Effects out of the tools by its name. It
   becomes a panel of its own. To undo this, drag it back onto the middle of the
   tools.

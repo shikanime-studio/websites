@@ -1,8 +1,13 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { giveModel } from "../testings/browser-model";
-import { toProjects, troubleshoot } from "../testings/folder";
+import {
+  fixture,
+  openFolder,
+  toProjects,
+  troubleshoot,
+} from "../testings/folder";
+import { expectWarned } from "../testings/troubles";
 
 /** Where all is well. What is missing is in any-browser.spec.ts. */
 
@@ -25,13 +30,16 @@ test("nothing is said where everything works, and the report has it", async ({
 
   // It was all tried by now, so a warning would be there.
   await toProjects(page);
-  await expect(warningSign(page)).toHaveCount(0);
+  const create = page.getByRole("button", { name: "New project" }).first();
+  await expect(create).toBeEnabled();
+  await expect(create).toHaveAccessibleDescription("");
 });
 
 test("a graphics card that is refused is told from no WebGPU", async ({
   context,
   page,
 }) => {
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
   await context.route(/images\.worker/, async (route) => {
     const response = await route.fetch();
     await route.fulfill({
@@ -39,8 +47,10 @@ test("a graphics card that is refused is told from no WebGPU", async ({
       body: `navigator.gpu.requestAdapter = async () => null;\n${await response.text()}`,
     });
   });
-  await page.goto("/");
-  await expect(await troubleWith(page, "edits can't be shown")).toContainText(
-    "This browser has WebGPU, but not for this graphics card.",
+  await page.reload();
+  await expectWarned(
+    page,
+    "Edit",
+    /This browser has WebGPU, but not for this graphics card\./,
   );
 });

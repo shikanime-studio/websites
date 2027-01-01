@@ -1,11 +1,11 @@
-import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
+import type { Assistant } from "@shikanime-studio/companion/testings/assistant";
 import { expect, test } from "@playwright/test";
+import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
 import {
   connectAssistant,
   takeAccessBack,
 } from "@shikanime-studio/config/connected-assistant";
 import { generated } from "@shikanime-studio/config/generated";
-import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { dayFromNow, person, plan } from "../testings/people";
@@ -19,9 +19,7 @@ let assistant: Assistant;
 test.beforeAll(async () => {
   assistant = await startAssistant("sorties");
 });
-test.afterAll(() => {
-  assistant.stop();
-});
+test.afterAll(() => assistant.stop());
 
 const words = fc.stringMatching(/^[A-Z][a-zéàü]{2,9} [a-z]{3,9}$/);
 const readMade = Schema.decodeUnknownSync(
@@ -81,16 +79,17 @@ test("an assistant starts a sortie and fills it in, once it may", async ({
 });
 
 test("an assistant hears that nobody is signed in", async ({ page }) => {
-  const isAway = () =>
+  const hears = (words: RegExp) =>
     expect
       .poll(async () => (await assistant.call("list_sorties")).content[0]?.text)
-      .toContain("not open");
-  // The tab of another test may still be closing.
-  await isAway();
+      .toMatch(words);
+  // The tab of another test may still be closing. Run by itself, this test finds
+  // an earlier sign-in, which Accounts never gave.
+  await hears(/is not open|sign in again/);
   await connectAssistant(page, assistant, { may: "Look only" });
   const refused = await assistant.call("list_sorties");
   expect(refused.isError).toBe(true);
   expect(refused.content[0]?.text).toContain("not signed in");
   await takeAccessBack(page);
-  await isAway();
+  await hears(/sign in again/);
 });

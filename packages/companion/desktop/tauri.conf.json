@@ -10,6 +10,7 @@
   "bundle": {
     "active": true,
     "category": "Photography",
+    "copyright": "Shikanime Studio",
     "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
     "macOS": { "signingIdentity": "-" },
     "targets": ["app", "appimage", "dmg", "nsis"]

@@ -1,4 +1,4 @@
-import type { Flag } from "../ratings/ratings";
+import type { Flag, RatingChange } from "../ratings/ratings";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { settleShownAtom, shownFilesAtom } from "../library/shown-atoms";
 import { galleryActionAtom, selectedItemAtom } from "../photos/gallery-atoms";
@@ -19,7 +19,7 @@ const markedAtom = keepAlive(make<readonly Marked[]>([]));
 const flagged = (key: string, flag: Flag) => new Map([[key, { flag }]]);
 
 /** Marks the photo on screen, and goes to the next. */
-export const markOneAtom = writable(
+const markOneAtom = writable(
   () => null,
   (ctx, flag: Flag) => {
     const item = ctx.get(selectedItemAtom);
@@ -38,6 +38,22 @@ export const markOneAtom = writable(
     // Where the filter now leaves it out, the next one is there already.
     if (ctx.get(shownFilesAtom).some((file) => file.key === key))
       ctx.set(galleryActionAtom, { _tag: "next" });
+  },
+);
+
+/** Rates the photo on screen alone, also while others are ticked. */
+export const rateOneAtom = writable(
+  () => null,
+  (ctx, change: RatingChange) => {
+    const item = ctx.get(selectedItemAtom);
+    if (!item) return;
+    if (change.flag === "picked" || change.flag === "rejected") {
+      ctx.set(markOneAtom, change.flag);
+      return;
+    }
+    const before = ctx.get(shownFilesAtom);
+    ctx.set(changeRatingsAtom, new Map([[item.key, change]]));
+    ctx.set(settleShownAtom, before);
   },
 );
 

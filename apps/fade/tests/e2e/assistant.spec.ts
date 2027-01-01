@@ -1,14 +1,14 @@
 import type { Page } from "@playwright/test";
-import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
+import type { Assistant } from "@shikanime-studio/companion/testings/assistant";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
+import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
 import {
   rememberProgram,
   shareKey,
   takeAccessBack,
 } from "@shikanime-studio/config/connected-assistant";
 import { generated } from "@shikanime-studio/config/generated";
-import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import {
@@ -47,9 +47,7 @@ test.beforeAll(async () => {
   assistant = await startAssistant("fade");
 });
 
-test.afterAll(() => {
-  assistant.stop();
-});
+test.afterAll(() => assistant.stop());
 
 const call = (tool: string, input?: object) => assistant.call(tool, input);
 
@@ -315,7 +313,7 @@ test("what is switched off is refused, until it is on again", async ({
   await expect(photo(page, names[1])).toBeVisible();
 });
 
-test("on a narrow phone, a connected assistant takes the place of asking", async ({
+test("on a narrow phone, there is room for a connected assistant too", async ({
   page,
 }) => {
   await openPhotos(page, [names[0]]);
@@ -327,10 +325,13 @@ test("on a narrow phone, a connected assistant takes the place of asking", async
   await expect(
     header.getByRole("link", { name: "Assistant connected" }),
   ).toBeVisible();
-  await expect(
-    header.getByRole("button", { name: "Ask for an edit" }),
-  ).toHaveCount(0);
-  await expect(header.getByRole("button", { name: "Versions" })).toBeVisible();
+  for (const name of ["Versions", "Search"])
+    await expect(
+      header.getByRole("button", { name, exact: true }),
+    ).toBeInViewport({ ratio: 1 });
+  await expect(header.getByRole("button", { name: "Sign in" })).toBeInViewport({
+    ratio: 1,
+  });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );

@@ -1,7 +1,7 @@
 import type { Bytes } from "./bytes";
 import { GainOffset } from "../engine/passes/deliver";
 import { concat, latin, u16, u32 } from "./bytes";
-import { App2, segment, withSegments, xmpSegment } from "./jpeg";
+import { App2, fitsXmp, segment, withSegments, xmpSegment } from "./jpeg";
 
 /**
  * A JPEG with room above white: a photo that every program can show, then a
@@ -83,6 +83,8 @@ export interface GainMapped {
   readonly headroom: number;
   /** What else goes in the photo. */
   readonly segments: ReadonlyArray<Bytes | null>;
+  /** Adds to what the photo says in XMP, of which it can have only one. */
+  readonly describe?: (packet: Bytes) => Bytes;
 }
 
 export function withGainMap({
@@ -90,14 +92,17 @@ export function withGainMap({
   map,
   headroom,
   segments,
+  describe = (packet) => packet,
 }: GainMapped): Bytes {
   const second = withSegments(map, [
-    xmpSegment(mapNote(headroom)),
+    xmpSegment(latin(mapNote(headroom))),
     segment(App2, Isolated, standardNote(headroom)),
   ]);
+  const plain = latin(photoNote(second.length));
+  const described = describe(plain);
   const notes = [
     ...segments,
-    xmpSegment(photoNote(second.length)),
+    xmpSegment(fitsXmp(described) ? described : plain),
     segment(App2, Isolated, u16(0, 0)),
   ];
   const before = notes.reduce((sum, part) => sum + (part?.length ?? 0), 2);

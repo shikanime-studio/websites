@@ -17,7 +17,7 @@ import {
   settled,
 } from "../testings/folder";
 
-/** Codex or Claude on the person's computer, in the chat of Fade. */
+/** Codex on the person's computer, in the chat of Fade. */
 
 const camera = fixture("_DSC0385.JPG");
 const exposure = fc.integer({ min: 20, max: 80 }).map((cents) => cents / 100);
@@ -42,7 +42,7 @@ test("Codex edits the photo in Fade, once it may see it", async ({
   await settled(page, camera.name);
   const before = await picture(page, camera.name);
   await openAsk(page);
-  const steps = bar(page).getByRole("region", { name: "Use Codex or Claude" });
+  const steps = bar(page).getByRole("region", { name: "Use Codex" });
   await expect(steps).toContainText("nix run");
   await expect(field(page)).toHaveAttribute("contenteditable", "false");
   await steps.getByRole("button", { name: "Connect", exact: true }).click();
@@ -80,12 +80,16 @@ test("the list of models has those of this computer", async ({
 }) => {
   await page.goto("/settings?section=ai");
   await page.getByRole("button", { name: "Connect", exact: true }).click();
-  await companion.start(["codex"]);
+  await companion.start([]);
   await expect(page.getByText("Connected.")).toBeVisible();
   await openModels(page);
-  const options = page.getByRole("option");
-  await expect(options.filter({ hasText: "Claude" })).toBeDisabled();
-  await expect(options.filter({ hasText: "Codex" })).toBeEnabled();
+  const codex = page.getByRole("option").filter({ hasText: "Codex" });
+  await expect(codex).toBeDisabled();
+  await expect(codex).toContainText("Not installed");
+
+  await companion.stop();
+  await companion.start(["codex"]);
+  await expect(codex).toBeEnabled();
 });
 
 test("who has a model is offered it, and asks without it", async ({ page }) => {
@@ -98,7 +102,7 @@ test("who has a model is offered it, and asks without it", async ({ page }) => {
   await settled(page, camera.name);
   await openAsk(page);
   await expect(bar(page)).not.toContainText("nix run");
-  await bar(page).getByRole("button", { name: "Use Codex or Claude" }).click();
+  await bar(page).getByRole("button", { name: "Use Codex" }).click();
   await expect(bar(page)).toContainText("nix run");
   await ask(page, "Hello");
   await expect(answer(page)).toContainText(said);
@@ -143,7 +147,7 @@ test("a browser that refuses says how to allow it", async ({ page }) => {
   await openFolder(page, [camera]);
   await settled(page, camera.name);
   await openAsk(page);
-  const steps = bar(page).getByRole("region", { name: "Use Codex or Claude" });
+  const steps = bar(page).getByRole("region", { name: "Use Codex" });
   await steps.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(steps).toContainText("Allow it in the settings of this site");
 });

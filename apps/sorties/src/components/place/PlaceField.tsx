@@ -1,11 +1,14 @@
-import type { PlaceType, Point } from "../../lib/place/place";
+import type {
+  PlaceType,
+  Point,
+} from "@shikanime-studio/foundation/places/place";
 import { Button } from "@astryxdesign/core/Button";
 import { StudioLeavingLink } from "@shikanime-studio/design";
+import { nameOf } from "@shikanime-studio/foundation/places/ask";
+import { placeAt, pointOf } from "@shikanime-studio/foundation/places/place";
 import { useRef, useState } from "react";
 import { useHasMap } from "../../hooks/useHasMap";
 import { useWords } from "../../i18n/messages";
-import { nameOf } from "../../lib/place/ask-places";
-import { placeAt, pointOf } from "../../lib/place/place";
 import { LocateMe } from "./LocateMe";
 import { PlaceMap } from "./PlaceMap";
 import { PlaceSearch } from "./PlaceSearch";

@@ -1,6 +1,7 @@
 import type { CropParams } from "@shikanime-studio/images";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { PhotoEdits } from "../edits/edits";
 import type { ExportProgress } from "../export/export-each";
 import type { FileItem } from "../photos/fs";
 import type { Autocrop, AutocropChoice } from "./autocrop";
@@ -73,6 +74,51 @@ const lookAt = Effect.fnUntraced(function* (
   return [key, autocropOf(before, found, wanted, limits)] as const;
 }, Effect.scoped);
 
+/** What is found for several photos, and which of them it was found for. */
+export interface FoundFor<A> {
+  /** By the key that their edits are kept under. */
+  readonly found: ReadonlyMap<string, A>;
+  readonly items: readonly FileItem[];
+}
+
+/** Finds the crop of each of these photos, and changes none. */
+const findCrops = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  items: readonly FileItem[],
+  onProgress: (progress: ExportProgress) => void,
+) {
+  const wanted = {
+    ...registry.get(wantedCropAtom),
+    shape: registry.get(aspectAtom),
+  };
+  const found = new Map<string, CropParams>();
+  const done: FileItem[] = [];
+  for (const [index, item] of items.entries()) {
+    onProgress({ at: index + 1, of: items.length });
+    yield* lookAt(registry, item, wanted).pipe(
+      Effect.tap(([key, crop]) =>
+        Effect.sync(() => {
+          found.set(key, crop);
+          done.push(item);
+        }),
+      ),
+      Effect.catch((error) =>
+        Effect.logError("Could not crop a photo:", error),
+      ),
+    );
+  }
+  return { found, items: done } satisfies FoundFor<CropParams>;
+}, Effect.provide(shootJudgeLayer));
+
+/** Crops a photo as it was found. */
+const cropTo =
+  (patch: CropParams) =>
+  (edits: PhotoEdits): PhotoEdits =>
+    Result.getOrElse(
+      run(edits, { _tag: "crop", patch }, systemStamp),
+      () => edits,
+    );
+
 /**
  * Crops the chosen photos, each by what is in it, as one change. Nothing changes
  * when it is stopped before the last.
@@ -82,42 +128,21 @@ export const autocropAtom = keepAlive(
     Effect.fnUntraced(
       function* (_: void, { registry }: FnContext) {
         const items = registry.get(autocropTargetsAtom);
-        const wanted = {
-          ...registry.get(wantedCropAtom),
-          shape: registry.get(aspectAtom),
-        };
         yield* settleEdits(registry);
-        const crops = new Map<string, CropParams>();
-        const done: FileItem[] = [];
-        for (const [index, item] of items.entries()) {
-          const progress = { at: index + 1, of: items.length };
-          registry.set(autocropProgressAtom, progress);
-          yield* lookAt(registry, item, wanted).pipe(
-            Effect.tap(([key, crop]) =>
-              Effect.sync(() => {
-                crops.set(key, crop);
-                done.push(item);
-              }),
-            ),
-            Effect.catch((error) =>
-              Effect.logError("Could not crop a photo:", error),
-            ),
-          );
-        }
+        const crops = yield* findCrops(registry, items, (progress) =>
+          registry.set(autocropProgressAtom, progress),
+        );
         const { failed } = yield* changeAll(
-          done,
+          crops.items,
           (edits, key) => {
-            const patch = crops.get(key);
-            if (!patch) return edits;
-            const cropped = run(edits, { _tag: "crop", patch }, systemStamp);
-            return Result.getOrElse(cropped, () => edits);
+            const patch = crops.found.get(key);
+            return patch ? cropTo(patch)(edits) : edits;
           },
           registry,
         );
-        const cropped = done.length - failed;
+        const cropped = crops.items.length - failed;
         return { cropped, failed: items.length - cropped };
       },
-      Effect.provide(shootJudgeLayer),
       (effect, _, { registry }) =>
         Effect.ensuring(
           effect,

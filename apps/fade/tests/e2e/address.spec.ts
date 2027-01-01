@@ -3,12 +3,12 @@ import { expect, test } from "@playwright/test";
 import { listedPhotos } from "../testings/controls";
 import {
   answerFolder,
-  createProject,
   enter,
+  expectPlace,
   fixture,
   goToPlace,
+  newProject,
   openFolder,
-  openMade,
   photo,
   select,
   toProjects,
@@ -95,10 +95,8 @@ test("going back leads through the projects that were open", async ({
   const before = projectOf(page);
   await toProjects(page);
   await answerFolder(page, "other shoot", [third]);
-  await page.getByRole("button", { name: "New project" }).click();
-  await page.getByRole("button", { name: "Choose a folder" }).click();
-  await createProject(page, "Portfolio");
-  await openMade(page);
+  await newProject(page, "Folder");
+  await expectPlace(page, "all");
   await expect(listedPhotos(page)).toHaveCount(1);
   const after = projectOf(page);
   expect(after).not.toBe(before);

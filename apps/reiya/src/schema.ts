@@ -29,6 +29,10 @@ export const categories = sqliteTable("category", {
 
 export const makers = sqliteTable("maker", {
   id: text("id").primaryKey().$defaultFn(newId),
+  /** Who writes it. Null for one that came with the database. */
+  userId: text("user_id")
+    .unique()
+    .references(() => users.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   description: text("description"),
   avatarImageUrl: text("avatar_image_url"),
@@ -216,6 +220,10 @@ export const items = sqliteTable("item", {
   categoryId: text("category_id").references(() => categories.id, {
     onDelete: "set null",
   }),
+  /** Where its maker sells it. */
+  shopUrl: text("shop_url"),
+  /** When the studio took it down. Null while everybody sees it. */
+  hiddenSince: integer("hidden_since", { mode: "timestamp" }),
   /** "JPY 1500", or "JPY 1500-3000": see lib/price.ts. */
   price: text("price"),
   availability: text("availability", { enum: ["available", "unavailable"] })
@@ -227,6 +235,46 @@ export const items = sqliteTable("item", {
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
+
+/** A picture of a piece. One that no piece took is erased after a day. */
+export const itemPictures = sqliteTable(
+  "item_picture",
+  {
+    id: text("id").primaryKey().$defaultFn(newId),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    itemId: text("item_id").references(() => items.id, { onDelete: "cascade" }),
+    /** A JPEG in Base64, which D1 hands over much faster than bytes. */
+    content: text("content").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (t) => [
+    index("item_picture_item").on(t.itemId, t.createdAt),
+    index("item_picture_user").on(t.userId),
+    // Adds them up without reading the pictures.
+    index("item_picture_size").on(t.sizeBytes),
+  ],
+);
+
+/** What someone said is wrong with a piece. It goes once it is settled. */
+export const itemReports = sqliteTable(
+  "item_report",
+  {
+    itemId: text("item_id")
+      .notNull()
+      .references(() => items.id, { onDelete: "cascade" }),
+    sentBy: text("sent_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reason: text("reason").notNull(),
+    sentAt: integer("sent_at", { mode: "timestamp" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.itemId, t.sentBy] })],
+);
 
 export const itemSeries = sqliteTable(
   "item_series",
@@ -298,7 +346,6 @@ export const eventsRelations = relations(events, ({ many }) => ({
   makers: many(eventMakers),
 }));
 
-/** The series that a character is in. */
 export const characterSeries = sqliteTable(
   "character_series",
   {
@@ -401,6 +448,8 @@ export interface Schema extends Record<string, unknown> {
   characters: typeof characters;
   makers: typeof makers;
   items: typeof items;
+  itemPictures: typeof itemPictures;
+  itemReports: typeof itemReports;
   itemSeries: typeof itemSeries;
   itemSeriesRelations: typeof itemSeriesRelations;
   votes: typeof votes;

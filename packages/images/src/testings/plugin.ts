@@ -5,10 +5,9 @@ import { shaderValues } from "../engine/plugin";
 
 /** Runs color plugins on single colors, as the shader would. */
 
-const level = fc.double({ min: 0, max: 1, noNaN: true });
+export const anyLevel = fc.double({ min: 0, max: 1, noNaN: true });
 /** Any color a photo can have. */
-export const anyColor = fc.tuple(level, level, level);
-export const anyLevel = level;
+export const anyColor = fc.tuple(anyLevel, anyLevel, anyLevel);
 
 /** What a color plugin makes of a color; what is not set has its default. */
 export function applyPlugin(

@@ -27,12 +27,13 @@ CREATE TABLE `new_oauth_access_token` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
-INSERT INTO `new_oauth_access_token` (
-    `id`, `token`, `client_id`, `session_id`, `user_id`, `reference_id`,
-    `authorization_code_id`, `resources`, `requested_user_info_claims`,
-    `refresh_id`, `expires_at`, `created_at`, `revoked`, `confirmation`,
-    `scopes`
-)
+INSERT INTO
+    `new_oauth_access_token` (
+        `id`, `token`, `client_id`, `session_id`, `user_id`, `reference_id`,
+        `authorization_code_id`, `resources`, `requested_user_info_claims`,
+        `refresh_id`, `expires_at`, `created_at`, `revoked`, `confirmation`,
+        `scopes`
+    )
 SELECT
     `id`,
     `token`,
@@ -83,13 +84,14 @@ CREATE TABLE `new_oauth_refresh_token` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
-INSERT INTO `new_oauth_refresh_token` (
-    `id`, `token`, `client_id`, `session_id`, `user_id`, `reference_id`,
-    `authorization_code_id`, `resources`, `requested_user_info_claims`,
-    `expires_at`, `created_at`, `revoked`, `rotated_at`,
-    `rotation_replay_response`, `rotation_replay_expires_at`, `auth_time`,
-    `confirmation`, `scopes`
-)
+INSERT INTO
+    `new_oauth_refresh_token` (
+        `id`, `token`, `client_id`, `session_id`, `user_id`, `reference_id`,
+        `authorization_code_id`, `resources`, `requested_user_info_claims`,
+        `expires_at`, `created_at`, `revoked`, `rotated_at`,
+        `rotation_replay_response`, `rotation_replay_expires_at`, `auth_time`,
+        `confirmation`, `scopes`
+    )
 SELECT
     `id`,
     `token`,

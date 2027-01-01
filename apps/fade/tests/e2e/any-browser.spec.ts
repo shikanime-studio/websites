@@ -4,17 +4,23 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
-import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { FakeDrive } from "../testings/drive";
 import {
   fixture,
+  newProject,
   openPanel,
   openPhoto,
   slider,
+  sourceItem,
   startProject,
   toAllPhotos,
   troubleshoot,
 } from "../testings/folder";
+import {
+  anyTrouble,
+  expectNotWarned,
+  expectWarned,
+} from "../testings/troubles";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no
@@ -53,6 +59,8 @@ const test = base.extend<{ context: BrowserContext }>({
       });
     });
     await run(context);
+    // A worker may still be on its way when a test ends.
+    await context.unrouteAll({ behavior: "ignoreErrors" });
     await context.close();
     await rm(folder, { recursive: true, force: true });
   },
@@ -77,10 +85,10 @@ const [first, second] = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 const pathOf = (name: string) =>
   new URL(`./fixtures/${name}`, import.meta.url).pathname;
 
-const choose = async (page: Page, button: string, names: readonly string[]) => {
+const choose = async (page: Page, key: Locator, names: readonly string[]) => {
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser", { timeout: 30_000 }),
-    page.getByRole("button", { name: button }).click(),
+    key.click(),
   ]);
   await chooser.setFiles(names.map(pathOf));
 };
@@ -102,8 +110,8 @@ test.beforeEach(async ({ page }) => {
   // A new dev server may reload the page in the middle of the first load.
   await expect(async () => {
     await page.goto("/?new=true");
-    await choose(page, "Choose photos", [first, second]);
-    await startProject(page, "Figures");
+    await choose(page, await sourceItem(page, "Photos"), [first, second]);
+    await startProject(page);
     await expect(picture(page, first)).toBeVisible();
   }).toPass({ timeout: 150_000 });
 });
@@ -116,8 +124,11 @@ test(
   { tag: "@phone" },
   async ({ page }) => {
     await isDrawn(page, first);
-    await expect(await troubleWith(page, broken)).toContainText("no WebGPU");
-    await page.keyboard.press("Escape");
+    const color = page
+      .getByRole("navigation", { name: "Workspaces" })
+      .getByRole("button", { name: "Color", exact: true })
+      .or(page.getByRole("tab", { name: "Edit", exact: true }));
+    await expect(color).toHaveAccessibleDescription(/no WebGPU/);
     await page.keyboard.press("ArrowRight");
     await isDrawn(page, second);
 
@@ -143,7 +154,7 @@ test("what this browser can't do is there, but off, with the reason", async ({
   await isDrawn(page, first);
   const zoom = page.getByRole("group", { name: "Zoom" });
   await expect(zoom).toHaveAccessibleDescription(/no WebGPU/);
-  await expect(zoom.getByRole("button")).toHaveCount(6);
+  await expect(zoom.getByRole("button")).toHaveCount(7);
   for (const button of await zoom.getByRole("button").all()) {
     await expect(button).toBeDisabled();
   }
@@ -163,38 +174,32 @@ test("what this browser can't do is there, but off, with the reason", async ({
   );
 
   await page.goto("/?new=true");
-  const folder = page.getByRole("button", { name: "Choose a folder" });
+  const folder = await sourceItem(page, "Folder");
   await expect(folder).toBeDisabled();
-  await expect(folder).toHaveAccessibleDescription(/can't be opened/);
-  await opensLabel(
-    page.getByRole("dialog", { name: "New project" }),
-    "Folders can't be opened.",
-    /use “Choose photos”/,
-  );
+  await expect(folder).toContainText("Not in this browser");
 });
 
-test("what won't work is said by one sign, with what to do", async ({
+test("what won't work is on the title of its tile, with what to do", async ({
   page,
 }) => {
-  const told = await troubleWith(page, broken);
-  await expect(told).toContainText(/has no WebGPU.*use Chrome/);
-  // What works is not in the list, and nor is what has another way.
-  await expect(warningSign(page)).toHaveAccessibleName("Needs attention: 1");
-  await page.keyboard.press("Escape");
-  await expect(told).toBeHidden();
+  await expectWarned(page, "Edit", /has no WebGPU.*use Chrome/);
+  // What works has no sign, and the greyed tools say the rest by themselves.
+  await expectNotWarned(page, "Export");
+  await expect(anyTrouble(page)).toHaveCount(0);
 
-  // It goes on for as long as it is so, once for all that is greyed.
+  // It goes on for as long as it is so.
   await page.reload();
   await isDrawn(page, first);
   await expect(page.getByText("Not in this browser").first()).toBeVisible();
-  await expect(warningSign(page)).toHaveAccessibleName("Needs attention: 1");
+  await expectWarned(page, "Edit", /has no WebGPU/);
 
   // For who helps, the report says it for every feature.
+  // Only some browsers can watch a folder.
   await troubleshoot(page);
   await expect(async () => {
     await page.getByRole("button", { name: "Copy report" }).click();
     await expect(page.getByRole("textbox", { name: "The report" })).toHaveValue(
-      /edits: no .*\nfolders: no .*\ncopies: yes\nprojects: yes\n/,
+      /edits: no .*\nfolders: no .*\nwatching: .*\ncopies: yes\nprojects: yes\n/,
       { timeout: 1000 },
     );
   }).toPass();
@@ -227,12 +232,12 @@ test(
       localStorage.setItem("fade-drive-kind", `"boites"`),
     );
     await page.goto("/?new=true");
-    await page.getByRole("button", { name: "Choose from drive" }).click();
+    await newProject(page, "Drive");
     const dialog = page.getByRole("dialog", { name: "Choose from drive" });
     await dialog.getByRole("button", { name: "shoot" }).click();
     await dialog.getByRole("button", { name: "Choose this folder" }).click();
     await expect(dialog).toBeHidden();
-    await startProject(page, "From the drive");
+    await startProject(page);
     await isDrawn(page, first);
     await page.keyboard.press("ArrowRight");
     await isDrawn(page, second);

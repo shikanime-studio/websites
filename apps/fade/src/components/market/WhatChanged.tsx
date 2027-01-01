@@ -49,13 +49,13 @@ function Place({ lines }: { lines: readonly Line[] }) {
     <pre className="border-border m-0 w-max min-w-full border-t p-2 first:border-t-0">
       {lines.map(({ _tag, text }, at) => {
         const line = `${marks[_tag]} ${text}\n`;
-
-        const key = at;
-        if (_tag === "same") return <span key={key}>{line}</span>;
+        // eslint-disable-next-line react/index-key -- They never move.
+        if (_tag === "same") return <span key={at}>{line}</span>;
         const Mark = _tag === "added" ? "ins" : "del";
         return (
           <Mark
-            key={key}
+            // eslint-disable-next-line react/index-key -- They never move.
+            key={at}
             aria-label={t(`market.${_tag}Line`)}
             className={`block no-underline ${_tag === "added" ? "bg-surface font-semibold" : "opacity-80"}`}
           >

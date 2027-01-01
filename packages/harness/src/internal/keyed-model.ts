@@ -2,6 +2,7 @@ import type { StreamFn } from "@earendil-works/pi-agent-core";
 import type { Api, Model as PiModel } from "@earendil-works/pi-ai";
 import type { ModelFailed } from "../model";
 import type { OwnKey } from "../own-key";
+import type { ReplyLimits } from "../reply";
 import type { Run } from "./run";
 import type { Thinker } from "./thinker";
 import { openAICompletionsApi } from "@earendil-works/pi-ai/api/openai-completions.lazy";
@@ -69,9 +70,6 @@ const infoOf = (
     : { ...own, input: seesPictures ? ["text", "image"] : ["text"] };
 };
 
-/** Some sliders and a sentence are far less. It is what one reply can cost. */
-const MostTokens = 8000;
-
 /**
  * Without what the libraries say of themselves and this computer. No provider needs
  * it, and a page may send only headers that the provider lists.
@@ -88,6 +86,7 @@ const withoutStainless = (init: RequestInit = {}): RequestInit => {
 export const keyed = Effect.fnUntraced(function* (
   own: OwnKey,
   run: Run,
+  { mostTokens, retries, longestWait }: ReplyLimits,
 ): Effect.fn.Return<Thinker, ModelFailed> {
   const { streams, models } = yield* Effect.tryPromise({
     try: load[own.provider],
@@ -120,7 +119,8 @@ export const keyed = Effect.fnUntraced(function* (
       fetch: watched,
       // Browsers don't let a page say this, or ask the provider first.
       headers: { "User-Agent": null },
-      ...{ maxRetries: 2, maxRetryDelayMs: 5000, maxTokens: MostTokens },
+      ...{ maxRetries: retries, maxRetryDelayMs: longestWait },
+      maxTokens: mostTokens,
       reasoning: "low",
       // Nothing of the conversation is to stay with the provider for later.
       disableContinuation: true,

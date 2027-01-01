@@ -28,6 +28,7 @@
   "dependencies": {
     "@astryxdesign/core": "catalog:runtime",
     "@effect/atom-react": "catalog:runtime",
+    "@shikanime-studio/accounts-sdk": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",
     "@shikanime-studio/guide": "workspace:*",
@@ -50,6 +51,7 @@
   },
   "devDependencies": {
     "@playwright/test": "catalog:test",
+    "@shikanime-studio/companion": "workspace:*",
     "@shikanime-studio/config": "workspace:*",
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",
