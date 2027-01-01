@@ -56,6 +56,16 @@ export const triedEffectAtom = family((tried: Tried) =>
   keepAlive(engineRuntime.atom(makeTried(tried))),
 );
 
+/**
+ * Whether one of the marketplace is still being made here for the first time.
+ * Nobody knows which sliders it has until then.
+ */
+export const isMakingAtom = family((tried: Tried) =>
+  make(
+    (get) => tried._tag === "effect" && isInitial(get(triedEffectAtom(tried))),
+  ),
+);
+
 /** The pictures that it draws with, once they are on this device. */
 export const triedPicturesAtom = family((tried: Tried) =>
   engineRuntime.atom((get) =>

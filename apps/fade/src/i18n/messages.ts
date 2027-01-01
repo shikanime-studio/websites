@@ -804,10 +804,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "presets.name": "Name",
     "presets.group": "Group",
     "presets.what": "What goes in it",
-    "presets.leftOut": "Without the crop, the lens, masks and retouching.",
+    "presets.leftOut":
+      "Without the crop, the lens, and what you painted or healed.",
     "presets.others": "On your other photos",
     "presets.nothing":
-      "There is nothing to save yet. Change the light or the colors of the whole photo first.",
+      "There is nothing to save yet. Change the whole photo or retouch the people in it first.",
     "preset.punchy": "Punchy",
     "preset.faded": "Faded film",
     "preset.mono": "Black and white",
@@ -1319,6 +1320,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.noModel": "The assistant isn't set up yet.",
     "ask.toSetUp":
       "Download a model for this browser, or sign in to a provider.",
+    "ask.aboutAnswering": "Can answer when you ask for an edit in words.",
+    "ask.isOff": "Off in Modules",
+    "ask.allOff": "All that can answer is off. Switch one on in Modules.",
     "ask.toSignIn":
       "This browser has no assistant of its own. Sign in to a provider to use one.",
     "ask.toGet":
@@ -2314,10 +2318,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "presets.group": "Groupe",
     "presets.what": "Ce qu'il contient",
     "presets.leftOut":
-      "Sans le recadrage, l’objectif, les masques et les retouches.",
+      "Sans le recadrage, l’objectif, ni ce que vous avez peint ou corrigé.",
     "presets.others": "Sur vos autres photos",
     "presets.nothing":
-      "Il n’y a encore rien à enregistrer. Modifiez d’abord la lumière ou les couleurs de toute la photo.",
+      "Il n’y a encore rien à enregistrer. Modifiez d’abord toute la photo ou retouchez les personnes.",
     "preset.punchy": "Percutant",
     "preset.faded": "Pellicule délavée",
     "preset.mono": "Noir et blanc",
@@ -2840,6 +2844,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.noModel": "L'assistant n'est pas encore configuré.",
     "ask.toSetUp":
       "Téléchargez un modèle pour ce navigateur, ou connectez-vous à un fournisseur.",
+    "ask.aboutAnswering":
+      "Peut répondre quand vous demandez une retouche avec vos mots.",
+    "ask.isOff": "Désactivé dans Modules",
+    "ask.allOff":
+      "Tout ce qui peut répondre est désactivé. Activez-en un dans Modules.",
     "ask.toSignIn":
       "Ce navigateur n'a pas d'assistant. Connectez-vous à un fournisseur pour en utiliser un.",
     "ask.toGet":
@@ -3806,10 +3815,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "presets.name": "名前",
     "presets.group": "グループ",
     "presets.what": "含める設定",
-    "presets.leftOut": "切り抜き、レンズ、マスク、レタッチは含まれません。",
+    "presets.leftOut":
+      "切り抜き、レンズ、自分で塗った部分や修復した部分は含まれません。",
     "presets.others": "ほかの写真では",
     "presets.nothing":
-      "保存するものがまだありません。先に写真全体の明るさや色を変えてください。",
+      "保存するものがまだありません。先に写真全体を編集するか、人物をレタッチしてください。",
     "preset.punchy": "くっきり",
     "preset.faded": "色あせたフィルム",
     "preset.mono": "モノクロ",
@@ -4322,6 +4332,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.noModel": "アシスタントはまだ設定されていません。",
     "ask.toSetUp":
       "このブラウザー用のモデルをダウンロードするか、プロバイダーにログインしてください。",
+    "ask.aboutAnswering": "言葉で頼んだ編集に答えられます。",
+    "ask.isOff": "モジュールでオフになっています",
+    "ask.allOff":
+      "答えられるものがすべてオフです。モジュールで一つオンにしてください。",
     "ask.toSignIn":
       "このブラウザーにはアシスタントがありません。使うにはプロバイダーにログインしてください。",
     "ask.toGet":

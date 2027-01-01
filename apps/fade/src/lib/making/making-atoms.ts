@@ -1,7 +1,8 @@
 import type { Language } from "@shikanime-studio/design/i18n";
 import type { Event } from "@shikanime-studio/harness/conversation";
 import type { FnContext } from "effect/reactivity/Atom";
-import type { Answerer } from "../ask/ask-model";
+import type { Answerer } from "../ask/answerer";
+import type { Answering as Module } from "../ask/answering";
 import type { Values } from "../plugins/tried";
 import type { Made } from "./change-tool";
 import type { Draft, Making, Subject } from "./drafts";
@@ -15,11 +16,13 @@ import {
   openModel,
   spawn,
 } from "../ask/open-model";
+import { whileOn } from "../ask/switched-off";
 import { ownEffectsAtom } from "../effects/own-effect-atoms";
 import { idIn, withFreeId, withId } from "../effects/own-effects";
 import { readSource, tryDrawing } from "../effects/try-effect";
 import { idsIn } from "../effects/write-effects";
 import { engineRuntime } from "../photos/photo-engine";
+import { answeringAtom } from "../plugins/plugin-atoms";
 import { programKeyAtom } from "../program-key";
 import { changeTool } from "./change-tool";
 import { withCredit } from "./credit";
@@ -104,6 +107,8 @@ const failedAs = (
 
 interface Answering {
   readonly answerer: Answerer;
+  /** What can answer, of which one has the answerer. */
+  readonly modules: readonly Module[];
   /** What the program with the assistants of this computer knows too. */
   readonly secret: string | null;
 }
@@ -112,7 +117,7 @@ interface Answering {
 const converse = Effect.fnUntraced(function* (
   { source, shown, other, before }: Start,
   { text, language }: NewChange,
-  { answerer, secret }: Answering,
+  { answerer, modules, secret }: Answering,
   onHeard: (event: Event) => void,
 ) {
   const Conversation = yield* Effect.promise(loadConversation);
@@ -125,7 +130,7 @@ const converse = Effect.fnUntraced(function* (
       Effect.andThen(Deferred.succeed(done, made), Effect.never),
   });
   const { ask } = yield* Conversation.make({
-    model: yield* openModel(answerer, language, { secret }),
+    model: yield* openModel(modules, answerer, { language, secret }),
     ...{ instructions: Instructions, spawn },
     tools: [tool],
   });
@@ -151,12 +156,15 @@ export const askChangeAtom = family((module: string) =>
       let unmade: Unmade = { isCutShort: false, said: "" };
       let words: ReturnType<typeof withWords> | undefined;
 
+      const answerer = registry.get(answererAtom(language));
+
       show({ ...before, now: Now.Working() });
       yield* converse(
         start,
         change,
         {
-          answerer: registry.get(answererAtom(language)),
+          answerer,
+          modules: registry.get(answeringAtom),
           secret: registry.get(programKeyAtom),
         },
         (event) => {
@@ -168,6 +176,7 @@ export const askChangeAtom = family((module: string) =>
           }
         },
       ).pipe(
+        whileOn(registry, answerer),
         Effect.flatMap(Effect.transposeOption),
         Effect.onExit((exit) =>
           Effect.sync(() => {

@@ -266,6 +266,246 @@
             }
           }
         },
+        "people": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "modules": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                }
+              },
+              "mask": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": ["all"]
+                      }
+                    },
+                    "required": ["kind"],
+                    "additionalProperties": true
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": ["linear"]
+                      },
+                      "angle": {
+                        "type": "number"
+                      },
+                      "position": {
+                        "type": "number"
+                      },
+                      "softness": {
+                        "type": "number"
+                      },
+                      "inverted": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "angle",
+                      "position",
+                      "softness",
+                      "inverted"
+                    ],
+                    "additionalProperties": true
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": ["radial"]
+                      },
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      },
+                      "size": {
+                        "type": "number"
+                      },
+                      "stretch": {
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 10
+                      },
+                      "angle": {
+                        "type": "number"
+                      },
+                      "softness": {
+                        "type": "number"
+                      },
+                      "inverted": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "x",
+                      "y",
+                      "size",
+                      "softness",
+                      "inverted"
+                    ],
+                    "additionalProperties": true
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": ["brush"]
+                      },
+                      "strokes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "erase": {
+                              "type": "boolean"
+                            },
+                            "size": {
+                              "type": "number"
+                            },
+                            "softness": {
+                              "type": "number"
+                            },
+                            "points": {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              }
+                            }
+                          },
+                          "required": ["erase", "size", "softness", "points"],
+                          "additionalProperties": true
+                        }
+                      },
+                      "inverted": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["kind", "strokes", "inverted"],
+                    "additionalProperties": true
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": ["people"]
+                      },
+                      "person": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 254
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "parts": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "face",
+                            "body",
+                            "hair",
+                            "clothes",
+                            "things",
+                            "backdrop",
+                            "eyes",
+                            "irises",
+                            "brows",
+                            "lids",
+                            "lashLine",
+                            "underEyes",
+                            "cheeks",
+                            "hollows",
+                            "lips",
+                            "teeth",
+                            "hairline"
+                          ]
+                        }
+                      },
+                      "inverted": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["kind", "person", "parts", "inverted"],
+                    "additionalProperties": true
+                  }
+                ]
+              },
+              "opacity": {
+                "type": "number"
+              },
+              "range": {
+                "type": "object",
+                "properties": {
+                  "hue": {
+                    "type": "number"
+                  },
+                  "hueWidth": {
+                    "type": "number"
+                  },
+                  "saturationLow": {
+                    "type": "number"
+                  },
+                  "saturationHigh": {
+                    "type": "number"
+                  },
+                  "brightnessLow": {
+                    "type": "number"
+                  },
+                  "brightnessHigh": {
+                    "type": "number"
+                  },
+                  "softness": {
+                    "type": "number"
+                  },
+                  "inverted": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "hue",
+                  "hueWidth",
+                  "saturationLow",
+                  "saturationHigh",
+                  "brightnessLow",
+                  "brightnessHigh",
+                  "softness",
+                  "inverted"
+                ],
+                "additionalProperties": true
+              }
+            },
+            "required": ["name", "modules", "mask", "opacity"],
+            "additionalProperties": true
+          }
+        },
         "id": {
           "type": "string",
           "minLength": 1

@@ -1,4 +1,4 @@
-import type { ModuleSettings } from "@shikanime-studio/images";
+import type { PresetLook } from "../../lib/edits/preset-step";
 import type { FileItem } from "../../lib/photos/fs";
 import { usePointing } from "../../hooks/presets/usePointing";
 import { PresetPicture } from "./PresetPicture";
@@ -9,7 +9,7 @@ interface PresetTileProps {
   id: string;
   name: string;
   /** What it does to the photo, or that it takes the preset away. */
-  look: { modules: ModuleSettings } | "none";
+  look: PresetLook | "none";
   isGiven: boolean;
   /** Whether its name shows on it, and not somewhere beside it. */
   isNamed?: boolean;

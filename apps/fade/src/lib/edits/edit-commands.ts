@@ -3,7 +3,7 @@ import type {
   ModuleSettings,
   ParamSpec,
 } from "@shikanime-studio/images";
-import type { Graph } from "./edit-graph";
+import type { Graph, PeopleEdit } from "./edit-graph";
 import type { Author, PhotoEdits, Stamp } from "./edits";
 import {
   aiFill,
@@ -24,6 +24,7 @@ import {
   FewestBranches,
   isSplit,
   layersIn,
+  PeopleEditSchema,
   placesIn,
   stepsIn,
 } from "./edit-graph";
@@ -134,6 +135,8 @@ export const DraftCommandSchema = Schema.TaggedUnion({
     preset: Text,
     name: Text,
     modules: ModuleSettingsSchema,
+    /** What it does to people, by masks that suit any photo. */
+    people: Schema.optionalKey(Schema.Array(PeopleEditSchema)),
     id: Schema.optionalKey(Text),
   },
   /** How much of its preset the photo has, from 0 to 1. */
@@ -422,6 +425,12 @@ type CommandOf<T extends Tag> = {
 }[T];
 type Rules = { readonly [T in Tag]: Rule<CommandOf<T>> };
 
+const checkPeople = ({ modules, mask, opacity, range }: PeopleEdit) =>
+  checkModules(modules) ??
+  refuseIf(mask.kind !== "people", "What a preset does to people needs them") ??
+  checkOpacity(opacity) ??
+  checkColors(range);
+
 const checkPreset = (draft: Graph): Refusal | null =>
   refuseIf(!presetStepOf(draft), "The photo has no preset");
 
@@ -494,11 +503,16 @@ const rules: Rules = {
     perform: (edits, { layer, modules }) => setModules(edits, layer, modules),
   },
   applyPreset: {
-    refuse: (edits, { id, modules }) =>
+    refuse: (edits, { id, modules, people = [] }) =>
       checkModules(modules) ??
+      firstOf(people, checkPeople) ??
       (presetStepOf(edits.draft) ? null : checkNew(edits, [id])),
-    perform: (edits, { id, preset, name, modules }, stamp) =>
-      givePreset(edits, { id: preset, name, modules }, id ?? stamp.id()),
+    perform: (edits, { id, preset, name, modules, people }, stamp) =>
+      givePreset(
+        edits,
+        { id: preset, name, modules, people },
+        id ?? stamp.id(),
+      ),
   },
   setPresetStrength: {
     refuse: ({ draft }, { strength }) =>

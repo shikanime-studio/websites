@@ -2,7 +2,7 @@ import type { SelectorSection } from "@astryxdesign/core/Selector";
 import type { Messages } from "@shikanime-studio/companion";
 import type { Say } from "../../i18n/messages";
 import type { Choice } from "./accounts";
-import type { Answerer } from "./ask-model";
+import type { Answerer } from "./answerer";
 import type { Companion } from "./companion";
 import { OwnKey } from "@shikanime-studio/harness";
 import { Struct } from "effect";
@@ -10,6 +10,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { make } from "effect/reactivity/Atom";
 import { choiceOf, keptAtom, modelsAtom } from "./accounts";
 import { assistants } from "./makers";
+import { BrowserId, ComputerId } from "./own-answering";
 
 /** The models that one can choose from, as a list to pick in. */
 
@@ -45,6 +46,17 @@ type State = "available" | "unavailable" | (string & {}) | null;
 export const canGet = (state: State) =>
   state !== null && state !== "available" && state !== "unavailable";
 
+interface Here {
+  readonly state: State;
+  readonly companion: Companion;
+  /** The modules that are on, and can answer. */
+  readonly on: readonly string[];
+}
+
+/** Why it can't be chosen, when its module is off. */
+const offIn = (on: readonly string[], id: string, t: Say) =>
+  on.includes(id) ? undefined : { disabled: true, description: t("ask.isOff") };
+
 const descriptionOf = (
   id: Messages.AssistantId,
   state: Messages.Found["state"] | undefined,
@@ -56,7 +68,7 @@ const descriptionOf = (
 };
 
 /** The assistants of this computer, greyed while they can't answer. */
-const assistantOptions = (companion: Companion, t: Say) =>
+const assistantOptions = ({ companion, on }: Here, t: Say) =>
   Struct.keys(assistants).map((id) => {
     const found =
       companion._tag === "Here"
@@ -66,24 +78,24 @@ const assistantOptions = (companion: Companion, t: Say) =>
       ...{ value: id, label: assistants[id].name },
       disabled: found?.state !== "ready",
       description: t(descriptionOf(id, found?.state)),
+      ...offIn(on, ComputerId, t),
     };
   });
 
-const hereSection = (
-  state: State,
-  companion: Companion,
-  t: Say,
-): SelectorSection => ({
+const hereSection = (here: Here, t: Say): SelectorSection => ({
   type: "section",
   title: t("ai.here"),
   options: [
     {
       ...{ value: "browser", label: t("ai.browser") },
-      disabled: state !== "available",
-      ...(canGet(state) && { description: t("ai.browserToGet") }),
-      ...(state === "unavailable" && { description: t("ai.browserMissing") }),
+      disabled: here.state !== "available",
+      ...(canGet(here.state) && { description: t("ai.browserToGet") }),
+      ...(here.state === "unavailable" && {
+        description: t("ai.browserMissing"),
+      }),
+      ...offIn(here.on, BrowserId, t),
     },
-    ...assistantOptions(companion, t),
+    ...assistantOptions(here, t),
   ],
 });
 
@@ -95,15 +107,10 @@ function shownOf({ provider, models }: List, chosen: Choice | undefined) {
     : [{ id: chosen.model, name: chosen.name, isFree: false }, ...models];
 }
 
-interface Here {
-  readonly state: State;
-  readonly companion: Companion;
-}
-
 /** Every model by the name it has in the list, and the list itself. */
 export function optionsOf(
   lists: readonly List[],
-  { state, companion }: Here,
+  here: Here,
   chosen: Choice | undefined,
   t: Say,
 ) {
@@ -124,8 +131,9 @@ export function optionsOf(
       return {
         ...{ value: nameOf(choice), label: name },
         ...(isFree && { description: t("ai.free") }),
+        ...offIn(here.on, list.provider, t),
       };
     }),
   }));
-  return { choices, options: [hereSection(state, companion, t), ...provided] };
+  return { choices, options: [hereSection(here, t), ...provided] };
 }
