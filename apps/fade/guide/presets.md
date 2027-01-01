@@ -43,10 +43,32 @@ To put a preset on only a part of the photo, choose a step with a mask, and open
 5. Check below what it does to two of your other photos, and press **Save
    preset**.
 
-The crop, the lens, masks and retouching belong to one photo, so they're never
-part of a preset.
+The crop, the lens, what you painted and what you healed belong to one photo, so
+they're never part of a preset.
 
 Presets are kept in this browser, and not yet on your other devices.
+
+## Save how you retouch people
+
+A preset also keeps what you did to people, such as **Skin**, **Eyes** or **Hair
+color**. Fade finds the people in each photo by itself, so you can retouch one
+portrait and give the same to all others:
+
+1. Open one portrait, and [retouch the people](./retouch-people.md) in it.
+
+2. In **Presets**, press **Save this**. What you did to them is in the list, and
+   you can leave out parts of it.
+
+   ![The window to save a preset. Its list has the color of hair and clothes, and below it is what the preset does to another photo.](./images/retouch-preset.webp)
+
+3. [Choose the other photos](./edit-several-photos.md#choose-the-photos), and
+   press the new preset.
+
+4. Move the slider next to the presets to make all of it weaker at once.
+
+It goes to everyone in a photo, also if you retouched only one person. A photo
+has one preset at a time, so keep your colors in the same preset. One that
+retouches people can't be shared on the marketplace yet.
 
 ## Find a preset
 

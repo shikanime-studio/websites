@@ -401,7 +401,11 @@ was moved by hand stays on top, and its strength is the opacity of that step.
   once they're on screen, and only when no slider moved for 300 ms, so the photo
   itself always goes first.
 - What is saved is what was done to the whole photo, added up over its steps.
-  Steps with a mask, the crop, the lens and what was healed stay out.
+  Steps that were painted, the crop, the lens and what was healed stay out.
+- What was done to people is kept as `people` inside the one step of the preset
+  (`src/lib/presets/people-look.ts`), for everyone in a photo. Only `drawnGraph`
+  unfolds it, each as strong as it was times the strength of the step. So giving,
+  taking, undoing and sharing a preset among photos know one step, as before.
 
 ## Viewers are an open list too
 

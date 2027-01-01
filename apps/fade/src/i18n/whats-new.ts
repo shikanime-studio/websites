@@ -18,6 +18,7 @@ import pictureEffect from "../../guide/images/picture-effect.webp";
 import presetSliders from "../../guide/images/preset-sliders.webp";
 import removed from "../../guide/images/removed.webp";
 import retouchPeople from "../../guide/images/retouch-people.webp";
+import retouchPreset from "../../guide/images/retouch-preset.webp";
 import scenes from "../../guide/images/scenes.webp";
 import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
@@ -71,6 +72,31 @@ export const changes: readonly Change[] = [
         en: "Two photos side by side, each with stars, a flag and a sign to reject under it",
         fr: "Deux photos côte à côte, chacune avec des étoiles, un drapeau et un signe pour rejeter en dessous",
         ja: "2 枚の写真が並び、それぞれの下に星、フラグ、不採用のマークがある",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Save how you retouch people",
+        text: "A preset now keeps what you did to people too, such as skin, eyes or hair. Retouch one portrait, save it as a preset, and give it to your other photos. One slider makes all of it weaker.",
+      },
+      fr: {
+        title: "Enregistrez votre façon de retoucher",
+        text: "Un préréglage garde aussi ce que vous avez fait aux personnes, comme la peau, les yeux ou les cheveux. Retouchez un portrait, enregistrez-le comme préréglage et appliquez-le à vos autres photos. Un seul curseur atténue le tout.",
+      },
+      ja: {
+        title: "人物のレタッチを保存する",
+        text: "プリセットに、肌や目、髪など人物への編集も保存できるようになりました。一枚をレタッチしてプリセットにし、ほかの写真にも使えます。スライダー一つで全体を弱められます。",
+      },
+    },
+    picture: {
+      src: retouchPreset,
+      alt: {
+        en: "The window to save a preset, with the color of hair and clothes in its list",
+        fr: "La fenêtre pour enregistrer un préréglage, avec la couleur des cheveux et des vêtements dans la liste",
+        ja: "プリセットを保存する画面。髪と服の色が一覧にある",
       },
     },
   },

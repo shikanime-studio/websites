@@ -800,10 +800,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "presets.name": "Name",
     "presets.group": "Group",
     "presets.what": "What goes in it",
-    "presets.leftOut": "Without the crop, the lens, masks and retouching.",
+    "presets.leftOut":
+      "Without the crop, the lens, and what you painted or healed.",
     "presets.others": "On your other photos",
     "presets.nothing":
-      "There is nothing to save yet. Change the light or the colors of the whole photo first.",
+      "There is nothing to save yet. Change the whole photo or retouch the people in it first.",
     "preset.punchy": "Punchy",
     "preset.faded": "Faded film",
     "preset.mono": "Black and white",
@@ -2310,10 +2311,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "presets.group": "Groupe",
     "presets.what": "Ce qu'il contient",
     "presets.leftOut":
-      "Sans le recadrage, l’objectif, les masques et les retouches.",
+      "Sans le recadrage, l’objectif, ni ce que vous avez peint ou corrigé.",
     "presets.others": "Sur vos autres photos",
     "presets.nothing":
-      "Il n’y a encore rien à enregistrer. Modifiez d’abord la lumière ou les couleurs de toute la photo.",
+      "Il n’y a encore rien à enregistrer. Modifiez d’abord toute la photo ou retouchez les personnes.",
     "preset.punchy": "Percutant",
     "preset.faded": "Pellicule délavée",
     "preset.mono": "Noir et blanc",
@@ -3805,10 +3806,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "presets.name": "名前",
     "presets.group": "グループ",
     "presets.what": "含める設定",
-    "presets.leftOut": "切り抜き、レンズ、マスク、レタッチは含まれません。",
+    "presets.leftOut":
+      "切り抜き、レンズ、自分で塗った部分や修復した部分は含まれません。",
     "presets.others": "ほかの写真では",
     "presets.nothing":
-      "保存するものがまだありません。先に写真全体の明るさや色を変えてください。",
+      "保存するものがまだありません。先に写真全体を編集するか、人物をレタッチしてください。",
     "preset.punchy": "くっきり",
     "preset.faded": "色あせたフィルム",
     "preset.mono": "モノクロ",

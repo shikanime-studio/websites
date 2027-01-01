@@ -16,9 +16,20 @@ const step = {
   visible: Schema.Boolean,
 };
 
+const { modules, mask, opacity, range } = OverlaySchema.fields;
+
+/** What a preset does to people, wherever they are in a photo. */
+export const PeopleEditSchema = Schema.Struct({
+  name: Schema.String,
+  ...{ modules, mask, opacity, range },
+});
+export type PeopleEdit = typeof PeopleEditSchema.Type;
+
 const LayerSchema = Schema.Struct({
   ...step,
   ...OverlaySchema.fields,
+  /** Drawn right after it, each as strong as it is times the strength of this. */
+  people: Schema.optionalKey(Schema.Array(PeopleEditSchema)),
   /** Which preset it is, if it was put there as one. */
   preset: Schema.optionalKey(Schema.String),
 });
@@ -187,22 +198,50 @@ export const withNewIds = (graph: Graph, newId: () => string): Graph =>
     return { ...step, id, branches };
   });
 
+const drawnPeople = ({ people = [], opacity: all }: Layer): DrawnGraph =>
+  people.map(({ modules, mask, opacity, range }) => ({
+    ...{ modules, mask, opacity: opacity * all },
+    ...(range && { range }),
+  }));
+
+/**
+ * Where an overlay is among those of a graph, or -1. A preset for people is
+ * followed by what it does to them.
+ */
+export function placeAmong(graph: Graph, id: string): number {
+  const all = layersIn(graph);
+  const index = all.findIndex((layer) => layer.id === id);
+  const before = all.slice(0, Math.max(0, index));
+  return before.reduce(
+    (place, { people = [] }) => place + people.length,
+    index,
+  );
+}
+
+/** The same among those that are drawn: -1 for one that is hidden. */
+export const drawnPlaceOf = (graph: Graph, id: string): number =>
+  placeAmong(
+    filterSteps(graph, ({ visible }) => visible),
+    id,
+  );
+
 /** What the renderer draws: the visible steps, without their names. */
 export const drawnGraph = (graph: Graph): DrawnGraph =>
   graph
     .filter(({ visible }) => visible)
-    .map((step) => {
+    .flatMap((step): DrawnGraph => {
       if (isSplit(step)) {
         const { branches, blend, opacity } = step;
         const drawn = branches.map(({ steps }) => drawnGraph(steps));
-        return { branches: drawn, blend, opacity };
+        return [{ branches: drawn, blend, opacity }];
       }
       const { modules, mask, opacity, range, spots, reshape, picture } = step;
-      return {
+      const own = {
         ...{ modules, mask, opacity },
         ...(range && { range }),
         ...(spots && { spots }),
         ...(reshape && { reshape }),
         ...(picture !== undefined && { picture }),
       };
+      return [own, ...drawnPeople(step)];
     });
