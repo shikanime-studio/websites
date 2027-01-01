@@ -1,3 +1,4 @@
+import type { ToolApp } from "./apps";
 import type { AppBridge } from "./bridge";
 import type { ToldTool } from "./messages";
 import type { Request } from "./page";
@@ -5,13 +6,13 @@ import { Effect, Layer, Record, SubscriptionRef } from "effect";
 import { McpTest } from "effect/ai";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { appNames, apps, sitesOf } from "./apps";
+import { appNames, apps } from "./apps";
 import { Bridge, PageAway, PageFailed } from "./bridge";
 import { nameOf } from "./names";
 import { protocols, registrations } from "./server";
 import { toldTools } from "./testings/told-tools";
 
-const setting = { code: "0123456789ABCDEF", siteOfApp: sitesOf(false) };
+const howToConnect = (app: ToolApp) => Effect.succeed(`Open ${app}.`);
 
 /** Every tool that the program knows, by the name that an assistant uses. */
 const known = appNames.flatMap((app) =>
@@ -29,12 +30,16 @@ const connect = (
   told = Effect.runSync(SubscriptionRef.make<readonly ToldTool[]>([])),
 ) =>
   McpTest.makeClient(
-    registrations(setting).pipe(
+    registrations(howToConnect).pipe(
       Layer.provide(
         Layer.succeed(
           Bridge,
           Record.map(apps, (_, app) => ({
-            ...{ ask, attach: () => Effect.void },
+            ...{
+              ask,
+              attach: () => Effect.void,
+              isOther: Effect.succeed(false),
+            },
             told: app === "fade" ? told : nothing,
           })),
         ),
@@ -158,18 +163,12 @@ describe("the MCP server", () => {
 
   it("says how to connect, what went wrong, and what it did not expect", async () => {
     const away = () => Effect.fail(new PageAway());
-    const lost = await callWith(away, "fade_list_modules", {});
-    expect(lost.isError).toBe(true);
-    expect(JSON.stringify(lost.content)).toContain("0123-4567-89AB-CDEF");
-
-    for (const [name, app] of known) {
-      const { content } = await callWith(away, name, {});
-      const said = JSON.stringify(content);
+    for (const [name, app, { input }] of known) {
+      const lost = await callWith(away, name, {});
+      expect(lost.isError).toBe(true);
       // Unless the input was wrong already.
-      if (said.includes("not connected")) {
-        expect(said).toContain(apps[app].title);
-        expect(said).toContain(setting.siteOfApp(app));
-      }
+      if (Object.keys(input.fields).length > 0) continue;
+      expect(JSON.stringify(lost.content)).toContain(`Open ${app}.`);
     }
 
     const failing = () =>

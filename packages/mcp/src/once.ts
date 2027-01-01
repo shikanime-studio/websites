@@ -63,7 +63,7 @@ interface OnceOptions extends Pick<Answering, "app" | "ask" | "by"> {
 
 /** Said while no tab of the app is in reach. */
 const howToReach = ({ app, site }: OnceOptions) =>
-  `${apps[app].title} is not open. Ask the user to open ${site}${apps[app].settings}?section=assistant in a browser, signed in with the same account, and to switch on that assistants can reach it. The page has to stay open. Then try again.`;
+  `${apps[app].title} is not open. Ask the user to open ${site}${apps[app].settings}?section=assistant in a browser, signed in with the same account, and to keep it open. Then try again.`;
 
 const serverFor = (options: OnceOptions) =>
   Effect.acquireRelease(
@@ -80,7 +80,7 @@ const serverFor = (options: OnceOptions) =>
           // Nobody is left to hear of a change once this is answered.
           allowSubscriptions: false,
           registrations: registrationsOf(
-            { ...options, whenAway: howToReach(options) },
+            { ...options, whenAway: Effect.succeed(howToReach(options)) },
             options.told,
           ),
         }),

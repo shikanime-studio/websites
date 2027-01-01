@@ -1,6 +1,7 @@
 import type { ToolApp } from "../apps";
 import { Buffer } from "node:buffer";
 import { execFileSync, spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,6 +10,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { Schema } from "effect";
 import { nameOf } from "../names";
+import { keepSignIn } from "./kept";
 
 /** An assistant app, for the browser tests: it starts the program and asks. */
 
@@ -40,6 +42,8 @@ const Tools = Schema.Struct({
 });
 
 export interface Assistant {
+  /** What the tabs of the same person know too. */
+  readonly key: string;
   /** Asks for a tool of the app, by the short name that the app has for it. */
   readonly call: (tool: string, input?: object) => Promise<typeof Result.Type>;
   /** The names of all tools that the assistant has now. */
@@ -47,15 +51,28 @@ export interface Assistant {
   readonly stop: () => void;
 }
 
+interface ProgramOptions {
+  /** Who is signed in to it, or null for nobody. */
+  readonly key: string | null;
+}
+
+/** A folder for what the program keeps. */
+function folderWith({ key }: ProgramOptions) {
+  const base = mkdtempSync(join(tmpdir(), "studio-mcp-"));
+  if (key !== null) keepSignIn(base, key);
+  return base;
+}
+
 /** Starts the program, with the development servers for its apps. */
-function startProgram() {
+function startProgram(options: ProgramOptions) {
   execFileSync("pnpm", ["run", "build"], { cwd: folder });
   return spawn(process.execPath, [join(folder, "dist/studio-mcp.js")], {
     stdio: ["pipe", "pipe", "inherit"],
     env: {
       ...process.env,
       STUDIO_DEVELOPMENT: "true",
-      XDG_CONFIG_HOME: mkdtempSync(join(tmpdir(), "studio-mcp-")),
+      STUDIO_OPENS_BROWSER: "false",
+      XDG_CONFIG_HOME: folderWith(options),
     },
   });
 }
@@ -82,8 +99,13 @@ function talkWith({ stdin, stdout }: ReturnType<typeof startProgram>) {
 }
 
 /** An assistant that has the program, and may ask for the tools of an app. */
-export async function startAssistant(app: ToolApp): Promise<Assistant> {
-  const program = startProgram();
+export async function startAssistant(
+  app: ToolApp,
+  /** Whether someone has signed in to it before. */
+  { isSignedIn = true }: { readonly isSignedIn?: boolean } = {},
+): Promise<Assistant> {
+  const key = randomBytes(32).toString("hex");
+  const program = startProgram({ key: isSignedIn ? key : null });
   const { say, request } = talkWith(program);
   await request("initialize", {
     protocolVersion: "2025-06-18",
@@ -93,6 +115,7 @@ export async function startAssistant(app: ToolApp): Promise<Assistant> {
   say({ method: "notifications/initialized" });
 
   return {
+    key,
     call: async (tool, input = {}) =>
       Schema.decodeUnknownSync(Result)(
         await request("tools/call", {
@@ -111,12 +134,3 @@ export async function startAssistant(app: ToolApp): Promise<Assistant> {
     },
   };
 }
-
-const Code = /(?:[0-9A-Z]{4}-){3}[0-9A-Z]{4}/;
-
-/** The code in what a tool says when its app is not connected. */
-export const codeIn = ({ content }: typeof Result.Type): string => {
-  const code = Code.exec(content[0]?.text ?? "");
-  if (!code) throw new Error("The program showed no code.");
-  return code[0];
-};

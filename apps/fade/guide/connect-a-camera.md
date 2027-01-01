@@ -9,9 +9,6 @@ Connect a Sony or Fujifilm camera with a cable, and each photo you take is in
 your project a moment later, on a large screen. This takes a computer with macOS
 or Linux. It doesn't work on a phone, a tablet or Windows yet.
 
-> **Note:** While **Connect a camera** is gray on your computer, Fade can't be
-> connected yet. It waits for a new way to sign in.
-
 ## Set up the camera
 
 Cameras use their cable for several things, and you choose which in their menu.
@@ -28,7 +25,8 @@ The names differ a little from model to model.
 2. Over all photos, press **Add photos** and then **Connect a camera**. For a
    new shoot, press **New project** and choose **Connect a camera** there.
 3. Copy the command that Fade shows, and run it in a terminal. It needs
-   [Nix](https://nixos.org/download/). Leave the terminal open.
+   [Nix](https://nixos.org/download/). Leave the terminal open. The first time, a
+   page opens: sign in, and press **Allow**.
 4. The browser may ask whether Fade can reach other apps on this computer: allow
    it.
 5. Connect the camera with its cable, and turn it on.
