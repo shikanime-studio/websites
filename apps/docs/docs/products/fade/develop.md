@@ -133,11 +133,13 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
 - **A new effect:** write it in `packages/effects/own`, as anyone would write
   one, with a test. `pnpm -C packages/effects test -u` makes its shader. Name it
   in `made.ts` in `packages/images/src/engine/plugins`, and add it to
-  `builtinPlugins`. What that format can't do, such as shapes, masks of people
-  and controls to drag, is still a plugin in that folder. The worker draws it,
+  `builtinPlugins`. One that makes each color from that color alone is a
+  `PhotoEffect.makeColor`: Fade draws all of those together, so each costs next
+  to nothing. What that format can't do, such as shapes, masks of people and
+  curves to drag, is still a plugin in that folder. The worker draws it,
   the Effects group shows its sliders, and Settings can switch it off. Its
   `stage` says when it runs. With `workspace: "color"` it is in Color, and with
-  `controls` it has wheels or curves to drag. Its `icon` is the name of a Lucide
+  `controls` it has wheels to drag. Its `icon` is the name of a Lucide
   icon, which `icons.ts` has to know. Its names in each language go in
   `src/i18n/module-messages.ts`; without them it shows its own, and a test
   fails. What it is for goes in `src/i18n/explain-messages.ts`, for the **?**

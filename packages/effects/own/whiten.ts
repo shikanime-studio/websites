@@ -1,11 +1,4 @@
-import { d, std } from "typegpu";
-import { luma } from "../color-math";
-import { defineColorPlugin } from "../plugin";
-
-/**
- * Makes teeth and the whites of eyes whiter. What is strongly colored, such as an
- * iris, lips or gums, is not meant to be white, and neither is what is dark.
- */
+import { d, PhotoEffect, Slider, std } from "fade";
 
 /** How strong a color may be, next to its brightest channel, to be a white. */
 const Pale = 0.3;
@@ -26,27 +19,35 @@ export const whiteness = (color: d.v3f): number => {
   return pale * std.smoothstep(Dark, Bright, top);
 };
 
-export const whiten = defineColorPlugin({
+const share = { default: 0, min: 0, max: 1, step: 0.01 } as const;
+
+/**
+ * Makes teeth and the whites of eyes whiter. What is strongly colored, such as an
+ * iris, lips or gums, is not meant to be white, and neither is what is dark.
+ */
+export default PhotoEffect.makeColor({
   id: "whiten",
   label: "Whiten",
   icon: "sparkle",
   apart: true,
   workspace: "effects",
   hint: "Meant for a mask of people, with eyes or teeth.",
-  params: {
-    whiten: { label: "Whiten", default: 0, min: 0, max: 1, step: 0.01 },
-    brighten: { label: "Brighten", default: 0, min: 0, max: 1, step: 0.01 },
+  sliders: {
+    whiten: Slider.make({ label: "Whiten", ...share }),
+    brighten: Slider.make({ label: "Brighten", ...share }),
   },
-  apply: (color, params) => {
-    "use gpu";
-    const white = whiteness(color);
-    const plain = std.mix(
-      color,
-      d.vec3f(luma(color)),
-      white * params.whiten * 0.85,
-    );
-    // Less, the brighter it is already, so that teeth keep their shape.
-    const room = std.saturate(1 - luma(plain));
-    return plain.mul(1 + white * params.brighten * room * 0.9);
-  },
+  color:
+    ({ sliders, brightness }) =>
+    (color) => {
+      "use gpu";
+      const white = whiteness(color);
+      const plain = std.mix(
+        color,
+        d.vec3f(brightness(color)),
+        white * sliders.whiten * 0.85,
+      );
+      // Less, the brighter it is already, so that teeth keep their shape.
+      const room = std.saturate(1 - brightness(plain));
+      return plain.mul(1 + white * sliders.brighten * room * 0.9);
+    },
 });

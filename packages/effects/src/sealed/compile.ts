@@ -1,11 +1,11 @@
 import type { Answer, Problem } from "./answer";
-import type { Drawn, PassPixel, PhotoPixel } from "./shader";
+import type { ColorPixel, Drawn, PassPixel, PhotoPixel } from "./shader";
 import * as fade from "../fade";
 import { interpret } from "./interpret";
 import { plainOf } from "./plain";
 import { programOf } from "./program";
 import { attempt, isRecord, messageOf, problemFrom, Refused } from "./refused";
-import { shaderOf } from "./shader";
+import { colorsOf, pixelOfColor, shaderOf } from "./shader";
 
 /**
  * Turns the TypeScript of an effect into a shader. The code of the effect is
@@ -32,6 +32,8 @@ const Modules = new Map<string, Readonly<Record<string, unknown>>>([
 ]);
 
 const isPhotoPixel = (value: unknown): value is PhotoPixel =>
+  typeof value === "function";
+const isColorPixel = (value: unknown): value is ColorPixel =>
   typeof value === "function";
 const isPassPixel = (value: unknown): value is PassPixel =>
   typeof value === "function";
@@ -114,12 +116,33 @@ function shadersOf(
   return { photo, passes: made };
 }
 
+/** The shaders of an effect that makes each color from that color alone. */
+function colorShadersOf(
+  color: unknown,
+  { named }: ReturnType<typeof partsOf>,
+  forGpu: WeakSet<object>,
+) {
+  if (!isColorPixel(color)) throw shapeProblem("color must be a function");
+  if (named.passes.length + named.pictures.length > 0) {
+    throw shapeProblem("An effect of colors has no passes and no pictures");
+  }
+  const checked = checkedBy(forGpu)("color", color);
+  return attempt("shader", () => ({
+    ...shaderOf({ kind: "photo", pixel: pixelOfColor(checked) }, named),
+    colors: colorsOf(checked, named.sliders),
+  }));
+}
+
 export function compile(source: string): Answer {
   let declaration: unknown;
   try {
     const { exported, forGpu } = exportedBy(source);
-    const { pixel, ...rest } = effectOf(exported);
+    const { pixel, color, ...rest } = effectOf(exported);
     declaration = attempt("shape", () => plainOf(rest));
+    if (color !== undefined) {
+      const made = colorShadersOf(color, partsOf(rest), forGpu);
+      return { declaration, code: made.code, colors: made.colors };
+    }
     const { photo, passes } = shadersOf(pixel, partsOf(rest), forGpu);
     const { code, reads } = photo;
     return passes.length === 0

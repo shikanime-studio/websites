@@ -1,10 +1,11 @@
-import type { Rgb } from "../color-math";
+import type { Rgb } from "@shikanime-studio/images/color-math";
+import { luma, measureColor } from "@shikanime-studio/images/color-math";
+import { anyColor } from "@shikanime-studio/images/testings/plugin";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { anyColor, applyPlugin } from "../../testings/plugin";
-import { luma, measureColor } from "../color-math";
-import { whiten, whiteness } from "./whiten";
+import { applyColor } from "../src/testings/drawing";
+import whiten, { whiteness } from "./whiten";
 
 const amount = fc.double({ min: 0, max: 1, noNaN: true });
 const settings = fc.record({ whiten: amount, brighten: amount });
@@ -20,7 +21,7 @@ describe("whiten", () => {
   it("leaves alone what is dark or strongly colored", async () => {
     await fc.assert(
       fc.property(notWhite, settings, (color, params) => {
-        applyPlugin(whiten, params, color).forEach((value, i) => {
+        applyColor(whiten, params, color).forEach((value, i) => {
           expect(value).toBeCloseTo(color[i]!, 4);
         });
       }),
@@ -30,7 +31,7 @@ describe("whiten", () => {
   it("takes color out without a change in brightness", async () => {
     await fc.assert(
       fc.property(anyColor, amount, (color, by) => {
-        const after = applyPlugin(whiten, { whiten: by }, color);
+        const after = applyColor(whiten, { whiten: by }, color);
         expect(lumaOf(after)).toBeCloseTo(lumaOf(color), 4);
         expect(measureColor(after).chroma).toBeLessThan(
           measureColor(color).chroma + 1e-4,
@@ -47,7 +48,7 @@ describe("whiten", () => {
           number,
         ];
         const gainOf = (level: number) =>
-          applyPlugin(whiten, { brighten }, [level, level, level])[0] - level;
+          applyColor(whiten, { brighten }, [level, level, level])[0] - level;
         expect(gainOf(less)).toBeGreaterThan(-1e-5);
         const isPlain = less >= 0.5;
         if (isPlain) expect(gainOf(more)).toBeLessThan(gainOf(less) + 1e-5);

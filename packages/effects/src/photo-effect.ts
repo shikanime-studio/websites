@@ -77,12 +77,21 @@ export interface Pass<
   ) => (at: d.v2f) => d.v4f;
 }
 
-/** An effect that changes the colors of a photo. */
-export interface PhotoEffect<
-  Name extends string,
-  Others extends string = never,
-  Pictures extends string = never,
-> {
+/** A hue by its direction, and how much of it by the distance. */
+export interface Wheel<Name extends string> {
+  readonly kind: "wheel";
+  readonly label: string;
+  /** It is for the sliders of this group. */
+  readonly group?: string;
+  /** The sliders that it sets. */
+  readonly hue: Name;
+  readonly amount: Name;
+  /** Shown under the wheel. */
+  readonly level?: Name;
+}
+
+/** What any effect says of itself. */
+interface Said<Name extends string> {
   /** Names the effect in saved edits: letters and digits, and only yours. */
   readonly id: string;
   readonly label: string;
@@ -95,6 +104,18 @@ export interface PhotoEffect<
   /** When it is drawn, from first to last. */
   readonly stage?: "tone" | "color" | "detail" | "effect" | "finish";
   readonly sliders: { readonly [Key in Name]: Slider };
+  /** What sets several sliders at once. They are still there. */
+  readonly controls?: ReadonlyArray<Wheel<NoInfer<Name>>>;
+  /** With it, each slider and control can be an edit of its own. */
+  readonly apart?: true;
+}
+
+/** An effect that changes the colors of a photo. */
+export interface PhotoEffect<
+  Name extends string,
+  Others extends string = never,
+  Pictures extends string = never,
+> extends Said<Name> {
   /** Without it, Fade draws all of the photo even if only a part is seen. */
   readonly reach?: Reach<NoInfer<Name>>;
   /**
@@ -118,6 +139,24 @@ export interface PhotoEffect<
     tools: Tools<NoInfer<Name>, NoInfer<Others>, NoInfer<Pictures>>,
   ) => (at: d.v2f) => d.v3f;
 }
+
+/**
+ * An effect that makes each color from that color alone, and where it is. Many
+ * of them cost little more than one, as they can be drawn in one go.
+ */
+export interface ColorEffect<Name extends string> extends Said<Name> {
+  /**
+   * Gives the function that makes a color from the one before, and its place
+   * in the crop from 0 to 1. It must start with "use gpu" too.
+   */
+  readonly color: (
+    tools: Pick<Tools<NoInfer<Name>>, "sliders" | "brightness">,
+  ) => (color: d.v3f, place: d.v2f) => d.v3f;
+}
+
+export const makeColor = <const Name extends string>(
+  effect: ColorEffect<Name>,
+): ColorEffect<Name> => effect;
 
 export const make = <
   const Name extends string,

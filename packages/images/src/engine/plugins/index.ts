@@ -2,15 +2,22 @@ import type { RenderPlugin } from "../plugin";
 import { aiFill } from "./ai-fill";
 import { backdrop } from "./backdrop";
 import { body } from "./body";
-import { channels } from "./channels";
-import { color } from "./color";
-import { colorTone } from "./color-tone";
 import { crop } from "./crop";
 import { curve } from "./curve";
 import { face } from "./face";
 import { lens } from "./lens";
-import { light } from "./light";
-import { grain, noise, sharpen } from "./made";
+import {
+  channels,
+  color,
+  colorTone,
+  grain,
+  light,
+  noise,
+  sharpen,
+  vignette,
+  wheels,
+  whiten,
+} from "./made";
 import { makeup } from "./makeup";
 import { mixer } from "./mixer";
 import { pixelSort } from "./pixel-sort";
@@ -19,9 +26,6 @@ import { recolor } from "./recolor";
 import { relight } from "./relight";
 import { saturation } from "./saturation";
 import { skin } from "./skin";
-import { vignette } from "./vignette";
-import { wheels } from "./wheels";
-import { whiten } from "./whiten";
 import { wig } from "./wig";
 
 export {
