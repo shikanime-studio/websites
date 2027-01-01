@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import {
   assistantReachAtom,
   assistantStateAtom,
+  lastHere,
 } from "../../assistant/assistant-state";
 import { localAccessAtom } from "../../assistant/local-key";
 
@@ -65,9 +66,8 @@ function quietWord({ connected }: AssistantState): StudioWord {
 function useStatus(nameOfTool: NameOfTool): string {
   const words = useStudioWords();
   const state = useAtomValue(assistantStateAtom);
-  const { connected, last } = state;
-  // One whose connection is gone is not there any more.
-  if (!last || !connected.has(last.way)) return words[quietWord(state)];
+  const last = lastHere(state);
+  if (!last) return words[quietWord(state)];
   const said =
     last.way === "room" ? words.assistantLastOnline : words.assistantLastHere;
   return said
