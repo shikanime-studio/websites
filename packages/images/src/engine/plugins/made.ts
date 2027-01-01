@@ -1,8 +1,8 @@
 import { Schema } from "effect";
 import { AddedEffectSchema, toRenderPlugin } from "../added/added-effect";
-import grainMade from "../made/grain.json";
-import noiseMade from "../made/noise.json";
-import sharpenMade from "../made/sharpen.json";
+import grainMade from "../made/grain.json" with { type: "json" };
+import noiseMade from "../made/noise.json" with { type: "json" };
+import sharpenMade from "../made/sharpen.json" with { type: "json" };
 
 /**
  * The effects of Fade that are written as anyone would write one, and drawn in
