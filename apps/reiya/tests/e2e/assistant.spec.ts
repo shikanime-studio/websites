@@ -1,7 +1,7 @@
 import type { Assistant } from "@shikanime-studio/companion/testings/assistant";
 import { expect, test } from "@playwright/test";
-import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
 import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
+import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
 import { Schema } from "effect";
 
 /** An assistant that looks things up in Reiya, for anybody. */

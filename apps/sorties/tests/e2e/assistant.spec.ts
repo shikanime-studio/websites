@@ -1,11 +1,11 @@
 import type { Assistant } from "@shikanime-studio/companion/testings/assistant";
 import { expect, test } from "@playwright/test";
+import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
 import {
   connectAssistant,
   takeAccessBack,
 } from "@shikanime-studio/config/connected-assistant";
 import { generated } from "@shikanime-studio/config/generated";
-import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { dayFromNow, person, plan } from "../testings/people";

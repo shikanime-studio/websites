@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 import type { Assistant } from "@shikanime-studio/companion/testings/assistant";
 import { expect, test } from "@playwright/test";
-import { developmentSite } from "@shikanime-studio/design/ports";
 import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
+import { developmentSite } from "@shikanime-studio/design/ports";
 import { picture, startProject, withoutFolders } from "../testings/fade";
 import { answer, enterApp, person } from "../testings/people";
 

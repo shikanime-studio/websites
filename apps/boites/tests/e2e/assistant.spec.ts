@@ -1,10 +1,10 @@
 import type { Assistant } from "@shikanime-studio/companion/testings/assistant";
 import { expect, test } from "@playwright/test";
+import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
 import {
   connectAssistant,
   loseAccounts,
 } from "@shikanime-studio/config/connected-assistant";
-import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
 import { Schema } from "effect";
 import { add, newFiles, newNames } from "../testings/new-files";
 import {

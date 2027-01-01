@@ -1,7 +1,7 @@
 import type { Assistant } from "@shikanime-studio/companion/testings/assistant";
 import { expect } from "@playwright/test";
-import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
 import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
+import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
 import { signIn } from "../testings/sign-in";
 import { test } from "../testings/without-google";
 
