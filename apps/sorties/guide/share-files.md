@@ -17,7 +17,16 @@ You can send files as soon as the sortie exists. Once its day has passed,
 2. Choose the files: up to 50 at a time, 100 MiB each. Send as often as you
    like.
 
-Everyone on the sortie is told in the app, and opens the files in Transfert.
+Everyone on the sortie is told in the app.
+
+## See and save files
+
+1. Press **See files** beside what someone sent, and press a file to see it
+   large. The arrows lead to the next one.
+2. Press **Save all** to save them together, or the download button of a file to
+   save only that one.
+
+More than 100 MiB can't be saved together, so save those files one by one.
 
 ## Know who can see them
 

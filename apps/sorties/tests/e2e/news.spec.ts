@@ -128,16 +128,9 @@ test("news of one app rings in the others, until it is read", async ({
   await expect(bell(host)).toHaveAccessibleName("Notifications");
 
   // The host downloads them, which Transfert tells the friend, in Sorties too.
-  const [transfer] = await Promise.all([
-    host.waitForEvent("popup"),
-    files(host).getByRole("link", { name: "Open in Transfert" }).click(),
-  ]);
-  const download = transfer.waitForEvent("download");
-  await transfer
-    .getByRole("main")
-    .getByRole("link", { name: /^Download/ })
-    .first()
-    .click();
+  await files(host).getByRole("button", { name: "See files" }).click();
+  const download = host.waitForEvent("download");
+  await files(host).getByRole("link", { name: "Save" }).click();
   await (await download).path();
   await rings(friend, 1);
   await whenAlive(friend);

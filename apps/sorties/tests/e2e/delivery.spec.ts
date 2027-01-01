@@ -1,8 +1,9 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { expectFitForPhone } from "@shikanime-studio/config/phone-page";
 import { whenAlive } from "@shikanime-studio/config/when-alive";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
@@ -46,6 +47,17 @@ async function fits(page: Page) {
       document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+}
+
+/** Presses what saves a file, which leaves the page where it is. */
+async function saveWith(link: Locator): Promise<Buffer> {
+  const page = link.page();
+  const before = page.url();
+  const download = page.waitForEvent("download");
+  await link.click();
+  const saved = readFileSync(await (await download).path());
+  expect(page.url()).toBe(before);
+  return saved;
 }
 
 /** Plans the sortie, and returns the link to send around. */
@@ -114,24 +126,22 @@ test("the files of a sortie reach the people on it", async ({ browser }) => {
     panel(guest.page).getByRole("button", { name: "Remove" }),
   ).toHaveCount(0);
   await fits(guest.page);
-  const [transfer] = await Promise.all([
-    guest.page.waitForEvent("popup"),
-    panel(guest.page).getByRole("link", { name: "Open in Transfert" }).click(),
-  ]);
-  await expect(transfer.getByRole("heading", { name: title })).toBeVisible({
-    timeout: 60_000,
-  });
-  await fits(transfer);
-  for (const [at, { buffer }] of files.entries()) {
-    const id = new URL(transfer.url()).pathname.replace("/t/", "");
-    const answer = await transfer.request.get(
-      `${transfert}/api/t/${id}/${String(at)}`,
-    );
-    expect(Buffer.compare(await answer.body(), buffer)).toBe(0);
+  const theirs = guest.page;
+  await panel(theirs).getByRole("button", { name: "See files" }).click();
+  for (const { name, buffer } of files) {
+    await panel(theirs)
+      .getByRole("button", { name: `Preview ${name}` })
+      .click();
+    const opened = theirs.getByRole("dialog", { name });
+    const saved = await saveWith(opened.getByRole("link"));
+    expect(Buffer.compare(saved, buffer)).toBe(0);
+    await opened.getByRole("button", { name: "Close preview" }).click();
+    await expect(opened).toHaveCount(0);
   }
-  const download = transfer.waitForEvent("download");
-  await transfer.getByRole("link", { name: "Download all" }).click();
-  const zip = readFileSync(await (await download).path());
+  await expectFitForPhone(theirs);
+  const zip = await saveWith(
+    panel(theirs).getByRole("link", { name: /^Save all/ }),
+  );
   // Kept as they are, so each can be found whole in the zip.
   for (const { name, buffer } of files) {
     expect(zip.includes(name)).toBe(true);
@@ -151,10 +161,10 @@ test("the files of a sortie reach the people on it", async ({ browser }) => {
   // Taking them back does it for everyone.
   await panel(host.page).getByRole("button", { name: "Remove" }).click();
   await expect(sent(host.page)).toHaveCount(0);
-  await transfer.reload();
-  await expect(
-    transfer.getByRole("heading", { name: "Link expired" }),
-  ).toBeVisible();
+  // Who looks at them learns it, without leaving the sortie.
+  await theirs.reload();
+  await expect(sent(theirs)).toHaveCount(0);
+  expect(theirs.url().startsWith(link)).toBe(true);
 });
 
 test("friends share the photos they each took on a day out", async ({
