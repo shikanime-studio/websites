@@ -92,8 +92,9 @@ on that is under
 ## Your photos and your data
 
 - **Your pictures are never changed.** Only the stars and flags you give go
-  [into your photos](./choose-photos.md#where-your-ratings-go), once your browser
-  allows it. Fade keeps edits apart from the photos, in this browser. Another
+  [into your photos](./choose-photos.md#where-your-ratings-go), and [what you
+  type about them](./choose-photos.md#change-what-a-photo-says), once your
+  browser allows it. Fade keeps edits apart from the photos, in this browser. Another
   browser doesn't see them unless you sync, and clearing the site's data deletes
   them.
 - **Nothing is uploaded by default.** Photos leave your computer only when you

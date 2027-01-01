@@ -15,6 +15,16 @@ export interface TilePanel extends PanelSpot {
    * tabs under tabs. They are told whether the panel is in front.
    */
   readonly tabs?: (isFront: boolean) => ReactNode;
+  /** What is wrong in it, which puts a warning sign on its title. */
+  readonly trouble?: TileTrouble | undefined;
+}
+
+/** Something wrong in a panel, for its title and for what is under it. */
+export interface TileTrouble {
+  /** All of it in words, for the bubble of the title. */
+  readonly said: string;
+  /** What is told in the panel, under what it shows. */
+  readonly notice?: ReactNode;
 }
 
 /** What a panel is told about the tile that it is in. */

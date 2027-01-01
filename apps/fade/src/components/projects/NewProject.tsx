@@ -3,6 +3,7 @@ import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { Plus } from "lucide-react";
 import { useSources } from "../../hooks/projects/useSources";
 import { useWords } from "../../i18n/messages";
+import { Needing } from "../attention/Needing";
 import { DeviceBrowser } from "../devices/DeviceBrowser";
 import { DriveBrowser } from "../drive/DriveBrowser";
 
@@ -25,24 +26,29 @@ export function NewProject({
   const picking = { onClose: close, onPick: pickDrive };
   return (
     <>
-      <DropdownMenu
-        alignment="end"
-        button={{
-          label: t("project.new"),
-          icon: <Plus aria-hidden className="h-4 w-4" />,
-          ...{ variant: "primary", isLoading: isMaking },
-        }}
-        hasChevron={false}
-        isMenuOpen={isOpen}
-        items={sources.map(({ icon: Icon, off, pick, ...source }) => ({
-          ...source,
-          icon: <Icon aria-hidden className="h-4 w-4" />,
-          ...(off !== undefined && { isDisabled: true, description: off }),
-          onClick: pick,
-        }))}
-        menuWidth={240}
-        onOpenChange={onOpenChange}
-      />
+      <Needing of="projects">
+        {(off) => (
+          <DropdownMenu
+            alignment="end"
+            button={{
+              ...off,
+              label: t("project.new"),
+              icon: <Plus aria-hidden className="h-4 w-4" />,
+              ...{ variant: "primary", isLoading: isMaking },
+            }}
+            hasChevron={false}
+            isMenuOpen={isOpen}
+            items={sources.map(({ icon: Icon, off, pick, ...source }) => ({
+              ...source,
+              icon: <Icon aria-hidden className="h-4 w-4" />,
+              ...(off !== undefined && { isDisabled: true, description: off }),
+              onClick: pick,
+            }))}
+            menuWidth={240}
+            onOpenChange={onOpenChange}
+          />
+        )}
+      </Needing>
       <DeviceBrowser {...picking} isOpen={browser === "devices"} />
       <DriveBrowser {...picking} isOpen={browser === "drive"} />
     </>

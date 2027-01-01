@@ -210,7 +210,7 @@ test("two photos head to head", async ({ page }) => {
   await button(page, "View").click();
   await page.getByRole("menuitemradio", { name: "Head to head" }).click();
   await expect(
-    page.getByRole("button", { name: /is better$/ }).getByRole("img"),
+    page.getByRole("button", { name: /^Select / }).getByRole("img"),
   ).toHaveCount(2);
   await page.waitForTimeout(3000);
   await rest(page);

@@ -455,19 +455,22 @@ test("a project that can't be kept says why, and what helps", async ({
   ).toContainText("This browser could not read or save it. It may be full");
 });
 
+const refuseFolder = (name: string) => {
+  StorageManager.prototype.getDirectory = () =>
+    Promise.reject(new DOMException("No", name));
+};
 /** A browser whose own storage for the site fails in this way. */
 const failStorage = (page: Page, name: string) =>
-  page.addInitScript((name) => {
-    StorageManager.prototype.getDirectory = () =>
-      Promise.reject(new DOMException("No", name));
-  }, name);
+  page.addInitScript(refuseFolder, name);
 
-const choosePhotos = async (page: Page) => {
+/** Photos for a new project, and what happens before they are chosen. */
+const choosePhotos = async (page: Page, before?: () => Promise<void>) => {
   await page.goto("/?new=true");
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"),
     newProject(page, "Photos"),
   ]);
+  await before?.();
   await chooser.setFiles(
     [first, second].map(({ name }) =>
       fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url)),
@@ -487,11 +490,23 @@ test("a private window keeps a project, also after a refresh", async ({
   await expect(photo(page, first.name)).toBeVisible();
 });
 
-test("a browser that fails to keep photos does not blame the connection", async ({
+test("a browser that can't keep photos is not given any, and says why", async ({
   page,
 }) => {
   await failStorage(page, "InvalidStateError");
-  await choosePhotos(page);
+  await page.goto("/?new=true");
+  const photos = page.getByRole("menuitem", { name: /^Photos/ });
+  await expect(photos).toBeDisabled();
+  await expect(photos).toContainText("Not in this browser");
+});
+
+test("a browser that fails to keep photos does not blame the connection", async ({
+  page,
+}) => {
+  // It worked until then, or none could be chosen.
+  await choosePhotos(page, () =>
+    page.evaluate(refuseFolder, "InvalidStateError"),
+  );
   const said = page.getByText("The project could not be made.").first();
   await expect(said).toContainText("This browser could not read or save it.");
   await expect(said).not.toContainText("connection");

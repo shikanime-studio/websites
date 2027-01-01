@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { troubleWith } from "@shikanime-studio/config/attention";
 import { Record } from "effect";
 import {
   addStep,
@@ -17,6 +16,7 @@ import {
   settled,
   slider,
 } from "../testings/folder";
+import { troubleIn } from "../testings/troubles";
 
 /**
  * Masks of the people in a photo, found by the model itself. The photo is NASA's
@@ -209,7 +209,7 @@ test("it can be switched off, and says so where it is missed", async ({
   await expect(
     people(page).getByRole("checkbox", { name: "Hair", exact: true }),
   ).toBeDisabled();
-  const told = await troubleWith(page, "This photo uses");
+  const told = await troubleIn(page, "Edit", "This photo uses");
   await told.getByRole("button", { name: "Switch on" }).click();
   await expect.poll(() => picture(page, name)).toBe(dark);
 });
