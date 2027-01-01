@@ -341,6 +341,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
   const Tools = {
     Library: {
       Info: "584 × 876",
+      Metadata: "Keywords",
       Camera: "f/4",
       Project: "shoot",
     },

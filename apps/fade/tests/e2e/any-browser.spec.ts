@@ -124,7 +124,7 @@ test(
     const color = page
       .getByRole("navigation", { name: "Workspaces" })
       .getByRole("button", { name: "Color", exact: true })
-      .or(page.getByRole("tab", { name: "Edit", exact: true }));
+      .or(page.getByRole("tab", { name: "Color", exact: true }));
     await expect(color).toHaveAccessibleDescription(/no WebGPU/);
     await page.keyboard.press("ArrowRight");
     await isDrawn(page, second);
