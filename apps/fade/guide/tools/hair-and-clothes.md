@@ -21,6 +21,18 @@ clothes** or **Change eye color**.
 
 A light color shows on dark hair only once you bleach it, as in real life.
 
+## Fabric
+
+Softens creases, and takes out the false colors that fine fabric gets in a photo.
+Press **Add step**, then **Retouch people** and **Soften creases in clothes** or
+**Soften creases in the backdrop**.
+
+| Setting | What it does |
+| --- | --- |
+| **Softer creases** | how much of the creases goes. Seams and prints stay |
+| **Crease size** | raise it for wide folds, and lower it for fine ones |
+| **Less moiré** | takes out the false colors. It also fades a fine colored pattern |
+
 ## Wig
 
 Takes off the plastic shine, and loose strands in front of a calm backdrop.

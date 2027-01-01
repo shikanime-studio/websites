@@ -37,33 +37,51 @@ export const slowEffectsAtom = writable(
 
 /** For one tab: another may be drawing the same just now. */
 const NoteKey = "fade-drawing-effects";
-const NoteSchema = Schema.fromJsonString(Schema.Array(Schema.String));
+const NoteSchema = Schema.fromJsonString(
+  Schema.Struct({
+    /** When the page was loaded that draws them. */
+    loadedAt: Schema.Finite,
+    effects: Schema.Array(Schema.String),
+  }),
+);
 
 const notes = (): Storage | null =>
   typeof window === "undefined" ? null : window.sessionStorage;
 
+const thisLoad = () => performance.timeOrigin;
+
 /** Before a drawing with these, and with none once it is done. */
-export function noteDrawing(ids: readonly string[]): void {
+export function noteDrawing(
+  effects: readonly string[],
+  loadedAt = thisLoad(),
+): void {
   // Storage can be full or blocked. Then a crash is only not remembered.
   attempt(() => {
-    if (ids.length === 0) notes()?.removeItem(NoteKey);
-    else notes()?.setItem(NoteKey, Schema.encodeSync(NoteSchema)(ids));
+    if (effects.length === 0) return notes()?.removeItem(NoteKey);
+    const note = Schema.encodeSync(NoteSchema)({ loadedAt, effects });
+    notes()?.setItem(NoteKey, note);
   }, undefined);
 }
 
-/** What was being drawn when the tab ended without a goodbye. */
-export function takeNote(): readonly string[] {
-  const note = notes()?.getItem(NoteKey) ?? null;
-  noteDrawing([]);
-  return Option.getOrElse(
-    Schema.decodeUnknownOption(NoteSchema)(note),
-    () => [],
+/**
+ * What was being drawn when the tab ended without a goodbye. What this load of
+ * the page draws itself is still going on, and its note stays.
+ */
+export function takeNote(loadedAt = thisLoad()): readonly string[] {
+  const note = Schema.decodeUnknownOption(NoteSchema)(
+    notes()?.getItem(NoteKey) ?? null,
   );
+  if (Option.isSome(note) && note.value.loadedAt === loadedAt) return [];
+  noteDrawing([]);
+  return Option.match(note, {
+    onNone: () => [],
+    onSome: ({ effects }) => effects,
+  });
 }
 
 /** Switches off what the last tab did not survive. Until the result is run. */
-export function watchEffects(registry: AtomRegistry) {
-  const ids = takeNote();
+export function watchEffects(registry: AtomRegistry, loadedAt = thisLoad()) {
+  const ids = takeNote(loadedAt);
   if (ids.length > 0) registry.set(slowEffectsAtom, { ids, isSlow: true });
   // Leaving a page in the middle of a drawing is no crash.
   const leave = () => noteDrawing([]);

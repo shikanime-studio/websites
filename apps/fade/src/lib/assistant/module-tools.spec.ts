@@ -25,6 +25,7 @@ async function openPhoto() {
   let saved: PhotoEdits | undefined;
   const store = Layer.succeed(EditsStore, {
     savedElsewhere: Stream.empty,
+    greet: () => Effect.void,
     keys: Effect.succeed(new Set<string>()),
     remove: () => Effect.void,
     load: () => Effect.sync(() => Option.fromUndefinedOr(saved)),

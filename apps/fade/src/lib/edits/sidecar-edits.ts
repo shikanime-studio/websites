@@ -8,7 +8,7 @@ import {
 } from "@shikanime-studio/images";
 import { Result, Schema } from "effect";
 import { systemStamp } from "./edits";
-import { mergeEdits } from "./edits-merge";
+import { addEdits } from "./edits-merge";
 import {
   EditsUnreadable,
   fromWritten,
@@ -106,7 +106,7 @@ const joined = (held: Held, { project, fileName }: Owner, edits: PhotoEdits) =>
   Result.gen(function* () {
     const written = own(own(held, project) ?? {}, fileName);
     if (written === undefined) return edits;
-    return mergeEdits(edits, yield* fromWritten(written), systemStamp);
+    return addEdits(edits, yield* fromWritten(written), systemStamp);
   });
 
 /** Notes with these edits, and with all that they said already. */

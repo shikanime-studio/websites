@@ -103,6 +103,30 @@
                       "properties": {
                         "_tag": {
                           "type": "string",
+                          "enum": ["namePoint"]
+                        },
+                        "layer": {
+                          "type": "string"
+                        },
+                        "module": {
+                          "type": "string"
+                        },
+                        "param": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string",
+                          "maxLength": 40
+                        }
+                      },
+                      "required": ["_tag", "layer", "module", "param", "name"],
+                      "additionalProperties": true
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "_tag": {
+                          "type": "string",
                           "enum": ["crop"]
                         },
                         "patch": {
@@ -537,7 +561,10 @@
                                             "hollows",
                                             "lips",
                                             "teeth",
-                                            "hairline"
+                                            "hairline",
+                                            "neck",
+                                            "hands",
+                                            "nails"
                                           ]
                                         }
                                       },
@@ -653,10 +680,14 @@
                             "people",
                             "range",
                             "skin",
+                            "neck",
+                            "hands",
+                            "nails",
                             "undereyes",
                             "blush",
                             "contour",
                             "eyes",
+                            "redeyes",
                             "eyecolor",
                             "eyeliner",
                             "eyeshadow",
@@ -672,6 +703,8 @@
                             "wigshine",
                             "flyaways",
                             "hairline",
+                            "creases",
+                            "backdropcreases",
                             "relight",
                             "aifill"
                           ]
@@ -843,7 +876,10 @@
                                       "hollows",
                                       "lips",
                                       "teeth",
-                                      "hairline"
+                                      "hairline",
+                                      "neck",
+                                      "hands",
+                                      "nails"
                                     ]
                                   }
                                 },
@@ -1106,7 +1142,10 @@
                                           "hollows",
                                           "lips",
                                           "teeth",
-                                          "hairline"
+                                          "hairline",
+                                          "neck",
+                                          "hands",
+                                          "nails"
                                         ]
                                       }
                                     },
@@ -1491,6 +1530,30 @@
                       "properties": {
                         "_tag": {
                           "type": "string",
+                          "enum": ["namePoint"]
+                        },
+                        "layer": {
+                          "type": "string"
+                        },
+                        "module": {
+                          "type": "string"
+                        },
+                        "param": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string",
+                          "maxLength": 40
+                        }
+                      },
+                      "required": ["_tag", "layer", "module", "param", "name"],
+                      "additionalProperties": true
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "_tag": {
+                          "type": "string",
                           "enum": ["crop"]
                         },
                         "patch": {
@@ -1925,7 +1988,10 @@
                                             "hollows",
                                             "lips",
                                             "teeth",
-                                            "hairline"
+                                            "hairline",
+                                            "neck",
+                                            "hands",
+                                            "nails"
                                           ]
                                         }
                                       },
@@ -2041,10 +2107,14 @@
                             "people",
                             "range",
                             "skin",
+                            "neck",
+                            "hands",
+                            "nails",
                             "undereyes",
                             "blush",
                             "contour",
                             "eyes",
+                            "redeyes",
                             "eyecolor",
                             "eyeliner",
                             "eyeshadow",
@@ -2060,6 +2130,8 @@
                             "wigshine",
                             "flyaways",
                             "hairline",
+                            "creases",
+                            "backdropcreases",
                             "relight",
                             "aifill"
                           ]
@@ -2231,7 +2303,10 @@
                                       "hollows",
                                       "lips",
                                       "teeth",
-                                      "hairline"
+                                      "hairline",
+                                      "neck",
+                                      "hands",
+                                      "nails"
                                     ]
                                   }
                                 },
@@ -2494,7 +2569,10 @@
                                           "hollows",
                                           "lips",
                                           "teeth",
-                                          "hairline"
+                                          "hairline",
+                                          "neck",
+                                          "hands",
+                                          "nails"
                                         ]
                                       }
                                     },

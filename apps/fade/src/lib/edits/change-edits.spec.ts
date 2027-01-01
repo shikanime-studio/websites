@@ -39,6 +39,7 @@ const setUp = (
 ) => {
   return Layer.succeed(EditsStore, {
     savedElsewhere: Stream.empty,
+    greet: () => Effect.void,
     keys: Effect.succeed(new Set<string>()),
     remove: () => Effect.void,
     load: () =>

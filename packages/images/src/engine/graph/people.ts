@@ -30,11 +30,16 @@ export const FaceParts = [
   "lips",
   "teeth",
   "hairline",
+  "neck",
 ] as const;
 export type FacePart = (typeof FaceParts)[number];
 
+/** What of hands can be told from their outlines, once those are looked for. */
+export const HandParts = ["hands", "nails"] as const;
+export type HandPart = (typeof HandParts)[number];
+
 /** All that a mask of people can be for. */
-export const PeopleParts = [...PhotoParts, ...FaceParts] as const;
+export const PeopleParts = [...PhotoParts, ...FaceParts, ...HandParts] as const;
 export const PeoplePartSchema = Schema.Literals(PeopleParts);
 export type PeoplePart = typeof PeoplePartSchema.Type;
 
@@ -46,11 +51,11 @@ export const MostPoints = 64;
 
 const PointSchema = Schema.Tuple([Schema.Finite, Schema.Finite]);
 
-/** A part of someone's face, drawn as finely as the photo is. */
+/** A part of someone's face or hands, drawn as finely as the photo is. */
 export const OutlineSchema = Schema.Struct({
   /** Whose it is, by number. */
   person: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 254 })),
-  part: Schema.Literals(FaceParts),
+  part: Schema.Literals([...FaceParts, ...HandParts]),
   /** How far it fades out to each side of the line, in heights of the photo. */
   soft: Schema.Finite.check(Schema.isBetween({ minimum: 0, maximum: 1 })),
   /**
@@ -134,7 +139,10 @@ export const FoundPeopleSchema = Schema.Struct({
   people: Schema.instanceOf(Uint8Array),
   /** A map for each part, one after the other: how much of it is there. */
   parts: Schema.instanceOf(Uint8Array),
-  /** What the faces have, for those that show well enough. */
+  /**
+   * What the faces have, for those that show well enough. And what the hands
+   * have, once those were looked for as well.
+   */
   outlines: Schema.Array(OutlineSchema),
   /** The same faces, by their features. */
   faces: Schema.Array(FaceSchema),

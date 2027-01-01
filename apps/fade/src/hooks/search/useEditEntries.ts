@@ -29,6 +29,7 @@ import {
   lastSharedChangeAtom,
   undoAllAtom,
 } from "../../lib/edits/together-atoms";
+import { shownVersionsAtom } from "../../lib/edits/versions-atoms";
 import { LayerIcons, toolIcon } from "../../lib/icons";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
 import { useAskBar } from "../ask/useAskBar";
@@ -123,11 +124,11 @@ function useStepEntries(): readonly SearchEntry[] {
 function useVersionEntries(): readonly SearchEntry[] {
   const t = useWords();
   const words = useEditWords();
-  const active = useAtomValue(activeEditsAtom);
+  const listed = useAtomValue(shownVersionsAtom);
   const dispatch = useAtomSet(editActionAtom);
   const where = useWhereabouts();
-  if (!active) return [];
-  const { edits } = active;
+  if (!listed) return [];
+  const { edits } = listed;
   const { id: shown } = shownVersion(edits);
   const versions = new Set([...history(edits), ...pinnedVersions(edits)]);
   return Array.from(versions, (version) => ({

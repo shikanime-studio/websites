@@ -18,6 +18,8 @@ order that works, from what is wrong in the photo to what makes it a scene.
    hairline.
 3. [Cover blemishes and lint](./retouch-people.md#cover-blemishes-and-lint) on
    skin and fabric.
+4. [Soften creases](./retouch-people.md#soften-creases) in the costume and in the
+   backdrop.
 
 ## 2. Bring the character out
 

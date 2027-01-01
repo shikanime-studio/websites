@@ -17,6 +17,7 @@ import {
   backdrop,
   crop,
   everyColor,
+  fabric,
   lens,
   makeup,
   paramValues,
@@ -559,14 +560,38 @@ function append(
   };
 }
 
-const isSaved = (edits: PhotoEdits): boolean =>
+/** Whether the draft is the version that is shown, and no later. */
+export const isSaved = (edits: PhotoEdits): boolean =>
   same(shownVersion(edits).stack, edits.draft);
+
+/** The same edits, without what is no version yet. */
+export const withoutDraft = (edits: PhotoEdits): PhotoEdits =>
+  isSaved(edits) ? edits : { ...edits, draft: shownVersion(edits).stack };
 
 /** Turn the draft into a version; the same value back when nothing changed. */
 export function commit(edits: PhotoEdits, stamp: Stamp): PhotoEdits {
   const { stack } = shownVersion(edits);
   if (same(stack, edits.draft)) return edits;
   return append(edits, edits.draft, describeChange(stack, edits.draft), stamp);
+}
+
+/**
+ * Starts the fork of a draft that is of an older version, which is only on a
+ * line of its own once it is a version otherwise.
+ */
+export const onOwnLine = (edits: PhotoEdits, stamp: Stamp): PhotoEdits =>
+  edits.shown === undefined || isSaved(edits)
+    ? edits
+    : { ...withFork(edits, edits.shown, stamp), draft: edits.draft };
+
+/** Turn the draft into a version whose id is known already. */
+export function commitAs(
+  edits: PhotoEdits,
+  id: string,
+  stamp: Stamp,
+): PhotoEdits {
+  // On its own line, only the version needs an id.
+  return commit(onOwnLine(edits, stamp), { ...stamp, id: () => id });
 }
 
 /** Go on from another stack, as a version of its own. What was there is kept. */
@@ -799,15 +824,30 @@ export const fillLayer = (
 
 /** Steps that retouch what a mask of people finds. */
 export const RetouchKinds = [
-  ...(["skin", "undereyes", "blush", "contour"] as const),
-  ...(["eyes", "eyecolor", "eyeliner", "eyeshadow", "brows"] as const),
+  ...(["skin", "neck", "hands", "nails"] as const),
+  ...(["undereyes", "blush", "contour"] as const),
+  ...([
+    "eyes",
+    "redeyes",
+    "eyecolor",
+    "eyeliner",
+    "eyeshadow",
+    "brows",
+  ] as const),
   ...(["teeth", "lips", "haircolor", "clothescolor"] as const),
   ...(["faceshape", "bodyshape", "backdrop", "blur"] as const),
 ] as const;
 
 /** Those for a costume, in a menu of their own: one with all ends off the screen. */
 export const CosplayKinds = [
-  ...(["wigshine", "flyaways", "hairline", "relight"] as const),
+  ...([
+    "wigshine",
+    "flyaways",
+    "hairline",
+    "creases",
+    "backdropcreases",
+    "relight",
+  ] as const),
 ] as const;
 
 /** Those that a model makes, on a server. */
@@ -872,6 +912,13 @@ const newMasks = {
   eyecolor: everyones("irises"),
   eyeliner: everyones("lashLine"),
   contour: everyones("hollows"),
+  neck: everyones("neck"),
+  hands: everyones("hands"),
+  nails: everyones("nails"),
+  // A pupil is in the iris.
+  redeyes: everyones("irises"),
+  creases: everyones("clothes"),
+  backdropcreases: everyones("backdrop"),
   faceshape: everyones("face"),
   bodyshape: everyones("body", "clothes"),
   backdrop: everyones("backdrop"),
@@ -901,6 +948,15 @@ const newModules: Partial<Record<NewLayerKind, ModuleSettings>> = {
   },
   teeth: { [whiten.id]: { whiten: 0.6, brighten: 0.3 } },
   undereyes: { [skin.id]: { smooth: 0.5, even: 0.6, lines: 0.6 } },
+  neck: { [skin.id]: { smooth: 0.7, even: 0.4, lines: 1 } },
+  hands: { [skin.id]: { smooth: 0.5, even: 0.5, lines: 0.6 } },
+  nails: {
+    [whiten.id]: { whiten: 0.3, brighten: 0.5 },
+    [skin.id]: { smooth: 0.6 },
+  },
+  redeyes: { [whiten.id]: { redEyes: 1 } },
+  creases: { [fabric.id]: { creases: 0.6, moire: 0.7 } },
+  backdropcreases: { [fabric.id]: { creases: 0.8, size: 0.6 } },
   lips: { [makeup.id]: { amount: 0.5, hue: 0.98, richness: 0.6, depth: 0.3 } },
   blush: {
     [makeup.id]: { amount: 0.3, hue: 0.98, richness: 0.45, depth: 0.1 },

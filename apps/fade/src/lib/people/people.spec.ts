@@ -1,5 +1,10 @@
 import type { Graph } from "@shikanime-studio/images";
 import { isActive } from "@shikanime-studio/images";
+import { PeopleParts } from "@shikanime-studio/images/people";
+import {
+  anyOutlines,
+  anyPeople,
+} from "@shikanime-studio/images/testings/people";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { drawnGraph } from "../edits/edit-graph";
@@ -11,7 +16,14 @@ import {
   systemStamp,
 } from "../edits/edits";
 import { plugins } from "../plugins/plugins";
-import { usesBodies, usesPeople } from "./people";
+import {
+  handsOf,
+  usesBodies,
+  usesHands,
+  usesPeople,
+  withHands,
+  withKnown,
+} from "./people";
 
 describe("usesPeople", () => {
   it("is so when any overlay is for people, however deep it is", async () => {
@@ -51,6 +63,60 @@ describe("usesPeople", () => {
         // Their model is not downloaded for anything else.
         const isOfBodies = isShape && plugin.of === "bodies";
         expect(usesBodies(graph)).toBe(isOfBodies && isChanged);
+      }),
+    );
+  });
+});
+
+describe("usesHands", () => {
+  it("is so when a step is for a part of them, and for nothing else", async () => {
+    const parts = fc.uniqueArray(fc.constantFrom(...PeopleParts));
+    await fc.assert(
+      fc.property(fc.array(parts, { maxLength: 3 }), (steps) => {
+        const graph: Graph = steps.map((some) => ({
+          ...{ modules: {}, opacity: 1 },
+          mask: { kind: "people", person: null, inverted: false, parts: some },
+        }));
+        const wanted = steps.flat();
+        expect(usesHands(graph)).toBe(
+          wanted.includes("hands") || wanted.includes("nails"),
+        );
+      }),
+    );
+  });
+});
+
+describe("withKnown", () => {
+  const people = anyPeople.map((found) => ({
+    ...withHands(found, []),
+    bodies: [],
+  }));
+
+  it("ends with all that was found, in whichever order", async () => {
+    await fc.assert(
+      fc.property(people, anyPeople, anyOutlines(1), (found, some, lines) => {
+        const hands = handsOf({ outlines: lines });
+        const more = [
+          { ...found, bodies: some.bodies },
+          withHands(found, hands),
+          found,
+        ];
+        for (const order of [more, [...more].reverse()]) {
+          const known = order.reduce(withKnown, null);
+          expect(known).toEqual({
+            ...withHands(found, hands),
+            bodies: some.bodies,
+          });
+        }
+      }),
+    );
+  });
+
+  it("forgets who was found before someone else was", async () => {
+    await fc.assert(
+      fc.property(anyPeople, anyPeople, (before, found) => {
+        expect(withKnown(before, found)).toBe(found);
+        expect(withKnown(before, null)).toBeNull();
       }),
     );
   });

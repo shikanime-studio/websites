@@ -57,10 +57,79 @@ import smallPictures from "../../whats-new/images/small-pictures.webp";
 import sortie from "../../whats-new/images/sortie.webp";
 import stepLayouts from "../../whats-new/images/step-layouts.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
+import undo from "../../whats-new/images/undo.webp";
 import versionChanges from "../../whats-new/images/version-changes.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Upright walls",
+        text: "Walls that lean in because you took the photo from below become upright with one press: Straighten walls, under Lens in Crop. Two sliders do it by hand, also for a wall that you took from the side.",
+      },
+      fr: {
+        title: "Des murs droits",
+        text: "Les murs qui penchent parce que la photo est prise d'en bas se redressent d'un geste : Redresser les murs, sous Objectif dans Recadrage. Deux curseurs le font à la main, aussi pour un mur pris de côté.",
+      },
+      ja: {
+        title: "まっすぐな壁",
+        text: "見上げて撮って傾いた壁が、ひと押しでまっすぐになります。「切り抜き」の「レンズ」にある「壁をまっすぐに」です。2 本のスライダーで手動でも直せ、横から撮った壁にも使えます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Hands and nails",
+        text: "Press Add step, then Retouch people. Smooth hands evens out the skin of bare hands, and Brighten nails cleans up the nails. Fade finds them by itself, on your device.",
+      },
+      fr: {
+        title: "Mains et ongles",
+        text: "Appuyez sur Ajouter une étape, puis Retoucher les personnes. Lisser les mains unifie la peau des mains nues, et Éclaircir les ongles nettoie les ongles. Fade les trouve tout seul, sur votre appareil.",
+      },
+      ja: {
+        title: "手と爪",
+        text: "「ステップを追加」から「人物をレタッチ」を押します。「手をなめらかに」は素手の肌を整え、「爪を明るく」は爪をきれいにします。Fade がこの端末の中で自動で見つけます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Skin of the body like the face",
+        text: "In People, open Skin and eyes and press Match body to face. Necks, arms and hands take the color of each person's own face, also in several chosen photos.",
+      },
+      fr: {
+        title: "La peau du corps comme celle du visage",
+        text: "Dans Personnes, ouvrez Peau et yeux et appuyez sur Accorder le corps au visage. Le cou, les bras et les mains prennent la couleur du visage de chaque personne, aussi sur plusieurs photos choisies.",
+      },
+      ja: {
+        title: "体の肌色を顔に合わせる",
+        text: "「人物」の「肌と目」で「体の肌色を顔に合わせる」を押します。首、腕、手の色が、それぞれの人の顔の色に近づきます。複数の写真を選んでいれば、まとめて合わせます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Creases, moiré, neck lines and red eyes",
+        text: "Press Add step. Under Cosplay, soften creases in clothes and backdrops. It also takes out the false colors of fine fabric. Under Retouch people, soften lines on the neck, and take the red of a flash out of eyes.",
+      },
+      fr: {
+        title: "Plis, moiré, cou et yeux rouges",
+        text: "Appuyez sur Ajouter une étape. Dans Cosplay, adoucissez les plis des vêtements et des fonds, et enlevez les fausses couleurs des tissus fins. Dans Retoucher les personnes, adoucissez les plis du cou et corrigez les yeux rouges dus au flash.",
+      },
+      ja: {
+        title: "しわ、モアレ、首のしわ、赤目",
+        text: "「ステップを追加」を押します。「コスプレ」では、服や背景のしわをやわらげ、細かい布の偽の色も抑えます。「人物をレタッチ」では、首のしわをやわらげ、フラッシュによる赤目を補正します。",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     picture: {
@@ -217,6 +286,31 @@ export const changes: readonly Change[] = [
       ja: {
         title: "切り抜きをひとつに",
         text: "「構図」を開くと、写真に枠が表示されます。縦横比の横で、全身、腰から上、顔のフレーミングを選べます。今の切り抜きがいつもそのまま表示され、開始や確定の操作はいりません。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Undo and redo, and fewer versions",
+        text: "Press Ctrl+Z, or Cmd+Z on a Mac, to take back your last move, and add Shift to do it again. The two arrows over the photo do the same on a phone. Versions now gather all you do with one tool, so the list is shorter.",
+      },
+      fr: {
+        title: "Annuler, rétablir, et moins de versions",
+        text: "Appuyez sur Ctrl+Z, ou Cmd+Z sur Mac, pour annuler votre dernier geste, et ajoutez Maj pour le rétablir. Sur un téléphone, les deux flèches au-dessus de la photo font de même. Une version réunit maintenant tout ce que vous faites avec un même outil : la liste est plus courte.",
+      },
+      ja: {
+        title: "元に戻す・やり直す、そしてバージョンをすっきりと",
+        text: "Ctrl+Z（Mac では Cmd+Z）で直前の操作を元に戻し、Shift を加えるとやり直せます。スマートフォンでは、写真の上にある 2 つの矢印を使います。1 つのツールでの操作は 1 つのバージョンにまとまるので、一覧が短くなりました。",
+      },
+    },
+    picture: {
+      src: undo,
+      alt: {
+        en: "Arrows to undo and redo over an open photo, and three versions on the left, one for each tool",
+        fr: "Les flèches pour annuler et rétablir au-dessus d'une photo ouverte, et trois versions à gauche, une par outil",
+        ja: "開いた写真の上に「元に戻す」と「やり直す」の矢印。左側にはツールごとのバージョンが 3 つ",
       },
     },
   },

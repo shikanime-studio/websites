@@ -4,7 +4,7 @@ import type { Touched } from "./chat";
 import { Effect, Equal, Option, Record, Schema } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { editsOf, photoOf } from "../assistant/assistant-photos";
-import { shownVersion } from "../edits/edits";
+import { isSaved, shownVersion } from "../edits/edits";
 
 /** What an ask is at work on, and what it has changed so far. */
 
@@ -50,6 +50,10 @@ export const versionsOf = Effect.fnUntraced(function* (
 const idOf = (edits: PhotoEdits | null | undefined) =>
   edits ? shownVersion(edits).id : undefined;
 
+/** Whether a photo is at this version, with nothing done since. */
+const isAt = (edits: PhotoEdits | null | undefined, version: string) =>
+  edits ? isSaved(edits) && idOf(edits) === version : false;
+
 const original = ({ versions }: PhotoEdits) =>
   versions.find(({ parent }) => parent === null)?.id;
 
@@ -89,7 +93,7 @@ export const isOvertaken = (
 ): boolean =>
   [...now].some(([photo, edits]) => {
     const last = known.get(photo);
-    return last !== undefined && edits !== null && idOf(edits) !== last;
+    return last !== undefined && edits !== null && !isAt(edits, last);
   });
 
 /** The photos that came out of it in another version. */
@@ -105,8 +109,7 @@ export const touchedBy = ({ known, before }: Work): readonly Touched[] =>
 export const isAsLeft = (
   touched: readonly Touched[],
   now: ReadonlyMap<string, PhotoEdits | null>,
-): boolean =>
-  touched.every(({ photo, after }) => idOf(now.get(photo)) === after);
+): boolean => touched.every(({ photo, after }) => isAt(now.get(photo), after));
 
 /** Where a tool is told of photos. */
 const PhotoFields: ReadonlySet<string> = new Set([
