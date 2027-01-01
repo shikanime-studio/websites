@@ -16,6 +16,7 @@ import pictureEffect from "../../guide/images/picture-effect.webp";
 import presetSliders from "../../guide/images/preset-sliders.webp";
 import removed from "../../guide/images/removed.webp";
 import retouchPeople from "../../guide/images/retouch-people.webp";
+import scenes from "../../guide/images/scenes.webp";
 import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
@@ -33,6 +34,7 @@ import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
 import hand from "../../whats-new/images/hand.webp";
+import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
@@ -64,6 +66,56 @@ export const changes: readonly Change[] = [
         en: "An effect that the assistant made, shown on half of the photo in the chat, with the buttons Keep and Undo",
         fr: "Un effet créé par l'assistant, montré sur la moitié de la photo dans la discussion, avec les boutons pour le garder ou non",
         ja: "アシスタントが作ったエフェクトを写真の半分に表示したチャットと、残すか取り消すかのボタン",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "See a shoot scene by scene",
+        text: "In the Library, press Order, then Group by scene. Photos of the same place or outfit stand together. One press on the box of a scene chooses all of them, so you can edit them at once.",
+      },
+      fr: {
+        title: "Voyez une séance scène par scène",
+        text: "Dans la bibliothèque, appuyez sur Ordre, puis sur Grouper par scène. Les photos d'un même lieu ou d'une même tenue sont réunies. Cochez la case d'une scène pour les choisir toutes et les modifier ensemble.",
+      },
+      ja: {
+        title: "撮影をシーンごとに見る",
+        text: "ライブラリで「並び順」を押し、「シーンごとにまとめる」を選びます。同じ場所や衣装の写真がまとまります。シーンのチェックボックスを押すと全部選べるので、まとめて編集できます。",
+      },
+    },
+    picture: {
+      src: scenes,
+      alt: {
+        en: "The Library with three scenes, each with a name, the number of photos and the time",
+        fr: "La bibliothèque avec trois scènes, chacune avec son nom, son nombre de photos et son heure",
+        ja: "三つのシーンに分かれたライブラリ。それぞれに名前、写真の枚数、時刻がある",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Use the keys you know from another app",
+        text: "In Settings, under Keyboard shortcuts, choose Lightroom, Capture One, DaVinci Resolve or another app. Keys that you changed yourself stay.",
+      },
+      fr: {
+        title: "Retrouvez les touches d'une autre application",
+        text: "Dans Réglages, sous Raccourcis clavier, choisissez Lightroom, Capture One, DaVinci Resolve ou une autre application. Les touches que vous avez changées restent.",
+      },
+      ja: {
+        title: "使い慣れたアプリと同じキーで操作",
+        text: "設定の「キーボードショートカット」で、Lightroom、Capture One、DaVinci Resolve などを選べます。自分で変えたキーはそのままです。",
+      },
+    },
+    picture: {
+      src: keymaps,
+      alt: {
+        en: "The keyboard shortcuts in the settings, with the keys of Lightroom chosen.",
+        fr: "Les raccourcis clavier dans les réglages, avec les touches de Lightroom.",
+        ja: "設定のキーボードショートカット。Lightroom のキーが選ばれています。",
       },
     },
   },

@@ -35,6 +35,7 @@ export function useRatingKeys() {
       // A key that is held would go through the whole shoot.
       options: { requireReset: true },
     })),
-    { enabled: isAmongPhotos },
+    // In a text field, every key is for the text.
+    { enabled: isAmongPhotos, ignoreInputs: true },
   );
 }

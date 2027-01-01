@@ -1,0 +1,13 @@
+{
+  "name": "darktable",
+  "sources": ["https://github.com/darktable-org/darktable"],
+  "keys": {
+    "zoomIn": "Mod+=",
+    "zoomOut": "Mod+-",
+    "toggleZoom": "Alt+1",
+    "holdHand": "A",
+    "reject": "R",
+    "copyEdits": "Mod+C",
+    "pasteEdits": "Mod+V"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Camera Raw",
+  "sources": [
+    "https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html"
+  ],
+  "keys": {
+    "zoomIn": "Mod+=",
+    "zoomOut": "Mod+-",
+    "toggleMask": "Y",
+    "reject": "Alt+Backspace",
+    "copyEdits": "Mod+C",
+    "pasteEdits": "Mod+V"
+  }
+}

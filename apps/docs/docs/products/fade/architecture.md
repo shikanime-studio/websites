@@ -793,6 +793,24 @@ where on a photo is blurry, is decided in `src/lib/shoot/shoot.ts` when they are
 shown, so a better limit needs no second look. So are the quality of a photo in
 `quality.ts`, and the stars that Fade suggests in `suggest.ts`.
 
+## The scenes of a shoot
+
+`src/lib/scenes/scenes.ts` puts the photos in the order they were taken, and
+decides at each pause whether another scene starts:
+
+- **Under 90 seconds:** never.
+- **Over 25 minutes:** always.
+- **In between:** when the looks of the photos before and after have too little
+  in common, by how much of their colors is the same. That is the look that
+  sorting found, so nothing is downloaded or measured again. Without it, a
+  scene ends after 8 minutes.
+
+The limits are in `src/lib/policy.ts`. What someone changes is kept in the
+browser as a mark on the first photo of a scene: it starts one or it doesn't, and
+what the scene is called. The mark goes by the name of the photo and when it was
+taken, because the size and the date of a file change when stars are written
+into it.
+
 ## A TIFF beside each photo
 
 Fade works with the edits in IndexedDB, which has them at once. For photos in a
