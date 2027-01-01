@@ -37,11 +37,14 @@ const largerThanItsPlace = (canvas: Locator) =>
     );
   });
 
+/** By how many pixels a drawing that fits its place can be larger. */
+const Rounding = 2;
+
 /** Where a photo shows, and is drawn for its place: its colors stay then. */
 async function shownInPlace(page: Page, name: string) {
   const canvas = photo(page, name);
   await expect(canvas).toBeVisible({ timeout: 60000 });
-  await expect.poll(() => largerThanItsPlace(canvas)).toBeLessThan(2);
+  await expect.poll(() => largerThanItsPlace(canvas)).toBeLessThan(Rounding);
 }
 
 /** From now on, the folder picker answers with a folder of these files. */
@@ -468,7 +471,15 @@ export const picture = (page: Page, name: string) =>
     return [canvas.width, canvas.height, ...new Uint8Array(hash)].join(",");
   });
 
-/** What is shown once the frames of the last change have all arrived. */
+/** Whether a better drawing of a photo, or one for its place, is to follow. */
+const isToFollow = async (canvas: Locator) =>
+  (await largerThanItsPlace(canvas)) >= Rounding ||
+  (await canvas.evaluate((element) => !!element.closest("[data-rough]")));
+
+/**
+ * What is shown once the frames of the last change have all arrived, and the
+ * photo is drawn for the place it has by then.
+ */
 export async function settled(page: Page, name: string) {
   let last = await picture(page, name);
   await expect
@@ -476,12 +487,44 @@ export async function settled(page: Page, name: string) {
       async () => {
         const before = last;
         last = await picture(page, name);
-        return last === before;
+        return last === before && !(await isToFollow(photo(page, name)));
       },
       { intervals: [300] },
     )
     .toBe(true);
   return last;
+}
+
+/** In how many parts a photo is compared, across and down. */
+const PartsAcross = 4;
+
+/** How light each part of a photo is, which is alike at every size. */
+async function partsOf(page: Page, name: string) {
+  await settled(page, name);
+  return photo(page, name).evaluate((element, parts) => {
+    const { width, height } = element as HTMLCanvasElement;
+    const context = (element as HTMLCanvasElement).getContext("2d")!;
+    const [across, down] = [width / parts, height / parts].map(Math.floor);
+    return Array.from({ length: parts ** 2 }, (_, part) => {
+      const left = Math.round(((part % parts) * width) / parts);
+      const top = Math.round((Math.floor(part / parts) * height) / parts);
+      const { data } = context.getImageData(left, top, across!, down!);
+      const colors = data.filter((_, at) => at % 4 < 3);
+      return colors.reduce((sum, value) => sum + value, 0) / colors.length;
+    });
+  }, PartsAcross);
+}
+
+/** Up to this, out of 255, two sizes of a photo differ by themselves. */
+export const SizesDiffer = 4;
+
+/** Tells how far a photo is from how it looks now, also at another size. */
+export async function lookOf(page: Page, name: string) {
+  const before = await partsOf(page, name);
+  return async () => {
+    const now = await partsOf(page, name);
+    return Math.max(...now.map((value, at) => Math.abs(value - before[at]!)));
+  };
 }
 
 export const slider = (page: Page, name: string) =>

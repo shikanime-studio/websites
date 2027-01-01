@@ -6,7 +6,13 @@ import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { answer, ask } from "../testings/ask";
 import { takeModel } from "../testings/browser-model";
-import { fixture, openAsk, openFolder, settled } from "../testings/folder";
+import {
+  fixture,
+  lookOf,
+  openAsk,
+  openFolder,
+  SizesDiffer,
+} from "../testings/folder";
 import { playSignIn, signedIn } from "../testings/provider";
 
 /** What the assistant makes when Fade lacks it, and who decides of it. */
@@ -67,7 +73,8 @@ for (const [device, viewport] of [
     await page.goto("/settings?section=ai");
     await signedIn(page, "OpenRouter");
     await openFolder(page, [camera]);
-    const before = await settled(page, camera.name);
+    // On a phone, what opens makes the photo smaller.
+    const changed = await lookOf(page, camera.name);
     await openAsk(page);
 
     await ask(page, wanted);
@@ -79,15 +86,13 @@ for (const [device, viewport] of [
     await expect(made.locator("[aria-busy=false]")).toBeVisible();
     await button(page, "Undo").click();
     await expect(made).toContainText("Not kept");
-    expect(await settled(page, camera.name)).toEqual(before);
+    expect(await changed()).toBeLessThan(SizesDiffer);
 
     await ask(page, wanted);
     await expect(button(page, "Keep")).toBeVisible({ timeout: 40000 });
     await button(page, "Keep").click();
     await expect(made).toContainText("Kept in your modules");
-    await expect
-      .poll(() => settled(page, camera.name), { timeout: 40000 })
-      .not.toEqual(before);
+    await expect.poll(changed, { timeout: 40000 }).toBeGreaterThan(SizesDiffer);
 
     await ask(page, wanted);
     await button(page, "Keep").click();

@@ -1,4 +1,7 @@
 import { catalogFaults } from "@shikanime-studio/design/i18n";
+import { accessWords } from "@shikanime-studio/foundation/access/words";
+import { planningWords } from "@shikanime-studio/foundation/planning/words";
+import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { slidersOf } from "@shikanime-studio/images";
 import { tools } from "@shikanime-studio/mcp/fade";
 import { describe, expect, it } from "vitest";
@@ -15,6 +18,13 @@ it("says the same in every language", () => {
 });
 
 describe("the names that come from elsewhere", () => {
+  it.each([accessWords, planningWords, sendingWords])(
+    "leaves the words of what apps share as they are",
+    (shared) => {
+      expect(catalogs).toMatchObject(shared);
+    },
+  );
+
   it("has each module, with its settings, as it names itself", () => {
     const named = plugins.flatMap((plugin) => {
       const { id, label, hint, controls = [] } = plugin;
