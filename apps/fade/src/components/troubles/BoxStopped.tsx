@@ -14,6 +14,7 @@ export function BoxStopped() {
     trouble
       ? {
           id: "box",
+          label: t("problem.box"),
           spot: "photos",
           what: t(trouble),
           actions: <BoxHelp state={state} />,

@@ -7,7 +7,12 @@ const name = fc.constantFrom("a", "b", "c", "d");
 const spot = fc.constantFrom<Trouble["spot"][]>(
   ...(["photos", "edits", "effects", "export"] as const),
 );
-const trouble = fc.record({ id: name, spot, what: fc.string() });
+const trouble = fc.record({
+  id: name,
+  label: fc.string(),
+  spot,
+  what: fc.string(),
+});
 const steps = fc.array(
   fc.oneof(
     fc.record({ _tag: fc.constant("tell" as const), key: name, trouble }),

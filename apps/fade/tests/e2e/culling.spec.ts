@@ -515,13 +515,13 @@ test.describe("rated in the files", () => {
     });
     await rate(page, names[0], "4");
     const told = await troubleIn(page, "Photos", "is only in Fade");
-    // Who hides it keeps a sign that shows it again.
-    await button(page, "Hide the problems").click();
-    await expect(told).toBeHidden();
-    await button(page, "Show the problems").click();
     expect(await onDisk(page, names[0])).toEqual(
       new Uint8Array(fixture(names[0]).bytes),
     );
+    await page.keyboard.press("Escape");
+    // A phone's bar has room for the sign alone, which opens the same.
+    await page.setViewportSize({ width: 360, height: 640 });
+    await told.getByRole("button", { name: "Only in Fade" }).click();
     await page.evaluate("window.allow()");
     await told.getByRole("button", { name: "Allow changes" }).click();
     await expect

@@ -12,7 +12,7 @@ import { heldToolAtom, placedAtom } from "../../lib/workspace/panel-atoms";
 import { Explain } from "../controls/Explain";
 import { TroubleList } from "../troubles/TroubleList";
 
-/** What the tile of a panel tells of it. The photos tell it over themselves. */
+/** What the tile of a panel tells of it. The photos tell it in their bar. */
 function useTileTrouble() {
   const troublesIn = useTroublesIn();
   return (id: string): TileTrouble | undefined => {

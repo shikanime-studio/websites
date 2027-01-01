@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 
 /** What is told of something wrong in the place that it is about. */
 export const trouble = (page: Page, text: string): Locator =>
-  page.locator("li:has(> .studio-trouble)", { hasText: text });
+  page.locator("[data-trouble]", { hasText: text });
 
 /** Anything wrong at all, in any place. */
 export const anyTrouble = (page: Page): Locator => trouble(page, "");
@@ -33,5 +33,9 @@ export async function troubleIn(
   const told = trouble(page, text);
   await expect(told).toBeVisible();
   await expectWarned(page, tile, exactly(text));
+  await told.locator(".studio-off__key, .studio-off__sign").click();
+  await expect(
+    page.locator(".studio-trouble__what", { hasText: text }),
+  ).toBeVisible();
   return told;
 }

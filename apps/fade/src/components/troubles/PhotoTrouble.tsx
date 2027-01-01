@@ -20,6 +20,7 @@ export function PhotoTrouble({
     keys
       ? {
           id: `photo:${fileItem.key}`,
+          label: t(keys.label),
           isToldThere,
           spot: "photos",
           what: t(keys.what, { name: fileItem.name }),

@@ -116,23 +116,23 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "See which panel has a problem",
-        text: "A panel with a problem has a yellow triangle beside its name, also while it is folded. What is wrong, and what helps, is in the panel. On a phone, the assistant now has its tab, Ask, beside Export.",
+        text: "A panel with a problem has a yellow triangle beside its name, also while it is folded. In it, a short label says what is wrong. Press it for more, and for what helps. On a phone, the assistant now has its tab, Ask, beside Export.",
       },
       fr: {
         title: "Voyez quel panneau a un problème",
-        text: "Un panneau qui a un problème porte un triangle jaune à côté de son nom, même replié. Ce qui ne va pas, et ce qui aide, est dans le panneau. Sur téléphone, l'assistant a maintenant son onglet, Demander, à côté d'Exporter.",
+        text: "Un panneau qui a un problème porte un triangle jaune à côté de son nom, même replié. Dedans, une courte étiquette dit ce qui ne va pas. Touchez-la pour en savoir plus et voir ce qui aide. Sur téléphone, l'assistant a maintenant son onglet, Demander, à côté d'Exporter.",
       },
       ja: {
         title: "問題のあるパネルがひと目でわかります",
-        text: "問題があるパネルは、たたんでいても名前の横に黄色い三角が出ます。内容と対処方法はパネルの中で読めます。スマートフォンでは、アシスタントのタブ「頼む」が「書き出し」の横にあります。",
+        text: "問題があるパネルは、たたんでいても名前の横に黄色い三角が出ます。パネルの中では短いラベルが内容を伝え、押すと詳しい説明と対処方法が読めます。スマートフォンでは、アシスタントのタブ「頼む」が「書き出し」の横にあります。",
       },
     },
     picture: {
       src: panelWarning,
       alt: {
-        en: "Fade with a yellow triangle beside the name of the photo's panel, and a message over the photo that says what is wrong",
-        fr: "Fade avec un triangle jaune à côté du nom du panneau de la photo, et un message sur la photo qui dit ce qui ne va pas",
-        ja: "写真のパネル名の横に黄色い三角があり、写真の上に問題を知らせるメッセージが出ている Fade の画面",
+        en: "Fade with a yellow triangle beside the name of the photo's panel, and a short label above the photo that says what is wrong",
+        fr: "Fade avec un triangle jaune à côté du nom du panneau de la photo, et une courte étiquette au-dessus de la photo qui dit ce qui ne va pas",
+        ja: "写真のパネル名の横に黄色い三角があり、写真の上のバーに問題を知らせる短いラベルが出ている Fade の画面",
       },
     },
   },

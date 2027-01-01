@@ -54,6 +54,7 @@ function useSwitchedOff(off: readonly LeftOut[], isWithoutPeople: boolean) {
       ? undefined
       : {
           id: "effects-off",
+          label: t("problem.effectsOff"),
           spot: "effects",
           what: t(isSlow ? "effects.slow" : "plugins.off", {
             names: namesOf(names),
@@ -80,6 +81,7 @@ function useStopped(stopped: readonly LeftOut[]) {
       ? undefined
       : {
           id: "effects-stopped",
+          label: t("problem.effectsStopped"),
           spot: "effects",
           what: t("market.photoStopped", {
             names: namesOf(stopped.map(words.label)),
@@ -96,6 +98,7 @@ function useUnknown(unknown: readonly string[]) {
       ? undefined
       : {
           id: "effects-unknown",
+          label: t("problem.effectsUnknown"),
           spot: "effects",
           what: t("plugins.unknown", { names: namesOf(unknown) }),
           link: {

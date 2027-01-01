@@ -54,7 +54,8 @@ They are in `@shikanime-studio/design/tiles/grid` and
 Give its panel a `trouble`. A warning sign then takes the place of the icon on
 its title, also while the tile is folded or behind another one, and the bubble
 of the title says all of it (`said`). The `notice` is told in the tile, under
-what it shows, so that nothing in it moves when the notice comes. Leave the
+what it shows, so that nothing in it moves when the notice comes. Start it with
+a [short label](./trouble-text.md#a-short-label) that opens the rest. Leave the
 notice out where the tile says it by itself, as [greyed tools](./off.md) do.
 
 ## Good to know

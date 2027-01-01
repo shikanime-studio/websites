@@ -6,6 +6,8 @@ export type TroubleSpot = "photos" | "edits" | "effects" | "export";
 /** Something that stays wrong, and is told where it matters. */
 export interface Trouble extends TroubleWords {
   readonly id: string;
+  /** What is wrong in three words at most: "Not synced". */
+  readonly label: string;
   readonly spot: TroubleSpot;
   /**
    * Whether the place says it by itself, as what is greyed does. Then only its

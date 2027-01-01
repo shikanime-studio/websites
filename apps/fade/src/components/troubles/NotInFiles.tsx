@@ -30,6 +30,7 @@ export function NotInFiles() {
       ? undefined
       : {
           id: "files-blocked",
+          label: t("problem.files"),
           spot: "photos",
           what: t("files.blocked", { count: blocked }),
           actions: (
@@ -46,6 +47,7 @@ export function NotInFiles() {
   useTrouble(
     last && {
       id: "files-not-written",
+      label: t("problem.files"),
       spot: "photos",
       what: t("files.notWritten", {
         names: list.format(

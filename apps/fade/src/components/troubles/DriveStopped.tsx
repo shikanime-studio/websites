@@ -14,6 +14,7 @@ export function DriveStopped() {
     stopped
       ? {
           id: "drive",
+          label: t("problem.drive"),
           spot: "export",
           what: t(driveProblem(stopped.problem, stopped.drive)),
           help: t("sync.waiting", { count: waiting.count }),

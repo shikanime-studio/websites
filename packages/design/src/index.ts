@@ -111,6 +111,7 @@ export {
 } from "./components/state/StudioOff";
 export { StudioStatus } from "./components/state/StudioStatus";
 export { type StudioStep, StudioSteps } from "./components/state/StudioSteps";
+export { TroubleKey } from "./components/state/TroubleKey";
 export { TroubleText, type TroubleWords } from "./components/state/TroubleText";
 export { markOf, Picture } from "./picture/picture";
 export { usePicture } from "./picture/usePicture";

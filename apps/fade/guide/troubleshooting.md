@@ -11,7 +11,8 @@ itself.
 ## See what needs attention
 
 A panel with a problem has a yellow triangle beside its name, also while it is
-folded. Open it to read what is wrong, and what helps:
+folded. In it, a short label says what is wrong, such as **Damaged**. Press the
+label to read more, and what helps:
 
 - **Preview** tells of a damaged file, of a folder that Fade may not change,
   and of a project that no longer syncs, such as when Boites is full.
@@ -19,8 +20,9 @@ folded. Open it to read what is wrong, and what helps:
   **Switch on**.
 - **Export** tells of a drive that you're signed out of, with **Connect again**.
 
-On a phone, the triangle is on the tabs under the photo. If your connection is
-gone, a short message says so until it is back.
+On a phone, the triangle is on the tabs under the photo. Above all photos there
+is only the triangle, and you can press it too. If your connection is gone, a
+short message says so until it is back.
 
 What can't be used is greyed where it is, with a label such as **Not in this
 browser**. Press the label to read why.
@@ -113,9 +115,9 @@ Some damage only shows once you open the photo, and the triangle comes then.
 
 ## A RAW file looks like the camera's JPEG
 
-Fade shows some RAW files by the JPEG inside them. A message over the photo says
-so, and why. You can edit such a photo, but dark and bright parts have less to
-bring back.
+Fade shows some RAW files by the JPEG inside them. The label above the photo
+says so, and a press on it says why. You can edit such a photo, but dark and
+bright parts have less to bring back.
 
 - **The sensor data is damaged**: copy the file from the memory card again.
 - **Fade can't read how the data is stored yet**: see

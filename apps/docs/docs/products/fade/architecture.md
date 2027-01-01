@@ -482,8 +482,8 @@ A format only decides how its pixels reach the first texture. JPEG is decoded by
 the browser. A RAF (Fujifilm) or an ARW (Sony) has its sensor data read and
 demosaiced, for X-Trans and Bayer, with the colors and the lens correction of
 its camera. If those data are damaged or stored in an unknown way, the JPEG in
-the file stands in, and a notice over the photo says so. The small photos say it
-before one is opened: `PhotoReader` tells from a few small reads
+the file stands in, and a label in the bar above the photo says so. The small
+photos say it before one is opened: `PhotoReader` tells from a few small reads
 (`raw-check.ts`) how the data are stored and whether they are all there. It
 never warns of a photo that can be read, and what only shows once all is read is
 added then. Then every photo goes through the same plugins, in this order: crop,
