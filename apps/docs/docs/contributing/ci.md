@@ -31,12 +31,11 @@ request and a release build in the same way.
 | File                             | Does                                                               |
 | -------------------------------- | ------------------------------------------------------------------ |
 | `integration.yaml`               | checks a pull request, and the merge queue                         |
-| `release.yaml`                   | runs on `main`, on `release-*` branches and on tags                |
+| `release.yaml`                   | runs on `main`, on `release-*` branches and on tags. Started by hand on `main`, it puts the web apps live at once |
 | `nix.yaml`                       | format, checks and packages, which every repository has            |
 | `skaffold.yaml`                  | builds images, or puts the files of a cluster together             |
 | `javascript.yaml`, `unit.yaml`, `browser.yaml` | what a JavaScript repository needs                   |
 | `companion.yaml`                 | tests the companion on Mac, Windows and Linux, and builds the app, when it changes. Started by hand on `main`, it drafts a release |
-| `live.yaml`                      | moves `release-unstable` in a quiet time, or when you start it, so that the web apps go live |
 | `kubeconform.yaml`               | asks whether Kubernetes accepts the files. It starts by itself too |
 
 ## What runs when

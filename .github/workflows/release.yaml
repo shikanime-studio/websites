@@ -51,7 +51,9 @@ jobs:
     steps:
       - uses: shikanime-labs/actions/promote@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
-          minutes-between: 120
+          minutes-between:
+            ${{ github.event_name == 'workflow_dispatch' && '0' ||
+            '120' }}
   release:
     environment:
       deployment: false
@@ -93,10 +95,11 @@ jobs:
     runs-on: ubuntu-slim
     steps:
       - id: status
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: ${{ github.ref == 'refs/heads/main' }}
         uses: shikanime-labs/actions/status@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
-          names: Integration
+          names: ${{ github.event_name == 'push' && 'Integration' ||
+            'Promote' }}
   unit:
     name: Unit
     if: ${{ github.ref == 'refs/heads/main' && needs.status.outputs.built !=

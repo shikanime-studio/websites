@@ -48,14 +48,14 @@ sequenceDiagram
 ```
 
 `release.yaml` on GitHub moves the branch `release-unstable` up to `main` when a
-merge passed its checks and the last round was two hours ago or more.
-`live.yaml` also looks every hour. Cloudflare builds and deploys from
+merge passed its checks and the last round was two hours ago or more. A merge
+that comes sooner waits for the next one. Cloudflare builds and deploys from
 `release-unstable`, with Workers Builds:
 
 - A round brings all merges since the last one, in one build for each app. A
   build for each merge would need more than the free 3,000 minutes a month
-- To go live at once, start `live.yaml` by hand. It moves only to a commit
-  whose `release.yaml` passed
+- To go live at once, start `release.yaml` by hand on `main`. It runs the checks
+  first when they haven't passed on that commit yet
 - An app is built when its folder changes, or a package that it uses. A change
   of only its tests builds nothing
 - An app with a database gets its new migrations first, in the same build. When
