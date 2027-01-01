@@ -1,8 +1,7 @@
 import type { PanelProps } from "../../lib/workspace/panel-atoms";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
-import { Suspense } from "react";
+import { Part } from "@shikanime-studio/foundation/loading/part";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useToolGroups } from "../../hooks/workspace/useToolGroups";
 import { useWords } from "../../i18n/messages";
@@ -14,9 +13,9 @@ import { GroupTools } from "./GroupTools";
 /** One group of tools, in a panel of its own. */
 export function GroupPanel({ id }: PanelProps) {
   return (
-    <Suspense fallback={<StudioLoading />}>
+    <Part>
       <Group id={id} />
-    </Suspense>
+    </Part>
   );
 }
 

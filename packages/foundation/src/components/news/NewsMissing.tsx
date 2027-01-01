@@ -1,6 +1,5 @@
 import { Button } from "@astryxdesign/core/Button";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { wayIn } from "@shikanime-studio/design";
+import { StudioBlockLoading, wayIn } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useWayIn } from "../../auth/use-session";
 
@@ -22,7 +21,7 @@ export function NewsMissing({
   return (
     <div className="studio-news__empty">
       {state === "reading" ? (
-        <Skeleton height={48} />
+        <StudioBlockLoading height={48} />
       ) : (
         <>
           <p>{words[reasons[state]]}</p>

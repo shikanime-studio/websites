@@ -9,13 +9,19 @@ import { useFailure } from "@shikanime-studio/foundation/use-failure";
 import { useWords } from "../../i18n/messages";
 import { sortieFailureWords } from "../../lib/sorties/failures";
 
-/** Tells why photos did not get to a sortie, and logs our own mistakes. */
-export function useSortieFailure() {
+/** The words for what is between photos and a sortie. */
+export function useSortieWords() {
   const t = useWords();
   const say = useSendingWords();
   const language = useLanguage();
-  const failure = useFailure();
   const others = (error: SendFailure) => failureWords(error, say, language);
+  return sortieFailureWords(t, others);
+}
+
+/** Tells why photos did not get to a sortie, and logs our own mistakes. */
+export function useSortieFailure() {
+  const own = useSortieWords();
+  const failure = useFailure();
   return (cause: Cause.Cause<SortieFailure | Common>): string =>
-    failure(cause, sortieFailureWords(t, others));
+    failure(cause, own);
 }

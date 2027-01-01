@@ -21,7 +21,7 @@ and this package puts the rest around it:
 | `./auth-words`     | `refusalOf`: what to tell someone whose request was refused                     |
 | `./sign-in-failed` | `SignInFailed`: the page of a sign-in that failed or was called off             |
 | `./styles.css`     | lets Tailwind find the class names of this package                              |
-| `./auth/client`    | `studioSession`, `useStudioUser`, `useSignOut`, `SessionMenu`, `SignInButton`   |
+| `./auth/client`    | `studioSession`, `useStudioUser`, `useSignOut`, `SessionMenu`, `SignInButton`, `SignedIn` |
 | `./one-tap-prompt` | `OneTapPrompt`: signs in with one tap. `StudioRoot` shows it                    |
 | `./head`           | `studioHead`: title, description and styles of every page                       |
 | `./public-page`  | `publicPage`, `publicHome`, `hiddenPages`: what search engines may show         |
@@ -34,6 +34,9 @@ and this package puts the rest around it:
 | `./written-root`   | `StudioWrittenRoot`: the same for a site written when it is built               |
 | `./failed-change`  | `ChangeFailed`, `ChangeLost`: why a change of the outbox is not made            |
 | `./failure`        | `toWords`, `askAuth`, `nothingOwn`: errors with a type, and their words         |
+| `./loading/loaded` | `Loaded`: what an atom reads, its outline first, or why it is not there         |
+| `./loading/part`   | `Part`: a part of a page that suspends, and fails by itself                     |
+| `./loading/not-loaded` | `NotLoaded`: why something is not there, with a key that tries again        |
 | `./failure-text`   | `FailureText`: says why something is not there, in its place                    |
 | `./task`           | `Task`: how far something is that someone asked for                             |
 | `./use-task`       | `useTask`: does it, and tells how far it is                                     |
@@ -216,6 +219,34 @@ export const getSortie = (token: string) =>
 - The warning sign of `AppHeader` says that the connection is gone.
 - What someone changed is on top of the copy: see below.
 
+## What is read
+
+One atom is read by `Loaded`. Components that read with `useAtomSuspense` stand
+in a `Part`, which is told what they read. Both show an outline first, and say
+why when there is no answer, with a key that tries again:
+
+```tsx
+<Loaded
+  atom={placesAtom}
+  failed={(unread) => <NotLoaded {...unread} own={wordsFor(t)} />}
+  waiting={<StudioContentLoading />}
+>
+  {(places) => <PlacesView places={places} />}
+</Loaded>
+
+<Part reads={[sessionsAtom]} waiting={<StudioContentLoading />}>
+  <Devices />
+</Part>
+```
+
+- `keepsOlder` leaves what was read before on the page when it can't be read
+  again.
+- `failed` may show what it takes instead, such as `Allow` for a permission.
+- What another app gives only with a permission fails with `NotReached`, which asks
+  for it.
+- What is only for who is signed in goes in `SignedIn`, which waits until that is
+  known, and gives others the way in.
+
 ## What is wrong
 
 What stays wrong is told in one place: the warning sign in `AppHeader`. It shows
@@ -237,7 +268,8 @@ export const Needing = needing({
 ```
 
 A tool names its need, and nothing else. While it lacks it, the tool is greyed
-with the label, and the sign tells of it once for all tools on the page:
+with the label, and the sign tells of it once for all tools on the page. Every
+app has the needs `connection` and `signIn` without listing them:
 
 ```tsx
 <Needing of="location">
@@ -245,13 +277,14 @@ with the label, and the sign tells of it once for all tools on the page:
 </Needing>
 ```
 
-A connection is a need like any other, and its words come with this package:
-
-```tsx
-import { useConnection } from "@shikanime-studio/foundation/attention/connection";
-
-export const Needing = needing({ connection: useConnection });
-```
+- **Several needs**: `of={["signIn", "connection"]}`. The first that is missing
+  speaks.
+- **Words of one tool**: `say={{ signIn: { what: t("report.signIn") } }}`.
+- **Not known yet**: the hook gives `"unknown"`. A key waits greyed, without a
+  label, and nothing says that it can't be used.
+- **Only to be set up**: a reason with `kind: "toSetUp"`, such as signing in, is
+  not wrong, so the sign says nothing of it. Its `link` or `remedy` stands beside
+  the label.
 
 Where a label has no room, as in a row or a menu, a key takes `useOnlineOnly()`,
 and a switch or a list `useOnlineField()`.
