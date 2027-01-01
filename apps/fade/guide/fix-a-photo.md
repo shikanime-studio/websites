@@ -66,16 +66,15 @@ colors](./edit-photos.md#edit-only-some-colors).
 
 ![A photo that is being cropped, with lines over it and the tools beside it.](./images/crop.webp)
 
-1. In **Frame**, press **Crop photo**.
-2. Drag the edges, or choose a **Shape** such as 1:1.
-3. Drag **Straighten** until the horizon or a wall is level.
+1. Open **Frame**. The frame is on the photo.
+2. Drag its edges, or choose a **Shape** such as 1:1.
+3. To crop to the people in the photo, choose a **Framing**, such as **To the
+   waist**.
+4. Drag **Straighten** until the horizon or a wall is level, or press **Level**.
 
 There is nothing to confirm: the photo is cropped at once. The frame goes away
-when you edit something else, choose another step, or press **Escape** or **Crop
-photo** again.
-
-Or let Fade do it: under **Automatic crop**, press **Crop automatically**. It
-straightens the photo and crops it to the people in it, also on
+when you edit something else, choose another step, or press **Escape**. The same
+works on
 [many photos at once](./edit-several-photos.md#crop-many-photos-at-once).
 
 What you cut off isn't lost. Press the **Crop** step to change it, or remove

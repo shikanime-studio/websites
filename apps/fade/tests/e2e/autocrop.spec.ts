@@ -11,7 +11,9 @@ import {
   openOnPhone,
   openPlugins,
   photo,
+  press,
   slider,
+  versions,
 } from "../testings/folder";
 import { leaning } from "../testings/leaning";
 
@@ -48,15 +50,14 @@ test("chosen photos are straightened and cropped, each in its own way", async ({
   await page.keyboard.press("Control+a");
   // The tools are beside all photos too.
   await groupTab(page, "Frame").click();
-  await choose(page, "Shape", "4:5");
-  await button(page, "Crop 3 photos").focus();
+  await button(page, "Level").focus();
   await page.keyboard.press("Enter");
-  // The same key stops it, so that a keyboard isn't left without a place.
-  await expect(button(page, "Stop cropping")).toBeFocused();
   await expect(section(page)).toHaveText("Cropped 3 photos", {
     timeout: 120_000,
   });
-  await expect(button(page, "Crop 3 photos")).toBeFocused();
+  // A keyboard isn't left without a place.
+  await expect(button(page, "Level")).toBeFocused();
+  await choose(page, "Shape", "4:5");
   await enter(page, "Frame");
   // The row of photos shows what is left of each.
   const small = page.getByRole("img", { name: "left.jpg" });
@@ -79,13 +80,36 @@ test("chosen photos are straightened and cropped, each in its own way", async ({
   }
 });
 
-test("how close is grey without people, and says why", async ({ page }) => {
+test("the framing is what the photo shows, and keeps to a new shape", async ({
+  page,
+}) => {
+  await openFolder(page, [two]);
+  await enter(page, "Frame");
+  const framing = page.getByRole("combobox", { name: "Framing" });
+  await expect(framing).toHaveText("Whole photo");
+  await choose(page, "Framing", "To the waist");
+  for (const wanted of ["4:5", "1:1", "2:3"]) {
+    await choose(page, "Shape", wanted);
+    const [across = 1, down = 1] = wanted.split(":").map(Number);
+    await expect.poll(() => shape(page)).toBeCloseTo(across / down, 1);
+    await expect(framing).toHaveText("To the waist");
+  }
+  // By hand it is nobody's framing any more.
+  await button(page, "More settings").click();
+  await press(page, "Crop top", "ArrowRight", 1);
+  await expect(framing).toHaveText("Custom");
+  // The version before says what it was.
+  await versions(page).nth(1).getByRole("button").first().click();
+  await expect(framing).toHaveText("To the waist");
+});
+
+test("the framing is grey without people, and says why", async ({ page }) => {
   await openFolder(page, [plain]);
   await openPlugins(page);
   await page.getByRole("switch", { name: "People", exact: true }).click();
   await leavePlugins(page);
   await enter(page, "Frame");
-  const close = page.getByRole("combobox", { name: "How close" });
+  const close = page.getByRole("combobox", { name: "Framing" });
   await expect(close).toBeDisabled();
   await expect(close).toHaveAccessibleDescription(
     "Finding people is switched off in Settings.",
@@ -101,10 +125,13 @@ test.describe("on a phone", () => {
   test("the photo on screen is cropped to its people", async ({ page }) => {
     await openFolder(page, [two]);
     await openOnPhone(page, "Frame");
-    await choose(page, "How close", "The whole person");
-    await button(page, "Crop automatically").tap();
-    await expect(section(page)).toHaveText("Cropped 1 photo", {
-      timeout: 120_000,
-    });
+    const whole = await shape(page);
+    await choose(page, "Framing", "Face");
+    await expect
+      .poll(() => shape(page), { timeout: 120_000 })
+      .not.toBeCloseTo(whole, 1);
+    await expect(page.getByRole("combobox", { name: "Framing" })).toHaveText(
+      "Face",
+    );
   });
 });

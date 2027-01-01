@@ -108,7 +108,7 @@ test("without the crop, a photo is shown and exported whole", async ({
 
   await turn(page, "Crop", false);
   await enter(page, "Frame");
-  await expect(page.getByRole("button", { name: "Crop photo" })).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Framing" })).toHaveCount(0);
   await enter(page, "Export");
   await expect(exportedSize(page)).toHaveText("584 × 876 pixels");
   await troubleWith(page, "This photo uses Crop");

@@ -121,7 +121,10 @@ test("the crop is a step of its own, wherever one is in the graph", async ({
   await expect(step(page, "Global")).toHaveAttribute("aria-pressed", "true");
   await expect(versions(page).first()).toContainText("Crop");
   const isTall = async () => {
-    const { width, height } = (await photo(page, camera.name).boundingBox())!;
+    const [width = 0, height = 0] = await photo(page, camera.name).evaluate(
+      (shown) =>
+        shown instanceof HTMLCanvasElement ? [shown.width, shown.height] : [],
+    );
     return height > width;
   };
   await expect.poll(isTall).toBe(false);
@@ -509,11 +512,11 @@ test.describe("on a phone", () => {
     await openFolder(page, [camera]);
     const tabs = page.getByRole("navigation", { name: "Workspaces" });
     await tabs.getByRole("button", { name: "Frame" }).tap();
-    await press(page, "Crop left", "ArrowRight", cut);
+    await press(page, "Straighten", "ArrowRight", cut);
     await hasSteps(page, "Crop");
     await expect(step(page, "Crop")).toBeInViewport({ ratio: 1 });
     // The tools below it still have room.
-    await expect(slider(page, "Crop left")).toBeInViewport();
+    await expect(slider(page, "Straighten")).toBeInViewport();
   });
 });
 

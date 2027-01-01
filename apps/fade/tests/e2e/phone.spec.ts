@@ -199,7 +199,7 @@ test("the Frame tab starts cropping, and leaving it ends that", async ({
   const frame = page.getByRole("img", { name: "Crop frame" });
   await tab(page, "Frame").tap();
   await expect(slider(page, "Straighten")).toBeVisible();
-  await expect(slider(page, "Crop left")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Framing" })).toBeVisible();
   await expect(frame).toBeVisible();
 
   await tool(page, "Heal").tap();
@@ -212,8 +212,6 @@ test("the Frame tab starts cropping, and leaving it ends that", async ({
 
   await tool(page, "Crop").tap();
   await expect(frame).toBeVisible();
-  await button(page, "Crop photo").tap();
-  await expect(frame).toHaveCount(0);
 });
 
 test("edits branch with a thumb, and go back in the versions", async ({
@@ -350,7 +348,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       "Copy edits": "Paste the crop",
     },
     Frame: {
-      Crop: "How close",
+      Crop: "Framing",
       Lens: "Distortion",
       Heal: "Spot size",
       Shape: "Ring size",

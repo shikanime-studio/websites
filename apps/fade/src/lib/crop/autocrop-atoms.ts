@@ -1,10 +1,13 @@
-import type { CropParams } from "@shikanime-studio/images";
+import type { CropParams, FoundPeople } from "@shikanime-studio/images";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { PhotoEdits } from "../edits/edits";
 import type { ExportProgress } from "../export/export-each";
 import type { FileItem } from "../photos/fs";
-import type { Autocrop, AutocropChoice } from "./autocrop";
-import { Effect, Result } from "effect";
+import type { AutocropChoice } from "./autocrop";
+import type { Aspect } from "./crop";
+import type { Closeness } from "./frame-people";
+import { Data, Effect, Result, Semaphore } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { getResult, mount } from "effect/reactivity/AtomRegistry";
 import { PAGE_POLICY } from "../config";
@@ -23,9 +26,14 @@ import { pictureOf } from "../retouch/picture";
 import { settingActionAtom, settingsAtom } from "../settings";
 import { shootJudgeLayer } from "../shoot/findings-atoms";
 import { ShootJudge } from "../shoot/shoot-judge";
-import { autocropOf, usualAutocrop, withoutPeople } from "./autocrop";
+import {
+  autocropOf,
+  levelCropOf,
+  reshaped,
+  usualAutocrop,
+  withoutPeople,
+} from "./autocrop";
 import { cropOf } from "./crop";
-import { aspectAtom } from "./crop-atoms";
 
 const limits = PAGE_POLICY.autocrop;
 
@@ -48,16 +56,43 @@ export const autocropProgressAtom = keepAlive(
   make<ExportProgress | null>(null),
 );
 
-/** Looks at a photo as it was taken, and says how to crop it. */
+/** What is to be found for a photo: its people, its shape, or what is level. */
+export type Finding = Data.TaggedEnum<{
+  Frame: { readonly close: Closeness; readonly shape: Aspect };
+  Shape: { readonly shape: Aspect };
+  // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
+  Level: {};
+}>;
+// eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
+export const Finding = Data.taggedEnum<Finding>();
+
+/** What was looked for last. */
+export const lastFindingAtom = keepAlive(make<Finding | null>(null));
+
+/** Who was found in the photos that were cropped since the page was opened. */
+export const knownPeopleAtom = keepAlive(
+  make<ReadonlyMap<string, FoundPeople | null>>(new Map()),
+);
+
+/** A whole photo is what it is, whoever is in it. */
+const needsPeople = Finding.$match({
+  Frame: ({ close, shape }) => close !== "all" || shape !== "Free",
+  Shape: () => false,
+  Level: () => true,
+});
+
+/** The people in a photo, and how it leans, as it was taken. */
 const lookAt = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   item: FileItem,
-  wanted: Autocrop,
+  finding: Finding,
 ) {
   const loaded = loadedPhotoAtom(item);
   yield* mount(registry, loaded);
   const { photo } = yield* getResult(registry, loaded);
+  if (!needsPeople(finding)) return { photo, people: null, tilt: null };
   const people = yield* getResult(registry, foundPeopleAtom(item));
+  if (finding._tag === "Frame") return { photo, people, tilt: null };
   const { bitmap } = yield* photo.render({
     overlays: [],
     options: { longEdge: PAGE_POLICY.edge.lines, plugins: [] },
@@ -65,64 +100,100 @@ const lookAt = Effect.fnUntraced(function* (
   const picture = withoutPeople(pictureOf(bitmap), people);
   bitmap.close();
   const judge = yield* ShootJudge;
-  const tilt = yield* judge.tilt(picture, limits);
+  return { photo, people, tilt: yield* judge.tilt(picture, limits) };
+}, Effect.scoped);
+
+/** The crop that a photo is to have, with the key of its edits. */
+const findCrop = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  item: FileItem,
+  finding: Finding,
+) {
+  const found = yield* lookAt(registry, item, finding);
   const key = yield* editsKeyOf(item);
   const edits = yield* editsOfPhoto(registry, key);
   const before = cropOf({ crop: partIn(edits?.draft ?? [], "crop") ?? {} });
-  const found = { photo, people, tilt };
-  return [key, autocropOf(before, found, wanted, limits)] as const;
-}, Effect.scoped);
+  if (needsPeople(finding)) {
+    registry.update(knownPeopleAtom, (known) =>
+      new Map(known).set(item.key, found.people),
+    );
+  }
+  const crop = Finding.$match(finding, {
+    Frame: (wanted) =>
+      autocropOf(before, found, { ...wanted, straightens: false }, limits),
+    Shape: ({ shape }) => reshaped(before, found.photo, shape),
+    Level: () => levelCropOf(before, found, limits),
+  });
+  return [key, crop] as const;
+});
+
+/** The crops that were found, by the key of each photo's edits. */
+const findCrops = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  items: readonly FileItem[],
+  finding: Finding,
+) {
+  const crops = new Map<string, CropParams>();
+  const found: FileItem[] = [];
+  for (const [index, item] of items.entries()) {
+    registry.set(autocropProgressAtom, { at: index + 1, of: items.length });
+    yield* findCrop(registry, item, finding).pipe(
+      Effect.tap(([key, crop]) =>
+        Effect.sync(() => {
+          crops.set(key, crop);
+          found.push(item);
+        }),
+      ),
+      Effect.catch((error) =>
+        Effect.logError("Could not crop a photo:", error),
+      ),
+    );
+  }
+  return { crops, found };
+});
+
+const withCrop = (edits: PhotoEdits, patch: CropParams | undefined) =>
+  patch
+    ? Result.getOrElse(
+        run(edits, { _tag: "crop", patch }, systemStamp),
+        () => edits,
+      )
+    : edits;
+
+const cropAll = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  items: readonly FileItem[],
+  finding: Finding,
+) {
+  registry.set(lastFindingAtom, finding);
+  yield* settleEdits(registry);
+  const { crops, found } = yield* findCrops(registry, items, finding);
+  const { failed } = yield* changeAll(
+    found,
+    (edits, key) => withCrop(edits, crops.get(key)),
+    registry,
+  );
+  const cropped = found.length - failed;
+  return { cropped, failed: items.length - cropped };
+});
+
+/** One at a time, as each starts from what the one before it left. */
+const oneAtATime = Semaphore.makeUnsafe(1);
 
 /**
- * Crops the chosen photos, each by what is in it, as one change. Nothing changes
- * when it is stopped before the last.
+ * Crops or levels the chosen photos, each by what is in it, as one change.
+ * Nothing changes when it is stopped before the last.
  */
 export const autocropAtom = keepAlive(
   editsRuntime.fn(
-    Effect.fnUntraced(
-      function* (_: void, { registry }: FnContext) {
-        const items = registry.get(autocropTargetsAtom);
-        const wanted = {
-          ...registry.get(wantedCropAtom),
-          shape: registry.get(aspectAtom),
-        };
-        yield* settleEdits(registry);
-        const crops = new Map<string, CropParams>();
-        const done: FileItem[] = [];
-        for (const [index, item] of items.entries()) {
-          const progress = { at: index + 1, of: items.length };
-          registry.set(autocropProgressAtom, progress);
-          yield* lookAt(registry, item, wanted).pipe(
-            Effect.tap(([key, crop]) =>
-              Effect.sync(() => {
-                crops.set(key, crop);
-                done.push(item);
-              }),
-            ),
-            Effect.catch((error) =>
-              Effect.logError("Could not crop a photo:", error),
-            ),
-          );
-        }
-        const { failed } = yield* changeAll(
-          done,
-          (edits, key) => {
-            const patch = crops.get(key);
-            if (!patch) return edits;
-            const cropped = run(edits, { _tag: "crop", patch }, systemStamp);
-            return Result.getOrElse(cropped, () => edits);
-          },
-          registry,
-        );
-        const cropped = done.length - failed;
-        return { cropped, failed: items.length - cropped };
-      },
-      Effect.provide(shootJudgeLayer),
-      (effect, _, { registry }) =>
+    (finding: Finding, { registry }: FnContext) =>
+      cropAll(registry, registry.get(autocropTargetsAtom), finding).pipe(
         Effect.ensuring(
-          effect,
           Effect.sync(() => registry.set(autocropProgressAtom, null)),
         ),
-    ),
+        Semaphore.withPermit(oneAtATime),
+        Effect.provide(shootJudgeLayer),
+      ),
+    { concurrent: true },
   ),
 );

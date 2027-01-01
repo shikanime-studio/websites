@@ -361,9 +361,8 @@ test("steps and versions", async ({ page }) => {
 test("cropping", async ({ page }) => {
   await openFolder(page, [vampire]);
   await enter(page, "Frame");
-  await button(page, "Crop photo").click();
-  await expect(page.getByRole("img", { name: "Crop frame" })).toBeVisible();
   await press(page, "Straighten", "ArrowRight", 30);
+  await expect(page.getByRole("img", { name: "Crop frame" })).toBeVisible();
   await settled(page, vampire.name);
   await rest(page);
   await shoot(Guide, page, "crop");
@@ -434,9 +433,12 @@ test("a crop that Fade finds", async ({ page }) => {
   const before = await drawn(page, photo.name);
   await enter(page, "Frame");
   await choose(page, "Shape", "4:5");
-  await choose(page, "How close", "The whole person");
-  await button(page, "Crop automatically").click();
-  await expect(page.getByText("Cropped 1 photo")).toBeVisible();
+  await choose(page, "Framing", "Whole person");
+  await button(page, "Level").click();
+  await expect(slider(page, "Straighten")).not.toHaveAttribute(
+    "aria-valuenow",
+    "0",
+  );
   await enter(page, "Color");
   await settled(page, photo.name);
   await saveBeside("autocrop", [before, await drawn(page, photo.name)]);

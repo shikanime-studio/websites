@@ -6,6 +6,7 @@ import * as fc from "fast-check";
 import { Aspects } from "../../src/lib/crop/crop";
 import { button } from "../testings/controls";
 import {
+  choose,
   colorsAt,
   enter,
   fixture,
@@ -30,6 +31,7 @@ const cropStep = (page: Page) =>
   page.getByRole("list", { name: "Graph" }).getByRole("button", {
     ...{ name: "Crop", exact: true },
   });
+const framing = (page: Page) => page.getByRole("combobox", { name: "Framing" });
 const dimensions = (page: Page, w: number, h: number) =>
   expect(page.getByText(`${w} × ${h}`, { exact: true })).toBeVisible();
 
@@ -87,8 +89,10 @@ test("a corner cuts the photo, and history brings it back", async ({
     name,
     grid.map(([x, y]): Place => [0.25 + x * 0.75, 0.5 + y * 0.5]),
   );
-  await button(page, "Crop photo").click();
   const frame = page.getByRole("img", { name: "Crop frame" });
+  // Nothing starts it: the frame comes with the first thing that is touched.
+  await button(page, "More settings").click();
+  await expect(frame).toBeVisible();
   await pull(frame, "top-left", 0.25, 0.5);
   // The mouse is on whole pixels of the screen, the crop is not.
   await expect
@@ -99,7 +103,7 @@ test("a corner cuts the photo, and history brings it back", async ({
   // All of it is still there, to change the crop.
   await showsWhat(page, original);
 
-  await button(page, "Crop photo").click();
+  await page.keyboard.press("Escape");
   await expect(frame).toHaveCount(0);
   await showsWhat(page, kept);
 
@@ -128,7 +132,7 @@ test("a crop needs no confirmation: what is done next is on what is left", async
         Math.abs(canvas.width / canvas.height - whole) < 0.01,
       width / height,
     );
-  await button(page, "Crop photo").click();
+  await button(page, "More settings").click();
   await press(page, "Crop left", "ArrowRight", cut);
   await dimensions(page, Math.round(width * (1 - cut / 100)), height);
   await expect(frame).toBeVisible();
@@ -180,9 +184,7 @@ test("turning and flipping do what they say", async ({ page }) => {
 test("a shape is kept, and straightening leaves no empty corner", async ({
   page,
 }) => {
-  await button(page, "Crop photo").click();
-  await page.getByRole("combobox", { name: "Shape" }).click();
-  await page.getByRole("option", { name: "1:1", exact: true }).click();
+  await choose(page, "Shape", "1:1");
   await dimensions(page, width, width);
   const frame = page.getByRole("img", { name: "Crop frame" });
   await pull(frame, "bottom-right", -0.25, -0.02);
@@ -193,11 +195,13 @@ test("a shape is kept, and straightening leaves no empty corner", async ({
       return Math.abs(w - h) <= 1 && w < width;
     })
     .toBe(true);
-  await button(page, "Reset crop").click();
+  await expect(framing(page)).toHaveText("Custom");
+  await choose(page, "Shape", "Free");
+  await choose(page, "Framing", "Whole photo");
   await dimensions(page, width, height);
 
   await press(page, "Straighten", "End");
-  await button(page, "Crop photo").click();
+  await page.keyboard.press("Escape");
   // An empty corner would be see-through.
   await expect
     .poll(() =>
@@ -218,7 +222,6 @@ test("a shape is kept, and straightening leaves no empty corner", async ({
 });
 
 test("every shape has the sides that it says", async ({ page }) => {
-  await button(page, "Crop photo").click();
   const size = async () => {
     const text = await page.getByText(/^\d+ × \d+$/).textContent();
     return text!.split(" × ").map(Number) as [number, number];
@@ -240,7 +243,6 @@ test("every shape has the sides that it says", async ({ page }) => {
 });
 
 test("the shapes are in the window, however low it is", async ({ page }) => {
-  await button(page, "Crop photo").click();
   const field = page.getByRole("combobox", { name: "Shape" });
   await fc.assert(
     fc.asyncProperty(
@@ -260,7 +262,7 @@ test("the shapes are in the window, however low it is", async ({ page }) => {
 });
 
 test("each side can be cut by its slider", async ({ page }) => {
-  await button(page, "Crop photo").click();
+  await button(page, "More settings").click();
   for (const [side, w, h] of [
     ["Crop left", 0.9, 1],
     ["Crop right", 0.8, 1],
@@ -270,6 +272,8 @@ test("each side can be cut by its slider", async ({ page }) => {
     await press(page, side, "ArrowRight", 10);
     await dimensions(page, Math.round(width * w), Math.round(height * h));
   }
-  await button(page, "Reset crop").click();
+  await expect(framing(page)).toHaveText("Custom");
+  await choose(page, "Framing", "Whole photo");
   await dimensions(page, width, height);
+  await expect(framing(page)).toHaveText("Whole photo");
 });

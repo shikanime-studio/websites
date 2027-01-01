@@ -196,7 +196,7 @@ test("addresses of the five workspaces lead to the same tools", async ({
   await at("effects");
   await expect(toolButton(page, "Presence")).toBeVisible();
   await at("frame");
-  await expect(button(page, "Crop photo")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Framing" })).toBeVisible();
   // The folder opens by itself.
   await goToPlace(page, "export");
   await expect(panel(page, "Export")).toBeVisible();
@@ -282,14 +282,13 @@ test("panels that were moved are not lost by stepping to a layout", async ({
 });
 
 test("leaving Frame ends the crop", async ({ page }) => {
-  await enter(page, "Frame");
-  await button(page, "Crop photo").click();
+  await groupTab(page, "Color").click();
+  await groupTab(page, "Frame").click();
   const frame = page.getByRole("img", { name: "Crop frame" });
   await expect(frame).toBeVisible();
   await groupTab(page, "Color").click();
   await expect(frame).toHaveCount(0);
   await groupTab(page, "Frame").click();
-  await button(page, "Crop photo").click();
   await expect(frame).toBeVisible();
   await enter(page, "Library");
   await enter(page, "Color");
@@ -843,7 +842,7 @@ test("a group of tools is pulled out, and put back", async ({ page }) => {
   // The search does the same with Frame. Hiding it ends the crop.
   await search(page, "Open Frame as a panel");
   const frame = panel(page, "Frame");
-  await frame.getByRole("button", { name: "Crop photo" }).click();
+  await frame.getByRole("button", { name: "More settings" }).click();
   const crop = page.getByRole("img", { name: "Crop frame" });
   await expect(crop).toBeVisible();
   await button(page, "Hide Frame").click();

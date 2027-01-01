@@ -131,7 +131,13 @@ choosing a step ends it. `lookAtom` does the same for as long as a mouse rests o
 the picture of a step or a version.
 
 The crop is an edit like any other. Its frame is on the photo while the crop is
-what is worked on, and any other action takes it away (`keepsCrop`).
+what is worked on, and any other action takes it away (`keepsCrop`). Touching
+any of its tools brings it back (`holdCropAtom`), so no button starts it.
+
+What the tools of the crop say is read from the crop itself
+(`src/lib/crop/framing-atoms.ts`): its shape, and how close it is to the people
+in the photo. Who is in it is only known once someone asked for a framing, so a
+crop from before the page was opened is "Custom" until then.
 
 A **version** is a whole graph, with the version it came from. A **fork** is a
 named line of versions. Versions are never rewritten:
@@ -857,17 +863,18 @@ what the scene is called. The mark goes by the name of the photo and when it was
 taken, because the size and the date of a file change when stars are written
 into it.
 
-## Cropping by itself
+## Framing people
 
-`src/lib/crop/autocrop-atoms.ts` crops the chosen photos one after the other, as
-one change that is taken back at once. For each photo:
+Choosing a framing crops to the people in a photo, and **Level** straightens it.
+`src/lib/crop/autocrop-atoms.ts` does either to the chosen photos one after the
+other, as one change that is taken back at once. For each photo:
 
 1. The people plugin finds the parts of people and their faces. Without the
-   plugin, a photo is only straightened and cut to its shape around its middle.
-2. `tilt.ts` runs in the web worker that also checks photos. It gathers long
-   edges that are nearly upright or level, and says by how much they lean.
-   People are left out of it, because they lean on purpose. With too few lines
-   it says nothing, and the angle stays.
+   plugin, a photo is only cut to its shape around its middle.
+2. To level a photo, `tilt.ts` runs in the web worker that also checks photos.
+   It gathers long edges that are nearly upright or level, and says by how much
+   they lean. People are left out of it, because they lean on purpose. With too
+   few lines it says nothing, and the angle stays. Who was framed stays so.
 3. `frame-people.ts` turns the people with the photo, and puts the smallest frame
    of the wanted shape around them. Who is much smaller than the largest person
    isn't counted. When not all faces fit, the largest person decides.

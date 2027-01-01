@@ -134,7 +134,9 @@ All paths are in
 | `src/lib/crop/tilt.ts` | how far a photo leans, by its long lines. Pure |
 | `src/lib/crop/frame-people.ts` | the frame around the people in a photo. Pure |
 | `src/lib/crop/autocrop.ts` | the crop that suits what was found in a photo. Pure |
-| `src/lib/crop/autocrop-atoms.ts` | cropping all chosen photos by themselves |
+| `src/lib/crop/autocrop-atoms.ts` | framing or levelling all chosen photos |
+| `src/lib/crop/framing-atoms.ts` | the framing and the shape of the crop on screen |
+| `src/lib/crop/hold-crop.ts` | puts the frame on the photo |
 | `src/lib/crop/stored-crop-atoms.ts` | how each photo is cropped, on screen or not |
 | `src/lib/crop/cropped-picture.ts` | crops a small picture for a list |
 | `src/lib/shoot/findings-atoms.ts` | what was found in the photos of a place            |

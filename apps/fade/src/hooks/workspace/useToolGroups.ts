@@ -1,6 +1,7 @@
 import type { Spot } from "@shikanime-studio/design/tiles/grid";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { spaceOf } from "@shikanime-studio/design/tiles/grid";
+import { holdCropAtom } from "../../lib/crop/hold-crop";
 import { settingActionAtom, settingsAtom } from "../../lib/settings";
 import { toolGroupsAtom } from "../../lib/workspace/group-atoms";
 import { groupWith, isOwnGroup } from "../../lib/workspace/tool-groups";
@@ -16,6 +17,7 @@ export function useToolGroups() {
   const { shownGroup, openModules } = useAtomValue(settingsAtom);
   const setSetting = useAtomSet(settingActionAtom);
   const holdFrameTool = useAtomSet(frameToolAtom);
+  const holdCrop = useAtomSet(holdCropAtom);
   const [groups, changeGroup] = useAtom(toolGroupsAtom);
 
   /** Those that are no panel of their own. */
@@ -30,6 +32,7 @@ export function useToolGroups() {
     const isInside = inside.some((group) => group.id === id);
     if (isInside && shown?.id === "frame" && id !== "frame")
       holdFrameTool(null);
+    if (id === "frame" && shown?.id !== "frame") holdCrop();
     setSetting({ _tag: "set", id: "shownGroup", value: id });
     if (place !== "edit" || workspace !== undefined) openPlace("edit");
     change({ _tag: "reveal", place: "edit", id });

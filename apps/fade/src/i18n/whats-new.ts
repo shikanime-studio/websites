@@ -54,6 +54,23 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "One way to crop",
+        text: "Open Frame, and the frame is on the photo. Beside the shape is the framing: the whole person, to the waist, or the face. It always says how the photo is cropped now, and nothing needs to be started or confirmed.",
+      },
+      fr: {
+        title: "Une seule façon de recadrer",
+        text: "Ouvrez Cadrage, et le cadre est sur la photo. À côté du format se trouve le cadrage : la personne entière, jusqu'à la taille ou le visage. Il dit toujours comment la photo est recadrée, sans rien à lancer ni à confirmer.",
+      },
+      ja: {
+        title: "切り抜きをひとつに",
+        text: "「構図」を開くと、写真に枠が表示されます。縦横比の横で、全身、腰から上、顔のフレーミングを選べます。今の切り抜きがいつもそのまま表示され、開始や確定の操作はいりません。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Let Codex or Claude on your computer edit photos",
         text: "Open Ask, run the command that it shows, and press Connect. You sign in once. The assistant can use nothing on your computer but Fade's tools.",
       },
