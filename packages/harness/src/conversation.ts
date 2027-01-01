@@ -12,6 +12,7 @@ import { connect } from "./internal/acp/app-side";
 import { TextPart, Why } from "./internal/acp/messages";
 import { thinkInWorker } from "./internal/in-worker";
 import { ModelFailed } from "./model";
+import { usualRemembered, usualRounds } from "./usual";
 
 /** What happens while an ask is being done, in order. */
 export type Event =
@@ -124,8 +125,8 @@ const loadThink = Effect.tryPromise({
  * so that the harness can move to a server, or another one take its place.
  */
 export const make = Effect.fnUntraced(function* ({
-  mostRounds = 6,
-  remembers = 3,
+  mostRounds = usualRounds,
+  remembers = usualRemembered,
   model,
   instructions,
   tools,
