@@ -21,7 +21,7 @@ pnpm -C apps/links test:e2e
 | a window over one's own page | `src/components/own-page/LinkWindow.tsx` |
 | a rule with a database, and its test | `src/lib/links/links.ts` and `src/lib/links/links.spec.ts` |
 | the mark of a service | an entry in `src/lib/service-marks.ts`, and its site in `src/lib/links/service-of.ts` |
-| something that another app can add | `packages/links-sdk/src/adding.ts` |
+| something that another app can show on a page | `packages/links-sdk/src/sorties.ts` |
 
 ## Where things are
 
