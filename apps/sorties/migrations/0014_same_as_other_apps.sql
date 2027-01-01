@@ -35,34 +35,35 @@ CREATE TABLE `sortie` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
-INSERT INTO `sortie` (
-    `id`,
-    `title`,
-    `description`,
-    `status`,
-    `photographer_id`,
-    `client_id`,
-    `character_name`,
-    `shooting_date`,
-    `timezone`,
-    `location_name`,
-    `location_query`,
-    `location_lat`,
-    `location_lng`,
-    `share_token`,
-    `invitees`,
-    `kind`,
-    `window_start`,
-    `window_days`,
-    `duration_minutes`,
-    `date_chosen_at`,
-    `event_id`,
-    `event_link`,
-    `convention_slug`,
-    `delivery_ready_at`,
-    `created_at`,
-    `updated_at`
-)
+INSERT INTO
+    `sortie` (
+        `id`,
+        `title`,
+        `description`,
+        `status`,
+        `photographer_id`,
+        `client_id`,
+        `character_name`,
+        `shooting_date`,
+        `timezone`,
+        `location_name`,
+        `location_query`,
+        `location_lat`,
+        `location_lng`,
+        `share_token`,
+        `invitees`,
+        `kind`,
+        `window_start`,
+        `window_days`,
+        `duration_minutes`,
+        `date_chosen_at`,
+        `event_id`,
+        `event_link`,
+        `convention_slug`,
+        `delivery_ready_at`,
+        `created_at`,
+        `updated_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     `title`,
@@ -177,9 +178,10 @@ CREATE TABLE `sortie_location` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
-INSERT INTO `sortie_location` (
-    `id`, `sortie_id`, `user_id`, `lat`, `lng`, `accuracy`, `created_at`
-)
+INSERT INTO
+    `sortie_location` (
+        `id`, `sortie_id`, `user_id`, `lat`, `lng`, `accuracy`, `created_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     CAST(`sortie_id` AS text) AS `sortie_id`,
@@ -207,9 +209,10 @@ CREATE TABLE `sortie_cast` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE SET NULL
 );
-INSERT INTO `sortie_cast` (
-    `id`, `sortie_id`, `role`, `user_id`, `display_name`, `created_at`
-)
+INSERT INTO
+    `sortie_cast` (
+        `id`, `sortie_id`, `role`, `user_id`, `display_name`, `created_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     CAST(`sortie_id` AS text) AS `sortie_id`,
@@ -236,17 +239,18 @@ CREATE TABLE `sortie_invite` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
-INSERT INTO `sortie_invite` (
-    `id`,
-    `sortie_id`,
-    `token`,
-    `role`,
-    `label`,
-    `expires_at`,
-    `revoked_at`,
-    `created_by`,
-    `created_at`
-)
+INSERT INTO
+    `sortie_invite` (
+        `id`,
+        `sortie_id`,
+        `token`,
+        `role`,
+        `label`,
+        `expires_at`,
+        `revoked_at`,
+        `created_by`,
+        `created_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     CAST(`sortie_id` AS text) AS `sortie_id`,
@@ -274,15 +278,16 @@ CREATE TABLE `sortie_photo` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
-INSERT INTO `sortie_photo` (
-    `id`,
-    `sortie_id`,
-    `object_key`,
-    `content_type`,
-    `size`,
-    `uploaded_by`,
-    `created_at`
-)
+INSERT INTO
+    `sortie_photo` (
+        `id`,
+        `sortie_id`,
+        `object_key`,
+        `content_type`,
+        `size`,
+        `uploaded_by`,
+        `created_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     CAST(`sortie_id` AS text) AS `sortie_id`,
@@ -306,9 +311,10 @@ CREATE TABLE `sortie_calendar` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
-INSERT INTO `sortie_calendar` (
-    `id`, `sortie_id`, `user_id`, `read_at`, `failed_at`
-)
+INSERT INTO
+    `sortie_calendar` (
+        `id`, `sortie_id`, `user_id`, `read_at`, `failed_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     CAST(`sortie_id` AS text) AS `sortie_id`,
@@ -327,9 +333,10 @@ CREATE TABLE `sortie_busy` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
-INSERT INTO `sortie_busy` (
-    `id`, `calendar_id`, `starts_at`, `ends_at`, `first_seen_at`
-)
+INSERT INTO
+    `sortie_busy` (
+        `id`, `calendar_id`, `starts_at`, `ends_at`, `first_seen_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     CAST(`calendar_id` AS text) AS `calendar_id`,
@@ -355,17 +362,18 @@ CREATE TABLE `sortie_delivery` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
-INSERT INTO `sortie_delivery` (
-    `id`,
-    `sortie_id`,
-    `transfer_id`,
-    `sent_by`,
-    `file_count`,
-    `size`,
-    `created_at`,
-    `expires_at`,
-    `ready_at`
-)
+INSERT INTO
+    `sortie_delivery` (
+        `id`,
+        `sortie_id`,
+        `transfer_id`,
+        `sent_by`,
+        `file_count`,
+        `size`,
+        `created_at`,
+        `expires_at`,
+        `ready_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     CAST(`sortie_id` AS text) AS `sortie_id`,
@@ -391,9 +399,10 @@ CREATE TABLE `sortie_folder` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
-INSERT INTO `sortie_folder` (
-    `sortie_id`, `project_id`, `made_by`, `seats`, `created_at`
-)
+INSERT INTO
+    `sortie_folder` (
+        `sortie_id`, `project_id`, `made_by`, `seats`, `created_at`
+    )
 SELECT
     CAST(`sortie_id` AS text) AS `sortie_id`,
     `project_id`,
@@ -416,17 +425,18 @@ CREATE TABLE `notification` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
-INSERT INTO `notification` (
-    `id`,
-    `user_id`,
-    `type`,
-    `title`,
-    `message`,
-    `related_id`,
-    `related_type`,
-    `read_at`,
-    `created_at`
-)
+INSERT INTO
+    `notification` (
+        `id`,
+        `user_id`,
+        `type`,
+        `title`,
+        `message`,
+        `related_id`,
+        `related_type`,
+        `read_at`,
+        `created_at`
+    )
 SELECT
     CAST(`id` AS text) AS `id`,
     `user_id`,
@@ -453,17 +463,18 @@ CREATE TABLE `photographer_profile` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
-INSERT INTO `photographer_profile` (
-    `user_id`,
-    `slug`,
-    `headline`,
-    `bio`,
-    `location`,
-    `instagram`,
-    `links`,
-    `requests`,
-    `updated_at`
-)
+INSERT INTO
+    `photographer_profile` (
+        `user_id`,
+        `slug`,
+        `headline`,
+        `bio`,
+        `location`,
+        `instagram`,
+        `links`,
+        `requests`,
+        `updated_at`
+    )
 SELECT
     `user_id`,
     `slug`,

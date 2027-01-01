@@ -14,16 +14,17 @@ CREATE TABLE `transfer` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
-INSERT INTO `transfer` (
-    `id`,
-    `user_id`,
-    `title`,
-    `sent_with`,
-    `download_count`,
-    `download_seen_count`,
-    `created_at`,
-    `expires_at`
-)
+INSERT INTO
+    `transfer` (
+        `id`,
+        `user_id`,
+        `title`,
+        `sent_with`,
+        `download_count`,
+        `download_seen_count`,
+        `created_at`,
+        `expires_at`
+    )
 SELECT
     CASE INSTR(`id`, '/')
         WHEN 0 THEN `id`
@@ -49,13 +50,14 @@ CREATE TABLE `transfer_file` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
-INSERT INTO `transfer_file` (
-    `transfer_id`,
-    `position`,
-    `filename`,
-    `size_bytes`,
-    `object_key`
-)
+INSERT INTO
+    `transfer_file` (
+        `transfer_id`,
+        `position`,
+        `filename`,
+        `size_bytes`,
+        `object_key`
+    )
 SELECT
     CASE INSTR(`id`, '/')
         WHEN 0 THEN `id`
