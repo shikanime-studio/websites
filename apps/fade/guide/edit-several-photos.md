@@ -25,7 +25,8 @@ To choose by stars, marks or edits, show only those first. See
 
 ![Two of three photos are chosen, and a bar says so.](./images/several.webp)
 
-A bar says how many are chosen. The arrow keys go from one to the next.
+A bar says how many are chosen. The arrow keys go from one to the next. In
+**Edit**, a press on a chosen photo shows it large, and all stay chosen.
 
 ## Edit them together
 

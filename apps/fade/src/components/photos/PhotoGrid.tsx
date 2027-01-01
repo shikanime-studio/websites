@@ -8,6 +8,7 @@ import { useGridRows } from "../../hooks/photos/useGridRows";
 import { useWords } from "../../i18n/messages";
 import {
   howToPick,
+  howToVisit,
   isChoosingAtom,
   pickAtom,
   pressInLibrary,
@@ -25,7 +26,8 @@ interface PhotoGridProps {
 
 /**
  * All photos of the folder, in rows. A press opens a photo where there is
- * something to open, and otherwise goes to it. Once one is ticked, it ticks.
+ * something to open, and ticks it once another is ticked. Otherwise it goes to
+ * the photo, as in the row.
  */
 export function PhotoGrid({ onOpen }: PhotoGridProps) {
   const t = useWords();
@@ -68,11 +70,11 @@ function usePress({ onOpen }: PhotoGridProps) {
   const isTicking = useAtomValue(isChoosingAtom);
   const hasSeveral = useAtomValue(chosenAtom).size > 1;
   return (index: number, event: MouseEvent) => {
-    const { more } = howToPick(event);
     if (!onOpen) {
-      pick({ index, more });
+      pick({ index, ...howToVisit(event) });
       return;
     }
+    const { more } = howToPick(event);
     const isChoosing = isTicking || hasSeveral;
     const press = pressInLibrary({ more, isChoosing });
     pick({ index, more: press === "open" ? undefined : press });
