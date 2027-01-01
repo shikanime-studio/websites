@@ -11,15 +11,24 @@ export function GroupChoice({
   plugin,
   groups,
   value,
+  names,
   onChange,
 }: {
   plugin: RenderPlugin;
   groups: readonly string[];
   value: string;
+  /** What someone called its wheels, by parameter. */
+  names: Readonly<Record<string, string>>;
   onChange: (group: string) => void;
 }) {
   const t = useWords();
   const modules = useModuleWords();
+  const nameOf = (group: string) => {
+    const wheel = plugin.controls?.find(
+      (control) => control.kind === "wheel" && control.group === group,
+    );
+    return wheel?.kind === "wheel" ? names[wheel.amount] : undefined;
+  };
   if (groups.length < 2) return null;
   return (
     <SegmentedControl
@@ -34,7 +43,7 @@ export function GroupChoice({
         <SegmentedControlItem
           key={name}
           value={name}
-          label={modules.group(name)}
+          label={nameOf(name) ?? modules.group(name)}
         />
       ))}
     </SegmentedControl>

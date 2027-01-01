@@ -7,6 +7,11 @@
     "fr": "Des rayons qui partent d'une lumière de la photo, coupés par qui s'y trouve.",
     "ja": "写真の中の光から差し込む光線。人や物にさえぎられます。"
   },
+  "guide": {
+    "en": "First put the light where the lamp or the sun is, with Light across and Light down. It can also be outside of the photo.\nThen raise Strength. Length says how far the rays fall, and Warmth makes them golden or cold.\nOnly bright parts give rays. If there are none, lower From brightness.",
+    "fr": "Placez d'abord la lumière là où est la lampe ou le soleil, avec Light across et Light down. Elle peut aussi être hors de la photo.\nMontez ensuite Strength. Length dit jusqu'où vont les rayons, et Warmth les rend dorés ou froids.\nSeules les parties claires donnent des rayons. S'il n'y en a pas, baissez From brightness.",
+    "ja": "まず Light across と Light down で、光の位置を照明や太陽に合わせます。写真の外にも置けます。\n次に Strength を上げます。Length は光線の長さ、Warmth は金色か冷たい色かを決めます。\n光線は明るい部分から出ます。出ないときは From brightness を下げてください。"
+  },
   "shown": {
     "strength": 1,
     "across": 0.66,

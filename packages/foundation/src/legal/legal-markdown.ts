@@ -12,20 +12,10 @@ const file = /^\.\/([\w-]+)\.md(#.*)?$/;
 export const pageOfFile = (url: string, wayTo: WayTo): string =>
   url.replace(file, (_, page: string, hash = "") => `${wayTo(page)}${hash}`);
 
-// Han, then the marks and kana, of which some belong to no script.
-const wide = "[\\p{sc=Han}\\u3000-\\u30FF\\uFF00-\\uFFEF]";
-const wrapped = new RegExp(`(?<=${wide})\\n(?=${wide})`, "gu");
-
-/** Japanese has no blanks, so a line that goes on in the next takes none. */
-export const joinLines = (text: string): string => text.replace(wrapped, "");
-
-/** Leads from one legal page to another, and puts Japanese lines together. */
+/** Leads from one legal page to another. */
 export const legalMarkdown = (wayTo: WayTo): MdastPluginDefinition => ({
   name: "legal-markdown",
   link(node, context) {
     context.setField(node, "url", pageOfFile(node.url, wayTo));
-  },
-  text(node, context) {
-    context.setField(node, "value", joinLines(node.value));
   },
 });

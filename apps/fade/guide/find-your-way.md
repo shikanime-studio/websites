@@ -20,7 +20,8 @@ other guides use.
    you like, and **Fit** puts it back. In the bar over the photo, the arrow
    (`V`) selects steps and pulls at their shapes, and turns into the brush or
    the tool you use. The hand (`H`) only moves the photo, whatever lies on it.
-   Hold `Space` to have the hand for a moment.
+   Hold `Space` to have the hand for a moment. With the target (`T`) you
+   [drag a color on the photo](./edit-photos.md#grade-on-the-photo) to change it.
 3. **The row of photos**, under the open one, has all of them. Press one to go to
    it. **Versions**, at the left, has how the photo was before.
 4. **Steps** shows what you did to the photo, from left to right.

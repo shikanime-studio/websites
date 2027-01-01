@@ -76,7 +76,7 @@ const shown = (page: Page) =>
 async function openScanLines(page: Page) {
   await openFolder(page, [camera]);
   await openPlugins(page);
-  await page.getByRole("link", { name: "Scan lines" }).click();
+  await page.getByRole("link", { name: "Scan lines", exact: true }).click();
   await expect(
     page.getByRole("slider", { name: "Distance", exact: true }),
   ).toBeVisible({ timeout: 40000 });

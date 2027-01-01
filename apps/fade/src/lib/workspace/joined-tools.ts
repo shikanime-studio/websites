@@ -75,11 +75,3 @@ export const orderOf = (id: string): number => {
   const at = Order.indexOf(id);
   return at < 0 ? 1 : at / Order.length;
 };
-
-/** What a tool is explained with: itself, or the modules that it always shows. */
-export function explainedBy(tool: string): readonly string[] {
-  const joined = JoinedTools.find(({ id }) => id === tool);
-  if (!joined) return [tool];
-  const { parts, folded = [] } = joined;
-  return parts.filter((id) => !folded.includes(id));
-}

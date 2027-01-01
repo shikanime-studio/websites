@@ -1,5 +1,6 @@
 import {
   Name,
+  Paragraphs,
   SliderSchema,
   Words,
 } from "@shikanime-studio/images/added-effect";
@@ -24,6 +25,8 @@ export const ActionDeclarationSchema = Schema.Struct({
   /** The name of a Lucide icon. */
   icon: Schema.optionalKey(Words(40)),
   hint: Schema.optionalKey(Words(300)),
+  /** How to go about it, for its page in the guide. */
+  guide: Schema.optionalKey(Paragraphs),
   sliders: Schema.optionalKey(
     Schema.Record(Name, SliderSchema).check(
       Schema.isMaxProperties(MostSliders),

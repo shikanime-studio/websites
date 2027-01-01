@@ -41,6 +41,7 @@ import {
   joinSplit,
   maskKindOf,
   moveStep,
+  namePoint,
   NewLayerKinds,
   patchLayer,
   patchSplit,
@@ -70,6 +71,9 @@ import { givePreset, presetStepOf, takePreset } from "./preset-step";
 const Side = Schema.optionalKey(Schema.Finite);
 const Text = Schema.String.check(Schema.isMinLength(1));
 
+/** More would not fit beside its slider. */
+export const LongestPointName = 40;
+
 /** What a new step can say of itself. Its name is numbered if it is taken. */
 const newStep = {
   id: Schema.optionalKey(Text),
@@ -86,6 +90,17 @@ export const DraftCommandSchema = Schema.TaggedUnion({
     module: Schema.String,
     param: Schema.String,
     value: Schema.Finite,
+  },
+  /**
+   * Call a point of a curve, or a wheel, something else. `param` is what its
+   * slider sets, for a wheel how much of its hue there is. An empty name brings
+   * back the usual one.
+   */
+  namePoint: {
+    layer: Schema.String,
+    module: Schema.String,
+    param: Schema.String,
+    name: Schema.String.check(Schema.isMaxLength(LongestPointName)),
   },
   /** A photo has one crop, in a step of its own, so this names no overlay. */
   crop: {
@@ -305,6 +320,15 @@ function firstOf<A>(
   return null;
 }
 
+const checkParam = (module: string, param: string): Refusal | null => {
+  const plugin = findPlugin(module);
+  if (!plugin) return new NotFound({ what: "module", id: module });
+  // Not what every object has, such as `constructor`.
+  return Object.hasOwn(plugin.params, param)
+    ? null
+    : new NotFound({ what: "parameter", id: `${module}.${param}` });
+};
+
 const checkModules = (modules: ModuleSettings): Refusal | null =>
   firstOf(Object.entries(modules), ([id, params]) => {
     const plugin = findPlugin(id);
@@ -461,6 +485,12 @@ const rules: Rules = {
         ? setParam(edits, layer, module, param, value)
         : setInPart(edits, part, { [param]: value }, stamp);
     },
+  },
+  namePoint: {
+    refuse: ({ draft }, { layer, module, param }) =>
+      checkId("overlay", layersIn(draft), layer) ?? checkParam(module, param),
+    perform: (edits, { layer, name, ...point }) =>
+      namePoint(edits, layer, { ...point, name: name.trim() }),
   },
   crop: {
     refuse: (_, { patch }) => checkModules({ [crop.id]: patch }),

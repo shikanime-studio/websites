@@ -18,6 +18,10 @@ Shikanime Studio first appeared in November 2011, as a website about anime run
 by the Shika'team. In 2012 the team made music videos, a fanzine and a video
 intro, and in September it started a web radio, Shika'Dio. Its logo was a red
 radio mast, and the site linked to Radionomy, a service that hosted web radios.
+In November the studio drew its own logos for Radionomy, YouTube, Dailymotion,
+Rutube, Facebook and Twitter. The radio's address,
+`radionomy.com/shika-dio`, stood even on the site's error pages.
+
 The site also moved more than once: its first host lost its domain name in July
 2012, and another host broke down in October.
 
@@ -50,14 +54,17 @@ manager, and the studio and Skynek Evolution as partners. Its motto was "sweet
 hunters of the night". By October it was "Don't just win, dominate".
 
 The studio drew for others too: overlays for other streamers, and the banner of
-Cosplay Circle, a group on Facebook. It said コスプレを文化に，"make cosplay a
-culture". Ten years later, cosplay became a large part of the studio.
+Cosplay Circle, a group on Facebook. Its words コスプレを文化に mean "make
+cosplay a culture". Ten years later, cosplay became a large part of the studio.
 
 ## 2016: from player to coach
 
 In January 2016 Shikanime analyzed games for Exception Gaming. In February came
 Team Elemento, as its coach, with written guides on what to do before a game and
 during it.
+
+One more team left only its logo, a dark squid on a yellow shield: Team Eppix,
+from 2018 or before.
 
 ## 2019: the turn to code
 

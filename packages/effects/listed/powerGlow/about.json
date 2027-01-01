@@ -7,6 +7,11 @@
     "fr": "Fait briller une couleur : une lame, une gemme, des lentilles ou les lampes d'un costume.",
     "ja": "剣、宝石、カラーコンタクト、衣装のライトなど、選んだ色だけを光らせます。"
   },
+  "guide": {
+    "en": "Choose the color with Hue that glows: 0 is red, 120 green and 240 blue. Hues around it says how much like it a color may be.\nThen raise Strength, and set how far it shines with Size.\nIf skin or clothes glow too, raise From brightness, or give the step a mask.",
+    "fr": "Choisissez la couleur avec Hue that glows : 0 est le rouge, 120 le vert et 240 le bleu. Hues around it dit à quel point une couleur peut s'en écarter.\nMontez ensuite Strength, et réglez la portée avec Size.\nSi la peau ou les vêtements brillent aussi, montez From brightness, ou donnez un masque à l'étape.",
+    "ja": "Hue that glows で光らせる色を選びます。0 は赤、120 は緑、240 は青です。Hues around it は近い色をどこまで含めるかです。\n次に Strength を上げ、Size で光の広がりを決めます。\n肌や服まで光るときは、From brightness を上げるか、ステップにマスクを付けます。"
+  },
   "shown": {
     "strength": 0.9,
     "hue": 10,

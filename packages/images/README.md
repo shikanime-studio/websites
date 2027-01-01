@@ -206,9 +206,11 @@ image alone, and a module this build does not know is skipped, not an error.
 effects. `controls` gives it something to drag, as data that names its
 parameters: a `wheel` for a hue and an amount, a `curve` over the hues, tones or
 saturation, or `points` for a curve over the tones. A control only sets those
-parameters, so sliders, search and assistants know nothing of it. `levelCurveOf`
-and `toneCurveAt` are what a curve does at a place, to plot it. The places of
-`points` make no sense as sliders, and `slidersOf` leaves them out. The `ground`
+parameters, so sliders, search and assistants know nothing of it. A wheel with a
+`place`, and each point with a slider, can be moved among the tones or hues by a
+parameter of its own, and is not there while that is below 0. `levelCurveOf` and
+`toneCurveAt` are what a curve does at a place, to plot it. The places of points
+make no sense as sliders, and `slidersOf` leaves them out. The `ground`
 of either is what to show behind it: the color that each place leads to.
 
 A parameter whose `place` is `folded` is for few photos: it is shown once it is

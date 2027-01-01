@@ -137,7 +137,9 @@ test("an effect is shared, looked at, added by others, and stopped", async ({
       await other
         .getByRole("textbox", { name: "Search the modules" })
         .fill(first);
-      await module(other, first).getByRole("link", { name: first }).click();
+      await module(other, first)
+        .getByRole("link", { name: first, exact: true })
+        .click();
       await expect(other.getByText(`By ${person.name}`)).toBeVisible();
       const added = moduleSwitch(other);
       await added.click();
@@ -298,10 +300,9 @@ test("an effect is given to a friend by its link", async ({
         .getByRole("list", { name: "Reported" })
         .getByRole("listitem")
         .filter({ hasText: reason });
-      await expect(one.getByRole("link", { name: first })).toHaveAttribute(
-        "href",
-        new URL(link).pathname,
-      );
+      await expect(
+        one.getByRole("link", { name: first, exact: true }),
+      ).toHaveAttribute("href", new URL(link).pathname);
       await one.getByRole("button", { name: /^Nothing/ }).click();
       await expect(one).toHaveCount(0);
     });

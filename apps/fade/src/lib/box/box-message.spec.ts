@@ -24,6 +24,13 @@ const lacksNetwork = [
 const needsSomeone = [new Full(), new Denied()];
 
 describe("what sync says", () => {
+  it("leaves to the switch that all is synced", () => {
+    for (const say of says) {
+      expect(boxStatus(Synced, say)).toBeNull();
+      expect(boxStatus({ ...Synced, isSynced: false }, say)).not.toBeNull();
+    }
+  });
+
   it("tells what stopped it before all else", async () => {
     await fc.assert(
       fc.property(
