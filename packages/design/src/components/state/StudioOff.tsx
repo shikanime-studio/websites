@@ -1,13 +1,18 @@
 import type { ReactNode } from "react";
 import type { TroubleWords } from "./TroubleText";
+import { Link } from "@astryxdesign/core/Link";
 import { Popover } from "@astryxdesign/core/Popover";
 import { useId, useRef } from "react";
+import { WarningIcon } from "../icons/WarningIcon";
+import { StudioLeaving } from "../navigation/StudioLeaving";
 import { TroubleText } from "./TroubleText";
 
 /** Why something is off, with a few words that stand beside it. */
 export interface OffReason extends TroubleWords {
   /** Two or three words on why: "Not in this browser". */
   label: string;
+  /** Where it is put right. It stands beside the label, one press away. */
+  link?: TroubleWords["link"];
 }
 
 /** What greys one key or field of Astryx, and tells why. */
@@ -47,7 +52,8 @@ export function StudioOff({
 }
 
 function OffLabel({ id, reason }: { id: string; reason: OffReason }) {
-  const { label, what, help } = reason;
+  const { link, ...said } = reason;
+  const { label, what, help } = said;
   const wordsRef = useRef<HTMLDivElement>(null);
   return (
     <span className="studio-off__label">
@@ -63,14 +69,23 @@ function OffLabel({ id, reason }: { id: string; reason: OffReason }) {
         width="min(20rem, calc(100vw - 2rem))"
         content={
           <div ref={wordsRef} style={{ outline: "none" }} tabIndex={-1}>
-            <TroubleText {...reason} />
+            <TroubleText {...said} />
           </div>
         }
       >
         <button aria-describedby={id} className="studio-off__key" type="button">
-          <span>{label}</span>
+          <span>
+            <WarningIcon />
+            {label}
+          </span>
         </button>
       </Popover>
+      {link ? (
+        <Link color="inherit" hasUnderline href={link.href} size="sm">
+          {link.label}
+          <StudioLeaving to={link.href} />
+        </Link>
+      ) : null}
       {/* Hidden, but still read out for the key that it describes. */}
       <span hidden id={id}>
         {what} {help}

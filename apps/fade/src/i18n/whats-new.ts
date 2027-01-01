@@ -25,6 +25,7 @@ import watermark from "../../guide/images/watermark.webp";
 import boites from "../../whats-new/images/boites.webp";
 import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
 import drawing from "../../whats-new/images/drawing.webp";
+import fileWarnings from "../../whats-new/images/file-warnings.webp";
 import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
@@ -84,6 +85,31 @@ export const changes: readonly Change[] = [
         en: "The Library with two of three photos chosen",
         fr: "La Galerie, avec deux photos choisies sur trois",
         ja: "3 枚のうち 2 枚を選んだライブラリ",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "See at once what needs attention",
+        text: "A photo that is damaged, or that Fade or your browser can't open whole, now has a yellow triangle in the list. Open it and press the triangle at the top to read why. Tools that need a model are gray until you have one, and Set up in the settings leads to the one place for it.",
+      },
+      fr: {
+        title: "Voyez tout de suite ce qui pose problème",
+        text: "Une photo abîmée, ou que Fade ou votre navigateur ne sait pas ouvrir en entier, porte maintenant un triangle jaune dans la liste. Ouvrez-la et appuyez sur le triangle en haut pour savoir pourquoi. Les outils qui ont besoin d'un modèle restent gris tant que vous n'en avez pas, et Configurer dans les paramètres mène au seul endroit où le faire.",
+      },
+      ja: {
+        title: "問題のある写真とツールがすぐ分かる",
+        text: "壊れている写真や、Fade やブラウザーで完全には開けない写真に、一覧で黄色い三角が付きます。写真を開き、上の三角を押すと理由が読めます。モデルが必要なツールは、用意ができるまで灰色で表示され、「設定を開く」から一か所で設定できます。",
+      },
+    },
+    picture: {
+      src: fileWarnings,
+      alt: {
+        en: "Four photos in the Library, two of them with a yellow triangle in the corner",
+        fr: "Quatre photos dans la bibliothèque, dont deux avec un triangle jaune dans le coin",
+        ja: "ライブラリの 4 枚の写真。2 枚の隅に黄色い三角が付いている",
       },
     },
   },

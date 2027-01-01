@@ -37,6 +37,14 @@ const RawTypes: Readonly<Record<string, string>> = {
   rw2: "image/x-panasonic-rw2",
 };
 
+const UnreadTypes = new Set(Object.values(RawTypes));
+
+/** Whether it is a photo of a camera whose files nothing here can read. */
+export const isUnreadRaw = ({
+  mimeType,
+}: Pick<FileItem, "mimeType">): boolean =>
+  mimeType !== undefined && UnreadTypes.has(mimeType);
+
 const byName = (a: FileItem, b: FileItem) => a.name.localeCompare(b.name);
 
 const Extension = /\.[^.]*$/;

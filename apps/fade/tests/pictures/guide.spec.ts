@@ -381,10 +381,12 @@ test("a part to fill", async ({ context, page }) => {
   await openFolder(page, [dancer], "effects");
   await settled(page, dancer.name);
   await addStep(page, "Fill");
+  await page.getByRole("link", { name: "Set up in the settings" }).click();
   const opened = page.waitForEvent("popup");
   await page.getByRole("link", { name: "Sign in with OpenRouter" }).click();
   const other = await opened;
   if (!other.isClosed()) await other.waitForEvent("close");
+  await page.goBack();
   const wanted = page.getByRole("textbox", { name: "What should be there" });
   await wanted.fill("a paper lantern");
   const places = [
@@ -399,7 +401,10 @@ test("a part to fill", async ({ context, page }) => {
     if (at === 0) await page.mouse.down();
   }
   await page.mouse.up();
-  await wanted.scrollIntoViewIfNeeded();
+  await page
+    .locator("form")
+    .getByRole("button", { name: "Fill", exact: true })
+    .scrollIntoViewIfNeeded();
   await rest(page);
   await settled(page, dancer.name);
   await shoot(Guide, page, "fill");

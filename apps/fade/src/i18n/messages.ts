@@ -991,8 +991,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "fill.price": "About {price} each time.",
     "fill.priceUnknown": "OpenRouter says the price after each fill.",
     "fill.cost": "This one cost {price}.",
+    "fill.noModel": "Fill isn't set up yet.",
     "fill.signIn":
-      "The assistant does this with a model at OpenRouter. You pay there with your own account, often one to ten cents each time.",
+      "Sign in to OpenRouter to use a model there. You pay there with your own account, often one to ten cents each time.",
     "fill.noModels": "OpenRouter did not say which models it has.",
     "fill.hurdle.unpainted": "Paint over what to replace first.",
     "fill.hurdle.inverted":
@@ -1202,6 +1203,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "People",
     "hint.people":
       "Finds the people in a photo, for masks of them. It downloads about 32 MB the first time, and photos stay on your device.",
+    "file.camera": "Fade can't read the photos of this camera yet: {name}.",
+    "file.camera.help":
+      "Save it as a JPEG with your camera's own app, and open that.",
+    "file.unreadable": "{name} can't be shown.",
+    "file.unreadable.help":
+      "It is damaged, or of a kind that this browser can't open. A JPEG of it opens everywhere.",
     "raw.damaged": "The sensor data of {name} is damaged.",
     "raw.unknown": "Fade can't read the way {name} stores its sensor data yet.",
     "raw.large": "{name} is too large for this device's graphics.",
@@ -1262,8 +1269,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.close": "Close",
     "ask.undo": "Undo",
     "ask.about": "The assistant runs on this device, and nothing is sent.",
-    "ask.missing":
-      "This browser has no assistant of its own. Chrome on a computer can have one.",
+    "ask.notSetUp": "Not set up",
+    "ask.setUp": "Set up in the settings",
+    "ask.noModel": "The assistant isn't set up yet.",
+    "ask.toSetUp":
+      "Download a model for this browser, or sign in to a provider.",
+    "ask.toSignIn":
+      "This browser has no assistant of its own. Sign in to a provider to use one.",
     "ask.toGet":
       "The assistant has to be downloaded once. It takes several gigabytes, and Chrome wants 22 GB of free space for it.",
     "ask.get": "Download the model",
@@ -2368,8 +2380,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "fill.price": "Environ {price} à chaque fois.",
     "fill.priceUnknown": "OpenRouter donne le prix après chaque remplissage.",
     "fill.cost": "Celui-ci a coûté {price}.",
+    "fill.noModel": "Remplir n'est pas encore configuré.",
     "fill.signIn":
-      "L'assistant s'en charge avec un modèle chez OpenRouter. Vous le payez là-bas avec votre propre compte, souvent entre un et dix centimes à chaque fois.",
+      "Connectez-vous à OpenRouter pour y utiliser un modèle. Vous le payez là-bas avec votre propre compte, souvent entre un et dix centimes à chaque fois.",
     "fill.noModels": "OpenRouter n'a pas dit quels modèles il propose.",
     "fill.hurdle.unpainted": "Peignez d'abord sur ce qu'il faut remplacer.",
     "fill.hurdle.inverted":
@@ -2581,6 +2594,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "Personnes",
     "hint.people":
       "Trouve les personnes d'une photo, pour les masquer. Environ 32 Mo sont téléchargés la première fois, et les photos restent sur votre appareil.",
+    "file.camera":
+      "Fade ne sait pas encore lire les photos de cet appareil : {name}.",
+    "file.camera.help":
+      "Enregistrez-la en JPEG dans l'application de votre appareil photo, puis ouvrez ce fichier.",
+    "file.unreadable": "{name} ne peut pas être affiché.",
+    "file.unreadable.help":
+      "Le fichier est abîmé, ou d'un type que ce navigateur ne sait pas ouvrir. En JPEG, il s'ouvre partout.",
     "raw.damaged": "Les données du capteur de {name} sont abîmées.",
     "raw.unknown":
       "Fade ne sait pas encore lire les données du capteur de {name}.",
@@ -2646,8 +2666,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.undo": "Annuler",
     "ask.about":
       "L'assistant fonctionne sur cet appareil, et rien n'est envoyé.",
-    "ask.missing":
-      "Ce navigateur n'a pas d'assistant. Chrome sur ordinateur peut en avoir un.",
+    "ask.notSetUp": "À configurer",
+    "ask.setUp": "Configurer dans les paramètres",
+    "ask.noModel": "L'assistant n'est pas encore configuré.",
+    "ask.toSetUp":
+      "Téléchargez un modèle pour ce navigateur, ou connectez-vous à un fournisseur.",
+    "ask.toSignIn":
+      "Ce navigateur n'a pas d'assistant. Connectez-vous à un fournisseur pour en utiliser un.",
     "ask.toGet":
       "L'assistant doit être téléchargé une fois. Il fait plusieurs gigaoctets, et Chrome a besoin de 22 Go d'espace libre.",
     "ask.get": "Télécharger le modèle",
@@ -3720,8 +3745,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "fill.price": "1 回およそ {price} です。",
     "fill.priceUnknown": "料金は塗りつぶすたびに OpenRouter から知らされます。",
     "fill.cost": "今回の料金は {price} でした。",
+    "fill.noModel": "「塗りつぶす」はまだ設定されていません。",
     "fill.signIn":
-      "アシスタントが OpenRouter のモデルで作ります。料金はご自分のアカウントでそちらに支払い、1 回 1 〜 10 セントほどです。",
+      "OpenRouter にログインすると、そこのモデルを使えます。料金はご自分のアカウントでそちらに支払い、1 回 1 〜 10 セントほどです。",
     "fill.noModels": "OpenRouter からモデルの一覧を取得できませんでした。",
     "fill.hurdle.unpainted": "先に、置き換える部分を塗ってください。",
     "fill.hurdle.inverted":
@@ -3932,6 +3958,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "人物",
     "hint.people":
       "写真の中の人物を見つけて、マスクにします。初回のみ約 32MB をダウンロードします。写真は端末の外に出ません。",
+    "file.camera": "このカメラの写真はまだ読み込めません：{name}",
+    "file.camera.help":
+      "カメラのアプリで JPEG として保存し、それを開いてください。",
+    "file.unreadable": "{name}を表示できません。",
+    "file.unreadable.help":
+      "壊れているか、このブラウザーでは開けない形式です。JPEG にすると、どこでも開けます。",
     "raw.damaged": "{name}のセンサーデータが壊れています。",
     "raw.unknown": "{name}のセンサーデータの形式は、まだ読み込めません。",
     "raw.large": "{name}は、この端末のグラフィックスには大きすぎます。",
@@ -3993,8 +4025,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.close": "閉じる",
     "ask.undo": "元に戻す",
     "ask.about": "アシスタントはこの端末で動き、何も送信されません。",
-    "ask.missing":
-      "このブラウザーにはアシスタントがありません。パソコンの Chrome なら使えることがあります。",
+    "ask.notSetUp": "未設定",
+    "ask.setUp": "設定を開く",
+    "ask.noModel": "アシスタントはまだ設定されていません。",
+    "ask.toSetUp":
+      "このブラウザー用のモデルをダウンロードするか、プロバイダーにログインしてください。",
+    "ask.toSignIn":
+      "このブラウザーにはアシスタントがありません。使うにはプロバイダーにログインしてください。",
     "ask.toGet":
       "アシスタントを一度だけダウンロードします。数 GB あり、Chrome は 22 GB の空き容量を必要とします。",
     "ask.get": "モデルをダウンロード",
