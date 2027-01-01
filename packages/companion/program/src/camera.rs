@@ -106,8 +106,16 @@ impl Session<'_> {
 
     /// Looks for cameras, again and again, and passes on each new one.
     async fn look(&self, find: UnboundedSender<Camera>) -> Result<(), Ended> {
+        let mut is_told = false;
         loop {
-            let plugged_in = find_cameras(self.policy).await?;
+            // None can be there on a computer that has no USB at all.
+            let plugged_in = find_cameras(self.policy).await.unwrap_or_else(|error| {
+                if !is_told {
+                    eprintln!("No camera can be found: {error}");
+                }
+                is_told = true;
+                Vec::new()
+            });
             for camera in self.note(|cameras| cameras.see(plugged_in)).await? {
                 let _ = find.send(camera);
             }

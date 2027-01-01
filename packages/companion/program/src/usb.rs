@@ -6,7 +6,7 @@ use crate::policy::CameraPolicy;
 use crate::stand_in::{self, StandIn};
 use mtp_rs::ptp::{PtpError, PtpSession};
 use mtp_rs::transport::{NusbTransport, Transport};
-use nusb::{DeviceInfo, ErrorKind};
+use nusb::DeviceInfo;
 use std::io;
 use std::sync::Arc;
 
@@ -37,12 +37,8 @@ pub async fn find_cameras(policy: &CameraPolicy) -> io::Result<Vec<Camera>> {
         // It keeps each camera for itself, so none could be opened.
         return Ok(Vec::new());
     }
-    match nusb::list_devices().await {
-        Ok(devices) => Ok(devices.filter_map(|device| camera_of(&device)).collect()),
-        // This computer has no USB at all, as in a container.
-        Err(error) if error.kind() == ErrorKind::NotFound => Ok(Vec::new()),
-        Err(error) => Err(error.into()),
-    }
+    let devices = nusb::list_devices().await?;
+    Ok(devices.filter_map(|device| camera_of(&device)).collect())
 }
 
 /// A Mac gives every camera to a program of its own, which starts again by
