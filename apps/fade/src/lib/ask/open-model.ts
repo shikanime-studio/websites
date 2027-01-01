@@ -19,7 +19,8 @@ export const spawn = () =>
     type: "module",
   });
 
-const nobody = new Model.ModelFailed({
+/** How an ask ends when nothing that is on has who was to answer. */
+export const nobody = new Model.ModelFailed({
   ...{ reason: "missing", message: "Nothing that is on can answer" },
 });
 

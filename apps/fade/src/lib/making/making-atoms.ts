@@ -17,6 +17,7 @@ import {
   openModel,
   spawn,
 } from "../ask/open-model";
+import { whileOn } from "../ask/switched-off";
 import { ownEffectsAtom } from "../effects/own-effect-atoms";
 import { idIn, withFreeId, withId } from "../effects/own-effects";
 import { readSource, tryDrawing } from "../effects/try-effect";
@@ -155,12 +156,14 @@ export const askChangeAtom = family((module: string) =>
       let unmade: Unmade = { isCutShort: false, said: "" };
       let words: ReturnType<typeof withWords> | undefined;
 
+      const answerer = registry.get(answererAtom(language));
+
       show({ ...before, now: Now.Working() });
       yield* converse(
         start,
         change,
         {
-          answerer: registry.get(answererAtom(language)),
+          answerer,
           modules: registry.get(answeringAtom),
           secret: registry.get(localKeyAtom),
         },
@@ -173,6 +176,7 @@ export const askChangeAtom = family((module: string) =>
           }
         },
       ).pipe(
+        whileOn(registry, answerer),
         Effect.flatMap(Effect.transposeOption),
         Effect.onExit((exit) =>
           Effect.sync(() => {

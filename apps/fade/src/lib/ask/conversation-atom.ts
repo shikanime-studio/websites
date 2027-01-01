@@ -112,7 +112,7 @@ export const conversationAtom = family((language: Language) =>
         tools: [...tools, ...(skills.length > 0 ? [Skill.tool(skills)] : [])],
         ...(provider && { spawn, mostRounds }),
       });
-      return { ask, modules, id: crypto.randomUUID() };
+      return { ask, modules, answerer, id: crypto.randomUUID() };
     }),
   ),
 );
