@@ -58,6 +58,31 @@ import workspaces from "../../whats-new/images/workspaces.webp";
 export const changes: readonly Change[] = [
   {
     doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Keep several projects open, each in its workspace",
+        text: "Each project that you open keeps its photo and its panels. Press Workspaces in the header to see all of them, or to open the same photos again with other panels. Hold Alt and press L to go from one to the next, and let go to take it. One can have a window of its own, for a second screen. On a phone, they are over your projects. Layouts that you saved are there too.",
+      },
+      fr: {
+        title: "Gardez plusieurs projets ouverts, chacun dans son espace",
+        text: "Chaque projet ouvert garde sa photo et ses panneaux. Appuyez sur Espaces de travail dans l'en-tête pour les voir tous, ou pour ouvrir les mêmes photos avec d'autres panneaux. Maintenez Alt et appuyez sur L pour passer de l'un à l'autre, puis relâchez. L'un d'eux peut avoir sa propre fenêtre, pour un second écran. Sur un téléphone, ils sont au-dessus de vos projets. Vos dispositions enregistrées y sont aussi.",
+      },
+      ja: {
+        title: "複数のプロジェクトを、それぞれのワークスペースで",
+        text: "開いたプロジェクトごとに、写真とパネルの配置が残ります。ヘッダーの「ワークスペース」を押すと一覧が開き、同じ写真を別のパネル配置で開くこともできます。Alt を押したまま L を押すと順に移り、離すと決定します。2 台目の画面用に、別ウィンドウで開くこともできます。スマートフォンではプロジェクトの上に並びます。保存したレイアウトもそこにあります。",
+      },
+    },
+    picture: {
+      src: workspaces,
+      alt: {
+        en: "Three workspaces as small pictures with their photos, and under them the other panels to start with",
+        fr: "Trois espaces de travail en petites images avec leurs photos, et dessous les autres panneaux pour commencer",
+        ja: "写真入りの小さな図で並ぶ 3 つのワークスペースと、その下の別のパネル配置",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
     picture: {
       src: editing,
       alt: {
@@ -506,31 +531,6 @@ export const changes: readonly Change[] = [
         en: "One photo open over the row of the others, beside the tools, with the export open under them",
         fr: "Une photo ouverte au-dessus de la rangée des autres, à côté des outils, avec l'export ouvert en dessous",
         ja: "ほかの写真の列の上に開いた 1 枚の写真と、その横のツール、その下に開いた書き出し",
-      },
-    },
-  },
-  {
-    doneOn: "2027-01-01",
-    words: {
-      en: {
-        title: "Keep several projects open, each in its workspace",
-        text: "Each project that you open keeps its photo and its panels. Press Workspaces in the header to see all of them, or to open the same photos again with other panels. Hold Alt and press L to go from one to the next, and let go to take it. Layouts that you saved are there too.",
-      },
-      fr: {
-        title: "Gardez plusieurs projets ouverts, chacun dans son espace",
-        text: "Chaque projet ouvert garde sa photo et ses panneaux. Appuyez sur Espaces de travail dans l'en-tête pour les voir tous, ou pour ouvrir les mêmes photos avec d'autres panneaux. Maintenez Alt et appuyez sur L pour passer de l'un à l'autre, puis relâchez. Vos dispositions enregistrées y sont aussi.",
-      },
-      ja: {
-        title: "複数のプロジェクトを、それぞれのワークスペースで",
-        text: "開いたプロジェクトごとに、写真とパネルの配置が残ります。ヘッダーの「ワークスペース」を押すと一覧が開き、同じ写真を別のパネル配置で開くこともできます。Alt を押したまま L を押すと順に移り、離すと決定します。保存したレイアウトもそこにあります。",
-      },
-    },
-    picture: {
-      src: workspaces,
-      alt: {
-        en: "Three workspaces as small pictures with their photos, and under them the other panels to start with",
-        fr: "Trois espaces de travail en petites images avec leurs photos, et dessous les autres panneaux pour commencer",
-        ja: "写真入りの小さな図で並ぶ 3 つのワークスペースと、その下の別のパネル配置",
       },
     },
   },

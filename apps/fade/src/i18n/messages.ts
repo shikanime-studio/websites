@@ -1147,6 +1147,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "panel.move.top": "Move {panel} to the top",
     "tool.groups": "Groups of tools",
     "desk.empty": "Open a project",
+    "desk.open": "Open",
+    "desk.moveOut": "Open {name} in its own window",
+    "desk.blocked":
+      "The browser kept the window closed. Allow pop-ups for Fade, and try again.",
     "desk.again": "Same photos, other panels",
     "desk.all": "All workspaces",
     "desk.go": "Go to {name}",
@@ -2686,6 +2690,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "panel.move.top": "Déplacer le panneau {panel} en haut",
     "tool.groups": "Groupes d'outils",
     "desk.empty": "Ouvrir un projet",
+    "desk.open": "Ouverts",
+    "desk.moveOut": "Ouvrir {name} dans sa propre fenêtre",
+    "desk.blocked":
+      "Le navigateur a bloqué la fenêtre. Autorisez les fenêtres surgissantes pour Fade, puis réessayez.",
     "desk.again": "Mêmes photos, autres panneaux",
     "desk.all": "Tous les espaces de travail",
     "desk.go": "Aller à {name}",
@@ -4203,6 +4211,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "panel.move.top": "{panel}を上へ移動",
     "tool.groups": "ツールのグループ",
     "desk.empty": "プロジェクトを開く",
+    "desk.open": "開いているもの",
+    "desk.moveOut": "「{name}」を別ウィンドウで開く",
+    "desk.blocked":
+      "ブラウザがウィンドウを開きませんでした。Fade のポップアップを許可して、もう一度お試しください。",
     "desk.again": "同じ写真、別のパネル配置",
     "desk.all": "すべてのワークスペース",
     "desk.go": "「{name}」へ移動",

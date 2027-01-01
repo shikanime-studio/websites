@@ -1,7 +1,7 @@
 import type { Desk } from "../../lib/desks/desk";
 import type { Start } from "../../lib/workspace/layout-atoms";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { use } from "react";
 import { useWords } from "../../i18n/messages";
@@ -22,7 +22,7 @@ export interface NamedDesk {
  * The workspaces whose project is still there. Until someone gives one a name,
  * it has that of its project, and of the work that it was started for.
  */
-function useNamed(): (desks: readonly Desk[]) => readonly NamedDesk[] {
+function useNamed() {
   const t = useWords();
   const startOf = ({ start }: Desk): readonly string[] => {
     const title = start === undefined ? undefined : titleOfStart(start);
@@ -33,14 +33,20 @@ function useNamed(): (desks: readonly Desk[]) => readonly NamedDesk[] {
   const names = new Map(
     AsyncResult.getOrElse(projects, () => []).map(({ id, name }) => [id, name]),
   );
-  return (desks) =>
+  const named = (desks: readonly Desk[]): readonly NamedDesk[] =>
     desks.flatMap((desk) => {
       const project = names.get(desk.project);
       return project === undefined
         ? []
         : [{ desk, name: desk.name ?? [project, ...startOf(desk)].join(", ") }];
     });
+  return { named, isWaiting: AsyncResult.isInitial(projects) };
 }
+
+const addressOf = ({ id, project, at }: Desk) => ({
+  ...{ to: "/project/{-$project}", params: { project } } as const,
+  search: { ...at, desk: id },
+});
 
 /** The workspaces, and what can be done with them. */
 export function useDesks() {
@@ -49,17 +55,17 @@ export function useDesks() {
   const change = useAtomSet(desksAtom);
   const filter = useAtomSet(filterAtom);
   const registry = use(RegistryContext);
+  const router = useRouter();
   const navigate = useNavigate();
-  const named = useNamed();
+  const { named, isWaiting } = useNamed();
 
-  const go = ({ id, project, at }: Desk) => {
+  /** The projects have none in sight, though the last one is still open. */
+  const isInSight = ({ id }: Desk) =>
+    id === current?.id && router.latestLocation.pathname !== "/";
+  const go = (desk: Desk) => {
     // The address leaves out a filter that is empty, and would keep this one.
-    filter(filterIn(at.only ?? ""));
-    void navigate({
-      to: "/project/{-$project}",
-      params: { project },
-      search: { ...at, desk: id },
-    });
+    filter(filterIn(desk.at.only ?? ""));
+    void navigate(addressOf(desk));
   };
   /** Another one of what is on screen, with other tiles. */
   const start = (place: string, { id, grid }: Start) => {
@@ -67,19 +73,31 @@ export function useDesks() {
     const started = registry.get(currentDeskAtom);
     if (started) go(started);
   };
-  /** From the one in sight it goes to the one before, or to the projects. */
-  const close = ({ id }: Desk) => {
-    change({ _tag: "close", id });
-    if (id !== current?.id) return;
-    const [next] = named(lastUsedFirst(registry.get(desksAtom)));
+  /** To the one before, or to the projects without any. */
+  const goBack = (from: Desk) => {
+    const [next] = named(lastUsedFirst(registry.get(desksAtom))).filter(
+      ({ desk }) => desk.id !== from.id,
+    );
     if (next) go(next.desk);
     else void navigate({ to: "/" });
+  };
+  const close = (desk: Desk) => {
+    change({ _tag: "close", id: desk.id });
+    // The projects stay where they are, whatever is closed there.
+    if (isInSight(desk)) goBack(desk);
+  };
+  /** In a window of its own, and no longer in this one. */
+  const moveOut = (desk: Desk) => {
+    const { href } = router.buildLocation(addressOf(desk));
+    if (!window.open(href, "_blank", "popup")) return false;
+    if (isInSight(desk)) goBack(desk);
+    return true;
   };
   const rename = ({ id }: Desk, name: string) =>
     change({ _tag: "rename", id, name });
 
   return {
-    ...{ current, go, start, close, rename },
+    ...{ current, isWaiting, go, start, close, moveOut, rename },
     all: named(inOrder(desks)),
     lastUsed: named(lastUsedFirst(desks)),
   };

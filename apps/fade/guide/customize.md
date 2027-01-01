@@ -64,6 +64,8 @@ Press **Workspaces** in the header to see all of them as pictures:
   **Fade's own** has the panels where they started. Only those your window has
   room for are there, with the layouts that you saved before.
 - **Name one:** press its name twice. Until then it is called after its project.
+- **Move one to a window of its own**, for a second screen: press the small
+  window under it. What you edit in one window shows in the other.
 - **Close one:** press the **×** under it. The photos and edits stay. With more
   than twelve, the one you used the longest time ago closes by itself, unless it
   has a name of yours.
@@ -72,6 +74,8 @@ To go from one to another without the window, hold `Alt` and press `L`, as you
 would go through open windows with `Alt`+`Tab`. Each press steps to the next one,
 and letting go of `Alt` takes it. One press goes back to the workspace you used
 before. `Escape` leaves everything as it is.
+
+On a phone, what is open is in a row over your projects.
 
 ## Group the tools your way
 

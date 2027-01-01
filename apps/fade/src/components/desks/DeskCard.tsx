@@ -5,7 +5,7 @@ import {
   StudioEditableText,
   StudioIconButton,
 } from "@shikanime-studio/design";
-import { AppWindow, Pencil, X } from "lucide-react";
+import { AppWindow, Pencil, PictureInPicture2, X } from "lucide-react";
 import { useState } from "react";
 import { useTilesOf } from "../../hooks/desks/useTilesOf";
 import { useWords } from "../../i18n/messages";
@@ -17,6 +17,7 @@ interface DeskCardProps extends NamedDesk {
   isCurrent: boolean;
   onChoose: () => void;
   onClose: () => void;
+  onMoveOut: () => void;
   onRename: (to: string) => void;
 }
 
@@ -30,6 +31,10 @@ export function DeskCard(props: DeskCardProps) {
   const items = [
     { label: t("desk.go", { name }), icon: AppWindow, run: onChoose },
     { label: t("desk.rename", { name }), icon: Pencil, run: rename },
+    {
+      ...{ label: t("desk.moveOut", { name }), icon: PictureInPicture2 },
+      run: props.onMoveOut,
+    },
     { label: t("desk.close", { name }), icon: X, run: onClose },
   ];
   return (
@@ -58,6 +63,7 @@ function NameBar({
   isEditing,
   setIsEditing,
   onClose,
+  onMoveOut,
   onRename,
 }: DeskCardProps & {
   isEditing: boolean;
@@ -75,6 +81,13 @@ function NameBar({
           onKeep={onRename}
         />
       </div>
+      <StudioIconButton
+        icon={<PictureInPicture2 className="h-4 w-4" />}
+        label={t("desk.moveOut", { name })}
+        size="sm"
+        variant="ghost"
+        onClick={onMoveOut}
+      />
       <StudioIconButton
         icon={<X className="h-4 w-4" />}
         label={t("desk.close", { name })}

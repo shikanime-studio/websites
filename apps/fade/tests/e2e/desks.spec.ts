@@ -7,6 +7,7 @@ import {
   enter,
   fixture,
   openFolder,
+  openPhoto,
   photo,
   press,
   search,
@@ -48,9 +49,10 @@ const InFront = {
   Export: ["Export"],
 } as const satisfies Record<string, readonly string[]>;
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, hasTouch }) => {
   await openFolder(page, names.map(fixture));
-  await enter(page, "Color");
+  // A phone opens its tools from a row under the photo.
+  await (hasTouch ? openPhoto(page) : enter(page, "Color"));
   await expect(photo(page, first)).toBeVisible();
 });
 
@@ -179,4 +181,46 @@ test("one starts with the tiles for some kind of work", async ({ page }) => {
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(844);
   expect(box.y + box.height).toBeLessThanOrEqual(390);
+});
+
+test("one moves to a window of its own, and the other stays here", async ({
+  page,
+}) => {
+  await startWorkspace(page, "Color");
+  await openAll(page);
+  const opening = page.waitForEvent("popup");
+  await windowOf(page)
+    .getByRole("button", { name: /^Open .*, Color in its own window$/ })
+    .click();
+  const other = await opening;
+  await expect(photo(other, first)).toBeVisible();
+  await expect(panel(other, "Vectorscope")).toBeVisible();
+  await expect(panel(page, "Vectorscope")).toHaveCount(0);
+
+  // Each goes on by itself, and edits show in both.
+  await select(other, second);
+  await press(other, "Exposure", "ArrowRight", 2);
+  await expect(photo(page, first)).toBeVisible();
+  await select(page, second);
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    "0.1",
+  );
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 360, height: 740 }, hasTouch: true });
+
+  test("what is open is a tap away from the projects", async ({ page }) => {
+    await toProjects(page);
+    const open = page.getByRole("region", { name: "Open", exact: true });
+    await expect(open.getByRole("listitem")).toHaveCount(1);
+    await open.getByRole("button", { name: /^Go to / }).tap();
+    await expect(photo(page, first)).toBeVisible();
+
+    await toProjects(page);
+    await open.getByRole("button", { name: /^Close / }).tap();
+    await expect(open).toHaveCount(0);
+    await expect(page).toHaveURL(/\/$/);
+  });
 });

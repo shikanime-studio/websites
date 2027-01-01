@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { Text } from "@astryxdesign/core/Text";
+import { useToast } from "@astryxdesign/core/Toast";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useDesks } from "../../hooks/desks/useDesks";
@@ -17,7 +18,8 @@ interface DesksProps {
 /** What is open, and under it the ways to open the same photos once more. */
 export function Desks({ onChoose }: DesksProps) {
   const t = useWords();
-  const { all, current, go, close, rename } = useDesks();
+  const { all, current, go, close, moveOut, rename } = useDesks();
+  const toast = useToast();
   return (
     <div className="flex flex-col gap-4">
       <Cards label={t("workspaces")}>
@@ -31,6 +33,10 @@ export function Desks({ onChoose }: DesksProps) {
               if (desk.id !== current?.id) go(desk);
             }}
             onClose={() => close(desk)}
+            onMoveOut={() => {
+              if (moveOut(desk)) onChoose();
+              else toast({ body: t("desk.blocked"), type: "error" });
+            }}
             onRename={(to) => rename(desk, to)}
           />
         ))}
