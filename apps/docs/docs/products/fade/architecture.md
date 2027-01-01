@@ -1389,11 +1389,13 @@ other app reaches projects.
   on. Each synced effect, preset, action and module with a panel is a file in
   `Fade/Plugins`, and arrives on each device where they are signed in and let Fade
   into Boites. `src/lib/kept` compares them in rounds: after a change, when the
-  network is back, and every five minutes while Fade is on screen. Each device
-  remembers, by person, which modules are synced and what both sides had last,
-  and `verdictOn` tells from that what to do. So nothing is written over what this
-  device has not seen, a module that is only here is left alone whatever is in
-  Boites, and what one person syncs never goes to another in the same browser.
+  network is back, and every five minutes while Fade is on screen. For who syncs
+  no module on a device, Boites is asked only while they are on **Modules**, which
+  is how a new device finds what the others synced. Each device remembers, by
+  person, which modules are synced and what both sides had last, and `verdictOn`
+  tells from that what to do. So nothing is written over what this device has not
+  seen, a module that is only here is left alone whatever is in Boites, and what
+  one person syncs never goes to another in the same browser.
 - **Deleting a synced module deletes it everywhere, and no longer syncing it
   deletes nothing.** Its file then only says which of the two it was, without the
   code, so that a device which was away hears of it. After the second, each device
