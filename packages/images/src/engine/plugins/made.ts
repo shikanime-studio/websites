@@ -6,8 +6,10 @@ import colorToneMade from "../made/color-tone.json" with { type: "json" };
 import colorMade from "../made/color.json" with { type: "json" };
 import grainMade from "../made/grain.json" with { type: "json" };
 import lightMade from "../made/light.json" with { type: "json" };
+import makeupMade from "../made/makeup.json" with { type: "json" };
 import mixerMade from "../made/mixer.json" with { type: "json" };
 import noiseMade from "../made/noise.json" with { type: "json" };
+import recolorMade from "../made/recolor.json" with { type: "json" };
 import saturationMade from "../made/saturation.json" with { type: "json" };
 import sharpenMade from "../made/sharpen.json" with { type: "json" };
 import vignetteMade from "../made/vignette.json" with { type: "json" };
@@ -32,6 +34,8 @@ export const mixer = toColorPlugin(madeFrom(mixerMade));
 export const saturation = toColorPlugin(madeFrom(saturationMade));
 export const vignette = toColorPlugin(madeFrom(vignetteMade));
 export const whiten = toColorPlugin(madeFrom(whitenMade));
+export const recolor = toColorPlugin(madeFrom(recolorMade));
+export const makeup = toColorPlugin(madeFrom(makeupMade));
 
 // Each drawn by itself, as they look at what is around a pixel.
 export const noise = toRenderPlugin(madeFrom(noiseMade));

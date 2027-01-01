@@ -113,7 +113,8 @@ export default PhotoEffect.makeColor({
   go. One that someone added is drawn by itself for now.
 - `Color` has what is often done with one: its hue turned, or a tint.
 
-A slider can have a `track`, which is the colors that it leads to. `controls`
+A slider can have a `track`, which is the colors that it leads to: a list, or the
+slider whose hue it has more of (`hueOf`) or a darker shade of (`darkerOf`). `controls`
 can name a wheel that sets a hue and its strength at once, and with `apart` each
 slider can be an edit of its own.
 
