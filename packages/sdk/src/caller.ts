@@ -2,7 +2,13 @@ import type { AssistantApp } from "./assistants";
 import type { Access, OwnAccess } from "./scopes";
 import type { TokenKeys } from "./signed-token";
 import { Effect, Option, Schema } from "effect";
-import { assistantAddress, assistantScopes } from "./assistants";
+import {
+  assistantAddress,
+  assistantScopes,
+  programsAddress,
+  programsClient,
+  programsScope,
+} from "./assistants";
 import { accessScopes, ownScopes } from "./scopes";
 import { readSigned } from "./signed-token";
 
@@ -95,9 +101,20 @@ export const callersOf = ({
     );
 };
 
+/** Finds whose program asks, with the one token that it has for every app. */
+export const programsOf = (tokens: Omit<Tokens, "site">) => {
+  const site = programsAddress(tokens.accountsSite);
+  const read = signedFor({ ...tokens, site }, programsScope);
+  return (headers: Headers) =>
+    Effect.map(read(headers), (caller) =>
+      caller?.app === programsClient ? caller : null,
+    );
+};
+
 /**
  * Finds the assistant that asks for what it is allowed in an app, and for whom.
- * Its token names the address for assistants, and not the app itself.
+ * Its token names the address for assistants, and not the app itself. One on the
+ * computer of the user asks through a program of the studio there.
  */
 export const assistantsOf = ({
   app,
@@ -108,10 +125,11 @@ export const assistantsOf = ({
     { ...tokens, site: assistantAddress(site) },
     assistantScopes[app],
   );
-  return (headers: Headers) =>
-    Effect.map(read(headers), (caller) =>
-      caller && !isOwn(caller) ? caller : null,
-    );
+  const readProgram = programsOf(tokens);
+  return Effect.fnUntraced(function* (headers: Headers) {
+    const caller = yield* read(headers);
+    return caller && !isOwn(caller) ? caller : yield* readProgram(headers);
+  });
 };
 
 /** What finds who asks a server, from the headers of a request. */

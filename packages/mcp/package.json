@@ -11,8 +11,10 @@
     "./fade": "./src/apps/fade.ts",
     "./fade-commands": "./src/apps/fade-commands.json",
     "./input-schema": "./src/input-schema.ts",
+    "./local-key": "./src/local-key.ts",
     "./messages": "./src/messages.ts",
     "./once": "./src/once.ts",
+    "./policy": "./src/lib/policy.ts",
     "./reiya": "./src/apps/reiya.ts",
     "./room": "./src/room.ts",
     "./sorties": "./src/apps/sorties.ts",
@@ -29,6 +31,7 @@
   },
   "dependencies": {
     "@effect/platform-node": "catalog:runtime",
+    "@shikanime-studio/accounts-sdk": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
     "effect": "catalog:runtime"

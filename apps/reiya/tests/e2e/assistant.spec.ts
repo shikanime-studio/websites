@@ -1,10 +1,7 @@
 import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
 import { expect, test } from "@playwright/test";
 import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
-import {
-  codeIn,
-  startAssistant,
-} from "@shikanime-studio/mcp/testings/assistant";
+import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
 import { Schema } from "effect";
 
 /** An assistant that looks things up in Reiya, for anybody. */
@@ -31,7 +28,7 @@ test("an assistant finds a convention, and what is sold there", async ({
   const away = await assistant.call("list_conventions");
   expect(away.isError).toBe(true);
   // There is nothing to edit, so there is nothing to choose.
-  await connectAssistant(page, codeIn(away));
+  await connectAssistant(page, assistant);
 
   const all = await assistant.call("list_conventions");
   const { conventions, total } = readConventions(all.structuredContent);

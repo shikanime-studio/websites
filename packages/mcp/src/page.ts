@@ -3,12 +3,7 @@ import type { Answer, ToBridge, ToldTool, ToPage } from "./messages";
 import type { Talk } from "./talk";
 import { Effect, Schema, Stream } from "effect";
 import { makeWebSocket } from "effect/socket/Socket";
-import {
-  ToBridgeSchema,
-  ToldVersion,
-  ToPageSchema,
-  WireVersion,
-} from "./messages";
+import { ToBridgeSchema, ToPageSchema, WireVersion } from "./messages";
 import { isProven, makeNonce, prove } from "./pairing";
 import { talk } from "./talk";
 
@@ -16,7 +11,7 @@ import { talk } from "./talk";
 
 /** Why a bridge that was reached does not go on with this page. */
 export class TurnedAway extends Schema.TaggedError<TurnedAway>()("TurnedAway", {
-  reason: Schema.Literals(["wrongCode", "otherVersion", "replaced"]),
+  reason: Schema.Literals(["otherPerson", "otherVersion", "replaced"]),
 }) {}
 
 export interface Request {
@@ -39,7 +34,8 @@ export interface Serving<R> {
 
 export interface PageOptions<R> extends Serving<R> {
   readonly port: number;
-  readonly code: string;
+  /** What only the programs and tabs of one person know. */
+  readonly key: string;
 }
 
 type WithBridge = Talk<ToPage, ToBridge>;
@@ -80,7 +76,7 @@ const answerCalls = Effect.fnUntraced(function* <R, E>(
 /** Answer what one bridge asks, for as long as it is there. */
 export const servePage = Effect.fnUntraced(function* <R>({
   port,
-  code,
+  key,
   ...serving
 }: PageOptions<R>) {
   const socket = yield* makeWebSocket(`ws://127.0.0.1:${port}`);
@@ -88,23 +84,22 @@ export const servePage = Effect.fnUntraced(function* <R>({
   const { receive, send } = connection;
 
   const hello = yield* receive;
-  if (hello._tag !== "hello" || hello.version > WireVersion) {
+  if (hello._tag !== "hello" || hello.version !== WireVersion) {
     return yield* new TurnedAway({ reason: "otherVersion" });
   }
   const nonces = { bridge: hello.nonce, page: yield* makeNonce };
-  const proof = yield* prove(code, "page", nonces);
+  const proof = yield* prove(key, "page", nonces);
   yield* send({ _tag: "prove", nonce: nonces.page, proof });
   const welcome = yield* receive;
   if (
     welcome._tag !== "welcome" ||
-    !(yield* isProven(code, "bridge", nonces, welcome.proof))
+    !(yield* isProven(key, "bridge", nonces, welcome.proof))
   ) {
-    return yield* new TurnedAway({ reason: "wrongCode" });
+    return yield* new TurnedAway({ reason: "otherPerson" });
   }
 
   yield* serving.onOpen;
-  // An older bridge would not understand, and goes on with what it knows.
-  if (hello.version >= ToldVersion) yield* tellTools(connection, serving);
+  yield* tellTools(connection, serving);
   return yield* answerCalls(receive, connection, serving);
 }, Effect.scoped);
 
@@ -119,7 +114,7 @@ export interface RoomPageOptions<R> extends Serving<R> {
 
 /**
  * Answer what comes through the room of the app, for as long as it is there.
- * The app knows who asks for the room by their sign-in, so no code is needed.
+ * The app knows who asks for the room by their sign-in, so no key is needed.
  */
 export const serveRoom = Effect.fnUntraced(function* <R>({
   url,

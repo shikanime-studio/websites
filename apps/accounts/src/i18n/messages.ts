@@ -200,6 +200,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "consent.allow": "Allow",
     "consent.deny": "Not now",
     "consent.back": "Your answer goes to {place}.",
+    "consent.programs": "Studio on your computer",
     "consent.backHere":
       "Your answer goes to a program on this device. Allow it only if you just started it yourself.",
     "consent.footnote": "You can remove access anytime.",
@@ -220,6 +221,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.sorties.plan": "Plan sorties in your name",
     "scope.links.sorties.show": "Show your sorties on your Links page",
     "scope.boites.files": "Keep your files, and open them",
+    "scope.accounts.local":
+      "Use the apps that you have open, from your computer",
     "scope.accounts.assistant": "Use Accounts as you, while you have it open",
     "scope.boites.assistant": "Use Boites as you, while you have it open",
     "scope.fade.assistant": "Use Fade as you, while you have it open",
@@ -436,6 +439,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "consent.allow": "Autoriser",
     "consent.deny": "Pas maintenant",
     "consent.back": "Votre réponse va à {place}.",
+    "consent.programs": "Studio sur votre ordinateur",
     "consent.backHere":
       "Votre réponse va à un programme sur cet appareil. N'autorisez que si vous venez de le lancer vous-même.",
     "consent.footnote": "Vous pouvez retirer l'accès à tout moment.",
@@ -456,6 +460,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.sorties.plan": "Organiser des sorties en votre nom",
     "scope.links.sorties.show": "Montrer vos sorties sur votre page Links",
     "scope.boites.files": "Conserver vos fichiers et les ouvrir",
+    "scope.accounts.local":
+      "Utiliser les apps que vous avez ouvertes, depuis votre ordinateur",
     "scope.accounts.assistant":
       "Utiliser Accounts en votre nom, tant que vous l'avez ouvert",
     "scope.boites.assistant":
@@ -673,6 +679,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "consent.allow": "許可する",
     "consent.deny": "今はしない",
     "consent.back": "回答は {place} に送られます。",
+    "consent.programs": "パソコンの Studio",
     "consent.backHere":
       "回答はこのデバイス上のプログラムに送られます。ご自身で起動した場合だけ許可してください。",
     "consent.footnote": "アクセスはいつでも取り消せます。",
@@ -692,6 +699,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.sorties.plan": "あなたの名前で予定を立てる",
     "scope.links.sorties.show": "あなたの予定を Links のページに載せる",
     "scope.boites.files": "あなたのファイルを保管し、開く",
+    "scope.accounts.local": "パソコンから、開いているアプリを使う",
     "scope.accounts.assistant": "Accounts を開いているあいだ、あなたとして使う",
     "scope.boites.assistant": "Boites を開いているあいだ、あなたとして使う",
     "scope.fade.assistant": "Fade を開いているあいだ、あなたとして使う",

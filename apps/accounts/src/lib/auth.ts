@@ -9,6 +9,7 @@ import {
 import {
   assistantNamed,
   assistantScopes,
+  programsScope,
 } from "@shikanime-studio/sdk/assistants";
 import {
   ownScopes,
@@ -22,11 +23,14 @@ import {
   getSessionFromCtx,
 } from "better-auth/api";
 import { admin, jwt, oneTap } from "better-auth/plugins";
+import { Duration, Effect } from "effect";
 import { openDatabase } from "../platform";
 import * as schema from "../schema";
 import { developmentAddresses, readPage } from "./assistants";
 import { GOOGLE_CLIENT_ID, SITE } from "./config";
+import { decided } from "./decided";
 import { closedHandlePaths, handlePlugin } from "./handles/handle-plugin";
+import { programPolicy } from "./policy";
 import { access, may, roleOf, roles, STUDIO } from "./roles";
 import { authSecret, googleSecret } from "./secrets";
 import { sessionEndPlugin } from "./session-end";
@@ -62,6 +66,7 @@ const provider = () =>
       ...studioScopes,
       newsScope,
       handlesScope,
+      programsScope,
       ...Object.values(ownScopes),
       ...Object.values(assistantScopes),
     ],
@@ -85,6 +90,9 @@ const provider = () =>
     codeExpiresIn: 600,
     accessTokenExpiresIn: 3600,
     refreshTokenExpiresIn: 2_592_000,
+    refreshTokenReuseInterval: Duration.toSeconds(
+      Effect.runSync(decided(programPolicy)).renewTogether,
+    ),
   });
 
 /**
