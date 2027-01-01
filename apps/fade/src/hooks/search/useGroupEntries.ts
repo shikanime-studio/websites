@@ -6,7 +6,8 @@ import { useTitles } from "../../i18n/titles";
 import { groupIcon, toolIcon } from "../../lib/icons";
 import { askedGroupAtom } from "../../lib/workspace/group-atoms";
 import { soughtAtom, soughtGroup } from "../../lib/workspace/sought-atoms";
-import { canChange, isOwnGroup } from "../../lib/workspace/tool-groups";
+import { canChange } from "../../lib/workspace/tool-groups";
+import { isEditGroup } from "../../lib/workspace/workspaces";
 import { useGallery } from "../photos/useGallery";
 import { useWhereabouts } from "../pointing/useWhereabouts";
 import { useIsPhone } from "../useIsPhone";
@@ -64,7 +65,7 @@ export function useGroupEntries(): readonly SearchEntry[] {
   const group = t("groups");
   return [
     ...groups
-      .filter(({ id }) => !isOwnGroup(id))
+      .filter(({ id }) => !isEditGroup(id))
       .map((own) => ({
         ...{ id: `group:${own.id}`, group, label: groupTitle(own) },
         icon: groupIcon(own),

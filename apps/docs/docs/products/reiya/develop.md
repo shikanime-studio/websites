@@ -39,7 +39,8 @@ come from `seeds/conventions.sql`.
 
 ## Change what Reiya may do
 
-The client `reiya` in Accounts sees sorties and plans them. To change it, run
+The client `reiya` in Accounts sees sorties, plans them, and asks who is an
+admin. To change it, run
 this in `apps/accounts`, which replaces its redirects and permissions. Without
 `--local` it changes the live database. Leave out `--out`, so that Reiya keeps
 its secret:
@@ -54,8 +55,10 @@ node scripts/register-client.mjs --id reiya --name Reiya \
   --redirect $local/accounts \
   --redirect $local/accounts-sorties \
   --redirect $local/accounts-sorties-plan \
-  --uses sorties --uses sorties-plan
+  --uses sorties --uses sorties-plan --own roles
 ```
+
+Without `--own roles`, people can report merch, but nobody can open `/reports`.
 
 ## Change a limit
 
@@ -84,14 +87,18 @@ the note beside `pagesAnHour` first.
 ## API
 
 `getCategories`, `getMerchs`, `getArtists`, `getEvents` and `getCharacters` take
-nothing. All of the API only reads, and
-all but the first answer with the same shape, `CardData`.
+nothing. Of these, all
+but the first answer with the same shape, `CardData`.
 
 `getCharacters` answers with the 60 best known. `findCharacters` takes words, and
 looks through the names of all characters and of their series, in Japanese too.
 
 `getItem` and `getArtist` take an id, and answer with what the page of an item
 or an artist shows, or with nothing.
+
+What artists do with their own merch is in
+`packages/reiya-sdk/src/own-merch.ts`, and is only for who is signed in.
+`getReported` and `settleReports` are only for admins of the studio.
 
 `getConvention` takes the name that a convention has in its address, and answers
 with its days, place, booths and merch, or with nothing.
@@ -110,6 +117,8 @@ of their reader. What it holds is in `packages/sdk/src/subjects.ts`. See
 | `src/rpc/page-data.ts`             | what a page needs before it opens                         |
 | `src/lib/items.ts`                 | reads from the database                                   |
 | `src/lib/merch.ts`                 | merch with its maker, series and conventions              |
+| `src/lib/own-merch`                | what artists add, its pictures, and what was reported     |
+| `src/routes/pictures/$id.ts`       | answers with a picture of merch                           |
 | `src/lib/merch-filter.ts`          | what Explore narrows merch by, and what that finds        |
 | `src/platform.ts` | all that comes from Cloudflare |
 | `src/lib/policy.ts`                | the limits and times, each with its variable              |
@@ -161,6 +170,8 @@ To correct something, change its row in the database. The next readings keep it.
 
 ## Known pitfalls
 
+- Read merch with `getMerch`, which leaves out what was taken down. Another way
+  to read `item` has to add `isShown` itself.
 - `images` is JSON in a text column, and comes back as text when raw SQL wrote
   it. Read it with `normalizeImages`.
 - The `slug` of an event is its address, and other apps keep it. Never change the

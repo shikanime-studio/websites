@@ -7,12 +7,18 @@ import {
   LONGEST_WORDS,
   ReiyaRpcs,
 } from "@shikanime-studio/reiya-sdk/contract";
+import { OwnMerch } from "@shikanime-studio/reiya-sdk/own-merch";
 import * as Copies from "@shikanime-studio/sdk/copies";
 import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
 import { SortieLineSchema } from "@shikanime-studio/sorties-sdk/about";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { flow, Layer, Schema } from "effect";
-import { family, setIdleTTL, swr } from "effect/reactivity/Atom";
+import {
+  family,
+  setIdleTTL,
+  swr,
+  withReactivity,
+} from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../lib/config";
 
 /** Written in the app, so that its server stays out of what browsers load. */
@@ -82,6 +88,30 @@ export const mySortiesAtom = family((slug: string) =>
     swr({ staleTime: PAGE_POLICY.sortiesNewFor }),
   ),
 );
+
+/** What to read again once someone changed their merch. */
+export const OwnMerchKeys = ["own-merch"];
+
+/** The merch of who is signed in: what the device has, then the server. */
+export const ownMerchAtom = kept(
+  Copies.device.of(["getOwnMerch"], OwnMerch),
+  (client) => client("getOwnMerch", undefined),
+).pipe(withReactivity(OwnMerchKeys));
+
+export const saveArtistAtom = Client.mutation("saveArtist");
+export const addPictureAtom = Client.mutation("addPicture");
+export const saveItemAtom = Client.mutation("saveItem");
+export const removeItemAtom = Client.mutation("removeItem");
+export const reportItemAtom = Client.mutation("reportItem");
+
+/** What to read again once an admin settled something. */
+export const ReportKeys = ["reports"];
+
+/** Fails for who is no admin. */
+export const reportedAtom = Client.query("getReported", undefined, {
+  reactivityKeys: ReportKeys,
+});
+export const settleReportsAtom = Client.mutation("settleReports");
 
 /** For loaders. */
 export const getCategories = () =>

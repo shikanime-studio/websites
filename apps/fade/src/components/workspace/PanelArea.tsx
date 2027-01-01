@@ -1,8 +1,10 @@
 import type { Title } from "../../i18n/titles";
 import type { Panel } from "../../lib/workspace/panel-atoms";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioTiles } from "@shikanime-studio/design/tiles";
 import { usePanels } from "../../hooks/workspace/usePanels";
+import { useWords } from "../../i18n/messages";
 import { useTitles } from "../../i18n/titles";
 import { heldToolAtom, placedAtom } from "../../lib/workspace/panel-atoms";
 import { Explain } from "../controls/Explain";
@@ -10,7 +12,9 @@ import { Explain } from "../controls/Explain";
 /** The preview, and the panels around it. */
 export function PanelArea() {
   const titleOf = useTitles();
-  const { place, panels, panel, shown, isFolded, change, nameOf } = usePanels();
+  const { place, panels, panel, shown, isFolded, change, nameOf, hasUse } =
+    usePanels();
+  const t = useWords();
   const heldTool = useAtomValue(heldToolAtom);
   const tell = useAtomSet(placedAtom);
   const tileOf = (one: Panel) => {
@@ -23,8 +27,12 @@ export function PanelArea() {
       grid={shown}
       onChange={(next) => change({ ...next, place })}
       renderPanel={(id, { isWide }) => {
-        const Show = panel(id)?.Show;
-        return Show && <Show id={id} isWide={isWide} place={place} />;
+        const one = panel(id);
+        if (!one) return null;
+        if (!hasUse(one)) {
+          return <EmptyState title={t("panel.nothing")} isCompact />;
+        }
+        return <one.Show id={id} isWide={isWide} place={place} />;
       }}
       renderAside={(id) => {
         const one = panel(id);

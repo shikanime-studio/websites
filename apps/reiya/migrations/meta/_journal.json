@@ -43,6 +43,13 @@
       "when": 1798773058049,
       "tag": "0005_one_session",
       "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798807283723,
+      "tag": "0006_artists_own_merch",
+      "breakpoints": false
     }
   ]
 }

@@ -1,13 +1,9 @@
 import { LifetimesInDays } from "@shikanime-studio/transfert-sdk/details";
+import { MaxFileBytes } from "@shikanime-studio/transfert-sdk/transfer";
 import { Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  canZip,
-  expiryDate,
-  MAX_UPLOAD_SIZE,
-  UploadIntentSchema,
-} from "./transfert";
+import { canZip, expiryDate, UploadIntentSchema } from "./transfert";
 
 describe("expiryDate", () => {
   it("is as many days later as were chosen, or seven", async () => {
@@ -31,8 +27,8 @@ describe("uploadIntentSchema", () => {
 
   it("takes files with a name that are not too large", async () => {
     const size = fc.oneof(
-      fc.integer({ min: -1, max: MAX_UPLOAD_SIZE + 1 }),
-      fc.constantFrom(-1, 0, 1, 1.5, MAX_UPLOAD_SIZE, MAX_UPLOAD_SIZE + 1),
+      fc.integer({ min: -1, max: MaxFileBytes + 1 }),
+      fc.constantFrom(-1, 0, 1, 1.5, MaxFileBytes, MaxFileBytes + 1),
     );
     await fc.assert(
       fc.property(fc.nat(260), size, (length, size) => {
@@ -41,7 +37,7 @@ describe("uploadIntentSchema", () => {
           length <= 255 &&
           Number.isInteger(size) &&
           size >= 1 &&
-          size <= MAX_UPLOAD_SIZE;
+          size <= MaxFileBytes;
         expect(takes([{ filename: "x".repeat(length), size }])).toBe(isTaken);
       }),
     );
@@ -72,7 +68,7 @@ describe("uploadIntentSchema", () => {
 
 describe("canZip", () => {
   const file = fc.record({
-    sizeBytes: fc.nat({ max: MAX_UPLOAD_SIZE }),
+    sizeBytes: fc.nat({ max: MaxFileBytes }),
     storedIn: fc.constantFrom("bucket", "boites"),
   });
 
@@ -81,7 +77,7 @@ describe("canZip", () => {
       fc.property(fc.array(file, { maxLength: 50 }), (files) => {
         const total = files.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0);
         const own = files.filter(({ storedIn }) => storedIn === "bucket");
-        if (total > MAX_UPLOAD_SIZE) expect(canZip(files)).toBe(false);
+        if (total > MaxFileBytes) expect(canZip(files)).toBe(false);
         else expect(canZip(own)).toBe(true);
       }),
     );

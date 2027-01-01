@@ -20,22 +20,5 @@ export const plans: readonly Plan[] = [
       },
     },
   },
-  {
-    stage: "next",
-    words: {
-      en: {
-        title: "Artists add their own merch",
-        text: "Show what you make, and link to the shop where you sell it.",
-      },
-      fr: {
-        title: "Les artistes ajoutent leurs goodies",
-        text: "Montrez ce que vous créez, avec un lien vers la boutique où vous le vendez.",
-      },
-      ja: {
-        title: "アーティストが自分のグッズを追加できます",
-        text: "作ったものを紹介し、販売しているショップへのリンクを付けられます。",
-      },
-    },
-  },
   ...plansEverywhere,
 ];

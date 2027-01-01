@@ -18,14 +18,12 @@ const level = fc.double({ min: 0, max: 1, noNaN: true });
 const heights = fc.tuple(level, level, level, level, level);
 type Heights = typeof heights extends fc.Arbitrary<infer A> ? A : never;
 
-const at = curveThrough;
-
 describe("curveThrough", () => {
   it("goes through every point", async () => {
     await fc.assert(
       fc.property(heights, (points) => {
         points.forEach((height, i) => {
-          expect(at(points, i / 4)).toBeCloseTo(height, 5);
+          expect(curveThrough(points, i / 4)).toBeCloseTo(height, 5);
         });
       }),
     );
@@ -36,8 +34,12 @@ describe("curveThrough", () => {
       fc.property(heights, level, (points, x) => {
         const i = Math.min(Math.floor(x * 4), 3);
         const pair = [points[i]!, points[i + 1]!];
-        expect(at(points, x)).toBeGreaterThanOrEqual(Math.min(...pair) - 1e-6);
-        expect(at(points, x)).toBeLessThanOrEqual(Math.max(...pair) + 1e-6);
+        expect(curveThrough(points, x)).toBeGreaterThanOrEqual(
+          Math.min(...pair) - 1e-6,
+        );
+        expect(curveThrough(points, x)).toBeLessThanOrEqual(
+          Math.max(...pair) + 1e-6,
+        );
       }),
     );
   });
@@ -47,7 +49,9 @@ describe("curveThrough", () => {
       fc.property(heights, level, level, (points, a, b) => {
         const rising = [...points].sort((p, q) => p - q) as Heights;
         const [low, high] = [Math.min(a, b), Math.max(a, b)];
-        expect(at(rising, high)).toBeGreaterThanOrEqual(at(rising, low) - 1e-6);
+        expect(curveThrough(rising, high)).toBeGreaterThanOrEqual(
+          curveThrough(rising, low) - 1e-6,
+        );
       }),
     );
   });
@@ -56,9 +60,9 @@ describe("curveThrough", () => {
     const wide = fc.double({ min: -1, max: 3, noNaN: true });
     await fc.assert(
       fc.property(heights, wide, (points, x) => {
-        expect(Math.abs(at(points, x + 1e-4) - at(points, x))).toBeLessThan(
-          0.002,
-        );
+        expect(
+          Math.abs(curveThrough(points, x + 1e-4) - curveThrough(points, x)),
+        ).toBeLessThan(0.002);
       }),
     );
   });
@@ -180,7 +184,10 @@ describe("toneCurveAt", () => {
         const by = all.over.points.map(({ param, at: from }) =>
           Math.min(1, Math.max(0, from + values[param]!)),
         );
-        expect(toneCurveAt(all, values, tone).y).toBeCloseTo(at(by, tone), 5);
+        expect(toneCurveAt(all, values, tone).y).toBeCloseTo(
+          curveThrough(by, tone),
+          5,
+        );
       }),
     );
   });

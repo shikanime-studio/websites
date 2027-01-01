@@ -4,6 +4,7 @@ import {
   downloadHeaders,
   previewHeaders,
 } from "@shikanime-studio/preview/file-headers";
+import { MaxFileBytes } from "@shikanime-studio/transfert-sdk/transfer";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect, ErrorReporter } from "effect";
 import { identity } from "../../../lib/auth";
@@ -17,7 +18,7 @@ import { authSecret } from "../../../lib/secrets";
 import { telemetry } from "../../../lib/telemetry";
 import { tell } from "../../../lib/tell";
 import { countDownload, findTransfer } from "../../../lib/transfer-store";
-import { canZip, MAX_UPLOAD_SIZE } from "../../../lib/transfert";
+import { canZip } from "../../../lib/transfert";
 import { zipOf } from "../../../lib/zip";
 import { openBucket, openDatabase } from "../../../platform";
 
@@ -181,7 +182,7 @@ export const Route = createFileRoute("/api/t/$")({
         if (!(file instanceof File)) {
           return new Response("missing file", { status: 400 });
         }
-        if (file.size > MAX_UPLOAD_SIZE || file.size !== row.sizeBytes) {
+        if (file.size > MaxFileBytes || file.size !== row.sizeBytes) {
           return new Response("payload too large", { status: 413 });
         }
         await openBucket().put(row, file);
