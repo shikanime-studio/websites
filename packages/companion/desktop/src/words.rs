@@ -3,7 +3,8 @@
 /// The words of one language.
 pub struct Words {
     pub ready: &'static str,
-    pub signed_out: &'static str,
+    /// Signs in, and says that nobody has yet.
+    pub sign_in: &'static str,
     /// Something else listens on its port.
     pub taken: &'static str,
     /// A newer version is in its place already.
@@ -15,7 +16,7 @@ pub struct Words {
 
 const ENGLISH: Words = Words {
     ready: "Ready for Fade",
-    signed_out: "Not signed in",
+    sign_in: "Sign in",
     taken: "Another program is in the way. Quit it, then start this again.",
     restart: "Restart to update",
     open_fade: "Open Fade",
@@ -25,7 +26,7 @@ const ENGLISH: Words = Words {
 
 const FRENCH: Words = Words {
     ready: "Prêt pour Fade",
-    signed_out: "Non connecté",
+    sign_in: "Se connecter",
     taken: "Un autre programme prend sa place. Quittez-le, puis relancez celui-ci.",
     restart: "Redémarrer pour mettre à jour",
     open_fade: "Ouvrir Fade",
@@ -35,7 +36,7 @@ const FRENCH: Words = Words {
 
 const JAPANESE: Words = Words {
     ready: "Fade で使えます",
-    signed_out: "ログインしていません",
+    sign_in: "ログイン",
     taken: "別のプログラムが使用中です。終了してから、もう一度起動してください。",
     restart: "再起動して更新",
     open_fade: "Fade を開く",

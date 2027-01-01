@@ -28,7 +28,8 @@ cd packages/companion
 cargo run
 ```
 
-Leave it open, and press **Connect** in Fade, under **Ask**.
+The first time, a page opens to sign in with a studio account. Leave the program
+open, and press **Connect** in Fade, under **Ask**.
 
 The assistants have to be installed. What makes each speak ACP is
 JavaScript. It is fetched from npm the first time, with
@@ -47,8 +48,9 @@ one. With a plan, use Claude's own app with [mcp](../mcp/README.md).
 ## The app
 
 `desktop` is the same program with an icon near the clock, built with
-[Tauri](https://tauri.app). Its menu says how it is, opens Fade, and can start it
-with the computer. It has no window.
+[Tauri](https://tauri.app). Its menu signs in, says how it is, opens Fade, and can
+start it with the computer. It has no window. Started with the computer, it
+opens no page by itself.
 
 ```sh
 cd packages/companion
@@ -103,8 +105,12 @@ It was tried with gPhoto2's own virtual camera, and not yet with a real one.
 - It takes connections from the address of Fade only, or from that in
   `STUDIO_FADE`. A browser always says
   which site a connection comes from.
-- Both sides prove that they know a secret, and neither sends it. Until Accounts
-  gives it to them, the program reads it from `STUDIO_LOCAL_KEY`.
+- Both sides prove that they know a key, and neither sends it. Accounts gives it
+  to both once the person signs in. The program keeps it in
+  `shikanime-studio/sign-in.json`, where the other programs of the studio on the
+  computer find it too. [mcp](../mcp/README.md) says what they agree on.
+- A page of another account is refused, and the program then asks for a new
+  sign-in, once for each key. So a person who took the access back can return.
 
 One connection stays open to know what is there. Each conversation has one of
 its own, and its assistant ends with it.
@@ -119,6 +125,10 @@ With variables, when the program starts:
 | `STUDIO_GREETING_TIME`   | for a tab to prove that it knows the key  | 10 seconds                         |
 | `STUDIO_LARGEST_MESSAGE` | the bytes of the largest message of a tab | 32 MiB                             |
 | `STUDIO_FADE`            | the address of Fade                       | <https://fade.shikanime.studio>      |
+| `STUDIO_ACCOUNTS`        | the address of Accounts                   | <https://accounts.shikanime.studio>  |
+| `STUDIO_SIGN_IN_TIME`    | for the person to sign in                 | 10 minutes                         |
+| `STUDIO_ACCOUNTS_TIME`   | for Accounts to answer                    | 10 seconds                         |
+| `STUDIO_OPENS_BROWSER`   | whether the page for it opens by itself   | true                               |
 | `STUDIO_CODEX_ADAPTER`   | a program that speaks ACP for Codex       | the one that it fetches            |
 | `STUDIO_CLAUDE_ADAPTER`  | the same for Claude                       | the one that it fetches            |
 | `STUDIO_RUNNER`          | Bun, to run what it fetches               | the one that it fetches            |

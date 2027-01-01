@@ -5,6 +5,7 @@
 use crate::children;
 use crate::home::home_of;
 use crate::messages::AssistantId;
+use crate::net::agent;
 use crate::policy::Policy;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
@@ -15,7 +16,6 @@ use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use tokio::process::Command;
 use tokio::sync::Mutex;
-use ureq::tls::{RootCerts, TlsConfig};
 
 const RUNNER_VERSION: &str = "1.5.0";
 /// More than it has, so that an answer without an end is given up.
@@ -122,11 +122,7 @@ fn unpack(package: &[u8], file: &Path) -> io::Result<()> {
 fn fetch_runner(registry: &str, file: &Path) -> io::Result<()> {
     let (package, checksum) = RUNNER.ok_or(io::ErrorKind::Unsupported)?;
     let address = format!("{registry}/@oven/{package}/-/{package}-{RUNNER_VERSION}.tgz");
-    // Trusts what this computer trusts, such as the proxy of a school.
-    let trust = TlsConfig::builder().root_certs(RootCerts::PlatformVerifier);
-    let config = ureq::Agent::config_builder().tls_config(trust.build());
-    let agent = config.build().new_agent();
-    let mut answer = agent.get(&address).call().map_err(io::Error::other)?;
+    let mut answer = agent(None).get(&address).call().map_err(io::Error::other)?;
     let mut bytes = Vec::new();
     answer
         .body_mut()

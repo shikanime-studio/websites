@@ -6,7 +6,7 @@ import { site, startProgram } from "./program";
 
 /** The program for tests, whose assistants are stand-ins. */
 
-export const secret = "what both know";
+export const secret = "5a".repeat(32);
 
 // A stand-in answers at once, so nobody has to wait for it.
 const settings = {
