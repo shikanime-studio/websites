@@ -121,6 +121,9 @@ in `src/rules`, as short rules of our own:
 - `modern/…` — Older ways to write something that the language has a shorter or
   safer one for. A new one is a line in `modern.ts`: what to refuse, as a
   selector of ESLint, and what to write in its place
+- `names/one-name` — A second name for the same thing, `const a = b`. One that is
+  there for a reason, such as what a public API calls it, says the reason after
+  an `eslint-disable-next-line`
 - `react/…` — What React has a newer way for, what it can't follow, and effects
   that start something and never end it. `react/fast-refresh` lets a file with a
   component export nothing else, so that a page keeps its state while someone

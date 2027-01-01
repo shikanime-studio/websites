@@ -278,9 +278,10 @@ A press opens a photo in place, a tick chooses it. What comes up for the photos
 lies over the grid and takes no room from it, so no photo moves from under a
 finger.
 
-They are in the panel of the preview, which is called Photos then
-(`nameAmongAll`). Panels that are about one photo, such as its versions, are
-away meanwhile (`isForOne`), and the grid keeps their spots. Each tool for all
+They are in the same panel as the open photo, which has the others in a row under
+it. Nothing around that panel moves when a photo opens, closes or changes: a
+panel that has no use for the photo (`isFor`) says so, and keeps its place. Only
+what people ask for comes and goes (`isNeeded`). Each tool for all
 photos is a panel too (`library-panels.ts`), and so is Export. They
 `startsIn: "asked"`, which is folded in any window until someone opens one. An
 open panel takes its room from the photos, and the first one in sight stays

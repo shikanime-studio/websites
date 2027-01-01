@@ -1,17 +1,26 @@
 import { Button } from "@astryxdesign/core/Button";
 import { ArrowLeft } from "lucide-react";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
+import { Filmstrip } from "../photos/Filmstrip";
 import { RateControls } from "../ratings/RateControls";
 import { OnePhoto } from "./OnePhoto";
 
-/** One photo, and over it the way back to all of them. */
+/** One photo, over it the way back to all of them, and under it the others. */
 export function OpenedPhoto() {
+  const isPhone = useIsPhone();
   return (
     <>
       <BackToAll />
       <OnePhoto />
+      {/* A phone has them with the presets, over its tools. */}
+      {!isPhone && (
+        <div className="border-border flex h-22 shrink-0 border-t">
+          <Filmstrip />
+        </div>
+      )}
     </>
   );
 }

@@ -104,7 +104,7 @@ test("the window", async ({ page }) => {
   const marked = [
     page.getByRole("banner").getByRole("link", { name: "Photos" }),
     page.getByRole("group", { name: /^Photo/ }).first(),
-    panel(page, "Photos"),
+    page.getByRole("group", { name: "Filmstrip", exact: true }),
     panel(page, "Steps"),
     panel(page, "Edit"),
     page.getByRole("banner").getByRole("link", { name: "Guide" }),
@@ -205,7 +205,7 @@ test("a preset that retouches people", async ({ page }) => {
 test("two photos head to head", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await enter(page, "Library");
-  await button(page, "Grid").click();
+  await button(page, "View").click();
   await page.getByRole("menuitemradio", { name: "Head to head" }).click();
   await expect(
     page.getByRole("button", { name: /is better$/ }).getByRole("img"),
@@ -361,7 +361,7 @@ test("a part of the photo", async ({ page }) => {
   await page.locator('[data-part="center"]').hover();
   await page.waitForTimeout(2000);
   await shoot(Guide, page, "gradient", [
-    panel(page, "Preview"),
+    panel(page, "Photos"),
     panel(page, "Steps"),
   ]);
   await page.getByRole("switch", { name: "Invert mask" }).click();
@@ -540,7 +540,7 @@ test("the export", async ({ page }) => {
   await rest(page);
   await page.waitForTimeout(800);
   await shoot(Guide, page, "export", [
-    panel(page, "Preview"),
+    panel(page, "Photos"),
     panel(page, "Export"),
   ]);
 });
@@ -561,7 +561,7 @@ test("the watermark", async ({ page }) => {
   ).toBeVisible();
   await rest(page);
   await shoot(Guide, page, "watermark", [
-    panel(page, "Preview"),
+    panel(page, "Photos"),
     panel(page, "Watermark"),
   ]);
 });
