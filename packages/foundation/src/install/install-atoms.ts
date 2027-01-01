@@ -1,4 +1,4 @@
-import type { Place } from "./way";
+import type { Display } from "./way";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
 import {
   keepAlive,
@@ -26,17 +26,12 @@ export const memoryAtom = keepAlive(
   }),
 );
 
-const placeHere = (): Place => ({
-  display: window.matchMedia("(display-mode: standalone)").matches
-    ? "app"
-    : "browser",
-  userAgent: navigator.userAgent,
-  touchPoints: navigator.maxTouchPoints,
-});
+const displayHere = (): Display =>
+  window.matchMedia("(display-mode: standalone)").matches ? "app" : "browser";
 
 const heardAtom = subscriptionRef(heardRef);
 
 /** How the app gets installed in this browser. Only a page can read it. */
 export const installWayAtom = keepAlive(
-  make((get) => wayOf(get(heardAtom), placeHere())),
+  make((get) => wayOf(get(heardAtom), displayHere())),
 );

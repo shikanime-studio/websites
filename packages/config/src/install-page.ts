@@ -7,11 +7,8 @@ import { settingsKey } from "./settings-page";
 import { whenAlive } from "./testings/when-alive";
 
 const place = "studio-install";
-const firefoxOnAndroid =
-  "Mozilla/5.0 (Android 15; Mobile; rv:147.0) Gecko/147.0 Firefox/147.0";
 
 const named = /^Install /;
-const steps = /then press Install/;
 
 const readMemory = Schema.decodeUnknownSync(
   Schema.fromJsonString(Schema.Struct({ _tag: Schema.String })),
@@ -62,8 +59,8 @@ export const invitation = (page: Page) =>
   page.getByRole("complementary", { name: named });
 
 /**
- * Who comes back is invited to install the app from its first page, once, and
- * finds it behind the key of the settings at any time.
+ * Where one press installs the app, who comes back is invited to from its first
+ * page, once, and finds it behind the key of the settings at any time.
  */
 export function testInstall(home: string) {
   test.describe("installing the app", () => {
@@ -91,15 +88,25 @@ export function testInstall(home: string) {
     });
   });
 
-  test.describe("installing the app in Firefox on a phone", () => {
-    test.use({ ...phone(320), userAgent: firefoxOnAndroid });
+  test.describe("installing the app on a phone", () => {
+    test.use(phone(320));
 
-    test("the invitation says what to press, and a no is for good", async ({
+    test("a browser that offers nothing is not spoken of", async ({ page }) => {
+      await comeBack(page, home);
+      await expect.poll(() => remembered(page)).toBe("Seen");
+      await settingsKey(page).click();
+      await expect(
+        page.getByRole("link", { name: "All settings" }),
+      ).toBeVisible();
+      await expect(page.getByText(named)).toHaveCount(0);
+    });
+
+    test("the invitation is for every finger and eye, and a no is for good", async ({
       page,
     }) => {
       await comeBack(page, home);
+      await offerInstall(page);
       const card = invitation(page);
-      await expect(card).toContainText("then press Install");
       await expect(card).toBeInViewport({ ratio: 1 });
       await expectAccessible(page);
       const no = card.getByRole("button", { name: "No, thanks" });
@@ -109,10 +116,11 @@ export function testInstall(home: string) {
       await expect(card).toHaveCount(0);
       await page.reload();
       await whenAlive(page);
+      await offerInstall(page);
       await expect.poll(() => remembered(page)).toBe("Settled");
       await expect(card).toHaveCount(0);
       await settingsKey(page).click();
-      await expect(page.getByText(steps)).toBeVisible();
+      await expect(page.getByRole("button", { name: named })).toBeVisible();
     });
   });
 }
