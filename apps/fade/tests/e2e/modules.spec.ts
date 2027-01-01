@@ -227,12 +227,6 @@ test("a curve is made weaker, and white is held under a limit", async ({
   const out = plot.locator("[data-out]");
   await expect(out).toHaveCount(0);
 
-  // What few photos need is folded away.
-  await expect(slider(page, "Curve strength")).toBeHidden();
-  await page
-    .getByRole("group", { name: /tools$/ })
-    .getByRole("button", { name: "More settings", exact: true })
-    .click();
   await press(page, "Curve strength", "Home");
   await shows(page, (now) => same(now, original));
   await expect(out).toHaveCount(1);

@@ -62,7 +62,7 @@ function GroupTab({ group, isShown }: { group: ToolGroup; isShown: boolean }) {
         ) : (
           createElement(groupIcon(group), { "aria-hidden": true })
         )}
-        <span className="max-w-full">{titleOf(group)}</span>
+        <span className="max-w-full truncate">{titleOf(group)}</span>
       </button>
     </Tooltip>
   );
