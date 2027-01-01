@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 import { useAtom } from "@effect/atom-react";
+import { useIsShown } from "@shikanime-studio/design";
 import { Duration } from "effect";
 import { useEffect } from "react";
 import { PAGE_POLICY } from "../../lib/config";
@@ -12,8 +13,12 @@ export function useSought(
   param?: string,
 ) {
   const [sought, seek] = useAtom(soughtAtom);
+  const isShown = useIsShown();
   const isSought =
-    sought !== null && sought.tool === tool && sought.param === param;
+    isShown &&
+    sought !== null &&
+    sought.tool === tool &&
+    sought.param === param;
 
   useEffect(() => {
     if (!isSought) return;
