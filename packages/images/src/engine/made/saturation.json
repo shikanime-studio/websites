@@ -1,0 +1,444 @@
+{
+  "format": 1,
+  "declaration": {
+    "id": "saturation",
+    "label": "Saturation curves",
+    "icon": "chart-spline",
+    "workspace": "color",
+    "sliders": {
+      "byLightBlacks": {
+        "label": "Blacks saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Lum vs Sat",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0.542, 0.5, 0.458],
+          [0.583, 0.583, 0.417],
+          [0.5, 0.625, 0.375],
+          [0.333, 0.667, 0.333],
+          [0.292, 0.708, 0.5],
+          [0.25, 0.75, 0.75],
+          [0.208, 0.5, 0.792],
+          [0.167, 0.167, 0.833],
+          [0.5, 0.125, 0.875],
+          [0.917, 0.083, 0.917],
+          [0.958, 0.042, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "byLightShadows": {
+        "label": "Shadows saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Lum vs Sat",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0.542, 0.5, 0.458],
+          [0.583, 0.583, 0.417],
+          [0.5, 0.625, 0.375],
+          [0.333, 0.667, 0.333],
+          [0.292, 0.708, 0.5],
+          [0.25, 0.75, 0.75],
+          [0.208, 0.5, 0.792],
+          [0.167, 0.167, 0.833],
+          [0.5, 0.125, 0.875],
+          [0.917, 0.083, 0.917],
+          [0.958, 0.042, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "byLightMidtones": {
+        "label": "Midtones saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Lum vs Sat",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0.542, 0.5, 0.458],
+          [0.583, 0.583, 0.417],
+          [0.5, 0.625, 0.375],
+          [0.333, 0.667, 0.333],
+          [0.292, 0.708, 0.5],
+          [0.25, 0.75, 0.75],
+          [0.208, 0.5, 0.792],
+          [0.167, 0.167, 0.833],
+          [0.5, 0.125, 0.875],
+          [0.917, 0.083, 0.917],
+          [0.958, 0.042, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "byLightHighlights": {
+        "label": "Highlights saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Lum vs Sat",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0.542, 0.5, 0.458],
+          [0.583, 0.583, 0.417],
+          [0.5, 0.625, 0.375],
+          [0.333, 0.667, 0.333],
+          [0.292, 0.708, 0.5],
+          [0.25, 0.75, 0.75],
+          [0.208, 0.5, 0.792],
+          [0.167, 0.167, 0.833],
+          [0.5, 0.125, 0.875],
+          [0.917, 0.083, 0.917],
+          [0.958, 0.042, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "byLightWhites": {
+        "label": "Whites saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Lum vs Sat",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0.542, 0.5, 0.458],
+          [0.583, 0.583, 0.417],
+          [0.5, 0.625, 0.375],
+          [0.333, 0.667, 0.333],
+          [0.292, 0.708, 0.5],
+          [0.25, 0.75, 0.75],
+          [0.208, 0.5, 0.792],
+          [0.167, 0.167, 0.833],
+          [0.5, 0.125, 0.875],
+          [0.917, 0.083, 0.917],
+          [0.958, 0.042, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "byStrengthGrays": {
+        "label": "Grays saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Sat vs Sat",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0.542, 0.5, 0.458],
+          [0.583, 0.583, 0.417],
+          [0.5, 0.625, 0.375],
+          [0.333, 0.667, 0.333],
+          [0.292, 0.708, 0.5],
+          [0.25, 0.75, 0.75],
+          [0.208, 0.5, 0.792],
+          [0.167, 0.167, 0.833],
+          [0.5, 0.125, 0.875],
+          [0.917, 0.083, 0.917],
+          [0.958, 0.042, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "byStrengthMuted": {
+        "label": "Muted saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Sat vs Sat",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0.542, 0.5, 0.458],
+          [0.583, 0.583, 0.417],
+          [0.5, 0.625, 0.375],
+          [0.333, 0.667, 0.333],
+          [0.292, 0.708, 0.5],
+          [0.25, 0.75, 0.75],
+          [0.208, 0.5, 0.792],
+          [0.167, 0.167, 0.833],
+          [0.5, 0.125, 0.875],
+          [0.917, 0.083, 0.917],
+          [0.958, 0.042, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "byStrengthMedium": {
+        "label": "Medium saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Sat vs Sat",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0.542, 0.5, 0.458],
+          [0.583, 0.583, 0.417],
+          [0.5, 0.625, 0.375],
+          [0.333, 0.667, 0.333],
+          [0.292, 0.708, 0.5],
+          [0.25, 0.75, 0.75],
+          [0.208, 0.5, 0.792],
+          [0.167, 0.167, 0.833],
+          [0.5, 0.125, 0.875],
+          [0.917, 0.083, 0.917],
+          [0.958, 0.042, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "byStrengthStrong": {
+        "label": "Strong saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Sat vs Sat",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0.542, 0.5, 0.458],
+          [0.583, 0.583, 0.417],
+          [0.5, 0.625, 0.375],
+          [0.333, 0.667, 0.333],
+          [0.292, 0.708, 0.5],
+          [0.25, 0.75, 0.75],
+          [0.208, 0.5, 0.792],
+          [0.167, 0.167, 0.833],
+          [0.5, 0.125, 0.875],
+          [0.917, 0.083, 0.917],
+          [0.958, 0.042, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "byStrengthPure": {
+        "label": "Pure saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Sat vs Sat",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0.542, 0.5, 0.458],
+          [0.583, 0.583, 0.417],
+          [0.5, 0.625, 0.375],
+          [0.333, 0.667, 0.333],
+          [0.292, 0.708, 0.5],
+          [0.25, 0.75, 0.75],
+          [0.208, 0.5, 0.792],
+          [0.167, 0.167, 0.833],
+          [0.5, 0.125, 0.875],
+          [0.917, 0.083, 0.917],
+          [0.958, 0.042, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "lightGrays": {
+        "label": "Grays brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Sat vs Lum",
+        "track": [
+          [0, 0, 0],
+          [1, 1, 1]
+        ]
+      },
+      "lightMuted": {
+        "label": "Muted brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Sat vs Lum",
+        "track": [
+          [0, 0, 0],
+          [1, 1, 1]
+        ]
+      },
+      "lightMedium": {
+        "label": "Medium brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Sat vs Lum",
+        "track": [
+          [0, 0, 0],
+          [1, 1, 1]
+        ]
+      },
+      "lightStrong": {
+        "label": "Strong brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Sat vs Lum",
+        "track": [
+          [0, 0, 0],
+          [1, 1, 1]
+        ]
+      },
+      "lightPure": {
+        "label": "Pure brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Sat vs Lum",
+        "track": [
+          [0, 0, 0],
+          [1, 1, 1]
+        ]
+      }
+    },
+    "curves": {
+      "byLight": {
+        "label": "Lum vs Sat",
+        "group": "Lum vs Sat",
+        "axis": "tone",
+        "points": [
+          {
+            "slider": "byLightBlacks",
+            "at": 0
+          },
+          {
+            "slider": "byLightShadows",
+            "at": 0.25
+          },
+          {
+            "slider": "byLightMidtones",
+            "at": 0.5
+          },
+          {
+            "slider": "byLightHighlights",
+            "at": 0.75
+          },
+          {
+            "slider": "byLightWhites",
+            "at": 1
+          }
+        ],
+        "ground": [
+          [
+            [0, 0, 0],
+            [1, 1, 1]
+          ],
+          [
+            [0, 0, 0],
+            [1, 0.3, 0],
+            [1, 1, 1]
+          ]
+        ]
+      },
+      "byStrength": {
+        "label": "Sat vs Sat",
+        "group": "Sat vs Sat",
+        "axis": "saturation",
+        "points": [
+          {
+            "slider": "byStrengthGrays",
+            "at": 0
+          },
+          {
+            "slider": "byStrengthMuted",
+            "at": 0.25
+          },
+          {
+            "slider": "byStrengthMedium",
+            "at": 0.5
+          },
+          {
+            "slider": "byStrengthStrong",
+            "at": 0.75
+          },
+          {
+            "slider": "byStrengthPure",
+            "at": 1
+          }
+        ],
+        "ground": [
+          [
+            [0.5, 0.5, 0.5],
+            [0.5, 0.5, 0.5],
+            [0.5, 0.5, 0.5],
+            [0.5, 0.5, 0.5]
+          ],
+          [
+            [0.5, 0.5, 0.5],
+            [0.5833333333333334, 0.4666666666666667, 0.4166666666666667],
+            [0.6666666666666666, 0.43333333333333335, 0.33333333333333337],
+            [0.75, 0.4, 0.25]
+          ],
+          [
+            [0.5, 0.5, 0.5],
+            [0.6666666666666666, 0.43333333333333335, 0.33333333333333337],
+            [0.8333333333333333, 0.3666666666666667, 0.16666666666666669],
+            [1, 0.3, 0]
+          ],
+          [
+            [0.5, 0.5, 0.5],
+            [0.75, 0.4, 0.25],
+            [1, 0.3, 0],
+            [1, 0.3, 0]
+          ],
+          [
+            [0.5, 0.5, 0.5],
+            [0.8333333333333333, 0.3666666666666667, 0.16666666666666669],
+            [1, 0.3, 0],
+            [1, 0.3, 0]
+          ]
+        ]
+      },
+      "light": {
+        "label": "Sat vs Lum",
+        "group": "Sat vs Lum",
+        "axis": "saturation",
+        "points": [
+          {
+            "slider": "lightGrays",
+            "at": 0
+          },
+          {
+            "slider": "lightMuted",
+            "at": 0.25
+          },
+          {
+            "slider": "lightMedium",
+            "at": 0.5
+          },
+          {
+            "slider": "lightStrong",
+            "at": 0.75
+          },
+          {
+            "slider": "lightPure",
+            "at": 1
+          }
+        ],
+        "ground": [
+          [
+            [0, 0, 0],
+            [0, 0, 0]
+          ],
+          [
+            [0.5, 0.5, 0.5],
+            [1, 0.3, 0]
+          ],
+          [
+            [1, 1, 1],
+            [1, 1, 1]
+          ]
+        ]
+      }
+    },
+    "apart": true
+  },
+  "code": "@group(0) @binding(3) var target_1: texture_storage_2d<rgba16float, write>;\n\n@group(0) @binding(2) var source: texture_2d<f32>;\n\nvar<private> last: vec2i;\n\nfn begin() {\n  last = (vec2i(textureDimensions(source)) - 1i);\n}\n\nstruct DrawingSchema {\n  size: vec2f,\n  origin: vec2f,\n  unit: f32,\n  round: f32,\n  scale: f32,\n}\n\n@group(0) @binding(0) var<uniform> drawing: DrawingSchema;\n\nfn placeOf(at: vec2f) -> vec2i {\n  let place = vec2i((at - drawing.origin));\n  return clamp(place, vec2i(), last);\n}\n\nfn read_1(at: vec2f) -> vec3f {\n  return textureLoad(source, placeOf(at), 0).xyz;\n}\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\n@group(0) @binding(4) var<uniform> levels: array<vec4f, 97>;\n\nfn item_3(at: f32) -> f32 {\n  let inside = select(saturate(at), fract(at), false);\n  let along = (inside * 96f);\n  let index = i32(min(floor(along), 95f));\n  return mix(levels[index].x, levels[(index + 1i)].x, (along - f32(index)));\n}\n\nfn item_4(at: f32) -> f32 {\n  let inside = select(saturate(at), fract(at), false);\n  let along = (inside * 96f);\n  let index = i32(min(floor(along), 95f));\n  return mix(levels[index].y, levels[(index + 1i)].y, (along - f32(index)));\n}\n\nfn item_5(at: f32) -> f32 {\n  let inside = select(saturate(at), fract(at), false);\n  let along = (inside * 96f);\n  let index = i32(min(floor(along), 95f));\n  return mix(levels[index].z, levels[(index + 1i)].z, (along - f32(index)));\n}\n\nfn item_2(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let tone = luma(color);\n  let top = max(max(color.x, color.y), color.z);\n  let chroma = (top - min(min(color.x, color.y), color.z));\n  let strength = ((1f + item_3(tone)) * (1f + item_4(chroma)));\n  return (mix(vec3f(tone), color, strength) * (1f + (item_5(chroma) * 0.5f)));\n}\n\nfn item_1(at: vec2f) -> vec3f {\n  return item_2(read_1(at), (at / drawing.size));\n}\n\n@compute @workgroup_size(8, 8) fn item(@builtin(global_invocation_id) id: vec3u) {\n  let size = textureDimensions(target_1);\n  if (((id.x >= size.x) || (id.y >= size.y))) {\n    return;\n  }\n  begin();\n  let at = ((vec2f(id.xy) + 0.5f) + drawing.origin);\n  let before = textureLoad(source, id.xy, 0);\n  let darkest = min(before.xyz, vec3f());\n  let color = max(item_1(at), darkest);\n  textureStore(target_1, id.xy, vec4f(color, before.w));\n}",
+  "colors": "struct item {\n  slider_byLightBlacks: f32,\n  slider_byLightShadows: f32,\n  slider_byLightMidtones: f32,\n  slider_byLightHighlights: f32,\n  slider_byLightWhites: f32,\n  slider_byStrengthGrays: f32,\n  slider_byStrengthMuted: f32,\n  slider_byStrengthMedium: f32,\n  slider_byStrengthStrong: f32,\n  slider_byStrengthPure: f32,\n  slider_lightGrays: f32,\n  slider_lightMuted: f32,\n  slider_lightMedium: f32,\n  slider_lightStrong: f32,\n  slider_lightPure: f32,\n}\n\nvar<private> now: item;\n\nvar<private> levelsNow: array<vec4f, 97>;\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nfn item_2(at: f32) -> f32 {\n  let inside = select(saturate(at), fract(at), false);\n  let along = (inside * 96f);\n  let index = i32(min(floor(along), 95f));\n  return mix(levelsNow[index].x, levelsNow[(index + 1i)].x, (along - f32(index)));\n}\n\nfn item_3(at: f32) -> f32 {\n  let inside = select(saturate(at), fract(at), false);\n  let along = (inside * 96f);\n  let index = i32(min(floor(along), 95f));\n  return mix(levelsNow[index].y, levelsNow[(index + 1i)].y, (along - f32(index)));\n}\n\nfn item_4(at: f32) -> f32 {\n  let inside = select(saturate(at), fract(at), false);\n  let along = (inside * 96f);\n  let index = i32(min(floor(along), 95f));\n  return mix(levelsNow[index].z, levelsNow[(index + 1i)].z, (along - f32(index)));\n}\n\nfn item_1(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let tone = luma(color);\n  let top = max(max(color.x, color.y), color.z);\n  let chroma = (top - min(min(color.x, color.y), color.z));\n  let strength = ((1f + item_2(tone)) * (1f + item_3(chroma)));\n  return (mix(vec3f(tone), color, strength) * (1f + (item_4(chroma) * 0.5f)));\n}\n\nfn inner(before: vec3f, place: vec2f) -> vec3f {\n  return item_1(before, place);\n}\nfn colors_main(color: vec3f, place: vec2f, slider0: f32, slider1: f32, slider2: f32, slider3: f32, slider4: f32, slider5: f32, slider6: f32, slider7: f32, slider8: f32, slider9: f32, slider10: f32, slider11: f32, slider12: f32, slider13: f32, slider14: f32, levels: array<vec4f, 97>) -> vec3f {\n  now = item(slider0, slider1, slider2, slider3, slider4, slider5, slider6, slider7, slider8, slider9, slider10, slider11, slider12, slider13, slider14);\n  levelsNow = levels;\n  return inner(color, place);\n}"
+}

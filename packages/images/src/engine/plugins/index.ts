@@ -12,19 +12,19 @@ import {
   colorTone,
   grain,
   light,
+  mixer,
   noise,
+  saturation,
   sharpen,
   vignette,
   wheels,
   whiten,
 } from "./made";
 import { makeup } from "./makeup";
-import { mixer } from "./mixer";
 import { pixelSort } from "./pixel-sort";
 import { presence } from "./presence";
 import { recolor } from "./recolor";
 import { relight } from "./relight";
-import { saturation } from "./saturation";
 import { skin } from "./skin";
 import { wig } from "./wig";
 
