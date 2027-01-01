@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { FakeDrive } from "../testings/drive";
 import {
   fixture,
+  newProject,
   openOnPhone,
   photo,
   slider,
@@ -38,7 +39,7 @@ async function openShoot(page: Page) {
   // A new dev server may reload the page in the middle of the first load.
   await expect(async () => {
     await page.goto("/?new=true");
-    await page.getByRole("button", { name: "Choose from drive" }).click();
+    await newProject(page, "Drive");
     await dialog
       .getByRole("button", { name: "Fade" })
       .click({ timeout: 20_000 });

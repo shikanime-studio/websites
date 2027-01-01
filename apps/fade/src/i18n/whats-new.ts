@@ -115,6 +115,31 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Begin a project with one choice",
+        text: "Press New project, and choose a folder, photos or your camera. The project opens at once, called after the folder or the day.",
+      },
+      fr: {
+        title: "Commencez un projet en un seul choix",
+        text: "Appuyez sur Nouveau projet, puis choisissez un dossier, des photos ou votre appareil. Le projet s'ouvre aussitôt, avec le nom du dossier ou la date.",
+      },
+      ja: {
+        title: "選ぶだけでプロジェクトを開始",
+        text: "「新規プロジェクト」を押して、フォルダー、写真、カメラから選びます。フォルダー名か日付の名前で、すぐに開きます。",
+      },
+    },
+    picture: {
+      src: newProject,
+      alt: {
+        en: "The menu under New project, with the places that photos come from",
+        fr: "Le menu sous Nouveau projet, avec les endroits d'où viennent les photos",
+        ja: "「新規プロジェクト」の下のメニュー。写真の取り込み元が並んでいます",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "New photos come in while you shoot",
         text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Project. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
       },

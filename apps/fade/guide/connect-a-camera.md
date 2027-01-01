@@ -23,7 +23,7 @@ The names differ a little from model to model.
 
 1. Sign in to your account at the top right of Fade.
 2. Over all photos, press **Add photos** and then **Connect a camera**. For a
-   new shoot, press **New project** and choose **Connect a camera** there.
+   new shoot, press **New project** and then **Camera**.
 3. Copy the command that Fade shows, and run it in a terminal. It needs
    [Nix](https://nixos.org/download/). Leave the terminal open. The first time, a
    page opens: sign in, and press **Allow**.
@@ -53,7 +53,7 @@ ones look like it.
 ## Where your photos are
 
 - **On the card of the camera.** Fade never deletes anything there.
-- **In this browser**, as with **Choose photos**. They take up room on your
+- **In this browser**, as with **Photos**. They take up room on your
   computer. If there is none left, the warning sign at the top says so, and the
   photos wait on your computer until Fade can take them.
 

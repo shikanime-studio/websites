@@ -1,8 +1,7 @@
-import type { Picked } from "../../lib/projects/project-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomValue } from "@effect/atom-react";
 import { Part } from "@shikanime-studio/foundation/loading/part";
-import { useState } from "react";
+import { useNewProject } from "../../hooks/projects/useNewProject";
 import { useWords } from "../../i18n/messages";
 import { cameraAtom } from "../../lib/camera/camera-atoms";
 import { toolIcon } from "../../lib/icons";
@@ -14,7 +13,6 @@ import {
 import { openPlaceAtom } from "../../lib/ui-atoms";
 import { CameraConnection } from "../camera/CameraConnection";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
-import { NewProject } from "./NewProject";
 import { SourceList } from "./SourceList";
 import { WatchedFolder } from "./WatchedFolder";
 
@@ -54,30 +52,22 @@ function MakeProject() {
   const t = useWords();
   const place = useAtomValue(openPlaceAtom);
   const files = useAtomValue(galleryFilesAtom);
-  const [picked, setPicked] = useState<Picked>();
+  const { make, isMaking } = useNewProject({ isOfOpen: true });
   if (!place) return null;
   return (
-    <>
-      <Button
-        label={t("project.make")}
-        onClick={() =>
-          setPicked({
-            id: place.name,
-            name: place.isOwn ? t("photos.here") : place.name,
-            count: files.length,
-            additions: wholePlace(place),
-          })
-        }
-        size="sm"
-        variant="secondary"
-        width="100%"
-      />
-      <NewProject
-        isOpen={picked !== undefined}
-        isOfOpen
-        onClose={() => setPicked(undefined)}
-        picked={picked}
-      />
-    </>
+    <Button
+      isLoading={isMaking}
+      label={t("project.make")}
+      onClick={() =>
+        void make({
+          name: place.isOwn ? t("photos.here") : place.name,
+          count: files.length,
+          additions: wholePlace(place),
+        })
+      }
+      size="sm"
+      variant="secondary"
+      width="100%"
+    />
   );
 }

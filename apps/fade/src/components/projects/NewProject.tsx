@@ -1,48 +1,50 @@
 import type { Picked } from "../../lib/projects/project-atoms";
-import type { Project } from "../../lib/projects/projects";
-import { Dialog } from "@astryxdesign/core/Dialog";
+import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
+import { Plus } from "lucide-react";
+import { useSources } from "../../hooks/projects/useSources";
 import { useWords } from "../../i18n/messages";
-import { NewProjectForm } from "./NewProjectForm";
+import { DeviceBrowser } from "../devices/DeviceBrowser";
+import { DriveBrowser } from "../drive/DriveBrowser";
 
-/**
- * Asks for a name and photos, and makes a project of them. Whoever asks stays
- * where they are.
- */
+interface NewProjectProps {
+  readonly isOpen: boolean;
+  readonly onOpenChange: (isOpen: boolean) => void;
+  readonly isMaking: boolean;
+  readonly onPick: (picked: Picked) => void;
+}
+
+/** Where the photos of a new project come from. The answer makes it. */
 export function NewProject({
   isOpen,
-  isOfOpen = false,
-  onClose,
-  onMade,
-  picked,
-}: {
-  readonly isOpen: boolean;
-  /** Whether it takes the place of the photos on screen. */
-  readonly isOfOpen?: boolean;
-  readonly onClose: () => void;
-  readonly onMade?: (project: Project) => void;
-  /** What is in it from the start. */
-  readonly picked?: Picked | undefined;
-}) {
+  onOpenChange,
+  isMaking,
+  onPick,
+}: NewProjectProps) {
   const t = useWords();
+  const { sources, browser, pickDrive, close } = useSources(onPick);
+  const picking = { onClose: close, onPick: pickDrive };
   return (
-    <Dialog
-      aria-label={t("project.new")}
-      isOpen={isOpen}
-      onOpenChange={(open) => (open ? null : onClose())}
-      purpose="form"
-      width={520}
-    >
-      {isOpen && (
-        <NewProjectForm
-          first={picked}
-          isOfOpen={isOfOpen}
-          onClose={onClose}
-          onMade={(project) => {
-            onClose();
-            onMade?.(project);
-          }}
-        />
-      )}
-    </Dialog>
+    <>
+      <DropdownMenu
+        alignment="end"
+        button={{
+          label: t("project.new"),
+          icon: <Plus aria-hidden className="h-4 w-4" />,
+          ...{ variant: "primary", isLoading: isMaking },
+        }}
+        hasChevron={false}
+        isMenuOpen={isOpen}
+        items={sources.map(({ icon: Icon, off, pick, ...source }) => ({
+          ...source,
+          icon: <Icon aria-hidden className="h-4 w-4" />,
+          ...(off !== undefined && { isDisabled: true, description: off }),
+          onClick: pick,
+        }))}
+        menuWidth={240}
+        onOpenChange={onOpenChange}
+      />
+      <DeviceBrowser {...picking} isOpen={browser === "devices"} />
+      <DriveBrowser {...picking} isOpen={browser === "drive"} />
+    </>
   );
 }
