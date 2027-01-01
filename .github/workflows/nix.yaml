@@ -29,8 +29,7 @@ jobs:
         with:
           github-token: ${{ steps.createGithubAppToken.outputs.token ||
             secrets.GITHUB_TOKEN }}
-      # What `nix flake check` does, but for the tests. Those have machines of their
-      # own: see `unit.yaml` and `browser.yaml`.
+      # Leaves out the tests that `unit.yaml` and `browser.yaml` run.
       - name: Run flake check
         env:
           SYSTEM: ${{ matrix.system }}

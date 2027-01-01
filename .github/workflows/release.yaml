@@ -1,15 +1,11 @@
 %YAML 1.1
 ---
-# On a branch, a newer push takes the place of the run that still waits, and the
-# one that has begun goes on. A tag, or a run by hand, has a group of its own and
-# always runs to the end.
 concurrency:
   group:
     release-${{ github.event_name == 'push' && github.ref_type == 'branch' &&
     github.ref || github.run_id }}
 jobs:
-  # Pull requests can't write to the cache. This is what tells them which tests
-  # have passed.
+  # Pull requests can't write to the cache, so main records which tests passed.
   browser:
     name: Browser
     if: ${{ github.ref == 'refs/heads/main' && needs.status.outputs.built !=
@@ -41,7 +37,6 @@ jobs:
     uses: ./.github/workflows/nix.yaml
     with:
       cachix-name: shikanime-studio
-  # Nothing deploys from this branch yet: see `live.yaml` for Cloudflare.
   promote:
     if: ${{ github.ref == 'refs/heads/main' && !failure() && !cancelled() }}
     name: Promote
@@ -88,7 +83,6 @@ jobs:
           github-token: ${{ steps.createGithubAppToken.outputs.token }}
           ref: ${{ github.ref_name }}
           repo: ${{ github.repository }}
-  # Tells whether the merge queue already ran every check on this commit.
   status:
     name: Status
     outputs:

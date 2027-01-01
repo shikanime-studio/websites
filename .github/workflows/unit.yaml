@@ -13,7 +13,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: shikanime-labs/actions/nix/setup@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
-          # The tests in a browser run in NixOS containers, with user IDs of their own.
           extra-config: |
             auto-allocate-uids = true
             experimental-features = nix-command flakes auto-allocate-uids cgroups

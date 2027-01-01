@@ -1,8 +1,6 @@
 %YAML 1.1
 ---
 jobs:
-  # The checks of the flake with a browser, one for each app. Nix knows what each
-  # is made of, so one that passed before with the same sources is left out.
   apps:
     if: ${{ github.event_name != 'schedule' }}
     name: Apps
@@ -34,7 +32,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: shikanime-labs/actions/nix/setup@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
-          # The tests in a browser run in NixOS containers, with user IDs of their own.
           extra-config: |
             auto-allocate-uids = true
             experimental-features = nix-command flakes auto-allocate-uids cgroups
@@ -50,7 +47,6 @@ jobs:
       fail-fast: false
       matrix:
         check: ${{ fromJSON(needs.apps.outputs.matrix) }}
-  # Every test of Fade in every browser: once a day, and when started by hand.
   fade:
     if: ${{ github.event_name == 'schedule' || github.event_name ==
       'workflow_dispatch' }}
@@ -61,7 +57,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: shikanime-labs/actions/nix/setup@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
-          # The tests in a browser run in NixOS containers, with user IDs of their own.
           extra-config: |
             auto-allocate-uids = true
             experimental-features = nix-command flakes auto-allocate-uids cgroups
@@ -81,11 +76,9 @@ jobs:
           - 4
           - 5
           - 6
-  # The check that a merge needs.
   result:
     name: Result
-    # Also after a failure, but not when the whole run was cancelled: it would wait
-    # for a machine only to fail, and hold up the run that takes its place.
+    # Not `always()`: a cancelled run would hold up the one that replaces it.
     if: ${{ !cancelled() }}
     needs:
       - apps
@@ -100,7 +93,6 @@ jobs:
         shell: bash
 name: Browser
 "on":
-  # At night in Paris, on main.
   schedule:
     - cron: 17 2 * * *
   workflow_call:
