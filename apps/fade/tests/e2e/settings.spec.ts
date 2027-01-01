@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 import {
+  allPhotos,
   enter,
   fixture,
   leaveSettings,
@@ -47,8 +48,10 @@ test("each part of Fade has its section, and the way on keeps the place", async 
   for (const name of ["Keyboard shortcuts", "Drive", "Assistant"]) {
     await list.getByRole("link", { name }).click();
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
-    await expect(page).toHaveURL(/workspace=library/);
   }
+  await leaveSettings(page);
+  await expect(allPhotos(page)).toBeVisible();
+  await openSettings(page);
   // Modules has a page of its own, in the header.
   await expect(list.getByRole("link", { name: "Modules" })).toHaveCount(0);
 });
@@ -85,15 +88,13 @@ test("a theme chosen before all apps shared one is kept", async ({ page }) => {
   await expect(html).toHaveAttribute("data-theme", "light");
 });
 
-test("the browser's back button leads to the same workspace", async ({
-  page,
-}) => {
+test("the browser's back button leads to the same photos", async ({ page }) => {
   await openFolder(page, [fixture(names[0])]);
   await enter(page, "Library");
   await openSettings(page);
   await page.goBack();
-  await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
-  await expect(page).toHaveURL(/workspace=library/);
+  await expect(allPhotos(page)).toBeVisible();
+  await expect(page).toHaveURL(/photos=all/);
 
   // The search leads there too.
   await page.keyboard.press("Control+k");
@@ -101,7 +102,7 @@ test("the browser's back button leads to the same workspace", async ({
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL(/workspace=library/);
+  await expect(page).toHaveURL(/photos=all/);
 });
 
 test.describe("on a phone", () => {

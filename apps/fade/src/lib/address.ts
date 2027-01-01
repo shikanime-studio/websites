@@ -3,6 +3,7 @@ import { TransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { Effect, Schema } from "effect";
 import { Ways } from "./judging/ways";
 import { ModuleTags } from "./plugins/module-tags";
+import { Middles } from "./workspace/middle-address";
 
 /** An address of another version of Fade, or a mistyped one, still opens. */
 const oneOf = <const Values extends readonly string[]>(values: Values) =>
@@ -72,13 +73,14 @@ export const marketSearch = Schema.toStandardSchemaV1(
 export type MarketAsked = Partial<typeof marketSearch.Type>;
 
 /**
- * What is open in a project: the photo, and with `only` what the Library shows
- * of them. The photo is an id, never its name: a refresh sends the address to
- * the server, which has no business knowing names of files.
+ * What is open in a project: the photo, whether `photos` shows that one or all,
+ * and with `only` which of them. The photo is an id, never its name: a refresh
+ * sends the address to the server, which has no business knowing names of files.
  */
 export const editorSearch = Schema.toStandardSchemaV1(
   Schema.Struct({
     workspace,
+    photos: oneOf(Middles),
     photo: orNothing(text),
     only: orNothing(text),
     modal: oneOf(["fullscreen", "versions", "add", "share", "sortie", "link"]),

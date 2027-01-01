@@ -36,19 +36,6 @@ export const usualNameLength = 100;
 /** What a search shows. Another word finds the rest. */
 export const usualFound = 50;
 
-/** How long an app waits for Transfert, in this browser. */
-export interface HandoverPatience {
-  readonly open: Wait;
-  /** On a slow phone, a hundred megabytes take a while to get to its disk. */
-  readonly keep: Wait;
-  readonly outcomes: Wait;
-}
-export const usualHandover: HandoverPatience = {
-  open: "20 seconds",
-  keep: "2 minutes",
-  outcomes: "30 seconds",
-};
-
 /** How a file is sent again that did not arrive. */
 export interface Again {
   /** Doubled each time. */

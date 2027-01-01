@@ -34,7 +34,7 @@ function markKeys(): number {
 }
 
 /** What is to be said of the key that Tab came to. It runs in the page. */
-function keyInHand() {
+async function keyInHand() {
   const key = document.activeElement;
   if (!(key instanceof HTMLElement || key instanceof SVGElement)) return;
   if (key === document.body) return;
@@ -70,15 +70,22 @@ function keyInHand() {
 
   // A switch may be drawn by the label around it.
   const drawn = key.closest("label") ?? key;
-  const { left, top, width, height } = drawn.getBoundingClientRect();
   const shares = [0.1, 0.5, 0.9];
-  const isSeen = shares
-    .flatMap((x) =>
-      shares.map((y) =>
-        document.elementFromPoint(left + width * x, top + height * y),
-      ),
-    )
-    .some((spot) => spot && (drawn.contains(spot) || spot.contains(drawn)));
+  const isInFront = () => {
+    const { left, top, width, height } = drawn.getBoundingClientRect();
+    return shares
+      .flatMap((x) =>
+        shares.map((y) =>
+          document.elementFromPoint(left + width * x, top + height * y),
+        ),
+      )
+      .some((spot) => spot && (drawn.contains(spot) || spot.contains(drawn)));
+  };
+  // The bubble of the key before goes a moment after that is left.
+  const leaving = 500;
+  if (!isInFront())
+    await new Promise((resolve) => setTimeout(resolve, leaving));
+  const isSeen = isInFront();
 
   const inHand = look();
   key.blur();

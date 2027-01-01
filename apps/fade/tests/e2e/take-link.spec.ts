@@ -140,7 +140,7 @@ test("photos of a link become a project, which the same link opens again", async
   expect(downloads).toHaveLength(2);
 
   await arrive(page, { link: other });
-  await expectPlace(page, "library");
+  await expectPlace(page, "all");
   await page.goto("/");
   await expect(cards(page)).toHaveCount(2);
   await expect(cards(page).filter({ hasText: title })).toContainText(

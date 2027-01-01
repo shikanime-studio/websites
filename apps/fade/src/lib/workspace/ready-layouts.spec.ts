@@ -8,7 +8,7 @@ import { settingsAtom } from "../settings";
 import { layoutAtom, savedLayoutsAtom } from "./layout-atoms";
 import { ownPanelsAtom } from "./panel-atoms";
 import { FilterId } from "./panels";
-import { edit, library, ownPlacesAtom } from "./places";
+import { ownPlacesAtom, photos } from "./places";
 import { readyLayouts } from "./ready-layouts";
 import { isEditGroup } from "./workspaces";
 
@@ -17,7 +17,7 @@ afterEach(() => localStorage.clear());
 const started = () => {
   const registry = makeRegistry();
   registry.set(settingsAtom, {});
-  registry.set(ownPlacesAtom, [library, edit]);
+  registry.set(ownPlacesAtom, [photos]);
   const ids = new Set(readyLayouts.flatMap(({ grid }) => panelsIn(grid)));
   registry.set(
     ownPanelsAtom,

@@ -1,7 +1,8 @@
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
-import { X } from "lucide-react";
+import { Maximize2, X } from "lucide-react";
+import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { chooseAtom, tickedFilesAtom } from "../../lib/photos/chosen-atoms";
 import { ChosenResult } from "../photos/ChosenResult";
@@ -14,6 +15,7 @@ import { MoreForChosen } from "./MoreForChosen";
  */
 export function ChosenActions() {
   const t = useWords();
+  const { show } = useWorkspace();
   const count = useAtomValue(tickedFilesAtom).length;
   const choose = useAtomSet(chooseAtom);
   if (count === 0) return null;
@@ -42,6 +44,16 @@ export function ChosenActions() {
       <div className="ml-auto flex min-w-0 items-center gap-2">
         <div className="min-w-0 max-md:sr-only">
           <ChosenResult />
+        </div>
+        {/* A phone has the tools for them under this bar. */}
+        <div className="max-md:hidden">
+          <StudioIconButton
+            icon={<Maximize2 aria-hidden className="h-4 w-4" />}
+            label={t("photos.open")}
+            onClick={() => show("one")}
+            size="sm"
+            variant="ghost"
+          />
         </div>
         <MoreForChosen />
       </div>

@@ -6,10 +6,11 @@ import { generated } from "@shikanime-studio/config/generated";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
 import {
-  headerLink,
+  openPicture,
   openProject,
   picture,
   startProject,
+  toAllPhotos,
   withoutFolders,
 } from "../testings/fade";
 import { answer, enterApp, person } from "../testings/people";
@@ -32,7 +33,7 @@ const versions = (page: Page) =>
     .getByRole("listitem");
 
 async function openShare(page: Page) {
-  await headerLink(page, "Library").click();
+  await toAllPhotos(page);
   await page.getByRole("button", { name: "Share", exact: true }).click();
   await expect(share(page)).toBeVisible();
 }
@@ -62,7 +63,7 @@ async function join({ page }: Person, title: string) {
 
 /** Makes the photo as bright as it gets. */
 async function brighten(page: Page) {
-  await headerLink(page, "Edit").click();
+  await openPicture(page);
   const exposure = page.getByRole("slider", { name: "Exposure", exact: true });
   if (!(await exposure.isVisible())) {
     await page
@@ -110,7 +111,7 @@ test("a project is shared, edited by two people, and ended", async ({
     await openShare(owner.page);
     await expect(people(owner.page)).toHaveCount(2);
     await owner.page.keyboard.press("Escape");
-    await headerLink(owner.page, "Edit").click();
+    await openPicture(owner.page);
     await expect(versions(owner.page)).toHaveCount(2, slow);
   });
 

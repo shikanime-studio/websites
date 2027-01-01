@@ -49,6 +49,8 @@ export type LayoutAction = { readonly place: string } & (
   | { readonly _tag: "reset" }
   /** Go back to a layout that was saved. */
   | { readonly _tag: "use"; readonly name: string }
+  /** Have the panels like this. */
+  | { readonly _tag: "arrange"; readonly grid: Part }
   /** Take one that Fade comes with. */
   | { readonly _tag: "ready"; readonly id: string }
 );
@@ -78,6 +80,8 @@ function change(
       const used = saved.find(({ name }) => name === action.name);
       return used ? fromStored(used.grid) : grid;
     }
+    case "arrange":
+      return action.grid;
     case "ready":
       return (
         readyLayouts.find(

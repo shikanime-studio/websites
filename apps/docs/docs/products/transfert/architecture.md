@@ -80,44 +80,6 @@ A browser that puts contents here gets an upload key. It is signed with the
 server's secret for one link, and opens nothing else: it reads no file and makes
 no link.
 
-## Files from an app in the same browser
-
-Fade has the files in the browser, and the person is there to send them. So it
-hands them over to Transfert's own page, and nothing goes by a server until they
-press **Get a link**. It takes no permission: the person sends them here
-themselves.
-
-```mermaid
-sequenceDiagram
-  participant F as Fade's page
-  participant H as Transfert out of sight
-  participant T as Transfert's page
-  F->>H: opens /handover in a hidden frame
-  H-->>F: a port, for Fade's address alone
-  F->>F: draws each photo
-  F->>H: keep: files, title, message, the way back
-  H->>H: keeps them on the device
-  F->>T: goes to /?handover=id
-  T->>T: files, title and message are in place
-  Note over T: the person sends them, as any others
-  T->>F: opens /handed-over in a hidden frame
-  F->>H: became: what is there now?
-  H-->>F: sent, with the id and the end of the link
-```
-
-- The calls are Effect RPC over the port of a `MessageChannel`. The contract is
-  `packages/transfert-sdk/src/handover.ts`, and both ends are in
-  [`packages/foundation`](https://github.com/shikanime-studio/websites/tree/main/packages/foundation#sending-files-with-a-link).
-- The browser gives the port only to a page at the address of the app, and
-  `frame-ancestors` lets no other site open the page.
-- The files are in IndexedDB, in `transfert-handover`. The address has only an
-  id, which opens nothing on another device. So it all survives signing in and
-  loading the page again.
-- What nobody sends goes after a day. Once sent, the files go and the id of the
-  transfer stays, for the app to ask. Signing out erases both.
-- The app hears of a link without anyone going back, and asks again each time it
-  opens until it knows.
-
 ## The data
 
 | Table                | Holds                                                                                                                                                              |

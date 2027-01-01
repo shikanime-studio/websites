@@ -19,7 +19,7 @@ open.
 
 ## Turn on sync
 
-1. Open the project, go to the **Library**, and press **Share**.
+1. Open the project, and press **Share** over all photos.
 2. Turn on **Sync with Boites**. The first time, a window opens where you allow
    Fade to keep files there. It closes by itself.
 

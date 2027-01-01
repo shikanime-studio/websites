@@ -76,8 +76,8 @@ Each has a page in [Libraries](./libraries/index.md), and the
   Both ask the open tab, and the program does so without a server when that is on
   the same computer. See
   [mcp](../../../../packages/mcp/README.md#add-a-tool).
-- **Sending files to anyone** is Transfert's own page. An app hands the files
-  over in the browser with `handOver` of `packages/foundation`, and goes there.
+- **Sending files to anyone** is done by Transfert, from a window of the app that
+  has the files. Its parts are in `packages/foundation/src/sending`.
 - **The list of apps** in the header is `packages/design/src/apps.ts`. An app
   joins it when it's online.
 - **Without a connection**, every app still opens, with `packages/offline`.

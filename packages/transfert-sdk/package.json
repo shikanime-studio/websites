@@ -6,7 +6,6 @@
   "exports": {
     "./contract": "./src/contract.ts",
     "./details": "./src/details.ts",
-    "./handover": "./src/handover.ts",
     "./links": "./src/links.ts",
     "./recipients": "./src/recipients.ts",
     "./requests": "./src/requests.ts",
@@ -25,7 +24,6 @@
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/email": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
-    "@shikanime-studio/std": "workspace:*",
     "effect": "catalog:runtime"
   },
   "devDependencies": {

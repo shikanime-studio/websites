@@ -5,17 +5,16 @@ group: Make a photo better
 
 # Edit a photo
 
-You edit one photo at a time in **Edit**, in steps that you can change, reorder
-and hide. This guide covers the whole photo first, then a part of it.
+Open a photo to edit it, in steps that you can change, reorder and hide. This
+guide covers the whole photo first, then a part of it.
 
 ## Find a tool
 
-The window has two places, named at its top:
-
-- **Library** has all photos of the project. Press one to edit it, or its
-  circle to choose it. The icons at its side open what is known of a photo, copy
-  its edits to others, and sync. On a phone, that is under **Details**.
-- **Edit** has one photo, its steps, and every tool on the right.
+**Photos** has all photos of the project. Press one to open it, or its circle to
+choose it. The tools are on the right, and the steps of the photo under it. The
+icons under the tools export, show what is known of a photo, and copy its edits
+to others. On a phone, that is under **Details**. **All photos**, over the open
+photo, leads back.
 
 The tools are in three groups, which are tabs on top of them. Press the name of
 a tool to fold or unfold it, and Fade remembers it. The effects start folded, so
@@ -296,11 +295,11 @@ bright it is.
 
 ## Edit on a phone
 
-**Projects**, **Library**, **Edit** and **Export** are at the foot of the screen,
-on every page. In Edit there is a row above them: Frame, Color and Effects. One
+**Projects** and **Photos** are at the foot of the screen, on every page. Once a
+photo is open there is a row above them: Frame, Color, Effects and Export. One
 opens under the photo, and shows one tool at a time. A second tap on it leaves
-only the photo. Swipe across the photo to go to the next or the previous
-one, or press one in **Library**.
+only the photo. Swipe across the photo to go to the next or the previous one, or
+press **Photos** and then another one.
 
 In Color and Effects, **+** at the end of the graph adds a step. Swipe the graph
 to move it. Keep a finger on a step for a moment, and drag it to another place.

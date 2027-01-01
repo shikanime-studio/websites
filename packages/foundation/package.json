@@ -47,8 +47,6 @@
     "./guide": "./src/guide/guide.ts",
     "./guide/offer": "./src/components/guide/GuideOffer.tsx",
     "./guide/page": "./src/components/guide/GuidePage.tsx",
-    "./handover": "./src/handover/hand-over.ts",
-    "./handover/answer": "./src/handover/answer.ts",
     "./head": "./src/head.ts",
     "./header": "./src/components/navigation/AppHeader.tsx",
     "./into-view": "./src/into-view.ts",

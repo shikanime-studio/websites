@@ -27,6 +27,10 @@ export interface PanelName {
 
 /** One of the parts around the photo. Fade draws its frame, title and edges. */
 export interface Panel extends PlacedPanel, PanelName {
+  /** Its name while the middle has all photos, and not one. */
+  readonly nameAmongAll?: PanelName;
+  /** Whether there is no use for it while all photos are in the middle. */
+  readonly isForOne?: boolean;
   /** Its name in a place, if it only holds what is of that place. */
   readonly names?: Readonly<Record<string, PanelName>>;
   /**

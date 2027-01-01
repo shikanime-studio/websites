@@ -6,7 +6,7 @@ import {
   ClipboardPaste,
   Copy,
   Flag as FlagIcon,
-  SlidersHorizontal,
+  Maximize2,
   Star,
 } from "lucide-react";
 import { useWords } from "../../i18n/messages";
@@ -85,7 +85,7 @@ export function usePhotoItems(
   const ratingItems = useRatingItems();
   const copyItems = useCopyItems();
   const startScene = useStartScene();
-  const open = { label: t("photos.edit"), icon: SlidersHorizontal };
+  const open = { label: t("photos.open"), icon: Maximize2 };
   return [
     ...menuOf(onOpen ? [{ ...open, run: onOpen }] : []),
     ...ratingItems,

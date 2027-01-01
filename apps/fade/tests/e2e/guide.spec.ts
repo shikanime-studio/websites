@@ -22,7 +22,7 @@ test("the guide is a tab, and the photo is there again after it", async ({
   const tabs = page.getByRole("banner");
   await tabs.getByRole("link", { name: "Guide", exact: true }).click();
   await expect(title(page, "Fade")).toBeVisible();
-  await tabs.getByRole("link", { name: "Edit", exact: true }).click();
+  await tabs.getByRole("link", { name: "Photos", exact: true }).click();
   await expect(photo(page, name)).toBeVisible();
 });
 
@@ -39,7 +39,7 @@ test.describe("on a phone", () => {
     await guide.tap();
     await expect(title(page, "Fade")).toBeVisible();
     await expect(guide).toBeHidden();
-    await pageTab(page, "Edit").tap();
+    await pageTab(page, "Photos").tap();
     await expect(photo(page, name)).toBeVisible();
   });
 });

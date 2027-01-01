@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { FakeDrive } from "../testings/drive";
 import {
   fixture,
-  pageTab,
+  openOnPhone,
   photo,
   slider,
   startProject,
@@ -100,7 +100,7 @@ test("an export goes to a folder of its own, and replaces none", async ({
   const drive = shoot();
   await drive.serve(context);
   await openShoot(page);
-  await pageTab(page, "Export").click();
+  await openOnPhone(page, "Export");
   const save = page.getByRole("button", { name: "Boites" });
   const result = page.getByRole("status", { name: "Drive result" });
   const isJpeg = (name: string) =>
@@ -127,7 +127,7 @@ test("without a network, seen photos open and exports wait for the drive", async
   await openShoot(page);
   const save = page.getByRole("button", { name: "Boites" });
   const result = page.getByRole("status", { name: "Drive result" });
-  await pageTab(page, "Export").click();
+  await openOnPhone(page, "Export");
   await save.click();
   await expect(result).toContainText("Saved 1 photo in the drive");
 
@@ -157,7 +157,7 @@ test("all photos are exported to the drive at once", async ({
   await drive.serve(context);
   await openShoot(page);
   await page.keyboard.press("Control+a");
-  await pageTab(page, "Export").click();
+  await openOnPhone(page, "Export");
   const save = page.getByRole("button", { name: "Boites" });
   const result = page.getByRole("status", { name: "Drive result" });
   await save.click();

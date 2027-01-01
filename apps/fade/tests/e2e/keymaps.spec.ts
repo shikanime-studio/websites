@@ -75,6 +75,7 @@ test("a keymap is a module, and only one of them is on", async ({ page }) => {
     page.getByRole("region", { name: "Keys that change" }),
   ).toContainText("Show maskM");
   await leavePlugins(page);
+  await isOpen(page, names[0]);
   await page.keyboard.press("-");
   await expect(thumb(page, names[0])).toHaveAccessibleDescription(/Rejected/);
 });

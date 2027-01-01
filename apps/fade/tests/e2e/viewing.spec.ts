@@ -7,11 +7,13 @@ import {
   enterLibrary,
   fixture,
   openFolder,
+  openPhoto,
   photo,
   press,
   select,
   slider,
   tick,
+  toAllPhotos,
 } from "../testings/folder";
 
 /** Opening files of every kind, and moving between them. */
@@ -85,7 +87,8 @@ test("a RAF shows what its sensor saw, however it is stored", async ({
 
 test("a RAF that cannot be read shows the JPEG inside it", async ({ page }) => {
   const points = [0.1, 0.3, 0.5, 0.7, 0.9].map((at) => [at, at] as const);
-  await select(page, jpeg);
+  await toAllPhotos(page);
+  await openPhoto(page, jpeg);
   await expect(photo(page, jpeg)).toBeVisible();
   const expected = await colorsAt(page, jpeg, points);
   await select(page, compressed);

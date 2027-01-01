@@ -12,8 +12,10 @@ import {
   enterLibrary,
   fixture,
   openFolder,
+  openPhoto,
   photo,
   select,
+  toAllPhotos,
 } from "../testings/folder";
 
 /** Photos from the sensors of Sony and Fujifilm, however cameras store them. */
@@ -146,7 +148,8 @@ test("a RAW photo of a Sony or a Fujifilm shows what its sensor saw", async ({
 test("a damaged RAW photo is shown as far as it can be, and Fade says so", async ({
   page,
 }) => {
-  await select(page, cut);
+  await toAllPhotos(page);
+  await openPhoto(page, cut);
   await expect(photo(page, cut)).toBeVisible();
   await expect(
     trouble(page, `The sensor data of ${cut} is damaged.`),

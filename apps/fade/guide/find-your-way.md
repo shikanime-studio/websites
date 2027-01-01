@@ -10,23 +10,23 @@ other guides use.
 
 ## On a computer
 
-![The window of Fade in Edit, with seven numbered parts.](./images/window.webp)
+![The window of Fade with a photo open, with seven numbered parts.](./images/window.webp)
 
-1. **Library**, **Edit** and **Export** are the three places. The Library has all
-   photos of the project. Edit has one photo and every tool. Export makes files
-   of the photos you choose.
+1. **Photos** is where you do everything. It starts with all photos of the
+   project. Press one, and it opens there, with the same tools around it. **All
+   photos**, over the photo, leads back to all of them.
 2. **The photo**, always with your edits. Scroll over it with
    `Ctrl` held to zoom, and double-click it to see it alone. Drag it wherever
    you like, and **Fit** puts it back. In the bar over the photo, the arrow
    (`V`) selects steps and pulls at their shapes, and turns into the brush or
    the tool you use. The hand (`H`) only moves the photo, whatever lies on it.
    Hold `Space` to have the hand for a moment.
-3. **Photos** has all of them. Press one to go to it. **Versions**, under it, has
-   how the photo was before.
+3. **The row of photos** has all of them. Press one to go to it. **Versions**,
+   under it, has how the photo was before.
 4. **Steps** shows what you did to the photo, from left to right.
-5. **The tools**, with **Frame**, **Color** and **Effects** as tabs on top. Press
-   one to see its tools.
-6. **Guide** is what you are reading. Press **Edit** to go back to your photo.
+5. **The tools**, with **Frame**, **Color** and **Effects** as tabs on top.
+   Press one to see its tools. **Export** waits folded under them.
+6. **Guide** is what you are reading. Press **Photos** to go back to your photo.
 7. **Search** finds any tool, photo or page of this guide by its name. `Ctrl`+`K`,
    or `⌘`+`K` on a Mac, opens it too. On a phone it is behind the name **Fade**.
    Every other app of the studio has it.
@@ -36,17 +36,17 @@ Every part is a panel that you can
 
 ## On a phone
 
-![Fade on a phone: the tools for color, the Library and the export.](./images/phone.webp)
+![Fade on a phone: the tools for color, all photos and the export.](./images/phone.webp)
 
-At the foot of the screen are **Projects**, **Library**, **Edit** and
-**Export**, the same on every page. In Edit, the row above them has **Frame**,
-**Color** and **Effects**. Press one to open it under the photo, and press it
-again to see only the photo. Two fingers zoom the photo, and also move it while
-you use a brush. One finger moves a photo that is zoomed in, and goes to the
-next one otherwise. The hand is in the bar over a photo that is zoomed in or
-shown alone, and with it one finger only moves the photo. The versions are
-behind the clock at the top. To read this guide, press the name **Fade** at the
-top, then **Guide**.
+At the foot of the screen are **Projects** and **Photos**, the same on every
+page. Once a photo is open, the row above them has **Frame**, **Color**,
+**Effects** and **Export**. Press one to open it under the photo, and press it
+again to see only the photo. **Photos** leads back to all of them. Two fingers
+zoom the photo, and also move it while you use a brush. One finger moves a photo
+that is zoomed in, and goes to the next one otherwise. The hand is in the bar
+over a photo that is zoomed in or shown alone, and with it one finger only moves
+the photo. The versions are behind the clock at the top. To read this guide,
+press the name **Fade** at the top, then **Guide**.
 
 ## Words to know
 

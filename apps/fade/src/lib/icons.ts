@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import type { NewLayerKind } from "./edits/edits";
 import type { ScopeId } from "./scopes/scopes";
 import type { ToolGroup } from "./workspace/tool-groups";
-import type { OwnPlace, Workspace } from "./workspace/workspaces";
+import type { Workspace } from "./workspace/workspaces";
 import {
   Aperture,
   ArrowDownWideNarrow,
@@ -78,7 +78,6 @@ import {
   Spline,
   SprayCan,
   Square,
-  SquarePen,
   Stamp,
   Sun,
   SunDim,
@@ -107,12 +106,6 @@ export const WorkspaceIcons: Readonly<Record<Workspace, LucideIcon>> = {
   color: Palette,
   effects: Sparkles,
   export: Share,
-};
-
-export const PlaceIcons: Readonly<Record<OwnPlace, LucideIcon>> = {
-  library: WorkspaceIcons.library,
-  edit: SquarePen,
-  export: WorkspaceIcons.export,
 };
 
 export const ScopeIcons: Readonly<Record<ScopeId, LucideIcon>> = {

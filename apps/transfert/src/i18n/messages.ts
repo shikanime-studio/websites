@@ -80,11 +80,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.studioFull":
       "The service is out of capacity. Try again in a few days, when older links have expired.",
     "send.failed": "The files could not be sent. Try again.",
-    "handover.waits":
-      "{count, plural, one {# file from {app} is ready. Sign in to send it.} other {# files from {app} are ready. Sign in to send them.}}",
-    "handover.back": "Back to {app}",
-    "handover.gone":
-      "These files are not here any more. Go back to where they came from, and send them again.",
     "waiting.title": "Not sent yet",
     "waiting.files": "{name} · {count, plural, one {# file} other {# files}}",
     "receive.label": "Receive files",
@@ -245,11 +240,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.studioFull":
       "Le service est saturé. Réessayez dans quelques jours, quand d'anciens liens auront expiré.",
     "send.failed": "Les fichiers n'ont pas pu être envoyés. Réessayez.",
-    "handover.waits":
-      "{count, plural, one {# fichier de {app} est prêt} other {# fichiers de {app} sont prêts}}. Connectez-vous pour {count, plural, one {l'envoyer} other {les envoyer}}.",
-    "handover.back": "Revenir à {app}",
-    "handover.gone":
-      "Ces fichiers ne sont plus ici. Retournez d'où ils venaient, et envoyez-les de nouveau.",
     "waiting.title": "Pas encore envoyés",
     "waiting.files":
       "{name} · {count, plural, one {# fichier} other {# fichiers}}",
@@ -403,11 +393,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.studioFull":
       "サービスの容量が上限に達しています。古いリンクの期限が切れる数日後にもう一度お試しください。",
     "send.failed": "ファイルを送信できませんでした。もう一度お試しください。",
-    "handover.waits":
-      "{app} の{count}ファイルを送る準備ができました。送るにはサインインしてください。",
-    "handover.back": "{app} に戻る",
-    "handover.gone":
-      "これらのファイルはもうここにありません。元のアプリに戻って、もう一度送ってください。",
     "waiting.title": "未送信",
     "waiting.files": "{name}・{count}ファイル",
     "receive.label": "ファイルを受け取る",

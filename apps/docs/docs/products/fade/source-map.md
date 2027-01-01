@@ -46,7 +46,7 @@ All paths are in
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
 | `src/lib/photos/step-preview-atoms.ts` | the photo at each step and in each version    |
 | `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
-| `src/lib/workspace/workspaces.ts`    | the workspaces, the two places of a wide window, and which modules are where |
+| `src/lib/workspace/workspaces.ts`    | the workspaces, their addresses, and which modules are where |
 | `src/lib/plugins/plugins.ts`       | the rendering modules there are, in the order they run |
 | `src/lib/plugins/plugin-atoms.ts`  | what plugins add: the modules, places, panels, tools, viewers and drives there are |
 | `src/lib/plugins/switch-atoms.ts`  | switching plugins, and what a photo is shown without |
@@ -251,7 +251,8 @@ All paths are in
 | `src/lib/own-settings-sections.tsx` | the sections that Fade comes with |
 | `src/lib/workspace/own-tools.tsx` | the tools that Fade comes with |
 | `src/lib/workspace/places.ts` | what a place is, and the list that plugins add them to |
-| `src/lib/workspace/own-places.tsx` | the places that Fade comes with, and what is in their middle |
+| `src/lib/workspace/middle-address.ts` | whether all photos show or one, by the address. Pure |
+| `src/lib/workspace/layout-switch.ts` | stepping through the layouts with a held key. Pure |
 | `src/lib/workspace/stored-grid.ts`   | the grid of the panels as Fade stores it, today and before. Pure |
 | `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |
 | `src/lib/workspace/layout-atoms.ts`  | the grid of each place, every way to change it, and the ones saved under a name |

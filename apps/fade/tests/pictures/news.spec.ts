@@ -28,6 +28,7 @@ import {
   leavePlugins,
   openAsk,
   openFolder,
+  openPanel,
   openPlugins,
   openSettings,
   press,
@@ -242,6 +243,26 @@ test("Gradual edits, for the chosen photos", async ({ page }) => {
   const row = page.getByRole("dialog", { name: "Gradual edits" });
   await expect(row.locator("canvas")).toHaveCount(3, { timeout: 40000 });
   await shoot(FadeNews, page, "gradual-edits");
+});
+
+test("one photo opened in place, and the layouts to step through", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 750 });
+  await openFolder(page, [
+    ...["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"].map(fixture),
+  ]);
+  await settled(page, "_DSC0385.JPG");
+  await page.mouse.move(0, 0);
+  await page.keyboard.down("Alt");
+  await page.keyboard.press("l");
+  await expect(page.getByRole("list", { name: "Layouts" })).toBeVisible();
+  await shoot(FadeNews, page, "step-layouts");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Alt");
+  await openPanel(page, "Export");
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "one-page");
 });
 
 test("edits on the small pictures", async ({ page }) => {

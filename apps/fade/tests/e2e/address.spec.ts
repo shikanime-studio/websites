@@ -5,7 +5,6 @@ import {
   answerFolder,
   createProject,
   enter,
-  expectPlace,
   fixture,
   goToPlace,
   openFolder,
@@ -70,7 +69,7 @@ test("a refresh stays with the project, the page and the photo", async ({
   await expect.poll(() => partOf(page, "photo")).toBeTruthy();
   await page.reload();
   await expect(listedPhotos(page)).toHaveCount(2);
-  await expectPlace(page, "library");
+  expect(partOf(page, "photos")).toBe("all");
   await expect(
     page.getByRole("button", { name: `Select ${second.name}` }).first(),
   ).toHaveAttribute("aria-current", "true");
@@ -115,7 +114,7 @@ test("going back leads through the projects that were open", async ({
   expect(projectOf(page)).toBe(after);
 });
 
-test("a filter of the Library is there after a refresh", async ({ page }) => {
+test("a filter of all photos is there after a refresh", async ({ page }) => {
   await openFolder(page, [first, second]);
   await goToPlace(page, "library&only=picked");
   await expect(listedPhotos(page)).toHaveCount(0);
