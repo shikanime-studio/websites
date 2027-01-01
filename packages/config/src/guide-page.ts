@@ -145,9 +145,14 @@ export function testGuide(from: string, folder: URL) {
     const previous = page.getByRole("link", { name: previousPage });
     await page.goto("/guide");
     await expect(previous).toHaveCount(0);
+    const second = (await next.getAttribute("href")) ?? "";
+    expect(addresses).toContain(second);
+    const toSecond = next.and(page.locator(`[href="${second}"]`));
+    // A press can arrive and still be reported as too late. The next one must
+    // not lead a page further, so it is only for the link of the first page.
     await expect(async () => {
-      await next.click({ timeout: 2000 });
-      await expect(page).not.toHaveURL(guide, { timeout: 2000 });
+      if (guide.test(page.url())) await toSecond.click({ timeout: 2000 });
+      await expect(page).toHaveURL(new RegExp(`${second}$`), { timeout: 2000 });
     }).toPass();
     await previous.click();
     await expect(page).toHaveURL(guide);
