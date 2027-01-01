@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { anyTiles, drawPicture } from "../../testings/picture";
 import { shoots } from "../../testings/shoot";
 import { tiltOf } from "../crop/tilt";
+import { wallsOf } from "../crop/walls";
 import { digestOf, findingsOf } from "./findings";
 import { sortShoot } from "./shoot";
 import * as ShootJudge from "./shoot-judge";
@@ -82,12 +83,16 @@ describe("shootJudge", () => {
     );
   });
 
-  it("finds how far a picture leans as without a worker", async () => {
-    const limits = { mostTilt: 8, shortestLine: 0.1, leastLines: 0.1 };
+  it("finds how a picture leans as without a worker", async () => {
+    const limits = {
+      ...{ mostTilt: 8, shortestLine: 0.1, leastLines: 0.1, leastGain: 0.15 },
+    };
     await fc.assert(
       fc.asyncProperty(photos, async ({ picture }) => {
         const answer = await askJudge((judge) => judge.tilt(picture, limits));
         expect(answer).toEqual(Result.succeed(tiltOf(picture, limits)));
+        const walls = await askJudge((judge) => judge.walls(picture, limits));
+        expect(walls).toEqual(Result.succeed(wallsOf(picture, limits)));
       }),
       { numRuns: 10 },
     );

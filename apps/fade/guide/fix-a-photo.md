@@ -80,6 +80,19 @@ works on
 What you cut off isn't lost. Press the **Crop** step to change it, or remove
 that step.
 
+### Walls lean in
+
+Walls lean towards each other when a photo is taken from below or from above.
+
+1. Under **Lens** in **Crop**, press **Straighten walls**. It goes by the long
+   upright lines in the photo, leaves people out, and levels the photo too.
+2. Optional: move **Vertical perspective** back a little. Tall walls can look too
+   wide at the top when they are perfectly upright.
+3. For a wall that was taken from the side, use **Horizontal perspective**.
+
+With several photos chosen, each is straightened by its own lines. What no longer
+fits in the frame is cut off at the sides and below.
+
 ## Something is in the way
 
 ![A cable that hangs into a photo, and the same photo without it.](./images/removed.webp)

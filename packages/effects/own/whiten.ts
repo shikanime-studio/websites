@@ -19,6 +19,17 @@ export const whiteness = (color: d.v3f): number => {
   return pale * std.smoothstep(Dark, Bright, top);
 };
 
+/** How much of a color has to be red alone, for a flash to have made it. */
+const SomeRed = 0.4;
+const FlashRed = 0.6;
+
+/** How much a color is the red that a flash gives a pupil, from 0 to 1. */
+export const redness = (color: d.v3f): number => {
+  "use gpu";
+  const red = color.x - std.max(color.y, color.z);
+  return std.smoothstep(SomeRed, FlashRed, red / std.max(color.x, 0.001));
+};
+
 const share = { default: 0, min: 0, max: 1, step: 0.01 } as const;
 
 /**
@@ -35,15 +46,19 @@ export default PhotoEffect.makeColor({
   sliders: {
     whiten: Slider.make({ label: "Whiten", ...share }),
     brighten: Slider.make({ label: "Brighten", ...share }),
+    redEyes: Slider.make({ label: "Less red eyes", ...share }),
   },
   color:
     ({ sliders, brightness }) =>
     (color) => {
       "use gpu";
-      const white = whiteness(color);
+      // A pupil without its red is as dark as the other colors say.
+      const pupil = std.min(color, d.vec3f((color.y + color.z) / 2));
+      const plainEye = std.mix(color, pupil, redness(color) * sliders.redEyes);
+      const white = whiteness(plainEye);
       const plain = std.mix(
-        color,
-        d.vec3f(brightness(color)),
+        plainEye,
+        d.vec3f(brightness(plainEye)),
         white * sliders.whiten * 0.85,
       );
       // Less, the brighter it is already, so that teeth keep their shape.

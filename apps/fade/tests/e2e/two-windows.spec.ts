@@ -70,6 +70,34 @@ test("edits of both windows are kept, and each shows those of the other", async 
   await expect(pinned(page)).toHaveCount(1);
 });
 
+test("a second window takes over what is no version yet, and undo loses nothing", async ({
+  page,
+}) => {
+  await openFolder(page, [fixture(name)]);
+  await press(page, "Exposure", "ArrowRight", 2);
+  const value = await slider(page, "Exposure").getAttribute("aria-valuenow");
+  await settled(page, name);
+  const other = await secondWindow(page);
+  await has(other, "Exposure", value!);
+  await expect(versions(other)).toHaveCount(2);
+  await expect(versions(page)).toHaveCount(2);
+
+  await press(other, "Exposure", "ArrowRight", 2);
+  const next = await slider(other, "Exposure").getAttribute("aria-valuenow");
+  await has(page, "Exposure", next!);
+  await expect(versions(page)).toHaveCount(3);
+
+  // Undo is a change like others, so it shows here too, on top of the rest.
+  await button(other, "Undo").click();
+  await has(other, "Exposure", value!);
+  await has(page, "Exposure", value!);
+  await button(other, "Redo").click();
+  await has(other, "Exposure", next!);
+  await has(page, "Exposure", next!);
+  await expect(versions(page)).toHaveCount(5);
+  await expect(versions(other)).toHaveCount(5);
+});
+
 test("stars from one window and a flag from the other are both kept", async ({
   page,
 }) => {

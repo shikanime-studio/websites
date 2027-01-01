@@ -15,6 +15,7 @@ import { DraftCommandSchema, run, runAll } from "../edits/edit-commands";
 import {
   createEdits,
   currentFork,
+  isSaved,
   shownVersion,
   systemStamp,
 } from "../edits/edits";
@@ -138,7 +139,7 @@ export function staleness(
   if (base === undefined) {
     return "This photo has edits. Look at them with get_photo, and give the id of the version that is shown as base.";
   }
-  return base === shownVersion(edits).id
+  return base === shownVersion(edits).id && isSaved(edits)
     ? null
     : "The photo was edited since that version. Look at it again with get_photo.";
 }

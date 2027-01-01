@@ -43,32 +43,51 @@ describe("slowEffectsAtom", () => {
   });
 });
 
+/** Two loads of the page, one after the other. */
+const loads = fc.uniqueArray(fc.nat(), { minLength: 2, maxLength: 2 });
+
 describe("a note of what is being drawn", () => {
-  it("is there for the next tab, once", async () => {
+  it("is there for the next load of the page, once", async () => {
     await fc.assert(
-      fc.property(fc.array(fc.string()), (drawn) => {
-        noteDrawing(drawn);
-        expect(takeNote()).toEqual(drawn);
-        expect(takeNote()).toEqual([]);
+      fc.property(fc.array(fc.string()), loads, (drawn, [last, next]) => {
+        noteDrawing(drawn, last);
+        expect(takeNote(next)).toEqual(drawn);
+        expect(takeNote(next)).toEqual([]);
       }),
     );
   });
 
   it("switches off what a tab did not survive, and nothing after a goodbye", async () => {
     await fc.assert(
-      fc.property(ids, fc.boolean(), (drawn, isLeft) => {
+      fc.property(ids, loads, fc.boolean(), (drawn, [before, now], isLeft) => {
         clear();
         const last = makeRegistry();
-        const stop = watchEffects(last);
-        noteDrawing(drawn);
+        const stop = watchEffects(last, before);
+        noteDrawing(drawn, before);
         if (isLeft) window.dispatchEvent(new Event("pagehide"));
         stop();
         last.dispose();
 
         const next = makeRegistry();
-        watchEffects(next)();
+        watchEffects(next, now)();
         expect(next.get(slowEffectsAtom)).toEqual(isLeft ? [] : drawn);
         next.dispose();
+      }),
+    );
+  });
+
+  it("switches nothing off when Photos is opened again while it draws", async () => {
+    await fc.assert(
+      fc.property(ids, loads, (drawn, [now, next]) => {
+        clear();
+        const registry = makeRegistry();
+        watchEffects(registry, now)();
+        noteDrawing(drawn, now);
+        watchEffects(registry, now)();
+        expect(registry.get(slowEffectsAtom)).toEqual([]);
+        // It may still be what the tab does not survive.
+        expect(takeNote(next)).toEqual(drawn);
+        registry.dispose();
       }),
     );
   });

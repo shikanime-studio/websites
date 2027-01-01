@@ -8,6 +8,7 @@ import {
   FaceParts,
   FoundPeopleSchema,
   Full,
+  HandParts,
   MostPoints,
   outlinesOf,
   PhotoParts,
@@ -70,10 +71,13 @@ describe("coverOfPeople", () => {
   });
 });
 
+/** All that outlines can be of. */
+const Outlined = [...FaceParts, ...HandParts];
+
 describe("outlinesOf", () => {
   it("has each outline for its own part and person, and for everyone", async () => {
     await fc.assert(
-      fc.property(anyPeople, fc.subarray([...FaceParts]), (found, parts) => {
+      fc.property(anyPeople, fc.subarray([...Outlined]), (found, parts) => {
         const all = outlinesOf(found, { person: null, parts });
         const each = Array.from(
           { length: Math.max(1, found.count) },
@@ -81,7 +85,7 @@ describe("outlinesOf", () => {
         ).flat();
         expect(new Set(each)).toEqual(new Set(all));
         expect(each).toHaveLength(all.length);
-        const rest = FaceParts.filter((part) => !parts.includes(part));
+        const rest = Outlined.filter((part) => !parts.includes(part));
         const others = outlinesOf(found, { person: null, parts: rest });
         expect(all.length + others.length).toBe(found.outlines.length);
       }),

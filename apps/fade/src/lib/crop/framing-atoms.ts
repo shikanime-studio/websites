@@ -4,16 +4,18 @@ import type { Closeness } from "./frame-people";
 import { actionOfResult } from "@shikanime-studio/foundation/task";
 import { make, writable } from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../config";
+import { stackAtom } from "../edits/edits-atoms";
+import { targetFilesAtom } from "../photos/chosen-atoms";
 import { selectedDrawingAtom, selectedItemAtom } from "../photos/gallery-atoms";
 import { framingIn } from "./autocrop";
 import {
   autocropAtom,
-  autocropTargetsAtom,
   Finding,
   knownPeopleAtom,
   lastFindingAtom,
   wantedCropAtom,
 } from "./autocrop-atoms";
+import { correctionIn } from "./corrected";
 import { isWidest } from "./crop";
 import {
   aspectAtom,
@@ -37,7 +39,15 @@ const shownFramingAtom = make((get): Framing => {
   const limits = PAGE_POLICY.autocrop;
   const framing =
     photo && people
-      ? framingIn(crop, { photo, people, tilt: null }, wanted, limits)
+      ? framingIn(
+          crop,
+          {
+            ...{ photo, people, tilt: null },
+            lens: correctionIn(get(stackAtom), photo),
+          },
+          wanted,
+          limits,
+        )
       : null;
   const isWhole = isWidest(crop, get(cropRatioAtom) ?? null);
   // Both can be true of a photo that is full of people.
@@ -54,11 +64,15 @@ export const framingAtom = make((get): Framing => {
     : get(shownFramingAtom);
 });
 
-/** Whether the photos are being levelled, and how the last time went. */
-export const levelingAtom = make((get): ActionState => {
-  const isLast = get(lastFindingAtom)?._tag === "Level";
-  return isLast ? actionOfResult(get(autocropAtom)) : "rest";
-});
+/** Whether this is being looked for, and how the last time went. */
+const stateOf = (tag: Finding["_tag"]) =>
+  make((get): ActionState => {
+    const isLast = get(lastFindingAtom)?._tag === tag;
+    return isLast ? actionOfResult(get(autocropAtom)) : "rest";
+  });
+
+export const levelingAtom = stateOf("Level");
+export const wallsAtom = stateOf("Walls");
 
 /**
  * The shape that crops have. Another one keeps the people in the frame as they
@@ -67,14 +81,15 @@ export const levelingAtom = make((get): ActionState => {
 export const shapeAtom = writable(
   (get): Aspect => {
     const finding = get(lastFindingAtom);
-    return get(autocropAtom).waiting && finding && finding._tag !== "Level"
+    const isShaping = finding?._tag === "Frame" || finding?._tag === "Shape";
+    return get(autocropAtom).waiting && isShaping
       ? finding.shape
       : get(aspectAtom);
   },
   (ctx, shape: Aspect) => {
     const framing = ctx.get(framingAtom);
     const isOfPeople = framing !== "all" && framing !== "custom";
-    const isForMany = ctx.get(autocropTargetsAtom).length > 1;
+    const isForMany = ctx.get(targetFilesAtom).length > 1;
     if (shape === "Free" || (!isOfPeople && !isForMany)) {
       ctx.set(aspectAtom, shape);
       return;

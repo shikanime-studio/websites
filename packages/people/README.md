@@ -59,6 +59,21 @@ In a portrait from close up, the model takes a face for a whole body. So a body
 counts only if its nose is where the face has it, and if it goes down from there,
 further than the face is long.
 
+## Hands and nails
+
+`findHands(photo, people)` takes who was found too, and gives outlines of their
+bare hands and the nails that show, which masks draw like those of a face.
+
+1. A model looks for palms in the square around each person, and closer at each
+   part of bare skin.
+2. Another tells where 21 joints of each hand are. It looks twice, as a palm says
+   little of where the fingertips are.
+3. Every joint is as wide as on most hands, for the length of the palm. Where
+   fewer than four in ten joints are on bare skin, the hand is in a glove, and has
+   no outlines.
+4. Nails are at the end of the last bone of each finger. They show on the back of
+   a hand, and on fingers that curl into a palm.
+
 ## Blemishes and lint
 
 `Blemish.find(picture, { people, sensitivity })` finds small spots on skin that
@@ -72,7 +87,8 @@ as well as darker ones.
 
 - The parts of each place add up to all of it, and each place is one person's.
 - Whatever the models say, there are at most 17 looks at parts, and five at each
-  of at most twelve faces and eight bodies.
+  of at most twelve faces and eight bodies. For hands, there are at most 20 looks
+  for palms, and two at each of at most 16 hands.
 - A face of which it is not sure has no outlines, and can't be bent.
 - A model is used only when it is, byte for byte, the one that was asked for.
   It is downloaded once, and then kept by the browser.
@@ -84,6 +100,7 @@ as well as darker ones.
 | [Selfie multiclass](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) | Google, for MediaPipe | Apache 2.0 | 16 MB |
 | [Face landmarks](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) | Google, for MediaPipe | Apache 2.0 | 4 MB |
 | [Pose landmarks](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) (full) | Google, for MediaPipe | Apache 2.0 | 9 MB, only for bodies |
+| [Hand landmarks](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) | Google, for MediaPipe ([model card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Hand%20Tracking%20(Lite_Full)%20with%20Fairness%20Oct%202021.pdf)) | Apache 2.0 | 8 MB, only for hands |
 
 They run on [LiteRT.js](https://www.npmjs.com/package/@litertjs/core) (Apache
 2.0, 11 MB), on the processor: a mask is then the same on every device, and the

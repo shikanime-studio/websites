@@ -7,7 +7,7 @@ import { Primitives } from "@shikanime-studio/modules";
 import { Effect, Record } from "effect";
 import { getResult } from "effect/reactivity/AtomRegistry";
 import { editingAnswers } from "../assistant/assistant-edits";
-import { editsOf, idOf } from "../assistant/assistant-photos";
+import { editsOf, idOf, versionedEditsOf } from "../assistant/assistant-photos";
 import { PAGE_POLICY } from "../config";
 import { drawnGraph } from "../edits/edit-graph";
 import { globalLayer, GlobalLayerId, shownVersion } from "../edits/edits";
@@ -82,7 +82,7 @@ const edit = Effect.fnUntraced(
     settings: Given.Settings,
   ) {
     const item = yield* photoIn(registry);
-    const edits = yield* editsOf(registry, item);
+    const edits = yield* versionedEditsOf(registry, item);
     yield* editingAnswers.edit_photo(
       {
         ...{ photo: idOf(item), label },

@@ -13,6 +13,10 @@ export const languageOf = (file: string): string =>
 export const writtenFirst = (file: string): string =>
   file.replace(translation, ".md");
 
+/** Translations of a page that isn't there, which nobody could open. */
+export const withoutFirst = (files: readonly string[]): readonly string[] =>
+  files.filter((file) => !files.includes(writtenFirst(file)));
+
 /** A page in a language, or in English where it isn't there in that one. */
 export function inLanguage(
   { path, translations, ...first }: Written,

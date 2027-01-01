@@ -23,6 +23,7 @@ const folderWith = (names: readonly string[]) =>
 const saves: PhotoEdits[] = [];
 const store = Layer.succeed(EditsStore, {
   savedElsewhere: Stream.empty,
+  greet: () => Effect.void,
   keys: Effect.succeed(new Set<string>()),
   remove: () => Effect.void,
   load: () => Effect.succeed(Option.none()),

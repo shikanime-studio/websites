@@ -38,6 +38,7 @@ export const GuidePages: Readonly<Record<string, Spot.Spot | null>> = {
   makeup: tool("makeup"),
   hair: tool("hair-and-clothes"),
   recolor: tool("hair-and-clothes", "recolor"),
+  fabric: tool("hair-and-clothes", "fabric"),
   wig: tool("hair-and-clothes", "wig"),
   figure: tool("face-and-body"),
   face: tool("face-and-body", "face-shape"),

@@ -8,8 +8,9 @@ const Points = 478;
 
 /** Red, green and blue of each pixel, from 0 to 1. */
 export function toFaceInput(pixels: Uint8ClampedArray): Float32Array {
-  const input = new Float32Array(FaceSide * FaceSide * 3);
-  for (let at = 0; at < FaceSide * FaceSide; at++) {
+  const count = pixels.length / 4;
+  const input = new Float32Array(count * 3);
+  for (let at = 0; at < count; at++) {
     for (let channel = 0; channel < 3; channel++) {
       input[at * 3 + channel] = pixels[at * 4 + channel]! / 255;
     }

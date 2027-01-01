@@ -569,7 +569,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "info.shutter": "Shutter",
     "info.focal": "Focal Length",
     metadata: "Metadata",
-    "details.title": "Title",
+    "details.photoTitle": "Title",
     "details.description": "Description",
     "details.keywords": "Keywords",
     "details.taken": "Date taken",
@@ -607,6 +607,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.changed":
       "{of, plural, one {{count} of # photo changed} other {{count} of # photos changed}}",
     "chosen.undone": "Undone on {count} of {of} photos",
+    "chosen.redone": "Redone on {count} of {of} photos",
+    undo: "Undo",
+    redo: "Redo",
     "library.bar": "Filter and add",
     view: "Which photos are shown",
     "view.of": "{view} {count}",
@@ -739,6 +742,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "autocrop.failed": "The photos could not be cropped.",
     "autocrop.done":
       "{count, plural, one {Cropped # photo} other {Cropped # photos}}",
+    "autocrop.unclear":
+      "{count, plural, one {No long straight lines to go by} other {# photos have no long straight lines to go by}}",
+    "lens.walls": "Straighten walls",
+    "lens.walls.done":
+      "{count, plural, one {Straightened # photo} other {Straightened # photos}}",
+    "lens.walls.how": "Make walls that lean in upright, by their lines",
     "autocrop.doneSome":
       "{count, plural, one {Cropped # photo} other {Cropped # photos}}. {failed, plural, one {# photo} other {# photos}} could not be cropped",
     copy: "Copy edits",
@@ -777,6 +786,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.bystanders": "Remove people in the background",
     "retouch.removedPeople":
       "{count, plural, =0 {No other people found in the background} one {# person removed} other {# people removed}}",
+    bodyTone: "Match body to face",
+    "bodyTone.done":
+      "{count, plural, =0 {No face with skin of the body was found} one {# person matched} other {# people matched}}",
     "retouch.sensitivity": "How much to find",
     "retouch.found":
       "{count, plural, =0 {No other blemishes found} one {# blemish covered} other {# blemishes covered}}",
@@ -879,6 +891,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.aifill": "Fill {number}",
     "step.relight": "Relight {number}",
     "step.contour": "Contour {number}",
+    "step.neck": "Neck {number}",
+    "step.hands": "Hands {number}",
+    "step.nails": "Nails {number}",
+    "step.redeyes": "Red eyes {number}",
+    "step.creases": "Clothes creases {number}",
+    "step.backdropcreases": "Backdrop creases {number}",
     "step.faceshape": "Face shape {number}",
     "step.bodyshape": "Body shape {number}",
     "step.backdrop": "Backdrop {number}",
@@ -988,6 +1006,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.aifill": "Fill",
     "graph.relight": "Relight the scene",
     "graph.contour": "Add contour",
+    "graph.neck": "Soften neck lines",
+    "graph.hands": "Smooth hands",
+    "graph.nails": "Brighten nails",
+    "graph.redeyes": "Remove red eyes",
+    "graph.creases": "Soften creases in clothes",
+    "graph.backdropcreases": "Soften creases in the backdrop",
     "graph.faceshape": "Change the shape of faces",
     "graph.bodyshape": "Change the shape of bodies",
     "graph.backdrop": "Change the backdrop",
@@ -1019,6 +1043,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.underEyes": "Under the eyes",
     "people.cheeks": "Cheeks",
     "people.hairline": "Hairline",
+    "people.neck": "Neck",
     "people.hollows": "Below the cheekbones",
     "people.lips": "Lips",
     "people.teeth": "Teeth and open mouth",
@@ -1030,6 +1055,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Looking for bodies. The first time downloads about 10 MB more, and your photo stays on this device.",
     "people.noBody":
       "No body shows well enough to change its shape. Shoulders and hips have to be visible.",
+    "people.ofHands": "Of the hands",
+    "people.hands": "Hands",
+    "people.nails": "Nails",
+    "people.findingHands":
+      "Looking for hands. The first time downloads about 8 MB more, and your photo stays on this device.",
+    "people.noNail": "No nails show on the hands in this photo.",
+    "people.noHand": "No bare hand shows well enough to change it.",
     "people.gone": "This photo has no person {number}.",
     "people.noModel":
       "What finds people could not be downloaded. Check your connection.",
@@ -2122,7 +2154,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "info.shutter": "Vitesse",
     "info.focal": "Focale",
     metadata: "Métadonnées",
-    "details.title": "Titre",
+    "details.photoTitle": "Titre",
     "details.description": "Description",
     "details.keywords": "Mots-clés",
     "details.taken": "Prise le",
@@ -2160,6 +2192,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.changed":
       "{count, plural, one {# photo modifiée} other {# photos modifiées}} sur {of}",
     "chosen.undone": "Annulé sur {count} photos sur {of}",
+    "chosen.redone": "Rétabli sur {count} photos sur {of}",
+    undo: "Annuler",
+    redo: "Rétablir",
     "library.bar": "Filtrer et ajouter",
     view: "Photos affichées",
     "view.of": "{view} {count}",
@@ -2295,6 +2330,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "autocrop.failed": "Les photos n'ont pas pu être recadrées.",
     "autocrop.done":
       "{count, plural, one {# photo recadrée} other {# photos recadrées}}",
+    "autocrop.unclear":
+      "{count, plural, one {Aucune longue ligne droite pour s'y fier} other {# photos n'ont pas de longue ligne droite}}",
+    "lens.walls": "Redresser les murs",
+    "lens.walls.done":
+      "{count, plural, one {# photo redressée} other {# photos redressées}}",
+    "lens.walls.how":
+      "Rendre verticaux les murs qui penchent, d'après leurs lignes",
     "autocrop.doneSome":
       "{count, plural, one {# photo recadrée} other {# photos recadrées}}. {failed, plural, one {# photo n'a pas pu être recadrée} other {# photos n'ont pas pu être recadrées}}",
     copy: "Copier les retouches",
@@ -2333,6 +2375,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.bystanders": "Effacer les personnes à l'arrière-plan",
     "retouch.removedPeople":
       "{count, plural, =0 {Aucune autre personne trouvée à l'arrière-plan} one {# personne effacée} other {# personnes effacées}}",
+    bodyTone: "Accorder le corps au visage",
+    "bodyTone.done":
+      "{count, plural, =0 {Aucun visage avec la peau du corps n'a été trouvé} one {# personne accordée} other {# personnes accordées}}",
     "retouch.sensitivity": "Quantité à trouver",
     "retouch.found":
       "{count, plural, =0 {Aucune autre imperfection trouvée} one {# imperfection couverte} other {# imperfections couvertes}}",
@@ -2436,6 +2481,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.aifill": "Remplissage {number}",
     "step.relight": "Rééclairage {number}",
     "step.contour": "Contouring {number}",
+    "step.neck": "Cou {number}",
+    "step.hands": "Mains {number}",
+    "step.nails": "Ongles {number}",
+    "step.redeyes": "Yeux rouges {number}",
+    "step.creases": "Plis des vêtements {number}",
+    "step.backdropcreases": "Plis du fond {number}",
     "step.faceshape": "Forme du visage {number}",
     "step.bodyshape": "Forme du corps {number}",
     "step.backdrop": "Arrière-plan {number}",
@@ -2545,6 +2596,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.aifill": "Remplir",
     "graph.relight": "Rééclairer la scène",
     "graph.contour": "Ajouter un contouring",
+    "graph.neck": "Adoucir les plis du cou",
+    "graph.hands": "Lisser les mains",
+    "graph.nails": "Éclaircir les ongles",
+    "graph.redeyes": "Corriger les yeux rouges",
+    "graph.creases": "Adoucir les plis des vêtements",
+    "graph.backdropcreases": "Adoucir les plis du fond",
     "graph.faceshape": "Changer la forme des visages",
     "graph.bodyshape": "Changer la forme des corps",
     "graph.backdrop": "Changer l'arrière-plan",
@@ -2576,6 +2633,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.underEyes": "Dessous des yeux",
     "people.cheeks": "Joues",
     "people.hairline": "Naissance des cheveux",
+    "people.neck": "Cou",
     "people.hollows": "Sous les pommettes",
     "people.lips": "Lèvres",
     "people.teeth": "Dents et bouche ouverte",
@@ -2588,6 +2646,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Recherche des corps. La première fois, environ 10 Mo de plus sont téléchargés. Votre photo reste sur cet appareil.",
     "people.noBody":
       "Aucun corps n'est assez visible pour en changer la forme. Les épaules et les hanches doivent se voir.",
+    "people.ofHands": "Des mains",
+    "people.hands": "Mains",
+    "people.nails": "Ongles",
+    "people.findingHands":
+      "Recherche des mains. La première fois, environ 8 Mo de plus sont téléchargés. Votre photo reste sur cet appareil.",
+    "people.noNail": "Aucun ongle n'est visible sur les mains de cette photo.",
+    "people.noHand": "Aucune main nue n'est assez visible pour être retouchée.",
     "people.gone": "Il n'y a pas de personne {number} sur cette photo.",
     "people.noModel":
       "Ce qui trouve les personnes n'a pas pu être téléchargé. Vérifiez votre connexion.",
@@ -3683,7 +3748,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "info.shutter": "シャッター速度",
     "info.focal": "焦点距離",
     metadata: "メタデータ",
-    "details.title": "タイトル",
+    "details.photoTitle": "タイトル",
     "details.description": "説明",
     "details.keywords": "キーワード",
     "details.taken": "撮影日時",
@@ -3718,6 +3783,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.result": "変更の結果",
     "chosen.changed": "{of}枚中{count}枚を変更しました",
     "chosen.undone": "{of}枚中{count}枚を元に戻しました",
+    "chosen.redone": "{of}枚中{count}枚をやり直しました",
+    undo: "元に戻す",
+    redo: "やり直す",
     "library.bar": "絞り込みと追加",
     view: "表示する写真",
     "view.of": "{view} {count}",
@@ -3840,6 +3908,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "autocrop.result": "トリミングの結果",
     "autocrop.failed": "トリミングできませんでした。",
     "autocrop.done": "写真{count}枚をトリミングしました",
+    "autocrop.unclear":
+      "{count, plural, one {手がかりになる長い直線がありません} other {写真#枚に手がかりになる長い直線がありません}}",
+    "lens.walls": "壁をまっすぐに",
+    "lens.walls.done": "写真{count}枚をまっすぐにしました",
+    "lens.walls.how": "壁の線をもとに、内側へ傾いた壁をまっすぐにします",
     "autocrop.doneSome":
       "写真{count}枚をトリミングしました。{failed}枚はできませんでした",
     copy: "編集をコピー",
@@ -3878,6 +3951,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.bystanders": "背景の人物を消す",
     "retouch.removedPeople":
       "{count, plural, =0 {背景にほかの人物は見つかりませんでした} other {#人を消しました}}",
+    bodyTone: "体の肌色を顔に合わせる",
+    "bodyTone.done":
+      "{count, plural, =0 {顔と体の肌が写っている人は見つかりませんでした} other {#人の肌色を合わせました}}",
     "retouch.sensitivity": "検出の強さ",
     "retouch.found":
       "{count, plural, =0 {ほかに気になる点は見つかりませんでした} other {#か所を補正しました}}",
@@ -3980,6 +4056,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.aifill": "塗りつぶし {number}",
     "step.relight": "ライティング {number}",
     "step.contour": "シェーディング {number}",
+    "step.neck": "首 {number}",
+    "step.hands": "手 {number}",
+    "step.nails": "爪 {number}",
+    "step.redeyes": "赤目 {number}",
+    "step.creases": "服のしわ {number}",
+    "step.backdropcreases": "背景のしわ {number}",
     "step.faceshape": "顔の形 {number}",
     "step.bodyshape": "体の形 {number}",
     "step.backdrop": "背景 {number}",
@@ -4089,6 +4171,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.aifill": "塗りつぶす",
     "graph.relight": "シーンの光を作り直す",
     "graph.contour": "シェーディングを追加",
+    "graph.neck": "首のしわをやわらげる",
+    "graph.hands": "手をなめらかに",
+    "graph.nails": "爪を明るく",
+    "graph.redeyes": "赤目を補正",
+    "graph.creases": "服のしわをやわらげる",
+    "graph.backdropcreases": "背景のしわをやわらげる",
     "graph.faceshape": "顔の形を変える",
     "graph.bodyshape": "体の形を変える",
     "graph.backdrop": "背景を変える",
@@ -4120,6 +4208,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "people.underEyes": "目の下",
     "people.cheeks": "頬",
     "people.hairline": "生え際",
+    "people.neck": "首",
     "people.hollows": "頬骨の下",
     "people.lips": "唇",
     "people.teeth": "歯と口の中",
@@ -4131,6 +4220,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "体を探しています。初回のみさらに約 10MB をダウンロードします。写真はこの端末の外に出ません。",
     "people.noBody":
       "形を変えられるほどはっきり写っている体がありません。肩と腰が見えている必要があります。",
+    "people.ofHands": "手の細かい部分",
+    "people.hands": "手",
+    "people.nails": "爪",
+    "people.findingHands":
+      "手を探しています。初回のみさらに約 8MB をダウンロードします。写真はこの端末の外に出ません。",
+    "people.noNail": "この写真の手には爪が写っていません。",
+    "people.noHand": "補正できるほどはっきり写っている素手がありません。",
     "people.gone": "この写真に{number}人目はいません。",
     "people.noModel":
       "人物を見つけるためのデータをダウンロードできませんでした。接続を確認してください。",

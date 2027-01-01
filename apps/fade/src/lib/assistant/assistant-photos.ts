@@ -2,8 +2,10 @@ import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { PhotoEdits } from "../edits/edits";
 import type { FileItem } from "../photos/fs";
 import { cannot } from "@shikanime-studio/mcp/answers";
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
 import { getResult } from "effect/reactivity/AtomRegistry";
+import { changeEdits } from "../edits/change-edits";
+import { commit, isSaved, systemStamp } from "../edits/edits";
 import { editsOfPhoto } from "../export/draw-photo";
 import { editsKeyOf } from "../photos/fs";
 import { galleryViewAtom } from "../photos/gallery-atoms";
@@ -68,5 +70,23 @@ export const editsOf = Effect.fnUntraced(function* (
   );
 });
 
+/**
+ * The same, with what is no version yet made one, for who says later which
+ * version they go on from.
+ */
+export const versionedEditsOf = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  item: FileItem,
+) {
+  const edits = yield* editsOf(registry, item);
+  if (!edits || isSaved(edits)) return edits;
+  return yield* changeEdits(
+    yield* keyOf(item),
+    (before) => Result.succeed(commit(before, systemStamp)),
+    registry,
+  ).pipe(Effect.mapError(() => cannot("The edits could not be saved.")));
+});
+
 export const isEdited = (edits: PhotoEdits | null) =>
-  edits !== null && (edits.versions.length > 1 || edits.forks.length > 1);
+  edits !== null &&
+  (edits.versions.length > 1 || edits.forks.length > 1 || !isSaved(edits));

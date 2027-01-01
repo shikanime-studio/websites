@@ -1,4 +1,8 @@
-import type { Body, FoundPeople } from "@shikanime-studio/images/people";
+import type {
+  Body,
+  FoundPeople,
+  Outline,
+} from "@shikanime-studio/images/people";
 import type { PeopleError } from "./people-error";
 import * as WorkerService from "@shikanime-studio/std/worker-service";
 import { Context, Effect, Layer } from "effect";
@@ -18,6 +22,11 @@ export class PeopleFinder extends Context.Service<
       photo: ImageBitmap,
       people: FoundPeople,
     ) => Effect.Effect<readonly Body[], PeopleError>;
+    /** Their hands and nails, which also takes one more. It is moved as well. */
+    readonly findHands: (
+      photo: ImageBitmap,
+      people: FoundPeople,
+    ) => Effect.Effect<readonly Outline[], PeopleError>;
   }
 >()("@shikanime-studio/people/PeopleFinder") {}
 
@@ -43,6 +52,11 @@ export const make = Effect.fnUntraced(function* (
     ),
     findBodies: Effect.fn("PeopleFinder.findBodies")((photo, people) =>
       ask((worker) => worker.findBodies({ photo, people })).pipe(
+        Effect.catchTag("ServiceLost", orFailed),
+      ),
+    ),
+    findHands: Effect.fn("PeopleFinder.findHands")((photo, people) =>
+      ask((worker) => worker.findHands({ photo, people })).pipe(
         Effect.catchTag("ServiceLost", orFailed),
       ),
     ),

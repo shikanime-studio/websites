@@ -22,6 +22,10 @@ peau**.
 | **Teint uniforme** | rapproche les rougeurs de la couleur qui les entoure |
 | **Moins de brillance** | enlève les reflets d'un front ou d'un nez |
 
+**Adoucir les plis du cou** et **Lisser les mains** partent des mêmes réglages,
+chacun pour sa partie. **Accorder le corps au visage** donne à la peau du corps
+la couleur du visage.
+
 ## Blanchir
 
 Enlève le jaune des dents et le rouge des yeux. Appuyez sur **Ajouter une
@@ -30,6 +34,10 @@ Enlève le jaune des dents et le rouge des yeux. Appuyez sur **Ajouter une
 
 - **Blanchir** dit quelle part de la couleur s'en va.
 - **Éclaircir** les rend plus clairs. Un peu suffit.
+- **Moins d'yeux rouges** enlève le rouge du flash dans les pupilles. **Corriger
+  les yeux rouges** l'ajoute pour vous.
+
+**Éclaircir les ongles** s'en sert pour les ongles.
 
 Pour aller plus loin : [Retoucher les
 personnes](../retouch-people.md#smooth-skin).

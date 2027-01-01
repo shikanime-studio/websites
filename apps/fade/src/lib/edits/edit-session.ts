@@ -1,16 +1,23 @@
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
-import { Effect, Fiber, Option, Stream } from "effect";
+import type { PhotoEdits } from "./edits";
+import { Effect, Fiber, Option, Ref, Stream } from "effect";
 import { runtime } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
 import { PAGE_POLICY } from "../config";
 import { editsKeyOf } from "../photos/fs";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import { editsSavedAtom } from "../ui-atoms";
-import { commit, createEdits, systemStamp } from "./edits";
-import { activeEditsAtom, shownUpToAtom } from "./edits-atoms";
+import { commitAs, createEdits, onOwnLine, systemStamp } from "./edits";
+import {
+  activeEditsAtom,
+  draftIdAtom,
+  lastSubjectAtom,
+  shownUpToAtom,
+} from "./edits-atoms";
 import { mergeEdits, sameHistory, withKept } from "./edits-merge";
 import { EditsStore } from "./edits-store";
 import { noteStored } from "./stored-atoms";
+import { beginTrail, followTrail } from "./trail-atoms";
 
 /** The edits on screen, if they are those of this photo. */
 const activeOf = (registry: AtomRegistry, key: string) => {
@@ -18,17 +25,29 @@ const activeOf = (registry: AtomRegistry, key: string) => {
   return active?.key === key ? active : null;
 };
 
-/** Record a version, and hand it to the store before anything can pause. */
+/** What is done to edits as they are saved. */
+type Settling = (edits: PhotoEdits, registry: AtomRegistry) => PhotoEdits;
+
+/** Keeps them as they are, which is a version only later. */
+const asDraft: Settling = (edits) => onOwnLine(edits, systemStamp);
+
+const asVersion: Settling = (edits, registry) =>
+  commitAs(edits, registry.get(draftIdAtom), systemStamp);
+
+/** Hands the edits to the store before anything can pause. */
 const saveIn = (
   store: typeof EditsStore.Service,
   registry: AtomRegistry,
   key: string,
+  settle: Settling,
 ) =>
   Effect.suspend(() => {
     const active = activeOf(registry, key);
-    if (!active || active.edits === active.saved) return Effect.void;
-    const edits = commit(active.edits, systemStamp);
+    if (!active) return Effect.void;
+    const edits = settle(active.edits, registry);
+    if (edits === active.saved) return Effect.void;
     registry.set(activeEditsAtom, { key, edits, saved: edits });
+    followTrail(registry, key, edits);
     return Effect.andThen(
       store.save(key, edits),
       Effect.sync(() => {
@@ -75,6 +94,30 @@ const takeSaved = Effect.fnUntraced(function* (
   registry.set(activeEditsAtom, { key, edits, saved });
 });
 
+interface Meeting {
+  /** Whether another window has the photo open too. */
+  readonly isShared: Ref.Ref<boolean>;
+  readonly saveVersion: Effect.Effect<void>;
+}
+
+/**
+ * Goes on together with another window. Only versions can be put together, so
+ * each rest is one from then on. Answers once, so that the other knows too.
+ */
+const meetOther = Effect.fnUntraced(function* (
+  store: typeof EditsStore.Service,
+  registry: AtomRegistry,
+  key: string,
+  { isShared, saveVersion }: Meeting,
+) {
+  // First, as it may have made a version of what is only kept here.
+  yield* takeSaved(store, registry, key);
+  const wasShared = yield* Ref.getAndSet(isShared, true);
+  if (wasShared) return;
+  yield* saveVersion;
+  yield* store.greet(key);
+});
+
 /** Takes the edits off the screen, and waits until they are saved. */
 const leave = Effect.fnUntraced(function* (
   registry: AtomRegistry,
@@ -100,31 +143,51 @@ const saveAsPageCloses = (save: Effect.Effect<void>) =>
   );
 
 /**
- * Put the edits of a photo on screen, and save them as they change. Leaving the
- * photo, which closes the scope, or the page saves at once.
+ * Put the edits of a photo on screen, and save them as they change. They become
+ * a version when nothing happens for long, and at once when the photo, which
+ * closes the scope, or the page is left.
  */
 export const editPhoto = Effect.fnUntraced(function* (
   key: string,
   registry: AtomRegistry,
 ) {
   const store = yield* EditsStore;
-  const save = saveIn(store, registry, key);
+  const saveDraft = saveIn(store, registry, key, asDraft);
+  const saveVersion = saveIn(store, registry, key, asVersion);
   const edits = yield* editsIn(store, key);
   yield* Effect.acquireRelease(
-    Effect.sync(() =>
-      registry.set(activeEditsAtom, { key, edits, saved: edits }),
-    ),
-    () => leave(registry, key, save),
+    Effect.sync(() => {
+      registry.set(activeEditsAtom, { key, edits, saved: edits });
+      registry.set(lastSubjectAtom, null);
+      beginTrail(registry, key, edits);
+    }),
+    () => leave(registry, key, saveVersion),
   );
-  yield* saveAsPageCloses(save);
+  yield* saveAsPageCloses(saveVersion);
+  const isShared = yield* Ref.make(false);
+  const meet = meetOther(store, registry, key, { isShared, saveVersion });
   yield* store.savedElsewhere.pipe(
     Stream.filter((saved) => saved === key),
-    Stream.runForEach(() => takeSaved(store, registry, key)),
-    Effect.forkScoped,
+    Stream.runForEach(() => meet),
+    Effect.forkScoped({ startImmediately: true }),
   );
-  yield* toStream(registry, activeEditsAtom).pipe(
-    Stream.debounce(PAGE_POLICY.rest.edits),
-    Stream.runForEach(() => save),
+  yield* store.greet(key);
+  const saveRested = Effect.flatMap(Ref.get(isShared), (shared) =>
+    shared ? saveVersion : saveDraft,
+  );
+  const changes = toStream(registry, activeEditsAtom);
+  yield* Effect.all(
+    [
+      Stream.runForEach(
+        Stream.debounce(changes, PAGE_POLICY.rest.edits),
+        () => saveRested,
+      ),
+      Stream.runForEach(
+        Stream.debounce(changes, PAGE_POLICY.rest.version),
+        () => saveVersion,
+      ),
+    ],
+    { concurrency: "unbounded" },
   );
 });
 

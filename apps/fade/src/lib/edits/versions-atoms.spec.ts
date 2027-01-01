@@ -6,6 +6,7 @@ import { latestRun } from "../assistant/assistant-runs";
 import { leftOutAtom } from "../plugins/switch-atoms";
 import { commit, createEdits, history, systemStamp } from "./edits";
 import { activeEditsAtom, editActionAtom } from "./edits-atoms";
+import { titleOn } from "./marks";
 import { chosenStepAtom, stepActionAtom } from "./step-atoms";
 import { shownVersionsAtom } from "./versions-atoms";
 
@@ -58,6 +59,35 @@ describe("shownVersionsAtom", () => {
           rest(author);
           agree();
         }
+      }),
+    );
+  });
+
+  it("has what is not a version yet on top, once it rests, by the id it gets", async () => {
+    await fc.assert(
+      fc.property(fc.uniqueArray(exposure, { minLength: 2 }), (values) => {
+        const { registry, move } = open();
+        registry.subscribe(shownVersionsAtom, () => {});
+        const listed = () => history(registry.get(shownVersionsAtom)!.edits);
+        let id: string | undefined;
+        for (const value of values.filter((one) => one !== 0)) {
+          move(value);
+          const active = registry.get(activeEditsAtom)!;
+          registry.set(activeEditsAtom, { ...active, saved: active.edits });
+          expect(listed()).toHaveLength(2);
+          id ??= listed()[0]!.id;
+          expect(listed()[0]).toMatchObject({ id, stack: active.edits.draft });
+          expect(active.edits.versions).toHaveLength(1);
+        }
+        if (id === undefined) return;
+        // To see it changes nothing. To name it makes it a version.
+        registry.set(editActionAtom, { _tag: "showVersion", version: id });
+        expect(registry.get(activeEditsAtom)!.edits.versions).toHaveLength(1);
+        registry.set(editActionAtom, { _tag: "title", version: id, text: "a" });
+        const { edits } = registry.get(activeEditsAtom)!;
+        expect(edits.versions.at(-1)!.id).toBe(id);
+        expect(titleOn(edits, id)).toBe("a");
+        expect(listed()).toHaveLength(2);
       }),
     );
   });

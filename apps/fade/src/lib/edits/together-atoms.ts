@@ -31,20 +31,27 @@ interface SharedChange {
 }
 
 const doneAtom = keepAlive(make<readonly SharedChange[]>([]));
+/** Those that were undone, the last one last, until something else is done. */
+const undoneAtom = keepAlive(make<readonly SharedChange[]>([]));
+
+const lastOf = (changesAtom: typeof doneAtom) =>
+  make((get) => {
+    const place = get(openPlaceAtom);
+    return (
+      get(changesAtom)
+        .filter((change) => isSamePlace(change.place, place))
+        .at(-1) ?? null
+    );
+  });
 
 /** The last change to several of these photos that was not undone. */
-export const lastSharedChangeAtom = make((get) => {
-  const place = get(openPlaceAtom);
-  return (
-    get(doneAtom)
-      .filter((change) => isSamePlace(change.place, place))
-      .at(-1) ?? null
-  );
-});
+export const lastSharedChangeAtom = lastOf(doneAtom);
+/** The last of them that was. */
+export const lastUndoneAtom = lastOf(undoneAtom);
 
 /** What came of the last change to several photos, or of undoing it. */
 export interface SharedResult {
-  readonly kind: "changed" | "undone";
+  readonly kind: "changed" | "undone" | "redone";
   readonly count: number;
   /** How many it was meant for. */
   readonly of: number;
@@ -104,6 +111,7 @@ const note = (
   const place = registry.get(openPlaceAtom);
   if (photos.length > 0) {
     registry.update(doneAtom, (done) => [...done, { place, photos }]);
+    registry.set(undoneAtom, []);
   }
   registry.set(sharedResultAtom, { kind: "changed", count: photos.length, of });
 };
@@ -205,38 +213,62 @@ export const changeAll = (
     return { failed };
   }).pipe(Effect.uninterruptible, takeTurns(registry));
 
-/** Undo the last change. A photo that was edited since is left as it is. */
-export const undoAll = (registry: AtomRegistry) =>
+const Ways = {
+  undone: { lastAtom: lastSharedChangeAtom, from: doneAtom, to: undoneAtom },
+  redone: { lastAtom: lastUndoneAtom, from: undoneAtom, to: doneAtom },
+} as const;
+
+/** One photo of a change, which is left as it is if it was edited since. */
+const goOne = (
+  { key, before, after }: PhotoChange,
+  kind: keyof typeof Ways,
+  registry: AtomRegistry,
+) => {
+  const [here, there] = kind === "undone" ? [after, before] : [before, after];
+  return changeOne(
+    key,
+    (edits) =>
+      shownVersion(edits).id === here
+        ? showVersion(edits, there, systemStamp)
+        : edits,
+    registry,
+  ).pipe(
+    Effect.catch((error) =>
+      Effect.as(Effect.logError("Could not undo a change:", error), null),
+    ),
+  );
+};
+
+const goAll = (registry: AtomRegistry, kind: keyof typeof Ways) =>
   Effect.gen(function* () {
     yield* settle(registry);
-    const last = registry.get(lastSharedChangeAtom);
+    const { lastAtom, from, to } = Ways[kind];
+    const last = registry.get(lastAtom);
     if (!last) return;
-    registry.update(doneAtom, (done) => done.filter((item) => item !== last));
-    const undone = yield* Effect.forEach(
-      last.photos,
-      ({ key, before, after }) =>
-        changeOne(
-          key,
-          (edits) =>
-            shownVersion(edits).id === after
-              ? showVersion(edits, before, systemStamp)
-              : edits,
-          registry,
-        ).pipe(
-          Effect.catch((error) =>
-            Effect.as(Effect.logError("Could not undo a change:", error), null),
-          ),
-        ),
+    registry.update(from, (changes) => changes.filter((one) => one !== last));
+    const gone = yield* Effect.forEach(last.photos, (photo) =>
+      goOne(photo, kind, registry),
     );
+    registry.update(to, (changes) => [...changes, last]);
     registry.set(sharedResultAtom, {
-      kind: "undone",
-      count: undone.filter((change) => change !== null).length,
+      kind,
+      count: gone.filter((change) => change !== null).length,
       of: last.photos.length,
     });
   }).pipe(takeTurns(registry));
 
+/** Undo the last change. */
+export const undoAll = (registry: AtomRegistry) => goAll(registry, "undone");
+
 export const undoAllAtom = editsRuntime.fn((_: void, get) =>
   undoAll(get.registry),
+);
+
+/** Do again what was undone last. */
+export const redoAll = (registry: AtomRegistry) => goAll(registry, "redone");
+
+export const redoAllAtom = editsRuntime.fn((_: void, get) =>
+  redoAll(get.registry),
 );
 
 /** Hands edits to the chosen photos, for as long as something mounts this. */

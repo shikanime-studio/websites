@@ -60,7 +60,7 @@ const place: DetailField = {
 };
 
 export const detailFields: readonly DetailField[] = [
-  textField("title", "details.title"),
+  textField("title", "details.photoTitle"),
   { ...textField("description", "details.description"), isLong: true },
   keywords,
   takenAt,

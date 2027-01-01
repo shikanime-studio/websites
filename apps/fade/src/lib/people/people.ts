@@ -1,5 +1,11 @@
-import type { Graph, Overlay, RenderPlugin } from "@shikanime-studio/images";
-import { isActive, overlaysOf } from "@shikanime-studio/images";
+import type {
+  FoundPeople,
+  Graph,
+  Overlay,
+  PeoplePart,
+  RenderPlugin,
+} from "@shikanime-studio/images";
+import { HandParts, isActive, overlaysOf } from "@shikanime-studio/images";
 import { findPlugin } from "../plugins/plugins";
 
 /** The id of the plugin that finds people, as Settings knows it. */
@@ -42,3 +48,48 @@ export const usesPeople = (overlays: Graph): boolean =>
 /** Whether their bodies have to be found as well, which takes one more model. */
 export const usesBodies = (overlays: Graph): boolean =>
   overlaysOf(overlays).some(({ modules }) => changes(modules, ["bodies"]));
+
+const AllHandParts: ReadonlySet<PeoplePart> = new Set(HandParts);
+const isOfHands = (part: PeoplePart): boolean => AllHandParts.has(part);
+
+/** Whether any of these is found only once hands are looked for. */
+export const hasHands = (parts: readonly PeoplePart[]): boolean =>
+  parts.some(isOfHands);
+
+/** Whether their hands have to be found as well, which takes another model. */
+export const usesHands = (overlays: Graph): boolean =>
+  overlaysOf(overlays).some(
+    ({ mask }) => mask.kind === "people" && hasHands(mask.parts),
+  );
+
+/** The outlines of hands and nails among all others. */
+export const handsOf = ({ outlines }: Pick<FoundPeople, "outlines">) =>
+  outlines.filter(({ part }) => isOfHands(part));
+
+/** The same people with these outlines for their hands. */
+export const withHands = (
+  people: FoundPeople,
+  hands: FoundPeople["outlines"],
+): FoundPeople => ({
+  ...people,
+  outlines: [
+    ...people.outlines.filter(({ part }) => !isOfHands(part)),
+    ...hands,
+  ],
+});
+
+/**
+ * What is known once something more was found. Bodies and hands are each looked
+ * for by themselves, so what was known of the same people stays.
+ */
+export function withKnown(
+  before: FoundPeople | null,
+  found: FoundPeople | null,
+): FoundPeople | null {
+  if (!found || before?.people !== found.people) return found;
+  const hands = handsOf(found);
+  return {
+    ...withHands(found, hands.length > 0 ? hands : handsOf(before)),
+    bodies: found.bodies.length > 0 ? found.bodies : before.bodies,
+  };
+}

@@ -140,13 +140,13 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
   and the tone curve, is still a plugin in that folder. The worker draws it,
   the Effects group shows its sliders, and Settings can switch it off. Its
   `stage` says when it runs. With `workspace: "color"` it is in Color, and with
-  `controls` it has wheels to drag, and with `curves` lines to bend. Its `icon` is the name of a Lucide
-  icon, which `icons.ts` has to know. Its names in each language go in
-  `src/i18n/module-messages.ts`; without them it shows its own, and a test
-  fails. What it is for goes in `src/i18n/explain-messages.ts`, for its page under
-  Modules. It also needs a page in `guide/tools`, in every language, with the
-  name of each slider in bold. `src/lib/guide/guide-pages.ts` says where that is,
-  for the **?** beside it. Its tags, and the sliders that
+  `controls` it has wheels to drag, and with `curves` lines to bend. Its `icon`
+  is the name of a Lucide icon, which `icons.ts` has to know. Its names in each
+  language go in `src/i18n/module-messages.ts`; without them it shows its own,
+  and a test fails. What it is for goes in `src/i18n/explain-messages.ts`, for
+  its page under Modules. It also needs a page in `guide/tools`, in every
+  language, with the name of each slider in bold. `src/lib/guide/guide-pages.ts`
+  says where that is, for the **?** beside it. Its tags, and the sliders that
   show what it does there, go in `src/lib/plugins/tool-looks.ts`; a test fails
   without them.
 - **A new preset or effect in the marketplace:** a folder in

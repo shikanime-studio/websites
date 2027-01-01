@@ -13,10 +13,11 @@ import {
   commit,
   createEdits,
   GlobalLayerId,
+  isSaved,
   setParam,
   systemStamp,
 } from "../edits/edits";
-import { isUntouched, mergeEdits } from "../edits/edits-merge";
+import { addEdits, isUntouched } from "../edits/edits-merge";
 import {
   addPhotos,
   createProject,
@@ -68,12 +69,16 @@ function device(files: Files, mayChange = true) {
       const id = idOf(name);
       if (id !== undefined) project = takeOut(project, new Set([id]));
     },
-    edit: (name: string, value: number) => {
+    edit: (
+      name: string,
+      value: number,
+      as: "draft" | "version" = "version",
+    ) => {
       const key = keyOf(name);
       if (key === undefined) return;
       const before = edits.get(key) ?? createEdits(systemStamp);
       const after = setParam(before, GlobalLayerId, "light", "exposure", value);
-      edits.set(key, commit(after, systemStamp));
+      edits.set(key, as === "draft" ? after : commit(after, systemStamp));
     },
     rate: (name: string, rating: Rating) => {
       const key = keyOf(name);
@@ -103,7 +108,7 @@ function device(files: Files, mayChange = true) {
           takeEdits: (key, theirs) =>
             Effect.sync(() => {
               const mine = edits.get(key);
-              const all = mine ? mergeEdits(mine, theirs, systemStamp) : theirs;
+              const all = mine ? addEdits(mine, theirs, systemStamp) : theirs;
               edits.set(key, all);
               return all;
             }),
@@ -143,13 +148,17 @@ const rating = fc.record({
   flag: fc.constantFrom<Flag>("unmarked", "picked", "rejected"),
 });
 type Action =
-  | { readonly kind: "edit"; readonly name: string; readonly value: number }
+  | {
+      readonly kind: "draft" | "edit";
+      readonly name: string;
+      readonly value: number;
+    }
   | { readonly kind: "rate"; readonly name: string; readonly rating: Rating }
   | { readonly kind: "remove"; readonly name: string }
   | { readonly kind: "sync" | "forget" };
 const action: fc.Arbitrary<Action> = fc.oneof(
   fc.record({
-    kind: fc.constant("edit" as const),
+    kind: fc.constantFrom("draft" as const, "edit" as const),
     ...{ name, value: fc.integer({ min: -4, max: 4 }) },
   }),
   fc.record({ kind: fc.constant("rate" as const), name, rating }),
@@ -163,6 +172,8 @@ const story = fc.array(fc.record({ who: fc.nat(2), what: action }), {
 
 const run = async (one: Device, what: Action) => {
   switch (what.kind) {
+    case "draft":
+      return one.edit(what.name, what.value, "draft");
     case "edit":
       return one.edit(what.name, what.value);
     case "rate":
@@ -215,6 +226,51 @@ describe("syncRound", () => {
         }
       }),
       { numRuns: 60 },
+    );
+  });
+
+  it("keeps a draft in the box, where no other device takes or fights it", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(fc.option(fc.integer({ min: 1, max: 9 })), {
+          ...{ minLength: 2, maxLength: 3 },
+        }),
+        async (values) => {
+          const box = await runPromise(makeMemory);
+          const people = values.map(() => device(box));
+          people[0]!.add("a.jpg", "one");
+          await settle(people);
+          people[0]!.edit("a.jpg", 0.5);
+          await settle(people);
+          const before = versionsOf(people[0]!.editsOf("a.jpg"));
+          for (const [at, value] of values.entries()) {
+            if (value !== null) people[at]!.edit("a.jpg", value, "draft");
+          }
+          await settle(people);
+          const files = () => runPromise(box.list(box.root));
+          const there = await files();
+          await settle(people);
+          expect(await files()).toEqual(there);
+          for (const [at, value] of values.entries()) {
+            const edits = people[at]!.editsOf("a.jpg")!;
+            expect(versionsOf(edits)).toEqual(before);
+            expect(isSaved(edits)).toBe(value === null);
+          }
+          const tiff = there.find(({ name }) => name.endsWith(".tif"))!;
+          const text = await (await runPromise(box.file(tiff.id))).text();
+          const drafts = values.filter((value) => value !== null);
+          // Of several, whoever was last.
+          expect(
+            drafts.length === 0 ||
+              drafts.some(
+                (value) =>
+                  text.includes(`exposure&quot;:${value}`) ||
+                  text.includes(`exposure":${value}`),
+              ),
+          ).toBe(true);
+        },
+      ),
+      { numRuns: 15 },
     );
   });
 

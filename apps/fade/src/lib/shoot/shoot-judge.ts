@@ -2,6 +2,7 @@ import type { Outline } from "@shikanime-studio/images/people";
 import type { Blemish } from "@shikanime-studio/people";
 import type { ServiceLost } from "@shikanime-studio/std/worker-service";
 import type { TiltLimits } from "../crop/tilt";
+import type { WallLimits, Walls } from "../crop/walls";
 import type { Findings, Sorted } from "./shoot";
 import type { LookFailed } from "./shoot-judge-rpcs";
 import * as WorkerService from "@shikanime-studio/std/worker-service";
@@ -26,6 +27,10 @@ export class ShootJudge extends Context.Service<
       picture: Blemish.Picture,
       limits: TiltLimits,
     ) => Effect.Effect<number | null, ServiceLost>;
+    readonly walls: (
+      picture: Blemish.Picture,
+      limits: WallLimits,
+    ) => Effect.Effect<Walls | null, ServiceLost>;
     readonly sort: (
       shoot: ReadonlyArray<Findings | undefined>,
     ) => Effect.Effect<Sorted, ServiceLost>;
@@ -38,6 +43,8 @@ const make = (spawn: WorkerService.Options["spawn"]) =>
       look: (photo) => ask((judge) => judge.look(photo)),
       tilt: (picture, limits) =>
         ask((judge) => judge.tilt({ picture, limits })),
+      walls: (picture, limits) =>
+        ask((judge) => judge.walls({ picture, limits })),
       sort: (shoot) => ask((judge) => judge.sort({ shoot })),
     }),
   );
