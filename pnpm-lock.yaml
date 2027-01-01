@@ -551,6 +551,9 @@ importers:
       '@astryxdesign/core':
         specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@effect/atom-react':
+        specifier: catalog:runtime
+        version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
       '@shikanime-studio/design':
         specifier: workspace:*
         version: link:../../packages/design

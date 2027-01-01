@@ -38,9 +38,10 @@ deletes what was read for it.
 ## Find anything
 
 Press the magnifier at the top, or `Ctrl`+`K` (`⌘`+`K` on a Mac), and write a
-part of a name. It finds a sortie, a page or a setting. A line on the page shows
-where it is. `Enter` takes you there. On a phone, press the name of the app,
-then **Search**.
+few words. It finds a sortie by its name, its place or who is invited. It also
+finds pages, settings and what this guide says. A line on the page shows where
+it is. `Enter` takes you there. On a phone, press the name of the app, then
+**Search**.
 
 ## Notifications
 

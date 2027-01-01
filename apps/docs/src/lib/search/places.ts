@@ -11,6 +11,8 @@ export interface Place {
   readonly label: string;
   /** The pages that lead to it, which tells it from others of its name. */
   readonly detail: string;
+  /** The file of its page in the repository. */
+  readonly file: string;
   /** The address of its page. */
   readonly address: string;
   /** The address of the first page of its section. */
@@ -25,7 +27,10 @@ function placesOn(page: DocsPage, section: string): readonly Place[] {
   const name = steps.at(-1) ?? page.label;
   const isSection = page.path === section;
   const label = isSection ? name : page.title;
-  const at = { address: addressOf(page.path), section: addressOf(section) };
+  const at = {
+    ...{ file: page.file, address: addressOf(page.path) },
+    section: addressOf(section),
+  };
   const [title, ...parts] = headings.get(page.file) ?? [];
   return [
     {

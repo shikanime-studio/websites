@@ -29,8 +29,9 @@ other guides use.
    and **Effects**. Press one to see its tools. **Export** and **Info** wait
    folded under them.
 6. **Guide** is what you are reading. Press **Photos** to go back to your photo.
-7. **Search** finds any tool, photo or page of this guide by its name. `Ctrl`+`K`,
-   or `⌘`+`K` on a Mac, opens it too.
+7. **Search** finds any tool, photo or setting by its name, and any words of this
+   guide, with the sentence they are in. `Ctrl`+`K`, or `⌘`+`K` on a Mac, opens
+   it too.
    Every other app of the studio has it.
 
 Every part is a panel that you can

@@ -1,21 +1,38 @@
 import type { Page } from "@playwright/test";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
 import { generated } from "./generated";
 import { expectFitForPhone, phone } from "./phone-page";
+import { plainSentences } from "./plain-sentences";
 import { chooseInNavbar } from "./settings-page";
+import { lookFor, results } from "./studio-search";
 
 /** A page in another language, such as `export.fr.md`, has no address. */
 const translation = /\.[a-z]{2}\.md$/;
 const ofFolder = /(?:^|\/)index$/;
+
+const addressOf = (name: string) => (name === "" ? "/guide" : `/guide/${name}`);
 
 /** Addresses of all pages in the folder `guide` of an app. */
 const pagesIn = (folder: URL) =>
   readdirSync(folder, { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".md") && !translation.test(file))
     .map((file) => file.slice(0, -".md".length).replace(ofFolder, ""))
-    .map((name) => (name === "" ? "/guide" : `/guide/${name}`));
+    .map(addressOf);
+
+/** Plain sentences of the guide, each with the address of its page. */
+const sentencesIn = (folder: URL) =>
+  readdirSync(folder, { encoding: "utf8" })
+    .filter((file) => file.endsWith(".md") && !translation.test(file))
+    .flatMap((file) => {
+      const name = file.slice(0, -".md".length).replace(ofFolder, "");
+      const text = readFileSync(new URL(file, folder), "utf8");
+      return plainSentences(text).map((query) => ({
+        ...{ query, path: addressOf(name).slice("/guide/".length) },
+        address: addressOf(name),
+      }));
+    });
 
 const [guide, start] = [/\/guide$/, /\/guide\/get-started$/];
 const changesPage = /\/whats-new$/;
@@ -31,6 +48,9 @@ const whatsNew = [
   { language: "Français", title: "Nouveautés", roadmap: "Bientôt" },
   { language: "日本語", title: "新着情報", roadmap: "これから" },
 ] as const;
+
+/** What the search reads, as Vite serves it. */
+const guideTexts = /guide-said/;
 
 const article = (page: Page) => page.getByRole("article");
 
@@ -89,6 +109,39 @@ export function testGuide(from: string, folder: URL) {
       }),
       { numRuns: 4 },
     );
+  });
+
+  const sentences = sentencesIn(folder);
+  // A short guide may have none that are plain.
+  if (sentences.length > 0) {
+    test("the search finds what the guide says, and leads to it", async ({
+      page,
+    }) => {
+      const { address, path, query } = await generated(
+        "sentence",
+        fc.constantFrom(...sentences),
+      );
+      await page.goto(from);
+      await lookFor(page, query);
+      const own = `[data-value="guide:${path}"], [data-value^="guide:${path}#"]`;
+      await results(page)
+        .filter({ has: page.locator("mark") })
+        .and(page.locator(own))
+        .first()
+        .click();
+      await expect(page).toHaveURL((url) => url.pathname === address);
+      await expect(article(page)).toContainText(query);
+    });
+  }
+
+  test("the search says so when the texts of the guide don't come", async ({
+    page,
+  }) => {
+    await page.route(guideTexts, (route) => route.abort());
+    await page.goto(from);
+    await lookFor(page, "guide");
+    await expect(page.getByText("Only titles are searched.")).toBeVisible();
+    await expect(results(page)).not.toHaveCount(0);
   });
 
   for (const { language, title, roadmap } of whatsNew) {

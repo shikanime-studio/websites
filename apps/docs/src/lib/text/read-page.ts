@@ -18,6 +18,9 @@ const drawing = (name: string) =>
 /** What the page makes something of. */
 const special = ["example", "props", "drawing"];
 
+/** Languages of code that nobody reads on the page, for the search. */
+export const drawn = ["mermaid", ...special];
+
 const partOf = Effect.fnUntraced(function* (
   block: ReturnType<typeof blocksOf>[number],
 ) {

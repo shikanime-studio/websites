@@ -13,11 +13,13 @@ export function SearchWindow({
   hint,
   searched: Own = NothingOwn,
   shared,
+  trouble,
 }: {
   /** What it can be asked for, when it is more than names. */
   hint: string | undefined;
   searched: Searched | undefined;
   shared: readonly SearchEntry[];
+  trouble?: string | undefined;
 }) {
   const words = useStudioWords();
   const setOpen = useAtomSet(isSearchingAtom);
@@ -27,6 +29,7 @@ export function SearchWindow({
         <SearchPalette
           entries={[...own, ...shared]}
           hint={hint ?? words.searchHint}
+          trouble={trouble}
           onClose={() => setOpen(false)}
         />
       )}

@@ -1,5 +1,5 @@
 import type { SearchEntry } from "./search";
-import { SearchText } from "@shikanime-studio/std";
+import { FullText, SearchText } from "@shikanime-studio/std";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { amountIn, search } from "./search";
@@ -127,5 +127,58 @@ describe("amountIn", () => {
       ...[null, null, null],
     ]);
     expect(amountIn("exposure +.5")?.amount).toBe(0.5);
+  });
+});
+
+describe("search, in texts", () => {
+  const word = fc.stringMatching(/^[a-z]{5,9}$/);
+  const told = (label: string, text: string): SearchEntry => ({
+    ...{ id: `${label}:${text}`, label, text: FullText.read(text) },
+    ...{ group: "Guide", isSearchedOnly: true, run },
+  });
+
+  it("finds what an entry says, after all that is named so", async () => {
+    await fc.assert(
+      fc.property(word, fc.array(word, { maxLength: 30 }), (asked, others) => {
+        const inText = told("42", [...others, asked].join(" "));
+        const named = told(asked, "");
+        const found = search(asked, [inText, named]);
+        expect(found.map(({ id }) => id)).toEqual([named.id, inText.id]);
+        const [first, second] = found;
+        expect(first?.excerpt).toBeUndefined();
+        expect(
+          second?.excerpt?.some(
+            ({ isFound, text }) => isFound && text === asked,
+          ),
+        ).toBe(true);
+      }),
+    );
+  });
+
+  it("looks for each word in the name and in the text", () => {
+    const entry = told("Export", "Choose the quality of a picture.");
+    expect(search("export quality", [entry])).toHaveLength(1);
+    expect(search("export banana", [entry])).toEqual([]);
+  });
+
+  it("puts the text first that says most about it", () => {
+    const aside = told("A", `Noise. ${"Something else. ".repeat(40)}`);
+    const about = told("B", "Noise reduction takes noise out of a photo.");
+    expect(search("noise", [aside, about]).map(({ label }) => label)).toEqual([
+      ...["B", "A"],
+    ]);
+  });
+
+  it("shows only so many of them", async () => {
+    await fc.assert(
+      fc.property(fc.nat(30), fc.nat(30), (count, mostInTexts) => {
+        const all = Array.from({ length: count }, (_, index) =>
+          told(String(index), "noise"),
+        );
+        expect(search("noise", all, { mostInTexts })).toHaveLength(
+          Math.min(count, mostInTexts),
+        );
+      }),
+    );
   });
 });

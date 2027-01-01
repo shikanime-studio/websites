@@ -1,4 +1,5 @@
 import type { Searched } from "../../search/search";
+import { useStudioWords } from "@shikanime-studio/design/i18n";
 import {
   useAppEntries,
   useThemeEntries,
@@ -12,6 +13,8 @@ interface SiteSearchProps {
   /** What it has to find. */
   searched: Searched;
   hint?: string;
+  /** Whether the texts of what it has didn't come, so that it says so. */
+  isTextMissing?: boolean;
 }
 
 /**
@@ -26,7 +29,20 @@ export function SiteSearch(props: SiteSearchProps) {
   );
 }
 
-function OpenSearch({ app, hint, searched }: SiteSearchProps) {
+function OpenSearch({
+  app,
+  hint,
+  isTextMissing = false,
+  searched,
+}: SiteSearchProps) {
+  const words = useStudioWords();
   const shared = [...useThemeEntries(), ...useAppEntries(app)];
-  return <SearchWindow hint={hint} searched={searched} shared={shared} />;
+  return (
+    <SearchWindow
+      hint={hint}
+      searched={searched}
+      shared={shared}
+      trouble={isTextMissing ? words.searchTitlesOnly : undefined}
+    />
+  );
 }

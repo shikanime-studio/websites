@@ -40,7 +40,8 @@ flowchart LR
   site is built. The build then reads its own pages, and stops at a link to a
   page or a heading that is not there.
 - **The search has no server.** The names of all pages and their headings are a
-  file of the build, which a browser asks for when someone first searches. The
+  file of the build, which a browser asks for when someone first searches. What
+  the pages say is a second one, so that names are found before it is there. The
   window and the line are those of every app.
 - **A page works without scripts.** They only switch light and dark, search, copy
   code, mark the part of the page on show and run the examples.

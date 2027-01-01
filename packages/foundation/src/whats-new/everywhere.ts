@@ -9,12 +9,38 @@ import offline from "./images/offline.webp";
 import pressed from "./images/pressed.webp";
 import reading from "./images/reading.webp";
 import searchKey from "./images/search-key.webp";
+import searchText from "./images/search-text.webp";
 import search from "./images/search.webp";
 import settings from "./images/settings.webp";
 import toInstall from "./images/to-install.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Search inside the guide, not only by name",
+        text: "Write any words in the search of an app. It finds them in the guide and shows the sentence they are in. Exporting finds export too. In Transfert, a link is found by its message. In Sorties, an outing is found by who is invited.",
+      },
+      fr: {
+        title: "Cherchez dans le guide, pas seulement par nom",
+        text: "Écrivez n'importe quels mots dans la recherche d'une app. Elle les trouve dans le guide et montre la phrase où ils sont. Au pluriel ou au singulier, c'est pareil. Dans Transfert, un lien se trouve par son message. Dans Sorties, une sortie se trouve par ses invités.",
+      },
+      ja: {
+        title: "名前だけでなく、ガイドの本文も検索できます",
+        text: "アプリの検索に言葉を入力すると、ガイドの中から見つけて、その文を表示します。Transfert ではメッセージからリンクを、Sorties では招待した人からお出かけを探せます。",
+      },
+    },
+    picture: {
+      src: searchText,
+      alt: {
+        en: "The search of Fade for “skin texture”, with parts of the guide and the sentences where the words are",
+        fr: "La recherche de Fade pour «\u00A0skin texture\u00A0», avec des parties du guide et les phrases où sont les mots",
+        ja: "Fade で「skin texture」を検索した画面。ガイドの項目と、言葉を含む文が並んでいます",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

@@ -3,21 +3,16 @@ import type { SearchEntry } from "./search";
 import {
   AssistantIcon,
   BellIcon,
-  GuideIcon,
   HomeIcon,
   SettingsIcon,
 } from "@shikanime-studio/design";
 import {
   chooseLanguage,
   languages,
-  useLanguage,
   useStudioWords,
 } from "@shikanime-studio/design/i18n";
-import { Spot } from "@shikanime-studio/guide";
-import * as Pages from "@shikanime-studio/guide/pages";
 import { useNavigate } from "@tanstack/react-router";
 import { AssistantSection } from "../assistant/section";
-import { GuideAddress } from "../guide/address";
 import {
   AppsKey,
   greyedPage,
@@ -25,6 +20,7 @@ import {
   SettingsKey,
 } from "../pointing/whereabouts";
 import { useAppEntries, useThemeEntries } from "./use-anywhere-entries";
+import { useGuideEntries } from "./use-guide-entries";
 import { useSectionEntries } from "./use-section-entries";
 
 interface AppPages {
@@ -88,19 +84,6 @@ function useSettingEntries({ settings }: AppPages): readonly SearchEntry[] {
       run: () => chooseLanguage(code),
     })),
   ];
-}
-
-/** The pages of the guide, by what they are about. */
-function useGuideEntries(): readonly SearchEntry[] {
-  const words = useStudioWords();
-  const navigate = useNavigate();
-  return Pages.allIn(useLanguage()).map(({ path, title }) => ({
-    ...{ id: `guide:${path}`, group: words.guide, label: title },
-    icon: <GuideIcon />,
-    isSearchedOnly: true,
-    where: [page(GuideAddress), AppsKey],
-    run: () => void navigate({ href: Spot.toAddress(GuideAddress, { path }) }),
-  }));
 }
 
 /** What the search finds in every app. */

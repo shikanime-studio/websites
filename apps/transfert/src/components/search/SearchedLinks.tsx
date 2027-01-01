@@ -2,6 +2,7 @@ import type { SearchedProps } from "@shikanime-studio/foundation/search";
 import { useAtomValue } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { page } from "@shikanime-studio/foundation/pointing";
+import { FullText } from "@shikanime-studio/std";
 import { useNavigate } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { Download, Inbox, Link2, Plus } from "lucide-react";
@@ -42,18 +43,25 @@ function OwnLinks({ children }: SearchedProps) {
       where: [page("/")],
       run: () => void navigate({ to: "/", search: { new: "request" } }),
     },
-    ...sent.map(({ id, title, filename, expiresAt }) => ({
+    ...sent.map(({ id, title, filename, message, recipients, expiresAt }) => ({
       ...row(id, expiresAt),
+      text: FullText.read(
+        [filename, message, ...recipients.map(({ address }) => address)].join(
+          " ",
+        ),
+      ),
       ...{ group: t("home.transfers"), label: title || filename },
       icon: <Link2 />,
     })),
-    ...received.map(({ id, title, expiresAt }) => ({
+    ...received.map(({ id, title, from, expiresAt }) => ({
       ...row(id, expiresAt),
+      text: FullText.read(from),
       ...{ group: t("received.title"), label: title },
       icon: <Download />,
     })),
-    ...requests.map(({ id, title, expiresAt }) => ({
+    ...requests.map(({ id, title, message, expiresAt }) => ({
       ...row(id, expiresAt),
+      text: FullText.read(message),
       ...{ group: t("requests.title"), label: title },
       icon: <Inbox />,
     })),

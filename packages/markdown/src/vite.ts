@@ -13,11 +13,15 @@ export interface Options {
     file: string,
     source: string,
   ) => Effect.Effect<unknown, unknown>;
+  /** Languages of code that the app draws, which a search doesn't look in. */
+  readonly drawn?: readonly string[];
 }
 
 const page = /^[^?\0]+\.md$/;
 const intro = /^([^?\0]+\.md)\?intro$/;
 const headings = /^([^?\0]+\.md)\?headings$/;
+
+const passages = /^([^?\0]+\.md)\?passages$/;
 
 const moduleOf = (value: unknown) => ({
   code: `export default JSON.parse(${literal(JSON.stringify(value))});`,
@@ -34,12 +38,40 @@ const introOf = (file: string, source: string) =>
 const headingsOf = (file: string, source: string) =>
   Effect.map(Markdown.render(file, source), (page) => page.headings);
 
+/** What is asked of a file with a query, without the whole page. */
+const partsWith = (drawn: readonly string[]) =>
+  [
+    [intro, introOf],
+    [headings, headingsOf],
+    [
+      passages,
+      (file: string, source: string) =>
+        Effect.map(Markdown.render(file, source), (page) =>
+          Markdown.passagesOf(page, { drawn }),
+        ),
+    ],
+  ] as const;
+
+function partOf(
+  source: string,
+  id: string,
+  parts: ReturnType<typeof partsWith>,
+) {
+  for (const [asked, read] of parts) {
+    const file = asked.exec(id)?.[1];
+    if (file !== undefined) return read(file, source);
+  }
+  return undefined;
+}
+
 /**
  * Lets an app import Markdown: `page.md` gives what `read` makes of it,
  * `page.md?intro` only its title and what it says above its text, for a list,
- * and `page.md?headings` only the headings in it, for a search.
+ * `page.md?headings` only the headings in it, and `page.md?passages` what it says
+ * under each, without marks, for a search.
  */
-export function markdown({ read }: Options): Plugin {
+export function markdown({ read, drawn = [] }: Options): Plugin {
+  const parts = partsWith(drawn);
   const known = new Map<string, { source: string; value: Promise<unknown> }>();
   const once = (file: string, source: string) => {
     const before = known.get(file);
@@ -53,17 +85,11 @@ export function markdown({ read }: Options): Plugin {
     name: "studio:markdown",
     enforce: "pre",
     transform: {
-      filter: { id: [page, intro, headings] },
+      filter: { id: [page, intro, headings, passages] },
       // Vite is what calls it, and it wants a promise.
       handler(source, id) {
-        const listed = intro.exec(id)?.[1];
-        const searched = headings.exec(id)?.[1];
-        if (listed === undefined && searched === undefined)
-          return once(id, source).then(moduleOf);
-        const part =
-          searched === undefined
-            ? introOf(listed ?? id, source)
-            : headingsOf(searched, source);
+        const part = partOf(source, id, parts);
+        if (part === undefined) return once(id, source).then(moduleOf);
         // eslint-disable-next-line no-restricted-syntax
         return Effect.runPromise(Effect.map(part, moduleOf));
       },
