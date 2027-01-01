@@ -96,6 +96,16 @@ be named is a function of its own, before it needs a comment.
 `smallFunctionsLint` refuses a function of more than 50 lines, outside of tests.
 A workspace adds it once it follows. `apps/accounts` is the example.
 
+## One name
+
+What has a name keeps it. `const a = b` and `export const a = b` only make who
+reads look up what `a` is: use `b` itself. `names/one-name` refuses them.
+
+- **Fine** — A copy of what changes after (`const before = page`), and a type of
+  its own (`const Fallback: Icon = Square`)
+- **On purpose** — The second name is an abstraction, such as what a public API
+  calls it. Say why after the `eslint-disable-next-line`
+
 ## What comes in
 
 Data from outside is parsed once, where it comes in, into a type that says all

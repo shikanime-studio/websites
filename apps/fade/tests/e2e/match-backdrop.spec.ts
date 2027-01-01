@@ -96,12 +96,11 @@ test("a photo without people has no backdrop to give", async ({ page }) => {
     "effects",
   );
   await select(page, empty.name);
-  await enterLibrary(page, "Match colors");
-  await listedPhoto(page, two).click({ modifiers: ["Shift"] });
-  await choose(page, "What to match", "Backdrop");
-  await button(page, "Match 1 other photo").click();
-  await expect(page.getByRole("status", { name: "Match result" })).toHaveText(
-    "Matched 0 photos. 1 photo could not be matched",
-    { timeout: 120_000 },
-  );
+  await enter(page, "Library");
+  await tick(page, empty.name);
+  await tick(page, two);
+  await withChosen(page, "Match backdrops");
+  await expect(
+    page.getByRole("status", { name: "What was changed" }),
+  ).toHaveText("0 of 1 photos changed", { timeout: 120_000 });
 });

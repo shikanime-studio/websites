@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     "./contract": "./src/contract.ts",
-    "./conventions": "./src/conventions.ts"
+    "./conventions": "./src/conventions.ts",
+    "./own-merch": "./src/own-merch.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",

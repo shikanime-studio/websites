@@ -6,6 +6,7 @@ import { hiddenChoice } from "./hidden-choice";
 import { a11yRules } from "./rules/a11y";
 import { fileName } from "./rules/file-name";
 import { modernRules } from "./rules/modern";
+import { oneName } from "./rules/one-name";
 import { orderRules } from "./rules/order";
 import { reactRules } from "./rules/react";
 
@@ -204,6 +205,7 @@ export const codeRules: Linter.Config[] = [
       "eslint-comments": plugin(comments),
       files: { rules: { name: fileName } },
       modern: { rules: modernRules },
+      names: { rules: { "one-name": oneName } },
       order: { rules: orderRules },
     },
     rules: {
@@ -214,6 +216,7 @@ export const codeRules: Linter.Config[] = [
       ),
       ...own("modern", modernRules),
       ...own("order", orderRules),
+      "names/one-name": "error",
     },
   },
   {

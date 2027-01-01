@@ -521,15 +521,14 @@ describe("the pictures of an effect", () => {
 
   it("take so much room of a person at most", async () => {
     await fade.query("delete from shared_module");
-    const size = MostPictureBytes;
-    const most = Math.floor(usual.market.mostPictureBytes / size);
+    const most = Math.floor(usual.market.mostPictureBytes / MostPictureBytes);
     for (let mark = 0; mark < most; mark++) {
-      const picture = await pictureOf(mark, size);
+      const picture = await pictureOf(mark, MostPictureBytes);
       expect(await sending(naming([picture]), [picture])).toEqual(
         Result.succeed(1),
       );
     }
-    const more = await pictureOf(most, size);
+    const more = await pictureOf(most, MostPictureBytes);
     expect(await sending(naming([more]), [more])).toEqual(
       Result.fail("SharesTooMany"),
     );

@@ -185,7 +185,7 @@ const ModuleIcons: ReadonlyMap<string, LucideIcon> = new Map([
 ]);
 
 /** For a module that names none, or one that is not in the list. */
-export const SomeModuleIcon = SlidersHorizontal;
+export const SomeModuleIcon: LucideIcon = SlidersHorizontal;
 
 /** The icon of a tool, by its id. That of a module is the id of its plugin. */
 export function toolIcon(id: string): LucideIcon {

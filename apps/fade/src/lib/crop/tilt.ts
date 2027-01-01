@@ -88,12 +88,11 @@ function linesAt(
   shortest: number,
 ): number {
   const [cos, sin] = [Math.cos(angle * Degree), Math.sin(angle * Degree)];
-  const middle = long;
   const rows = [new Uint32Array(2 * long + 1), new Uint32Array(2 * long + 1)];
   for (const { x, y, lean, isLevel } of edges) {
     if (Math.abs(lean - angle) > Waver) continue;
     const across = isLevel ? y * cos - x * sin : x * cos + y * sin;
-    rows[Number(isLevel)]![Math.round(across) + middle]!++;
+    rows[Number(isLevel)]![Math.round(across) + long]!++;
   }
   return rows
     .flatMap((row) => [...row])

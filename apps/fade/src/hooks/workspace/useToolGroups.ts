@@ -5,11 +5,7 @@ import { settingActionAtom, settingsAtom } from "../../lib/settings";
 import { toolGroupsAtom } from "../../lib/workspace/group-atoms";
 import { frameToolOf, holdForAtom } from "../../lib/workspace/group-frame-tool";
 import { toolOfModule } from "../../lib/workspace/joined-tools";
-import {
-  groupWith,
-  isOwnGroup,
-  shownOf,
-} from "../../lib/workspace/tool-groups";
+import { groupWith, shownOf } from "../../lib/workspace/tool-groups";
 import { isEditGroup } from "../../lib/workspace/workspaces";
 import { usePanels } from "./usePanels";
 import { useWorkspace } from "./useWorkspace";
@@ -57,7 +53,7 @@ export function useToolGroups() {
   /** Give a tool a panel of its own, or move the one that it has alone. */
   const standAlone = (tool: string, spot: Spot) => {
     const now = groupWith(groups, tool);
-    const isAlone = now && !isOwnGroup(now.id) && now.tools.length === 1;
+    const isAlone = now && !isEditGroup(now.id) && now.tools.length === 1;
     const id = isAlone ? now.id : crypto.randomUUID();
     if (!isAlone) changeGroup({ _tag: "set", id, tools: [tool] });
     unfold(tool);

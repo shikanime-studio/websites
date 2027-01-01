@@ -88,9 +88,7 @@ test("the keyboard copies and pastes, and the menu also the crop", async ({
   await expect(info.getByText("584 × 876")).toBeVisible();
   // The keys leave out what is made for one photo, and the menu can take it.
   await page.keyboard.press("Control+Shift+V");
-  await expect(
-    page.getByRole("status", { name: "What was changed" }),
-  ).toHaveText("1 of 1 photos changed");
+  await expect(versions(page).first()).toContainText("Paste edits");
   await expect(info.getByText("584 × 876")).toBeVisible();
   await withChosen(page, "Paste with crop and spots");
   await expect(info.getByText("876 × 584")).toBeVisible();

@@ -7,6 +7,7 @@ the conventions where they sell it.
 
 - Series and characters fed from Wikidata, every hour.
 - Merch by kind, convention and series, with a page for each item and artist.
+- Artists add their own merch, with a link to the shop where they sell it.
 - Search titles and makers.
 - Sign-in with a Shikanime Studio account.
 - In English, French and Japanese.

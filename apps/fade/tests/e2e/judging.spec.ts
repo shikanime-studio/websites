@@ -41,8 +41,13 @@ async function expectMarks(page: Page, picked: number, rejected: number) {
     await expect(
       page.getByRole("menuitemradio", { name, exact: true }),
     ).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("menuitemradio")).toHaveCount(0);
+  // A menu that is still opening does not hear of it.
+  await expect(async () => {
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menuitemradio")).toHaveCount(0, {
+      timeout: 1000,
+    });
+  }).toPass();
 }
 
 const windows = {

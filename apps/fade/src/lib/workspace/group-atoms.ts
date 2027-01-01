@@ -9,8 +9,9 @@ import { panelsAtom, pluginsAtom, toolsAtom } from "../plugins/plugin-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
 import { onlyToolIn, titleOfGroup } from "./group-titles";
 import { placedModules } from "./module-tools";
-import { canChange, changeGroups, groupsOf, isOwnGroup } from "./tool-groups";
+import { canChange, changeGroups, groupsOf } from "./tool-groups";
 import { compareTools, homedIn } from "./tools";
+import { isEditGroup } from "./workspaces";
 
 /** What a group has to know of a tool, which is less than what draws it. */
 type Known = Pick<Tool, "id" | "label" | "workspaces" | "order" | "isForPhone">;
@@ -62,7 +63,7 @@ export const allPanelsAtom = make((get): readonly Panel[] => {
   return [
     ...panels,
     ...get(toolGroupsAtom)
-      .filter(({ id }) => !isOwnGroup(id))
+      .filter(({ id }) => !isEditGroup(id))
       .map((group): Panel => ({
         ...{ ...like, id: group.id },
         title: titleOfGroup(group, titles),
