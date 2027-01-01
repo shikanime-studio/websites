@@ -4,7 +4,7 @@ import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { areMarksShownAtom, hasMaskAtom } from "../../lib/edits/edits-atoms";
 import { hasMarksAtom } from "../../lib/masks/shape-atoms";
-import { isHandTakenAtom } from "../../lib/photos/tool-atom";
+import { photoToolAtom } from "../../lib/photos/tool-atom";
 import { closeUpAtom, shownScaleAtom } from "../../lib/photos/zoom-atoms";
 import { isWatermarkBelowAtom } from "../../lib/watermark/watermark-atoms";
 import {
@@ -14,7 +14,7 @@ import {
 import { MarksToggle } from "../masks/MarksToggle";
 import { MaskToggle } from "../masks/MaskToggle";
 import { BarLine } from "./BarLine";
-import { PhotoTools } from "./PhotoTools";
+import { PhotoTools, PullToggle } from "./PhotoTools";
 import { ZoomButtons } from "./ZoomButtons";
 
 /**
@@ -25,6 +25,8 @@ function useHasMarksToggle(isPhone: boolean) {
   const isBesideTool = useAtomValue(workspaceAtom) !== undefined;
   const hasMarks = useAtomValue(hasMarksAtom);
   const areShown = useAtomValue(areMarksShownAtom);
+  const isEditing = useAtomValue(isEditingAtom);
+  if (!isEditing) return false;
   return !isPhone || (isBesideTool && (hasMarks || !areShown));
 }
 
@@ -35,18 +37,22 @@ function useParts() {
   const isClose = useAtomValue(closeUpAtom) !== null;
   const hasMask = useAtomValue(hasMaskAtom);
   const isEditing = useAtomValue(isEditingAtom);
-  const isHandTaken = useAtomValue(isHandTakenAtom);
-  const hasMarksToggle = useHasMarksToggle(isPhone) && isEditing;
+  const tool = useAtomValue(photoToolAtom);
+  const hasMarksToggle = useHasMarksToggle(isPhone);
   // Beside a tool, a phone has room for little, but the hand can be put away.
-  const hasZoom = !isPhone || workspace === undefined || isClose || isHandTaken;
+  const hasZoom =
+    !isPhone || workspace === undefined || isClose || tool === "hand";
+  // Beside the color tools, a drag on the photo does the same as they do.
+  const hasPull = !hasZoom && (workspace === "color" || tool === "pull");
   // Nor has it any for what can't be done now.
   const hasMaskToggle = isEditing && (hasMask || !isPhone);
   return {
     hasZoom,
     hasTools: hasZoom && isEditing,
+    hasPull,
     hasMaskToggle,
     hasMarksToggle,
-    hasToggles: hasMaskToggle || hasMarksToggle,
+    hasToggles: hasPull || hasMaskToggle || hasMarksToggle,
     isNarrow: isPhone && hasMarksToggle,
   };
 }
@@ -62,15 +68,22 @@ const placeClass = (hasZoom: boolean, isWatermarkBelow: boolean) => {
 };
 
 interface TogglesProps {
+  hasPull: boolean;
   hasMaskToggle: boolean;
   hasMarksToggle: boolean;
   isOff: boolean;
 }
 
-/** What is drawn over the photo, and of it what the chosen step covers. */
-function Toggles({ hasMaskToggle, hasMarksToggle, isOff }: TogglesProps) {
+/** The drag that grades, what is drawn over the photo, and what a step covers. */
+function Toggles({
+  hasPull,
+  hasMaskToggle,
+  hasMarksToggle,
+  isOff,
+}: TogglesProps) {
   return (
     <>
+      {hasPull && <PullToggle isDisabled={isOff} />}
       {hasMarksToggle && <MarksToggle isDisabled={isOff} />}
       {hasMaskToggle && <MaskToggle isDisabled={isOff} />}
     </>

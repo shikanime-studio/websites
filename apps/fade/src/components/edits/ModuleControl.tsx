@@ -1,10 +1,15 @@
 import type { Control, RenderPlugin } from "@shikanime-studio/images";
+import type { Wheel } from "../../lib/edits/grading-points";
+import type { Changes } from "../../lib/edits/plot-points";
 import { valuesOf } from "@shikanime-studio/images";
+import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { channelOf } from "../../lib/edits/curve-picks";
-import { ColorWheel } from "./ColorWheel";
+import { tonesOf } from "../../lib/edits/grading-points";
 import { LevelCurve } from "./LevelCurve";
 import { ToneCurve } from "./ToneCurve";
+import { ToneStrip } from "./ToneStrip";
+import { Wheels } from "./Wheels";
 
 const CurveColors: Readonly<Record<string, string>> = {
   Brightness: "#facc15",
@@ -16,19 +21,13 @@ const CurveColors: Readonly<Record<string, string>> = {
 interface ModuleControlsProps {
   plugin: RenderPlugin;
   values: Readonly<Record<string, number>>;
+  /** What someone called its points and wheels, by parameter. */
+  names: Readonly<Record<string, string>>;
   /** The parameters whose sliders are on screen. */
   group: string;
   onGroup: (group: string) => void;
   onChange: (param: string, value: number) => void;
 }
-
-/** No wheel has a row that it doesn't fill. */
-const wheelColumns = (count: number) => {
-  if (count === 1) return "grid-cols-1";
-  return count % 3 === 0 ? "grid-cols-3" : "grid-cols-2";
-};
-
-type Wheel = Extract<Control, { kind: "wheel" }>;
 
 const isWheel = (control: Control): control is Wheel =>
   control.kind === "wheel";
@@ -37,15 +36,20 @@ const colorOf = (group: string) => CurveColors[group] ?? "white";
 
 /** Everything that a plugin has to drag: its wheels, and the curve of a group. */
 export function ModuleControl(props: ModuleControlsProps) {
-  const { plugin, group } = props;
+  const { plugin, values, group, onChange } = props;
   const controls = plugin.controls ?? [];
   const wheels = controls.filter(isWheel);
   const shown = controls.filter(
     (control) => (control.group ?? group) === group,
   );
+  const onSet = (changes: Changes) => {
+    for (const [param, value] of Object.entries(changes)) {
+      if (values[param] !== value) onChange(param, value);
+    }
+  };
   return (
     <>
-      {wheels.length > 0 && <Wheels {...props} wheels={wheels} />}
+      {wheels.length > 0 && <Wheels {...props} wheels={wheels} onSet={onSet} />}
       {shown.map((control) => (
         <Curve
           // Which point is chosen is of one curve.
@@ -55,57 +59,21 @@ export function ModuleControl(props: ModuleControlsProps) {
               : control.label
           }
           {...props}
-          control={control}
+          {...{ control, onSet }}
         />
       ))}
     </>
   );
 }
 
-function Wheels({
-  wheels,
-  values,
-  onGroup,
-  onChange,
-}: ModuleControlsProps & { wheels: readonly Wheel[] }) {
-  const words = useModuleWords();
-  return (
-    <div className={`grid gap-4 ${wheelColumns(wheels.length)}`}>
-      {wheels.map((wheel) => {
-        const { label, group, hue, amount, level } = wheel;
-        return (
-          <ColorWheel
-            key={label}
-            label={words.control(wheel)}
-            hue={values[hue]!}
-            amount={values[amount]!}
-            level={level === undefined ? undefined : values[level]!}
-            onPull={(turns, reach) => {
-              onChange(hue, turns);
-              onChange(amount, reach);
-            }}
-            onLevel={(value) => level !== undefined && onChange(level, value)}
-            onTake={() => group !== undefined && onGroup(group)}
-          />
-        );
-      })}
-    </div>
-  );
+interface CurveProps extends Omit<ModuleControlsProps, "onChange" | "onGroup"> {
+  control: Control;
+  onSet: (changes: Changes) => void;
 }
 
-function Curve({
-  plugin,
-  control,
-  values,
-  group,
-  onChange,
-}: ModuleControlsProps & { control: Control }) {
+function Curve({ plugin, control, values, names, group, onSet }: CurveProps) {
+  const t = useWords();
   const words = useModuleWords();
-  const onSet = (changes: Readonly<Record<string, number>>) => {
-    for (const [param, value] of Object.entries(changes)) {
-      if (values[param] !== value) onChange(param, value);
-    }
-  };
   const shared = {
     ...{ module: plugin.id, label: words.control(control) },
     ...{ values, color: colorOf(group), onSet },
@@ -115,16 +83,25 @@ function Curve({
   }
   if (control.kind !== "points") return null;
   return (
-    <ToneCurve
-      control={control}
-      defaults={valuesOf(plugin.params)}
-      levels={channelOf(group)}
-      others={(plugin.controls ?? []).flatMap((other) =>
-        other.kind === "points" && other !== control
-          ? { control: other, color: colorOf(other.group) }
-          : [],
-      )}
-      {...shared}
-    />
+    <>
+      <ToneCurve
+        control={control}
+        defaults={valuesOf(plugin.params)}
+        levels={channelOf(group)}
+        others={(plugin.controls ?? []).flatMap((other) =>
+          other.kind === "points" && other !== control
+            ? { control: other, color: colorOf(other.group) }
+            : [],
+        )}
+        {...shared}
+      />
+      <ToneStrip
+        id={{ module: plugin.id, label: `${control.label} tones`, group }}
+        label={t("strip.sliders")}
+        points={tonesOf(control)}
+        nameOf={(param) => names[param] ?? words.param(plugin, param)}
+        {...{ values, onSet }}
+      />
+    </>
   );
 }

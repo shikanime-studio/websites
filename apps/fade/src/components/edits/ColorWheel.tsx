@@ -1,4 +1,4 @@
-import type { PointerEvent } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import type { Touch } from "../../lib/edits/wheel";
 import { hueRgb } from "@shikanime-studio/images";
 import { useWords } from "../../i18n/messages";
@@ -7,6 +7,8 @@ import { LevelBar } from "./LevelBar";
 
 interface ColorWheelProps {
   label: string;
+  /** What is under it: its label, which can be changed. */
+  children: ReactNode;
   /** In turns, from 0 to 1. */
   hue: number;
   /** From the middle to the edge. */
@@ -34,6 +36,7 @@ const touchOf = (event: PointerEvent<HTMLDivElement>): Touch => {
  */
 export function ColorWheel({
   label,
+  children,
   hue,
   amount,
   level,
@@ -71,8 +74,8 @@ export function ColorWheel({
       {level !== undefined && (
         <LevelBar level={level} onChange={onLevel} onTake={onTake} />
       )}
-      <span className="text-secondary studio-label max-w-full text-center wrap-anywhere">
-        {label}
+      <span className="text-secondary studio-label w-full min-w-0 text-center text-xs!">
+        {children}
       </span>
     </div>
   );

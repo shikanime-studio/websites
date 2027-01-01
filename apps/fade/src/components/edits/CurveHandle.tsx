@@ -5,6 +5,8 @@ import { useWords } from "../../i18n/messages";
 interface CurveHandleProps {
   point: PlotPoint;
   said: Said;
+  /** What it is called, where that is not said beside it. */
+  name: string | undefined;
   /** Of the plot, which is 100 wide. */
   height: number;
   /** Among those that are there, from left to right, and how many there are. */
@@ -26,8 +28,9 @@ const Steps: Readonly<Record<string, readonly [number, number]>> = {
 
 /** A point on the plot of a tone curve. The plot itself is what is dragged. */
 export function CurveHandle({
-  point: { slot, x, y, kind, param },
+  point: { slot, x, y, param },
   said,
+  name,
   height,
   number,
   count,
@@ -55,12 +58,12 @@ export function CurveHandle({
       tabIndex={0}
       data-point={slot}
       data-knot={param}
-      aria-label={t("curve.point", { number, count })}
+      aria-label={name ?? t("curve.point", { number, count })}
       aria-valuemin={said.least}
       aria-valuemax={1}
       aria-valuenow={said.now}
       aria-valuetext={said.text}
-      className={`group outline-none ${kind === "fixed" ? "cursor-ns-resize" : "cursor-move"}`}
+      className="group cursor-move outline-none"
       onFocus={onChoose}
       onKeyDown={press}
     >

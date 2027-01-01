@@ -85,6 +85,9 @@ export function placeLayer(
   return updateLayer(
     setModules(added, GlobalLayerId, optics ? { [lens.id]: optics } : {}),
     GlobalLayerId,
-    ({ picture: _picture, ...left }) => ({ ...left, opacity: 1 }),
+    ({ picture: _picture, names: _names, ...left }) => ({
+      ...left,
+      opacity: 1,
+    }),
   );
 }

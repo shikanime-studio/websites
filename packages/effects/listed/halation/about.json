@@ -7,5 +7,12 @@
     "fr": "Une lueur rouge autour des lumières et des bords clairs, comme sur une pellicule de cinéma.",
     "ja": "映画用フィルムのように、光や明るい輪郭のまわりを赤くにじませます。"
   },
-  "shown": { "strength": 0.9 }
+  "guide": {
+    "en": "Raise Strength until the lights get a red edge.\nSize says how far the glow reaches. From brightness says how bright something must be to glow: lower it for more of the photo.\nIt shows best on lamps, windows and bright sky behind dark shapes.",
+    "fr": "Montez Strength jusqu'à ce que les lumières aient un bord rouge.\nSize dit jusqu'où va la lueur. From brightness dit à partir de quelle luminosité elle apparaît : baissez-le pour qu'elle touche plus d'endroits.\nElle se voit le mieux sur des lampes, des fenêtres ou un ciel clair derrière des formes sombres.",
+    "ja": "光のふちが赤くなるまで Strength を上げます。\nSize はにじみの広さです。From brightness はどの明るさからにじむかを決めます。下げると、より多くの場所がにじみます。\n街灯や窓、暗い形の後ろの明るい空でよく分かります。"
+  },
+  "shown": {
+    "strength": 0.9
+  }
 }

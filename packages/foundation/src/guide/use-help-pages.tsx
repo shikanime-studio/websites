@@ -3,7 +3,7 @@ import { GuideIcon, NewIcon } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useRouterState } from "@tanstack/react-router";
 import { WhatsNewAddress } from "../whats-new/change";
-import { GuideAddress } from "./guide";
+import { GuideAddress } from "./address";
 
 /**
  * The guide and what is new, the last of an app's pages in the header. They are

@@ -26,6 +26,9 @@ define({
 });
 ```
 
+Its `guide` says how to use it, in plain text with a paragraph a line. An app
+shows that as it is, and never as HTML.
+
 The app runs it, with what it does for modules:
 
 ```ts

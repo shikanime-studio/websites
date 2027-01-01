@@ -38,6 +38,13 @@
           "hueOf": "shadowsHue"
         }
       },
+      "shadowsAt": {
+        "label": "Shadows, at, or -1 without it",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01
+      },
       "midtonesHue": {
         "label": "Midtones hue",
         "default": 0,
@@ -70,6 +77,13 @@
           "hueOf": "midtonesHue"
         }
       },
+      "midtonesAt": {
+        "label": "Midtones, at, or -1 without it",
+        "default": 0.5,
+        "min": -1,
+        "max": 1,
+        "step": 0.01
+      },
       "highlightsHue": {
         "label": "Highlights hue",
         "default": 0,
@@ -101,6 +115,169 @@
         "track": {
           "hueOf": "highlightsHue"
         }
+      },
+      "highlightsAt": {
+        "label": "Highlights, at, or -1 without it",
+        "default": 1,
+        "min": -1,
+        "max": 1,
+        "step": 0.01
+      },
+      "tone1Hue": {
+        "label": "Tone 1 hue",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "track": [
+          [1, 0, 0],
+          [1, 0.5, 0],
+          [1, 1, 0],
+          [0.5, 1, 0],
+          [0, 1, 0],
+          [0, 1, 0.5],
+          [0, 1, 1],
+          [0, 0.5, 1],
+          [0, 0, 1],
+          [0.5, 0, 1],
+          [1, 0, 1],
+          [1, 0, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "tone1Amount": {
+        "label": "Tone 1 amount",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "track": {
+          "hueOf": "tone1Hue"
+        }
+      },
+      "tone1At": {
+        "label": "Tone 1, at, or -1 without it",
+        "default": -1,
+        "min": -1,
+        "max": 1,
+        "step": 0.01
+      },
+      "tone2Hue": {
+        "label": "Tone 2 hue",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "track": [
+          [1, 0, 0],
+          [1, 0.5, 0],
+          [1, 1, 0],
+          [0.5, 1, 0],
+          [0, 1, 0],
+          [0, 1, 0.5],
+          [0, 1, 1],
+          [0, 0.5, 1],
+          [0, 0, 1],
+          [0.5, 0, 1],
+          [1, 0, 1],
+          [1, 0, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "tone2Amount": {
+        "label": "Tone 2 amount",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "track": {
+          "hueOf": "tone2Hue"
+        }
+      },
+      "tone2At": {
+        "label": "Tone 2, at, or -1 without it",
+        "default": -1,
+        "min": -1,
+        "max": 1,
+        "step": 0.01
+      },
+      "tone3Hue": {
+        "label": "Tone 3 hue",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "track": [
+          [1, 0, 0],
+          [1, 0.5, 0],
+          [1, 1, 0],
+          [0.5, 1, 0],
+          [0, 1, 0],
+          [0, 1, 0.5],
+          [0, 1, 1],
+          [0, 0.5, 1],
+          [0, 0, 1],
+          [0.5, 0, 1],
+          [1, 0, 1],
+          [1, 0, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "tone3Amount": {
+        "label": "Tone 3 amount",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "track": {
+          "hueOf": "tone3Hue"
+        }
+      },
+      "tone3At": {
+        "label": "Tone 3, at, or -1 without it",
+        "default": -1,
+        "min": -1,
+        "max": 1,
+        "step": 0.01
+      },
+      "tone4Hue": {
+        "label": "Tone 4 hue",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "track": [
+          [1, 0, 0],
+          [1, 0.5, 0],
+          [1, 1, 0],
+          [0.5, 1, 0],
+          [0, 1, 0],
+          [0, 1, 0.5],
+          [0, 1, 1],
+          [0, 0.5, 1],
+          [0, 0, 1],
+          [0.5, 0, 1],
+          [1, 0, 1],
+          [1, 0, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "tone4Amount": {
+        "label": "Tone 4 amount",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "track": {
+          "hueOf": "tone4Hue"
+        }
+      },
+      "tone4At": {
+        "label": "Tone 4, at, or -1 without it",
+        "default": -1,
+        "min": -1,
+        "max": 1,
+        "step": 0.01
       }
     },
     "controls": [
@@ -108,23 +285,54 @@
         "kind": "wheel",
         "label": "Shadows",
         "hue": "shadowsHue",
-        "amount": "shadowsAmount"
+        "amount": "shadowsAmount",
+        "place": "shadowsAt"
       },
       {
         "kind": "wheel",
         "label": "Midtones",
         "hue": "midtonesHue",
-        "amount": "midtonesAmount"
+        "amount": "midtonesAmount",
+        "place": "midtonesAt"
       },
       {
         "kind": "wheel",
         "label": "Highlights",
         "hue": "highlightsHue",
-        "amount": "highlightsAmount"
+        "amount": "highlightsAmount",
+        "place": "highlightsAt"
+      },
+      {
+        "kind": "wheel",
+        "label": "Tone 1",
+        "hue": "tone1Hue",
+        "amount": "tone1Amount",
+        "place": "tone1At"
+      },
+      {
+        "kind": "wheel",
+        "label": "Tone 2",
+        "hue": "tone2Hue",
+        "amount": "tone2Amount",
+        "place": "tone2At"
+      },
+      {
+        "kind": "wheel",
+        "label": "Tone 3",
+        "hue": "tone3Hue",
+        "amount": "tone3Amount",
+        "place": "tone3At"
+      },
+      {
+        "kind": "wheel",
+        "label": "Tone 4",
+        "hue": "tone4Hue",
+        "amount": "tone4Amount",
+        "place": "tone4At"
       }
     ],
     "apart": true
   },
-  "code": "@group(0) @binding(3) var target_1: texture_storage_2d<rgba16float, write>;\n\n@group(0) @binding(2) var source: texture_2d<f32>;\n\nvar<private> last: vec2i;\n\nfn begin() {\n  last = (vec2i(textureDimensions(source)) - 1i);\n}\n\nstruct DrawingSchema {\n  size: vec2f,\n  origin: vec2f,\n  unit: f32,\n  round: f32,\n  scale: f32,\n}\n\n@group(0) @binding(0) var<uniform> drawing: DrawingSchema;\n\nfn placeOf(at: vec2f) -> vec2i {\n  let place = vec2i((at - drawing.origin));\n  return clamp(place, vec2i(), last);\n}\n\nfn read_1(at: vec2f) -> vec3f {\n  return textureLoad(source, placeOf(at), 0).xyz;\n}\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nstruct item_3 {\n  slider_shadowsHue: f32,\n  slider_shadowsAmount: f32,\n  slider_midtonesHue: f32,\n  slider_midtonesAmount: f32,\n  slider_highlightsHue: f32,\n  slider_highlightsAmount: f32,\n}\n\n@group(0) @binding(1) var<uniform> params: item_3;\n\nfn hueColor(hue: f32) -> vec3f {\n  let wheel = fract((vec3f(hue) + vec3f(1, 0.6666666865348816, 0.3333333432674408)));\n  return saturate((abs(((wheel * 6f) - 3f)) - 1f));\n}\n\nfn tintOf(turns: f32) -> vec3f {\n  let pure = hueColor(turns);\n  return (pure - luma(pure));\n}\n\nfn cast_1(turns: f32, strength: f32) -> vec3f {\n  return (tintOf(turns) * (strength * 0.3f));\n}\n\nfn item_2(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let tone = saturate(luma(color));\n  let shadows = ((1f - tone) * (1f - tone));\n  let highlights = (tone * tone);\n  let midtones = ((1f - shadows) - highlights);\n  return (((color + cast_1(params.slider_shadowsHue, (params.slider_shadowsAmount * shadows))) + cast_1(params.slider_midtonesHue, (params.slider_midtonesAmount * midtones))) + cast_1(params.slider_highlightsHue, (params.slider_highlightsAmount * highlights)));\n}\n\nfn item_1(at: vec2f) -> vec3f {\n  return item_2(read_1(at), (at / drawing.size));\n}\n\n@compute @workgroup_size(8, 8) fn item(@builtin(global_invocation_id) id: vec3u) {\n  let size = textureDimensions(target_1);\n  if (((id.x >= size.x) || (id.y >= size.y))) {\n    return;\n  }\n  begin();\n  let at = ((vec2f(id.xy) + 0.5f) + drawing.origin);\n  let before = textureLoad(source, id.xy, 0);\n  let darkest = min(before.xyz, vec3f());\n  let color = max(item_1(at), darkest);\n  textureStore(target_1, id.xy, vec4f(color, before.w));\n}",
-  "colors": "struct item {\n  slider_shadowsHue: f32,\n  slider_shadowsAmount: f32,\n  slider_midtonesHue: f32,\n  slider_midtonesAmount: f32,\n  slider_highlightsHue: f32,\n  slider_highlightsAmount: f32,\n}\n\nvar<private> now: item;\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nfn hueColor(hue: f32) -> vec3f {\n  let wheel = fract((vec3f(hue) + vec3f(1, 0.6666666865348816, 0.3333333432674408)));\n  return saturate((abs(((wheel * 6f) - 3f)) - 1f));\n}\n\nfn tintOf(turns: f32) -> vec3f {\n  let pure = hueColor(turns);\n  return (pure - luma(pure));\n}\n\nfn cast_1(turns: f32, strength: f32) -> vec3f {\n  return (tintOf(turns) * (strength * 0.3f));\n}\n\nfn item_1(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let tone = saturate(luma(color));\n  let shadows = ((1f - tone) * (1f - tone));\n  let highlights = (tone * tone);\n  let midtones = ((1f - shadows) - highlights);\n  return (((color + cast_1(now.slider_shadowsHue, (now.slider_shadowsAmount * shadows))) + cast_1(now.slider_midtonesHue, (now.slider_midtonesAmount * midtones))) + cast_1(now.slider_highlightsHue, (now.slider_highlightsAmount * highlights)));\n}\n\nfn inner(before: vec3f, place: vec2f) -> vec3f {\n  return item_1(before, place);\n}\nfn colors_main(color: vec3f, place: vec2f, slider0: f32, slider1: f32, slider2: f32, slider3: f32, slider4: f32, slider5: f32) -> vec3f {\n  now = item(slider0, slider1, slider2, slider3, slider4, slider5);\n  return inner(color, place);\n}"
+  "code": "@group(0) @binding(3) var target_1: texture_storage_2d<rgba16float, write>;\n\n@group(0) @binding(2) var source: texture_2d<f32>;\n\nvar<private> last: vec2i;\n\nfn begin() {\n  last = (vec2i(textureDimensions(source)) - 1i);\n}\n\nstruct DrawingSchema {\n  size: vec2f,\n  origin: vec2f,\n  unit: f32,\n  round: f32,\n  scale: f32,\n}\n\n@group(0) @binding(0) var<uniform> drawing: DrawingSchema;\n\nfn placeOf(at: vec2f) -> vec2i {\n  let place = vec2i((at - drawing.origin));\n  return clamp(place, vec2i(), last);\n}\n\nfn read_1(at: vec2f) -> vec3f {\n  return textureLoad(source, placeOf(at), 0).xyz;\n}\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nstruct item_3 {\n  slider_shadowsHue: f32,\n  slider_shadowsAmount: f32,\n  slider_shadowsAt: f32,\n  slider_midtonesHue: f32,\n  slider_midtonesAmount: f32,\n  slider_midtonesAt: f32,\n  slider_highlightsHue: f32,\n  slider_highlightsAmount: f32,\n  slider_highlightsAt: f32,\n  slider_tone1Hue: f32,\n  slider_tone1Amount: f32,\n  slider_tone1At: f32,\n  slider_tone2Hue: f32,\n  slider_tone2Amount: f32,\n  slider_tone2At: f32,\n  slider_tone3Hue: f32,\n  slider_tone3Amount: f32,\n  slider_tone3At: f32,\n  slider_tone4Hue: f32,\n  slider_tone4Amount: f32,\n  slider_tone4At: f32,\n}\n\n@group(0) @binding(1) var<uniform> params: item_3;\n\nfn isThere(at: f32) -> f32 {\n  return step(0f, at);\n}\n\nfn fromBelow(tone: f32, at: f32) -> f32 {\n  let left = saturate(((1f - tone) / max((1f - at), 0.01f)));\n  return ((left * left) * isThere(at));\n}\n\nfn around(tone: f32, at: f32) -> f32 {\n  let up = (tone / max(at, 0.01f));\n  let down = ((1f - tone) / max((1f - at), 0.01f));\n  let half = (saturate(min(up, down)) / 2f);\n  return (((2f * half) * (1f - half)) * isThere(at));\n}\n\nfn fromAbove(tone: f32, at: f32) -> f32 {\n  let left = saturate((tone / max(at, 0.01f)));\n  return ((left * left) * isThere(at));\n}\n\nfn hueColor(hue: f32) -> vec3f {\n  let wheel = fract((vec3f(hue) + vec3f(1, 0.6666666865348816, 0.3333333432674408)));\n  return saturate((abs(((wheel * 6f) - 3f)) - 1f));\n}\n\nfn tintOf(turns: f32) -> vec3f {\n  let pure = hueColor(turns);\n  return (pure - luma(pure));\n}\n\nfn cast_1(turns: f32, strength: f32) -> vec3f {\n  return (tintOf(turns) * (strength * 0.3f));\n}\n\nfn near(tone: f32, at: f32) -> f32 {\n  return ((1f - smoothstep(0f, 0.25f, abs((tone - at)))) * isThere(at));\n}\n\nfn item_2(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let tone = saturate(luma(color));\n  let shadows = (params.slider_shadowsAmount * fromBelow(tone, params.slider_shadowsAt));\n  let midtones = (params.slider_midtonesAmount * around(tone, params.slider_midtonesAt));\n  let highlights = (params.slider_highlightsAmount * fromAbove(tone, params.slider_highlightsAt));\n  return (((((((color + cast_1(params.slider_shadowsHue, shadows)) + cast_1(params.slider_midtonesHue, midtones)) + cast_1(params.slider_highlightsHue, highlights)) + cast_1(params.slider_tone1Hue, (params.slider_tone1Amount * near(tone, params.slider_tone1At)))) + cast_1(params.slider_tone2Hue, (params.slider_tone2Amount * near(tone, params.slider_tone2At)))) + cast_1(params.slider_tone3Hue, (params.slider_tone3Amount * near(tone, params.slider_tone3At)))) + cast_1(params.slider_tone4Hue, (params.slider_tone4Amount * near(tone, params.slider_tone4At))));\n}\n\nfn item_1(at: vec2f) -> vec3f {\n  return item_2(read_1(at), (at / drawing.size));\n}\n\n@compute @workgroup_size(8, 8) fn item(@builtin(global_invocation_id) id: vec3u) {\n  let size = textureDimensions(target_1);\n  if (((id.x >= size.x) || (id.y >= size.y))) {\n    return;\n  }\n  begin();\n  let at = ((vec2f(id.xy) + 0.5f) + drawing.origin);\n  let before = textureLoad(source, id.xy, 0);\n  let darkest = min(before.xyz, vec3f());\n  let color = max(item_1(at), darkest);\n  textureStore(target_1, id.xy, vec4f(color, before.w));\n}",
+  "colors": "struct item {\n  slider_shadowsHue: f32,\n  slider_shadowsAmount: f32,\n  slider_shadowsAt: f32,\n  slider_midtonesHue: f32,\n  slider_midtonesAmount: f32,\n  slider_midtonesAt: f32,\n  slider_highlightsHue: f32,\n  slider_highlightsAmount: f32,\n  slider_highlightsAt: f32,\n  slider_tone1Hue: f32,\n  slider_tone1Amount: f32,\n  slider_tone1At: f32,\n  slider_tone2Hue: f32,\n  slider_tone2Amount: f32,\n  slider_tone2At: f32,\n  slider_tone3Hue: f32,\n  slider_tone3Amount: f32,\n  slider_tone3At: f32,\n  slider_tone4Hue: f32,\n  slider_tone4Amount: f32,\n  slider_tone4At: f32,\n}\n\nvar<private> now: item;\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nfn isThere(at: f32) -> f32 {\n  return step(0f, at);\n}\n\nfn fromBelow(tone: f32, at: f32) -> f32 {\n  let left = saturate(((1f - tone) / max((1f - at), 0.01f)));\n  return ((left * left) * isThere(at));\n}\n\nfn around(tone: f32, at: f32) -> f32 {\n  let up = (tone / max(at, 0.01f));\n  let down = ((1f - tone) / max((1f - at), 0.01f));\n  let half = (saturate(min(up, down)) / 2f);\n  return (((2f * half) * (1f - half)) * isThere(at));\n}\n\nfn fromAbove(tone: f32, at: f32) -> f32 {\n  let left = saturate((tone / max(at, 0.01f)));\n  return ((left * left) * isThere(at));\n}\n\nfn hueColor(hue: f32) -> vec3f {\n  let wheel = fract((vec3f(hue) + vec3f(1, 0.6666666865348816, 0.3333333432674408)));\n  return saturate((abs(((wheel * 6f) - 3f)) - 1f));\n}\n\nfn tintOf(turns: f32) -> vec3f {\n  let pure = hueColor(turns);\n  return (pure - luma(pure));\n}\n\nfn cast_1(turns: f32, strength: f32) -> vec3f {\n  return (tintOf(turns) * (strength * 0.3f));\n}\n\nfn near(tone: f32, at: f32) -> f32 {\n  return ((1f - smoothstep(0f, 0.25f, abs((tone - at)))) * isThere(at));\n}\n\nfn item_1(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let tone = saturate(luma(color));\n  let shadows = (now.slider_shadowsAmount * fromBelow(tone, now.slider_shadowsAt));\n  let midtones = (now.slider_midtonesAmount * around(tone, now.slider_midtonesAt));\n  let highlights = (now.slider_highlightsAmount * fromAbove(tone, now.slider_highlightsAt));\n  return (((((((color + cast_1(now.slider_shadowsHue, shadows)) + cast_1(now.slider_midtonesHue, midtones)) + cast_1(now.slider_highlightsHue, highlights)) + cast_1(now.slider_tone1Hue, (now.slider_tone1Amount * near(tone, now.slider_tone1At)))) + cast_1(now.slider_tone2Hue, (now.slider_tone2Amount * near(tone, now.slider_tone2At)))) + cast_1(now.slider_tone3Hue, (now.slider_tone3Amount * near(tone, now.slider_tone3At)))) + cast_1(now.slider_tone4Hue, (now.slider_tone4Amount * near(tone, now.slider_tone4At))));\n}\n\nfn inner(before: vec3f, place: vec2f) -> vec3f {\n  return item_1(before, place);\n}\nfn colors_main(color: vec3f, place: vec2f, slider0: f32, slider1: f32, slider2: f32, slider3: f32, slider4: f32, slider5: f32, slider6: f32, slider7: f32, slider8: f32, slider9: f32, slider10: f32, slider11: f32, slider12: f32, slider13: f32, slider14: f32, slider15: f32, slider16: f32, slider17: f32, slider18: f32, slider19: f32, slider20: f32) -> vec3f {\n  now = item(slider0, slider1, slider2, slider3, slider4, slider5, slider6, slider7, slider8, slider9, slider10, slider11, slider12, slider13, slider14, slider15, slider16, slider17, slider18, slider19, slider20);\n  return inner(color, place);\n}"
 }

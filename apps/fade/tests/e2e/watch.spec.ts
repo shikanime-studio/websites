@@ -39,9 +39,8 @@ test("photos that are saved in the folder come in, edited like the one before", 
   const exposure = await valueOf(page, "Exposure");
   await enterLibrary(page, "Info");
   await watchSwitch(page).click();
-  await expect(news(page)).toHaveText(
-    "New photos in the folder come in by themselves.",
-  );
+  await expect(watchSwitch(page)).toBeChecked();
+  await expect(news(page)).toBeEmpty();
   await saveIn(page, "shoot", named("a.jpg"));
   await expect(news(page)).toHaveText("1 new photo came in");
   await expect(listedPhoto(page, "a.jpg")).toBeVisible();
