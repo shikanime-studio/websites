@@ -1,10 +1,12 @@
 import type { MouseEvent } from "react";
+import type { Section } from "../../lib/scenes/scenes";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useRef } from "react";
 import { useShowsTools } from "../../hooks/library/useShowsTools";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useGoesByKeys } from "../../hooks/photos/useGoesByKeys";
-import { useGridRows } from "../../hooks/photos/useGridRows";
+import { SceneHeight, useGridRows } from "../../hooks/photos/useGridRows";
+import { useSections } from "../../hooks/scenes/useSections";
 import { useWords } from "../../i18n/messages";
 import {
   howToPick,
@@ -14,11 +16,14 @@ import {
   pressInLibrary,
 } from "../../lib/photos/chosen-atoms";
 import { chosenAtom } from "../../lib/ui-atoms";
+import { SceneHeading } from "../scenes/SceneHeading";
 import { GridPhoto } from "./GridPhoto";
 import { PhotoMenu } from "./PhotoMenu";
 
 /** In pixels, for the bar that comes up once photos are ticked. */
 const EndRoom = 48;
+
+const NoSections: readonly Section[] = [];
 
 interface PhotoGridProps {
   onOpen?: (() => void) | undefined;
@@ -32,8 +37,12 @@ interface PhotoGridProps {
 export function PhotoGrid({ onOpen }: PhotoGridProps) {
   const t = useWords();
   const ref = useRef<HTMLDivElement>(null);
+  const gallery = useGallery();
+  const sections = useSections(gallery.files);
   const { rows, columns, height, onScroll } = useGridRows(ref, {
-    ...useGallery(),
+    ...gallery,
+    // Beside a photo there is no room for more than the photos.
+    sections: onOpen ? sections : NoSections,
     endRoom: onOpen ? EndRoom : 0,
   });
   return (
@@ -46,18 +55,28 @@ export function PhotoGrid({ onOpen }: PhotoGridProps) {
         className="bg-body h-full min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
         <div className="relative w-full" style={{ height }}>
-          {rows.map(({ first, start }) => (
-            <div
-              key={first / columns}
-              className="absolute grid w-full"
-              style={{
-                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-                top: start,
-              }}
-            >
-              <RowPhotos count={columns} first={first} onOpen={onOpen} />
-            </div>
-          ))}
+          {rows.map(({ row, start }) =>
+            row._tag === "scene" ? (
+              <div
+                key={`scene ${row.section.scene.number}`}
+                className="absolute w-full"
+                style={{ height: SceneHeight, top: start }}
+              >
+                <SceneHeading section={row.section} />
+              </div>
+            ) : (
+              <div
+                key={row.first}
+                className="absolute grid w-full"
+                style={{
+                  gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                  top: start,
+                }}
+              >
+                <RowPhotos {...{ ...row, onOpen }} />
+              </div>
+            ),
+          )}
         </div>
       </div>
     </PhotoMenu>

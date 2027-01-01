@@ -126,6 +126,9 @@ All paths are in
 | `src/lib/shoot/shoot.ts`         | the kinds that a shoot is sorted into. Pure         |
 | `src/lib/shoot/quality.ts`       | how good a photo is, from what was measured. Pure   |
 | `src/lib/shoot/suggest.ts`       | suggested stars, and what to edit first. Pure       |
+| `src/lib/scenes/scenes.ts`       | where one scene of a shoot ends, and the next starts. Pure |
+| `src/lib/scenes/scene-atoms.ts`  | the scenes of the open photos, and changing them    |
+| `src/lib/scenes/grid-rows.ts`    | the rows of the grid, of photos and of headings. Pure |
 | `src/lib/shoot/findings-atoms.ts` | what was found in the photos of a place            |
 | `src/lib/ratings/ratings.ts`     | stars and marks. Pure                               |
 | `src/lib/ratings/found.ts`       | the stars and marks that other apps wrote in files  |

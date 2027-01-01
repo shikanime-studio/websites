@@ -25,9 +25,12 @@ const countThumbnails = (page: Page) =>
 const made = (page: Page) =>
   page.evaluate(() => (window as unknown as { made: number }).made);
 
-const pictureOf = (page: Page, index: number) =>
+/** The row of photos in Edit, or the rows of them in the Library. */
+type List = "Filmstrip" | "All photos";
+
+const pictureOf = (page: Page, list: List, index: number) =>
   page
-    .getByRole("group", { name: "All photos" })
+    .getByRole("group", { name: list })
     .getByRole("button", { name: `Select ${nameOf(index)}` })
     .getByRole("img");
 
@@ -52,22 +55,22 @@ test("only the photos near the screen are loaded, also after a jump", async ({
 }) => {
   await countThumbnails(page);
   await openFolder(page, files);
-  await expect(pictureOf(page, 0)).toBeVisible();
+  await expect(pictureOf(page, "Filmstrip", 0)).toBeVisible();
   const first = await rested(page);
   expect(first).toBeLessThan(Count / 4);
 
   await page.keyboard.press("End");
-  await expect(pictureOf(page, Count - 1)).toBeVisible();
+  await expect(pictureOf(page, "Filmstrip", Count - 1)).toBeVisible();
   expect(await rested(page)).toBeLessThan(Count / 2);
 
   // Those that were loaded are not made again for who comes back.
   await page.keyboard.press("Home");
-  await expect(pictureOf(page, 0)).toBeVisible();
+  await expect(pictureOf(page, "Filmstrip", 0)).toBeVisible();
   expect(await rested(page)).toBeLessThan(Count / 2);
 
   await enter(page, "Library");
-  await expect(pictureOf(page, 0)).toBeVisible();
+  await expect(pictureOf(page, "All photos", 0)).toBeVisible();
   await page.keyboard.press("End");
-  await expect(pictureOf(page, Count - 1)).toBeVisible();
+  await expect(pictureOf(page, "All photos", Count - 1)).toBeVisible();
   expect(await rested(page)).toBeLessThan(Count);
 });

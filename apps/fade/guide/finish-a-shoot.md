@@ -36,7 +36,9 @@ Nothing is deleted. More about it is in [Sort a shoot](./sort-a-shoot.md).
 1. Open the photo that says most about the shoot, and
    [make it look right](./fix-a-photo.md).
 2. Press `Ctrl`+`Shift`+`C` to copy its edits.
-3. Choose the photos that were taken in the same light.
+3. Choose the photos that were taken in the same light. If the Library
+   [groups them by scene](./choose-photos.md#group-a-shoot-into-scenes), press
+   the box in front of a scene.
 4. Press `Ctrl`+`Shift`+`V` to give them the same edits.
 
 ![Two of three photos are chosen in the Library, and a bar says so.](./images/several.webp)

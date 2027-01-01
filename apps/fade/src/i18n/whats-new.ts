@@ -16,6 +16,7 @@ import pictureEffect from "../../guide/images/picture-effect.webp";
 import presetSliders from "../../guide/images/preset-sliders.webp";
 import removed from "../../guide/images/removed.webp";
 import retouchPeople from "../../guide/images/retouch-people.webp";
+import scenes from "../../guide/images/scenes.webp";
 import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
@@ -42,6 +43,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "See a shoot scene by scene",
+        text: "In the Library, press Order, then Group by scene. Photos of the same place or outfit stand together. One press on the box of a scene chooses all of them, so you can edit them at once.",
+      },
+      fr: {
+        title: "Voyez une séance scène par scène",
+        text: "Dans la bibliothèque, appuyez sur Ordre, puis sur Grouper par scène. Les photos d'un même lieu ou d'une même tenue sont réunies. Cochez la case d'une scène pour les choisir toutes et les modifier ensemble.",
+      },
+      ja: {
+        title: "撮影をシーンごとに見る",
+        text: "ライブラリで「並び順」を押し、「シーンごとにまとめる」を選びます。同じ場所や衣装の写真がまとまります。シーンのチェックボックスを押すと全部選べるので、まとめて編集できます。",
+      },
+    },
+    picture: {
+      src: scenes,
+      alt: {
+        en: "The Library with three scenes, each with a name, the number of photos and the time",
+        fr: "La bibliothèque avec trois scènes, chacune avec son nom, son nombre de photos et son heure",
+        ja: "三つのシーンに分かれたライブラリ。それぞれに名前、写真の枚数、時刻がある",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

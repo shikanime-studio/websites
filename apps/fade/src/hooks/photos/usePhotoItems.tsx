@@ -20,6 +20,7 @@ import { menuOf } from "../../lib/menu";
 import { chooseAtom } from "../../lib/photos/chosen-atoms";
 import { rateAtom, shownRatingAtom } from "../../lib/ratings/rate-atoms";
 import { flagAfterPress, StarCounts } from "../../lib/ratings/ratings";
+import { useStartScene } from "../scenes/useStartScene";
 
 /** Marks a photo of a list with its name. */
 export const PhotoAttribute = "data-photo";
@@ -83,6 +84,7 @@ export function usePhotoItems(
   const choose = useAtomSet(chooseAtom);
   const ratingItems = useRatingItems();
   const copyItems = useCopyItems();
+  const startScene = useStartScene();
   const open = { label: t("photos.edit"), icon: SlidersHorizontal };
   return [
     ...menuOf(onOpen ? [{ ...open, run: onOpen }] : []),
@@ -91,6 +93,7 @@ export function usePhotoItems(
     ...copyItems,
     ...menuOf([
       { label: t("chosen.all"), icon: CheckCheck, run: () => choose("all") },
+      startScene,
     ]),
   ];
 }

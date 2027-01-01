@@ -205,6 +205,22 @@ export const fillPolicy = Config.all({
 });
 export type FillPolicy = Config.Success<typeof fillPolicy>;
 
+/** Where one scene of a shoot ends and the next one starts. */
+const scenesPolicy = Config.all({
+  /** Nobody gets to another place, or into other clothes, in less. */
+  never: Settings.span("VITE_SCENE_NEVER_AFTER", "90 seconds"),
+  /** Without a look at the photos. Changing a lens takes a few minutes. */
+  unseen: Settings.span("VITE_SCENE_UNSEEN_AFTER", "8 minutes"),
+  /** Even at the same place, it is something else by then. */
+  always: Settings.span("VITE_SCENE_ALWAYS_AFTER", "25 minutes"),
+  /** The least of two photos that is alike at the same place. */
+  alike: Settings.share("VITE_SCENE_ALIKE", 0.5),
+  /** How far the colors of the same thing can be apart. */
+  color: Settings.share("VITE_SCENE_SAME_COLOR", 0.12),
+  /** The same for its brightness, by how bright the whole photo is. */
+  brightness: Settings.share("VITE_SCENE_SAME_LIGHT", 0.25),
+});
+
 /** What the assistant in the page may do for one ask. */
 const askPolicy = Config.all({
   /** Longest side of a picture that people add, in pixels. */
@@ -235,6 +251,7 @@ export const pagePolicy = Config.all({
   edge: edgePolicy,
   effort: effortPolicy,
   record: recordPolicy,
+  scenes: scenesPolicy,
   fill: fillPolicy,
   ask: askPolicy,
 });

@@ -10,11 +10,13 @@ import { ArrowDownUp } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { OrderKeys } from "../../lib/library/order";
 import { orderAtom } from "../../lib/library/shown-atoms";
+import { showsScenesAtom } from "../../lib/scenes/scene-atoms";
 
 /** In which order the photos are, and whether that is turned around. */
 export function OrderMenu() {
   const t = useWords();
   const [order, setOrder] = useAtom(orderAtom);
+  const [showsScenes, showScenes] = useAtom(showsScenesAtom);
   return (
     <DropdownMenu
       button={{
@@ -45,6 +47,11 @@ export function OrderMenu() {
         onChange={(isOn) =>
           setOrder({ ...order, direction: isOn ? "reversed" : "usual" })
         }
+      />
+      <DropdownMenuCheckboxItem
+        label={t("scenes.show")}
+        value={showsScenes}
+        onChange={(isOn) => showScenes(isOn)}
       />
     </DropdownMenu>
   );
