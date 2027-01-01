@@ -163,6 +163,9 @@ All paths are in
 | `src/lib/ask/looking.ts` | asking whether a provider may see the photos |
 | `src/lib/ask/own-skills.ts` | the skills that Fade comes with, from `src/skills` |
 | `src/lib/ask/skills.ts` | the skills that people add: reading, naming and keeping them |
+| `src/lib/ask/make-tools.ts` | the tools that make an effect or a skill, and offer it |
+| `src/lib/ask/offers.ts` | what the assistant made, until the person decides |
+| `src/lib/ask/offer-atoms.ts` | keeping that, or not. Only the page calls it |
 | `src/lib/ask/skill-atoms.ts` | what the settings change of skills |
 | `src/lib/ask/added-pictures.ts` | making small copies of the images that people add |
 | `src/lib/ask/adding-atoms.ts` | the images that go with the next ask |

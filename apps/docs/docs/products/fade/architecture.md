@@ -1023,6 +1023,12 @@ flowchart LR
   and tools that there are. Those of the person are in `localStorage`. The model
   knows their names and when to use them, and reads one with `use_skill`. The
   model of the browser has no room for them.
+- **What it makes.** With `make_effect` and `make_skill` a model at a provider
+  makes what Fade lacks. An effect is compiled in the seal and drawn once, as one
+  that a person writes, and its mistakes go back to the model. What works is only
+  an offer (`offers.ts`) with a picture in the chat. No tool can keep it: that is
+  `keepOfferAtom`, which only the button calls. It then adds the effect, marked
+  with `madeBy`, and edits the photo with it as one more version.
 
 Both sides talk over ACP, in the page or to the worker. The harness can then move
 to a server, or another agent can take its place, without a change in Fade.

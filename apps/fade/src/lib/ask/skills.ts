@@ -12,6 +12,8 @@ const Added = Schema.Struct({
   ...Skill.Skill.fields,
   /** What the person calls it, in any script. */
   title: Schema.String,
+  /** Not there for one that the person wrote or opened. */
+  madeBy: Schema.optionalKey(Schema.Literal("assistant")),
 });
 export type AddedSkill = typeof Added.Type;
 

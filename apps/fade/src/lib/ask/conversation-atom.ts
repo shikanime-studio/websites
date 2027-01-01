@@ -14,6 +14,7 @@ import { answererAtom, seesPicturesAtom } from "./ask-model";
 import { ownTool, sliderTool } from "./ask-tools";
 import { askable } from "./ask-words";
 import { OnScreen } from "./ask-work";
+import { makeTools } from "./make-tools";
 import { loadConversation, openModel, spawn } from "./open-model";
 import { skillsAtom } from "./skills";
 
@@ -61,13 +62,14 @@ const toolsFor = Effect.fnUntraced(function* (
     ];
   }
   const { wordsOf } = yield* Effect.promise(() => import("./tool-words"));
+  const making = yield* makeTools(asker.registry);
   const own = yield* Effect.forEach(abilities, (ability) => {
     const told = wordsOf(ability);
     return told
       ? Effect.map(ownTool(ability, told, asker), (tool) => [tool])
       : Effect.succeed([]);
   });
-  return [...sliders, ...own.flat()];
+  return [...sliders, ...own.flat(), ...making];
 });
 
 /** How many were begun on purpose. One more, and the next begins anew. */

@@ -23,6 +23,8 @@ const OwnEffectSchema = Schema.Struct({
   inDrive: Schema.optionalKey(Schema.String),
   /** Where its sliders show what it does, for one that was asked for. */
   shown: Schema.optionalKey(Schema.Record(Schema.String, Schema.Finite)),
+  /** Not there for one that a person wrote, opened or added. */
+  madeBy: Schema.optionalKey(Schema.Literal("assistant")),
   /** Made of the last source that was an effect. */
   effect: Schema.optionalKey(AddedEffectSchema),
 });

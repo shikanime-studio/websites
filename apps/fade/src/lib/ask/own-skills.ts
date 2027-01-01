@@ -1,4 +1,5 @@
 import type { MessageKey } from "../../i18n/messages";
+import { EffectWriting } from "@shikanime-studio/effects";
 import { Skill } from "@shikanime-studio/harness";
 import { Option } from "effect";
 import blackAndWhite from "../../skills/black-and-white/SKILL.md?raw";
@@ -33,5 +34,14 @@ export const ownSkills: ReadonlyArray<OwnSkill> = [
   {
     ...{ title: "skills.blackAndWhite", why: "skills.blackAndWhite.why" },
     skill: read(blackAndWhite),
+  },
+  {
+    ...{ title: "skills.effect", why: "skills.effect.why" },
+    skill: {
+      name: "make-an-effect",
+      description:
+        "How to write an effect for make_effect, when no module of Fade does what is asked.",
+      instructions: EffectWriting,
+    },
   },
 ];

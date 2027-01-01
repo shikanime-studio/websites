@@ -15,6 +15,7 @@ import { AnotherPhoto, OnlyShown, situationOf, ThisPhoto } from "./ask-words";
 import { touchedBy, workAtom, workOn } from "./ask-work";
 import { end, Exchange, heard, isWorking, withLast } from "./chat";
 import { conversationAtom, talksAtom } from "./conversation-atom";
+import { exchangeAtom, offersAtom } from "./offers";
 import { endingOf } from "./open-model";
 
 /** Asking for edits in words, one thing after the other. */
@@ -140,6 +141,7 @@ export const askAtom = editsRuntime.fn(
     const begun = Exchange.Working({
       ...{ id: crypto.randomUUID(), text, added, photo, talk: "", parts: [] },
     });
+    registry.set(exchangeAtom, begun.id);
     yield* answer(asked, { edits, begun }, get);
   }),
 );
@@ -150,6 +152,7 @@ export const newChatAtom = writable(
   (ctx, _: void) => {
     if (ctx.get(isWorkingAtom)) return;
     ctx.set(chatAtom, []);
+    ctx.set(offersAtom, []);
     ctx.set(talksAtom, ctx.get(talksAtom) + 1);
   },
 );
