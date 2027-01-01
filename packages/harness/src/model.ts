@@ -46,7 +46,10 @@ export interface Reply {
 export class ModelFailed extends Schema.TaggedError<ModelFailed>()(
   "ModelFailed",
   {
-    /** The last four are of a provider: it doesn't take the key, or can't now. */
+    /**
+     * The four before the last are of a provider: it doesn't take the key, or
+     * can't now. The last is of an assistant that has a sign-in of its own.
+     */
     reason: Schema.Literals([
       "missing",
       "tooLong",
@@ -56,6 +59,7 @@ export class ModelFailed extends Schema.TaggedError<ModelFailed>()(
       "unpaid",
       "busy",
       "away",
+      "signedOut",
     ]),
     message: Schema.String,
   },

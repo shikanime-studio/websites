@@ -31,6 +31,7 @@
     "@effect/platform-browser": "catalog:runtime",
     "@shikanime-studio/accounts-sdk": "workspace:*",
     "@shikanime-studio/boites-sdk": "workspace:*",
+    "@shikanime-studio/companion": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/effects": "workspace:*",
     "@shikanime-studio/fade-sdk": "workspace:*",

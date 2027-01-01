@@ -6,7 +6,8 @@ import { useTask } from "@shikanime-studio/foundation/use-task";
 import { Cause, Effect } from "effect";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { createProjectAtom } from "../../lib/projects/project-atoms";
+import { useCameraAtom } from "../../lib/camera/camera-atoms";
+import { createProjectAtom, isCamera } from "../../lib/projects/project-atoms";
 import { useWhy } from "../useWhy";
 
 interface NewProject {
@@ -25,13 +26,19 @@ export function useNewProject({ first, isOfOpen, onMade }: NewProject) {
   const { run, task } = useTask();
   const isCreating = Task.$is("Running")(task);
   const create = useAtomSet(createProjectAtom, { mode: "promiseExit" });
+  const connect = useAtomSet(useCameraAtom);
   const suggested = picked[0]?.name ?? "";
 
   const submit = async () => {
     if (picked.length === 0 || isCreating) return;
     const asked = { name: name.trim() || suggested, picked, isOfOpen };
     const made = Effect.flatten(Effect.promise(() => create(asked))).pipe(
-      Effect.tap((project) => Effect.sync(() => onMade(project))),
+      Effect.tap((project) =>
+        Effect.sync(() => {
+          if (picked.some(isCamera)) connect("on");
+          onMade(project);
+        }),
+      ),
       Effect.catchCause((cause) =>
         Cause.hasInterruptsOnly(cause)
           ? Effect.interrupt

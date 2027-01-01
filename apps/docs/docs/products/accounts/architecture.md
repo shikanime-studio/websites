@@ -105,6 +105,7 @@ named after the app and what it lets others do.
 | `sorties.about.read` | see the sorties of a person that are about a thing of that app | Reiya |
 | `sorties.files.send` | see which sorties a person is on, and send files to everyone on one | Fade |
 | `sorties.plan` | plan a sortie that is theirs | Fade, Reiya |
+| `links.sorties.show` | show sorties on the page of links of a person, and see whether they are there | Sorties |
 
 - It is asked apart from signing in, when someone first needs it.
 - The token names the one app it is for, and is refused by the others. It lasts

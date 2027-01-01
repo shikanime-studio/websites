@@ -24,6 +24,8 @@ starts with the edits it had.
      [connected a drive](./sync-drive.md)
    - **Choose from another device**, for a folder
      [on your computer](./other-devices.md)
+   - **Connect a camera**, to have photos come [as you take
+     them](./connect-a-camera.md)
 4. Press **Create project**.
 
 ![The window for a new project, with its name and the ways to add photos.](./images/new-project.webp)

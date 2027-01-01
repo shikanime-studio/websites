@@ -18,6 +18,7 @@
     "./access/words": "./src/access/words.ts",
     "./address": "./src/address.ts",
     "./assistant": "./src/assistant/assistant-atoms.ts",
+    "./assistant/local-key": "./src/assistant/local-key.ts",
     "./assistant/link": "./src/components/assistant/AssistantLink.tsx",
     "./assistant/reading": "./src/assistant/reading.ts",
     "./assistant/settings": "./src/components/assistant/AssistantSettings.tsx",

@@ -14,7 +14,8 @@ flowchart LR
   W --> D[(D1: links)]
   W -->|sign-in, handles| A[Accounts]
   W -->|invitations| S[Sorties]
-  SP[Page of Sorties] -->|"/?sortie=…"| B
+  B -->|a new handle| A
+  SW[Server of Sorties] -->|"/rpc/sorties"| W
 ```
 
 ## Whose page it is
@@ -22,6 +23,9 @@ flowchart LR
 Accounts keeps the handles. `/<handle>` asks it who has that one, in the name of
 Links itself, as whoever opens a page may be a stranger. A handle that goes to
 someone else takes the address with it.
+
+Someone who has none chooses it on their page. The browser asks Accounts itself,
+at `/rpc/own-handle`, with the cookies of Accounts.
 
 Links keeps a copy of the handle of whoever opens their own page. It is only
 used while Accounts doesn't answer.
@@ -34,19 +38,19 @@ shown, or none.
 
 ```mermaid
 sequenceDiagram
-  participant P as Page of Sorties
+  participant P as Server of Sorties
   participant L as Links
   participant S as Sorties
-  P->>L: /?sortie=token
-  Note over L: the window to add a link is open
+  P->>L: show this sortie, with a token from Accounts
   L->>S: what does this link open?
   S-->>L: title, date, when it is over
   L->>L: keep the link, and that
 ```
 
 - Any link to `/s/<token>` of Sorties is one, also when it is pasted.
-- Sorties needs no permission in Links, and Links none in Sorties: a person
-  presses **Add** in Links, and who has the link can open the sortie anyway.
+- Sorties shows one with the permission `links.sorties.show`, which the person
+  gives once, in a window of Sorties. Links needs none in Sorties: who has the
+  link can open the sortie anyway.
 - `/rpc/invitations` of Sorties gives neither the place nor the people.
 - What Sorties said is asked again once it is 5 minutes old and someone opens
   the page. While Sorties is away, the page shows what it said last.

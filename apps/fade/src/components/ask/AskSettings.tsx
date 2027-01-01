@@ -9,6 +9,7 @@ import { useLocation } from "@tanstack/react-router";
 import { useWords } from "../../i18n/messages";
 import { Account } from "./Account";
 import { AskSkills } from "./AskSkills";
+import { Companion } from "./Companion";
 import { ModelChoice } from "./ModelChoice";
 
 /** Which model answers, how to get to more of them, and other apps with one. */
@@ -26,6 +27,7 @@ export function AskSettings() {
           {OwnKey.ProviderId.literals.map((provider) => (
             <Account key={provider} provider={provider} />
           ))}
+          <Companion />
         </StudioSettingsRows>
       </div>
       <AskSkills />

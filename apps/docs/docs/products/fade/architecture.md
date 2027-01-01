@@ -814,6 +814,32 @@ what the scene is called. The mark goes by the name of the photo and when it was
 taken, because the size and the date of a file change when stars are written
 into it.
 
+## A camera on a cable
+
+A browser can't control a camera everywhere: two of them have no WebUSB, and a
+Mac keeps the camera for itself. So the program of
+[`packages/companion`](https://github.com/shikanime-studio/websites/tree/main/packages/companion)
+does it with gPhoto2, which runs beside it as a program of its own.
+
+```mermaid
+flowchart LR
+  CAMERA[Camera] -- USB --> GPHOTO[gPhoto2]
+  GPHOTO -- file --> COMPANION[Companion]
+  COMPANION -- parts over localhost --> TAB[Fade's tab]
+  TAB -- kept --> COMPANION
+  TAB --> PROJECT[Copy in the open project]
+```
+
+- **No photo is lost.** It stays on the card. The companion has a copy too, until
+  the page says that the photo is in the project. The next tab gets what is left.
+- **One photo after the other.** The page takes the next one once it has kept the
+  one before. It never has two in memory. `PAGE_POLICY.camera.largest` is the
+  most that it takes as one.
+- **When it can't be kept**, such as on a full disk, Fade says why and tries
+  again every `PAGE_POLICY.round.waiting`.
+- **The screen follows** as long as it shows the newest photo, and nobody chose
+  several.
+
 ## A TIFF beside each photo
 
 Fade works with the edits in IndexedDB, which has them at once. For photos in a
@@ -981,6 +1007,9 @@ flowchart LR
   PI --> MODEL[Model of the browser]
   PI -- account of the person --> PROVIDER[Provider]
   PI -- MCP over ACP --> TOOLS[Fade's tools]
+  CHAT -- ACP over localhost --> COMPANION[Companion]
+  COMPANION -- ACP --> OWN[Codex or Claude]
+  OWN -- MCP over ACP --> TOOLS
   TOOLS --> EDITS[Edit commands]
 ```
 
@@ -998,6 +1027,13 @@ flowchart LR
   OpenRouter or Hugging Face from the browser. No server of ours takes part.
   Failures are told apart by their status, and the words of the provider are
   dropped, as they could repeat the key.
+- **An assistant on the computer**, Codex or Claude, takes the place of the
+  loop. A small program,
+  [`packages/companion`](https://github.com/shikanime-studio/websites/tree/main/packages/companion),
+  starts it and leaves it nothing but Fade's tools. `companion.ts` looks for that
+  program only once the person pressed **Connect**, as the browser then asks them
+  whether Fade may reach their computer. What such an assistant is told goes to
+  its maker, so it has to ask before it sees a photo, like a provider.
 - **Signing in** is the only way to give Fade such access: nobody pastes a key.
   `SignIn` of the harness does it, with OAuth and PKCE, in a window of its own:
   the page `/signed-in` changes the code in its address for the access, and
@@ -1024,6 +1060,12 @@ flowchart LR
   an edit goes on from, and calls the photo on screen `on-screen`. The model of
   the browser has little room, so it gets the modules with few sliders, and
   `view_photo` if it can look at pictures.
+- **Fade has no prompt of its own.** What an assistant has to know is said by the
+  tools: `instructionsFor` of `@shikanime-studio/mcp/fade`, the same in Ask and
+  over MCP, and the description of each tool. How it talks, and what it
+  remembers, is up to the model. With each ask goes where the sliders are
+  (`ask-words.ts`). When a chat is too long for the model, Ask says so and
+  offers a new one.
 - **Pictures** that people add are drawn anew in the page, as small JPEGs, so
   nothing else of the file goes along. They and `view_photo` are only there for
   models that take pictures.
@@ -1038,9 +1080,15 @@ flowchart LR
   and tools that there are. Those of the person are in `localStorage`. The model
   knows their names and when to use them, and reads one with `use_skill`. The
   model of the browser has no room for them.
+- **What it makes.** With `make_effect` and `make_skill` a model at a provider
+  makes what Fade lacks. An effect is compiled in the seal and drawn once, as one
+  that a person writes, and its mistakes go back to the model. What works is only
+  an offer (`offers.ts`) with a picture in the chat. No tool can keep it: that is
+  `keepOfferAtom`, which only the button calls. It then adds the effect, marked
+  with `madeBy`, and edits the photo with it as one more version.
 
 Both sides talk over ACP, in the page or to the worker. The harness can then move
-to a server, or another agent can take its place, without a change in Fade.
+to a server without a change in Fade.
 
 Every edit names the version that the one before it left. When the user edits
 that photo meanwhile, the next one is refused, and the ask ends there. Undo goes

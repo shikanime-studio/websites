@@ -213,6 +213,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.sorties.files.send":
       "See which sorties you are on, and send files to everyone on them",
     "scope.sorties.plan": "Plan sorties in your name",
+    "scope.links.sorties.show": "Show your sorties on your Links page",
     "scope.boites.files": "Keep your files, and open them",
     "preferences.pushFailed":
       "This browser refused to sign up for notifications. They may be switched off in its settings.",
@@ -437,6 +438,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.sorties.files.send":
       "Voir à quelles sorties vous participez, et envoyer des fichiers à leurs participants",
     "scope.sorties.plan": "Organiser des sorties en votre nom",
+    "scope.links.sorties.show": "Montrer vos sorties sur votre page Links",
     "scope.boites.files": "Conserver vos fichiers et les ouvrir",
     "preferences.pushFailed":
       "Ce navigateur a refusé de s'abonner aux notifications. Elles sont peut-être désactivées dans ses réglages.",
@@ -655,6 +657,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.sorties.files.send":
       "あなたが参加する予定を見て、参加者全員にファイルを送る",
     "scope.sorties.plan": "あなたの名前で予定を立てる",
+    "scope.links.sorties.show": "あなたの予定を Links のページに載せる",
     "scope.boites.files": "あなたのファイルを保管し、開く",
     "preferences.pushFailed":
       "このブラウザーは通知の登録を拒否しました。ブラウザーの設定で無効になっている可能性があります。",

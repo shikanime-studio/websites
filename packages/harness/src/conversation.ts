@@ -4,13 +4,17 @@ import type {
 } from "@agentclientprotocol/sdk/unstable";
 import type * as WorkerService from "@shikanime-studio/std/worker-service";
 import type { Scope } from "effect";
+import type { Options as SessionOptions } from "./internal/acp/session";
+import type { Run } from "./internal/run";
 import type { Model } from "./model";
+import type { Outside } from "./outside";
 import type { OwnKey } from "./own-key";
 import type { Picture, Tool } from "./tool";
 import { Effect, FiberSet, Option, Queue, Schema, Stream } from "effect";
 import { connect } from "./internal/acp/app-side";
 import { TextPart, Why } from "./internal/acp/messages";
 import { thinkInWorker } from "./internal/in-worker";
+import { isPlanRefused, isSignedOut, open, watched } from "./internal/outside";
 import { ModelFailed } from "./model";
 import { usualRemembered, usualRounds } from "./usual";
 
@@ -54,8 +58,8 @@ export interface Conversation {
 }
 
 export interface Options {
-  /** One that answers here, or a key to one at a provider. */
-  readonly model: Model | OwnKey;
+  /** One that answers here, a key to one at a provider, or an assistant. */
+  readonly model: Model | OwnKey | Outside;
   /** What it is here for, in every ask. */
   readonly instructions: string;
   readonly tools: ReadonlyArray<Tool>;
@@ -106,19 +110,73 @@ const eventOf = (update: SessionUpdate): Option.Option<Event> => {
   }
 };
 
-const failed = (cause: unknown): ModelFailed => {
+/** What a failed ask says of itself, in the words of ours or of ACP. */
+const reasonOf = (cause: unknown): ModelFailed["reason"] => {
+  if (isSignedOut(cause)) return "signedOut";
   const data = cause instanceof Error && "data" in cause ? cause.data : null;
-  return new ModelFailed({
-    reason: isWhy(data) ? data.reason : "broken",
-    message: cause instanceof Error ? cause.message : String(cause),
-  });
+  if (isPlanRefused(data)) return "signedOut";
+  return isWhy(data) ? data.reason : "broken";
 };
+
+const failed = (cause: unknown): ModelFailed =>
+  cause instanceof ModelFailed
+    ? cause
+    : new ModelFailed({
+        reason: reasonOf(cause),
+        message: cause instanceof Error ? cause.message : String(cause),
+      });
 
 /** Large, so a page that leaves it to a worker never loads it. */
 const loadThink = Effect.tryPromise({
   try: () => import("./internal/think"),
   catch: failed,
 });
+
+type Ours = Model | OwnKey;
+
+/** The harness here or in a worker, and the end of it that is for the app. */
+const startOurs = Effect.fnUntraced(function* (
+  model: Ours,
+  options: SessionOptions,
+  { run, spawn }: { readonly run: Run } & Pick<Options, "spawn">,
+) {
+  const toHarness = new TransformStream<AnyMessage, AnyMessage>();
+  const toApp = new TransformStream<AnyMessage, AnyMessage>();
+  const harness = { readable: toHarness.readable, writable: toApp.writable };
+  if (spawn && "key" in model) {
+    yield* thinkInWorker(spawn, model, options, harness);
+  } else {
+    const { think } = yield* loadThink;
+    think(model, options, harness, run);
+  }
+  return { readable: toApp.readable, writable: toHarness.writable };
+});
+
+/** Without the tools, and what is said beside an answer, such as a warning. */
+const isOfAnswer = (update: SessionUpdate) =>
+  update.sessionUpdate === "agent_message_chunk" && Boolean(update.messageId);
+
+type Tell = (event: Event) => void;
+
+/** An assistant, which goes by rounds and a memory of its own. */
+const connectOutside = (
+  model: Outside,
+  { instructions, tools }: Pick<Options, "instructions" | "tools">,
+  { run, tell }: { readonly run: Run; readonly tell: Tell },
+) =>
+  Effect.flatMap(open(model), (stream) =>
+    connect(
+      {
+        instructions,
+        tools: watched(tools, tell),
+        onUpdate: (update) => {
+          if (isOfAnswer(update)) Option.map(eventOf(update), tell);
+        },
+      },
+      stream,
+      run,
+    ),
+  );
 
 /**
  * A conversation, whose tools stay in the page. Both sides of it talk over ACP,
@@ -133,31 +191,25 @@ export const make = Effect.fnUntraced(function* ({
   spawn,
 }: Options): Effect.fn.Return<Conversation, ModelFailed, Scope.Scope> {
   const run = yield* FiberSet.makeRuntimePromise();
-  const toHarness = new TransformStream<AnyMessage, AnyMessage>();
-  const toApp = new TransformStream<AnyMessage, AnyMessage>();
-  let onUpdate: (update: SessionUpdate) => void = () => undefined;
+  let hear: Tell = () => undefined;
+  const tell: Tell = (event) => hear(event);
+  const onUpdate = (update: SessionUpdate) => {
+    Option.map(eventOf(update), tell);
+  };
   const options = { instructions, mostRounds, remembers };
-  const harness = { readable: toHarness.readable, writable: toApp.writable };
-  if (spawn && "key" in model) {
-    yield* thinkInWorker(spawn, model, options, harness);
-  } else {
-    const { think } = yield* loadThink;
-    think(model, options, harness, run);
-  }
-  const connected = yield* connect(
-    tools,
-    (update) => onUpdate(update),
-    { readable: toApp.readable, writable: toHarness.writable },
-    run,
+  const connected = yield* (
+    "start" in model
+      ? connectOutside(model, { instructions, tools }, { run, tell })
+      : Effect.flatMap(
+          startOurs(model, options, { run, ...(spawn && { spawn }) }),
+          (stream) => connect({ tools, onUpdate }, stream, run),
+        )
   ).pipe(Effect.mapError(failed));
   return {
     ask: ({ text, situation, pictures = [] }) =>
       Stream.callback<Event, ModelFailed>((queue) =>
         Effect.gen(function* () {
-          onUpdate = (update) =>
-            Option.map(eventOf(update), (event) =>
-              Queue.offerUnsafe(queue, event),
-            );
+          hear = (event) => Queue.offerUnsafe(queue, event);
           const ending = yield* connected.prompt({
             ...{ parts: [situation, text], pictures },
           });
