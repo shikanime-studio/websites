@@ -51,6 +51,7 @@ The [design system](../../design/index.md) shows every component of `design`.
 | [people](../../../../../packages/people/README.md)     | find the people in a photo                      |
 | [effects](../../../../../packages/effects/README.md)   | turn an effect that someone wrote into a shader |
 | [mcp](../../../../../packages/mcp/README.md)           | let an assistant use an app that is open        |
+| [companion](../../../../../packages/companion/README.md) | let Codex or Claude answer in an app, and a camera send photos|
 
 ## How these pages are made
 

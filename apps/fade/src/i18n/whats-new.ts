@@ -16,6 +16,7 @@ import pictureEffect from "../../guide/images/picture-effect.webp";
 import presetSliders from "../../guide/images/preset-sliders.webp";
 import removed from "../../guide/images/removed.webp";
 import retouchPeople from "../../guide/images/retouch-people.webp";
+import scenes from "../../guide/images/scenes.webp";
 import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
@@ -23,6 +24,7 @@ import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
 import watermark from "../../guide/images/watermark.webp";
 import askChat from "../../whats-new/images/ask-chat.webp";
+import askMakes from "../../whats-new/images/ask-makes.webp";
 import askSkills from "../../whats-new/images/ask-skills.webp";
 import boites from "../../whats-new/images/boites.webp";
 import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
@@ -42,6 +44,56 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "The assistant makes what is missing",
+        text: "When no tool of Fade does what you ask, the assistant writes an effect for it and shows it on your photo. It is only added once you press Keep. It can also write a skill, so that it knows next time. This needs an account at OpenRouter or Hugging Face.",
+      },
+      fr: {
+        title: "L'assistant crée ce qui manque",
+        text: "Quand aucun outil de Fade ne fait ce que vous demandez, l'assistant écrit un effet et le montre sur votre photo. Il n'est ajouté que si vous le gardez. L'assistant peut aussi écrire une compétence, pour la prochaine fois. Il faut un compte chez OpenRouter ou Hugging Face.",
+      },
+      ja: {
+        title: "足りないものをアシスタントが作成",
+        text: "頼んだことができるツールが Fade にないとき、アシスタントがエフェクトを書き、写真の上で見せます。「残す」を押すまで追加されません。次回のためにスキルを書くこともできます。OpenRouter または Hugging Face のアカウントが必要です。",
+      },
+    },
+    picture: {
+      src: askMakes,
+      alt: {
+        en: "An effect that the assistant made, shown on half of the photo in the chat, with the buttons Keep and Undo",
+        fr: "Un effet créé par l'assistant, montré sur la moitié de la photo dans la discussion, avec les boutons pour le garder ou non",
+        ja: "アシスタントが作ったエフェクトを写真の半分に表示したチャットと、残すか取り消すかのボタン",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "See a shoot scene by scene",
+        text: "In the Library, press Order, then Group by scene. Photos of the same place or outfit stand together. One press on the box of a scene chooses all of them, so you can edit them at once.",
+      },
+      fr: {
+        title: "Voyez une séance scène par scène",
+        text: "Dans la bibliothèque, appuyez sur Ordre, puis sur Grouper par scène. Les photos d'un même lieu ou d'une même tenue sont réunies. Cochez la case d'une scène pour les choisir toutes et les modifier ensemble.",
+      },
+      ja: {
+        title: "撮影をシーンごとに見る",
+        text: "ライブラリで「並び順」を押し、「シーンごとにまとめる」を選びます。同じ場所や衣装の写真がまとまります。シーンのチェックボックスを押すと全部選べるので、まとめて編集できます。",
+      },
+    },
+    picture: {
+      src: scenes,
+      alt: {
+        en: "The Library with three scenes, each with a name, the number of photos and the time",
+        fr: "La bibliothèque avec trois scènes, chacune avec son nom, son nombre de photos et son heure",
+        ja: "三つのシーンに分かれたライブラリ。それぞれに名前、写真の枚数、時刻がある",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { allowInWindow } from "../testings/allowing";
+import { allowFrom, allowInWindow } from "../testings/allowing";
 import { headerLink, startProject, withoutFolders } from "../testings/fade";
-import { answer, enterApp, person, pressUntil } from "../testings/people";
+import { enterApp, person } from "../testings/people";
 
 /**
  * A photo goes from Fade to everyone on a sortie, by way of Transfert. Nothing
@@ -16,20 +16,6 @@ const sorties = developmentSite("sorties");
 const titles = fc.stringMatching(/^[A-Z][a-z]{5,9}$/);
 const files = (page: Page) => page.getByRole("region", { name: "Files" });
 const dialog = (page: Page) => page.getByRole("dialog", { name: /sortie/ });
-
-/** On the page of the sortie, which Fade opens beside itself. */
-async function allowTransfert(page: Page) {
-  const opening = page.waitForEvent("popup");
-  await dialog(page).getByRole("link", { name: "Open the sortie" }).click();
-  const sortie = await opening;
-  await pressUntil(
-    files(sortie).getByRole("button", { name: "Allow sending with Transfert" }),
-    () => sortie.waitForURL(/\/consent\?/, { timeout: 15_000 }),
-  );
-  await answer(sortie, "Allow");
-  await sortie.waitForURL(`${sorties}/s/**`);
-  await sortie.close();
-}
 
 test("a photo is sent from Fade to a sortie", async ({ browser }) => {
   test.setTimeout(600_000);
@@ -71,11 +57,15 @@ test("a photo is sent from Fade to a sortie", async ({ browser }) => {
       "Sorties needs your permission",
       { timeout: 60_000 },
     );
-    await allowTransfert(page);
+    // It goes by itself once they are back.
+    await allowFrom(
+      dialog(page).getByRole("button", {
+        name: "Allow sending with Transfert",
+      }),
+    );
   });
 
   await test.step("the photo is on the page of the sortie", async () => {
-    await send.click();
     await expect(dialog(page).getByText("Everyone on it was told")).toBeVisible(
       { timeout: 120_000 },
     );

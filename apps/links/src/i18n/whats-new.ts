@@ -1,10 +1,36 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
+import handle from "../../whats-new/images/handle.webp";
 import ownPage from "../../whats-new/images/own-page.webp";
 import qrCode from "../../whats-new/images/qr-code.webp";
 
 /** What changed in Links, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Choose your handle on your page",
+        text: "Press Choose your handle, write it, and your page has its address. Links stays open, and the handle is yours in every app.",
+      },
+      fr: {
+        title: "Choisissez votre identifiant sur votre page",
+        text: "Appuyez sur Choisir votre identifiant, écrivez-le, et votre page a son adresse. Links reste ouvert, et l'identifiant est le vôtre dans toutes les apps.",
+      },
+      ja: {
+        title: "ユーザー名をページの上で選べます",
+        text: "「ユーザー名を選ぶ」を押して入力すると、ページのアドレスが決まります。Links を離れる必要はなく、ユーザー名はすべてのアプリで使えます。",
+      },
+    },
+    picture: {
+      src: handle,
+      alt: {
+        en: "The window to choose a handle, with the address it gives the page",
+        fr: "La fenêtre pour choisir un identifiant, avec l'adresse de la page",
+        ja: "ユーザー名を選ぶウィンドウ。下にページのアドレス",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

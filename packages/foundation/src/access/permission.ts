@@ -1,12 +1,13 @@
 import type { Access } from "@shikanime-studio/sdk/scopes";
 import type { Wanted } from "./begin";
-import { Effect, Schema } from "effect";
+import { Effect, Schedule, Schema } from "effect";
 import {
   fn,
   keepAlive,
   make,
   withServerValueInitial,
 } from "effect/reactivity/Atom";
+import { usualLooks } from "../usual";
 import { beginAt } from "./begin";
 
 /**
@@ -51,14 +52,35 @@ const comeBack = (page: string) =>
     });
   });
 
-const openWindow = (page: string): Effect.Effect<void, NoWindow> =>
-  Effect.gen(function* () {
-    const opened = yield* Effect.sync(() =>
-      window.open(page, "_blank", "popup,width=520,height=720"),
-    );
-    if (!opened) return yield* new NoWindow();
-    yield* comeBack(page);
+const opening = (page: string): Effect.Effect<Window, NoWindow> =>
+  Effect.suspend(() => {
+    const opened = window.open(page, "_blank", "popup,width=520,height=720");
+    return opened ? Effect.succeed(opened) : Effect.fail(new NoWindow());
   });
+
+const openWindow = (page: string): Effect.Effect<void, NoWindow> =>
+  Effect.andThen(opening(page), comeBack(page));
+
+const closed = (opened: Window) =>
+  Effect.sync(() => opened.closed).pipe(
+    Effect.repeat({
+      until: (isClosed) => isClosed,
+      schedule: Schedule.spaced(usualLooks),
+    }),
+    Effect.asVoid,
+  );
+
+/**
+ * For another app to get its own permission: `url` is the page of its window
+ * there. It can't tell this page that it is done, which looks whether it closed.
+ */
+export const windowOf = (url: string) => ({
+  openAtom: fn(() =>
+    Effect.flatMap(opening(url), (opened) =>
+      Effect.raceFirst(comeBack(url), closed(opened)),
+    ),
+  ),
+});
 
 const tellAndClose = (page: string) =>
   Effect.sync(() => {

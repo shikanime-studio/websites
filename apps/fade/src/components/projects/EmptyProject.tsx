@@ -8,6 +8,7 @@ import { useWords } from "../../i18n/messages";
 import { boxStateAtom } from "../../lib/box/box-atoms";
 import { boxStatus } from "../../lib/box/box-message";
 import { BoxHelp } from "../box/BoxHelp";
+import { CameraConnection } from "../camera/CameraConnection";
 import { AddPhotos } from "./AddPhotos";
 import { SourceList } from "./SourceList";
 
@@ -37,7 +38,10 @@ export function EmptyProject({ project }: { project: Project }) {
         icon={<ImageOff className="h-16 w-16 opacity-30" />}
       />
       {isEmpty ? (
-        <AddPhotos isDisabled={isAdding} onPick={(one) => void add(one)} />
+        <div className="flex flex-col gap-3">
+          <AddPhotos isDisabled={isAdding} onPick={(one) => void add(one)} />
+          <CameraConnection />
+        </div>
       ) : (
         <div className="w-full">
           <SourceList project={project} />

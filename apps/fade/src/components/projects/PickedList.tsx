@@ -20,11 +20,11 @@ export function PickedList({
   if (picked.length === 0) return null;
   return (
     <List>
-      {picked.map(({ id, name, count }) => (
+      {picked.map(({ id, name, count, from }) => (
         <ListItem
           key={id}
           label={name}
-          description={t("photos.count", { count })}
+          description={from ? t("camera.later") : t("photos.count", { count })}
           endContent={
             <StudioIconButton
               icon={<X className="h-4 w-4" />}

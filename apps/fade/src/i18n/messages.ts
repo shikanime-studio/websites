@@ -506,11 +506,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.sent":
       "{count, plural, one {The photo is in “{title}”. Everyone on it was told.} other {# photos are in “{title}”. Everyone on it was told.}}",
     "sortie.open": "Open the sortie",
+    "sortie.allowTransfert": "Allow sending with Transfert",
     "sortie.noDate": "No date yet",
     "sortie.none": "You are on no sortie yet.",
     "sortie.notAllowed": "Fade needs your permission to send to your sorties.",
-    "sortie.notConnected":
-      "Sorties needs your permission to use Transfert. Open the sortie, allow it under its files, then send again.",
+    "sortie.notConnected": "Sorties needs your permission to use Transfert.",
     "sortie.gone":
       "This sortie was removed, or you are not on it any more. Choose another one.",
     "sortie.away": "Sorties does not answer now. Try again in a while.",
@@ -611,6 +611,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "order.stars": "Most stars",
     "order.quality": "Best quality",
     "order.reversed": "The other way around",
+    "scenes.show": "Group by scene",
+    scene: "Scene {number}",
+    "scene.start": "Start a scene here",
+    "scene.choose": "Choose the photos of {name}",
+    "scene.more": "More for {name}",
+    "scene.name": "Name of the scene",
+    "scene.rename": "Rename",
+    "scene.join": "Join with the scene before",
     "choose.others": "Choose the others instead",
     rating: "Rating",
     "rating.stars.give": "Stars",
@@ -1302,6 +1310,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.step": "{tool}: {sliders}",
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "No photo was changed.",
+    "ask.outgrown":
+      "That was too much for the model. Ask for less at once, or begin a new chat.",
     "ask.aboutKey":
       "What you write or add, and your edits, go to {company}, for {model}. It asks you before it sees your photos.",
     "ask.aboutLooking":
@@ -1375,6 +1385,68 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.tooLong":
       "That was too much for the model. Ask for less at once.",
     "ask.ended.unreadable": "The answer of the model made no sense. Try again.",
+    "ask.ended.signedOut":
+      "The assistant on your computer isn't signed in. Codex needs a ChatGPT account, and Claude an API key.",
+    camera: "Camera",
+    "camera.connect": "Connect a camera",
+    "camera.disconnect": "Disconnect the camera",
+    "camera.away":
+      "Start this on your computer, and leave it open. Fade connects by itself. If your browser wants a permission for that, allow it.",
+    "camera.searching":
+      "No camera found yet. Connect it with a cable, and turn it on.",
+    "camera.busy":
+      "Another app or another tab uses the camera. Close it there.",
+    "camera.wrongMode":
+      "The camera only shows its card. In its menu, set USB to “PC Remote”.",
+    "camera.ready": "{model} is ready. Each photo you take comes here.",
+    "camera.missing": "gPhoto2 is not installed on this computer.",
+    "camera.noProject": "A photo is waiting. Open the project it goes in.",
+    "camera.notKept":
+      "A photo from the camera could not be saved. Fade keeps trying.",
+    "camera.leftOut":
+      "“{name}” is too large for Fade. It is still on the card of your camera.",
+    "camera.notYet": "Not ready yet",
+    "camera.none": "No camera can be connected yet.",
+    "camera.noKey": "It comes with the new sign-in of all apps.",
+    "camera.cable": "Cameras connect to a computer, with a cable.",
+    "camera.onComputer":
+      "Open Fade on a computer, and connect the camera there.",
+    "camera.later": "Photos come as you take them",
+    "ask.companion": "Assistants on this computer",
+    "ask.companion.title": "Use Codex or Claude",
+    "ask.companion.steps":
+      "Run this on your computer with Nix, then connect. If your browser asks for access, allow it.",
+    "ask.companion.help": "How it works",
+    "ask.companion.refused":
+      "Your browser keeps Fade away from this computer. Allow it in the settings of this site, beside the address.",
+    "ask.companion.use": "Use {assistant}",
+    "ask.companion.why":
+      "Codex with your ChatGPT plan, or Claude with an API key. A small program starts them, and they can use nothing but Fade's tools.",
+    "ask.companion.phone": "Only on a computer",
+    "ask.companion.signedOut":
+      "Not ready yet. It comes with the new sign-in of all apps.",
+    "ask.companion.away":
+      "Start this on your computer, and leave it open. Fade connects by itself.",
+    "ask.companion.here": "Connected.",
+    "ask.companion.wrongSecret":
+      "The program on this computer belongs to another account.",
+    "ask.companion.otherVersion":
+      "The program on this computer has another version than Fade. Start it again.",
+    "ask.companion.connect": "Connect",
+    "ask.companion.disconnect": "Disconnect",
+    "ask.companion.copy": "Copy",
+    "ask.companion.copied": "Command copied",
+    "ask.companion.notCopied": "The command could not be copied.",
+    "ask.companion.notConnected": "Not connected",
+    "ask.companion.missing": "Not installed",
+    "ask.companion.cantAnswer": "{assistant} can't answer now.",
+    "ask.companion.notInstalled": "Not installed on this computer",
+    "ask.companion.toStart":
+      "{assistant} answers once the program on your computer runs. The settings say how to start it.",
+    "ask.companion.toInstall":
+      "{assistant} has to be installed on your computer first.",
+    "ask.companion.with.codex": "With your ChatGPT account",
+    "ask.companion.with.claude": "With your API key",
     "ask.ended.broken": "The model gave no answer. Try again.",
     "compat.asking.lacking":
       "This browser has no assistant of its own. Chrome on a computer can have one, or you can sign in for one in the settings.",
@@ -1919,12 +1991,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.sent":
       "{count, plural, one {La photo est dans « {title} ». Tout le monde y est prévenu.} other {# photos sont dans « {title} ». Tout le monde y est prévenu.}}",
     "sortie.open": "Ouvrir la sortie",
+    "sortie.allowTransfert": "Autoriser l'envoi avec Transfert",
     "sortie.noDate": "Pas encore de date",
     "sortie.none": "Vous n'êtes encore dans aucune sortie.",
     "sortie.notAllowed":
       "Fade a besoin de votre autorisation pour envoyer à vos sorties.",
     "sortie.notConnected":
-      "Sorties a besoin de votre autorisation pour utiliser Transfert. Ouvrez la sortie, autorisez-le sous ses fichiers, puis renvoyez.",
+      "Sorties a besoin de votre autorisation pour utiliser Transfert.",
     "sortie.gone":
       "Cette sortie a été supprimée, ou vous n'y êtes plus. Choisissez-en une autre.",
     "sortie.away": "Sorties ne répond pas. Réessayez dans un moment.",
@@ -2025,6 +2098,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "order.stars": "Plus d'étoiles",
     "order.quality": "Meilleure qualité",
     "order.reversed": "Dans l'autre sens",
+    "scenes.show": "Grouper par scène",
+    scene: "Scène {number}",
+    "scene.start": "Commencer une scène ici",
+    "scene.choose": "Choisir les photos de « {name} »",
+    "scene.more": "Plus pour « {name} »",
+    "scene.name": "Nom de la scène",
+    "scene.rename": "Renommer",
+    "scene.join": "Réunir avec la scène précédente",
     "choose.others": "Choisir plutôt les autres",
     rating: "Note",
     "rating.stars.give": "Étoiles",
@@ -2730,6 +2811,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.step": "{tool} : {sliders}",
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "Aucune photo n'a changé.",
+    "ask.outgrown":
+      "C'était trop pour le modèle. Demandez moins à la fois, ou commencez une nouvelle discussion.",
     "ask.aboutKey":
       "Ce que vous écrivez ou ajoutez et vos retouches sont envoyés à {company}, pour {model}. Votre accord est demandé avant qu'il voie vos photos.",
     "ask.aboutLooking":
@@ -2808,6 +2891,73 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "C'était trop pour le modèle. Demandez moins à la fois.",
     "ask.ended.unreadable":
       "La réponse du modèle n'avait pas de sens. Réessayez.",
+    "ask.ended.signedOut":
+      "L'assistant de votre ordinateur n'est pas connecté. Codex demande un compte ChatGPT, et Claude une clé d'API.",
+    camera: "Appareil photo",
+    "camera.connect": "Connecter un appareil photo",
+    "camera.disconnect": "Déconnecter l'appareil photo",
+    "camera.away":
+      "Lancez ceci sur votre ordinateur et laissez-le ouvert. Fade se connecte tout seul. Si votre navigateur demande l'accès, autorisez-le.",
+    "camera.searching":
+      "Aucun appareil photo trouvé pour l'instant. Branchez-le avec un câble et allumez-le.",
+    "camera.busy":
+      "Une autre application ou un autre onglet utilise l'appareil photo. Fermez-le là-bas.",
+    "camera.wrongMode":
+      "L'appareil photo ne montre que sa carte. Dans son menu, réglez l'USB sur « PC Remote » (commande à distance).",
+    "camera.ready":
+      "{model} est prêt. Chaque photo que vous prenez arrive ici.",
+    "camera.missing": "gPhoto2 n'est pas installé sur cet ordinateur.",
+    "camera.noProject":
+      "Une photo attend. Ouvrez le projet où elle doit aller.",
+    "camera.notKept":
+      "Une photo de l'appareil n'a pas pu être enregistrée. Fade continue d'essayer.",
+    "camera.leftOut":
+      "« {name} » est trop lourd pour Fade. Le fichier est toujours sur la carte de votre appareil.",
+    "camera.notYet": "Pas encore prêt",
+    "camera.none": "Aucun appareil photo ne peut encore être connecté.",
+    "camera.noKey":
+      "Cela arrive avec la nouvelle connexion commune à toutes les apps.",
+    "camera.cable":
+      "Un appareil photo se connecte à un ordinateur, avec un câble.",
+    "camera.onComputer":
+      "Ouvrez Fade sur un ordinateur et branchez-y l'appareil photo.",
+    "camera.later": "Les photos arrivent quand vous les prenez",
+    "ask.companion": "Assistants de cet ordinateur",
+    "ask.companion.title": "Utiliser Codex ou Claude",
+    "ask.companion.steps":
+      "Lancez ceci sur votre ordinateur avec Nix, puis connectez. Si votre navigateur parle d'accès, autorisez-le.",
+    "ask.companion.help": "Comment ça marche",
+    "ask.companion.refused":
+      "Votre navigateur empêche Fade d'accéder à cet ordinateur. Autorisez-le dans les paramètres du site, à côté de l'adresse.",
+    "ask.companion.use": "Utiliser {assistant}",
+    "ask.companion.why":
+      "Codex avec votre abonnement ChatGPT, ou Claude avec une clé d'API. Un petit programme les lance, et ils n'ont accès qu'aux outils de Fade.",
+    "ask.companion.phone": "Seulement sur un ordinateur",
+    "ask.companion.signedOut":
+      "Pas encore prêt. Cela arrive avec la nouvelle connexion commune à toutes les apps.",
+    "ask.companion.away":
+      "Lancez ceci sur votre ordinateur, et laissez-le ouvert. Fade se connecte tout seul.",
+    "ask.companion.here": "Connecté.",
+    "ask.companion.wrongSecret":
+      "Le programme de cet ordinateur appartient à un autre compte.",
+    "ask.companion.otherVersion":
+      "Le programme de cet ordinateur n'a pas la même version que Fade. Relancez-le.",
+    "ask.companion.connect": "Connecter",
+    "ask.companion.disconnect": "Déconnecter",
+    "ask.companion.copy": "Copier",
+    "ask.companion.copied": "Commande copiée",
+    "ask.companion.notCopied": "La commande n'a pas pu être copiée.",
+    "ask.companion.notConnected": "Non connecté",
+    "ask.companion.missing": "Pas installé",
+    "ask.companion.cantAnswer":
+      "{assistant} ne peut pas répondre pour le moment.",
+    "ask.companion.notInstalled": "Pas installé sur cet ordinateur",
+    "ask.companion.toStart":
+      "{assistant} répond dès que le programme tourne sur votre ordinateur. Les paramètres disent comment le lancer.",
+    "ask.companion.toInstall":
+      "{assistant} doit d'abord être installé sur votre ordinateur.",
+    "ask.companion.with.codex": "Avec votre compte ChatGPT",
+    "ask.companion.with.claude": "Avec votre clé d'API",
     "ask.ended.broken": "Le modèle n'a pas répondu. Réessayez.",
     "compat.asking.lacking":
       "Ce navigateur n'a pas d'assistant. Chrome sur ordinateur peut en avoir un, ou vous pouvez vous connecter à un autre dans les paramètres.",
@@ -3334,11 +3484,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.sent":
       "「{title}」に写真{count}枚を送り、参加者全員に知らせました。",
     "sortie.open": "予定を開く",
+    "sortie.allowTransfert": "Transfert での送信を許可",
     "sortie.noDate": "日付は未定",
     "sortie.none": "参加している予定はまだありません。",
     "sortie.notAllowed": "予定に送るには、Fade への許可が必要です。",
-    "sortie.notConnected":
-      "Sorties が Transfert を使うには許可が必要です。予定を開いてファイル欄で許可してから、もう一度送ってください。",
+    "sortie.notConnected": "Sorties が Transfert を使うには許可が必要です。",
     "sortie.gone":
       "この予定は削除されたか、もう参加していません。ほかの予定を選んでください。",
     "sortie.away":
@@ -3437,6 +3587,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "order.stars": "星の多い順",
     "order.quality": "品質の高い順",
     "order.reversed": "逆の順",
+    "scenes.show": "シーンごとにまとめる",
+    scene: "シーン {number}",
+    "scene.start": "ここから新しいシーンにする",
+    "scene.choose": "「{name}」の写真を選択",
+    "scene.more": "「{name}」のその他の操作",
+    "scene.name": "シーンの名前",
+    "scene.rename": "名前を変更",
+    "scene.join": "前のシーンとまとめる",
     "choose.others": "選択を反転",
     rating: "評価",
     "rating.stars.give": "星",
@@ -4119,6 +4277,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.step": "{tool}：{sliders}",
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "写真は変更されていません。",
+    "ask.outgrown":
+      "モデルには多すぎました。少しずつ頼むか、新しいチャットを始めてください。",
     "ask.aboutKey":
       "入力・追加した内容と編集内容が、{model}のために{company}へ送られます。写真を見る前に確認します。",
     "ask.aboutLooking":
@@ -4195,6 +4355,70 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.tooLong": "モデルには多すぎました。少しずつ頼んでください。",
     "ask.ended.unreadable":
       "モデルの答えを読み取れませんでした。もう一度お試しください。",
+    "ask.ended.signedOut":
+      "パソコンのアシスタントがログインしていません。Codex には ChatGPT のアカウント、Claude には API キーが必要です。",
+    camera: "カメラ",
+    "camera.connect": "カメラを接続",
+    "camera.disconnect": "カメラの接続を解除",
+    "camera.away":
+      "パソコンでこれを実行し、開いたままにしてください。Fade が自動で接続します。ブラウザーがアクセスの許可を求めたら、許可してください。",
+    "camera.searching":
+      "カメラがまだ見つかりません。ケーブルでつなぎ、電源を入れてください。",
+    "camera.busy":
+      "ほかのアプリかタブがカメラを使っています。そちらを閉じてください。",
+    "camera.wrongMode":
+      "カメラはカードの中身だけを見せています。カメラのメニューで USB を「PC リモート」にしてください。",
+    "camera.ready": "{model} の準備ができました。撮った写真がここに届きます。",
+    "camera.missing": "このパソコンに gPhoto2 がインストールされていません。",
+    "camera.noProject":
+      "写真が待っています。入れるプロジェクトを開いてください。",
+    "camera.notKept":
+      "カメラの写真を保存できませんでした。Fade は再試行を続けます。",
+    "camera.leftOut":
+      "「{name}」は Fade には大きすぎます。カメラのカードには残っています。",
+    "camera.notYet": "準備中",
+    "camera.none": "カメラはまだ接続できません。",
+    "camera.noKey":
+      "全アプリ共通の新しいログインと一緒に使えるようになります。",
+    "camera.cable": "カメラはケーブルでパソコンにつなぎます。",
+    "camera.onComputer":
+      "パソコンで Fade を開き、そこでカメラをつないでください。",
+    "camera.later": "撮るたびに写真が届きます",
+    "ask.companion": "このパソコンのアシスタント",
+    "ask.companion.title": "Codex や Claude を使う",
+    "ask.companion.steps":
+      "Nix のあるパソコンでこれを起動し、接続します。ブラウザーがアクセスを確認したら、許可してください。",
+    "ask.companion.help": "使い方",
+    "ask.companion.refused":
+      "ブラウザーが Fade からこのパソコンへのアクセスを止めています。アドレスの横にあるサイトの設定で許可してください。",
+    "ask.companion.use": "{assistant}を使う",
+    "ask.companion.why":
+      "ChatGPT のプランで Codex、または API キーで Claude を使えます。小さなプログラムが起動し、Fade のツールだけを使わせます。",
+    "ask.companion.phone": "パソコンでのみ使えます",
+    "ask.companion.signedOut":
+      "まだ使えません。全アプリ共通の新しいログインと一緒に使えるようになります。",
+    "ask.companion.away":
+      "これをパソコンで起動し、開いたままにしてください。Fade が自動で接続します。",
+    "ask.companion.here": "接続しています。",
+    "ask.companion.wrongSecret":
+      "このパソコンのプログラムは別のアカウントのものです。",
+    "ask.companion.otherVersion":
+      "このパソコンのプログラムと Fade のバージョンが違います。もう一度起動してください。",
+    "ask.companion.connect": "接続",
+    "ask.companion.disconnect": "接続を解除",
+    "ask.companion.copy": "コピー",
+    "ask.companion.copied": "コマンドをコピーしました",
+    "ask.companion.notCopied": "コマンドをコピーできませんでした。",
+    "ask.companion.notConnected": "未接続",
+    "ask.companion.missing": "未インストール",
+    "ask.companion.cantAnswer": "{assistant}は今答えられません。",
+    "ask.companion.notInstalled": "このパソコンにありません",
+    "ask.companion.toStart":
+      "{assistant}は、パソコンのプログラムが動いているときに答えます。起動方法は設定にあります。",
+    "ask.companion.toInstall":
+      "先に{assistant}をパソコンにインストールしてください。",
+    "ask.companion.with.codex": "ChatGPT のアカウントで",
+    "ask.companion.with.claude": "API キーで",
     "ask.ended.broken":
       "モデルから答えがありませんでした。もう一度お試しください。",
     "compat.asking.lacking":

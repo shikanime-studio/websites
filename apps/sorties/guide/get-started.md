@@ -34,8 +34,8 @@ choose the app to send it with.
 ![The page of the sortie, with its link and the button to copy it.](./images/link.webp)
 
 If you have a page in [Links](https://links.shikanime.studio), press **Show on
-my Links page** to put the sortie there. Everyone who opens your page can then
-see it and join.
+my Links page** to put the sortie there. The first time, allow it in the window
+that opens. Everyone who opens your page can then see it and join.
 
 Whoever opens the link sees who invites them, without an account. To say that
 they're coming, they sign in and press **Join**.
@@ -68,7 +68,8 @@ All of it is on the page of the sortie, in any order:
 - **Invite people**: these are the guests to invite when the date is set. Type a
   name to find someone from an earlier sortie of yours, or the email address of
   anyone else. People with a Shikanime Studio account who agreed to it are found
-  by their name too, once you press **Allow finding people**.
+  by their name too, once you press **Allow finding people** and accept in the
+  window that opens.
 
 ## What's next
 

@@ -8,6 +8,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useNewProject } from "../../hooks/projects/useNewProject";
 import { useWords } from "../../i18n/messages";
+import { isCamera } from "../../lib/projects/project-atoms";
+import { ShootIntoIt } from "../camera/ShootIntoIt";
 import { AddPhotos } from "./AddPhotos";
 import { PickedList } from "./PickedList";
 
@@ -84,7 +86,13 @@ function ProjectPhotos({
         isDisabled={isCreating}
         onLeaveOut={leaveOut}
       />
-      <AddPhotos isDisabled={isCreating} onPick={add} />
+      <div className="flex flex-wrap gap-2">
+        <AddPhotos isDisabled={isCreating} onPick={add} />
+        <ShootIntoIt
+          isDisabled={isCreating || picked.some(isCamera)}
+          onPick={add}
+        />
+      </div>
       <Text type="supporting">{t("add.copies")}</Text>
     </div>
   );

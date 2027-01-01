@@ -184,8 +184,9 @@ there, and is told once.
    If you are on none yet, give it a title there and press **Plan the sortie**.
 4. Press **Send**. Closing the window before the end sends nothing.
 
-If Sorties may not use Transfert for you yet, Fade says so. Press **Open the
-sortie**, allow it under **Files**, then come back and press **Send** again.
+If Sorties may not use Transfert for you yet, Fade says so. Press **Allow
+sending with Transfert**, and accept in the window that opens. The photos then go
+by themselves.
 
 At most 50 photos go at a time, and 100 MB together. They are deleted
 [after seven days](https://sorties.shikanime.studio/guide/share-files).

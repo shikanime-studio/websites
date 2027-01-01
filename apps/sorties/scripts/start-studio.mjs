@@ -54,7 +54,7 @@ for (const app of ["../accounts", "../transfert", "."]) {
   run("pnpm", ["db:migrate:local"], app);
 }
 /** What Sorties may do in the other apps. */
-const sortiesUses = ["transfert", "people"];
+const sortiesUses = ["transfert", "people", "links-sorties"];
 const secrets = {
   sorties: register(
     "sorties",

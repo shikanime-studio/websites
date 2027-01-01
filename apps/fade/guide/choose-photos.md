@@ -106,6 +106,29 @@ To go through a shoot quickly, look at the photos
 The **Order** icon has the photos by name, the date they were taken, stars or
 [quality](./sort-a-shoot.md#how-good-a-photo-is). On a phone it is in the filter.
 
+## Group a shoot into scenes
+
+Press the **Order** icon, and then **Group by scene**. On a phone it is in the
+filter. Fade puts the photos of each place or outfit together, in the order they
+were taken.
+
+![The Library in scenes, each with its name, how many photos it has and when.](./images/scenes.webp)
+
+- **Choose a whole scene** with the box in front of its name, and then
+  [edit its photos together](./edit-several-photos.md).
+- **Give it a name:** press the three dots beside it, and then **Rename**. A
+  double press on the name does the same.
+- **Put two scenes together:** in the three dots, press **Join with the scene
+  before**.
+- **Split a scene:** choose the photo that the new one begins with. Press the
+  three dots in the bar, or press the photo with the right button, and then
+  **Start a scene here**.
+
+A scene ends at a long pause. After you [check the
+photos](./sort-a-shoot.md#check-the-photos), Fade also sees when the photos show
+another place, and finds more of them. Your names and changes stay on this
+device.
+
 ## Choose many at once
 
 Choose one photo, press the three dots in the bar, and then **Choose all

@@ -27,6 +27,8 @@ export const SettingsSchema = Schema.Struct({
   ),
   /** In which order the photos of every place are. */
   libraryOrder: Schema.optional(OrderSchema),
+  /** Whether they are put together by scene. */
+  libraryScenes: Flag,
   /** What a phone has under the photo: the others, or the presets. */
   underPhoto: Schema.optional(Schema.Literals(["photos", "presets"])),
   /** Ids of the presets to have first. */

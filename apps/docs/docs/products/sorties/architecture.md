@@ -136,6 +136,11 @@ which passes it on with the token of the person, so the token never reaches the
 page. [Transfert](../transfert/architecture.md#sending-from-another-app) shows
 how the permission works.
 
+Sorties asks for what it may do in Transfert, Accounts and Links in a window of
+its own, so that the sortie stays open: `src/lib/studio/studio.ts` has one
+permission for each, and `/rpc/studio` says whether it was given. Fade opens the
+window for Transfert too, when Sorties can't send yet.
+
 A transfer is shown to the others when its last file has arrived. The list is
 made for who asks: `membersOf` says who is on the sortie, and nobody else learns
 that there are files.

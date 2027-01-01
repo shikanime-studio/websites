@@ -16,9 +16,8 @@ In this guide, you make your page of links and send it to someone.
 
 ## Give it an address
 
-1. Press **Choose your handle**. Accounts opens.
-2. Write a handle, and press **Save handle**. It is the same in every app.
-3. Go back to Links.
+1. Press **Choose your handle**.
+2. Write a handle, and press **Use this handle**. It is the same in every app.
 
 Your page is at `links.shikanime.studio/your-handle`.
 

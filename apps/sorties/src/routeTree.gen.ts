@@ -11,9 +11,12 @@
 import { Route as rootRouteImport } from "./routes/__root";
 import { Route as IndexRouteImport } from "./routes/index";
 import { Route as R404RouteImport } from "./routes/404";
+import { Route as LinksRouteImport } from "./routes/links";
 import { Route as NewRouteImport } from "./routes/new";
+import { Route as PeopleRouteImport } from "./routes/people";
 import { Route as SettingsRouteImport } from "./routes/settings";
 import { Route as SignInFailedRouteImport } from "./routes/sign-in-failed";
+import { Route as TransfertRouteImport } from "./routes/transfert";
 import { Route as WhatsNewRouteImport } from "./routes/whats-new";
 import { Route as ApiFailuresRouteImport } from "./routes/api/failures";
 import { Route as ApiPlacesRouteImport } from "./routes/api/places";
@@ -24,6 +27,7 @@ import { Route as RpcFilesRouteImport } from "./routes/rpc/files";
 import { Route as RpcInvitationsRouteImport } from "./routes/rpc/invitations";
 import { Route as RpcPlansRouteImport } from "./routes/rpc/plans";
 import { Route as RpcSortiesRouteImport } from "./routes/rpc/sorties";
+import { Route as RpcStudioRouteImport } from "./routes/rpc/studio";
 import { Route as STokenRouteImport } from "./routes/s/$token";
 import { Route as SortiesIdRouteImport } from "./routes/sorties/$id";
 import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$";
@@ -41,9 +45,19 @@ const R404Route = R404RouteImport.update({
   path: "/404",
   getParentRoute: () => rootRouteImport,
 } as any);
+const LinksRoute = LinksRouteImport.update({
+  id: "/links",
+  path: "/links",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const NewRoute = NewRouteImport.update({
   id: "/new",
   path: "/new",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const PeopleRoute = PeopleRouteImport.update({
+  id: "/people",
+  path: "/people",
   getParentRoute: () => rootRouteImport,
 } as any);
 const SettingsRoute = SettingsRouteImport.update({
@@ -54,6 +68,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const SignInFailedRoute = SignInFailedRouteImport.update({
   id: "/sign-in-failed",
   path: "/sign-in-failed",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const TransfertRoute = TransfertRouteImport.update({
+  id: "/transfert",
+  path: "/transfert",
   getParentRoute: () => rootRouteImport,
 } as any);
 const WhatsNewRoute = WhatsNewRouteImport.update({
@@ -106,6 +125,11 @@ const RpcSortiesRoute = RpcSortiesRouteImport.update({
   path: "/rpc/sorties",
   getParentRoute: () => rootRouteImport,
 } as any);
+const RpcStudioRoute = RpcStudioRouteImport.update({
+  id: "/rpc/studio",
+  path: "/rpc/studio",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const STokenRoute = STokenRouteImport.update({
   id: "/s/$token",
   path: "/s/$token",
@@ -142,9 +166,12 @@ const ApiShareTokenPhotosPhotoIdRoute =
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute;
   "/404": typeof R404Route;
+  "/links": typeof LinksRoute;
   "/new": typeof NewRoute;
+  "/people": typeof PeopleRoute;
   "/settings": typeof SettingsRoute;
   "/sign-in-failed": typeof SignInFailedRoute;
+  "/transfert": typeof TransfertRoute;
   "/whats-new": typeof WhatsNewRoute;
   "/api/failures": typeof ApiFailuresRoute;
   "/api/places": typeof ApiPlacesRoute;
@@ -154,6 +181,7 @@ export interface FileRoutesByFullPath {
   "/rpc/invitations": typeof RpcInvitationsRoute;
   "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/sorties": typeof RpcSortiesRoute;
+  "/rpc/studio": typeof RpcStudioRoute;
   "/s/$token": typeof STokenRoute;
   "/sorties/$id": typeof SortiesIdRoute;
   "/rpc/": typeof RpcIndexRoute;
@@ -165,9 +193,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   "/": typeof IndexRoute;
   "/404": typeof R404Route;
+  "/links": typeof LinksRoute;
   "/new": typeof NewRoute;
+  "/people": typeof PeopleRoute;
   "/settings": typeof SettingsRoute;
   "/sign-in-failed": typeof SignInFailedRoute;
+  "/transfert": typeof TransfertRoute;
   "/whats-new": typeof WhatsNewRoute;
   "/api/failures": typeof ApiFailuresRoute;
   "/api/places": typeof ApiPlacesRoute;
@@ -177,6 +208,7 @@ export interface FileRoutesByTo {
   "/rpc/invitations": typeof RpcInvitationsRoute;
   "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/sorties": typeof RpcSortiesRoute;
+  "/rpc/studio": typeof RpcStudioRoute;
   "/s/$token": typeof STokenRoute;
   "/sorties/$id": typeof SortiesIdRoute;
   "/rpc": typeof RpcIndexRoute;
@@ -189,9 +221,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/": typeof IndexRoute;
   "/404": typeof R404Route;
+  "/links": typeof LinksRoute;
   "/new": typeof NewRoute;
+  "/people": typeof PeopleRoute;
   "/settings": typeof SettingsRoute;
   "/sign-in-failed": typeof SignInFailedRoute;
+  "/transfert": typeof TransfertRoute;
   "/whats-new": typeof WhatsNewRoute;
   "/api/failures": typeof ApiFailuresRoute;
   "/api/places": typeof ApiPlacesRoute;
@@ -201,6 +236,7 @@ export interface FileRoutesById {
   "/rpc/invitations": typeof RpcInvitationsRoute;
   "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/sorties": typeof RpcSortiesRoute;
+  "/rpc/studio": typeof RpcStudioRoute;
   "/s/$token": typeof STokenRoute;
   "/sorties/$id": typeof SortiesIdRoute;
   "/rpc/": typeof RpcIndexRoute;
@@ -214,9 +250,12 @@ export interface FileRouteTypes {
   fullPaths:
     | "/"
     | "/404"
+    | "/links"
     | "/new"
+    | "/people"
     | "/settings"
     | "/sign-in-failed"
+    | "/transfert"
     | "/whats-new"
     | "/api/failures"
     | "/api/places"
@@ -226,6 +265,7 @@ export interface FileRouteTypes {
     | "/rpc/invitations"
     | "/rpc/plans"
     | "/rpc/sorties"
+    | "/rpc/studio"
     | "/s/$token"
     | "/sorties/$id"
     | "/rpc/"
@@ -237,9 +277,12 @@ export interface FileRouteTypes {
   to:
     | "/"
     | "/404"
+    | "/links"
     | "/new"
+    | "/people"
     | "/settings"
     | "/sign-in-failed"
+    | "/transfert"
     | "/whats-new"
     | "/api/failures"
     | "/api/places"
@@ -249,6 +292,7 @@ export interface FileRouteTypes {
     | "/rpc/invitations"
     | "/rpc/plans"
     | "/rpc/sorties"
+    | "/rpc/studio"
     | "/s/$token"
     | "/sorties/$id"
     | "/rpc"
@@ -260,9 +304,12 @@ export interface FileRouteTypes {
     | "__root__"
     | "/"
     | "/404"
+    | "/links"
     | "/new"
+    | "/people"
     | "/settings"
     | "/sign-in-failed"
+    | "/transfert"
     | "/whats-new"
     | "/api/failures"
     | "/api/places"
@@ -272,6 +319,7 @@ export interface FileRouteTypes {
     | "/rpc/invitations"
     | "/rpc/plans"
     | "/rpc/sorties"
+    | "/rpc/studio"
     | "/s/$token"
     | "/sorties/$id"
     | "/rpc/"
@@ -284,9 +332,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   R404Route: typeof R404Route;
+  LinksRoute: typeof LinksRoute;
   NewRoute: typeof NewRoute;
+  PeopleRoute: typeof PeopleRoute;
   SettingsRoute: typeof SettingsRoute;
   SignInFailedRoute: typeof SignInFailedRoute;
+  TransfertRoute: typeof TransfertRoute;
   WhatsNewRoute: typeof WhatsNewRoute;
   ApiFailuresRoute: typeof ApiFailuresRoute;
   ApiPlacesRoute: typeof ApiPlacesRoute;
@@ -296,6 +347,7 @@ export interface RootRouteChildren {
   RpcInvitationsRoute: typeof RpcInvitationsRoute;
   RpcPlansRoute: typeof RpcPlansRoute;
   RpcSortiesRoute: typeof RpcSortiesRoute;
+  RpcStudioRoute: typeof RpcStudioRoute;
   STokenRoute: typeof STokenRoute;
   SortiesIdRoute: typeof SortiesIdRoute;
   RpcIndexRoute: typeof RpcIndexRoute;
@@ -321,11 +373,25 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof R404RouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/links": {
+      id: "/links";
+      path: "/links";
+      fullPath: "/links";
+      preLoaderRoute: typeof LinksRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/new": {
       id: "/new";
       path: "/new";
       fullPath: "/new";
       preLoaderRoute: typeof NewRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/people": {
+      id: "/people";
+      path: "/people";
+      fullPath: "/people";
+      preLoaderRoute: typeof PeopleRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/settings": {
@@ -340,6 +406,13 @@ declare module "@tanstack/react-router" {
       path: "/sign-in-failed";
       fullPath: "/sign-in-failed";
       preLoaderRoute: typeof SignInFailedRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/transfert": {
+      id: "/transfert";
+      path: "/transfert";
+      fullPath: "/transfert";
+      preLoaderRoute: typeof TransfertRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/whats-new": {
@@ -412,6 +485,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof RpcSortiesRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/rpc/studio": {
+      id: "/rpc/studio";
+      path: "/rpc/studio";
+      fullPath: "/rpc/studio";
+      preLoaderRoute: typeof RpcStudioRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/s/$token": {
       id: "/s/$token";
       path: "/s/$token";
@@ -460,9 +540,12 @@ declare module "@tanstack/react-router" {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R404Route: R404Route,
+  LinksRoute: LinksRoute,
   NewRoute: NewRoute,
+  PeopleRoute: PeopleRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
+  TransfertRoute: TransfertRoute,
   WhatsNewRoute: WhatsNewRoute,
   ApiFailuresRoute: ApiFailuresRoute,
   ApiPlacesRoute: ApiPlacesRoute,
@@ -472,6 +555,7 @@ const rootRouteChildren: RootRouteChildren = {
   RpcInvitationsRoute: RpcInvitationsRoute,
   RpcPlansRoute: RpcPlansRoute,
   RpcSortiesRoute: RpcSortiesRoute,
+  RpcStudioRoute: RpcStudioRoute,
   STokenRoute: STokenRoute,
   SortiesIdRoute: SortiesIdRoute,
   RpcIndexRoute: RpcIndexRoute,

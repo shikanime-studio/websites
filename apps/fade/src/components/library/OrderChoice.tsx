@@ -4,11 +4,13 @@ import { useAtom } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
 import { OrderKeys } from "../../lib/library/order";
 import { orderAtom } from "../../lib/library/shown-atoms";
+import { showsScenesAtom } from "../../lib/scenes/scene-atoms";
 
 /** The order of the photos, where a menu of its own has no room. */
 export function OrderChoice() {
   const t = useWords();
   const [order, setOrder] = useAtom(orderAtom);
+  const [showsScenes, showScenes] = useAtom(showsScenesAtom);
   const isReversed = order.direction === "reversed";
   return (
     <div role="group" aria-label={t("order")} className="flex flex-col gap-1">
@@ -29,6 +31,12 @@ export function OrderChoice() {
           onPressedChange={() =>
             setOrder({ ...order, direction: isReversed ? "usual" : "reversed" })
           }
+          size="sm"
+        />
+        <ToggleButton
+          isPressed={showsScenes}
+          label={t("scenes.show")}
+          onPressedChange={() => showScenes(!showsScenes)}
           size="sm"
         />
       </div>

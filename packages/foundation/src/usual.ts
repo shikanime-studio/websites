@@ -64,3 +64,6 @@ export const usualSlowest: Slowest = {
   bytesPerSecond: 16 * 1024,
   atLeast: "15 seconds",
 };
+
+/** How often a page looks whether the window that it opened is closed. */
+export const usualLooks: Duration.Input = "500 millis";

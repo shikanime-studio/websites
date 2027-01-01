@@ -162,6 +162,11 @@ autour, envoyés à OpenRouter quand vous appuyez sur le bouton. Nous demandons
 qu'ils ne soient transmis qu'à des entreprises qui disent ne rien en garder.
 L'accès à votre compte reste dans votre navigateur, chiffré.
 
+Si vous connectez Codex ou Claude sur votre ordinateur, ils reçoivent la même
+chose de Fade et l'envoient à OpenAI ou à Anthropic, avec votre propre compte et
+selon leurs conditions, et jamais à nous. La connexion à ces services reste dans
+leur programme, sur votre ordinateur. Fade ne la voit pas.
+
 Pour les photos d'un dossier de votre ordinateur, Fade enregistre aussi la photo
 finie et vos retouches dans un fichier à côté de chaque photo, si vous
 l'autorisez à modifier le dossier. La personne à qui vous donnez ce fichier peut
