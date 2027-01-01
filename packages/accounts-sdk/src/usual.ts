@@ -31,3 +31,6 @@ export const usualPeople: PeoplePatience = {
   find: "3 seconds",
   invite: "5 seconds",
 };
+
+/** Accounts tells every app before it answers, and waits 5 seconds for each. */
+export const usualEnding: Duration.Input = "10 seconds";

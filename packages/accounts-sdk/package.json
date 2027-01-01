@@ -19,6 +19,7 @@
     "./role": "./src/role.ts",
     "./roles": "./src/roles.ts",
     "./scopes": "./src/scopes.ts",
+    "./session-end": "./src/session-end.ts",
     "./usage": "./src/usage.ts",
     "./visitor": "./src/visitor.ts"
   },

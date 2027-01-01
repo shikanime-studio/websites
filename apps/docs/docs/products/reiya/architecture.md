@@ -122,7 +122,8 @@ of a search too.
 ## Sign-in
 
 Reiya keeps no password. Accounts says who someone is, and an account
-with the same email is reused. Signing out ends Reiya's own session only.
+with the same email is reused. Signing out also
+[signs out of every other app](../accounts/architecture.md#signing-out).
 
 A convention shows the sorties there of who is signed in, once they allowed Reiya
 in Accounts. The server asks Sorties each time, and keeps none. The page opens

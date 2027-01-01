@@ -1,4 +1,4 @@
-import type { TokenKeys } from "./caller";
+import type { TokenKeys } from "./signed-token";
 import type { UseType } from "./usage";
 import { Effect, Layer } from "effect";
 import { tokensOf } from "./caller";

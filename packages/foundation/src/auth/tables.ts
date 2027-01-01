@@ -2,7 +2,8 @@ import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 /*
  * The tables that Better Auth keeps in the database of every app that signs
- * people in through Accounts. Their names and columns are Better Auth's.
+ * people in through Accounts. Their names and columns are Better Auth's,
+ * but for `accounts_session_id`.
  */
 
 export const users = sqliteTable("user", {
@@ -23,6 +24,8 @@ export const sessions = sqliteTable("session", {
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   ipAddress: text("ip_address"),
   userAgent: text("user_agent"),
+  // The session of Accounts that it came from, and ends with.
+  accountsSessionId: text("accounts_session_id"),
   userId: text("user_id")
     .notNull()
     .references(() => users.id),

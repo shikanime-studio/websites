@@ -1,8 +1,8 @@
 import type { Access, OwnAccess } from "./scopes";
-import { verifyJwsAccessToken } from "better-auth/oauth2";
+import type { TokenKeys } from "./signed-token";
 import { Effect, Option, Schema } from "effect";
-import { AppAway } from "./ask";
 import { accessScopes, ownScopes } from "./scopes";
+import { readSigned } from "./signed-token";
 
 /** An app that asks for something in someone's name. */
 export interface Caller {
@@ -25,35 +25,7 @@ const readClaims = Schema.decodeUnknownOption(
   }),
 );
 
-/**
- * How a signed token starts. Better Auth breaks on one that starts otherwise,
- * with an error that looks like one of our own.
- */
-const readHeader = Schema.decodeUnknownOption(
-  Schema.StringFromBase64Url.pipe(
-    Schema.decodeTo(Schema.fromJsonString(Schema.Struct({ alg: Text }))),
-  ),
-);
-
 const Bearer = /^Bearer ([\w.~+/-]+=*)$/i;
-
-/** What is wrong with the token itself, and not with asking for the keys. */
-const isRefusal = Schema.is(
-  Schema.Struct({
-    code: Schema.Literals([
-      "ERR_JOSE_ALG_NOT_ALLOWED",
-      "ERR_JOSE_NOT_SUPPORTED",
-      "ERR_JWKS_NO_MATCHING_KEY",
-      "ERR_JWS_INVALID",
-      "ERR_JWS_SIGNATURE_VERIFICATION_FAILED",
-      "ERR_JWT_CLAIM_VALIDATION_FAILED",
-      "ERR_JWT_EXPIRED",
-      "ERR_JWT_INVALID",
-    ]),
-  }),
-);
-
-export type TokenKeys = Parameters<typeof verifyJwsAccessToken>[1]["jwksFetch"];
 
 /** Where tokens come from, and where they count. */
 interface Tokens {
@@ -69,31 +41,15 @@ interface Tokens {
  * that is missing, old or made for another app. `AppAway` is Accounts that can't
  * be asked for its keys, which says nothing about the token.
  */
-export const tokensOf = ({
-  accountsSite,
-  site,
-  keys = `${accountsSite}/api/auth/jwks`,
-}: Tokens) => {
-  const options = {
-    jwksFetch: keys,
-    verifyOptions: { issuer: `${accountsSite}/api/auth`, audience: site },
-  };
-  return Effect.fnUntraced(function* (headers: Headers) {
+export const tokensOf = ({ accountsSite, site, keys }: Tokens) =>
+  Effect.fnUntraced(function* (headers: Headers) {
     const [, token] = Bearer.exec(headers.get("authorization") ?? "") ?? [];
-    const [header, ...rest] = token?.split(".") ?? [];
-    // A token that is not signed has not even the form of one that is.
-    if (!token || rest.length !== 2) return null;
-    if (Option.isNone(readHeader(header))) return null;
-    const signed = yield* Effect.tryPromise({
-      try: () => verifyJwsAccessToken(token, options),
-      catch: (cause) => cause,
-    }).pipe(
-      Effect.catch((cause) =>
-        isRefusal(cause)
-          ? Effect.succeed(null)
-          : Effect.fail(new AppAway({ cause })),
-      ),
-    );
+    if (!token) return null;
+    const signed = yield* readSigned(token, {
+      accountsSite,
+      audience: site,
+      keys,
+    });
     return Option.match(readClaims(signed), {
       onNone: () => null,
       onSome: ({ sub, client_id, scope }) => ({
@@ -104,7 +60,6 @@ export const tokensOf = ({
       }),
     });
   });
-};
 
 /** What a token that allows this says, or `null` for any other one. */
 const signedFor = (tokens: Tokens, scope: string) => {

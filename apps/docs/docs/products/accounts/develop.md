@@ -74,6 +74,7 @@ day, so `PUSH_HEADER_HOLDS_FOR` stays below that.
 | ----------------------------- | --------------------------------------------------- |
 | `src/lib/auth.ts`             | better-auth and its plugins                         |
 | `src/routes/consent.tsx`      | the question whether an app may use the account     |
+| `src/lib/session-end.ts`      | ends a session for an app that someone signs out of |
 | `src/routes/one-tap.tsx`      | the prompt that apps show over their page           |
 | `src/routes/settings/`        | the account, for who is signed in                   |
 | `src/routes/preferences.tsx`  | the settings that every app has                     |
@@ -125,9 +126,14 @@ are there:
 - `/rpc/news` is a call that pages of other apps make with the cookies of
   Accounts. Only the studio's own origins are let in. In development Vite's own
   CORS is off, as it would answer first and let no cookies through.
-- `/rpc/visitor` tells the studio's site who is signed in, and signs them out, in
-  the same way. The site has no accounts, no database and no client of its own.
+- `/rpc/visitor` tells the studio's site who is signed in, and signs them out of
+  every app, in the same way. The site has no accounts, no database and no client
+  of its own.
   `/login?site=/fr/` leads back to that page of the site, and to no other site.
+- `/rpc/session-end` ends a session for an app that someone signs out of. It asks
+  for no token: only the apps of a session know its id, and nobody can guess it.
+- The provider's own `/oauth2/end-session` does not work online: it asks Accounts
+  for its keys at its address, and a Worker can't reach itself there.
 - Handles are Better Auth's `username` plugin, without its sign-in and its open
   check of what is free. `closedHandlePaths` in `src/lib/handles/` closes both.
 - A new page at the top level of an app that has pages of people needs its name
