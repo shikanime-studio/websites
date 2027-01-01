@@ -1,12 +1,12 @@
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh } from "@effect/atom-react";
 import { StudioBlockLoading } from "@shikanime-studio/design";
+import { NotReached } from "@shikanime-studio/foundation/access/not-reached";
 import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
 import { PlanSortie } from "@shikanime-studio/foundation/planning/plan-sortie";
 import { useSortieWords } from "../../hooks/sortie/useSortieFailure";
 import { useWords } from "../../i18n/messages";
 import { sortiesAtom, sortiesPermission } from "../../lib/sorties/sorties";
-import { NotReached } from "../access/NotReached";
 import { ChooseSortie } from "./ChooseSortie";
 
 /** The sorties of someone, or what it takes to see them. */

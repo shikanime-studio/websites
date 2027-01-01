@@ -1,4 +1,5 @@
 import { StudioBlockLoading } from "@shikanime-studio/design";
+import { NotReached } from "@shikanime-studio/foundation/access/not-reached";
 import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
 import { useLinkWords } from "../../hooks/transfert/useLinkFailure";
 import { useWords } from "../../i18n/messages";
@@ -6,7 +7,6 @@ import {
   mayLinkAtom,
   transfertPermission,
 } from "../../lib/transfert/transfert";
-import { NotReached } from "../access/NotReached";
 import { MakeLink } from "./MakeLink";
 
 /** What the link is, or what it takes to make one. */

@@ -242,6 +242,8 @@ why when there is no answer, with a key that tries again:
 - `keepsOlder` leaves what was read before on the page when it can't be read
   again.
 - `failed` may show what it takes instead, such as `Allow` for a permission.
+- What another app gives only with a permission fails with `NotReached`, which asks
+  for it.
 - What is only for who is signed in goes in `SignedIn`, which waits until that is
   known, and gives others the way in.
 

@@ -1,10 +1,10 @@
-import type { Permission } from "@shikanime-studio/foundation/access/permission";
-import type { Common } from "@shikanime-studio/foundation/failure";
-import type { Unread } from "@shikanime-studio/foundation/loading/loaded";
+import type { Permission } from "../../access/permission";
+import type { Common } from "../../failure";
+import type { Unread } from "../loading/Loaded";
 import { Text } from "@astryxdesign/core/Text";
-import { Allow } from "@shikanime-studio/foundation/access/allow";
-import { NotLoaded } from "@shikanime-studio/foundation/loading/not-loaded";
 import { Cause } from "effect";
+import { NotLoaded } from "../loading/NotLoaded";
+import { Allow } from "./Allow";
 
 interface Tagged {
   _tag: string;

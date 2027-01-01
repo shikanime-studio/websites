@@ -14,7 +14,6 @@ export const { catalogs: planningWords, useWords: usePlanningWords } =
       "planning.make": "Plan the sortie",
       "planning.notAllowed": "{app} needs your permission to plan sorties.",
       "planning.away": "Sorties does not answer now. Try again in a while.",
-      "planning.again": "Try again",
       "planning.hint":
         "Anyone with the link can join. Choose the date together in Sorties.",
       "planning.done": "Done",
@@ -28,7 +27,6 @@ export const { catalogs: planningWords, useWords: usePlanningWords } =
       "planning.notAllowed":
         "{app} a besoin de votre autorisation pour organiser des sorties.",
       "planning.away": "Sorties ne répond pas. Réessayez dans un moment.",
-      "planning.again": "Réessayer",
       "planning.hint":
         "Toute personne ayant le lien peut participer. Choisissez la date ensemble dans Sorties.",
       "planning.done": "Terminé",
@@ -42,7 +40,6 @@ export const { catalogs: planningWords, useWords: usePlanningWords } =
       "planning.notAllowed": "予定を立てるには、{app} への許可が必要です。",
       "planning.away":
         "Sorties が応答しません。しばらくしてからもう一度お試しください。",
-      "planning.again": "もう一度試す",
       "planning.hint":
         "リンクを知っている人は誰でも参加できます。日付は Sorties で一緒に決められます。",
       "planning.done": "完了",
