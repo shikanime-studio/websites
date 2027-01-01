@@ -187,6 +187,16 @@ const en = {
   "files.until": "From {name}, until {date}",
   "files.expired": "Expired on {date}",
   "files.unfinished": "Files are still missing. Nobody else sees them yet.",
+  "files.see": "See files",
+  "files.hide": "Hide files",
+  "files.save": "Save",
+  "files.saveAll": "Save all · {size}",
+  "files.oneByOne": "Too large to save together. Open a file to save it.",
+  "files.gone": "These files were removed, or their time is over.",
+  "files.locked":
+    "Who sent these files put a password on them, which you give in Transfert.",
+  "files.private": "Only who requested these files can see them.",
+  "files.again": "Try again",
   "files.open": "Open in Transfert",
   "files.remove": "Remove",
   "files.connect": "Allow sending with Transfert",
@@ -452,6 +462,17 @@ const fr: Record<keyof typeof en, string> = {
   "files.expired": "Expiré le {date}",
   "files.unfinished":
     "Il manque encore des fichiers. Personne d'autre ne les voit pour l'instant.",
+  "files.see": "Voir les fichiers",
+  "files.hide": "Masquer les fichiers",
+  "files.save": "Enregistrer",
+  "files.saveAll": "Tout enregistrer · {size}",
+  "files.oneByOne":
+    "Trop lourd pour tout enregistrer d'un coup. Ouvrez un fichier pour l'enregistrer.",
+  "files.gone": "Ces fichiers ont été retirés, ou leur délai est écoulé.",
+  "files.locked":
+    "La personne qui a envoyé ces fichiers les a protégés par un mot de passe, à saisir dans Transfert.",
+  "files.private": "Ces fichiers ne sont visibles que par leur destinataire.",
+  "files.again": "Réessayer",
   "files.open": "Ouvrir dans Transfert",
   "files.remove": "Retirer",
   "files.connect": "Autoriser l'envoi avec Transfert",
@@ -717,6 +738,17 @@ const ja: Record<keyof typeof en, string> = {
   "files.expired": "{date} に期限切れ",
   "files.unfinished":
     "まだ届いていないファイルがあります。ほかの人にはまだ見えません。",
+  "files.see": "ファイルを見る",
+  "files.hide": "ファイルを隠す",
+  "files.save": "保存",
+  "files.saveAll": "すべて保存 · {size}",
+  "files.oneByOne":
+    "大きすぎてまとめて保存できません。ファイルを開いて保存してください。",
+  "files.gone": "ファイルが取り消されたか、期限が切れています。",
+  "files.locked":
+    "送った人がパスワードで保護しています。Transfert で入力してください。",
+  "files.private": "このファイルは、依頼した人だけが見られます。",
+  "files.again": "もう一度試す",
   "files.open": "Transfert で開く",
   "files.remove": "取り消す",
   "files.connect": "Transfert での送信を許可",

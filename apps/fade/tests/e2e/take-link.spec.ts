@@ -59,7 +59,7 @@ async function serveLinks(page: Page, links: ReadonlyMap<string, FakeLink>) {
       const files = link.files.map(({ name, bytes }, position) => ({
         ...{ position, name, size: bytes.length },
       }));
-      return Effect.succeed({ title: link.title, files });
+      return Effect.succeed({ title: link.title, isZipped: true, files });
     },
   });
   // Not `answerRpc`, which asks Vite whether the devtools are on.
