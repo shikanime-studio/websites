@@ -167,6 +167,11 @@ chose de Fade et l'envoient à OpenAI ou à Anthropic, avec votre propre compte 
 selon leurs conditions, et jamais à nous. La connexion à ces services reste dans
 leur programme, sur votre ordinateur. Fade ne la voit pas.
 
+Un module avec un panneau que vous ajoutez à Fade est gardé dans votre
+navigateur, avec ce qu'il retient et ce que vous lui avez permis. Il ne voit ou
+ne modifie vos photos, et n'envoie quelque chose à une adresse, que si vous
+l'autorisez, et vous pouvez revenir là-dessus sur sa page.
+
 Pour les photos d'un dossier de votre ordinateur, Fade enregistre aussi la photo
 finie et vos retouches dans un fichier à côté de chaque photo, si vous
 l'autorisez à modifier le dossier. La personne à qui vous donnez ce fichier peut

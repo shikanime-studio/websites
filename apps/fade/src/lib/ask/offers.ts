@@ -1,5 +1,6 @@
 import type { AddedEffect } from "@shikanime-studio/images";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { LiveModule } from "../live/live-modules";
 import type { Values } from "../plugins/tried";
 import type { AddedSkill } from "./skills";
 import { Data } from "effect";
@@ -14,6 +15,7 @@ export type Offered = Data.TaggedEnum<{
     readonly shown: Values;
   };
   Skill: { readonly skill: AddedSkill };
+  Module: { readonly live: LiveModule };
 }>;
 // eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
 export const Offered = Data.taggedEnum<Offered>();

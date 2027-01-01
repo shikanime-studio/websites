@@ -1,7 +1,9 @@
 import type { ShownModule } from "../../hooks/plugins/useModules";
+import type { Module } from "../../lib/plugins/modules";
 import type { ModulesAsked } from "./ModuleFrame";
 import { Link } from "@tanstack/react-router";
 import { useWords } from "../../i18n/messages";
+import { LiveMay } from "../live/LiveMay";
 import { SharedUpkeep } from "../market/SharedUpkeep";
 import { EffectState } from "./EffectState";
 import { ModuleReach } from "./ModuleReach";
@@ -10,6 +12,11 @@ interface ModuleAboutProps {
   shown: ShownModule;
   asked: ModulesAsked;
 }
+
+/** Whether the assistant wrote it. */
+const isMade = (module: Module): boolean =>
+  (module._tag === "effect" && module.effect.madeBy !== undefined) ||
+  (module._tag === "live" && module.live.madeBy !== undefined);
 
 /** What a module is for, whose it is, and its tags. */
 export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
@@ -29,7 +36,7 @@ export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
       )}
       {about && <p className="m-0 whitespace-pre-line">{about}</p>}
       {module._tag === "action" && <p className="m-0">{t("actions.where")}</p>}
-      {module._tag === "effect" && module.effect.madeBy && (
+      {isMade(module) && (
         <p className="studio-setting__hint m-0">{t("offer.madeBy")}</p>
       )}
       {from && <p className="studio-setting__hint m-0">{from}</p>}
@@ -49,6 +56,7 @@ export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
           </li>
         ))}
       </ul>
+      {module._tag === "live" && <LiveMay live={module.live} />}
       {isFromOthers && <ModuleReach module={module} />}
       <SharedUpkeep shown={shown} />
     </>

@@ -226,6 +226,12 @@ export const pickFile: Effect.Effect<File | undefined> = Effect.map(
   ([file]) => file,
 );
 
+/** The same for the code of a module. */
+export const pickCode: Effect.Effect<File | undefined> = Effect.map(
+  pick({ accept: "text/javascript,.js,.mjs" }),
+  ([file]) => file,
+);
+
 /** The same for a picture that any page can show. */
 export const pickPicture: Effect.Effect<File | undefined> = Effect.map(
   pick({ accept: "image/*" }),

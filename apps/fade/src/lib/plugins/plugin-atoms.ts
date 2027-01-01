@@ -38,6 +38,8 @@ import {
   exporterSwitch,
   ownExporters,
 } from "../export/exporters";
+import { liveOnAtom } from "../live/live-modules";
+import { livePanel } from "../live/live-panels";
 import { PeoplePluginId } from "../people/people";
 import {
   compareViewers,
@@ -160,9 +162,10 @@ const modulesOnAtom = make((get) => {
 }).pipe(withEquality(sameItems));
 
 /** Without those that wait for something to show. */
-const panelsOnAtom = make((get) =>
-  get(ownPanelsAtom).filter(({ isNeeded }) => !isNeeded || get(isNeeded)),
-).pipe(withEquality(sameItems));
+const panelsOnAtom = make((get) => [
+  ...get(ownPanelsAtom).filter(({ isNeeded }) => !isNeeded || get(isNeeded)),
+  ...get(liveOnAtom).map(livePanel),
+]).pipe(withEquality(sameItems));
 
 const panelPluginsAtom = keepAlive(
   make((get) => get(panelsOnAtom).map(panelPlugin)),
