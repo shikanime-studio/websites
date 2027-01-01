@@ -51,7 +51,7 @@ before it changes something, `OwnLinks.tsx` beside it is a list.
 | a link out of the app        | `StudioLeavingLink`, `StudioLeavingButton`        |
 | a picture, or a face         | `StudioPicture`, `StudioAvatar`                   |
 | something that is read first | `Loaded` for one atom, `Part` around what suspends |
-| a question mark that explains | `StudioExplain`                                  |
+| a question mark that leads to the guide | `StudioExplain`                                  |
 | the frame of a page          | `PageShell`, `StudioPageHeader`, `StudioPath`     |
 | a color, a gap, a radius     | a token of the theme, never a value of your own   |
 

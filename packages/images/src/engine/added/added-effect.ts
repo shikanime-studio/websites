@@ -56,6 +56,9 @@ import { trackFrom, trackSchema } from "./slider-looks";
 export const Words = (most: number) =>
   Schema.String.check(Schema.isTrimmed(), Schema.isBetweenLength(1, most));
 
+/** What an author tells at length, as plain text: a paragraph a line. */
+export const Paragraphs = Words(2000);
+
 /** What an author calls something in its code. */
 export const Name = Schema.String.check(
   Schema.isPattern(ParamName),
@@ -129,6 +132,8 @@ const WheelSchema = Schema.Struct({
   amount: Name,
   /** Shown under the wheel. */
   level: Schema.optionalKey(Name),
+  /** Of which tone it is about, for one that can be moved. */
+  place: Schema.optionalKey(Name),
 });
 
 /** All sliders that are named, apart from their own names. */
@@ -149,8 +154,8 @@ const slidersNamed = ({
   ...Object.values(sliders).flatMap(({ track }) =>
     track !== undefined && "hueOf" in track ? [track.hueOf] : [],
   ),
-  ...controls.flatMap(({ hue, amount, level }) =>
-    level === undefined ? [hue, amount] : [hue, amount, level],
+  ...controls.flatMap(({ hue, amount, level, place }) =>
+    [hue, amount, level, place].filter((name) => name !== undefined),
   ),
 ];
 
@@ -161,6 +166,8 @@ export const EffectDeclarationSchema = Schema.Struct({
   /** The name of a Lucide icon. */
   icon: Schema.optionalKey(Words(40)),
   hint: Schema.optionalKey(Words(300)),
+  /** How to go about it, for its page in the guide. */
+  guide: Schema.optionalKey(Paragraphs),
   workspace: Schema.optionalKey(Schema.Literals(["color", "effects"])),
   stage: Schema.optionalKey(Schema.Literals(Stages)),
   sliders: SlidersSchema,

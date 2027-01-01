@@ -39,6 +39,7 @@ import { Route as SharedIndexRouteImport } from "./routes/shared/index";
 import { Route as SharedProjectRouteImport } from "./routes/shared/$project";
 import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$";
 import { Route as ApiModelsIdRouteImport } from "./routes/api/models/$id";
+import { Route as GuideModulesModuleRouteImport } from "./routes/guide/modules/$module";
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
@@ -191,6 +192,11 @@ const ApiModelsIdRoute = ApiModelsIdRouteImport.update({
   path: "/api/models/$id",
   getParentRoute: () => rootRouteImport,
 } as any);
+const GuideModulesModuleRoute = GuideModulesModuleRouteImport.update({
+  id: "/guide/modules/$module",
+  path: "/guide/modules/$module",
+  getParentRoute: () => rootRouteImport,
+} as any);
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute;
@@ -223,6 +229,7 @@ export interface FileRoutesByFullPath {
   "/shared/": typeof SharedIndexRoute;
   "/api/auth/$": typeof ApiAuthSplatRoute;
   "/api/models/$id": typeof ApiModelsIdRoute;
+  "/guide/modules/$module": typeof GuideModulesModuleRoute;
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute;
@@ -255,6 +262,7 @@ export interface FileRoutesByTo {
   "/shared": typeof SharedIndexRoute;
   "/api/auth/$": typeof ApiAuthSplatRoute;
   "/api/models/$id": typeof ApiModelsIdRoute;
+  "/guide/modules/$module": typeof GuideModulesModuleRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -288,6 +296,7 @@ export interface FileRoutesById {
   "/shared/": typeof SharedIndexRoute;
   "/api/auth/$": typeof ApiAuthSplatRoute;
   "/api/models/$id": typeof ApiModelsIdRoute;
+  "/guide/modules/$module": typeof GuideModulesModuleRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -321,7 +330,8 @@ export interface FileRouteTypes {
     | "/rpc/"
     | "/shared/"
     | "/api/auth/$"
-    | "/api/models/$id";
+    | "/api/models/$id"
+    | "/guide/modules/$module";
   fileRoutesByTo: FileRoutesByTo;
   to:
     | "/"
@@ -353,7 +363,8 @@ export interface FileRouteTypes {
     | "/rpc"
     | "/shared"
     | "/api/auth/$"
-    | "/api/models/$id";
+    | "/api/models/$id"
+    | "/guide/modules/$module";
   id:
     | "__root__"
     | "/"
@@ -385,7 +396,8 @@ export interface FileRouteTypes {
     | "/rpc/"
     | "/shared/"
     | "/api/auth/$"
-    | "/api/models/$id";
+    | "/api/models/$id"
+    | "/guide/modules/$module";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -419,6 +431,7 @@ export interface RootRouteChildren {
   SharedIndexRoute: typeof SharedIndexRoute;
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute;
   ApiModelsIdRoute: typeof ApiModelsIdRoute;
+  GuideModulesModuleRoute: typeof GuideModulesModuleRoute;
 }
 
 declare module "@tanstack/react-router" {
@@ -633,6 +646,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ApiModelsIdRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/guide/modules/$module": {
+      id: "/guide/modules/$module";
+      path: "/guide/modules/$module";
+      fullPath: "/guide/modules/$module";
+      preLoaderRoute: typeof GuideModulesModuleRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
@@ -667,6 +687,7 @@ const rootRouteChildren: RootRouteChildren = {
   SharedIndexRoute: SharedIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiModelsIdRoute: ApiModelsIdRoute,
+  GuideModulesModuleRoute: GuideModulesModuleRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -56,4 +56,67 @@ describe("colorTone", () => {
       }),
     );
   });
+
+  it("is as it was before wheels could be moved", async () => {
+    await fc.assert(
+      fc.property(anyColor, settings, (rgb, params) => {
+        const tone = luma(d.vec3f(...rgb));
+        const shares = {
+          shadows: (1 - tone) ** 2,
+          midtones: 2 * tone * (1 - tone),
+          highlights: tone ** 2,
+        };
+        const expected = Object.entries(shares).reduce(
+          (color, [zone, share]) => {
+            const hue = params[`${zone}Hue` as keyof typeof params];
+            const amount = params[`${zone}Amount` as keyof typeof params];
+            const gray = d.vec3f(luma(hueColor(hue)));
+            const tint = hueColor(hue).sub(gray);
+            return color.add(tint.mul(amount * share * 0.3));
+          },
+          d.vec3f(...rgb),
+        );
+        applyColor(colorTone, params, rgb).forEach((value, i) =>
+          expect(value).toBeCloseTo(expected[i]!, 4),
+        );
+      }),
+    );
+  });
+
+  const zone = fc.constantFrom(
+    ...["shadows", "midtones", "highlights"],
+    ...["tone1", "tone2", "tone3", "tone4"],
+  );
+
+  it("does nothing by a wheel that is not there", async () => {
+    await fc.assert(
+      fc.property(anyColor, zone, anyLevel, (rgb, id, hue) => {
+        const params = { [`${id}Hue`]: hue, [`${id}Amount`]: 1 };
+        const gone = { ...params, [`${id}At`]: -1 };
+        applyColor(colorTone, gone, rgb).forEach((value, i) =>
+          expect(value).toBeCloseTo(rgb[i]!, 5),
+        );
+      }),
+    );
+  });
+
+  it("tints most where the wheel was moved to", async () => {
+    const inside = fc.double({ min: 0.05, max: 0.95, noNaN: true });
+    const strengthAt = (id: string, hue: number, at: number, tone: number) => {
+      const params = {
+        [`${id}Hue`]: hue,
+        [`${id}Amount`]: 1,
+        [`${id}At`]: at,
+      };
+      const toned = applyColor(colorTone, params, [tone, tone, tone]);
+      return Math.max(...toned) - Math.min(...toned);
+    };
+    await fc.assert(
+      fc.property(zone, anyLevel, inside, anyLevel, (id, hue, at, tone) => {
+        const there = strengthAt(id, hue, at, at);
+        expect(there).toBeGreaterThan(0.1);
+        expect(strengthAt(id, hue, at, tone)).toBeLessThan(there + 1e-4);
+      }),
+    );
+  });
 });

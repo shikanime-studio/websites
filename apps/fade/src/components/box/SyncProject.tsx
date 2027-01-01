@@ -10,6 +10,7 @@ import { useWords } from "../../i18n/messages";
 import { boxStateAtom, setSyncAtom } from "../../lib/box/box-atoms";
 import { boxNotices, boxStatus } from "../../lib/box/box-message";
 import { BoxHelp } from "./BoxHelp";
+import { SyncProgress } from "./SyncProgress";
 
 /** Many notices say the same thing. */
 const MaxNotices = 3;
@@ -54,9 +55,7 @@ function SyncStatus() {
   const notices = boxNotices(state, t);
   return (
     <>
-      <Text role="status" type="supporting">
-        {boxStatus(state, t)}
-      </Text>
+      <SyncProgress>{boxStatus(state, t)}</SyncProgress>
       <BoxHelp state={state} />
       {notices.slice(0, MaxNotices).map((notice) => (
         <Banner key={notice} status="warning" title={notice} />

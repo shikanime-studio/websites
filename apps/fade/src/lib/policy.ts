@@ -307,6 +307,12 @@ const desksPolicy = Config.all({
   most: Settings.size("VITE_WORKSPACES_MOST", 12),
 });
 
+/** Grading by a drag on the photo. */
+const pullPolicy = Config.all({
+  /** Pixels of the page that take a value from nothing to all of it. */
+  reach: Settings.size("VITE_PULL_REACH", 240),
+});
+
 /** The photos that come from a camera on a cable. */
 const cameraPolicy = Config.all({
   /** The most bytes of one. Each is held in memory, and no RAW is so large. */
@@ -367,6 +373,7 @@ export const pagePolicy = Config.all({
   ask: askPolicy,
   live: livePolicy,
   camera: cameraPolicy,
+  pull: pullPolicy,
   versions: versionsPolicy,
   desks: desksPolicy,
 });

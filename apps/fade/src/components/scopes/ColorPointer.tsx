@@ -1,21 +1,7 @@
 import { useAtomSet } from "@effect/atom-react";
 import { useEffect, useEffectEvent, useRef } from "react";
+import { colorAt } from "../../lib/photos/pixel";
 import { pointedColorAtom } from "../../lib/scopes/scope-atoms";
-
-let reader: OffscreenCanvasRenderingContext2D | undefined;
-
-/** Reads one pixel after another, without a copy of the whole photo. */
-function colorAt(bitmap: ImageBitmap, x: number, y: number) {
-  reader ??= new OffscreenCanvas(1, 1).getContext("2d", {
-    willReadFrequently: true,
-  })!;
-  const at = (share: number, size: number) =>
-    Math.min(size - 1, Math.floor(share * size));
-  const [left, top] = [at(x, bitmap.width), at(y, bitmap.height)];
-  reader.drawImage(bitmap, left, top, 1, 1, 0, 0, 1, 1);
-  const [r, g, b] = reader.getImageData(0, 0, 1, 1).data;
-  return [r! / 255, g! / 255, b! / 255] as const;
-}
 
 /** Tells the scopes which color a mouse or a pen is over. */
 export function ColorPointer({ bitmap }: { bitmap: ImageBitmap }) {
@@ -24,7 +10,7 @@ export function ColorPointer({ bitmap }: { bitmap: ImageBitmap }) {
   const point = useAtomSet(pointedColorAtom);
   const tell = useEffectEvent(() => {
     const place = placeRef.current;
-    point(place && { color: colorAt(bitmap, place.x, place.y), x: place.x });
+    point(place && { color: colorAt(bitmap, place), x: place.x });
   });
 
   // An edit can change the color while the pointer rests.

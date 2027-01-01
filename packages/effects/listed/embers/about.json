@@ -7,6 +7,11 @@
     "fr": "Des étincelles dans l'air, comme d'un feu, ou une poussière lumineuse de la couleur voulue.",
     "ja": "炎の火の粉や、好きな色に光る粒子を空中に散らします。"
   },
+  "guide": {
+    "en": "Raise Strength to see the sparks. How many fills the air, and Size makes them larger.\nHue changes their color: orange for a fire, blue or green for magic. Trail draws them out, and Way they fly turns the direction.\nMore below keeps them near the ground. Other places scatters them anew, for when one lies on a face.",
+    "fr": "Montez Strength pour voir les étincelles. How many en remplit l'air, et Size les agrandit.\nHue change leur couleur : orange pour un feu, bleu ou vert pour de la magie. Trail les étire, et Way they fly tourne leur direction.\nMore below les garde près du sol. Other places les répartit autrement, si l'une tombe sur un visage.",
+    "ja": "Strength を上げると火の粉が現れます。How many で数を、Size で大きさを変えます。\nHue は色です。炎ならオレンジ、魔法なら青や緑にします。Trail で尾を伸ばし、Way they fly で飛ぶ向きを回します。\nMore below は地面の近くに集めます。顔に重なったときは、Other places で散らし直します。"
+  },
   "shown": {
     "strength": 1,
     "amount": 0.8,

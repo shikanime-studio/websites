@@ -249,7 +249,7 @@ test("a color picked from the photo gets a point on a curve", async ({
   const pipette = bar.getByRole("button", { name: "Pick from the photo" });
   await pipette.click();
   await expect(pipette).toHaveAttribute("aria-pressed", "true");
-  await expect(bar).toContainText("Press a color in the photo");
+  await expect(bar).toContainText("Drag a color in the photo");
 
   // It has one on each side, and nothing changes yet.
   await pick(1);
@@ -272,7 +272,7 @@ test("a color picked from the photo gets a point on a curve", async ({
   await expect(bar).toContainText(/^At 1[3-6]\d°, -/);
   await expect(points).toHaveCount(11);
   await pick(3);
-  await expect(bar).toContainText("Press a color in the photo");
+  await expect(bar).toContainText("Drag a color in the photo");
   await expect(points).toHaveCount(11);
 });
 

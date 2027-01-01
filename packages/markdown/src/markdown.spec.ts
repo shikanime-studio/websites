@@ -66,6 +66,24 @@ describe("a page", () => {
     );
   });
 
+  it("has the ids of the text that it is a translation of", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(fc.tuple(words, words), { minLength: 1, maxLength: 6 }),
+        async (titles) => {
+          const text = (at: 0 | 1) =>
+            titles.map((title) => `## ${title[at]}\n`).join("\n");
+          const ids = (await render(text(0))).headings.map(({ id }) => id);
+          const { headings } = await render(text(1), { ids });
+          expect(headings.map(({ id }) => id)).toEqual(ids);
+          expect(headings.map((heading) => heading.text)).toEqual(
+            titles.map(([, title]) => title),
+          );
+        },
+      ),
+    );
+  });
+
   it("is summed up by its first paragraph, without its marks", async () => {
     await fc.assert(
       fc.asyncProperty(words, words, words, async (title, first, second) => {

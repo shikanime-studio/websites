@@ -1,9 +1,11 @@
 import type { PointsControl } from "../plugin";
 import type { Ground, Track } from "../tracks";
+import type { CurvePoint } from "./curve-points";
 import { d, std } from "typegpu";
 import { luma } from "../color-math";
 import { defineColorPlugin, paramTable } from "../plugin";
 import { inOrder, withSlopes } from "./curve-points";
+import { movablePoints } from "./level-curve";
 import { RollOff, rollOff } from "./roll-off";
 
 /**
@@ -24,7 +26,7 @@ const moves = (
   primary: "red" | "green" | "blue",
 ) => channel === "all" || channel === "brightness" || channel === primary;
 
-/** The points of a curve, at even distances from black to white. */
+/** The points of a curve with sliders, evenly from black to white at first. */
 export const CurveKnots = [
   "Blacks",
   "Shadows",
@@ -42,38 +44,82 @@ const between = (before: number, after: number): number => {
   return (2 * before * after) / (before + after);
 };
 
+/** Five points, from left to right: four of them, and the last. */
+const Slid = d.struct({
+  places: d.vec4f,
+  heights: d.vec4f,
+  lastPlace: d.f32,
+  lastHeight: d.f32,
+  /** Where the last one is that is there: those past it only fill up. */
+  end: d.f32,
+});
+type SlidValue = d.Infer<typeof Slid>;
+
 /**
- * A smooth curve through five heights, at 0, 1/4, 1/2, 3/4 and 1. It stays
- * between neighbouring points, so it only turns where a point says so. Past the
- * ends it goes on at the slope of a straight line.
+ * A smooth curve through five points. It stays between neighbouring points, so
+ * it only turns where a point says so. Past the ends it goes on at the slope of
+ * a straight line.
  */
-export const curveAt = (first: d.v4f, last: number, x: number): number => {
+const curveAt = (points: SlidValue, x: number): number => {
   "use gpu";
-  const inside = std.saturate(x);
-  const along = inside * 4;
-  const index = d.i32(std.min(std.floor(along), 3));
-  const rises = d.vec4f(
-    first.y - first.x,
-    first.z - first.y,
-    first.w - first.z,
-    last - first.w,
+  const places = points.places;
+  const heights = points.heights;
+  const inside = std.clamp(x, places.x, points.end);
+  let index = 0;
+  if (inside >= places.y) index = 1;
+  if (inside >= places.z) index = 2;
+  if (inside >= places.w) index = 3;
+  const widths = d.vec4f(
+    places.y - places.x,
+    places.z - places.y,
+    places.w - places.z,
+    points.lastPlace - places.w,
   );
+  const rises = d
+    .vec4f(
+      heights.y - heights.x,
+      heights.z - heights.y,
+      heights.w - heights.z,
+      points.lastHeight - heights.w,
+    )
+    .div(widths);
   const rise = rises[index]!;
+  const width = widths[index]!;
   const slopeIn = between(rises[std.max(index - 1, 0)]!, rise);
   const slopeOut = between(rise, rises[std.min(index + 1, 3)]!);
-  const t = along - d.f32(index);
+  const t = (inside - places[index]!) / width;
   const bent =
-    first[index]! +
     rise * (3 - 2 * t) * t * t +
     slopeIn * (1 - t) * (1 - t) * t -
     slopeOut * (1 - t) * t * t;
-  return bent + x - inside;
+  return heights[index]! + bent * width + x - inside;
 };
 
-/** `curveAt` outside a shader, such as to plot it. */
-export function curveThrough(heights: readonly number[], x: number): number {
-  const [a = 0, b = 0, c = 0, e = 0, last = 0] = heights;
-  return curveAt(d.vec4f(a, b, c, e), last, x);
+/**
+ * Five points for the shader out of those that are there. The others go on past
+ * the last one as the curve does, and are never reached.
+ */
+function fiveOf(points: readonly CurvePoint[]): SlidValue {
+  const there = inOrder(points);
+  const last = there.at(-1) ?? { x: 0, y: 0 };
+  const before = there.at(-2) ?? { x: last.x - 1, y: last.y - 1 };
+  const slope = (last.y - before.y) / (last.x - before.x);
+  const [a, b, c, e, fifth] = [
+    ...(there.length > 0 ? there : [last]),
+    ...CurveKnots.map((_, i) => ({
+      ...{ x: last.x + i + 1, y: last.y + slope * (i + 1) },
+    })),
+  ];
+  return {
+    places: d.vec4f(a!.x, b!.x, c!.x, e!.x),
+    heights: d.vec4f(a!.y, b!.y, c!.y, e!.y),
+    ...{ lastPlace: fifth!.x, lastHeight: fifth!.y, end: last.x },
+  };
+}
+
+/** What five points at most do to any place, outside a shader. */
+export function curveThrough(points: readonly CurvePoint[], x: number): number {
+  return curveAt(fiveOf(points), x);
 }
 
 const groupOf = (channel: (typeof CurveChannels)[number]) =>
@@ -121,7 +167,20 @@ const Limits = {
 const Unit = { max: 1, step: 0.01 } as const;
 const Folded = { place: "folded" } as const;
 
-const params = paramTable([
+const knotLabel = (
+  channel: (typeof CurveChannels)[number],
+  knot: (typeof CurveKnots)[number],
+) => `${nameOf(channel)} ${knot.toLowerCase()}`;
+
+const movableOf = (channel: (typeof CurveChannels)[number]) =>
+  movablePoints(
+    CurveKnots.map((knot, i) => ({
+      ...{ param: `${channel}${knot}`, at: i / 4 },
+      ...{ label: knotLabel(channel, knot), group: groupOf(channel) },
+    })),
+  );
+
+const params = paramTable<string>([
   ...CurveChannels.flatMap((channel) => {
     const group = groupOf(channel);
     const name = nameOf(channel);
@@ -131,12 +190,13 @@ const params = paramTable([
           [
             `${channel}${knot}`,
             {
-              ...{ label: `${name} ${knot.toLowerCase()}`, group },
+              ...{ label: knotLabel(channel, knot), group },
               ...{ default: 0, min: -0.5, max: 0.5, step: 0.01 },
               track: () => trackOf(channel, i / 4),
             },
           ] as const,
       ),
+      ...movableOf(channel).params,
       ...Points.flatMap(({ id, label, x, y }) => {
         const isOptional = x < 0;
         const from = isOptional ? "from, or -1 without it" : "from";
@@ -151,7 +211,7 @@ const params = paramTable([
           [
             `${channel}${id}Out`,
             {
-              ...{ label: `${name} ${label}, to`, group, ...Unit },
+              ...{ label: `${name} ${label}`, group, ...Unit },
               ...{ default: y, min: 0 },
             },
           ],
@@ -183,11 +243,7 @@ const controls = CurveChannels.map((channel): PointsControl => {
       ...{ x: `${channel}${id}In`, y: `${channel}${id}Out` },
     })),
     strength: `${channel}Strength`,
-    over: {
-      points: CurveKnots.map((knot, i) => ({
-        ...{ param: `${channel}${knot}`, at: i / 4 },
-      })),
-    },
+    over: { points: movableOf(channel).points },
   };
 });
 
@@ -211,8 +267,7 @@ const LightCurve = d.struct({
   x: d.arrayOf(d.f32, Count),
   y: d.arrayOf(d.f32, Count),
   slope: d.arrayOf(d.f32, Count),
-  heights: d.vec4f,
-  whites: d.f32,
+  slid: Slid,
   strength: d.f32,
 });
 
@@ -226,9 +281,8 @@ const Curves = d.struct({
   x: d.arrayOf(d.vec4f, Count),
   y: d.arrayOf(d.vec4f, Count),
   slope: d.arrayOf(d.vec4f, Count),
-  /** The heights that the sliders give each curve: four, and the last. */
-  heights: d.arrayOf(d.vec4f, 4),
-  whites: d.vec4f,
+  /** What the sliders do to each curve. */
+  slid: d.arrayOf(Slid, 4),
   strength: d.vec4f,
   light: LightCurve,
   /** 1 if there are limits. Without them, what is over white stays there. */
@@ -240,10 +294,15 @@ const Curves = d.struct({
 
 type Values = Readonly<Record<string, number>>;
 
-/** How high the sliders of a curve hold it, at even distances. */
-const heightsOf = ({ over }: PointsControl, values: Values) =>
-  over.points.map(({ param, at }) =>
-    Math.min(1, Math.max(0, at + values[param]!)),
+/** How high the sliders of a curve hold it, and where. */
+const slidBy = ({ over }: PointsControl, values: Values) =>
+  fiveOf(
+    over.points
+      .map(({ param, place }) => ({
+        x: values[place]!,
+        y: Math.min(1, Math.max(0, values[place]! + values[param]!)),
+      }))
+      .filter(({ x }) => x >= 0),
   );
 
 const limitsOf = ({
@@ -280,15 +339,13 @@ function lightOf(
   values: Values,
 ): d.Infer<typeof LightCurve> {
   const rows = rowsOf(control, values);
-  const [a, b, c, e, last] = heightsOf(control, values);
   const isSlid = control.over.points.some(({ param }) => values[param] !== 0);
   return {
     used: isLine(rows) && !isSlid ? 0 : 1,
     x: rows.map(({ x }) => x),
     y: rows.map(({ y }) => y),
     slope: rows.map(({ slope }) => slope),
-    heights: d.vec4f(a!, b!, c!, e!),
-    whites: last!,
+    slid: slidBy(control, values),
     strength: values[control.strength]!,
   };
 }
@@ -305,16 +362,13 @@ function toShaderCurves(values: Values): d.Infer<typeof Curves> {
       const [all, red, green, blue] = curves.map((points) => points[i]![of]);
       return d.vec4f(all!, red!, green!, blue!);
     });
-  const heights = colors.map((control) => heightsOf(control, values));
-  const [all, red, green, blue] = heights.map((of) => of.at(-1));
   const [one, two, three, four] = colors.map(
     ({ strength }) => values[strength]!,
   );
   return {
     ...{ bent: curves.every(isLine) ? 0 : 1, x: rows("x"), y: rows("y") },
     slope: rows("slope"),
-    heights: heights.map(([a, b, c, e]) => d.vec4f(a!, b!, c!, e!)),
-    whites: d.vec4f(all!, red!, green!, blue!),
+    slid: colors.map((control) => slidBy(control, values)),
     strength: d.vec4f(one!, two!, three!, four!),
     light: lightOf(light, values),
     ...limitsOf(values),
@@ -364,7 +418,7 @@ const lighterBy = (from: number, p: d.Infer<typeof LightCurve>): number => {
     });
     through = goOn(d.vec3f(inside), through, start, end);
   }
-  const over = d.vec3f(curveAt(p.heights, p.whites, from));
+  const over = d.vec3f(curveAt(p.slid, from));
   return (both(d.vec3f(from), through, over).x - from) * p.strength;
 };
 
@@ -398,7 +452,7 @@ export function toneCurveOf(
   const knots = points.map(({ x, y, slope }) =>
     KnotSchema({ x: d.vec3f(x), y: d.vec3f(y), slope: d.vec3f(slope) }),
   );
-  const heights = heightsOf(control, values);
+  const slid = slidBy(control, values);
   const strength = values[control.strength]!;
   const { held, white, black } = limitsOf(values);
   return (tone) => {
@@ -406,7 +460,7 @@ export function toneCurveOf(
     const through = knots
       .slice(1)
       .reduce((y, end, i) => goOn(at, y, knots[i]!, end), knots[0]!.y);
-    const over = curveThrough(heights, tone);
+    const over = curveAt(slid, tone);
     const { x: y } = both(at, through, d.vec3f(over));
     const mixed = tone + (y - tone) * strength;
     return {
@@ -490,9 +544,9 @@ export const curve = defineColorPlugin({
       color,
       throughAll(color, p),
       d.vec3f(
-        curveAt(p.heights[0]!, p.whites.x, color.x),
-        curveAt(p.heights[0]!, p.whites.x, color.y),
-        curveAt(p.heights[0]!, p.whites.x, color.z),
+        curveAt(p.slid[0]!, color.x),
+        curveAt(p.slid[0]!, color.y),
+        curveAt(p.slid[0]!, color.z),
       ),
     );
     const all = color.add(whole.sub(color).mul(p.strength.x));
@@ -500,9 +554,9 @@ export const curve = defineColorPlugin({
       all,
       throughEach(all, p),
       d.vec3f(
-        curveAt(p.heights[1]!, p.whites.y, all.x),
-        curveAt(p.heights[2]!, p.whites.z, all.y),
-        curveAt(p.heights[3]!, p.whites.w, all.z),
+        curveAt(p.slid[1]!, all.x),
+        curveAt(p.slid[2]!, all.y),
+        curveAt(p.slid[3]!, all.z),
       ),
     );
     let made = all.add(each.sub(all).mul(p.strength.yzw));

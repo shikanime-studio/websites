@@ -5,7 +5,7 @@ import { Match } from "effect";
 
 /** The words for what sync does, and for what it can't. */
 
-const problemOf = Match.typeTags<BoxStopped, MessageKey>()({
+export const problemOf = Match.typeTags<BoxStopped, MessageKey>()({
   BadName: () => "sync.BadName",
   Changed: () => "sync.changed",
   DatabaseFailed: () => "sync.KeyValueStoreError",
@@ -41,13 +41,13 @@ const problemOf = Match.typeTags<BoxStopped, MessageKey>()({
   XmpDamaged: () => "sync.EditsUnreadable",
 });
 
-/** Where the sync has got to, in one line. */
+/** What the switch for the sync can't say: how far it is, or what stops it. */
 export function boxStatus({ sending, isSynced, stopped }: BoxState, t: Say) {
   if (stopped) return t(problemOf(stopped));
   if (sending && sending.total > 0) {
     return t("sync.sending", { count: sending.total, done: sending.done });
   }
-  return t(isSynced ? "sync.done" : "sync.busy");
+  return isSynced ? null : t("sync.busy");
 }
 
 /** What is wrong with single photos, each once. */
