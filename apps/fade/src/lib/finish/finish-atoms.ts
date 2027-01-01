@@ -8,10 +8,8 @@ import type { Places } from "../shoot/match";
 import type { Findings } from "../shoot/shoot";
 import type { Finish, FinishPart } from "./finish";
 import type { Change } from "./finish-changes";
-import { Effect, Stream } from "effect";
+import { Effect } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
-import { getResult, toStream } from "effect/reactivity/AtomRegistry";
-import { arrivedAtom } from "../camera/arrival";
 import { PAGE_POLICY } from "../config";
 import { cropTo, findCrops } from "../crop/autocrop-atoms";
 import { editsRuntime } from "../edits/edit-session";
@@ -30,7 +28,6 @@ import {
   isPhoto,
 } from "../photos/chosen-atoms";
 import { selectedItemAtom } from "../photos/gallery-atoms";
-import { galleryAtom } from "../photos/photo-atoms";
 import { presetListAtom } from "../presets/preset-atoms";
 import { isSamePlace } from "../projects/place";
 import { sceneOfAtom } from "../scenes/scene-atoms";
@@ -43,7 +40,6 @@ import { findMatches, matchPartAtom } from "../shoot/match-atoms";
 import { checkLayer, checkPhotos } from "../shoot/shoot-atoms";
 import { ShootJudge } from "../shoot/shoot-judge";
 import { openPlaceAtom } from "../ui-atoms";
-import { isWatchingAtom } from "../watch/watch-atoms";
 import { seriesOf, usualFinish } from "./finish";
 import { asOne, giving, inTurn } from "./finish-changes";
 
@@ -184,27 +180,6 @@ const planMatches = Effect.fnUntraced(function* (
   return together(plans);
 });
 
-/** What a photo gets by itself, whatever the others show. */
-const planEach = Effect.fnUntraced(function* (
-  registry: AtomRegistry,
-  items: readonly FileItem[],
-  onCrop: (progress: ExportProgress) => void,
-) {
-  const wanted = registry.get(wantedFinishAtom);
-  const plans: Plan[] = [];
-  const preset = registry
-    .get(presetListAtom)
-    .find(({ id }) => id === wanted.preset);
-  if (preset) {
-    plans.push({ changeOf: () => giving(preset, systemStamp), missing: [] });
-  }
-  if (wanted.crops) {
-    const crops = yield* findCrops(registry, items, onCrop);
-    plans.push(planOf(items, crops, cropTo));
-  }
-  return together(plans);
-});
-
 /** All that is to be done to the edits, in the order it is done. */
 const planEdits = Effect.fnUntraced(function* (
   registry: AtomRegistry,
@@ -212,19 +187,27 @@ const planEdits = Effect.fnUntraced(function* (
   quality: ReadonlyMap<FileItem, number | undefined>,
   show: Show,
 ) {
-  const each = yield* planEach(registry, items, show("crop"));
-  if (!registry.get(wantedFinishAtom).matches) return each;
-  const matches = yield* planMatches(registry, items, quality, each, show);
-  return together([each, matches]);
+  const wanted = registry.get(wantedFinishAtom);
+  const plans: Plan[] = [];
+  const preset = registry
+    .get(presetListAtom)
+    .find(({ id }) => id === wanted.preset);
+  if (preset) {
+    plans.push({
+      changeOf: () => giving(preset, systemStamp),
+      missing: [],
+    });
+  }
+  if (wanted.crops) {
+    const crops = yield* findCrops(registry, items, show("crop"));
+    plans.push(planOf(items, crops, cropTo));
+  }
+  if (wanted.matches) {
+    const before = together(plans);
+    plans.push(yield* planMatches(registry, items, quality, before, show));
+  }
+  return together(plans);
 });
-
-/** Saves what was planned, as one version of each photo. */
-const save = (registry: AtomRegistry, items: readonly FileItem[], plan: Plan) =>
-  changeAll(
-    items,
-    (edits, key) => asOne(plan.changeOf(key), systemStamp)(edits),
-    registry,
-  );
 
 /** What came of it. */
 export interface Finished {
@@ -263,7 +246,11 @@ const finish = Effect.fnUntraced(function* (registry: AtomRegistry) {
       : { best: targets, quality: new Map<FileItem, number | undefined>() };
   const kept = wanted.keepsBest ? best : targets;
   const plan = yield* planEdits(registry, kept, quality, show);
-  const { failed } = yield* save(registry, kept, plan);
+  const { failed } = yield* changeAll(
+    kept,
+    (edits, key) => asOne(plan.changeOf(key), systemStamp)(edits),
+    registry,
+  );
   if (isSamePlace(registry.get(openPlaceAtom), place)) {
     registry.set(chooseFilesAtom, kept);
   }
@@ -287,38 +274,5 @@ export const finishAtom = keepAlive(
       Effect.ensuring(Effect.sync(() => registry.set(partProgressAtom, null))),
       Effect.provide(checkLayer),
     ),
-  ),
-);
-
-const nowhere = () => {};
-
-/**
- * Gives photos that just came their preset and their crop. The rest can only be
- * told once the shoot is over.
- */
-const finishNew = Effect.fnUntraced(function* (registry: AtomRegistry) {
-  const arrived = registry.get(arrivedAtom);
-  registry.set(arrivedAtom, []);
-  const place = registry.get(openPlaceAtom);
-  if (!registry.get(isWatchingAtom)) return;
-  const names = new Set(
-    arrived
-      .filter((one) => isSamePlace(one.place, place))
-      .flatMap((one) => one.names),
-  );
-  const all = yield* getResult(registry, galleryAtom(place), {
-    suspendOnWaiting: true,
-  });
-  const items = all.filter((item) => isPhoto(item) && names.has(item.name));
-  if (items.length === 0) return;
-  yield* save(registry, items, yield* planEach(registry, items, nowhere));
-});
-
-/** Does it whenever photos came, for as long as something mounts this. */
-export const finishNewAtom = editsRuntime.atom(({ registry }) =>
-  toStream(registry, arrivedAtom).pipe(
-    Stream.filter((arrived) => arrived.length > 0),
-    Stream.runForEach(() => finishNew(registry)),
-    Effect.provide(checkLayer),
   ),
 );

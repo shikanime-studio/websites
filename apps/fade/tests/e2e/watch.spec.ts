@@ -1,18 +1,21 @@
 import type { Page } from "@playwright/test";
 import type { FolderFile } from "../testings/folder";
 import { expect, test } from "@playwright/test";
-import { button, graph, listedPhoto } from "../testings/controls";
+import { button, listedPhoto, listedPhotos } from "../testings/controls";
 import {
-  choose,
   enter,
   enterLibrary,
   fixture,
   openDetails,
   openFolder,
   openOnPhone,
+  openPanel,
+  openPhoto,
+  photo,
+  press,
   saveIn,
   select,
-  versions,
+  slider,
 } from "../testings/folder";
 
 /** Photos that another program saves in the folder of a project that is open. */
@@ -25,12 +28,17 @@ const watchSwitch = (page: Page) =>
   page.getByRole("switch", { name: "Watch for new photos" });
 const news = (page: Page) => page.getByRole("status", { name: "New photos" });
 
-test("photos that are saved in the folder come in with the preset", async ({
+const valueOf = async (page: Page, name: string) =>
+  (await slider(page, name).getAttribute("aria-valuenow")) ?? "";
+
+test("photos that are saved in the folder come in, edited like the one before", async ({
   page,
 }) => {
   await openFolder(page, [street]);
-  await enterLibrary(page, "Finish a shoot");
-  await choose(page, "Preset", "Golden hour");
+  await enter(page, "Color");
+  await press(page, "Exposure", "ArrowRight", 5);
+  const exposure = await valueOf(page, "Exposure");
+  await enterLibrary(page, "Project");
   await watchSwitch(page).click();
   await expect(news(page)).toHaveText(
     "New photos in the folder come in by themselves.",
@@ -38,17 +46,32 @@ test("photos that are saved in the folder come in with the preset", async ({
   await saveIn(page, "shoot", named("a.jpg"));
   await expect(news(page)).toHaveText("1 new photo came in");
   await expect(listedPhoto(page, "a.jpg")).toBeVisible();
-  // Who doesn't look at the tools gets them too, and a list is no photo.
+
+  // It is the one on screen now. What is done to it goes on with the next.
+  await openPhoto(page, "a.jpg");
+  await enter(page, "Color");
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    exposure,
+  );
+  await press(page, "Contrast", "ArrowRight", 5);
+  const contrast = await valueOf(page, "Contrast");
   await saveIn(page, "shoot", named("list.txt"));
   await saveIn(page, "shoot", named("b.jpg"));
-  await expect(news(page)).toHaveText("2 new photos came in");
-
-  await select(page, "b.jpg");
-  await enter(page, "Color");
-  await expect(graph(page)).toContainText("Golden hour");
-  await expect(versions(page).first()).toContainText("Finish a shoot");
+  await expect(photo(page, "b.jpg")).toBeVisible();
+  await expect(slider(page, "Exposure")).toHaveAttribute(
+    "aria-valuenow",
+    exposure,
+  );
+  await expect(slider(page, "Contrast")).toHaveAttribute(
+    "aria-valuenow",
+    contrast,
+  );
   await select(page, street.name);
-  await expect(graph(page)).not.toContainText("Golden hour");
+  await expect(slider(page, "Contrast")).not.toHaveAttribute(
+    "aria-valuenow",
+    contrast,
+  );
 });
 
 test("what Fade exports there is no new photo, and nothing comes once it is off", async ({
@@ -57,19 +80,22 @@ test("what Fade exports there is no new photo, and nothing comes once it is off"
   await openFolder(page, [street]);
   await enterLibrary(page, "Finish a shoot");
   await page.getByRole("switch", { name: "Export at the end" }).click();
+  await openPanel(page, "Project");
   await watchSwitch(page).click();
+  await openPanel(page, "Finish a shoot");
   await button(page, "Finish 1 photo").click();
   await expect(page.getByRole("status", { name: "Shoot result" })).toHaveText(
     "Finished 1 of 1 photo",
     { timeout: 120_000 },
   );
+  await openPanel(page, "Project");
   await saveIn(page, "shoot", named("a.jpg"));
   await expect(news(page)).toHaveText("1 new photo came in");
   await watchSwitch(page).click();
   await expect(news(page)).toHaveText("");
   await saveIn(page, "shoot", named("b.jpg"));
   await page.waitForTimeout(3000);
-  await expect(button(page, "Finish 2 photos")).toBeVisible();
+  await expect(listedPhotos(page)).toHaveCount(2);
 });
 
 test.describe("on a phone", () => {
@@ -85,7 +111,7 @@ test.describe("on a phone", () => {
     await openFolder(page, [street]);
     await openOnPhone(page, "Library");
     await openDetails(page);
-    await page.getByRole("tab", { name: "Finish a shoot" }).tap();
+    await page.getByRole("tab", { name: "Project" }).tap();
     await expect(watchSwitch(page)).toBeDisabled();
     await button(page, /Not in this browser/).tap();
     await expect(

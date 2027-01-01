@@ -16,11 +16,13 @@ import { chosenAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
 
 /** A photo that was just taken goes in the project that is open, and on screen. */
 
-/** Files that came by themselves, until something is done to them. */
+/** Files that came by themselves, until they have the edits of the one before. */
 export interface Arrived {
   /** What they are in. Another one may be open by then. */
   readonly place: Place | null;
   readonly names: readonly string[];
+  /** The photo that came before them, or that was on screen at first. */
+  readonly after: string | null;
 }
 export const arrivedAtom = keepAlive(make<readonly Arrived[]>([]));
 
@@ -88,7 +90,9 @@ export const arrive = Effect.fnUntraced(function* <E, R>(
   last: Ref.Ref<string | null>,
   registry: AtomRegistry,
 ) {
-  const follows = isFollowing(yield* Ref.get(last), registry);
+  const before = yield* Ref.get(last);
+  const follows = isFollowing(before, registry);
+  const after = before ?? registry.get(selectedNameAtom);
   const names = yield* adding;
   const newest = names.at(-1);
   if (newest === undefined) return;
@@ -99,5 +103,5 @@ export const arrive = Effect.fnUntraced(function* <E, R>(
   if (shown !== null && follows) registry.set(selectedNameAtom, shown);
   yield* Ref.set(last, shown ?? newest);
   const place = registry.get(openPlaceAtom);
-  registry.update(arrivedAtom, (before) => [...before, { place, names }]);
+  registry.update(arrivedAtom, (all) => [...all, { place, names, after }]);
 });

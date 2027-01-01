@@ -8,7 +8,6 @@ import { sendEffectsAtom } from "../../lib/drive/drive-effects-atoms";
 import { editSessionAtom } from "../../lib/edits/edit-session";
 import { keepBesideAtom } from "../../lib/edits/sidecar-atoms";
 import { editTogetherAtom } from "../../lib/edits/together-atoms";
-import { finishNewAtom } from "../../lib/finish/finish-atoms";
 import { keepOldReleasesAtom } from "../../lib/projects/old-releases-atoms";
 import {
   makeCoverAtom,
@@ -16,6 +15,7 @@ import {
   rememberProjectAtom,
 } from "../../lib/projects/project-atoms";
 import { resumeWritingAtom } from "../../lib/ratings/writing-atoms";
+import { editLikeLastAtom } from "../../lib/watch/like-last-atoms";
 import { AskMemory } from "../ask/AskMemory";
 import { AssistantExport } from "../assistant/AssistantExport";
 import { BoxStopped } from "../attention/BoxStopped";
@@ -36,7 +36,7 @@ export function Background() {
   useAtomMount(assistantLinkAtom);
   useAtomMount(editSessionAtom);
   useAtomMount(editTogetherAtom);
-  useAtomMount(finishNewAtom);
+  useAtomMount(editLikeLastAtom);
   useAtomMount(keepBesideAtom);
   useAtomMount(syncBoxAtom);
   useAtomMount(sendWaitingAtom);

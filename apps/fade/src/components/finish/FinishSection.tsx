@@ -19,7 +19,6 @@ import { Needing } from "../attention/Needing";
 import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { FinishResult } from "./FinishResult";
 import { PresetSelector } from "./PresetSelector";
-import { WatchSwitch } from "./WatchSwitch";
 
 /** Does all that a shoot needs in one go, as far as it is switched on. */
 export function FinishSection() {
@@ -39,7 +38,6 @@ export function FinishSection() {
           <HowFar id={status} />
           <FinishResult />
         </div>
-        <WatchSwitch />
       </div>
     </CollapsibleSection>
   );

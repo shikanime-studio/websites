@@ -707,9 +707,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "The folder can't be watched. It may have been moved, or its disk is not connected.",
     "watch.stopped": "New photos can't be taken in now. Fade keeps trying.",
     "watch.cant": "New photos in a folder are not noticed here.",
-    "watch.none": "No folder",
-    "watch.noFolder": "These photos are not in a folder of this computer.",
-    "watch.toFolder": "Make a project of a folder, or connect a camera.",
     "finish.best": "Keep only the best",
     "finish.preset": "Preset",
     "finish.noPreset": "None",
@@ -2260,11 +2257,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Les nouvelles photos ne peuvent pas arriver pour l'instant. Fade continue d'essayer.",
     "watch.cant":
       "Les nouvelles photos d'un dossier ne sont pas remarquées ici.",
-    "watch.none": "Pas de dossier",
-    "watch.noFolder":
-      "Ces photos ne sont pas dans un dossier de cet ordinateur.",
-    "watch.toFolder":
-      "Créez un projet à partir d'un dossier, ou connectez un appareil photo.",
     "finish.best": "Garder seulement les meilleures",
     "finish.preset": "Préréglage",
     "finish.noPreset": "Aucun",
@@ -3803,10 +3795,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "フォルダーを確認できません。移動されたか、ディスクが接続されていない可能性があります。",
     "watch.stopped": "今は新しい写真を取り込めません。自動でやり直します。",
     "watch.cant": "ここでは、フォルダーの新しい写真に気づけません。",
-    "watch.none": "フォルダーなし",
-    "watch.noFolder": "これらの写真は、このパソコンのフォルダーにありません。",
-    "watch.toFolder":
-      "フォルダーからプロジェクトを作るか、カメラを接続してください。",
     "finish.best": "ベストだけを残す",
     "finish.preset": "プリセット",
     "finish.noPreset": "なし",

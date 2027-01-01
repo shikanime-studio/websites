@@ -905,8 +905,9 @@ folders of the open project:
    program may still write in it.
 4. It goes in the project, and on screen, as a photo of a camera on a cable does.
    Both tell `arrivedAtom`.
-5. `finishNewAtom` gives what arrived its preset and crop, one batch after the
-   other.
+5. `like-last-atoms.ts` gives it the edits of the photo that came before, as
+   pasting does. The first one gets those of the photo on screen. A photo that
+   has edits already is left alone.
 
 A folder that can't be read is tried again every `PAGE_POLICY.round.waiting`, and
 what came meanwhile is still new.

@@ -194,8 +194,9 @@ test("a shoot that is finished in one go", async ({ page }) => {
 
 test("new photos that come in by themselves", async ({ page }) => {
   await openFolder(page, [fixture("_DSC0385.JPG")]);
-  await enterLibrary(page, "Finish a shoot");
-  await choose(page, "Preset", "Golden hour");
+  await enter(page, "Color");
+  await press(page, "Temperature", "ArrowRight", 20);
+  await enterLibrary(page, "Project");
   await page.getByRole("switch", { name: "Watch for new photos" }).click();
   const came = page.getByRole("status", { name: "New photos" });
   await expect(came).toContainText("by themselves");
@@ -203,10 +204,9 @@ test("new photos that come in by themselves", async ({ page }) => {
     await saveIn(page, "shoot", fixture(name));
     await expect(came).toContainText(`${index + 1} new`);
   }
-  // The small pictures are drawn again with the preset.
+  // The small pictures are drawn again with the edits.
   await page.waitForTimeout(8000);
   await rest(page);
-  await came.scrollIntoViewIfNeeded();
   await shoot(Guide, page, "watch");
 });
 
