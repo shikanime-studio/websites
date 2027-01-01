@@ -1,3 +1,5 @@
+import type { ColorEffect } from "../photo-effect";
+import { Record } from "effect";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { brightness } from "../sealed/shader";
@@ -40,3 +42,21 @@ export const toolsOn = (picture: readonly d.v3f[]) => ({
   pictures: {},
   brightness,
 });
+
+type Numbers = readonly [number, number, number];
+
+/** What an effect of colors makes of one. What is not set has its default. */
+export function applyColor<Name extends string>(
+  { sliders, color }: ColorEffect<Name>,
+  set: Readonly<Record<string, number>>,
+  [red, green, blue]: Numbers,
+  place = d.vec2f(0.5),
+): [number, number, number] {
+  const values = Record.map(
+    sliders,
+    ({ default: initial }, name) => set[name] ?? initial,
+  );
+  const colorAt = color({ sliders: values, brightness });
+  const { x, y, z } = colorAt(d.vec3f(red, green, blue), place);
+  return [x, y, z];
+}

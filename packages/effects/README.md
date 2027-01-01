@@ -89,6 +89,34 @@ export default PhotoEffect.make({
   needs 3 drawings at once at most, as each is as large as the photo.
   Fade says which of these is broken.
 
+## Only colors
+
+An effect that makes each color from that color alone says so with `makeColor`:
+
+```ts
+import { PhotoEffect, Slider, std } from "fade";
+
+export default PhotoEffect.makeColor({
+  // …
+  color:
+    ({ sliders, brightness }) =>
+    (color, place) => {
+      "use gpu";
+      return std.mix(color, std.saturate(color), sliders.amount);
+    },
+});
+```
+
+- `place` is where the color is in the crop, from 0 to 1 on both sides.
+- It has no `reach`, no passes and no pictures.
+- Those that come with Fade are drawn together with all others like them, in one
+  go. One that someone added is drawn by itself for now.
+- `Color` has what is often done with one: its hue turned, or a tint.
+
+A slider can have a `track`, which is the colors that it leads to. `controls`
+can name a wheel that sets a hue and its strength at once, and with `apart` each
+slider can be an edit of its own.
+
 ## Pictures
 
 An effect can draw with up to 4 pictures, such as paper or a light leak:

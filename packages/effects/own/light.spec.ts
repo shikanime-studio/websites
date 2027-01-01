@@ -1,11 +1,12 @@
+import { anyColor, anyLevel } from "@shikanime-studio/images/testings/plugin";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { anyColor, anyLevel, applyPlugin } from "../../testings/plugin";
-import { light } from "./light";
+import { applyColor } from "../src/testings/drawing";
+import light from "./light";
 
 const gray = (level: number) => [level, level, level] as const;
 const run = (params: Record<string, number>, level: number) =>
-  applyPlugin(light, params, gray(level))[0];
+  applyColor(light, params, gray(level))[0];
 const amount = fc.double({ min: -1, max: 1, noNaN: true });
 
 describe("light", () => {
@@ -13,9 +14,9 @@ describe("light", () => {
     const stops = fc.double({ min: -2, max: 2, noNaN: true });
     await fc.assert(
       fc.property(anyColor, stops, stops, (color, a, b) => {
-        const once = applyPlugin(light, { exposure: a + b }, color);
-        const first = applyPlugin(light, { exposure: a }, color);
-        applyPlugin(light, { exposure: b }, first).forEach((value, i) => {
+        const once = applyColor(light, { exposure: a + b }, color);
+        const first = applyColor(light, { exposure: a }, color);
+        applyColor(light, { exposure: b }, first).forEach((value, i) => {
           expect(value).toBeCloseTo(once[i]!, 4);
         });
       }),
@@ -30,7 +31,7 @@ describe("light", () => {
           run({ exposure: high }, level),
         );
         const all = { exposure: a, contrast: b, highlights: a, blacks: b };
-        const [r, g, blue] = applyPlugin(light, all, gray(level));
+        const [r, g, blue] = applyColor(light, all, gray(level));
         expect(r).toBeCloseTo(g, 5);
         expect(blue).toBeCloseTo(g, 5);
       }),

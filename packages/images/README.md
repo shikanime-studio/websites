@@ -228,7 +228,8 @@ An effect can also come as data (`AddedEffect`): its sliders, and a shader as
 text. [`packages/effects`](../effects/README.md) makes those. Pass them as `added`
 beside `plugins`, with a frame or an export. Nothing in them is trusted:
 
-- Noise reduction, sharpening and grain are such effects too, and come with Fade
+- Light, color, the wheels, color tone, channels, vignette, whiten, noise
+  reduction, sharpening and grain are such effects too, and come with Fade
   (`plugins/made.ts`).
 - `AddedEffectSchema` checks them wherever they come in.
 - The shader is given what `effect-layout.ts` lists, in one bind group: the photo
