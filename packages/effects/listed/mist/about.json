@@ -7,6 +7,11 @@
     "fr": "Une brume posée au sol, comme d'une machine à fumée, dans la lumière de la photo.",
     "ja": "スモークマシンのように、写真の光になじむ霧を足元に広げます。"
   },
+  "guide": {
+    "en": "Raise Strength, then set Height to where the fog should end.\nClouds makes it uneven, and Cloud size says how large the clouds are. Brightness sets it apart from the ground.\nOther places moves the clouds. To keep someone in front of the fog, give the step a mask of the backdrop.",
+    "fr": "Montez Strength, puis réglez Height là où la brume doit s'arrêter.\nClouds la rend irrégulière, et Cloud size dit la taille des nuages. Brightness la détache du sol.\nOther places déplace les nuages. Pour garder quelqu'un devant la brume, donnez à l'étape un masque de l'arrière-plan.",
+    "ja": "Strength を上げ、Height で霧の高さを決めます。\nClouds は濃淡をつけ、Cloud size はかたまりの大きさを決めます。Brightness で地面から浮き立たせます。\nOther places で霧の形を変えます。人を霧の手前に残すには、ステップに背景のマスクを付けます。"
+  },
   "shown": {
     "strength": 0.9,
     "height": 0.8

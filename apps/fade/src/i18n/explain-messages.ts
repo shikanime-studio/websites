@@ -1,40 +1,13 @@
 /**
- * What each tool is for, by its id, for who doesn't know it from elsewhere. The
- * first line says what it does, and the next one how to go about it.
+ * What each module that Fade comes with is for, by its id, for its page in
+ * Modules. The first line says what it does, and the next one how to go about
+ * it. Its page in the guide tells more.
  */
 export const explainMessages = {
   en: {
     explain: "About {name}",
-    "explain.filter":
-      "Shows only some of the photos, in the order that you like.\nCheck the photos to find those that are blurry, where someone has their eyes closed, or that look much alike. Nothing is deleted.",
-    "explain.project":
-      "A project is the photos of one shoot, together with their edits.\nYour pictures are never changed: only the stars and flags you give go into your files. Fade writes a new file when you export.",
-    "explain.drive":
-      "Keeps the project's photos and edits in your drive, so that you find them on your other devices.",
     "explain.crop":
       "Keeps a part of the photo, and turns or straightens it.\nWhat you cut off is only hidden. Crop again to bring it back.\nFraming crops to the people in the photo, or in all that are chosen.",
-    "explain.heal":
-      "Covers what should not be there with a piece of the same photo: a spot, dust, or a whole object.\nHeal blends the piece in, Copy takes it as it is, and Remove takes away what you paint over.\nWhere people show, it can also find blemishes on skin and lint on clothes.",
-    "explain.reshape":
-      "Pushes a shape in or out, or makes it larger or smaller, like clay.\nMany small pushes with a large ring look more natural than a long one with a small ring.",
-    "explain.step":
-      "A step is one layer of the edit. Here you say how strongly it shows, and in which part of the photo.\nTurn down the opacity when an effect is right but too strong.",
-    "explain.presets":
-      "Sets many sliders at once.\nRest the mouse on one to see it on the photo, or press it to keep it. Another one takes its place, and what you changed by hand stays.",
-    "explain.ownEffects":
-      "Effects that you write yourself in TypeScript, with sliders of their own.\nOpen an example to see how one is made.",
-    "explain.steps":
-      "The edit as a row of steps, from the photo on the left to the result on the right. The tools change only the step that you choose.\nAdd a step with a mask to change one part of the photo. A split makes two versions side by side and blends them.\nTo move a step, hold it for a moment and drag it.",
-    "explain.versions":
-      "Fade keeps every change. Press a version to go back to it. Nothing is lost.\nPin the ones that matter, and write a note on them.\nA fork starts a second edit from a version, so that you can try another idea and keep the first.",
-    "explain.histogram":
-      "Shows how much of the photo is dark or bright. Dark is on the left, bright on the right.\nA pile at either end means lost detail.",
-    "explain.waveform":
-      "Shows the brightness at each place, from left to right in the photo.\nWhat touches the top has lost its detail to white, and what touches the bottom to black.",
-    "explain.parade":
-      "Shows how much red, green and blue there is at each place, from left to right in the photo.\nWhites and grays should be as high in all three. If one is higher, the photo has a tint.",
-    "explain.vectorscope":
-      "Shows which colors there are. Gray is in the middle, and strong colors are far out.\nSkin lies along the line, whoever it is.",
     "explain.light":
       "How bright the photo is, and its dark and bright parts apart.\nSet Exposure first. Then bring back a pale sky with Highlights, and dark corners with Shadows.",
     "explain.color":
@@ -87,36 +60,8 @@ export const explainMessages = {
   },
   fr: {
     explain: "À propos : {name}",
-    "explain.filter":
-      "Ne montre qu'une partie des photos, dans l'ordre qui vous plaît.\nVérifiez les photos pour trouver celles qui sont floues, celles où quelqu'un a les yeux fermés et celles qui se ressemblent beaucoup. Rien n'est supprimé.",
-    "explain.project":
-      "Un projet réunit les photos d'une séance et leurs retouches.\nVos images ne sont jamais modifiées : seules les étoiles et les marques que vous donnez vont dans vos fichiers. Fade écrit un nouveau fichier quand vous exportez.",
-    "explain.drive":
-      "Garde les photos et les retouches du projet dans votre espace de stockage, pour les retrouver sur vos autres appareils.",
     "explain.crop":
       "Garde une partie de la photo, la tourne ou la redresse.\nCe que vous coupez est seulement caché. Recadrez à nouveau pour le retrouver.\nLe cadrage suit les personnes de la photo, ou de toutes celles choisies.",
-    "explain.heal":
-      "Couvre ce qui gêne avec un morceau de la même photo : une tache, une poussière ou un objet entier.\nCorriger fond le morceau dans l'image, Copier le prend tel quel, et Effacer enlève ce que vous peignez.\nS'il y a des personnes, il cherche aussi les imperfections de la peau et les peluches des vêtements.",
-    "explain.reshape":
-      "Pousse une forme vers l'intérieur ou l'extérieur, l'agrandit ou la réduit, comme de l'argile.\nPlusieurs petites poussées avec un grand cercle sont plus naturelles qu'une longue avec un petit.",
-    "explain.step":
-      "Une étape est une couche de la retouche. Ici, vous dites avec quelle force elle se voit, et dans quelle partie de la photo.\nBaissez l'opacité quand un effet est juste, mais trop fort.",
-    "explain.presets":
-      "Règle plusieurs curseurs d'un coup.\nLaissez la souris sur l'un d'eux pour le voir sur la photo, ou appuyez pour le garder. Un autre prend sa place, et vos propres réglages restent.",
-    "explain.ownEffects":
-      "Des effets que vous écrivez vous-même en TypeScript, avec leurs propres curseurs.\nOuvrez un exemple pour voir comment c'est fait.",
-    "explain.steps":
-      "La retouche en une suite d'étapes, de la photo à gauche au résultat à droite. Les outils ne changent que l'étape choisie.\nAjoutez une étape avec un masque pour changer une partie de la photo. Une division fait deux versions côte à côte et les fusionne.\nPour déplacer une étape, maintenez-la un instant, puis faites-la glisser.",
-    "explain.versions":
-      "Fade garde chaque changement. Appuyez sur une version pour y revenir. Rien n'est perdu.\nÉpinglez celles qui comptent et ajoutez-y une note.\nVariante commence une seconde retouche à partir d'une version, pour essayer une autre idée en gardant la première.",
-    "explain.histogram":
-      "Montre la part sombre et la part claire de la photo. Le sombre est à gauche, le clair à droite.\nUn amas à un bout signale des détails perdus.",
-    "explain.waveform":
-      "Montre la luminosité à chaque endroit, de gauche à droite dans la photo.\nCe qui touche le haut n'est plus que du blanc, et ce qui touche le bas n'est plus que du noir.",
-    "explain.parade":
-      "Montre le rouge, le vert et le bleu à chaque endroit, de gauche à droite dans la photo.\nLes blancs et les gris doivent être à la même hauteur dans les trois. Si l'une est plus haute, la photo a une dominante.",
-    "explain.vectorscope":
-      "Montre quelles couleurs sont là. Le gris est au milieu, les couleurs vives sont loin du centre.\nLa peau suit la ligne, quelle que soit la personne.",
     "explain.light":
       "La luminosité de la photo, avec ses parties sombres et claires à part.\nCommencez par l'exposition. Rattrapez ensuite un ciel pâle avec les hautes lumières, et des coins sombres avec les ombres.",
     "explain.color":
@@ -169,36 +114,8 @@ export const explainMessages = {
   },
   ja: {
     explain: "{name}について",
-    "explain.filter":
-      "一部の写真だけを、好きな順番で表示します。\n写真を調べると、ぼけた写真、目を閉じている写真、よく似た写真が見つかります。何も削除されません。",
-    "explain.project":
-      "プロジェクトは、ひとつの撮影の写真とその編集をまとめたものです。\n画像そのものは変更されません。ファイルに書き込まれるのは、付けた星と印だけです。書き出すと新しいファイルができます。",
-    "explain.drive":
-      "プロジェクトの写真と編集をドライブに保存し、ほかの端末でも使えるようにします。",
     "explain.crop":
       "写真の一部を残し、回転や傾きの補正もできます。\n切り取った部分は隠れているだけです。もう一度切り抜けば元に戻せます。\nフレーミングを選ぶと、写真や選んだ写真全部を人物に合わせて切り抜きます。",
-    "explain.heal":
-      "しみ、ほこり、不要な物を、同じ写真の別の部分で覆います。\n「修正」は周りになじませ、「コピー」はそのまま写し、「消去」は塗った物を取り除きます。\n人物がいる写真では、肌の気になる点や服のほこりも探せます。",
-    "explain.reshape":
-      "粘土のように、形を押したり、大きくしたり、小さくしたりします。\n小さな円で長く動かすより、大きな円で少しずつ何度も押すほうが自然です。",
-    "explain.step":
-      "ステップは編集の 1 つの層です。ここでは、その強さと、写真のどこに効くかを決めます。\n効果はよいのに強すぎるときは、不透明度を下げてください。",
-    "explain.presets":
-      "多くのスライダーを一度に設定します。\nマウスを重ねると写真で試せて、押すと適用されます。別のものを選ぶと入れ替わり、自分で変えた設定はそのまま残ります。",
-    "explain.ownEffects":
-      "TypeScript で自分で書く効果です。専用のスライダーも付けられます。\n例を開くと、作り方がわかります。",
-    "explain.steps":
-      "左の写真から右の仕上がりまで、編集をステップの並びで表します。ツールは、選んだステップだけを変えます。\n写真の一部だけを変えるには、マスク付きのステップを追加します。分岐は 2 つの編集を並べて合成します。\nステップを動かすには、少し押したままにしてからドラッグします。",
-    "explain.versions":
-      "すべての変更が残ります。バージョンを押すと、その時点に戻ります。何も失われません。\n大切なバージョンはピン留めして、メモを付けられます。\n「バリエーション」を使うと、あるバージョンから別の編集を始められます。最初の編集はそのまま残ります。",
-    "explain.histogram":
-      "写真に暗い部分と明るい部分がどれだけあるかを示します。左が暗く、右が明るい部分です。\n端に山が寄っていると、細部が失われています。",
-    "explain.waveform":
-      "写真の左から右へ、場所ごとの明るさを示します。\n上端に届いた部分は白く飛び、下端に届いた部分は黒くつぶれています。",
-    "explain.parade":
-      "写真の左から右へ、赤、緑、青の量を場所ごとに示します。\n白やグレーは 3 つとも同じ高さになります。1 つだけ高いときは、その色に偏っています。",
-    "explain.vectorscope":
-      "どんな色があるかを示します。中心がグレーで、外側ほど鮮やかです。\n肌の色は、誰でも線の上に並びます。",
     "explain.light":
       "写真全体の明るさと、暗い部分や明るい部分を別々に調整します。\nまず露出を決めます。白くなった空はハイライトで、暗い隅はシャドウで戻せます。",
     "explain.color":

@@ -17,6 +17,7 @@ they came for.
 | describes a picture that is there    | "A large photo with the tools beside it"     |
 | teaches a gesture                    | "Drag over the photo to paint"               |
 | fills an empty list                  | "Check back later", under "No events"        |
+| says what a control shows            | "Synced", under a switch that is on          |
 
 ## Keep
 
@@ -33,4 +34,8 @@ they came for.
   place first.
 - What a tool is for goes behind its [“?”](../components/explain.md), and how to
   do things goes in the guide of the app.
+- A switch, a checkbox or a chosen button says its own state. Under it goes only
+  what it can't show: that something is on its way, or why it stopped. That line
+  has its place from the start, so that nothing moves.
+- For on and off, take a switch, not a button with the state beside it.
 - One sentence is enough. Cut the one that says what the other said.

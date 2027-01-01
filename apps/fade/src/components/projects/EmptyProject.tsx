@@ -6,7 +6,7 @@ import { CloudOff, ImageOff } from "lucide-react";
 import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
 import { useWords } from "../../i18n/messages";
 import { boxStateAtom } from "../../lib/box/box-atoms";
-import { boxStatus } from "../../lib/box/box-message";
+import { problemOf } from "../../lib/box/box-message";
 import { cameraAtom } from "../../lib/camera/camera-atoms";
 import { BoxHelp } from "../box/BoxHelp";
 import { CameraConnection } from "../camera/CameraConnection";
@@ -23,7 +23,7 @@ export function EmptyProject({ project }: { project: Project }) {
   if (isEmpty && project.sync === "on" && !box.isSynced) {
     return box.stopped ? (
       <EmptyState
-        title={boxStatus(box, t)}
+        title={t(problemOf(box.stopped))}
         icon={<CloudOff className="h-16 w-16 opacity-30" />}
         actions={<BoxHelp state={box} />}
       />

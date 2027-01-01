@@ -55,9 +55,34 @@ describe("listedPlugins", () => {
   });
 });
 
+/** What a guide in each language says of an effect, and the names in it. */
+const labelsOf = ({ source }: ListedEffect): readonly string[] =>
+  Object.values(
+    Schema.decodeUnknownSync(EffectDeclarationSchema)(
+      compile(source).declaration,
+    ).sliders,
+  ).map(({ label }) => label);
+
+describe("the guides of listedPlugins", () => {
+  it.each(listedPlugins)("$id has one in every language", ({ guide }) => {
+    expect(Object.keys(guide ?? {}).sort()).toEqual(["en", "fr", "ja"]);
+  });
+
+  it.each(listedEffects)("that of $id tells of all its sliders", (listed) => {
+    const labels = labelsOf(listed);
+    for (const guide of Object.values(listed.guide ?? {})) {
+      expect(labels.filter((label) => !guide.includes(label))).toEqual([]);
+    }
+  });
+});
+
 describe("listPlugins", () => {
   const id = fc.stringMatching(/^[a-z][a-zA-Z0-9]{0,8}$/);
   const line = fc.string({ minLength: 1, maxLength: 60 });
+  const paragraphs = fc
+    .array(line, { minLength: 1, maxLength: 3 })
+    .map((lines) => lines.join("\n").trim())
+    .filter((text) => text.length > 0);
   const number = fc.double({ noNaN: true, noDefaultInfinity: true });
   const about: fc.Arbitrary<About> = fc.record(
     {
@@ -65,6 +90,10 @@ describe("listPlugins", () => {
       tags: fc.shuffledSubarray([...LookTags], { minLength: 1 }),
       about: fc.record(
         { en: line, fr: line, ja: line },
+        { requiredKeys: ["en"] },
+      ),
+      guide: fc.record(
+        { en: paragraphs, fr: paragraphs, ja: paragraphs },
         { requiredKeys: ["en"] },
       ),
       shown: fc.dictionary(id, number),

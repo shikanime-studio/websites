@@ -7,6 +7,11 @@
     "fr": "Des aplats, peu de nuances et des traits sombres, comme dans un dessin animé japonais.",
     "ja": "アニメの作画のように、平らな色、少ない階調、濃い輪郭線にします。"
   },
+  "guide": {
+    "en": "Raise Strength until the photo looks drawn.\nFlatness wipes away small details, and Shades says how many tones are left. Lines draws the edges darker, and Color makes the colors stronger.\nIt suits clear light and a calm backdrop best.",
+    "fr": "Montez Strength jusqu'à ce que la photo paraisse dessinée.\nFlatness efface les petits détails, et Shades dit combien de tons restent. Lines assombrit les contours, et Color renforce les couleurs.\nUne lumière nette et un fond calme lui vont le mieux.",
+    "ja": "写真が絵に見えるまで Strength を上げます。\nFlatness は細かい部分を消し、Shades は残す階調の数を決めます。Lines は輪郭を濃くし、Color は色を強めます。\nはっきりした光と、落ち着いた背景に向いています。"
+  },
   "shown": {
     "strength": 1,
     "lines": 0.8

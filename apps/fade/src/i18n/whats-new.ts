@@ -44,6 +44,7 @@ import keptModules from "../../whats-new/images/kept-modules.webp";
 import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
+import moduleGuide from "../../whats-new/images/module-guide.webp";
 import onePage from "../../whats-new/images/one-page.webp";
 import overlays from "../../whats-new/images/overlays.webp";
 import panelWarning from "../../whats-new/images/panel-warning.webp";
@@ -81,6 +82,31 @@ export const changes: readonly Change[] = [
       ja: {
         title: "写真の色をドラッグして調整",
         text: "写真の上の的のアイコンを押し、変えたい色を押したままドラッグします。上で強く、下で弱くなります。トーン、色相、彩度、明るさ、カラーホイールのどれを変えるかを選べます。カーソルに変更前と現在の色が表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    picture: {
+      src: moduleGuide,
+      alt: {
+        en: "The guide open at the page of the curve, with the list of all tools beside it.",
+        fr: "Le guide ouvert à la page de la courbe, avec la liste de tous les outils à côté.",
+        ja: "ガイドのカーブのページ。横にすべてのツールの一覧があります。",
+      },
+    },
+    words: {
+      en: {
+        title: "A guide for every tool and module",
+        text: "Press the ? beside a tool, a panel or a module, and its page opens. It says what each setting does. Modules that other people made have one too, in the words of who made them.",
+      },
+      fr: {
+        title: "Un guide pour chaque outil et chaque module",
+        text: "Appuyez sur le ? à côté d'un outil, d'un panneau ou d'un module, et sa page s'ouvre. Elle dit ce que fait chaque réglage. Les modules faits par d'autres ont aussi la leur, avec les mots de leur auteur.",
+      },
+      ja: {
+        title: "すべてのツールとモジュールにガイド",
+        text: "ツール、パネル、モジュールの横の「？」を押すと、説明のページが開きます。設定ごとの働きが分かります。ほかの人が作ったモジュールにも、作者の説明が付いたページがあります。",
       },
     },
   },

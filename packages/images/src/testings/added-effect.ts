@@ -56,7 +56,8 @@ export const anyDeclaration = fc
   .chain((sliders) =>
     fc.record(
       {
-        ...{ id: anyName, label: words, icon: words, hint: words },
+        ...{ id: anyName, label: words, icon: words },
+        ...{ hint: words, guide: words },
         workspace: fc.constantFrom("color" as const, "effects" as const),
         stage: fc.constantFrom(...Stages),
         sliders: fc.constant(sliders),

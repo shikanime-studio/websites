@@ -2,7 +2,6 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { plugins } from "../plugins/plugins";
 import {
-  explainedBy,
   Homes,
   JoinedTools,
   joinedWith,
@@ -44,16 +43,6 @@ describe("toolOfModule", () => {
         expect(toolOfModule(id)).toBe(tool?.id ?? id);
       }),
     );
-  });
-});
-
-describe("explainedBy", () => {
-  it("leaves out what is folded, and never explains nothing", () => {
-    for (const { id, parts, folded = [] } of JoinedTools) {
-      const explained = explainedBy(id);
-      expect(explained.length).toBeGreaterThan(0);
-      expect(new Set([...explained, ...folded])).toEqual(new Set(parts));
-    }
   });
 });
 

@@ -96,8 +96,11 @@ test("a project is shared, edited by two people, and ended", async ({
     await openShare(owner.page);
     await inviteFirst(owner.page, email.toUpperCase());
     await expect(
-      share(owner.page).getByText("Everything is synced"),
-    ).toBeVisible(slow);
+      share(owner.page).getByRole("switch", { name: "Sync with Boites" }),
+    ).toBeChecked(slow);
+    await expect(
+      share(owner.page).getByRole("status", { name: "Sync progress" }),
+    ).toBeEmpty(slow);
   });
 
   await test.step("the guest joins, and edits the photo", async () => {
