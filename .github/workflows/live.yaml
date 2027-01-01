@@ -8,10 +8,10 @@ jobs:
     environment:
       name: trusted
       deployment: false
-    if: ${{ needs.status.outputs.passed == 'true' }}
     name: Round
-    needs:
-      - status
+    permissions:
+      checks: read
+      contents: read
     runs-on: ubuntu-slim
     steps:
       - id: createGithubAppToken
@@ -21,24 +21,12 @@ jobs:
           permission-contents: write
           permission-workflows: write
           private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
-      - uses: shikanime-labs/actions/promote@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
+      - uses: shikanime-labs/actions/promote@bd402c3052b7cf5ebee8f8f8c37cad64bb8fde2e # v12.0.0
         with:
+          checks: Promote
           github-token: ${{ steps.createGithubAppToken.outputs.token }}
-          minutes-between:
-            ${{ github.event_name == 'workflow_dispatch' && '0' ||
-            '120' }}
-  status:
-    name: Status
-    outputs:
-      passed: ${{ steps.status.outputs.passed }}
-    permissions:
-      checks: read
-    runs-on: ubuntu-slim
-    steps:
-      - id: status
-        uses: shikanime-labs/actions/status@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
-        with:
-          names: Promote
+          interval: 2h
+          now: ${{ github.event_name == 'workflow_dispatch' }}
 name: Live
 "on":
   schedule:
