@@ -66,10 +66,13 @@ export interface OpenPhoto {
    * Draw each drawing in turn. When they come faster than frames, only the
    * newest is drawn, and those before it are skipped. Losing the GPU costs a
    * moment. A drawing that fails even so does not end the stream: the next one
-   * may well be drawn.
+   * may well be drawn. `onDrawn` is told when one is done with, either way.
    */
   readonly frames: <E, R>(
     drawings: Stream.Stream<Drawing, E, R>,
+    options?: {
+      readonly onDrawn?: (drawing: Drawing) => Effect.Effect<void>;
+    },
   ) => Stream.Stream<
     Result.Result<Frame, DrawError | EffectTooSlow | WorkerGone>,
     E,
@@ -149,14 +152,17 @@ const openPhoto = (client: Client) =>
       setPeople: (found) => client.people({ photo, found }),
       export: (overlays, options) =>
         client.export({ photo, overlays, options }),
-      frames: (drawings) =>
+      frames: (drawings, { onDrawn = () => Effect.void } = {}) =>
         drawings.pipe(
           Stream.buffer({ capacity: 1, strategy: "sliding" }),
           Stream.mapEffect((drawing) =>
             inTime(
               drawing,
               render(drawing).pipe(Effect.retry(AfterGpuLoss)),
-            ).pipe(Effect.result),
+            ).pipe(
+              Effect.result,
+              Effect.tap(() => onDrawn(drawing)),
+            ),
           ),
         ),
     } satisfies OpenPhoto;

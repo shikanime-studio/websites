@@ -6,11 +6,11 @@ import type { Unavailable } from "@shikanime-studio/vfs";
 import type { SQL } from "drizzle-orm";
 import type { Effect } from "effect";
 import type { Stores } from "./stores";
+import { Database } from "@shikanime-studio/platform";
 import { usualDetails } from "@shikanime-studio/transfert-sdk/details";
 import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { hashPassword } from "better-auth/crypto";
 import { and, asc, desc, eq, gt, inArray, isNull, sql, sum } from "drizzle-orm";
-import { Array as Arr } from "effect";
 import {
   receivedTransfers,
   transferFiles,
@@ -122,9 +122,6 @@ const detailsRow = async ({ title, message, password }: Details) => ({
   passwordHash: password === null ? null : await hashPassword(password),
 });
 
-/** D1 takes 100 values in a statement, and a row has six. */
-const RowsAtOnce = 16;
-
 const insertFiles = (db: Db, id: string, files: readonly Named[]) => {
   const rows = files.map(({ filename, size, revision }, position) => ({
     transferId: id,
@@ -133,7 +130,7 @@ const insertFiles = (db: Db, id: string, files: readonly Named[]) => {
     sizeBytes: size,
     ...placeOf(id, position, revision),
   }));
-  return Arr.chunksOf(rows, RowsAtOnce).map((some) =>
+  return Database.rowsFor(transferFiles, rows).map((some) =>
     db.insert(transferFiles).values(some),
   );
 };
@@ -249,8 +246,7 @@ async function arrivedOf(
   { bucket }: Stores,
   { transfer, files }: OpenedTransfer,
 ): Promise<number[]> {
-  const { objects } = await bucket.list({ prefix: `${transfer.id}/` });
-  const there = new Set(objects.map(({ key }) => key));
+  const there = await bucket.keysOf(transfer.id);
   return files
     .filter(({ objectKey }) => there.has(objectKey))
     .map(({ position }) => position);

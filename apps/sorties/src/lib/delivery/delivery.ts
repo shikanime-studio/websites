@@ -1,6 +1,7 @@
 import type { SentFile } from "@shikanime-studio/transfert-sdk/transfer";
 import type { Delivery } from "../types";
 import type { DeliveredFile } from "./transfert";
+import { Database } from "@shikanime-studio/platform";
 import {
   NotAllowed,
   NotConnected,
@@ -10,7 +11,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import * as schema from "../../schema";
 import { TRANSFERT_SITE } from "../config";
-import { added, Database, standingOf } from "../database";
+import { added, standingOf } from "../database";
 import { sortieBy } from "../sortie/find";
 import { permissionOf } from "./rights";
 import { tellOthers } from "./tell";
@@ -30,7 +31,7 @@ const permitted = Effect.fnUntraced(function* (userId: string) {
 
 /** A delivery, for who sent it. Nobody else can change it. */
 const mine = Effect.fnUntraced(function* (userId: string, id: string) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const [delivery] = yield* Effect.promise(() =>
     db
       .select()
@@ -50,7 +51,7 @@ export const listDeliveries = Effect.fnUntraced(function* (
   userId: string,
   token: string,
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const sortie = yield* sortieBy(token);
   const standing = yield* Effect.promise(() => standingOf(db, sortie, userId));
   if (!standing) return yield* new NotAllowed();
@@ -98,7 +99,7 @@ export const startDelivery = Effect.fnUntraced(function* (
   /** The same one twice makes one delivery, and goes on with it. */
   transfer?: string,
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const transfert = yield* Transfert;
   const sortie = yield* sortieBy(token);
   const standing = yield* Effect.promise(() => standingOf(db, sortie, userId));
@@ -159,7 +160,7 @@ export const finishDelivery = Effect.fnUntraced(function* (
   userId: string,
   id: string,
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const { sortieId } = yield* mine(userId, id);
   const now = new Date(yield* Clock.currentTimeMillis);
   const finished = yield* Effect.promise(() =>
@@ -183,7 +184,7 @@ export const removeDelivery = Effect.fnUntraced(function* (
   userId: string,
   id: string,
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const transfert = yield* Transfert;
   const { transferId, expiresAt } = yield* mine(userId, id);
   const now = yield* Clock.currentTimeMillis;

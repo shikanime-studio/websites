@@ -11,12 +11,14 @@ export function RoleSelector({
   label,
   role,
   isDisabled = false,
+  isLoading = false,
   isLabelHidden = false,
   onChange,
 }: {
   label: string;
   role: GivenRole;
   isDisabled?: boolean;
+  isLoading?: boolean;
   isLabelHidden?: boolean;
   onChange: (role: GivenRole) => void;
 }) {
@@ -26,6 +28,7 @@ export function RoleSelector({
       label={label}
       isLabelHidden={isLabelHidden}
       isDisabled={isDisabled}
+      isLoading={isLoading}
       options={GivenRoleSchema.literals.map((value) => ({
         value,
         label: t(`sharing.${value}`),

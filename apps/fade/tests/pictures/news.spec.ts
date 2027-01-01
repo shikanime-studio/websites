@@ -12,22 +12,26 @@ import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
 import { buildArw } from "@shikanime-studio/images/testings/arw";
 import { giveModel } from "../testings/browser-model";
+import { button, listedPhoto } from "../testings/controls";
 import { FakeDrive } from "../testings/drive";
 import {
   addStep,
   choose,
   enter,
+  enterLibrary,
   fixture,
   leavePlugins,
   openFolder,
   openPlugins,
   openSettings,
+  press,
   search,
   select,
   slider,
   tick,
   withChosen,
 } from "../testings/folder";
+import { slowDown } from "../testings/slow-drawing";
 import { FakeSorties } from "../testings/sorties";
 import { FakeStudio } from "../testings/studio";
 
@@ -419,4 +423,31 @@ test("what is wrong in Fade, and what helps", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => scrollBy(0, 48));
   await shoot(FadeNews, page, "troubleshooting");
+});
+
+test("a photo that is still being drawn", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  const drawLate = await slowDown(page);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await expect(page.getByRole("img", { name: "_DSC0385.JPG" })).toBeVisible();
+  await drawLate(20_000);
+  await press(page, "Exposure", "ArrowRight", 4);
+  await expect(page.getByLabel("Drawing the photo")).toBeVisible();
+  await shoot(FadeNews, page, "drawing");
+});
+
+test("a button that says that it worked", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [
+    fixture("_DSC0385.JPG"),
+    fixture("_DSC0455.JPG"),
+    fixture("_DSC0466.JPG"),
+  ]);
+  await press(page, "Exposure", "ArrowRight", 4);
+  await enterLibrary(page, "Copy edits");
+  await button(page, "Copy edits").click();
+  await listedPhoto(page, "_DSC0466.JPG").click({ modifiers: ["Shift"] });
+  await button(page, "Paste edits on 3 photos").click();
+  await expect(page.getByText("Done", { exact: true })).toBeVisible();
+  await shoot(News, page, "pressed");
 });

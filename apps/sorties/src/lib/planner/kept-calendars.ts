@@ -1,8 +1,8 @@
 import type { Interval } from "./planner";
+import { Database } from "@shikanime-studio/platform";
 import { eq, inArray } from "drizzle-orm";
 import { Effect } from "effect";
 import * as schema from "../../schema";
-import { Database } from "../database";
 
 /** What was read of the calendars of a sortie, as the database keeps it. */
 
@@ -27,7 +27,7 @@ const calendarsOf = (sortieId: string) =>
 
 /** Whose calendar was read or could not be, and when. */
 export const readCalendars = Effect.fnUntraced(function* (sortieId: string) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   return yield* Effect.promise(() =>
     db.select().from(sortieCalendars).where(calendarsOf(sortieId)),
   );
@@ -35,7 +35,7 @@ export const readCalendars = Effect.fnUntraced(function* (sortieId: string) {
 
 /** When all of them are busy. */
 export const readBusyTimes = Effect.fnUntraced(function* (sortieId: string) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   return yield* Effect.promise(() =>
     db
       .select({
@@ -61,7 +61,7 @@ const mark = Effect.fnUntraced(function* (
     | { readonly failedAt: Date }
     | { readonly failedAt: null; readonly readAt: Date },
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const [calendar] = yield* Effect.promise(() =>
     db
       .insert(sortieCalendars)
@@ -95,12 +95,6 @@ function changesIn(known: readonly BusyRow[], read: readonly Interval[]) {
   };
 }
 
-function chunks<T>(items: readonly T[], size: number): T[][] {
-  return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
-    items.slice(index * size, (index + 1) * size),
-  );
-}
-
 /** Keeps what was already known, so that a busy time is new only once. */
 export const saveBusy = Effect.fnUntraced(function* (
   sortieId: string,
@@ -108,7 +102,7 @@ export const saveBusy = Effect.fnUntraced(function* (
   busy: readonly Interval[],
   now: Date,
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const calendarId = yield* mark(sortieId, userId, {
     readAt: now,
     failedAt: null,
@@ -120,17 +114,17 @@ export const saveBusy = Effect.fnUntraced(function* (
       .from(sortieBusyTimes)
       .where(eq(sortieBusyTimes.calendarId, calendarId));
     const { gone, fresh } = changesIn(known, busy);
-    // D1 takes 100 values at most in one statement.
-    for (const some of chunks(gone, 90)) {
+    for (const some of Database.partsOf(gone)) {
       const ids = some.map(({ id }) => id);
       await db.delete(sortieBusyTimes).where(inArray(sortieBusyTimes.id, ids));
     }
-    for (const some of chunks(fresh, 20)) {
-      await db
-        .insert(sortieBusyTimes)
-        .values(
-          some.map((each) => ({ calendarId, ...each, firstSeenAt: now })),
-        );
+    const rows = fresh.map((each) => ({
+      calendarId,
+      ...each,
+      firstSeenAt: now,
+    }));
+    for (const some of Database.rowsFor(sortieBusyTimes, rows)) {
+      await db.insert(sortieBusyTimes).values(some);
     }
   });
 });

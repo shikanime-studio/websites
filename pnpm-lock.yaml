@@ -979,6 +979,9 @@ importers:
       '@shikanime-studio/mcp':
         specifier: workspace:*
         version: link:../../packages/mcp
+      '@shikanime-studio/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@shikanime-studio/reiya-sdk':
         specifier: workspace:*
         version: link:../../packages/reiya-sdk
@@ -1094,6 +1097,9 @@ importers:
       '@shikanime-studio/mcp':
         specifier: workspace:*
         version: link:../../packages/mcp
+      '@shikanime-studio/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -1143,9 +1149,6 @@ importers:
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@shikanime-studio/platform':
-        specifier: workspace:*
-        version: link:../../packages/platform
       '@types/google.maps':
         specifier: catalog:types
         version: 3.67.1
@@ -1218,6 +1221,9 @@ importers:
       '@shikanime-studio/mcp':
         specifier: workspace:*
         version: link:../../packages/mcp
+      '@shikanime-studio/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@shikanime-studio/preview':
         specifier: workspace:*
         version: link:../../packages/preview

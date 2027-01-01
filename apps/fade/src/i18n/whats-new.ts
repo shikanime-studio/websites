@@ -23,6 +23,7 @@ import steps from "../../guide/images/steps.webp";
 import watermark from "../../guide/images/watermark.webp";
 import boites from "../../whats-new/images/boites.webp";
 import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
+import drawing from "../../whats-new/images/drawing.webp";
 import fileWarnings from "../../whats-new/images/file-warnings.webp";
 import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
@@ -58,6 +59,31 @@ export const changes: readonly Change[] = [
         en: "Four photos in the Library, two of them with a yellow triangle in the corner",
         fr: "Quatre photos dans la bibliothèque, dont deux avec un triangle jaune dans le coin",
         ja: "ライブラリの 4 枚の写真。2 枚の隅に黄色い三角が付いている",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "See when your photo is still being drawn",
+        text: "When an edit takes a moment, a small ring turns in the corner of the photo until it shows your last change.",
+      },
+      fr: {
+        title: "Voyez quand votre photo se dessine encore",
+        text: "Quand une retouche demande un moment, un petit cercle tourne dans le coin de la photo jusqu'à ce qu'elle montre votre dernier réglage.",
+      },
+      ja: {
+        title: "写真の描画中がわかります",
+        text: "編集の反映に時間がかかるとき、最後の変更が表示されるまで、写真の隅で小さな輪が回ります。",
+      },
+    },
+    picture: {
+      src: drawing,
+      alt: {
+        en: "A small ring in the corner of a photo that is being drawn",
+        fr: "Un petit cercle dans le coin d'une photo qui se dessine",
+        ja: "描画中の写真の隅で回る小さな輪",
       },
     },
   },

@@ -40,8 +40,8 @@ export function ConnectCalendar({
       return (
         <div className="flex flex-col items-start gap-2" role="status">
           <Button
-            isDisabled={isReading}
-            label={t(isReading ? "plan.reading" : "plan.refresh")}
+            isLoading={isReading}
+            label={t("plan.refresh")}
             onClick={onReadAgain}
             variant="secondary"
           />

@@ -400,7 +400,8 @@ is signed out, before it is known.
 | A picture with an address       | `StudioPicture`, `StudioAvatar`         |
 | A picture that the app draws    | `StudioPictureLoading`                  |
 | A photo, a tool, an answer      | `StudioLoading`                         |
-| The work of a button            | Its own `isLoading`                     |
+| The work of a button            | `StudioActionButton`                    |
+| One that goes when it is done   | Its own `isLoading`                     |
 
 ```tsx
 <>
@@ -497,6 +498,27 @@ click or the keyboard. It goes beside the title of what it explains:
 Say first what the thing does, then how to go about it, each as a line of the
 text. Leave it out where the name says enough. A reason why something can't be
 used now is not for it: that stands beside the key.
+
+## How an action went
+
+Everyone sees that their press did something: that it started, and then that it
+worked or failed.
+
+- A button that is still there afterwards is a `StudioActionButton`. It turns a
+  ring, then shows a tick or a "!" for two seconds. Its size stays.
+- Where the result is in sight, such as a row that goes, a window that closes or
+  a page that opens, that is the sign. The button only needs `isLoading`.
+- What is gone or done elsewhere gets a toast.
+- Why it failed is always in words, in a toast or beside the button.
+
+```tsx
+const { action, change } = useChange();
+
+<StudioActionButton label={t("save")} onClick={save} state={action} />;
+```
+
+`packages/foundation/task` has `actionOf` for a `Task`, and `actionOfResult` for
+the answer of an atom.
 
 ## What can't be used now
 

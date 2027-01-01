@@ -7,6 +7,7 @@ import type { Permission } from "../delivery/transfert";
 import type { PeoplePolicy } from "../policy";
 import type { Guest } from "../sortie/sharing";
 import { People } from "@shikanime-studio/accounts-sdk/people";
+import { Database } from "@shikanime-studio/platform";
 import {
   AccountsAway,
   NotConnected,
@@ -14,7 +15,6 @@ import {
 import { and, eq, inArray } from "drizzle-orm";
 import { Context, Effect, Layer } from "effect";
 import * as schema from "../../schema";
-import { Database } from "../database";
 import { permissionOf } from "../delivery/rights";
 import { knownPeople } from "./known-people";
 
@@ -75,7 +75,7 @@ const permissionToFind = Effect.fnUntraced(function* (userId: string) {
 
 /** The addresses that these people of Accounts have here, by their id there. */
 const addressesOf = Effect.fnUntraced(function* (people: readonly string[]) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const here = yield* Effect.promise(() =>
     db
       .select({ person: schema.accounts.accountId, email: schema.users.email })

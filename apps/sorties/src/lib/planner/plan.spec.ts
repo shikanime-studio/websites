@@ -1,6 +1,8 @@
+// @vitest-environment node
 import type { CalendarTroubleType } from "@shikanime-studio/sorties-sdk/contract";
 import type { LinkedAccount } from "./calendar";
 import type { Interval } from "./planner";
+import { Database } from "@shikanime-studio/platform";
 import { CalendarTrouble } from "@shikanime-studio/sorties-sdk/contract";
 import { Duration, Effect, Exit, Layer } from "effect";
 import { TestClock } from "effect/testing";
@@ -8,9 +10,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { openDatabase } from "../../testings/database";
-// @vitest-environment node
 import { usual } from "../../testings/policy";
-import { Database } from "../database";
 import { Teller } from "../news/news";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../scopes";
 import { Calendar, CalendarUnavailable } from "./calendar";
@@ -124,7 +124,7 @@ async function outing(linked: Record<string, ReadonlyArray<"read" | "write">>) {
     told: [],
   };
   const run = <A, E>(
-    effect: Effect.Effect<A, E, Calendar | Database | Teller>,
+    effect: Effect.Effect<A, E, Calendar | Database.Database | Teller>,
     when = NOW,
   ) =>
     Effect.runPromiseExit(
@@ -134,7 +134,7 @@ async function outing(linked: Record<string, ReadonlyArray<"read" | "write">>) {
       }).pipe(
         Effect.provide([
           fakeCalendar(world),
-          Layer.succeed(Database, db),
+          Layer.succeed(Database.Database, db),
           Layer.succeed(Teller, (to, { key }) =>
             Effect.sync(() => {
               world.told.push({ to, key });

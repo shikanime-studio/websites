@@ -11,8 +11,9 @@ export const FolderType = "application/vnd.google-apps.folder";
 /** Documents, sheets and the like are not files: they have no bytes. */
 const NativeTypes = "application/vnd.google-apps.";
 
+const MiB = 1024 ** 2;
 /** Google takes parts that are a multiple of 256 KiB. */
-export const PartSize = 8 * 1024 ** 2;
+export const PartSize = 8 * MiB;
 
 export const GoogleFileSchema = Schema.Struct({
   id: Schema.String,

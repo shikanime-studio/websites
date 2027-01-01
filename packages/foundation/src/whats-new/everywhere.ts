@@ -4,6 +4,7 @@ import boites from "./images/boites.webp";
 import leaving from "./images/leaving.webp";
 import loading from "./images/loading.webp";
 import look from "./images/look.webp";
+import pressed from "./images/pressed.webp";
 import reading from "./images/reading.webp";
 import search from "./images/search.webp";
 import settings from "./images/settings.webp";
@@ -11,6 +12,31 @@ import toInstall from "./images/to-install.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "See that your press worked",
+        text: "A button that needs a moment turns a ring until it is done. Then it shows a tick, or an exclamation mark if it didn't work, and you read why.",
+      },
+      fr: {
+        title: "Voyez si votre action a réussi",
+        text: "Un bouton qui a besoin d'un moment affiche un cercle qui tourne jusqu'à la fin. Il montre ensuite une coche, ou un point d'exclamation en cas d'échec, et vous lisez pourquoi.",
+      },
+      ja: {
+        title: "操作の結果がボタンでわかります",
+        text: "時間のかかる操作では、終わるまでボタンの中で輪が回ります。成功するとチェックマーク、失敗すると感嘆符が出て、理由も表示されます。",
+      },
+    },
+    picture: {
+      src: pressed,
+      alt: {
+        en: "A tick in the button that pasted edits on three photos",
+        fr: "Une coche dans le bouton qui a collé des retouches sur trois photos",
+        ja: "3 枚の写真に編集を貼り付けたボタンに、チェックマークが出ています",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

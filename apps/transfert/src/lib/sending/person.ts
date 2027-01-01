@@ -1,10 +1,9 @@
-import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { Schema } from "../../schema";
+import type { Stores } from "../stores";
 import { and, eq } from "drizzle-orm";
 import { Schema as S } from "effect";
 import { accounts, users } from "../../schema";
 
-type Db = DrizzleD1Database<Schema>;
+type Db = Stores["db"];
 
 /** What Accounts says of someone to an app that they allowed. */
 export const Profile = S.Struct({

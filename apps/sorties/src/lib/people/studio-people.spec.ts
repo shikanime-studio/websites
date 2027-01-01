@@ -1,4 +1,6 @@
+// @vitest-environment node
 import { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
+import { Database } from "@shikanime-studio/platform";
 import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import {
   AccountsAway,
@@ -9,9 +11,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { openDatabase } from "../../testings/database";
-// @vitest-environment node
 import { usual } from "../../testings/policy";
-import { Database } from "../database";
 import { findPeople, invitePerson, StudioPeople } from "./studio-people";
 
 const word = fc.stringMatching(/^[a-z]{2,8}$/);
@@ -107,8 +107,8 @@ const accountsWith = (
   });
 
 async function refusalOf<A, E>(
-  effect: Effect.Effect<A, E, Database | StudioPeople>,
-  layer: Layer.Layer<Database | StudioPeople>,
+  effect: Effect.Effect<A, E, Database.Database | StudioPeople>,
+  layer: Layer.Layer<Database.Database | StudioPeople>,
 ) {
   const exit = await Effect.runPromiseExit(Effect.provide(effect, layer));
   return Exit.isFailure(exit) ? Cause.squash(exit.cause) : null;
@@ -122,7 +122,7 @@ describe("findPeople", () => {
         const found = await Effect.runPromise(
           findPeople("me", { name, ...usual.people }).pipe(
             Effect.provide(accountsWith(people)),
-            Effect.provideService(Database, db),
+            Effect.provideService(Database.Database, db),
           ),
         );
         expect(found).toEqual(
@@ -149,7 +149,7 @@ describe("invitePerson", () => {
         const db = await databaseWith([]);
         const layer = Layer.merge(
           accountsWith([picked]),
-          Layer.succeed(Database, db),
+          Layer.succeed(Database.Database, db),
         );
         expect(
           await Effect.runPromise(
@@ -183,7 +183,7 @@ describe("when Accounts can't be asked", () => {
     for (const { isConnected, refusal, expected } of cases) {
       const layer = Layer.merge(
         accountsWith([], refusal),
-        Layer.succeed(Database, await databaseWith([], isConnected)),
+        Layer.succeed(Database.Database, await databaseWith([], isConnected)),
       );
       expect(
         await refusalOf(

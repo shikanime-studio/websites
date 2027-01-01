@@ -1,7 +1,7 @@
 // @vitest-environment node
 import type { LinkedFilesOptions } from "./linked-files";
 import { LinkRpcs, linksPath } from "@shikanime-studio/transfert-sdk/links";
-import { Effect, Layer, Result } from "effect";
+import { Duration, Effect, Layer, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { RpcClient, RpcSerialization } from "effect/rpc";
 import * as fc from "fast-check";
@@ -93,14 +93,17 @@ describe("an answer that depends on cookies", () => {
         fc.option(site),
         fc.uniqueArray(site),
         fc.constantFrom("GET", "POST", "OPTIONS"),
-        (origin, origins, method) => {
+        fc.integer({ min: 1, max: 100_000 }),
+        (origin, origins, method, seconds) => {
           const request = new Request(Site, {
             method,
             headers: origin === null ? {} : { origin },
           });
           const { headers } =
             method === "OPTIONS"
-              ? allowReading(request, origins)
+              ? allowReading(request, origins, {
+                  readingFor: Duration.seconds(seconds),
+                })
               : readableFrom(request, new Response("x"), origins);
           const isKnown = origin !== null && origins.includes(origin);
           expect(headers.get("access-control-allow-origin")).toBe(
@@ -108,6 +111,9 @@ describe("an answer that depends on cookies", () => {
           );
           expect(headers.has("access-control-allow-credentials")).toBe(isKnown);
           expect(headers.get("vary")).toContain("origin");
+          expect(headers.get("access-control-max-age")).toBe(
+            method === "OPTIONS" ? String(seconds) : null,
+          );
         },
       ),
     );

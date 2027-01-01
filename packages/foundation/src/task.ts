@@ -1,3 +1,4 @@
+import type { ActionState } from "@shikanime-studio/design";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import { Cause, Data, Option } from "effect";
 import { match } from "effect/reactivity/AsyncResult";
@@ -31,4 +32,28 @@ export const taskOf = (result: AsyncResult<unknown, string>): Task =>
         onInitial: () => Task.Idle(),
         onSuccess: () => Task.Done(),
         onFailure: ({ cause }) => taskFailed(cause),
+      });
+
+const actions = {
+  Idle: "rest",
+  Running: "doing",
+  Done: "done",
+  Failed: "failed",
+} as const satisfies Record<Task["_tag"], ActionState>;
+
+/** What the button of a task shows. */
+export const actionOf = ({ _tag }: Task): ActionState => actions[_tag];
+
+/** The same of an answer, for a button whose errors are told elsewhere. */
+export const actionOfResult = (
+  result: AsyncResult<unknown, unknown>,
+): ActionState =>
+  result.waiting
+    ? "doing"
+    : match(result, {
+        onInitial: () => "rest",
+        onSuccess: () => "done",
+        // It was stopped, and there is nothing to tell.
+        onFailure: ({ cause }) =>
+          Cause.hasInterruptsOnly(cause) ? "rest" : "failed",
       });

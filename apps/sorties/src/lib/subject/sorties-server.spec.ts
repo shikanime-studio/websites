@@ -1,6 +1,6 @@
 // @vitest-environment node
+import type { Database } from "@shikanime-studio/platform";
 import type { Caller } from "@shikanime-studio/sdk/caller";
-import type { Db } from "../database";
 import { askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import {
@@ -34,7 +34,7 @@ const sortie = fc.record({
 });
 type Sortie = typeof sortie extends fc.Arbitrary<infer T> ? T : never;
 
-async function databaseWith(sorties: readonly Sortie[]): Promise<Db> {
+async function databaseWith(sorties: readonly Sortie[]): Promise<Database.Db> {
   const db = openDatabase();
   for (const id of people) {
     await db.insert(schema.users).values({
@@ -82,7 +82,7 @@ async function databaseWith(sorties: readonly Sortie[]): Promise<Db> {
 }
 
 /** Another app, whose requests go straight to the server that is tested. */
-const ask = (db: Db, key: string, caller: Caller | null) =>
+const ask = (db: Database.Db, key: string, caller: Caller | null) =>
   askApp(
     AboutRpcs,
     { url: `https://sorties.test${aboutPath}`, token: "token", within: 9000 },

@@ -1,6 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useChange } from "@shikanime-studio/foundation/use-change";
 import { Effect } from "effect";
+import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { decide } from "../../lib/consent";
 
@@ -18,12 +19,15 @@ const answered = (accept: boolean) =>
 export function ConsentChoice() {
   const t = useWords();
   const { change, isChanging } = useChange();
+  const [given, setGiven] = useState<boolean | null>(null);
 
-  const answer = (accept: boolean) =>
+  const answer = (accept: boolean) => {
+    setGiven(accept);
     void change(
       () => Effect.runPromiseExit(answered(accept)),
       () => t("consent.failed"),
     );
+  };
 
   return (
     <div className="flex w-full flex-col gap-2">
@@ -31,12 +35,14 @@ export function ConsentChoice() {
         label={t("consent.allow")}
         variant="primary"
         isDisabled={isChanging}
+        isLoading={isChanging && given === true}
         onClick={() => answer(true)}
       />
       <Button
         label={t("consent.deny")}
         variant="secondary"
         isDisabled={isChanging}
+        isLoading={isChanging && given === false}
         onClick={() => answer(false)}
       />
     </div>

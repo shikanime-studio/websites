@@ -1,5 +1,6 @@
-import { Button } from "@astryxdesign/core/Button";
 import { useAtom, useAtomValue } from "@effect/atom-react";
+import { StudioActionButton } from "@shikanime-studio/design";
+import { actionOfResult } from "@shikanime-studio/foundation/task";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useId } from "react";
 import { usePeopleProblem } from "../../hooks/retouch/usePeopleProblem";
@@ -33,7 +34,8 @@ export function BystanderRemover() {
   return (
     <div className="flex flex-col gap-2">
       <div>
-        <Button
+        <StudioActionButton
+          state={actionOfResult(result)}
           label={t("retouch.bystanders")}
           size="sm"
           variant="secondary"

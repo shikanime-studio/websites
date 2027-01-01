@@ -1,7 +1,9 @@
-import { Button } from "@astryxdesign/core/Button";
+import type { Blemish } from "@shikanime-studio/people";
 import { useAtom, useAtomValue } from "@effect/atom-react";
+import { StudioActionButton } from "@shikanime-studio/design";
+import { actionOfResult } from "@shikanime-studio/foundation/task";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { usePeopleProblem } from "../../hooks/retouch/usePeopleProblem";
 import { useWords } from "../../i18n/messages";
 import { selectedItemAtom } from "../../lib/photos/gallery-atoms";
@@ -58,18 +60,23 @@ export function BlemishFinder() {
 function FindKeys({ status }: { status: string }) {
   const t = useWords();
   const [result, cover] = useAtom(coverBlemishesAtom);
+  const [pressed, setPressed] = useState<Blemish.On | null>(null);
   const { isReady } = usePeopleProblem(result);
   return (
     <div className="flex flex-wrap gap-2">
       {Finders.map(({ on, label }) => (
-        <Button
+        <StudioActionButton
           key={on}
+          state={on === pressed ? actionOfResult(result) : "rest"}
           label={t(label)}
           size="sm"
           variant="secondary"
           isDisabled={!isReady}
           aria-describedby={status}
-          onClick={() => cover(on)}
+          onClick={() => {
+            setPressed(on);
+            cover(on);
+          }}
         />
       ))}
     </div>

@@ -105,6 +105,26 @@ describe.each(Object.entries(databases))("the database %s", (_, open) => {
     );
   });
 
+  it("writes SQL that was written out together, or not at all", async () => {
+    await fc.assert(
+      fc.asyncProperty(row, row, fc.boolean(), async (first, next, fails) => {
+        fc.pre(first.text !== next.text);
+        const db = await empty();
+        const write = ({ text, note }: typeof first) =>
+          sql`insert into word (text, note) values (${text}, ${note})`;
+        const all = db.writeAll([
+          write(first),
+          write(next),
+          ...(fails ? [write(first)] : []),
+        ]);
+        if (fails) await expect(all).rejects.toThrow();
+        else await all;
+        expect(await kept(db)).toEqual(fails ? [] : [first, next]);
+      }),
+      few,
+    );
+  });
+
   it("takes as many values as it says, and not one more", async () => {
     const db = await empty();
     const asking = (length: number) =>

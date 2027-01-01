@@ -68,6 +68,20 @@ node scripts/register-client.mjs --id transfert --name Transfert \
 `--own boxes` lets Transfert ask in its own name for what Boites keeps for its
 links. Without it, nobody can open those files.
 
+## Change a limit
+
+How many emails someone sends in a day, how long files wait: each has a usual
+value and the name of a variable in `src/lib/policy.ts`. Change the usual value
+there, or set the variable in `vars` of `wrangler.jsonc`:
+
+```jsonc
+"vars": { "EMAILS_A_DAY_MOST": "20" },
+```
+
+What pages follow has a name that begins with `VITE_`, and is set when the app
+is built. How much room each person has is no such limit: a flag of
+`packages/flags` decides it.
+
 ## Stack
 
 | Layer     | Choice                                                                   |
@@ -95,7 +109,10 @@ links. Without it, nobody can open those files.
 | `src/lib/phase.ts`                | the steps of sending: idle, chosen, uploading, done  |
 | `src/i18n/messages.ts`            | the texts in English, French and Japanese            |
 | `src/lib/plan-limits.ts`          | what the plan of someone allows                      |
-| `src/lib/transfer-store.ts`       | links and their files, in D1 and R2                  |
+| `src/platform.ts` | all that comes from Cloudflare |
+| `src/lib/bucket.ts` | where the contents of files are |
+| `src/lib/policy.ts`               | limits and times, each with its variable             |
+| `src/lib/transfer-store.ts`       | links and their files                               |
 | `src/lib/studio-room.ts`          | room for everyone together      |
 | `src/lib/usage/uses.ts`           | what someone uses, for the usage page of Accounts    |
 | `src/lib/requests/`               | asking others for files, and answering               |

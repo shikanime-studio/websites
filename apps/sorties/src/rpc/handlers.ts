@@ -35,7 +35,7 @@ import { getShared, listSorties } from "../lib/sortie/shown";
  * The Worker reaches them through the FLAGS binding declared in wrangler.jsonc.
  *
  * Resolution lives in @shikanime-studio/flags and is imported dynamically:
- * OpenFeature and the Flagship SDK pull Node built-ins and `cloudflare:workers`,
+ * OpenFeature and `src/platform.ts` pull Node built-ins and `cloudflare:workers`,
  * neither of which may appear in the client graph.
  */
 const FLAGS = {
@@ -44,14 +44,11 @@ const FLAGS = {
 
 /** The flags one page needs, resolved once on the server. */
 async function implGetFlags() {
-  const [{ resolveFlags }, { flagshipProvider }, { env }] = await Promise.all([
+  const [{ resolveFlags }, { flags: provider }] = await Promise.all([
     import("@shikanime-studio/flags/server"),
-    import("@shikanime-studio/flags/cloudflare"),
-    import("cloudflare:workers"),
+    import("../platform"),
   ]);
-  return Effect.runPromise(
-    resolveFlags({ provider: flagshipProvider(env.FLAGS), flags: FLAGS }),
-  );
+  return Effect.runPromise(resolveFlags({ provider, flags: FLAGS }));
 }
 
 export const handlersLayer = SortiesRpcs.toLayer({

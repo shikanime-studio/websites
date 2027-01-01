@@ -2004,6 +2004,53 @@ body:has(.studio-one-tap[aria-hidden="false"]) .studio-install {
 }
 
 /* ---------------------------------------------------------------------------
+ * Buttons whose action takes time
+ * ------------------------------------------------------------------------- */
+
+/* How it ended, over the words, which keep their room. */
+[data-end] > * {
+  visibility: hidden;
+}
+
+[data-end]::before {
+  position: absolute;
+  inset: 0;
+  width: 1.125rem;
+  aspect-ratio: 1;
+  margin: auto;
+  background: currentcolor;
+  content: "";
+  mask: var(--studio-end) center / contain no-repeat;
+  animation: studio-arrive var(--duration-fast) var(--ease-standard) backwards;
+}
+
+[data-end="done"] {
+  --studio-end: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
+[data-end="failed"] {
+  --studio-end: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v10M12 19v.01'/%3E%3C/svg%3E");
+}
+
+/* The browser would paint the shape in the color of what is behind it. */
+@media (forced-colors: active) {
+  [data-end]::before {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+}
+
+/* Read out, and never seen. Fixed, so that it makes no page longer. */
+.studio-action-said {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
  * Pictures
  * ------------------------------------------------------------------------- */
 

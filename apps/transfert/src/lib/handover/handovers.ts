@@ -4,6 +4,7 @@ import type {
   NotKept,
   Outcome,
 } from "@shikanime-studio/transfert-sdk/handover";
+import type { PagePolicy } from "../policy";
 import { siteOf } from "@shikanime-studio/sdk/site";
 import {
   HandingAppSchema,
@@ -13,6 +14,7 @@ import {
 import { TransferId } from "@shikanime-studio/transfert-sdk/transfer";
 import { Clock, Duration, Effect, Option, Schema, Struct } from "effect";
 import { client } from "../../rpc/client";
+import { PAGE_POLICY } from "../config";
 import { deviceStore } from "../device-store";
 import { areFilesKept } from "../waiting/kept-files";
 
@@ -37,16 +39,13 @@ const readKept = Schema.decodeUnknownOption(KeptSchema);
 
 const inStore = deviceStore("transfert-handover", "handovers");
 
-/** How long files wait for who does not send them. */
-const Patience = Duration.toMillis("1 day");
-/** The longest that a link lasts, with some room. */
-const Memory = Duration.toMillis("40 days");
-
 /** Whether nobody will ask for it any more. */
 export const isOver = (
   { keptAt, sentAs }: Pick<Kept, "keptAt" | "sentAs">,
   now: number,
-): boolean => now - keptAt > (sentAs === null ? Patience : Memory);
+  { handedFor, outcomeFor }: Pick<PagePolicy, "handedFor" | "outcomeFor">,
+): boolean =>
+  now - keptAt > Duration.toMillis(sentAs === null ? handedFor : outcomeFor);
 
 /** Makes room again: what nobody sent in time goes from the device. */
 export const eraseOld = Effect.fnUntraced(function* () {
@@ -57,7 +56,7 @@ export const eraseOld = Effect.fnUntraced(function* () {
       const cursor = request.result;
       if (!cursor) return;
       const old = Option.getOrNull(readKept(cursor.value));
-      if (!old || isOver(old, now)) cursor.delete();
+      if (!old || isOver(old, now, PAGE_POLICY)) cursor.delete();
       cursor.continue();
     };
   });
@@ -79,7 +78,10 @@ const find = Effect.fnUntraced(function* (id: string) {
     const request = store.get(id);
     request.onsuccess = () => found(request.result);
   });
-  return Option.filter(readKept(found), (kept) => !isOver(kept, now));
+  return Option.filter(
+    readKept(found),
+    (kept) => !isOver(kept, now, PAGE_POLICY),
+  );
 });
 
 const change = (id: string, update: Partial<Kept>) =>

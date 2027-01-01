@@ -1,7 +1,7 @@
 import type { Exit } from "effect";
 import type { MessageKey } from "../../i18n/messages";
 import { useToast } from "@astryxdesign/core/Toast";
-import { Task } from "@shikanime-studio/foundation/task";
+import { actionOf, Task } from "@shikanime-studio/foundation/task";
 import { useTask } from "@shikanime-studio/foundation/use-task";
 import { Cause, Effect } from "effect";
 import { useWords } from "../../i18n/messages";
@@ -33,5 +33,9 @@ export function useChange() {
         return t(known ?? otherwise);
       },
     );
-  return { change, isChanging: Task.$is("Running")(task) };
+  return {
+    action: actionOf(task),
+    change,
+    isChanging: Task.$is("Running")(task),
+  };
 }

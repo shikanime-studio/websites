@@ -7,11 +7,14 @@ import { useWords } from "../../i18n/messages";
 interface InvitedPeopleProps {
   invited: ProjectPage["invited"];
   isDisabled: boolean;
+  /** The invitation that is being taken back now. */
+  changing: string | null;
   onCancel: (invitation: string) => void;
 }
 
 /** Who was invited and did not answer yet. */
 export function InvitedPeople({
+  changing,
   invited,
   isDisabled,
   onCancel,
@@ -41,6 +44,7 @@ export function InvitedPeople({
             size="sm"
             variant="ghost"
             isDisabled={isDisabled}
+            isLoading={changing === id}
             onClick={() => onCancel(id)}
           />
         </li>

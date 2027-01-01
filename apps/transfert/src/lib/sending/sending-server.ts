@@ -1,10 +1,11 @@
 import type { Mailer } from "@shikanime-studio/email";
 import type { Caller, FindCaller } from "@shikanime-studio/sdk/caller";
 import type { Redacted } from "effect";
+import type { Contents } from "../bucket";
+import type { AllowedPolicy, EmailPolicy } from "../policy";
 import type { Stores } from "../stores";
 import type { OpenedTransfer, SendingRules } from "../transfer-store";
 import type { ProfileType } from "./person";
-import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { Signature } from "@shikanime-studio/std";
@@ -20,7 +21,7 @@ import {
   StudioFull,
 } from "@shikanime-studio/transfert-sdk/sending";
 import { and, eq } from "drizzle-orm";
-import { Context, Effect, Layer } from "effect";
+import { Context, Duration, Effect, Layer } from "effect";
 import { transfers, users } from "../../schema";
 import { emailLink } from "../emails/link-email";
 import { removeTransfers } from "../remove-transfers";
@@ -36,6 +37,7 @@ export interface SendingOptions extends Stores, SendingRules {
   readonly telemetry?: Layer.Layer<never>;
   /** Where Transfert is, for the links in its emails. */
   readonly site: string;
+  readonly emails: EmailPolicy;
   /** Only this server knows it. */
   readonly secret: Redacted.Redacted;
   /** What sends emails, or nothing while there is no service for it. */
@@ -44,7 +46,7 @@ export interface SendingOptions extends Stores, SendingRules {
   readonly sized: (
     body: ReadableStream<Uint8Array>,
     size: number,
-  ) => Parameters<R2Bucket["put"]>[1] | Promise<Uint8Array>;
+  ) => Contents | Promise<Contents>;
 }
 
 class SendingServer extends Context.Service<SendingServer, SendingOptions>()(
@@ -110,7 +112,7 @@ const Handlers = SendingRpcs.toLayer({
     }),
   email: ({ id, addresses, language }) =>
     Effect.gen(function* () {
-      const { db, site, mailer } = yield* SendingServer;
+      const { db, site, mailer, emails } = yield* SendingServer;
       const sender = yield* Sender;
       const link = yield* Effect.promise(() => findTransfer(db, id));
       const [person] = yield* Effect.promise(() =>
@@ -127,6 +129,7 @@ const Handlers = SendingRpcs.toLayer({
         db,
         { site, sender: from, link, language },
         addresses,
+        emails,
       ).pipe(Effect.provide(mailer));
     }),
   revoke: ({ id }) =>
@@ -215,11 +218,7 @@ async function fill(
   }
   try {
     const contents = await sized(request.body, row.sizeBytes);
-    await bucket.put(row.objectKey, contents, {
-      httpMetadata: {
-        contentType: mediaTypeOf(row.filename) ?? "application/octet-stream",
-      },
-    });
+    await bucket.put(row, contents);
   } catch (error) {
     // The bytes that came were too few or too many, or the bucket is away.
     // Nothing was stored either way, and the app may send the file again.
@@ -249,14 +248,15 @@ export async function receiveFile(
  * Lets the pages of the other apps put files. Which page asks says nothing
  * here, as only the key does, and no cookie goes along.
  */
-export const allowPages = (): Response =>
+export const allowPages = ({
+  sendingFor,
+}: Pick<AllowedPolicy, "sendingFor">): Response =>
   new Response(null, {
     status: 204,
     headers: {
       "access-control-allow-origin": "*",
       "access-control-allow-methods": "PUT",
       "access-control-allow-headers": "authorization, content-type",
-      // A browser asks once a day then, and not before each file.
-      "access-control-max-age": "86400",
+      "access-control-max-age": String(Duration.toSeconds(sendingFor)),
     },
   });

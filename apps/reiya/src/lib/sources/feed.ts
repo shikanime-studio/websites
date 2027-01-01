@@ -1,39 +1,19 @@
-import type { SQLWrapper } from "drizzle-orm";
-import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type { HttpClient } from "effect/http";
 import type { FeedPolicy } from "../policy";
 import type { Change, Known } from "./change";
 import type { FoundType, Page, Source, SourceFailed } from "./source";
+import { Database } from "@shikanime-studio/platform";
 import { and, eq, sql } from "drizzle-orm";
-import {
-  Clock,
-  Context,
-  Duration,
-  Effect,
-  Option,
-  Schema,
-  Stream,
-} from "effect";
+import { Clock, Duration, Effect, Option, Schema, Stream } from "effect";
 import { characters, series, sourceEntries, sources } from "../../schema";
 import { changeOf } from "./change";
 import { pages } from "./source";
-
-type Tables = BaseSQLiteDatabase<"async", unknown>;
 
 /** The database did not take or give what it was asked. */
 export class DatabaseFailed extends Schema.TaggedError<DatabaseFailed>()(
   "DatabaseFailed",
   { message: Schema.String },
 ) {}
-
-/** Where Reiya keeps things. What is written together is kept or lost whole. */
-export class Database extends Context.Service<
-  Database,
-  {
-    readonly tables: Tables;
-    readonly writeAll: (writes: readonly SQLWrapper[]) => Promise<unknown>;
-  }
->()("@shikanime-studio/reiya/Database") {}
 
 type Runs = Pick<FeedPolicy, "runLasts" | "runsKeptFor">;
 
@@ -57,7 +37,7 @@ const readKnown = Effect.fnUntraced(function* (
   source: Source,
   found: readonly FoundType[],
 ) {
-  const { tables } = yield* Database;
+  const db = yield* Database.Database;
   const named = and(
     eq(sourceEntries.sourceId, source.id),
     sql`${sourceEntries.externalId} IN (SELECT value FROM ${each(
@@ -66,12 +46,12 @@ const readKnown = Effect.fnUntraced(function* (
   );
   const rows = yield* inDatabase(() =>
     Promise.all([
-      tables
+      db
         .select({ ...known, now: series })
         .from(sourceEntries)
         .leftJoin(series, eq(series.id, sourceEntries.seriesId))
         .where(and(named, sql`${sourceEntries.characterId} IS NULL`)),
-      tables
+      db
         .select({ ...known, now: characters })
         .from(sourceEntries)
         .innerJoin(characters, eq(characters.id, sourceEntries.characterId))
@@ -186,7 +166,7 @@ const writesOf = ({
   changes,
   run,
   seconds,
-}: Written): readonly SQLWrapper[] => {
+}: Written): Database.Writes => {
   const ofKind = (tag: FoundType["_tag"]) =>
     changes.filter(({ found }) => found._tag === tag);
   const cameNew = ofKind("Series").filter(({ kind }) => kind === "added");
@@ -224,7 +204,7 @@ const keepPage = Effect.fn("Feed.keepPage")(function* (
   run: string,
   page: Page,
 ) {
-  const { writeAll } = yield* Database;
+  const db = yield* Database.Database;
   const had = yield* readKnown(source, page.found);
   const changes = page.found.flatMap((found) =>
     Option.toArray(
@@ -233,7 +213,7 @@ const keepPage = Effect.fn("Feed.keepPage")(function* (
   );
   const seconds = yield* now;
   yield* inDatabase(() =>
-    writeAll(writesOf({ source, page, changes, run, seconds })),
+    db.writeAll(writesOf({ source, page, changes, run, seconds })),
   );
 });
 
@@ -242,13 +222,13 @@ const begin = Effect.fnUntraced(function* (
   source: Source,
   { runLasts, runsKeptFor }: Runs,
 ) {
-  const { tables, writeAll } = yield* Database;
+  const db = yield* Database.Database;
   const { read: _, id, ...said } = source;
   const seconds = yield* now;
   const run = crypto.randomUUID();
   yield* inDatabase(() =>
-    writeAll([
-      tables
+    db.writeAll([
+      db
         .insert(sources)
         .values({ id, ...said })
         // Not its id: all that it brought would be looked through for it.
@@ -266,7 +246,7 @@ const begin = Effect.fnUntraced(function* (
     ]),
   );
   const [begun] = yield* inDatabase(() =>
-    tables
+    db
       .select({ cursor: sources.cursor })
       .from(sources)
       .where(
@@ -283,10 +263,10 @@ const begin = Effect.fnUntraced(function* (
 });
 
 const end = Effect.fnUntraced(function* (run: string, error: string | null) {
-  const { tables } = yield* Database;
+  const db = yield* Database.Database;
   const seconds = yield* now;
   yield* inDatabase(() =>
-    tables.run(sql`
+    db.run(sql`
       UPDATE source_run SET
         state = ${error === null ? "finished" : "failed"},
         error_message = ${error},
@@ -306,7 +286,7 @@ export const feed = Effect.fn("Feed.feed")(function* (
 ): Effect.fn.Return<
   void,
   SourceFailed | DatabaseFailed,
-  Database | HttpClient.HttpClient
+  Database.Database | HttpClient.HttpClient
 > {
   const begun = yield* begin(source, runs);
   if (Option.isNone(begun)) return;

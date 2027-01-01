@@ -1,6 +1,8 @@
 import type { ReadError, WriteError } from "./errors";
+import type { Again } from "./usual";
 import { Effect, Schedule, Schema } from "effect";
 import { ReadErrors, Unavailable, WriteErrors } from "./errors";
+import { usualAgain } from "./usual";
 
 /** What the clients of a server that keeps files have in common. */
 
@@ -15,19 +17,19 @@ export const asWriteError = (cause: unknown): WriteError =>
 export const asReadError = (cause: unknown): ReadError =>
   isReadError(cause) ? cause : unavailable(cause);
 
-/** Again after 0.5, 1, 2 and 4 seconds, for a network that comes and goes. */
-const Patience = Schedule.exponential("500 millis");
-const Retries = 4;
 /** What the browser knows for sure. No other place says anything. */
 const isOffline = () => globalThis.navigator?.onLine === false;
 
 /** For what does no harm when it is done twice. */
-export const patiently = <A, R>(request: Effect.Effect<A, unknown, R>) =>
+export const patiently = <A, R>(
+  request: Effect.Effect<A, unknown, R>,
+  { pause, times }: Again = usualAgain,
+) =>
   request.pipe(
     Effect.mapError(asWriteError),
     Effect.retry({
-      schedule: Patience,
-      times: Retries,
+      schedule: Schedule.exponential(pause),
+      times,
       while: ({ _tag }) => _tag === "Unavailable",
     }),
   );
@@ -36,7 +38,12 @@ export const patiently = <A, R>(request: Effect.Effect<A, unknown, R>) =>
  * The same, for what someone waits for, and that is done on their device when
  * there is no connection. It is tried only once then.
  */
-export const patientlyOnline = <A, R>(request: Effect.Effect<A, unknown, R>) =>
+export const patientlyOnline = <A, R>(
+  request: Effect.Effect<A, unknown, R>,
+  again: Again = usualAgain,
+) =>
   Effect.suspend(() =>
-    isOffline() ? Effect.mapError(request, asWriteError) : patiently(request),
+    isOffline()
+      ? Effect.mapError(request, asWriteError)
+      : patiently(request, again),
   );

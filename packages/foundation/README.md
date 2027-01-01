@@ -379,9 +379,10 @@ const refusals = Match.typeTags<NameTaken | Full, string>()({
 });
 
 function useRename() {
-  const { change, isChanging } = useChange();
+  const { action, change } = useChange();
   return {
-    isRenaming: isChanging,
+    // For the `state` of a `StudioActionButton`.
+    action,
     // In "promiseExit" mode. A toast says what went wrong.
     rename: (name: string) =>
       change(() => rename({ payload: { name } }), refusals),
