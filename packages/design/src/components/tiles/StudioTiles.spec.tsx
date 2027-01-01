@@ -120,6 +120,12 @@ const openIn = ({ placed }: Known) =>
     .map(({ space }) => `In ${frontOf(space)}`)
     .toSorted();
 
+const notices = () =>
+  Array.from(
+    document.querySelectorAll(".studio-tiles__notice"),
+    (one) => one.textContent,
+  );
+
 const signs = () =>
   Array.from(document.querySelectorAll(".studio-warning-icon"));
 /** The panel whose title a sign is in. */
@@ -178,8 +184,9 @@ describe("the tiles", () => {
         const { id } = placed[pick % placed.length] ?? Preview;
         const known = await show(grid, panels, id);
         await expect.poll(() => signs().map(panelOf)).toEqual([id]);
-        expect(document.body.textContent.includes(Notice)).toBe(
-          openIn(known).includes(`In ${id}`),
+        // In the panel alone: the bubble of a folded title may say it too.
+        expect(notices()).toEqual(
+          openIn(known).includes(`In ${id}`) ? [Notice] : [],
         );
       }),
       { numRuns: 15, endOnFailure: true },
