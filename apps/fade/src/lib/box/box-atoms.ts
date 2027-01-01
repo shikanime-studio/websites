@@ -59,6 +59,7 @@ import { takeRatingsAtom } from "../ratings/writing-atoms";
 import { askProject, heard, makeOnline } from "../sharing/ask-server";
 import { Projects } from "../sharing/sharing-atoms";
 import { openPlaceAtom } from "../ui-atoms";
+import { whenVisible } from "../when-visible";
 import { boxIdOf } from "./box-files";
 import { loadAgreed, saveAgreed } from "./box-ratings";
 import { syncRound } from "./box-round";
@@ -98,17 +99,6 @@ const syncedAtom = make((get) => {
     ? JSON.stringify([project.id, boxIdOf(project)])
     : null;
 });
-
-/** Nobody looks at a page that is hidden. */
-const whenVisible = Effect.suspend(() =>
-  document.visibilityState === "visible"
-    ? Effect.void
-    : Stream.fromEventListener(document, "visibilitychange").pipe(
-        Stream.filter(() => document.visibilityState === "visible"),
-        Stream.runHead,
-        Effect.asVoid,
-      ),
-);
 
 /** The file of a photo by its key. It is away while its folder is. */
 const itemIn = Effect.fnUntraced(function* (

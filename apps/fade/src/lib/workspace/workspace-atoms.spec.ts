@@ -15,7 +15,7 @@ import {
 import { Workspaces } from "./workspaces";
 
 const tool = fc.constantFrom(...FrameToolSchema.literals, null);
-const from = fc.constantFrom("frame", "edit");
+const from = fc.constantFrom("frame", "retouch", "edit");
 const workspace = fc.constantFrom(undefined, "edit", ...Workspaces);
 
 describe("frameToolAtom", () => {
@@ -56,7 +56,7 @@ describe("the crop while its plugin is off", () => {
 });
 
 describe("workspaceAtom", () => {
-  it("puts the tools of Frame away everywhere else", async () => {
+  it("puts the tools of Crop and Repair away everywhere else", async () => {
     await fc.assert(
       fc.property(from, tool, workspace, (from, taken, next) => {
         const registry = makeRegistry();
@@ -65,7 +65,7 @@ describe("workspaceAtom", () => {
         registry.set(workspaceAtom, next);
         expect(registry.get(workspaceAtom)).toBe(next);
         expect(registry.get(frameToolAtom)).toBe(
-          next === "frame" || next === "edit" ? taken : null,
+          ["frame", "retouch", "edit"].includes(next ?? "") ? taken : null,
         );
       }),
     );

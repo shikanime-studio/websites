@@ -27,6 +27,7 @@ import { usePhotoInAddress } from "../../hooks/projects/usePhotoInAddress";
 import { useProjectInAddress } from "../../hooks/projects/useProjectInAddress";
 import { useRatingKeys } from "../../hooks/ratings/useRatingKeys";
 import { useIsPhone } from "../../hooks/useIsPhone";
+import { useAskedStep } from "../../hooks/workspace/useAskedStep";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { editorSearch } from "../../lib/address";
@@ -36,11 +37,11 @@ import { ownViewers } from "../../lib/photos/own-viewers";
 import { ownViewersAtom } from "../../lib/photos/viewer-atoms";
 import { isOnOnePhoto } from "../../lib/shortcuts/among-photos";
 import { shortcuts } from "../../lib/shortcuts/shortcuts";
-import { WatermarkId } from "../../lib/watermark/watermark";
 import { middleAtom } from "../../lib/workspace/middle-atoms";
 import { ownPanels } from "../../lib/workspace/own-panels";
 import { ownTools } from "../../lib/workspace/own-tools";
 import { ownPanelsAtom } from "../../lib/workspace/panel-atoms";
+import { AsideId } from "../../lib/workspace/panels";
 import { ownToolsAtom } from "../../lib/workspace/tools";
 import {
   frameToolAtom,
@@ -83,7 +84,7 @@ function useWhereOneIs() {
   const current = isPhone ? workspace : place;
   const isExporting = isPhone
     ? workspace === "export"
-    : ["export", WatermarkId].map(panel).some((one) => one && isShown(one));
+    : [panel(AsideId)].some((one) => one && isShown(one));
   const enter = useAtomSet(workspaceAtom);
   const see = useAtomSet(middleAtom);
   const tellExport = useAtomSet(isExportingAtom);
@@ -112,6 +113,7 @@ function GalleryContainer() {
   useWhereOneIs();
   usePhotoInAddress();
   useFilterInAddress();
+  useAskedStep();
 
   return (
     <div className="work-area bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">

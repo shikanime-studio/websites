@@ -11,21 +11,25 @@ guide covers the whole photo first, then a part of it.
 ## Find a tool
 
 **Photos** has all photos of the project. Press one to open it, or its circle to
-choose it. The tools are on the right, and the steps of the photo under it. The
-icons under the tools export, show what is known of a photo, and copy its edits
-to others. On a phone, that is under **Details**. **All photos**, over the open
-photo, leads back.
+choose it. The tools are on the right, and the steps of the photo under it.
+**Export** and **Info** wait folded under the tools. On a phone, **Info** is
+under **Details**. **All photos**, over the open photo, leads back.
 
-The tools are in three groups, which are tabs on top of them. Press the name of
-a tool to fold or unfold it, and Fade remembers it. The effects start folded, so
-that you see all of them. You can also
+The tools are in five groups, by what you do to the photo. Press the name of a
+tool to fold or unfold it, and Fade remembers it. A dot beside a name says that
+the tool changes something. You can also
 [make groups of your own](./customize.md#group-the-tools-your-way).
 
-| Group       | What it's for                                                           |
-| ----------- | ----------------------------------------------------------------------- |
-| **Frame**   | cropping, correcting the lens, healing spots, removing objects, shaping |
-| **Color**   | light, wheels, curves, color, mixers, color tone                        |
-| **Effects** | vignette, noise, presence, sharpening, pixel sort, grain                |
+| Group       | What it's for                                                 |
+| ----------- | ------------------------------------------------------------- |
+| **Crop**    | the frame, straightening, and correcting the lens             |
+| **Color**   | light, color, curves, the mixer, wheels and presets           |
+| **People**  | skin, eyes, makeup, hair, clothes, and the shape of people    |
+| **Repair**  | healing spots, removing objects, shaping by hand, and filling |
+| **Effects** | detail, vignette, grain, the backdrop, lamps and your own     |
+
+Opening **Crop** puts the frame on the photo, and opening **Repair** the brush
+that heals. There is nothing to start or to confirm.
 
 What each tool does is in the [reference](./reference.md#tools).
 
@@ -188,7 +192,7 @@ They also come back by themselves when you add a gradient or another mask, take
 A light stand, a cable or a passer-by can go. What is around it takes its place,
 copied from the same photo.
 
-1. In **Frame**, press **Heal spots**, then choose **Remove**.
+1. Open **Repair**, and choose **Remove**.
 2. Set **Spot size** to about the width of the object.
 3. Paint over all of it in one stroke, with a little of what is around it. A
    shadow or a reflection that it leaves has to be painted over too.
@@ -211,7 +215,8 @@ be there, the assistant can make that part of the photo anew. It uses a model at
 account: often one to ten cents each time. Your account needs more than $1 of
 credit.
 
-1. Press **Add step**, then **Fill**.
+1. Open **Repair**, then **Fill**, and press **Paint a part to
+   fill**.
 2. If **Fill** is gray and says **Not set up**, press **Set up in the
    settings**, [sign in](./ask.md#sign-in-at-a-provider) at OpenRouter, and go
    back to your photo.
@@ -241,7 +246,7 @@ was there, and each fill is a version that you can go back to.
 
 ## Heal spots with the keyboard
 
-Press **Heal spots**, then Tab until a circle shows in the middle of the photo.
+Open **Repair**, then press Tab until a circle shows in the middle of the photo.
 
 | Key             | Does                                       |
 | --------------- | ------------------------------------------ |
@@ -256,7 +261,7 @@ Press **Heal spots**, then Tab until a circle shows in the middle of the photo.
 A jaw, a waist, a sleeve or a wig can be pushed in or out, and eyes or hands made
 larger or smaller.
 
-1. In **Frame**, press **Shape by hand**.
+1. Open **Repair**, then **Shape**.
 2. Choose what a stroke does:
    - **Push** takes what is under the ring along with the pointer. Start on the
      edge that you want to move.
@@ -305,12 +310,12 @@ bright it is.
 ## Edit on a phone
 
 **Projects** and **Photos** are at the foot of the screen, on every page. Once a
-photo is open there is a row above them: Frame, Color, Effects and Export. One
-opens under the photo, and shows one tool at a time. A second tap on it leaves
-only the photo. Swipe across the photo to go to the next or the previous one, or
-press **Photos** and then another one.
+photo is open there is a row above them: Crop, Color, People, Repair, Effects
+and Export. One opens under the photo, with its tools in one list. A second tap
+on it leaves only the photo. Swipe across the photo to go to the next or the
+previous one, or press **Photos** and then another one.
 
-In Color and Effects, **+** at the end of the graph adds a step. Swipe the graph
+Over the tools, **+** at the end of the graph adds a step. Swipe the graph
 to move it. Keep a finger on a step for a moment, and drag it to another place.
 Or lift the finger, and a menu can split, move or rename the step, or show the
 photo up to there. The versions are behind the clock at the top.
@@ -318,8 +323,7 @@ photo up to there. The versions are behind the clock at the top.
 Chrome on Android can open folders. On the iPhone you
 [choose photos](./projects.md#work-without-folders) instead.
 
-On a phone, each scope is a tool of the Color workspace, and lies under the photo
-while you look at it.
+The scopes are at the end of **Color**. Each folds and unfolds by its name.
 
 ## What's next
 

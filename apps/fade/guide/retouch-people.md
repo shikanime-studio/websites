@@ -39,7 +39,7 @@ another photo looks for the people there, so you can
    skin retouch**. It adds a step for the face and body skin of everyone, which
    smooths a little and evens out the tone.
 2. Optional: choose one person in the step, to treat each differently.
-3. Under **Skin** in **Effects**, adjust the sliders.
+3. Under **Skin and eyes** in **People**, adjust the sliders.
 
 | Slider             | What it does                                                          |
 | ------------------ | --------------------------------------------------------------------- |
@@ -51,7 +51,7 @@ another photo looks for the people there, so you can
 
 ## Cover blemishes and lint
 
-1. In **Frame**, press **Heal spots**, then **Find blemishes** for skin, or
+1. Open **Repair**, and press **Find blemishes** for skin, or
    **Find lint** for clothes.
 2. Set **How much to find**, from only what stands out to faint marks too.
 3. Check what was covered. Move or remove each spot as you like.
@@ -79,10 +79,9 @@ or a dotted pattern from lint. You can undo all spots in one step.
 
 2. Optional: choose one person in the step.
 
-3. Adjust the sliders of **Whiten**, **Skin**, **Makeup** or **Recolor** in
-   **Effects**. For
-   makeup, the wheel chooses the color, **Depth** makes it darker, and
-   **Makeup** is how much of it there is.
+3. Adjust the sliders of **Skin and eyes**, **Makeup** or **Hair and clothes**
+   in **People**. For makeup, the wheel chooses the color, **Depth** makes it
+   darker, and **Makeup** is how much of it there is.
 
 These tools work on any mask, also one that you paint. Finding a part of a face
 needs one that shows both eyes, more or less, and leaves hair over it alone. In
@@ -95,8 +94,8 @@ a face that's far away, eyes are only a few pixels, so look up close.
 
 2. Optional: choose one person in the step.
 
-3. Under **Recolor** in **Effects**, choose the color on the wheel, and adjust
-   the sliders:
+3. Under **Hair and clothes** in **People**, choose the color on the wheel, and
+   adjust the sliders:
 
    | Slider               | What it does                                           |
    | -------------------- | ------------------------------------------------------ |
@@ -121,9 +120,9 @@ Press **Add step** at the end of the graph, then **Cosplay**, and choose:
 | Remove loose strands | covers strands that stick out with the backdrop behind them     |
 | Blend the hairline   | smooths the lace and glue where the wig meets the forehead      |
 
-The first two have their sliders under **Wig** in **Effects**. Raise **Shine
-width** for wide bands of light, and **Strand thickness** for thick strands.
-Loose strands go best before a plain or blurred backdrop.
+The first two have their sliders under **Hair and clothes** in **People**. Raise
+**Shine width** for wide bands of light, and **Strand thickness** for thick
+strands. Loose strands go best before a plain or blurred backdrop.
 
 Where Fade doesn't take the wig for hair, press **Add step**, then **Brush**,
 paint over it, and use **Wig** there. For gaps and bumps, [change the shape by
@@ -152,7 +151,7 @@ no shadows.
 
 ## Remove people in the background
 
-1. In **Frame**, press **Heal spots**, then **Remove people in the background**.
+1. Open **Repair**, and press **Remove people in the background**.
 2. Look closely at where they were. Remove or repaint what doesn't fit, as with
    [any object](./edit-photos.md#remove-an-object).
 
@@ -169,8 +168,8 @@ or someone right behind a costume. You can undo it in one step.
 
 2. Optional: choose one person in the step.
 
-3. Under **Face shape** in **Effects**, move the sliders to the right for more,
-   and to the left for less:
+3. Under **Face and body** in **People**, move the sliders to the right for
+   more, and to the left for less:
 
    | Slider          | What it changes                                   |
    | --------------- | ------------------------------------------------- |
@@ -198,10 +197,10 @@ a mask for one, and says so.
 
 2. Optional: choose one person in the step.
 
-3. Under **Body shape** in **Effects**, move the sliders to the right for wider,
-   and to the left for slimmer: **Shoulder width**, **Waist width**, **Hip
-   width**, **Arm width** and **Leg width**. The first time, Fade downloads about
-   10 MB more to find bodies.
+3. Under **Face and body** in **People**, move the sliders to the right for
+   wider, and to the left for slimmer: **Shoulder width**, **Waist width**,
+   **Hip width**, **Arm width** and **Leg width**. The first time, Fade
+   downloads about 10 MB more to find bodies.
 
 4. Look at what is right beside the body. It's bent along with it, so a door
    frame or a tiled floor there curves.

@@ -8,18 +8,13 @@ import { useAskBar } from "../../hooks/ask/useAskBar";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useTroublesIn } from "../../hooks/troubles/useTroublesIn";
 import { GroupTabAttribute } from "../../hooks/workspace/useToolDrag";
-import { useTools } from "../../hooks/workspace/useTools";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { WorkspaceIcons } from "../../lib/icons";
 import { inOneText } from "../../lib/troubles/troubles";
-import { phoneToolOf } from "../../lib/workspace/tools";
-import {
-  frameToolAtom,
-  isFrameTool,
-  shownToolAtom,
-} from "../../lib/workspace/workspace-atoms";
+import { frameToolOf } from "../../lib/workspace/group-frame-tool";
+import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { Workspaces } from "../../lib/workspace/workspaces";
 
 const ForPhotos = Workspaces.filter((id) => id !== "library");
@@ -35,17 +30,12 @@ export function EditTabs() {
   const { selectedFile } = useGallery();
   const ask = useAskBar();
   const holdFrameTool = useAtomSet(frameToolAtom);
-  const taken = useAtomValue(shownToolAtom);
-  const tools = useTools();
 
   const select = (next: Workspace) => {
     const isOpen = next === workspace;
     ask.close();
     open(isOpen ? undefined : next);
-    // There is no room for a button that starts it as well.
-    if (next !== "frame" || isOpen) return;
-    const tool = phoneToolOf(next, tools, taken.frame)?.id;
-    if (isFrameTool(tool)) holdFrameTool(tool);
+    holdFrameTool(isOpen ? null : frameToolOf(next));
   };
 
   return (
@@ -111,7 +101,7 @@ function EditTab({
       aria-describedby={isWrong ? troubleId : undefined}
       aria-expanded={isOpen}
       aria-label={label}
-      className="text-secondary aria-expanded:text-primary flex h-10 min-w-0 flex-auto cursor-pointer items-center justify-center gap-1 font-mono text-xs uppercase -outline-offset-2 select-none focus-visible:outline-2 disabled:cursor-default disabled:opacity-40 aria-expanded:shadow-[inset_0_2px_0_var(--color-accent)]"
+      className="text-secondary aria-expanded:text-primary flex h-12 min-w-0 flex-auto cursor-pointer flex-col items-center justify-center gap-1 font-mono text-xs tracking-tighter uppercase -outline-offset-2 select-none focus-visible:outline-2 disabled:cursor-default disabled:opacity-40 aria-expanded:shadow-[inset_0_2px_0_var(--color-accent)]"
       disabled={isDisabled}
       onClick={onPress}
       type="button"
@@ -119,9 +109,9 @@ function EditTab({
       {isWrong ? (
         <WarningIcon />
       ) : (
-        <Icon aria-hidden className="h-4 w-4 shrink-0 max-[349.98px]:hidden" />
+        <Icon aria-hidden className="h-4 w-4 shrink-0" />
       )}
-      <span className="truncate">{label}</span>
+      <span className="max-w-full truncate">{label}</span>
       {isWrong && (
         <span hidden id={troubleId}>
           {inOneText(troubles)}

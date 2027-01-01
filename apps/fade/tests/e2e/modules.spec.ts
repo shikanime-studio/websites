@@ -59,6 +59,7 @@ let original: Color[];
 
 test.beforeEach(async ({ page }) => {
   await openFolder(page, [{ name, bytes }]);
+  await enter(page, "Color");
   original = await colors(page);
   expect(strongest(original)).toBeGreaterThan(20);
 });
@@ -226,12 +227,6 @@ test("a curve is made weaker, and white is held under a limit", async ({
   const out = plot.locator("[data-out]");
   await expect(out).toHaveCount(0);
 
-  // What few photos need is folded away.
-  await expect(slider(page, "Curve strength")).toBeHidden();
-  await page
-    .getByRole("group", { name: /tools$/ })
-    .getByRole("button", { name: "More settings", exact: true })
-    .click();
   await press(page, "Curve strength", "Home");
   await shows(page, (now) => same(now, original));
   await expect(out).toHaveCount(1);
@@ -358,7 +353,7 @@ test("a vignette follows the frame, and dehaze deepens the photo", async ({
 });
 
 test("a lens is corrected for the whole photo only", async ({ page }) => {
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await press(page, "Dark corners", "End");
   // Corners are lit, and the middle stays.
   await shows(page, (now) => {
@@ -372,7 +367,7 @@ test("a lens is corrected for the whole photo only", async ({ page }) => {
   await enter(page, "Color");
   await addStep(page, "Linear gradient");
   // Tools have names of their own only, whatever step is chosen.
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await expect(
     page.getByRole("button", { name: "Lens", exact: true, expanded: true }),
   ).toBeVisible();
@@ -381,7 +376,7 @@ test("a lens is corrected for the whole photo only", async ({ page }) => {
     page.getByRole("button", { name: "Light", exact: true }),
   ).toBeVisible();
   await expect(slider(page, "Exposure")).toBeVisible();
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await expect(slider(page, "Dark corners")).toHaveAttribute(
     "aria-valuenow",
     "1",

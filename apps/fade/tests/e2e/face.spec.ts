@@ -91,7 +91,7 @@ test("parts of a face can be chosen for any step", async ({ page }) => {
   await openFolder(page, [two], "effects");
   const before = await look(page);
   await add(page, "Add lip color");
-  const people = page.getByRole("group", { name: "People", exact: true });
+  const people = page.getByRole("group", { name: "Who", exact: true });
   await people.getByRole("combobox", { name: "Who" }).click();
   await page.getByRole("option", { name: "Person 2, from the left" }).click();
   await people.getByRole("checkbox", { name: "Cheeks" }).click();

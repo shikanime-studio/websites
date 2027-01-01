@@ -8,7 +8,7 @@ import type { Workspace } from "./workspaces";
 import { Plugin } from "@shikanime-studio/plugins";
 import { Context, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
-import { EditGroups, hasSteps } from "./workspaces";
+import { EditGroups } from "./workspaces";
 
 /** A tool that stands on its own, wherever it is put. */
 export interface Tool {
@@ -120,20 +120,3 @@ export const homedIn = (
       const home = EditGroups.find((group) => workspaces.includes(group));
       return home === undefined ? [] : [{ id, home }];
     });
-
-/**
- * What a phone shows: the last tool that was taken, or else the first one that
- * changes something. Only the steps are left when all others are off.
- */
-export function phoneToolOf(
-  workspace: Workspace,
-  tools: readonly Tool[],
-  taken: string | undefined,
-): Tool | undefined {
-  const all = allToolsOf(workspace, tools);
-  return (
-    all.find(({ id }) => id === taken) ??
-    all[hasSteps(workspace) ? 1 : 0] ??
-    all[0]
-  );
-}

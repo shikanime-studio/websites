@@ -35,7 +35,8 @@ order that works, from what is wrong in the photo to what makes it a scene.
 
 2. [Change or blur the backdrop](./retouch-people.md#change-the-backdrop).
 
-3. Add an effect. Open **Modules**, press the tag **Cosplay**, and press **Add**:
+3. Add an effect. Open **Modules**, press the tag **Cosplay**, and turn one
+   on:
 
    | Module            | What it does                                                 |
    | ----------------- | ------------------------------------------------------------ |

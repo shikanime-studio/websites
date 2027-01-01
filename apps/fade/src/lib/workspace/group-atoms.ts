@@ -8,9 +8,10 @@ import { groupIcon } from "../icons";
 import { panelsAtom, pluginsAtom, toolsAtom } from "../plugins/plugin-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
 import { onlyToolIn, titleOfGroup } from "./group-titles";
+import { placedModules } from "./module-tools";
 import { canChange, changeGroups, groupsOf } from "./tool-groups";
-import { compareTools, homedIn, ModuleOrder } from "./tools";
-import { isEditGroup, workspaceOf } from "./workspaces";
+import { compareTools, homedIn } from "./tools";
+import { isEditGroup } from "./workspaces";
 
 /** What a group has to know of a tool, which is less than what draws it. */
 type Known = Pick<Tool, "id" | "label" | "workspaces" | "order" | "isForPhone">;
@@ -18,12 +19,10 @@ type Known = Pick<Tool, "id" | "label" | "workspaces" | "order" | "isForPhone">;
 const knownAtom = make((get): readonly Known[] =>
   [
     ...get(toolsAtom),
-    ...get(pluginsAtom)
-      .filter(({ kind }) => kind !== "frame")
-      .map((module) => ({
-        ...{ id: module.id, label: module, order: ModuleOrder },
-        workspaces: [workspaceOf(module)],
-      })),
+    ...placedModules(get(pluginsAtom)).map(({ tool, ...known }) => ({
+      ...known,
+      label: tool._tag === "joined" ? tool.joined.label : tool.module,
+    })),
   ].sort(compareTools),
 );
 

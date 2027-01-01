@@ -4,12 +4,14 @@ import { frameCrop, overlaysOf, SmallestCrop } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  aspectOf,
   Aspects,
   cropOf,
   fitRatio,
   flipHorizontally,
   flipVertically,
   Handles,
+  isWidest,
   pullHandle,
   ratioOf,
   turnClockwise,
@@ -179,5 +181,33 @@ describe("withoutCut", () => {
         });
       }),
     );
+  });
+});
+
+describe("what a crop says by itself", () => {
+  const shape = fc.constantFrom(...Aspects.filter((one) => one !== "Free"));
+
+  it("has the shape that it was cut to, and is as wide as that lets it", async () => {
+    await fc.assert(
+      fc.property(photo, sides, shape, (frame, before, aspect) => {
+        const ratio = ratioOf(aspect, frame)!;
+        const cut = fitRatio(before, ratio);
+        expect(isWidest(cut, ratio)).toBe(true);
+        // Two shapes can be the same one, as 3:2 is for most photos.
+        const said = ratioOf(aspectOf(cut, frame), frame) ?? 1;
+        expect(said / ratio).toBeCloseTo(1, 1);
+      }),
+    );
+  });
+
+  it("is a whole photo only when nothing is cut off", async () => {
+    await fc.assert(
+      fc.property(sides, (cut) => {
+        const most = Math.max(cut.left, cut.top, cut.right, cut.bottom);
+        fc.pre(most > 0.01 || most === 0);
+        expect(isWidest(cut, null)).toBe(most === 0);
+      }),
+    );
+    expect(isWidest(uncropped, null)).toBe(true);
   });
 });

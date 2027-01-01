@@ -34,6 +34,11 @@ Three more tags follow what you do:
 
 ![The modules, each on the open photo, without it on the left of a line and with it on the right](./images/modules.webp)
 
+To use it on your photo, press the key with a plus beside its switch, or **Add
+step** on its page. Your photo opens with the module in a step of its own, as you
+set it on the page, and its sliders beside it. A preset becomes the preset of the
+photo. The module has to be on.
+
 Without an open photo, Fade shows a picture of its own. Modules that need people
 in the photo, the crop, and those that aren't about how a photo looks have no
 picture.
@@ -42,8 +47,8 @@ picture.
 
 ## Add a preset, an effect or an action
 
-Press **Add** in the list or on the module's page. The button turns into a
-switch.
+Turn on its switch, in the list or on the module's page. What you have not added
+yet is off, like a module that you turned off.
 
 - An **effect** has sliders of its own, under **Effects**. It's kept apart from
   your files like [one of your own](./add-effects.md#what-an-effect-can-do).
@@ -95,7 +100,9 @@ A module with the tag **Update** has another version. Open its page.
 
 - **Update** keeps your edits. If you changed the code of the effect, you
   confirm before Fade replaces that.
-- **Delete** removes it from this device. Photos that use it keep its settings.
+- **Delete** removes it, also from your other devices if it's
+  [synced](#have-a-module-on-your-other-devices). Photos that use it keep its
+  settings.
 
 What comes with Fade can only be turned off.
 
@@ -127,22 +134,29 @@ Some tags are for modules that don't change how photos look:
   OpenRouter, Hugging Face, and the assistants on your computer. One that's off
   never answers, and is gray in the list of models.
 
-## Use your effects on another device
+## Have a module on your other devices
 
-Effects you added stay in this browser, unless you keep them in your drive.
+What you add to Fade is on this device. To have it on the others too, sync it,
+like a project:
 
-1. Connect a drive in **Settings**, under **Drive**.
-2. In **Modules**, under **In your drive**, switch on **Keep what I added in my
-   drive**.
-3. On the other device, connect the same drive and open **Modules**. Press
-   **Add** next to an effect under **In your drive**.
+1. Sign in.
+2. Open the page of the module, and turn on **Sync with Boites**.
 
-Fade never adds or changes an effect on a device by itself, since it's code. When
-you changed one on another device, it gets the tag **Update**, and you choose on
-its page which version you want here.
+It's then kept in your
+[Boites](https://boites.shikanime.studio/guide/get-started), where only you can
+see it. On another device where you're signed in, open **Modules** once, and it
+arrives there. From then on it stays the same on both. In the list it says
+**Synced** in place of **On this device**. This goes for the effects, presets,
+actions and panels that you add. What comes with Fade is everywhere anyway.
 
-Deleting an effect takes it off this device only. It's then listed under **In
-your drive**, where the bin removes it from there too.
+- **A change** goes to your other devices too. Did you change the same module on
+  two of them? Then its page shows **Take the other version** and **Keep this
+  version**. Of a preset, you get both.
+- **Deleting** a synced module removes it from all your devices.
+- **Turning sync off** removes it from Boites. Each device keeps its own, and
+  changes no longer go to the others.
+- **What is off** is off on this device only.
+- **What a panel may do** is asked again on each device.
 
 ## Share a module of your own
 

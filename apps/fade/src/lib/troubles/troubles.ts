@@ -41,6 +41,8 @@ const spotsIn: Readonly<Record<string, readonly TroubleSpot[]>> = {
   frame: ["edits"],
   effects: ["edits", "effects"],
   color: ["edits"],
+  people: ["edits"],
+  retouch: ["edits"],
   export: ["export"],
 };
 

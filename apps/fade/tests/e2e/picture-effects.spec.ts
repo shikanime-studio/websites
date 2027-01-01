@@ -12,6 +12,7 @@ import {
   colorsAt,
   enter,
   fixture,
+  moduleSwitch,
   openFolder,
   picture,
   press,
@@ -182,15 +183,15 @@ test("an effect with a picture reaches a friend, picture and all", async ({
     const friend = await other.newPage();
     await friend.goto(link);
     await expect(friend.getByRole("slider").first()).toBeVisible();
-    await button(friend, `Add ${file}`).click();
+    await moduleSwitch(friend).click();
     await expect(
       friend.getByRole("img", { name: "The picture of the effect" }),
     ).toBeVisible();
 
     // From here on it is on this device.
-    await expect(friend.getByRole("switch")).toBeChecked();
+    await expect(moduleSwitch(friend)).toBeChecked();
     await friend.reload();
-    await expect(friend.getByRole("switch")).toBeChecked();
+    await expect(moduleSwitch(friend)).toBeChecked();
     await openFolder(friend, [camera]);
     await enter(friend, "Effects");
     const original = await settled(friend, name);
