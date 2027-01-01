@@ -30,7 +30,7 @@ Two numbers say how good is good enough:
 - **RTO**: how long a service may be gone
 - **RPO**: how much of the latest work may be lost
 
-> **Note:** These targets are a proposal. They follow from how often the
+> **Note:** These targets are goals. They follow from how often the
 > [copies](./storage.md) are made, and exercises have still to confirm them.
 
 | Group          | Services                                      | RTO, a part is lost | RTO, all is lost | RPO                            |
