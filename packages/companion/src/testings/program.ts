@@ -1,8 +1,10 @@
 import type { AssistantId } from "../messages";
 import type { ComputerOptions } from "./computer";
 import { execFileSync, spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { developmentSite } from "@shikanime-studio/design/ports";
@@ -21,11 +23,17 @@ export interface Program {
   readonly port: number;
   /** What the page has to know too. */
   readonly secret: string;
+  /** What it keeps of a sign-in. */
+  readonly kept: string;
+  /** All that it said until now. */
+  readonly said: () => string;
   readonly stop: () => Promise<void>;
 }
 
 export interface ProgramOptions extends ComputerOptions {
   readonly secret?: string;
+  /** Whether nobody signed in on that computer yet. */
+  readonly isNew?: boolean;
   /** Where it listens. With 0, where nothing else does. */
   readonly port?: number;
   /** Other settings, as `policy.rs` names them. */
@@ -55,34 +63,49 @@ export function findProgram(): string {
   return Option.getOrThrow(Option.firstSomeOf(all)).executable;
 }
 
+/** What a sign-in leaves on a computer. Gives the file. */
+function keepSignIn(config: string, key: string, isNew: boolean): string {
+  const folder = join(config, "shikanime-studio");
+  const file = join(folder, "sign-in.json");
+  if (isNew) return file;
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(file, JSON.stringify({ key, renewal: null }));
+  return file;
+}
+
 const Port = /127\.0\.0\.1:(\d+)/;
 
 /** Starts it on a computer with these assistants, which are stand-ins. */
 export async function startProgram(
   installed: ReadonlyArray<AssistantId>,
   {
-    secret = randomUUID(),
+    secret = randomBytes(32).toString("hex"),
+    isNew = false,
     port = CompanionPort,
     settings,
     ...options
   }: ProgramOptions = {},
 ): Promise<Program> {
   built ??= findProgram();
+  const computer = makeComputer(installed, options);
+  const kept = keepSignIn(computer.XDG_CONFIG_HOME, secret, isNew);
   const program = spawn(built, {
     stdio: ["ignore", "pipe", "inherit"],
     env: {
-      ...makeComputer(installed, options),
+      ...computer,
+      STUDIO_OPENS_BROWSER: "false",
       ...settings,
       STUDIO_COMPANION_PORT: String(port),
       STUDIO_FADE: site,
-      STUDIO_LOCAL_KEY: secret,
     },
   });
+  let said = "";
+  program.stdout.on("data", (part) => (said += String(part)));
   // It says so once it listens.
-  const said: ReadonlyArray<unknown> = await once(program.stdout, "data");
+  await once(program.stdout, "data");
   return {
-    secret,
-    port: Number(Port.exec(String(said[0]))?.[1]),
+    ...{ secret, kept, said: () => said },
+    port: Number(Port.exec(said)?.[1]),
     stop: async () => {
       const gone = once(program, "exit");
       program.kill();

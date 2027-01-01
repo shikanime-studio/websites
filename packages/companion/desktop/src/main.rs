@@ -9,7 +9,7 @@ mod updates;
 mod words;
 
 use std::sync::Mutex;
-use studio_companion::{Companion, Policy};
+use studio_companion::{Companion, LocalKey, Policy};
 use tauri::async_runtime::{JoinHandle, block_on, spawn};
 use tauri::{App, AppHandle, Manager, RunEvent};
 use tauri_plugin_autostart::MacosLauncher;
@@ -34,22 +34,41 @@ impl Running {
     }
 }
 
+/// Says in the menu whether someone is signed in, now and from then on.
+async fn follow(key: &LocalKey, tray: &Tray, words: &Words) {
+    let mut signed_in = key.signed_in();
+    loop {
+        if *signed_in.borrow_and_update() {
+            tray.say(words.ready);
+        } else {
+            tray.offer_sign_in(words);
+        }
+        if signed_in.changed().await.is_err() {
+            return;
+        }
+    }
+}
+
 /// Lets Fade in for as long as the app runs, and says in the menu how that is.
-async fn run(mut policy: Policy, tray: Tray, words: &'static Words, until: oneshot::Receiver<()>) {
-    let Ok(secret) = std::env::var("STUDIO_LOCAL_KEY") else {
-        return;
-    };
+async fn run(
+    mut policy: Policy,
+    key: LocalKey,
+    tray: Tray,
+    words: &'static Words,
+    until: oneshot::Receiver<()>,
+) {
     if let Some(folders) = folders::of_terminal().await {
         policy.searched = folders;
     }
-    match Companion::start(policy, secret).await {
+    match Companion::start(policy, key.clone()).await {
         Ok(companion) => {
-            tray.say(words.ready);
-            companion
-                .run(async {
-                    let _ = until.await;
-                })
-                .await;
+            let end = async {
+                tokio::select! {
+                    _ = until => {}
+                    () = follow(&key, &tray, words) => {}
+                }
+            };
+            companion.run(end).await;
         }
         Err(error) => {
             eprintln!("{error}");
@@ -62,14 +81,21 @@ fn set_up(app: &App) -> Result<(), Box<dyn std::error::Error>> {
     let policy = Policy::from_env()?;
     let locale = sys_locale::get_locale().unwrap_or_default();
     let words = words::words_for(&locale);
-    let tray = tray::show(app, words, Fade(policy.site.clone()))?;
+    let browser = app.handle().clone();
+    let show = move |link: &str| tray::open_page(&browser, link);
+    let key = LocalKey::new(&policy, Box::new(show));
+    let tray = tray::show(app, words, Fade(policy.site.clone()), key.clone())?;
     app.manage(Fade(policy.site.clone()));
     if !std::env::args().any(|word| word == BY_ITSELF) {
-        tray::open_fade(app.handle(), &app.state::<Fade>());
+        if *key.signed_in().borrow() {
+            tray::open_fade(app.handle(), &app.state::<Fade>());
+        } else {
+            tray::sign_in(key.clone());
+        }
     }
     spawn(updates::keep_up(app.handle().clone(), tray.clone(), words));
     let (end, until) = oneshot::channel();
-    let ended = spawn(run(policy, tray, words, until));
+    let ended = spawn(run(policy, key, tray, words, until));
     app.manage(Running(Mutex::new(Some((end, ended)))));
     Ok(())
 }

@@ -1,6 +1,8 @@
 //! The icon near the clock, and its menu. There is no window.
 
 use crate::words::Words;
+use studio_companion::LocalKey;
+use tauri::async_runtime::spawn;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri::{App, AppHandle, Wry};
@@ -18,6 +20,13 @@ impl Tray {
     /// How it is, in the first line.
     pub fn say(&self, text: &str) {
         let _ = self.state.set_text(text);
+        let _ = self.state.set_enabled(false);
+    }
+
+    /// Offers to sign in, in the first line.
+    pub fn offer_sign_in(&self, words: &Words) {
+        let _ = self.state.set_text(words.sign_in);
+        let _ = self.state.set_enabled(true);
     }
 
     /// Offers the version that was put in place of this one.
@@ -31,11 +40,25 @@ impl Tray {
 /// The address of Fade, as the policy has it.
 pub struct Fade(pub String);
 
+/// Opens a page in the browser of the person.
+pub fn open_page(app: &AppHandle, page: &str) {
+    if let Err(error) = app.opener().open_url(page, None::<&str>) {
+        eprintln!("{page} can't be opened: {error}");
+    }
+}
+
 /// Opens Fade in the browser of the person.
 pub fn open_fade(app: &AppHandle, Fade(site): &Fade) {
-    if let Err(error) = app.opener().open_url(site, None::<&str>) {
-        eprintln!("Fade can't be opened: {error}");
-    }
+    open_page(app, site);
+}
+
+/// Opens the page to sign in on.
+pub fn sign_in(key: LocalKey) {
+    spawn(async move {
+        if let Err(error) = key.sign_in().await {
+            eprintln!("No port to sign in on: {error}");
+        }
+    });
 }
 
 /// Starts with the computer from now on, or no longer. The tick shows what is.
@@ -53,9 +76,9 @@ fn switch_start(app: &AppHandle, item: &CheckMenuItem<Wry>) {
 }
 
 /// Shows the icon. What it gives back changes the menu.
-pub fn show(app: &App, words: &Words, fade: Fade) -> tauri::Result<Tray> {
+pub fn show(app: &App, words: &Words, fade: Fade, key: LocalKey) -> tauri::Result<Tray> {
     let is_on = app.autolaunch().is_enabled().unwrap_or(false);
-    let state = MenuItem::new(app, words.signed_out, false, None::<&str>)?;
+    let state = MenuItem::with_id(app, "sign-in", words.sign_in, true, None::<&str>)?;
     let open = MenuItem::with_id(app, "open", words.open_fade, true, None::<&str>)?;
     let label = words.start_with_computer;
     let start = CheckMenuItem::with_id(app, "start", label, true, is_on, None::<&str>)?;
@@ -69,6 +92,7 @@ pub fn show(app: &App, words: &Words, fade: Fade) -> tauri::Result<Tray> {
         icon = icon.icon(image.clone());
     }
     icon.on_menu_event(move |app, event| match event.id().as_ref() {
+        "sign-in" => sign_in(key.clone()),
         "open" => open_fade(app, &fade),
         "start" => switch_start(app, &start),
         "restart" => app.request_restart(),
