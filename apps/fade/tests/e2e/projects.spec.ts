@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { expectSameNavbar } from "@shikanime-studio/config/phone-page";
 import {
@@ -467,6 +468,50 @@ test("a project that can't be kept says why, and what helps", async ({
   await expect(form.getByText("The project could not be made.")).toContainText(
     "This browser could not read or save it. It may be full",
   );
+});
+
+/** A browser whose own storage for the site fails in this way. */
+const failStorage = (page: Page, name: string) =>
+  page.addInitScript((name) => {
+    StorageManager.prototype.getDirectory = () =>
+      Promise.reject(new DOMException("No", name));
+  }, name);
+
+const choosePhotos = async (page: Page) => {
+  await page.goto("/?new=true");
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: "Choose photos" }).click(),
+  ]);
+  await chooser.setFiles(
+    [first, second].map(({ name }) =>
+      fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url)),
+    ),
+  );
+};
+
+// As Firefox does: it keeps a database there, and refuses the file system.
+test("a private window keeps a project, also after a refresh", async ({
+  page,
+}) => {
+  await failStorage(page, "SecurityError");
+  await choosePhotos(page);
+  await startProject(page);
+  await expect(photo(page, first.name)).toBeVisible();
+  await page.reload();
+  await expect(photo(page, first.name)).toBeVisible();
+});
+
+test("a browser that fails to keep photos does not blame the connection", async ({
+  page,
+}) => {
+  await failStorage(page, "InvalidStateError");
+  await choosePhotos(page);
+  const form = page.getByRole("dialog");
+  await form.getByRole("button", { name: "Create" }).click();
+  const said = form.getByText("The project could not be made.");
+  await expect(said).toContainText("This browser could not read or save it.");
+  await expect(said).not.toContainText("connection");
 });
 
 for (const width of [390, 1280]) {

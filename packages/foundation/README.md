@@ -97,8 +97,7 @@ what they say:
 | The browser                          | They                                    |
 | ------------------------------------ | --------------------------------------- |
 | lets a page ask (Chrome, Edge)       | open its window                         |
-| has a menu for it (Firefox on Android, Safari) | say what to press             |
-| says nothing                         | no card. The line says where to look    |
+| offers nothing (Firefox, Safari)     | are not there                           |
 | shows the app in a window of its own | are gone                                |
 
 The device remembers the first day and the answer, in `studio-install`.

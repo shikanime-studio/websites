@@ -78,7 +78,11 @@ export class WrongSize extends Schema.TaggedError<WrongSize>()(
 /** The place can't be reached, or broke down. Trying again may help. */
 export class Unavailable extends Schema.TaggedError<Unavailable>()(
   "Unavailable",
-  { message: Schema.String },
+  {
+    message: Schema.String,
+    /** It is the browser that failed, so a better connection won't help. */
+    where: Schema.optional(Schema.Literal("browser")),
+  },
   { httpApiStatus: 503 },
 ) {}
 
