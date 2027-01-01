@@ -144,7 +144,8 @@ like a project:
 
 It's then kept in your
 [Boites](https://boites.shikanime.studio/guide/get-started), where only you can
-see it, and is there on each device where you're signed in. In the list it says
+see it. On another device where you're signed in, open **Modules** once, and it
+arrives there. From then on it stays the same on both. In the list it says
 **Synced** in place of **On this device**. This goes for the effects, presets,
 actions and panels that you add. What comes with Fade is everywhere anyway.
 

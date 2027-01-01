@@ -121,11 +121,27 @@ export const isSignedInAtom = make(
   (get) => AsyncResult.getOrElse(get(session.userAtom), () => null) !== null,
 );
 
+const isLookingAtom = keepAlive(make(false));
+
+/** While someone looks at their modules, which shows what others synced. */
+export const lookForModulesAtom = make((get) =>
+  Effect.acquireRelease(
+    Effect.sync(() => get.registry.set(isLookingAtom, true)),
+    () => Effect.sync(() => get.registry.set(isLookingAtom, false)),
+  ).pipe(Effect.andThen(Effect.never)),
+);
+
+/** Boites is asked nothing for who never synced a module. */
+const isSyncingAtom = make((get) => {
+  const kept = get(agreedAtom);
+  return get(isLookingAtom) || agreedOf(kept, kept.person).size > 0;
+});
+
 /** Goes on for as long as something mounts this. */
 export const keepModulesAtom = make((get) => {
   const boites = get(boitesAtom);
   get(accessAtom);
-  return get(isSignedInAtom) && boites
+  return get(isSignedInAtom) && get(isSyncingAtom) && boites
     ? keepOn(get.registry, boites)
     : Effect.void;
 });
