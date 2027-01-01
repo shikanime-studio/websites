@@ -5,15 +5,13 @@ import { useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { UserPlus } from "lucide-react";
-import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { openedProjectAtom } from "../../lib/projects/project-atoms";
 import { ShareWindow } from "./ShareWindow";
 
 /** Asks who else is in the open project, and whether it is synced. */
-export function ShareProject() {
+export function ShareProject({ hasName }: { hasName: boolean }) {
   const t = useWords();
-  const isPhone = useIsPhone();
   const project = useAtomValue(openedProjectAtom);
   const [shown, show] = useWindowInAddress("modal");
   const isOpen = shown === "share" && project !== null;
@@ -29,7 +27,7 @@ export function ShareProject() {
   };
   return (
     <>
-      {isPhone ? <StudioIconButton {...common} /> : <Button {...common} />}
+      {hasName ? <Button {...common} /> : <StudioIconButton {...common} />}
       <Dialog
         aria-label={title}
         isOpen={isOpen}

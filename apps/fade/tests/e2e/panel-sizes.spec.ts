@@ -10,7 +10,7 @@ const files = ["a.JPG", "b.JPG", "c.JPG"].map((name) => ({ name, bytes }));
 
 /** The panels, by their ids: those around one photo, and around all. */
 const ForOne = [
-  ...["versions", "steps", "photos", "tools"],
+  ...["versions", "steps", "tools"],
   ...["histogram", "waveform", "parade", "vectorscope"],
   ...["frame", "color", "effects", "export", "watermark"],
 ];

@@ -8,7 +8,6 @@ import {
   CodeXml,
   GalleryHorizontal,
   History,
-  Image,
   SquarePen,
   WandSparkles,
   Workflow,
@@ -20,7 +19,6 @@ import { EffectCode } from "../../components/effects/EffectCode";
 import { ExportPanel } from "../../components/export/ExportPanel";
 import { ExportSection } from "../../components/export/ExportSection";
 import { GroupPanel } from "../../components/groups/GroupPanel";
-import { PhotosPanel } from "../../components/photos/PhotosPanel";
 import { PresetsPanel } from "../../components/presets/PresetsPanel";
 import { ScopePanel } from "../../components/scopes/ScopePanel";
 import { Troubleshooting } from "../../components/troubleshooting/Troubleshooting";
@@ -80,9 +78,8 @@ const scopePanel = (
 export const ownPanels: readonly Panel[] = [
   {
     id: PreviewId,
-    title: "panel.preview",
-    icon: Image,
-    nameAmongAll: { title: "panel.photos", icon: GalleryHorizontal },
+    title: "panel.photos",
+    icon: GalleryHorizontal,
     // It is there from the start, and takes the room that is left.
     ...{ side: "top", order: 0, stretch: 100, width: 280, height: 320 },
     startsIn: "any",
@@ -121,20 +118,6 @@ export const ownPanels: readonly Panel[] = [
     ),
   },
   {
-    id: "photos",
-    title: "panel.photos",
-    icon: GalleryHorizontal,
-    side: "left",
-    places: ["edit"],
-    order: 10,
-    stretch: 40,
-    width: SideWidth.left,
-    height: 240,
-    startsIn: "wide",
-    isForOne: true,
-    Show: PhotosPanel,
-  },
-  {
     id: "versions",
     title: "panel.versions",
     icon: History,
@@ -145,7 +128,6 @@ export const ownPanels: readonly Panel[] = [
     width: SideWidth.left,
     height: 300,
     startsIn: "wide",
-    isForOne: true,
     Show: () => (
       <div className="p-2">
         <VersionList />

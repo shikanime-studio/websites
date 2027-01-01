@@ -21,8 +21,8 @@ other guides use.
    (`V`) selects steps and pulls at their shapes, and turns into the brush or
    the tool you use. The hand (`H`) only moves the photo, whatever lies on it.
    Hold `Space` to have the hand for a moment.
-3. **The row of photos** has all of them. Press one to go to it. **Versions**,
-   under it, has how the photo was before.
+3. **The row of photos**, under the open one, has all of them. Press one to go to
+   it. **Versions**, at the left, has how the photo was before.
 4. **Steps** shows what you did to the photo, from left to right.
 5. **The tools**, with **Frame**, **Color** and **Effects** as tabs on top.
    Press one to see its tools. **Export** waits folded under them.

@@ -13,7 +13,7 @@ import { useIsPhone } from "../useIsPhone";
 import { usePanelActions } from "../workspace/usePanelActions";
 import { usePanels } from "../workspace/usePanels";
 
-type Panel = ReturnType<typeof usePanels>["seen"][number];
+type Panel = ReturnType<typeof usePanels>["panels"][number];
 
 /** Showing a panel, hiding it, and what else can be done with it. */
 function useOnePanel() {
@@ -89,12 +89,12 @@ function useLayoutEntries(): readonly SearchEntry[] {
 /** Showing, hiding and moving panels. A phone has none. */
 export function usePanelEntries(): readonly SearchEntry[] {
   const t = useWords();
-  const { place, seen, change } = usePanels();
+  const { place, panels, change } = usePanels();
   const entriesOf = useOnePanel();
   const layouts = useLayoutEntries();
   if (useIsPhone()) return [];
   return [
-    ...seen.flatMap(entriesOf),
+    ...panels.flatMap(entriesOf),
     {
       ...{ id: "panels:reset", group: t("panels"), icon: RotateCcw },
       ...{ label: t("panel.reset"), isSearchedOnly: true },

@@ -8,20 +8,23 @@ import { StudioIconButton } from "@shikanime-studio/design";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { Plus } from "lucide-react";
 import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
-import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { openedProjectAtom } from "../../lib/projects/project-atoms";
 import { CameraConnection } from "../camera/CameraConnection";
 import { AddPhotos } from "./AddPhotos";
 
 /** Asks where more photos of the open project come from. */
-export function AddToProject() {
+export function AddToProject({ hasName }: { hasName: boolean }) {
   const project = useAtomValue(openedProjectAtom);
   const { add, isAdding } = useAddPhotos();
   const [shown, show] = useWindowInAddress("modal");
   return (
     <>
-      <AddKey isDisabled={!project || isAdding} onAsk={() => show("add")} />
+      <AddKey
+        hasName={hasName}
+        isDisabled={!project || isAdding}
+        onAsk={() => show("add")}
+      />
       <WhereFrom
         isAdding={isAdding}
         isOpen={shown === "add" && project !== null}
@@ -36,9 +39,11 @@ export function AddToProject() {
 }
 
 function AddKey({
+  hasName,
   isDisabled,
   onAsk,
 }: {
+  hasName: boolean;
   isDisabled: boolean;
   onAsk: () => void;
 }) {
@@ -48,11 +53,7 @@ function AddKey({
     ...{ label: t("add"), isDisabled, onClick: onAsk },
     ...{ size: "sm" as const, variant: "secondary" as const },
   };
-  return useIsPhone() ? (
-    <StudioIconButton {...common} />
-  ) : (
-    <Button {...common} />
-  );
+  return hasName ? <Button {...common} /> : <StudioIconButton {...common} />;
 }
 
 function WhereFrom({

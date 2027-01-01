@@ -286,13 +286,13 @@ test("a finger moves a shape, and not the photo", async ({ page }) => {
     });
   // Not quite on it, as a finger is.
   await touch("Start", [x + 10, y + 8]);
-  for (const by of [30, 60, 90]) await touch("Move", [x + 10 + by, y + 8]);
+  for (const by of [20, 40, 60]) await touch("Move", [x + 10 + by, y + 8]);
   // What it covers shows while it is held.
   await isVeiled(page, [0.4, 0.4], true);
   await touch("End");
   await isVeiled(page, [0.4, 0.4], false);
   await expect
-    .poll(async () => Math.abs((await placeOf(page, "center"))[0] - x - 90))
+    .poll(async () => Math.abs((await placeOf(page, "center"))[0] - x - 60))
     .toBeLessThan(2);
   await expect(photo(page, name)).toBeVisible();
 });
