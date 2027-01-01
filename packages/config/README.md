@@ -120,6 +120,10 @@ in `src/rules`, as short rules of our own:
 - `modern/…` — Older ways to write something that the language has a shorter or
   safer one for. A new one is a line in `modern.ts`: what to refuse, as a
   selector of ESLint, and what to write in its place
+- `comments/echo` — A comment that only says what the line under it says. A
+  workspace takes it with `commentsLint()`, and a package with
+  `commentsLint({ isInDocs: true })`, which leaves the comments of its exports
+  alone, as Docs shows them. `packageLint` has it already
 - `names/one-name` — A second name for the same thing, `const a = b`. One that is
   there for a reason, such as what a public API calls it, says the reason after
   an `eslint-disable-next-line`

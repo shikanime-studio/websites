@@ -129,7 +129,6 @@ const lineOf = (
   size,
 });
 
-/** Put a part along a whole side of the grid. */
 function besideAll(grid: Part, added: Part, side: Side): Part {
   if (grid._tag !== "line" || grid.axis !== axisOf(side)) {
     return lineOf(grid, added, side);

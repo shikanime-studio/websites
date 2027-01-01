@@ -38,7 +38,6 @@ function useShown(address: string, files: readonly ShownFile[]) {
   return { shown, previews };
 }
 
-/** The files of a folder, to look at. */
 export function FolderFiles({
   address,
   files,

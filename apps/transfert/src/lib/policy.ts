@@ -68,3 +68,10 @@ export const allowedPolicy = Config.all({
   sendingFor: Settings.span("SENDING_ALLOWED_FOR", "1 day"),
 });
 export type AllowedPolicy = Config.Success<typeof allowedPolicy>;
+
+/** What is put in a zip while someone downloads it. */
+export const zipPolicy = Config.all({
+  /** Each file of Boites is asked for apart, and a request has few calls. */
+  mostFromBoites: Settings.size("ZIPPED_FROM_BOITES_MOST", 40),
+});
+export type ZipPolicy = Config.Success<typeof zipPolicy>;

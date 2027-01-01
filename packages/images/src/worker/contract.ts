@@ -72,7 +72,6 @@ const DrawError = Schema.Union([
 ]);
 
 export class ImageRpcs extends RpcGroup.make(
-  /** Whether there is a GPU to draw with. */
   Rpc.make("gpu", {
     success: Schema.Struct({ largestSide: Schema.Finite }),
     error: DrawError,

@@ -5,7 +5,8 @@
   "type": "module",
   "imports": {
     "#build": "./src/build.ts",
-    "#files": "./src/files.ts"
+    "#files": "./src/files.ts",
+    "#usual": "./src/usual.ts"
   },
   "exports": {
     "./register": "./src/register.ts",

@@ -88,7 +88,6 @@ const findRow = (db: Database.Db, id: string) =>
     ([row]) => row,
   );
 
-/** What someone has left. */
 export const leftOf = (
   db: Database.Db,
   person: string,

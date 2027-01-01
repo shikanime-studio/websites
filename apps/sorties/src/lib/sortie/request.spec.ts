@@ -13,7 +13,6 @@ const firstDays = {
   durationMinutes: 120,
 };
 
-/** A draft that can be sent. */
 const ready: fc.Arbitrary<SortieDraft> = fc.record({
   title: word,
   days: fc.option(

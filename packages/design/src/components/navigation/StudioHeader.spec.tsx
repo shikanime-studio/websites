@@ -19,7 +19,6 @@ const pages = fc.uniqueArray(
   }),
   { maxLength: 5, minLength: 1, selector: (page) => page.href },
 );
-/** The first page of an app, and the others. */
 const app = pages.map(([home, ...others]) => ({ home: home!, others }));
 
 /** Every tab drawn with a class, in order. */
