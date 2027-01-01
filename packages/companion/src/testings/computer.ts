@@ -23,7 +23,7 @@ export interface ComputerOptions {
 export function makeComputer(
   installed: ReadonlyArray<AssistantId>,
   { isSignedOut = false, does = "", camera }: ComputerOptions = {},
-): Readonly<Record<"PATH" | "XDG_CONFIG_HOME", string>> {
+): Readonly<Record<string, string>> {
   const folder = mkdtempSync(join(tmpdir(), "studio-companion-"));
   const programs = join(folder, "programs");
   mkdirSync(programs);
@@ -31,22 +31,25 @@ export function makeComputer(
     const file = join(programs, name);
     writeFileSync(file, `#!/bin/sh\n${script}\n`);
     chmodSync(file, 0o755);
+    return file;
   };
   for (const name of installed) put(name, "exit 0");
   if (camera !== undefined) {
     const run = `"${process.execPath}" --no-warnings "${cameraProgram}"`;
     put("gphoto2", `exec ${run} "${camera}" "$@"`);
   }
-  // In place of the one that fetches what speaks ACP.
+  // In place of what speaks ACP for them, which would be fetched.
   const script = join(folder, "does");
   writeFileSync(script, does);
   const signIn = isSignedOut ? "signed-out" : "";
-  put(
-    "npx",
+  const adapter = put(
+    "adapter",
     `exec "${process.execPath}" --no-warnings "${standIn}" "${script}" ${signIn}`,
   );
   return {
     PATH: [programs, "/usr/bin", "/bin"].join(delimiter),
+    STUDIO_CODEX_ADAPTER: adapter,
+    STUDIO_CLAUDE_ADAPTER: adapter,
     XDG_CONFIG_HOME: join(folder, "config"),
   };
 }

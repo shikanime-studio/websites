@@ -1,0 +1,71 @@
+%YAML 1.1
+---
+# The companion as an app, on each system that people have it on. Nothing is
+# published: what comes out can be tried for a week.
+concurrency:
+  cancel-in-progress: true
+  group: companion-${{ github.event.pull_request.number || github.run_id }}
+jobs:
+  build:
+    defaults:
+      run:
+        shell: bash
+        working-directory: packages/companion
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - if: ${{ runner.os == 'Linux' }}
+        name: Install what the icon needs
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libayatana-appindicator3-dev \
+            librsvg2-dev libwebkit2gtk-4.1-dev
+      - name: Look for mistakes
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Test
+        run: cargo test --locked
+      - if: ${{ runner.os == 'macOS' }}
+        name: Add the other kind of Mac
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - env:
+          FLAGS: ${{ matrix.flags }}
+        name: Build the app
+        run: |
+          cd desktop
+          # shellcheck disable=SC2086
+          npx --yes @tauri-apps/cli@2.13.1 build --ci $FLAGS -- --locked
+      - uses: actions/upload-artifact@v7
+        with:
+          if-no-files-found: error
+          name: studio-companion-${{ matrix.name }}
+          path: packages/companion/${{ matrix.made }}
+          retention-days: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flags: --bundles appimage
+            made: target/release/bundle/appimage/*.AppImage
+            name: Linux
+            runner: ubuntu-latest
+          - flags: --bundles dmg --target universal-apple-darwin
+            made: target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            name: Mac
+            runner: macos-latest
+          - flags: --bundles nsis
+            made: target/release/bundle/nsis/*.exe
+            name: Windows
+            runner: windows-latest
+    timeout-minutes: 40
+name: Companion
+"on":
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/companion.yaml
+      - packages/companion/**
+  workflow_dispatch: {}
+permissions:
+  contents: read
