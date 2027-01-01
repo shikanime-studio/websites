@@ -1,8 +1,11 @@
 import type { Desk } from "../../lib/desks/desk";
+import type { FileItem } from "../../lib/photos/fs";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioPicture, WarningIcon } from "@shikanime-studio/design";
 import { Part } from "@shikanime-studio/foundation/loading/part";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useMemo } from "react";
+import { useNearby } from "../../hooks/photos/useNearby";
 import { galleryFilesAtom } from "../../lib/photos/gallery-files-atom";
 import { coverAtom, openedProjectAtom } from "../../lib/projects/project-atoms";
 import { Thumbnail } from "../photos/Thumbnail";
@@ -18,12 +21,19 @@ export function DeskPhoto({ desk }: { desk: Desk }) {
     opened?.id === desk.project
       ? files.find(({ id }) => id === desk.at.photo)
       : undefined;
-  return file ? (
+  return file ? <OnePhoto file={file} /> : <FromCard project={desk.project} />;
+}
+
+const Alone = { startIndex: 0, endIndex: 0 };
+
+/** Small photos are only made for what says that it shows them. */
+function OnePhoto({ file }: { file: FileItem }) {
+  const files = useMemo(() => [file], [file]);
+  useNearby({ files, range: Alone, beside: 0 });
+  return (
     <Part failed={<WarningIcon />}>
       <Thumbnail fileItem={file} />
     </Part>
-  ) : (
-    <FromCard project={desk.project} />
   );
 }
 

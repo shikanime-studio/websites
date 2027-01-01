@@ -215,6 +215,9 @@ test.describe("on a phone", () => {
     await toProjects(page);
     const open = page.getByRole("region", { name: "Open", exact: true });
     await expect(open.getByRole("listitem")).toHaveCount(1);
+    // Nobody was at its photos since this page was loaded.
+    await page.reload();
+    await expect(open.locator("img")).toBeVisible();
     await open.getByRole("button", { name: /^Go to / }).tap();
     await expect(photo(page, first)).toBeVisible();
 
