@@ -28,7 +28,7 @@ jobs:
             ' > checks.json
           left=()
           while IFS=$'\t' read -r name path; do
-            if nix path-info --store https://shikanime-labs.cachix.org \
+            if nix path-info --store https://shikanime-studio.cachix.org \
               "$path" > /dev/null 2>&1; then
               echo "$name has passed with the same sources."
             else
