@@ -15,8 +15,17 @@
     { "_tag": "camera", "state": { "_tag": "missing" } },
     { "_tag": "camera", "state": { "_tag": "searching" } },
     { "_tag": "camera", "state": { "_tag": "busy" } },
-    { "_tag": "camera", "state": { "_tag": "wrongMode", "model": "Sony" } },
-    { "_tag": "camera", "state": { "_tag": "ready", "model": "Fuji" } },
+    {
+      "_tag": "camera",
+      "state": {
+        "_tag": "found",
+        "cameras": [
+          { "model": "Fuji", "state": "ready" },
+          { "model": "Sony", "state": "busy" },
+          { "model": "Sony", "state": "wrongMode" }
+        ]
+      }
+    },
     { "_tag": "shot", "id": "1", "name": "DSCF0001.RAF", "size": 3 },
     { "_tag": "part", "bytes": "AP8Q" }
   ],

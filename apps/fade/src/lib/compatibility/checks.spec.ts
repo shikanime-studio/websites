@@ -118,12 +118,13 @@ describe("copies", () => {
   });
 });
 
-it("asks the browser for its pickers", async () => {
+it("asks the browser for its pickers, and for who watches folders", async () => {
   const pickers = {
     folders: "showDirectoryPicker",
+    watching: "FileSystemObserver",
     saving: "showSaveFilePicker",
   } as const;
-  for (const feature of ["folders", "saving"] as const) {
+  for (const feature of ["folders", "watching", "saving"] as const) {
     vi.stubGlobal(pickers[feature], () => {});
     expect((await find(feature)).isWorking).toBe(true);
     Reflect.deleteProperty(window, pickers[feature]);
