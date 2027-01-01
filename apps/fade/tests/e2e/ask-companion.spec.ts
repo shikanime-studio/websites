@@ -1,5 +1,9 @@
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
+import {
+  allowNoProgram,
+  shareKey,
+} from "@shikanime-studio/config/connected-assistant";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { answer, ask, bar, field } from "../testings/ask";
@@ -103,9 +107,9 @@ test("who has a model is offered it, and asks without it", async ({ page }) => {
 test("without a key it is greyed, and Ask says nothing of it", async ({
   page,
 }) => {
-  await page.addInitScript(() => localStorage.removeItem("studio-local-key"));
+  await shareKey(page, null);
   await page.goto("/settings?section=ai");
-  await expect(page.getByText("Not ready yet.")).toBeVisible();
+  await expect(page.getByText("Sign in first.")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Connect", exact: true }),
   ).toBeDisabled();
@@ -114,6 +118,16 @@ test("without a key it is greyed, and Ask says nothing of it", async ({
   await openAsk(page);
   await expect(bar(page)).toContainText("Not set up");
   await expect(bar(page)).not.toContainText("nix run");
+});
+
+test("who let no program in yet is shown how to start one", async ({
+  page,
+}) => {
+  await allowNoProgram(page);
+  await openFolder(page, [camera]);
+  await settled(page, camera.name);
+  await openAsk(page);
+  await expect(bar(page)).toContainText("nix run");
 });
 
 test("a browser that refuses says how to allow it", async ({ page }) => {
