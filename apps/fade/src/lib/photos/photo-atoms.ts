@@ -32,6 +32,7 @@ import { scanPlace } from "./fs";
 import { loadedPhotoAtom } from "./loaded-photo-atom";
 import { inTurn } from "./nearby-atoms";
 import { engineRuntime } from "./photo-engine";
+import { onThisScreen, roomToDrawAtom } from "./viewport-atoms";
 
 /**
  * Derived resources, one atom per key.
@@ -87,12 +88,6 @@ export interface Drawing {
   readonly scopes: Scopes | null;
 }
 
-/** Enough pixels to fill the window, and no more. */
-export const windowLongEdge = () =>
-  Math.ceil(
-    Math.max(window.innerWidth, window.innerHeight) * window.devicePixelRatio,
-  );
-
 /**
  * A photo on the GPU, for as long as something shows it. It is drawn and
  * exported with the plugins that are on then, but `frames` is told which. Those
@@ -115,7 +110,11 @@ export const openPhotoAtom = family((item: FileItem) =>
           const pictures = yield* awaitPictures(get.registry, overlays).pipe(
             Effect.orElseSucceed(() => ({})),
           );
-          const asked = { ...(yield* drawnWith), pictures, ...options };
+          const finest = PAGE_POLICY.edge.finestSmall;
+          const asked = {
+            ...{ ...(yield* drawnWith), pictures, finest },
+            ...options,
+          };
           return yield* loaded.render({ overlays, options: asked });
         }, Effect.scoped),
         export: Effect.fnUntraced(function* (overlays, options) {
@@ -157,14 +156,18 @@ const drawnAtom = family((item: FileItem) =>
         const people = readDrawnPeople(read, item, overlays);
         const pictures = readPictures(read, overlays);
         const options = { maskOf, scopes, pictures, ...read(drawnWithAtom) };
-        return { overlays, people, options };
+        return { overlays, people, options, within: read(roomToDrawAtom) };
       });
       return get.stream(wanted).pipe(
         Stream.filter((drawing) => drawing !== null),
         Stream.changes,
-        Stream.map(({ overlays, options }) => ({
+        Stream.map(({ overlays, options, within }) => ({
           overlays,
-          options: { longEdge: windowLongEdge(), histogram: true, ...options },
+          options: {
+            longEdge: Math.max(within.width, within.height),
+            ...{ within, finest: PAGE_POLICY.edge.finest, histogram: true },
+            ...options,
+          },
         })),
         Stream.tap(({ overlays, options }) =>
           Effect.sync(() => noteDrawing(addedIn(overlays, options.added))),
@@ -240,9 +243,11 @@ export const madeThumbnailAtom = family((item: FileItem) =>
       const crop = get(storedCropAtom(item));
       // This starts again once that is known.
       if (crop === undefined) return Effect.never;
-      return smallPhoto(item, PAGE_POLICY.edge.thumbnail, crop).pipe(
-        inTurn(item, get.registry),
-      );
+      return smallPhoto(
+        item,
+        onThisScreen(PAGE_POLICY.edge.thumbnail),
+        crop,
+      ).pipe(inTurn(item, get.registry));
     })
     .pipe(setIdleTTL(PAGE_POLICY.kept.thumbnails)),
 );

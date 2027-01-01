@@ -33,6 +33,7 @@ const frameOf = (longEdge: number): Frame => ({
   histogram: null,
   scopes: null,
   whole: { width: longEdge, height: 1 },
+  isRough: false,
   area: { left: 0, top: 0, width: longEdge, height: 1 },
 });
 const drawing = (longEdge: number): Drawing => ({
@@ -52,7 +53,9 @@ const settle = (isSo: () => boolean) =>
 function fakeWorker(
   ready: Effect.Effect<unknown, DrawFailed> = Effect.void,
   patience?: DrawingPatience,
+  roughOf: (longEdge: number) => boolean = () => false,
 ) {
+  const drawn: Array<Drawing["options"]> = [];
   const asked: Array<readonly [string, unknown]> = [];
   const note = <A>(name: string, payload: unknown, answer: A) =>
     Effect.sync(() => {
@@ -63,7 +66,11 @@ function fakeWorker(
     gpu: () => Effect.succeed({ largestSide: 8192 }),
     load: () => Effect.succeed({ photo: "7", width: 30, height: 20 }),
     render: ({ options }) =>
-      note("render", options.longEdge, frameOf(options.longEdge)).pipe(
+      note("render", options.longEdge, {
+        ...frameOf(options.longEdge),
+        isRough: options.quick === true && roughOf(options.longEdge),
+      }).pipe(
+        Effect.tap(() => Effect.sync(() => drawn.push(options))),
         Effect.tap(ready),
       ),
     export: ({ options }) => note("export", options.type, new Blob([])),
@@ -88,7 +95,7 @@ function fakeWorker(
     PhotoEngine.layer(() => page, patience),
     server,
   );
-  return { layer, asked, moved };
+  return { layer, asked, moved, drawn };
 }
 
 describe("photoEngine", () => {
@@ -152,6 +159,40 @@ describe("photoEngine", () => {
         // Frames are moved out of the worker, not copied.
         expect(moved).toHaveLength(drawn.length);
       }),
+    );
+  });
+
+  it("draws again what looks rough, once nothing newer comes", async () => {
+    await fc.assert(
+      fc.property(
+        fc.array(fc.boolean(), { minLength: 1, maxLength: 5 }),
+        async (roughness) => {
+          const { layer, drawn } = fakeWorker(
+            Effect.void,
+            { ...usualPatience, rest: "30 millis" },
+            (at) => roughness[at]!,
+          );
+          const frames = await Effect.gen(function* () {
+            const photo = yield* (yield* PhotoEngine).open(source);
+            const drawings = roughness.map((_, at) => ({
+              overlays: [],
+              options: { longEdge: at, finest: 9 },
+            }));
+            return yield* photo
+              .frames(Stream.fromIterable(drawings).pipe(Stream.rechunk(1)))
+              .pipe(Stream.runCollect);
+          }).pipe(Effect.scoped, Effect.provide(layer), Effect.runPromise);
+          const last = roughness.length - 1;
+          const fine = drawn.filter(({ quick }) => !quick);
+          expect(fine.map(({ longEdge }) => longEdge)).toEqual(
+            roughness[last] ? [last] : [],
+          );
+          expect(Result.getOrThrow(frames.at(-1)!).isRough).toBe(false);
+          // None of the quick ones is lost.
+          expect(frames).toHaveLength(drawn.length);
+        },
+      ),
+      { numRuns: 20 },
     );
   });
 
