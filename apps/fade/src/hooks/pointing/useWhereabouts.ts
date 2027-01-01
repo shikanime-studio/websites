@@ -15,18 +15,11 @@ import {
   sliderId,
   VersionAttribute,
 } from "../../lib/pointing/marks";
-import { projectIdOf } from "../../lib/projects/project-place";
-import { currentPlaceAtom } from "../../lib/ui-atoms";
 import { toolGroupsAtom } from "../../lib/workspace/group-atoms";
 import { panelOf } from "../../lib/workspace/library-panels";
 import { groupWith } from "../../lib/workspace/tool-groups";
 import { StepToolId } from "../../lib/workspace/tools";
-import {
-  addressOf,
-  editorAddress,
-  isEditGroup,
-  placeOf,
-} from "../../lib/workspace/workspaces";
+import { isEditGroup } from "../../lib/workspace/workspaces";
 import { PhotoAttribute } from "../photos/usePhotoItems";
 import { GroupTabAttribute, ToolAttribute } from "../workspace/useToolDrag";
 import { useWorkspaceSearch } from "../workspace/useWorkspace";
@@ -42,13 +35,10 @@ const page = (href: string): Whereabouts => [Pointing.page(href)];
 /** Where on the page each thing is that the search finds. */
 export function useWhereabouts() {
   const groups = useAtomValue(toolGroupsAtom);
-  const project = projectIdOf(useAtomValue(currentPlaceAtom));
   const search = useWorkspaceSearch();
-  const place = (id: string) => page(editorAddress(project, addressOf(id)));
 
   return {
     panel,
-    place,
     /** Another page of Fade, by what leads there. */
     page: (path: string) => page(path === "/" ? path : `${path}${search}`),
     key: (id: Key): Whereabouts => [{ by: KeyAttribute, id }],
@@ -71,12 +61,12 @@ export function useWhereabouts() {
           : [{ by: SliderAttribute, id: sliderId(tool, param) }]),
         { by: ToolAttribute, id: tool },
         ...(group === undefined ? [] : panel(group)),
-        // In the Library each tool is a panel of its own.
+        // Those for all photos each have a panel of their own.
         ...(workspace === "library" ? panel(panelOf(tool)) : []),
+        ...(workspace === "export" ? panel(tool) : []),
         ...(isEditGroup(workspace) || tool === StepToolId
           ? panel("tools")
           : []),
-        ...place(placeOf(workspace)),
       ];
     },
   };

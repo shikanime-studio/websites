@@ -1,23 +1,20 @@
+import type { Title } from "../../i18n/titles";
 import type { Panel } from "../../lib/workspace/panel-atoms";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioTiles } from "@shikanime-studio/design/tiles";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { useTitles } from "../../i18n/titles";
-import {
-  heldToolAtom,
-  nameIn,
-  placedAtom,
-} from "../../lib/workspace/panel-atoms";
+import { heldToolAtom, placedAtom } from "../../lib/workspace/panel-atoms";
 import { Explain } from "../controls/Explain";
 
 /** The preview, and the panels around it. */
 export function PanelArea() {
   const titleOf = useTitles();
-  const { place, panels, panel, shown, isFolded, change } = usePanels();
+  const { place, panels, panel, shown, isFolded, change, nameOf } = usePanels();
   const heldTool = useAtomValue(heldToolAtom);
   const tell = useAtomSet(placedAtom);
   const tileOf = (one: Panel) => {
-    const { title, icon: Icon } = nameIn(one, place);
+    const { title, icon: Icon } = nameOf(one);
     return { ...one, name: titleOf(title), icon: <Icon aria-hidden /> };
   };
   return (
@@ -31,7 +28,7 @@ export function PanelArea() {
       }}
       renderAside={(id) => {
         const one = panel(id);
-        return one && <ExplainPanel panel={one} place={place} />;
+        return one && <ExplainPanel panel={one} title={nameOf(one).title} />;
       }}
       startsFolded={isFolded}
       mark={heldTool?.to?.mark}
@@ -41,9 +38,9 @@ export function PanelArea() {
 }
 
 /** What the panel is for. In a group, each tool explains itself. */
-function ExplainPanel({ panel, place }: { panel: Panel; place: string }) {
+function ExplainPanel({ panel, title }: { panel: Panel; title: Title }) {
   const titleOf = useTitles();
   const { id, within, only } = panel;
   if (within !== undefined && !only) return null;
-  return <Explain id={only ?? id} name={titleOf(nameIn(panel, place).title)} />;
+  return <Explain id={only ?? id} name={titleOf(title)} />;
 }

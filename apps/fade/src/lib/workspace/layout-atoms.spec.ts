@@ -18,13 +18,13 @@ import { readSettings, settingsAtom } from "../settings";
 import { layoutAtom, savedLayoutsAtom } from "./layout-atoms";
 import { ownPanelsAtom } from "./panel-atoms";
 import { isIn } from "./panels";
-import { edit, library, ownPlacesAtom } from "./places";
+import { ownPlacesAtom, photos } from "./places";
 import { frameToolAtom } from "./workspace-atoms";
 
 afterEach(() => localStorage.clear());
 
 /** One that a plugin adds, besides those of Fade. */
-const places = [library, edit, { ...edit, id: "added", order: 30 }];
+const places = [photos, { ...photos, id: "added", order: 30 }];
 const Places = places.map((one) => one.id);
 
 const base: Omit<Panel, "id" | "places"> = {

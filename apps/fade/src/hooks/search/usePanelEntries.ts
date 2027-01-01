@@ -8,7 +8,6 @@ import {
   isChoosingLayoutAtom,
   savedLayoutsAtom,
 } from "../../lib/workspace/layout-atoms";
-import { nameIn } from "../../lib/workspace/panel-atoms";
 import { useWhereabouts } from "../pointing/useWhereabouts";
 import { useIsPhone } from "../useIsPhone";
 import { usePanelActions } from "../workspace/usePanelActions";
@@ -20,13 +19,13 @@ type Panel = ReturnType<typeof usePanels>["seen"][number];
 function useOnePanel() {
   const t = useWords();
   const titleOf = useTitles();
-  const { place, isShown, grid, change } = usePanels();
+  const { place, isShown, grid, change, nameOf } = usePanels();
   const actionsOf = usePanelActions();
   const where = useWhereabouts();
   const group = t("panels");
   return (panel: Panel): readonly SearchEntry[] => {
     const { id } = panel;
-    const { title, icon } = nameIn(panel, place);
+    const { title, icon } = nameOf(panel);
     const isOpen = isShown(panel);
     const name = { panel: titleOf(title) };
     const space = spaceOf(grid, id);

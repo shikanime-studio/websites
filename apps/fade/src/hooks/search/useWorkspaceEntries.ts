@@ -22,7 +22,7 @@ export function useWorkspaceEntries(): readonly SearchEntry[] {
   return Workspaces.filter((id) => isPhone || isEditGroup(id)).map((id) => ({
     ...{ id: `workspace:${id}`, group, label: t(`workspace.${id}`) },
     icon: WorkspaceIcons[id],
-    where: isEditGroup(id) ? where.panel(id) : where.place(id),
+    where: where.panel(id),
     run: () => {
       if (isPhone || !isEditGroup(id)) {
         open(id);

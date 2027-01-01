@@ -1,15 +1,15 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { plugins } from "../plugins/plugins";
+import { middleAt, Middles } from "./middle-address";
 import {
   addressOf,
   editorAddress,
   hasSteps,
   isWorkspace,
   modulesOf,
-  OwnPlaces,
+  photosAddress,
   placeAt,
-  placeOf,
   projectIn,
   searchOf,
   workspaceOf,
@@ -43,7 +43,7 @@ describe("placeAt", () => {
     { maxLength: 4 },
   );
   const placesOf = (added: readonly string[]) =>
-    [...OwnPlaces, ...added].map((id) => ({ id }));
+    ["edit", ...added].map((id) => ({ id }));
 
   it("leads to each place by its own address", async () => {
     await fc.assert(
@@ -55,7 +55,7 @@ describe("placeAt", () => {
     );
   });
 
-  it("leads to the place of a workspace, or to Edit", async () => {
+  it("leads to the place of all workspaces, if to no other", async () => {
     const any = fc.option(
       fc.oneof(fc.string(), fc.constantFrom(...Workspaces)),
       {
@@ -65,8 +65,7 @@ describe("placeAt", () => {
     await fc.assert(
       fc.property(ids, any, (added, address) => {
         const place = placeAt(address, placesOf(added));
-        if (isWorkspace(address)) expect(place).toBe(placeOf(address));
-        else if (address === undefined || !added.includes(address))
+        if (address === undefined || !added.includes(address))
           expect(place).toBe("edit");
       }),
     );
@@ -102,6 +101,28 @@ describe("the address of a project", () => {
           expect(searchParams.get("workspace")).toBe(place || null);
         },
       ),
+    );
+  });
+
+  it("says what the middle shows, and nothing where that is usual", async () => {
+    const middle = fc.constantFrom(...Middles);
+    const workspace = fc.option(fc.constantFrom(...Workspaces), {
+      nil: undefined,
+    });
+    await fc.assert(
+      fc.property(id, workspace, middle, (id, workspace, middle) => {
+        const { pathname, searchParams } = new URL(
+          photosAddress(id, workspace, middle),
+          "https://example.com",
+        );
+        const said = Middles.find((one) => one === searchParams.get("photos"));
+        expect(projectIn(pathname)).toBe(id);
+        expect(searchParams.get("workspace")).toBe(workspace ?? null);
+        expect(middleAt(workspace, said)).toBe(middle);
+        expect(said === undefined).toBe(
+          middleAt(workspace, undefined) === middle,
+        );
+      }),
     );
   });
 

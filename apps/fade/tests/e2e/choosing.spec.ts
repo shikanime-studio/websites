@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { listedPhotos } from "../testings/controls";
 import {
   fixture,
+  openPhoto,
   pageTab,
   photo,
   startProject,
@@ -34,11 +35,11 @@ async function choose(page: Page, button: string, names: readonly string[]) {
 
 /** Add photos in Library, where a phone lists them, and look at the new one. */
 async function add(page: Page, names: readonly string[]) {
-  await pageTab(page, "Library").click();
+  await pageTab(page, "Photos").click();
   await page.getByRole("button", { name: "Add photos" }).click();
   await choose(page, "Choose photos", names);
   await expect(listedPhotos(page)).toHaveCount(2);
-  await pageTab(page, "Edit").click();
+  await openPhoto(page);
 }
 
 /** A new dev server may reload the page in the middle of the first load. */
@@ -58,7 +59,7 @@ test("chosen photos open, and are there after a refresh", async ({ page }) => {
 
   await page.reload();
   await expect(photo(page, second)).toBeVisible();
-  await pageTab(page, "Library").click();
+  await pageTab(page, "Photos").click();
   await expect(listedPhotos(page)).toHaveCount(2);
 });
 
@@ -89,7 +90,7 @@ test("a photo chosen twice is there twice", async ({ page }) => {
 
 test("a copy is removed only after a question", async ({ page }) => {
   await start(page, [first, second]);
-  await pageTab(page, "Library").click();
+  await pageTab(page, "Photos").click();
   await expect(listedPhotos(page)).toHaveCount(2);
   await tick(page, first);
   await withChosen(page, /^Remove/);

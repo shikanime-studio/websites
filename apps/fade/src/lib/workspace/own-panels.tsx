@@ -9,19 +9,16 @@ import {
   GalleryHorizontal,
   History,
   Image,
-  Send,
+  SquarePen,
   WandSparkles,
   Workflow,
-  Wrench,
 } from "lucide-react";
 import { AskPanel } from "../../components/ask/AskPanel";
 import { StepGraph } from "../../components/edits/StepGraph";
 import { VersionList } from "../../components/edits/VersionList";
 import { EffectCode } from "../../components/effects/EffectCode";
 import { ExportPanel } from "../../components/export/ExportPanel";
-import { FileChoices } from "../../components/export/FileChoices";
-import { MoreChoices } from "../../components/export/MoreChoices";
-import { SaveAndSend } from "../../components/export/SaveAndSend";
+import { ExportSection } from "../../components/export/ExportSection";
 import { GroupPanel } from "../../components/groups/GroupPanel";
 import { PhotosPanel } from "../../components/photos/PhotosPanel";
 import { PresetsPanel } from "../../components/presets/PresetsPanel";
@@ -31,12 +28,12 @@ import { WatermarkChoices } from "../../components/watermark/WatermarkChoices";
 import { PreviewPanel } from "../../components/workspace/PreviewPanel";
 import { ToolPanel } from "../../components/workspace/ToolPanel";
 import { isWritingAtom } from "../effects/write-effects";
-import { PlaceIcons, ScopeIcons, toolIcon, WorkspaceIcons } from "../icons";
+import { ScopeIcons, toolIcon, WorkspaceIcons } from "../icons";
 import { isTroubleshootingAtom } from "../troubleshooting/troubleshooting-atoms";
 import { WatermarkId } from "../watermark/watermark";
 import { hasWatermarkAtom } from "../watermark/watermark-atoms";
 import { libraryPanels } from "./library-panels";
-import { SideWidth } from "./panels";
+import { AsideId, AsideOrder, SideWidth } from "./panels";
 
 /** A group of tools: a part of the tools, until it is pulled out of them. */
 const groupPanel = (group: EditGroup, order: number): Panel => ({
@@ -76,16 +73,16 @@ const scopePanel = (
 });
 
 /**
- * The panels that Fade comes with. Every place has them the same way: what is
- * worked on at the left, the photo in the middle over its steps, and what
- * changes it at the right. In the Library the photos have the middle.
+ * The panels that Fade comes with: what is worked on at the left, the photos in
+ * the middle over the steps, and what changes them at the right. Under that is
+ * what is not for every photo, such as the export, folded until it is asked for.
  */
 export const ownPanels: readonly Panel[] = [
   {
     id: PreviewId,
     title: "panel.preview",
     icon: Image,
-    names: { library: { title: "panel.photos", icon: GalleryHorizontal } },
+    nameAmongAll: { title: "panel.photos", icon: GalleryHorizontal },
     // It is there from the start, and takes the room that is left.
     ...{ side: "top", order: 0, stretch: 100, width: 280, height: 320 },
     startsIn: "any",
@@ -110,7 +107,7 @@ export const ownPanels: readonly Panel[] = [
     title: "trouble",
     icon: Bug,
     side: "left",
-    places: ["library", "edit", "export"],
+    places: ["edit"],
     order: 8,
     stretch: 50,
     width: 300,
@@ -128,12 +125,13 @@ export const ownPanels: readonly Panel[] = [
     title: "panel.photos",
     icon: GalleryHorizontal,
     side: "left",
-    places: ["edit", "export"],
+    places: ["edit"],
     order: 10,
     stretch: 40,
     width: SideWidth.left,
     height: 240,
     startsIn: "wide",
+    isForOne: true,
     Show: PhotosPanel,
   },
   {
@@ -141,12 +139,13 @@ export const ownPanels: readonly Panel[] = [
     title: "panel.versions",
     icon: History,
     side: "left",
-    places: ["edit", "export"],
+    places: ["edit"],
     order: 14,
     stretch: 30,
     width: SideWidth.left,
     height: 300,
     startsIn: "wide",
+    isForOne: true,
     Show: () => (
       <div className="p-2">
         <VersionList />
@@ -159,7 +158,7 @@ export const ownPanels: readonly Panel[] = [
     icon: WandSparkles,
     tabOf: "versions",
     side: "left",
-    places: ["edit", "export"],
+    places: ["edit"],
     order: 16,
     stretch: 30,
     width: SideWidth.left,
@@ -201,9 +200,8 @@ export const ownPanels: readonly Panel[] = [
   scopePanel("vectorscope", { order: 33, tabOf: "histogram" }),
   {
     id: "tools",
-    title: "panel.tools",
-    icon: Wrench,
-    names: { edit: { title: "place.edit", icon: PlaceIcons.edit } },
+    title: "place.edit",
+    icon: SquarePen,
     side: "right",
     places: ["edit"],
     order: 50,
@@ -217,17 +215,17 @@ export const ownPanels: readonly Panel[] = [
     id: "export",
     title: "workspace.export",
     icon: WorkspaceIcons.export,
+    was: "exportTo",
     side: "right",
-    places: ["export"],
-    order: 55,
+    places: ["edit"],
+    order: AsideOrder,
     stretch: 50,
     width: SideWidth.right,
-    height: 320,
-    startsIn: "any",
+    height: 440,
+    startsIn: "asked",
     Show: () => (
       <ExportPanel>
-        <FileChoices />
-        <MoreChoices />
+        <ExportSection />
       </ExportPanel>
     ),
   },
@@ -235,35 +233,18 @@ export const ownPanels: readonly Panel[] = [
     id: WatermarkId,
     title: "watermark",
     icon: toolIcon(WatermarkId),
-    tabOf: "export",
+    tabOf: AsideId,
     side: "right",
-    places: ["export"],
-    order: 57,
+    places: ["edit"],
+    order: AsideOrder + 2,
     stretch: 50,
     width: 280,
     height: 320,
-    startsIn: "any",
+    startsIn: "asked",
     isNeeded: hasWatermarkAtom,
     Show: () => (
       <ExportPanel>
         <WatermarkChoices />
-      </ExportPanel>
-    ),
-  },
-  {
-    id: "exportTo",
-    title: "export.to",
-    icon: Send,
-    side: "right",
-    places: ["export"],
-    order: 58,
-    stretch: 20,
-    width: SideWidth.right,
-    height: 200,
-    startsIn: "any",
-    Show: () => (
-      <ExportPanel>
-        <SaveAndSend />
       </ExportPanel>
     ),
   },

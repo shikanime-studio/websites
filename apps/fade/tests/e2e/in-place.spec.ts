@@ -75,7 +75,7 @@ test("a project gets another name where it stands", async ({ page }) => {
   await page.getByRole("button", { name: "Cancel" }).click();
   await ask(page, button(page, `Open ${first}`));
   await item(page, "Open").click();
-  await expectPlace(page, "library");
+  await expectPlace(page, "all");
   await expect(button(page, `Select ${camera.name}`)).toBeVisible();
 });
 

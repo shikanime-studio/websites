@@ -5,6 +5,7 @@ import * as fc from "fast-check";
 import { button } from "../testings/controls";
 import {
   addStep,
+  allPhotos,
   changeStep,
   colorsAt,
   EmptyBranch,
@@ -125,18 +126,20 @@ test("every tool is beside one photo, a tab away", async ({ page }) => {
   await expect(slider(page, "Exposure")).toHaveCount(0);
 });
 
-test("the Library has all photos, and one opens in Edit", async ({ page }) => {
+test("all photos are there to choose from, and one opens in place", async ({
+  page,
+}) => {
   const other = fixture("_DSC0455.JPG");
   await openFolder(page, [{ name, bytes }, other]);
   await enter(page, "Library");
-  const photos = page.getByRole("group", { name: "All photos" });
+  const photos = allPhotos(page);
   await expect(photos.getByRole("button")).toHaveCount(2);
-  // It is all photos, until more is asked for.
-  await expect(page.getByText("584 × 876")).toHaveCount(0);
   await openPanel(page, "Info");
   await expect(page.getByText("584 × 876")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Steps" })).toHaveCount(0);
+  // One photo has versions, and not all of them.
+  await expect(tab(page, "Versions")).toHaveCount(0);
 
+  // The panels stay, whichever it is.
   await button(page, `Select ${other.name}`).click();
   await expect(photo(page, other.name)).toBeVisible();
   await expect(slider(page, "Exposure")).toBeVisible();
@@ -163,28 +166,83 @@ test("addresses of the five workspaces lead to the same tools", async ({
   await expect(panel(page, "Export")).toBeVisible();
 });
 
-test("the export is a tab of its own, and no panel of the others", async ({
+test("Export is a tile beside the tools, for one photo and for all", async ({
   page,
 }) => {
   const other = fixture("_DSC0455.JPG");
   await openFolder(page, [{ name, bytes }, other]);
-  await expect(tab(page, "Export")).toHaveCount(0);
-  await enter(page, "Export");
+  await expect(button(page, "This device")).toHaveCount(0);
+  await button(page, "Show Export").click();
   await expect(button(page, "This device")).toBeEnabled();
-  await expect(photo(page, name)).toBeVisible();
-  await expect(slider(page, "Exposure")).toHaveCount(0);
+  await expect(slider(page, "Exposure")).toBeVisible();
 
   // The photo that leaves is chosen there.
   await button(page, `Select ${other.name}`).click();
   await expect(photo(page, other.name)).toBeVisible();
-
   await enter(page, "Library");
-  await expect(tab(page, "Export")).toHaveCount(0);
-  await page.goBack();
+  await expect(button(page, "This device")).toBeEnabled();
+
+  // It is remembered, and folds again.
+  await openFolder(page, [{ name, bytes }, other]);
   await expect(button(page, "This device")).toBeVisible();
-  await enter(page, "Color");
-  await expect(slider(page, "Exposure")).toBeVisible();
-  await expect(photo(page, other.name)).toBeVisible();
+  await button(page, "Hide Export").click();
+  await expect(button(page, "This device")).toHaveCount(0);
+  await expect(button(page, "Show Export")).toBeVisible();
+});
+
+test("a held key steps through the layouts, and lets go of one", async ({
+  page,
+}) => {
+  const list = page.getByRole("list", { name: "Layouts" });
+  const wanted = list.locator("[aria-current=true]");
+  const step = () => page.keyboard.press("l");
+  /** As often as said, and then lets go. */
+  const go = async (times: number) => {
+    await page.keyboard.down("Alt");
+    for (let at = 0; at < times; at++) await step();
+    const taken = (await wanted.textContent()) ?? "";
+    await page.keyboard.up("Alt");
+    await expect(list).toHaveCount(0);
+    return taken;
+  };
+  const isTaken = async (of: string) => {
+    await button(page, "Layouts").click();
+    const window = page.getByRole("dialog", { name: "Layouts" });
+    await expect(window.getByRole("checkbox", { name: of })).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(window).toHaveCount(0);
+  };
+
+  const times = await generated("presses", fc.integer({ min: 1, max: 4 }));
+  const taken = await go(times);
+  expect(taken).not.toBe("Fade's own");
+  await isTaken(taken);
+
+  // One press goes back to the one before, and another one comes here again.
+  expect(await go(1)).toBe("Fade's own");
+  await isTaken("Fade's own");
+  expect(await go(1)).toBe(taken);
+
+  // Escape leaves the panels as they are.
+  await page.keyboard.down("Alt");
+  await step();
+  await expect(wanted).toHaveText("Fade's own");
+  await page.keyboard.press("Escape");
+  await expect(list).toHaveCount(0);
+  await page.keyboard.up("Alt");
+  await isTaken(taken);
+});
+
+test("panels that were moved are not lost by stepping to a layout", async ({
+  page,
+}) => {
+  await dragPanel(page, "Levels", { x: 5, y: 300 });
+  const moved = async () => (await boxOf(page, "Levels")).x;
+  await expect.poll(moved).toBe(0);
+  await page.keyboard.press("Alt+l");
+  await expect.poll(moved).not.toBe(0);
+  await page.keyboard.press("Alt+l");
+  await expect.poll(moved).toBe(0);
 });
 
 test("leaving Frame ends the crop", async ({ page }) => {
@@ -236,7 +294,7 @@ test("an edge makes panels larger, folds them, and brings them back", async ({
   await page.keyboard.press("Enter");
   await expect(panel(page, "Steps")).toBeVisible();
 
-  // The Library has no versions, and the header has no key for them.
+  // All photos have no versions, and the header has no key for them.
   const clock = page
     .getByRole("banner")
     .getByRole("button", { name: "Versions" });
@@ -244,7 +302,7 @@ test("an edge makes panels larger, folds them, and brings them back", async ({
   await expect(clock).toHaveCount(0);
   await expect(button(page, "Show Versions")).toHaveCount(0);
 
-  // In Edit, what is left of the panel brings it back as it was.
+  // Beside one, what is left of the panel brings it back as it was.
   await enter(page, "Color");
   await expect(clock).toHaveCount(0);
   await button(page, "Show Versions").click();
@@ -519,13 +577,11 @@ test("layouts are saved under a name, and gone back to", async ({ page }) => {
   await search(page, `use the layout ${second}`);
   await expect.poll(async () => (await boxOf(page, "Levels")).x).toBe(0);
 
-  // The Library has layouts of its own.
+  // All photos have the same.
   await enter(page, "Library");
   await open();
-  await expect(layout("Fade's own")).toBeChecked();
-  await expect(layout(second!)).toHaveCount(0);
+  await expect(layout(second!)).toBeChecked();
   await page.keyboard.press("Escape");
-  await enter(page, "Color");
 
   await search(page, "layouts");
   await act(`Delete the layout ${second}`).click();
@@ -537,27 +593,23 @@ test("layouts are saved under a name, and gone back to", async ({ page }) => {
 
 /** What is in front in each layout that comes with Fade, but the preview. */
 const InFront = {
-  Library: {
-    Details: ["Info", "Project"],
-    Sorting: ["Filter", "Sort", "Info"],
-  },
-  Color: {
-    Simple: ["Edit"],
-    Color: ["Edit", "Waveform", "Vectorscope", "Steps"],
-  },
-} as const satisfies Record<string, Record<string, readonly string[]>>;
+  Simple: ["Edit"],
+  Choosing: ["Filter", "Info", "Sort"],
+  Color: ["Edit", "Waveform", "Vectorscope", "Steps"],
+  Export: ["Export"],
+} as const satisfies Record<string, readonly string[]>;
 
 test("a layout that comes with Fade is chosen by its picture", async ({
   page,
 }) => {
   const { list, layout, open, choose } = layoutsOf(page);
-  for (const place of ["Library", "Color"] as const) {
-    await enter(page, place);
-    const layouts = Object.entries(InFront[place]);
+  const layouts = Object.entries(InFront);
+  for (const middle of ["Library", "Color"] as const) {
     const order = await generated(
-      `the order they are chosen in, in ${place}`,
+      `the order they are chosen in, in ${middle}`,
       fc.shuffledSubarray(layouts, { minLength: layouts.length }),
     );
+    await enter(page, middle);
     for (const [one, inFront] of order) {
       await open();
       await choose(one);
@@ -572,6 +624,8 @@ test("a layout that comes with Fade is chosen by its picture", async ({
       await expect(layout(one)).toBeChecked();
       await page.keyboard.press("Escape");
     }
+    await open();
+    await choose("Fade's own");
   }
 
   // A phone on its side has room for two of them, and scrolls to the rest.
@@ -984,8 +1038,6 @@ test("the photos of the Library are a panel to put anywhere", async ({
 
   // It stays there the next time, with its photos.
   await page.reload();
-  await expect(
-    page.getByRole("group", { name: "All photos" }).getByRole("img").first(),
-  ).toBeVisible();
+  await expect(allPhotos(page).getByRole("img").first()).toBeVisible();
   expect(await isAfterInfo()).toBe(true);
 });

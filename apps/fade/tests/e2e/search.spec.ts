@@ -93,9 +93,7 @@ test("a result is pointed at where it is, before and after it is chosen", async 
   await searchField(page).fill("grain size");
   await expectPointed(page, groupTab(page, "Effects"), "marked");
   await searchField(page).fill("export");
-  const exporting = page
-    .getByRole("banner")
-    .getByRole("link", { name: "Export", exact: true, includeHidden: true });
+  const exporting = page.locator("[data-folded-panel=export]");
   await expectPointed(page, exporting, "marked");
 
   // Nothing is left of it when the search closes.
@@ -117,9 +115,7 @@ test("a result is pointed at where it is, before and after it is chosen", async 
   await expectPointed(page, panel, "chosen");
 });
 
-test("asking for an edit is found in the Library, and opens in Edit", async ({
-  page,
-}) => {
+test("asking for an edit is found among all photos", async ({ page }) => {
   await enter(page, "Library");
   await search(page, "ask for an edit");
   await expect(
@@ -156,7 +152,7 @@ test("every letter of a long search counts, however fast it is typed", async ({
   }
 });
 
-test("a tool of the Library is pointed at as the panel that it is", async ({
+test("a tool for all photos is pointed at as the panel that it is", async ({
   page,
 }) => {
   await enter(page, "Library");

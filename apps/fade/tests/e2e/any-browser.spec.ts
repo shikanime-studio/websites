@@ -6,7 +6,14 @@ import path from "node:path";
 import { test as base, expect } from "@playwright/test";
 import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { FakeDrive } from "../testings/drive";
-import { fixture, openPanel, slider, startProject } from "../testings/folder";
+import {
+  fixture,
+  openPanel,
+  openPhoto,
+  slider,
+  startProject,
+  toAllPhotos,
+} from "../testings/folder";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no
@@ -144,7 +151,7 @@ test("what this browser can't do is there, but off, with the reason", async ({
     await expect(await openPanel(page, name)).toContainText(/no WebGPU/);
   await expect(page.getByLabel("Loading scope")).toHaveCount(0);
 
-  await page.getByRole("banner").getByRole("link", { name: "Export" }).click();
+  await openPanel(page, "Export");
   const save = page.getByRole("button", { name: "This device" });
   await expect(save).toBeDisabled();
   await expect(save).toHaveAccessibleDescription(/no WebGPU/);
@@ -192,16 +199,12 @@ test("what won't work is said by one sign, with what to do", async ({
   }).toPass();
 });
 
-test("the workspaces open, and the library knows the camera", async ({
-  page,
-}) => {
-  const go = (name: string) =>
-    page.getByRole("banner").getByRole("link", { name, exact: true }).click();
-  await go("Library");
+test("all photos and one open, and the camera is known", async ({ page }) => {
+  await toAllPhotos(page);
   const tools = await openPanel(page, "Camera");
   await expect(tools.getByText("SONY ILCE-7CM2")).toBeVisible();
   await expect(tools.getByText("1/640s")).toBeVisible();
-  await go("Edit");
+  await openPhoto(page);
   // They are seen, and can't be moved, as nothing would show what they do.
   await expect(slider(page, "Exposure")).toBeVisible();
   await slider(page, "Exposure").focus();

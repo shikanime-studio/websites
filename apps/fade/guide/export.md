@@ -10,8 +10,9 @@ changed.
 
 ## Export one photo
 
-1. Press **Export** at the top of the window, or at the foot of a phone.
-   **Edit** brings the tools back.
+1. Press the icon **Export** under the tools, or on a phone **Export** in the
+   row under the photo. It opens beside what you have open, and folds again with
+   the **−** beside its name.
 2. Choose the [format](#choose-a-format).
 3. Choose the [size](#choose-the-size), or leave it full.
 4. Under **Export to**, press where it goes: **This device**,
@@ -138,8 +139,8 @@ Fade remembers all of it for the next export.
 
 ## Export an earlier version
 
-1. In Export, choose the version in **Versions**, on the left of the photo. On a
-   phone, press the clock at the top first.
+1. Choose the version in **Versions**, on the left of the photo. On a phone,
+   press the clock at the top first.
 2. The photo shows that version. Export it as usual.
 
 The file is always the photo as you see it. With several photos chosen, each is

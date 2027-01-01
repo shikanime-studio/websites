@@ -1,9 +1,11 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
+import type { Middle } from "./middle-address";
 import { Option, Schema } from "effect";
+import { askedMiddle } from "./middle-address";
 
 /**
  * One kind of work each, in the order of work. A phone shows them one at a
- * time. A window with room for more has places, of which Edit holds several.
+ * time, and a window with room for more has all of them as panels.
  */
 export const Workspaces = [
   "library",
@@ -16,10 +18,8 @@ export type Workspace = (typeof Workspaces)[number];
 
 export const isWorkspace = Schema.is(Schema.Literals(Workspaces));
 
-/** The places that Fade comes with. Plugins can add more, see `places.ts`. */
-export const OwnPlaces = ["library", "edit", "export"] as const;
-export type OwnPlace = (typeof OwnPlaces)[number];
-export const isOwnPlace = Schema.is(Schema.Literals(OwnPlaces));
+/** The place that Fade comes with. Plugins can add more, see `places.ts`. */
+const OwnPlace = "edit";
 
 /** What Edit holds, as groups of tools under each other. */
 export const EditGroups = [
@@ -31,36 +31,32 @@ export type EditGroup = (typeof EditGroups)[number];
 
 export const isEditGroup = Schema.is(Schema.Literals(EditGroups));
 
-/** Where the tools of a workspace are. */
-export const placeOf = (workspace: Workspace | undefined): OwnPlace =>
-  workspace === "library" || workspace === "export" ? workspace : "edit";
-
 /**
- * Where an address leads, of the places there are. One that is not there now,
- * or never was, is Edit.
+ * Where an address leads, of the places there are. Each workspace is in Fade's
+ * own, and so is what leads to a place that is not there now.
  */
 export const placeAt = (
   address: string | undefined,
   places: readonly { readonly id: string }[],
 ): string =>
   !isWorkspace(address) && places.some(({ id }) => id === address)
-    ? (address ?? "edit")
-    : placeOf(isWorkspace(address) ? address : undefined);
+    ? (address ?? OwnPlace)
+    : OwnPlace;
 
 /**
  * Where a project opens, the first time and every other: among all its photos,
- * to choose the one to edit. Its last photo is marked there.
+ * with the tools beside them. Its last photo is marked there.
  */
 export const firstPageOf = (project: string) =>
   ({
     to: "/project/{-$project}",
     params: { project },
-    search: { workspace: "library" satisfies OwnPlace },
+    search: { photos: "all" satisfies Middle },
   }) as const;
 
-/** What the address of a place says. Edit is there without. */
+/** What the address of a place says. Fade's own is there without. */
 export const addressOf = (place: string): string | undefined =>
-  place === "edit" ? undefined : place;
+  place === OwnPlace ? undefined : place;
 
 /** The end of a link that keeps to what the address says. */
 export const searchOf = (address: string | undefined): string =>
@@ -77,6 +73,20 @@ export const editorAddress = (
   address?: string,
 ): string =>
   `${EditorPath}${project === undefined ? "" : `/${encodeURIComponent(project)}`}${searchOf(address)}`;
+
+/** All photos of a project or the one opened, in a layout of its address. */
+export function photosAddress(
+  project: string | undefined,
+  workspace: string | undefined,
+  middle: Middle,
+): string {
+  const photos = askedMiddle(workspace, middle);
+  const search = new URLSearchParams({
+    ...(workspace !== undefined && { workspace }),
+    ...(photos !== undefined && { photos }),
+  }).toString();
+  return `${editorAddress(project)}${search && `?${search}`}`;
+}
 
 /** The id of the project that a path leads to, if it does. */
 export function projectIn(pathname: string): string | undefined {

@@ -20,11 +20,11 @@ or in Safari and Firefox, press **Choose photos** instead.
 
 ## Keep only the good ones
 
-![The Library, with all photos of a project, and over them which are shown.](./images/library.webp)
+![All photos of a project, and over them which are shown.](./images/library.webp)
 
-1. In the **Library**, open **Sort** beside the photos, or on a phone under
-   **Details**, and press **Check photos**. Fade finds what is blurry, has closed
-   eyes or is there twice.
+1. Open **Sort** beside the photos, or on a phone under **Details**, and press
+   **Check photos**. Fade finds what is blurry, has closed eyes or is there
+   twice.
 2. Go through the rest with the arrow keys. Press `P` to pick a photo, `X` to
    reject it, or `1` to `5` to give it stars.
 3. Over the photos, press **Picked**.
@@ -36,12 +36,12 @@ Nothing is deleted. More about it is in [Sort a shoot](./sort-a-shoot.md).
 1. Open the photo that says most about the shoot, and
    [make it look right](./fix-a-photo.md).
 2. Press `Ctrl`+`Shift`+`C` to copy its edits.
-3. Choose the photos that were taken in the same light. If the Library
-   [groups them by scene](./choose-photos.md#group-a-shoot-into-scenes), press
-   the box in front of a scene.
+3. Choose the photos that were taken in the same light. If Fade [groups them by
+   scene](./choose-photos.md#group-a-shoot-into-scenes), press the box in front
+   of a scene.
 4. Press `Ctrl`+`Shift`+`V` to give them the same edits.
 
-![Two of three photos are chosen in the Library, and a bar says so.](./images/several.webp)
+![Two of three photos are chosen, and a bar says so.](./images/several.webp)
 
 If the light changed in between, let Fade
 [match the colors](./edit-several-photos.md#match-the-colors-of-photos) to your

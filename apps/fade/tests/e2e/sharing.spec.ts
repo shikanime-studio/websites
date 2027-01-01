@@ -128,10 +128,6 @@ test("someone shares a project, and both work on its photos", async ({
     studio.box.get("_DSC0385.fade.tif")?.toString("latin1") ?? "";
   await expect.poll(written, { timeout: 60_000 }).toContain("exposure");
   await tile(theirs, camera.name).click();
-  await theirs
-    .getByRole("navigation", { name: "Fade" })
-    .getByRole("link", { name: "Edit", exact: true })
-    .click();
   await theirs.getByRole("button", { name: "Versions", exact: true }).click();
   // A slow machine rests between two presses, and saves a version at each.
   await expect

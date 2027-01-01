@@ -9,6 +9,7 @@ import {
 import { listedPhotos } from "../testings/controls";
 import {
   addFolder,
+  allPhotos,
   answerFolder,
   backToPhotos,
   createProject,
@@ -57,10 +58,8 @@ async function openInLibrary(page: Page, name: string, on = first.name) {
 }
 
 async function expectInLibrary(page: Page, on: string) {
-  await expectPlace(page, "library");
-  const marked = page
-    .getByRole("group", { name: "All photos" })
-    .getByRole("button", { name: `Select ${on}` });
+  await expectPlace(page, "all");
+  const marked = allPhotos(page).getByRole("button", { name: `Select ${on}` });
   await expect(marked).toHaveAttribute("aria-current", "true");
   return marked;
 }
@@ -105,7 +104,7 @@ test("a new project waits on the page of projects, one press away", async ({
   await expect(unopened(page)).toHaveCount(1);
   await expect(unopened(page)).toBeFocused();
   await page.keyboard.press("Enter");
-  await expectPlace(page, "library");
+  await expectPlace(page, "all");
   await expect(listedPhotos(page)).toHaveCount(2);
 
   await toProjects(page);
@@ -114,7 +113,7 @@ test("a new project waits on the page of projects, one press away", async ({
   await expect(listedPhotos(page)).toHaveCount(2);
 });
 
-test("a project leads from the projects to the Library, Edit and the export", async ({
+test("a project leads from the projects to its photos, one of them and the export", async ({
   page,
 }) => {
   await openFolder(page, [first, second]);
@@ -126,7 +125,7 @@ test("a project leads from the projects to the Library, Edit and the export", as
 
   // The way back is the same.
   await page.goBack();
-  await expectPlace(page, "library");
+  await expectPlace(page, "all");
   await page.goBack();
   await expect(page).toHaveURL("/");
   await page.goForward();
@@ -134,7 +133,7 @@ test("a project leads from the projects to the Library, Edit and the export", as
   await expect(photo(page, second.name)).toBeVisible();
 
   await enter(page, "Export");
-  await expect(page.getByRole("region", { name: "Export to" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Export" })).toBeVisible();
 });
 
 test("one photo looks another way in each project", async ({ page }) => {
@@ -386,29 +385,22 @@ test("Projects comes first in the header, and the places back to the photos", as
   await home.click();
   await expect(page).toHaveURL("/");
   await expect(home).toHaveAttribute("aria-current", "page");
-  await enter(page, "Library");
-  await expect(listedPhotos(page)).toHaveCount(1);
+  // It leads back to what was open there.
+  await backToPhotos(page).click();
+  await expect(photo(page, first.name)).toBeVisible();
 });
 
 test("the navbar is the same on every page, with the places greyed until photos are open", async ({
   page,
 }) => {
   const header = page.getByRole("banner");
-  const library = header.getByRole("link", { name: "Library", exact: true });
+  const photos = header.getByRole("link", { name: "Photos", exact: true });
   await openFolder(page, [first]);
-  await expect(library).not.toHaveAttribute("aria-disabled");
+  await expect(photos).not.toHaveAttribute("aria-disabled");
   await expect(
     header.getByRole("navigation", { name: "Fade" }).getByRole("link"),
-  ).toHaveText([
-    "Projects",
-    "Library",
-    "Edit",
-    "Modules",
-    "Export",
-    "Guide",
-    "News",
-  ]);
-  const places = ["Library", "Export", "Guide", "Projects", "Edit"];
+  ).toHaveText(["Projects", "Photos", "Modules", "Guide", "News"]);
+  const places = ["Guide", "Projects", "Photos"];
   const others = ["/", "/settings", "/modules", "/whats-new"];
   await expectSameNavbar(page, [
     async () => undefined,
@@ -424,10 +416,10 @@ test("the navbar is the same on every page, with the places greyed until photos 
   await visit.goto(new URL("/", page.url()).href);
   const place = visit
     .getByRole("banner")
-    .getByRole("link", { name: "Library", exact: true });
+    .getByRole("link", { name: "Photos", exact: true });
   await expect(place).toHaveAttribute("aria-disabled", "true");
   await expect(place).toHaveAccessibleDescription(
-    "Library: Open a project first",
+    "Photos: Open a project first",
   );
   await expect(place).not.toHaveAttribute("href");
   await visit.context().close();
@@ -480,9 +472,9 @@ for (const width of [390, 1280]) {
   }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
-    await lookFor(page, "library");
+    await lookFor(page, "photos");
     const greyed = page
-      .getByRole("link", { name: "Library", includeHidden: true })
+      .getByRole("link", { name: "Photos", includeHidden: true })
       .and(page.locator("[aria-disabled=true]"))
       .filter({ visible: true });
     await expectPointed(page, greyed, "marked");
