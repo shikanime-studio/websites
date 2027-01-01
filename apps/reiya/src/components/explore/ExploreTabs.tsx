@@ -5,7 +5,6 @@ import { useWords } from "../../i18n/messages";
 import { kindAtoms } from "../../lib/kind-atoms";
 import { KINDS } from "../../lib/kinds";
 import { Gallery } from "../gallery/Gallery";
-import { GalleryColumns } from "../gallery/GalleryColumns";
 import { MerchShelf } from "./MerchShelf";
 
 /** All that Reiya holds, one kind at a time. */
@@ -31,9 +30,7 @@ export function ExploreTabs({
           value === "merchs" ? (
             <MerchShelf categories={categories} />
           ) : (
-            <GalleryColumns>
-              <Gallery atom={kindAtoms[value]} />
-            </GalleryColumns>
+            <Gallery atom={kindAtoms[value]} />
           ),
       }))}
     />

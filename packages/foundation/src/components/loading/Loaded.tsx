@@ -2,7 +2,7 @@ import type { Cause } from "effect";
 import type { Atom } from "effect/reactivity/Atom";
 import type { ReactNode } from "react";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
+import { StudioTogether } from "@shikanime-studio/design";
 import { Option } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
@@ -25,20 +25,21 @@ interface LoadedProps<A, E> {
 }
 
 /**
- * What an atom reads: its outline first, then it, or why it is not there. The
- * server of a page doesn't wait for it, as it has no cookies to read it with.
+ * What an atom reads, once all of it can show: its outline first, then it with
+ * its pictures, or why it is not there. The server of a page doesn't wait for
+ * it, as it has no cookies to read it with.
  */
 export function Loaded<A, E>({
   atom,
-  waiting = <StudioLoading />,
+  waiting,
   failed,
   keepsOlder = false,
   children,
 }: LoadedProps<A, E>) {
   const result = useAtomValue(atom);
   const again = useAtomRefresh(atom);
-  return AsyncResult.match(result, {
-    onInitial: () => waiting,
+  const shown = AsyncResult.match(result, {
+    onInitial: () => null,
     onFailure: (failure) => {
       const older = keepsOlder ? AsyncResult.value(failure) : Option.none<A>();
       return Option.match(older, {
@@ -49,4 +50,9 @@ export function Loaded<A, E>({
     },
     onSuccess: ({ value }) => children(value),
   });
+  return (
+    <StudioTogether isRead={!AsyncResult.isInitial(result)} waiting={waiting}>
+      {shown}
+    </StudioTogether>
+  );
 }

@@ -18,6 +18,23 @@ export const everywhere: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Lists and cards come all at once",
+        text: "What a page shows now waits for its pictures, and comes in one go. Nothing flickers or moves while it loads. What takes longer than a second no longer holds up the rest.",
+      },
+      fr: {
+        title: "Les listes et les cartes arrivent d'un coup",
+        text: "Ce qu'une page montre attend maintenant ses images, et arrive en une fois. Plus rien ne clignote ni ne bouge pendant le chargement. Ce qui prend plus d'une seconde ne retient pas le reste.",
+      },
+      ja: {
+        title: "一覧とカードがまとめて表示されます",
+        text: "ページの内容は、画像がそろってから一度に表示されるようになりました。読み込み中にちらついたり動いたりしません。1 秒以上かかるものは、ほかの表示を待たせません。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Sign in once for the assistant on your computer",
         text: "With our program on your computer, there is no code to type any more. Ask your assistant about one of the apps, press Allow on the page that opens, and it works in every app. If an app is only open on your phone, your assistant reaches it there.",
       },

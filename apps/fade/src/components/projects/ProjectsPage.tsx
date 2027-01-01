@@ -3,6 +3,7 @@ import {
   PageShell,
   StudioFrame,
   StudioPageHeader,
+  StudioTogether,
 } from "@shikanime-studio/design";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { useNavigate, useSearch } from "@tanstack/react-router";
@@ -15,6 +16,7 @@ import { TabBar } from "../navigation/TabBar";
 import { OpenInvitations } from "../sharing/OpenInvitations";
 import { NewProject } from "./NewProject";
 import { ProjectList } from "./ProjectList";
+import { ProjectsLoading } from "./ProjectsLoading";
 import { TakeLink } from "./TakeLink";
 
 /** Where Fade begins: the projects, and making one. */
@@ -39,7 +41,6 @@ export function ProjectsPage() {
           actions={<NewKey onPress={() => setIsCreating(true)} />}
         />
         <BrokenHere />
-        {user && <OpenInvitations />}
         {link !== undefined && <TakeLink key={link} link={link} />}
         {/* Before the list: as it closes, it gives the focus back first. */}
         <NewProject
@@ -47,7 +48,10 @@ export function ProjectsPage() {
           onClose={() => setIsCreating(false)}
           onMade={({ id }) => setMade(id)}
         />
-        <ProjectList focused={isCreating ? undefined : made} />
+        <StudioTogether waiting={<ProjectsLoading />}>
+          {user && <OpenInvitations />}
+          <ProjectList focused={isCreating ? undefined : made} />
+        </StudioTogether>
       </PageShell>
     </StudioFrame>
   );

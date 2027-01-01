@@ -1,6 +1,11 @@
-import { PageShell, StudioContentLoading } from "@shikanime-studio/design";
+import {
+  PageShell,
+  StudioContentLoading,
+  StudioNotYet,
+} from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import { Part } from "@shikanime-studio/foundation/loading/part";
 import { publicHome } from "@shikanime-studio/foundation/public-page";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { LandingPage } from "../components/landing/LandingPage";
@@ -37,9 +42,11 @@ function HomePage() {
   return (
     <PageShell>
       {/* It is read with the cookies of the browser, not here. */}
-      <ClientOnly fallback={<StudioContentLoading />}>
-        <OwnPage />
-      </ClientOnly>
+      <Part waiting={<StudioContentLoading />}>
+        <ClientOnly fallback={<StudioNotYet />}>
+          <OwnPage />
+        </ClientOnly>
+      </Part>
     </PageShell>
   );
 }

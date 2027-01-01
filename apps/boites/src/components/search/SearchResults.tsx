@@ -1,8 +1,8 @@
+import type { Placed } from "@shikanime-studio/boites-sdk/boxes";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Text } from "@astryxdesign/core/Text";
-import { useAtomValue } from "@effect/atom-react";
 import { StudioContentLoading } from "@shikanime-studio/design";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
 import { useDeferredValue, useMemo } from "react";
 import { useWords } from "../../i18n/messages";
 import { PAGE_POLICY } from "../../lib/config";
@@ -16,21 +16,32 @@ const { mostFound } = PAGE_POLICY;
 /** What has these words in its name. */
 export function SearchResults({ query }: { query: string }) {
   const t = useWords();
-  const result = useAtomValue(everythingAtom);
-  const everything = AsyncResult.getOrElse(result, () => null);
+  return (
+    <Loaded
+      atom={everythingAtom}
+      failed={({ cause }) => <CannotOpen address="/" cause={cause} />}
+      keepsOlder
+      waiting={<StudioContentLoading label={t("search.looking")} />}
+    >
+      {(everything) => <Found everything={everything} query={query} />}
+    </Loaded>
+  );
+}
+
+function Found({
+  everything: { placed, root },
+  query,
+}: {
+  everything: { readonly placed: readonly Placed[]; readonly root: string };
+  query: string;
+}) {
+  const t = useWords();
   // With many files, the field goes first.
   const wanted = useDeferredValue(query);
   const found = useMemo(
-    () => everything && find(everything.placed, everything.root, wanted),
-    [everything, wanted],
+    () => find(placed, root, wanted),
+    [placed, root, wanted],
   );
-  if (found === null) {
-    return AsyncResult.isFailure(result) ? (
-      <CannotOpen address="/" cause={result.cause} />
-    ) : (
-      <StudioContentLoading label={t("search.looking")} />
-    );
-  }
   if (found.length === 0) {
     return (
       <EmptyState

@@ -4,7 +4,7 @@ import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { useWords } from "../../i18n/messages";
 import { opensInWindow } from "../../lib/card";
 import { CardModal } from "../card-modal/CardModal";
-import { GalleryItem } from "./GalleryColumns";
+import { GalleryColumns, GalleryItem } from "./GalleryColumns";
 import { ItemCard } from "./ItemCard";
 
 interface OpenableCardsProps {
@@ -27,28 +27,28 @@ export function OpenableCards({ cards, none }: OpenableCardsProps) {
   return (
     <>
       {cards.length === 0 ? (
-        <div className="w-full [column-span:all]">
-          <EmptyState
-            title={none ? none.title : t("search.none")}
-            {...(!none && { description: t("search.noneHint") })}
-          />
-        </div>
+        <EmptyState
+          title={none ? none.title : t("search.none")}
+          {...(!none && { description: t("search.noneHint") })}
+        />
       ) : (
-        cards.map((card) => (
-          <GalleryItem key={card.href}>
-            <ItemCard
-              card={card}
-              onOpen={
-                opensInWindow(card.href)
-                  ? (event) => {
-                      event.preventDefault();
-                      open(card.href);
-                    }
-                  : undefined
-              }
-            />
-          </GalleryItem>
-        ))
+        <GalleryColumns>
+          {cards.map((card) => (
+            <GalleryItem key={card.href}>
+              <ItemCard
+                card={card}
+                onOpen={
+                  opensInWindow(card.href)
+                    ? (event) => {
+                        event.preventDefault();
+                        open(card.href);
+                      }
+                    : undefined
+                }
+              />
+            </GalleryItem>
+          ))}
+        </GalleryColumns>
       )}
       {selected && (
         <CardModal

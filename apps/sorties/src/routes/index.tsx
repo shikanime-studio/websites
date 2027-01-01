@@ -1,4 +1,8 @@
-import { PageShell, StudioContentLoading } from "@shikanime-studio/design";
+import {
+  PageShell,
+  StudioContentLoading,
+  StudioNotYet,
+} from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { Part } from "@shikanime-studio/foundation/loading/part";
@@ -48,11 +52,11 @@ function HomePage() {
       <NewSortie />
       <div className="mx-auto w-full max-w-lg">
         {/* The list is read with the cookies of the browser, not here. */}
-        <ClientOnly fallback={<StudioContentLoading />}>
-          <Part waiting={<StudioContentLoading />}>
+        <Part waiting={<StudioContentLoading />}>
+          <ClientOnly fallback={<StudioNotYet />}>
             <YourSorties />
-          </Part>
-        </ClientOnly>
+          </ClientOnly>
+        </Part>
       </div>
     </PageShell>
   );

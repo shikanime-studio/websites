@@ -3,9 +3,7 @@ import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { useMerchFilter } from "../../hooks/useMerchFilter";
 import { useWords } from "../../i18n/messages";
 import { merchsAtom } from "../../rpc/client";
-import { GalleryLoading } from "../cards/CardsLoading";
 import { CardsOf } from "../cards/CardsOf";
-import { GalleryColumns } from "../gallery/GalleryColumns";
 import { OpenableCards } from "../gallery/OpenableCards";
 import { CategoryChoice } from "./CategoryChoice";
 import { FilterChoice } from "./FilterChoice";
@@ -17,7 +15,7 @@ interface MerchShelfProps {
 /** All merch, and what narrows it down. */
 export function MerchShelf({ categories }: MerchShelfProps) {
   return (
-    <CardsOf atom={merchsAtom} loading={<GalleryLoading />}>
+    <CardsOf atom={merchsAtom}>
       {(cards) => <Shelf cards={cards} categories={categories} />}
     </CardsOf>
   );
@@ -56,12 +54,10 @@ function Shelf({ cards, categories }: MerchShelfProps & { cards: CardList }) {
           }
         />
       </div>
-      <GalleryColumns>
-        <OpenableCards
-          cards={found}
-          {...(cards.length === 0 && { none: { title: t("featured.none") } })}
-        />
-      </GalleryColumns>
+      <OpenableCards
+        cards={found}
+        {...(cards.length === 0 && { none: { title: t("featured.none") } })}
+      />
     </div>
   );
 }
