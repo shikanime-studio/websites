@@ -29,6 +29,7 @@ import {
 } from "../photos/chosen-atoms";
 import { selectedItemAtom } from "../photos/gallery-atoms";
 import { presetListAtom } from "../presets/preset-atoms";
+import { isSamePlace } from "../projects/place";
 import { sceneOfAtom } from "../scenes/scene-atoms";
 import { inCommon } from "../scenes/scenes";
 import { settingActionAtom, settingsAtom } from "../settings";
@@ -232,7 +233,7 @@ const resultOf = (
 const finish = Effect.fnUntraced(function* (registry: AtomRegistry) {
   const wanted = registry.get(wantedFinishAtom);
   const targets = registry.get(finishTargetsAtom);
-  const vfs = registry.get(openPlaceAtom)?.vfs;
+  const place = registry.get(openPlaceAtom);
   // Asked first: a browser opens it only right after a press.
   const choose = wanted.exports ? yield* chooseFolder : null;
   const show: Show = (part) => (progress) =>
@@ -250,7 +251,7 @@ const finish = Effect.fnUntraced(function* (registry: AtomRegistry) {
     (edits, key) => asOne(plan.changeOf(key), systemStamp)(edits),
     registry,
   );
-  if (registry.get(openPlaceAtom)?.vfs === vfs) {
+  if (isSamePlace(registry.get(openPlaceAtom), place)) {
     registry.set(chooseFilesAtom, kept);
   }
   if (choose && kept.length > 0) {

@@ -503,8 +503,11 @@ the photo again.
 
 ## Effects that people write
 
-An effect of Fade is part of its code. One that somebody else wrote is not to be
-trusted, so it never runs in the page or beside the photos.
+Most effects of Fade are part of its code. Sharpening and grain are written the
+way anyone writes one, in `packages/effects/own`, and are drawn by the same code
+as those of others. They are made into shaders beforehand, so nobody waits for
+that. An effect that somebody else wrote is not to be trusted, so it never runs
+in the page or beside the photos.
 
 ```mermaid
 sequenceDiagram
@@ -891,6 +894,26 @@ code of its own tool:
 Colors are matched within a scene, and there only between photos that show the same
 place (`inCommon`). One before a white wall would spoil one before a dark one. A
 photo that a part fails on keeps the other parts, and is counted in the result.
+
+## Watching a folder
+
+`src/lib/watch/watch-atoms.ts` takes in photos that other programs save in the
+folders of the open project:
+
+1. `FileSystemObserver` tells that something changed in a folder. It doesn't say
+   reliably what, so the folder is listed again.
+2. What was there when the switch went on is not new. Neither are files that Fade
+   exported, nor those that aren't photos by their name.
+3. A file is taken once it stayed the same for `PAGE_POLICY.rest.arrival`, as a
+   program may still write in it.
+4. It goes in the project, and on screen, as a photo of a camera on a cable does.
+   Both tell `arrivedAtom`.
+5. `like-last-atoms.ts` gives it the edits of the photo that came before, as
+   pasting does. The first one gets those of the photo on screen. A photo that
+   has edits already is left alone.
+
+A folder that can't be read is tried again every `PAGE_POLICY.round.waiting`, and
+what came meanwhile is still new.
 
 ## A camera on a cable
 

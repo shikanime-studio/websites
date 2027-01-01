@@ -9,6 +9,7 @@ import { toStream } from "effect/reactivity/AtomRegistry";
 import { PAGE_POLICY } from "../config";
 import { isPhoto } from "../photos/chosen-atoms";
 import { editsKeyOf } from "../photos/fs";
+import { isSamePlace } from "../projects/place";
 import { openPlaceAtom } from "../ui-atoms";
 import { changeEdits } from "./change-edits";
 import { editsRuntime } from "./edit-session";
@@ -25,7 +26,7 @@ interface PhotoChange {
 
 /** One change to several photos, which is undone as one. */
 interface SharedChange {
-  readonly vfs: Place["vfs"] | undefined;
+  readonly place: Place | null;
   readonly photos: readonly PhotoChange[];
 }
 
@@ -33,10 +34,10 @@ const doneAtom = keepAlive(make<readonly SharedChange[]>([]));
 
 /** The last change to several of these photos that was not undone. */
 export const lastSharedChangeAtom = make((get) => {
-  const vfs = get(openPlaceAtom)?.vfs;
+  const place = get(openPlaceAtom);
   return (
     get(doneAtom)
-      .filter((change) => change.vfs === vfs)
+      .filter((change) => isSamePlace(change.place, place))
       .at(-1) ?? null
   );
 });
@@ -100,9 +101,9 @@ const note = (
   photos: readonly PhotoChange[],
   of: number,
 ) => {
-  const vfs = registry.get(openPlaceAtom)?.vfs;
+  const place = registry.get(openPlaceAtom);
   if (photos.length > 0) {
-    registry.update(doneAtom, (done) => [...done, { vfs, photos }]);
+    registry.update(doneAtom, (done) => [...done, { place, photos }]);
   }
   registry.set(sharedResultAtom, { kind: "changed", count: photos.length, of });
 };

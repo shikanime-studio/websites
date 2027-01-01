@@ -27,6 +27,7 @@ import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
 import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
+import watch from "../../guide/images/watch.webp";
 import watermark from "../../guide/images/watermark.webp";
 import askChat from "../../whats-new/images/ask-chat.webp";
 import askMakes from "../../whats-new/images/ask-makes.webp";
@@ -52,6 +53,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "New photos come in while you shoot",
+        text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Project. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
+      },
+      fr: {
+        title: "Les nouvelles photos arrivent pendant la séance",
+        text: "Laissez le logiciel de votre appareil enregistrer dans le dossier d'un projet, puis activez Guetter les nouvelles photos dans Projet. Chaque photo arrive toute seule, avec les retouches de la précédente. Il faut Chrome ou Edge sur un ordinateur.",
+      },
+      ja: {
+        title: "撮影中に新しい写真が自動で追加",
+        text: "カメラのソフトでプロジェクトのフォルダーに保存し、「プロジェクト」で「新しい写真を自動で取り込む」をオンにします。写真は、直前の写真と同じ編集で自動で追加されます。パソコンの Chrome か Edge が必要です。",
+      },
+    },
+    picture: {
+      src: watch,
+      alt: {
+        en: "Three photos, and the switch that takes in new ones",
+        fr: "Trois photos, et l'interrupteur qui fait venir les nouvelles",
+        ja: "3 枚の写真と、新しい写真を取り込むスイッチ",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

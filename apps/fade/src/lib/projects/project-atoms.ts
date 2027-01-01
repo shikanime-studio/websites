@@ -108,7 +108,7 @@ export interface Picked {
 const isWanted = ({ name }: FileEntry): boolean =>
   !name.startsWith(".") && !name.endsWith(EditsEnding);
 
-const newPhotoOf = (entry: FileEntry) => ({
+export const newPhotoOf = (entry: FileEntry) => ({
   file: entry.id,
   fileName: entry.name,
   size: entry.size,

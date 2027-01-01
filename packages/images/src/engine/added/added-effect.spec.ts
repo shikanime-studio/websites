@@ -1,3 +1,4 @@
+import type { Reach } from "./added-effect";
 import { Option, Record, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -170,9 +171,11 @@ describe("toRenderPlugin", () => {
             expect(looked).toBeUndefined();
             return;
           }
-          const pixelsOf = (far: number | string = 0) =>
-            Math.abs(typeof far === "string" ? params![far]! : far) *
-            unitOf(photo);
+          const pixelsOf = (far: Reach = 0) =>
+            typeof far === "object"
+              ? far.pixels
+              : Math.abs(typeof far === "string" ? params![far]! : far) *
+                unitOf(photo);
           const sum = (way: (typeof ways)[number]) =>
             way.reduce((all, { far, times }) => all + pixelsOf(far) * times, 0);
           const pixels = Math.max(...ways.map(sum));

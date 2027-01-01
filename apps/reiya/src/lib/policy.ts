@@ -25,8 +25,6 @@ export type PagePolicy = Config.Success<typeof pagePolicy>;
 export const shownPolicy = Config.all({
   /** As many characters as a page shows: a source knows thousands of them. */
   mostCharacters: Settings.size("CHARACTERS_SHOWN_MOST", 60),
-  /** The newest things that are shown first. */
-  mostShowcases: Settings.size("SHOWCASES_SHOWN_MOST", 20),
   /** How long a search engine may keep the list of pages. */
   sitemapKeptFor: Settings.span("SITEMAP_KEPT_FOR", "1 hour"),
 });

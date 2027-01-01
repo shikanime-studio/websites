@@ -43,6 +43,9 @@ Each new photo opens by itself, so leave one open to see it large. When you go
 to another photo, or choose several, Fade stays there. Go back to the newest
 one, and the next photos open by themselves again.
 
+Each new photo starts with the edits of the one before it. Edit one, and the next
+ones look like it.
+
 ## Where your photos are
 
 - **On the card of the camera.** Fade never deletes anything there.
