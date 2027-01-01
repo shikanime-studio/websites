@@ -170,6 +170,13 @@ All paths are in
 | `src/lib/ask/offers.ts` | what the assistant made, until the person decides |
 | `src/lib/ask/offer-atoms.ts` | keeping that, or not. Only the page calls it |
 | `src/lib/ask/skill-atoms.ts` | what the settings change of skills |
+| `src/lib/ask/companion.ts` | finding the program with Codex and Claude, and starting one |
+| `src/lib/camera/camera-atoms.ts` | listening to the camera of this computer, and keeping its photos |
+| `src/lib/camera/arrival.ts` | putting one photo in the open project, and on screen |
+| `src/lib/camera/camera.ts` | how it can be with the camera |
+| `src/lib/ask/can-reach.ts` | whether the browser keeps Fade away from this computer |
+| `src/lib/ask/companion-words.ts` | what to say of that program, by how it is |
+| `src/lib/ask/makers.ts` | the providers and assistants, and who gets what they are told |
 | `src/lib/ask/added-pictures.ts` | making small copies of the images that people add |
 | `src/lib/ask/adding-atoms.ts` | the images that go with the next ask |
 | `src/lib/ask/tool-words.ts` | what a model at a provider is told of Fade's tools |

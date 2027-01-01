@@ -11,6 +11,7 @@ import { useAddPhotos } from "../../hooks/projects/useAddPhotos";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { openedProjectAtom } from "../../lib/projects/project-atoms";
+import { CameraConnection } from "../camera/CameraConnection";
 import { AddPhotos } from "./AddPhotos";
 
 /** Asks where more photos of the open project come from. */
@@ -83,6 +84,7 @@ function WhereFrom({
               {/* Closed, it would still put what can't be used here behind the
                   warning sign. */}
               {isOpen && <AddPhotos isDisabled={isAdding} onPick={onPick} />}
+              <CameraConnection />
               <Text type="supporting">{t("add.copies")}</Text>
             </div>
           </LayoutContent>

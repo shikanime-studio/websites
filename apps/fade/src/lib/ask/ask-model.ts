@@ -1,5 +1,8 @@
+import type { Messages } from "@shikanime-studio/companion";
 import type { Language } from "@shikanime-studio/design/i18n";
 import type { Account, Kept } from "./accounts";
+import type { Companion } from "./companion";
+import type { MakerId } from "./makers";
 import { BuiltInModel, OwnKey } from "@shikanime-studio/harness";
 import { Data, Effect, Equal, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -11,10 +14,13 @@ import {
   withEquality,
 } from "effect/reactivity/Atom";
 import { keptAtom, modelsAtom } from "./accounts";
+import { companionAtom } from "./companion";
+import { isAssistant } from "./makers";
 
 /**
  * The model that answers: the one that the person chose. Until then it is the one
- * of the browser if it has one, and else one at a provider where they are signed in.
+ * of the browser if it has one, else one at a provider where they are signed in, and
+ * else an assistant of this computer.
  */
 
 /** Fade says some things to it in English, whatever the person speaks. */
@@ -40,19 +46,53 @@ export type Answerer = Data.TaggedEnum<{
     /** Nothing when the provider didn't say. */
     readonly seesPictures?: boolean | undefined;
   };
+  /** One on the computer, which may not be running now. */
+  Assistant: {
+    readonly assistant: Messages.AssistantId;
+    readonly state: "ready" | "missing" | "away";
+  };
   /** The browser can get a model, or not even that. */
   None: { readonly canGet: boolean };
 }>;
 // eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
 export const Answerer = Data.taggedEnum<Answerer>();
 
+/** To whom it goes what the answerer is told. Null when it stays here. */
+export const makerOf = (answerer: Answerer): MakerId | null => {
+  if (answerer._tag === "Provider") return answerer.account.provider;
+  return answerer._tag === "Assistant" ? answerer.assistant : null;
+};
+
 /** The model that was chosen at a provider, if one is still signed in there. */
 const providedBy = ({ accounts, chosen }: Kept): Answerer | null => {
-  if (!chosen || chosen.provider === "browser") return null;
+  if (!chosen || !("model" in chosen)) return null;
   const account = accounts.find(({ provider }) => provider === chosen.provider);
   if (!account) return null;
   const { model, name, seesPictures } = chosen;
   return Answerer.Provider({ account, model, name, seesPictures });
+};
+
+/** The assistant on the computer that was chosen, and whether it can answer. */
+const companionBy = (
+  { chosen }: Kept,
+  companion: Companion,
+): Answerer | null => {
+  const assistant = chosen?.provider;
+  if (!isAssistant(assistant)) return null;
+  const found =
+    companion._tag === "Here"
+      ? companion.assistants.find(({ id }) => id === assistant)
+      : undefined;
+  return Answerer.Assistant({ assistant, state: found?.state ?? "away" });
+};
+
+/** Who connected one has nothing left to choose, if no other model is there. */
+const firstHere = (companion: Companion): Answerer | null => {
+  if (companion._tag !== "Here") return null;
+  const first = companion.assistants.find(({ state }) => state === "ready");
+  return first
+    ? Answerer.Assistant({ assistant: first.id, state: "ready" })
+    : null;
 };
 
 /**
@@ -62,7 +102,8 @@ const providedBy = ({ accounts, chosen }: Kept): Answerer | null => {
 export const answererAtom = family((language: Language) =>
   make((get): Answerer => {
     const kept = get(keptAtom);
-    const provided = providedBy(kept);
+    const companion = get(companionAtom);
+    const provided = providedBy(kept) ?? companionBy(kept, companion);
     if (provided) return provided;
     const state = AsyncResult.getOrElse(
       get(modelStateAtom(language)),
@@ -76,7 +117,9 @@ export const answererAtom = family((language: Language) =>
         OwnKey.providers[account.provider].models;
       return Answerer.Provider({ account, model, name, seesPictures });
     }
-    return Answerer.None({ canGet: state !== "unavailable" });
+    return (
+      firstHere(companion) ?? Answerer.None({ canGet: state !== "unavailable" })
+    );
   }).pipe(withEquality<Answerer>(Equal.equals)),
 );
 
@@ -116,6 +159,7 @@ export const seesPicturesAtom = family((language: Language) =>
         () => false,
       );
     }
+    if (answerer._tag === "Assistant") return true;
     if (answerer._tag !== "Provider") return false;
     if (answerer.seesPictures !== undefined) return answerer.seesPictures;
     const listed = get(modelsAtom(answerer.account.provider));

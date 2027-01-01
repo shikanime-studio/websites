@@ -18,6 +18,7 @@ import { resumeWritingAtom } from "../../lib/ratings/writing-atoms";
 import { AskMemory } from "../ask/AskMemory";
 import { AssistantExport } from "../assistant/AssistantExport";
 import { BoxStopped } from "../attention/BoxStopped";
+import { CameraStopped } from "../attention/CameraStopped";
 import { DriveStopped } from "../attention/DriveStopped";
 import { LeftOutEffects } from "../attention/LeftOutEffects";
 import { NotInFiles } from "../attention/NotInFiles";
@@ -47,6 +48,7 @@ export function Background() {
       <AskMemory />
       <AssistantExport />
       <BoxStopped />
+      <CameraStopped />
       <DriveStopped />
       <LeftOutEffects />
       <NotInFiles />

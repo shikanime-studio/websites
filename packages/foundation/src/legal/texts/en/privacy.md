@@ -142,6 +142,11 @@ words, that part and some of the photo around it, sent to OpenRouter when you
 press the button. We have it passed on only to companies that say they keep
 nothing of it. The access to your account stays in your browser, encrypted.
 
+If you connect Codex or Claude on your computer, they get the same from Fade, and
+send it to OpenAI or Anthropic, on your own account and under their terms, and
+never to us. The sign-in to them stays with their program on your computer. Fade
+doesn't see it.
+
 A module with a panel that you add to Fade is kept in your browser, with what it
 remembers and what you allowed it. It sees or changes your photos, and sends
 something to an address, only once you allow that, and you can take it back on

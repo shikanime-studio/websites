@@ -3,6 +3,7 @@ import type { Tool } from "@shikanime-studio/harness";
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { Ability, AssistantTool } from "../assistant/assistant-tools";
 import type { Asker } from "./ask-tools";
+import { localKeyAtom } from "@shikanime-studio/foundation/assistant/local-key";
 import { Skill } from "@shikanime-studio/harness";
 import { instructionsFor } from "@shikanime-studio/mcp/fade";
 import { Effect } from "effect";
@@ -10,7 +11,7 @@ import { family, keepAlive, make } from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../config";
 import { editsRuntime } from "../edits/edit-session";
 import { assistantToolsAtom, pluginsAtom } from "../plugins/plugin-atoms";
-import { answererAtom, seesPicturesAtom } from "./ask-model";
+import { answererAtom, makerOf, seesPicturesAtom } from "./ask-model";
 import { ownTool, sliderTool } from "./ask-tools";
 import { askable } from "./ask-words";
 import { OnScreen } from "./ask-work";
@@ -89,8 +90,7 @@ export const conversationAtom = family((language: Language) =>
         ({ id }) => seesPictures || id !== View,
       );
       const answerer = get(answererAtom(language));
-      const provider =
-        answerer._tag === "Provider" ? answerer.account.provider : null;
+      const provider = makerOf(answerer);
       // A change of these doesn't end a chat. The next one has it.
       const skills = provider ? get.once(skillsAtom) : [];
       const tools = yield* toolsFor(
@@ -99,7 +99,9 @@ export const conversationAtom = family((language: Language) =>
       );
       const Conversation = yield* Effect.promise(loadConversation);
       const { ask } = yield* Conversation.make({
-        model: yield* openModel(answerer, language, seesPictures),
+        model: yield* openModel(answerer, language, {
+          ...{ seesPictures, secret: get(localKeyAtom) },
+        }),
         // The same as any other assistant is told, and nothing of our own.
         instructions: instructionsFor(tools.map(({ name }) => name)),
         tools: [...tools, ...(skills.length > 0 ? [Skill.tool(skills)] : [])],

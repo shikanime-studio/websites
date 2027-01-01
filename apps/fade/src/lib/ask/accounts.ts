@@ -1,8 +1,11 @@
 import type { FnContext, WriteContext } from "effect/reactivity/Atom";
+import type { MakerId } from "./makers";
+import { Messages } from "@shikanime-studio/companion";
 import { OwnKey } from "@shikanime-studio/harness";
 import { Effect, Option, Schema } from "effect";
 import { family, fn, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { forgetAccess, keepAccess, NotKept, openAccess } from "./access-store";
+import { isAssistant, MakerSchema } from "./makers";
 
 /**
  * The providers that the person is signed in at, and which model is to answer.
@@ -10,9 +13,10 @@ import { forgetAccess, keepAccess, NotKept, openAccess } from "./access-store";
  * and only opened to ask a provider.
  */
 
-/** The one that the browser brings, or one at a provider. */
+/** That of the browser, an assistant on the computer, or one at a provider. */
 const Offered = Schema.Union([
   Schema.Struct({ provider: Schema.Literal("browser") }),
+  Schema.Struct({ provider: Messages.AssistantId }),
   Schema.Struct({
     provider: OwnKey.ProviderId,
     model: OwnKey.ModelId,
@@ -36,8 +40,10 @@ const Stored = Schema.Struct({
   accounts: Schema.Array(SignedIn),
   /** Null as long as nobody chose. */
   chosen: Schema.NullOr(Offered),
-  /** The providers that may see the photos, and what they are called. */
-  lookers: Schema.optionalKey(Schema.Array(OwnKey.ProviderId)),
+  /** Whoever may see the photos, and what they are called. */
+  lookers: Schema.optionalKey(Schema.Array(MakerSchema)),
+  /** Whether Fade looks for the assistants of this computer. */
+  companion: Schema.optionalKey(Schema.Literals(["on", "off"])),
 });
 export type Kept = typeof Stored.Type;
 
@@ -91,13 +97,14 @@ export const accountAtom = family((provider: OwnKey.ProviderId) =>
   ),
 );
 
+const isNothing = ({ accounts, chosen, companion = "off" }: Kept) =>
+  accounts.length === 0 && chosen === null && companion === "off";
+
 const keep = (kept: Kept) =>
   Effect.all([storage, write(kept)]).pipe(
     Effect.flatMap(([store, text]) =>
       Effect.try(() =>
-        kept.accounts.length === 0 && kept.chosen === null
-          ? store.removeItem(Place)
-          : store.setItem(Place, text),
+        isNothing(kept) ? store.removeItem(Place) : store.setItem(Place, text),
       ),
     ),
     Effect.mapError(() => new NotKept()),
@@ -105,12 +112,14 @@ const keep = (kept: Kept) =>
 
 /** What is there now without this provider, whose access is forgotten. */
 const leave = Effect.fnUntraced(function* (provider: OwnKey.ProviderId) {
-  const { accounts, chosen, lookers = [] } = yield* readKept;
+  const before = yield* readKept;
+  const { accounts, chosen, lookers = [] } = before;
   yield* Effect.forEach(
     accounts.filter((one) => one.provider === provider),
     ({ access }) => forgetAccess(access),
   );
   const kept: Kept = {
+    ...before,
     accounts: accounts.filter((one) => one.provider !== provider),
     chosen: chosen?.provider === provider ? null : chosen,
     lookers: lookers.filter((one) => one !== provider),
@@ -160,12 +169,22 @@ export const chooseModelAtom = writable(
   (ctx, chosen: Choice) => choose(ctx, { ...ctx.get(keptNowAtom), chosen }),
 );
 
+/** Looks for the assistants of this computer, or leaves them alone again. */
+export const useCompanionAtom = writable(
+  () => null,
+  (ctx, companion: "on" | "off") => {
+    const { chosen, ...kept } = ctx.get(keptNowAtom);
+    const isGone = companion === "off" && isAssistant(chosen?.provider);
+    choose(ctx, { ...kept, companion, chosen: isGone ? null : chosen });
+  },
+);
+
 interface Looker {
-  readonly provider: OwnKey.ProviderId;
+  readonly provider: MakerId;
   readonly may: "look" | "ask";
 }
 
-/** Whether the models of a provider may see the photos, or have to ask first. */
+/** Whether whoever answers may see the photos, or have to ask first. */
 export const letLookAtom = writable(
   () => null,
   (ctx, { provider, may }: Looker) => {

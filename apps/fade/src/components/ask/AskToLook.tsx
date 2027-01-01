@@ -1,9 +1,9 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { OwnKey } from "@shikanime-studio/harness";
 import { useWords } from "../../i18n/messages";
 import { answerLookAtom, wantsToLookAtom } from "../../lib/ask/looking";
+import { companyOf } from "../../lib/ask/makers";
 
 /** Asks whether the photos may go to the provider, while it waits for that. */
 export function AskToLook() {
@@ -11,7 +11,7 @@ export function AskToLook() {
   const provider = useAtomValue(wantsToLookAtom);
   const answer = useAtomSet(answerLookAtom);
   if (provider === null) return null;
-  const title = t("ask.look", { company: OwnKey.providers[provider].company });
+  const title = t("ask.look", { company: companyOf(provider) });
   return (
     <div
       aria-label={title}

@@ -1,3 +1,4 @@
+import { Messages } from "@shikanime-studio/companion";
 import { Settings } from "@shikanime-studio/std";
 import { Config, Schema, SchemaGetter } from "effect";
 
@@ -47,6 +48,8 @@ const roundPolicy = Config.all({
   waiting: Settings.span("VITE_WAITING_ROUND", "30 seconds"),
   /** For devices that were opened in the meantime. */
   devices: Settings.span("VITE_DEVICES_ROUND", "5 seconds"),
+  /** For the program with the assistants of this computer. */
+  companion: Settings.span("VITE_COMPANION_ROUND", "2 seconds"),
   /** What Fade notes about itself, while someone looks at it. */
   record: Settings.span("VITE_RECORD_ROUND", "500 millis"),
   /** For work that hangs, as that says nothing. */
@@ -260,8 +263,25 @@ const livePolicy = Config.all({
   within: Settings.span("VITE_LIVE_WITHIN", "30 seconds"),
 });
 
+/** The photos that come from a camera on a cable. */
+const cameraPolicy = Config.all({
+  /** The most bytes of one. Each is held in memory, and no RAW is so large. */
+  largest: Settings.size("VITE_CAMERA_LARGEST", 512 * 1024 * 1024),
+});
+
 /** What the pages follow. It is read when the app is built. */
+/** The program that connects the assistants of this computer. */
+const companionPolicy = Config.all({
+  /** Where it listens. The program has to be told the same. */
+  port: Settings.size("VITE_COMPANION_PORT", Messages.CompanionPort),
+  /** What a person runs to get and start it. */
+  command: Config.String("VITE_COMPANION_COMMAND").pipe(
+    Config.withDefault("nix run github:shikanime-studio/websites#companion"),
+  ),
+});
+
 export const pagePolicy = Config.all({
+  companion: companionPolicy,
   rest: restPolicy,
   round: roundPolicy,
   kept: keptPolicy,
@@ -273,6 +293,7 @@ export const pagePolicy = Config.all({
   fill: fillPolicy,
   ask: askPolicy,
   live: livePolicy,
+  camera: cameraPolicy,
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;
 
