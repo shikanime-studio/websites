@@ -117,7 +117,7 @@ jobs:
           github-token: ${{ steps.createGithubAppToken.outputs.token ||
             secrets.GITHUB_TOKEN }}
       - id: setup-checks-jobs
-        uses: shikanime-labs/actions/nix/setup-checks-jobs@bd402c3052b7cf5ebee8f8f8c37cad64bb8fde2e # v12.0.0
+        uses: shikanime-labs/actions/nix/setup-checks-jobs@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
   setup-packages-jobs:
     environment:
       deployment: false
@@ -147,7 +147,7 @@ jobs:
           github-token: ${{ steps.createGithubAppToken.outputs.token ||
             secrets.GITHUB_TOKEN }}
       - id: setup-packages-jobs
-        uses: shikanime-labs/actions/nix/setup-packages-jobs@bd402c3052b7cf5ebee8f8f8c37cad64bb8fde2e # v12.0.0
+        uses: shikanime-labs/actions/nix/setup-packages-jobs@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
 name: Nix
 "on":
   workflow_call:
