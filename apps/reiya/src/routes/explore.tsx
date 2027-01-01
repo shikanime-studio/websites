@@ -1,29 +1,18 @@
 import { PageShell } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { useViewInAddress } from "@shikanime-studio/design/router";
 import * as Address from "@shikanime-studio/foundation/address";
 import { publicPage } from "@shikanime-studio/foundation/public-page";
 import { useKeep } from "@shikanime-studio/foundation/use-keep";
 import { createFileRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
-import { AllOfKind } from "../components/explore/AllOfKind";
-import { CardRow } from "../components/explore/CardRow";
-import { Categories } from "../components/explore/Categories";
-import { ExploreEvents } from "../components/explore/ExploreEvents";
-import { ExploreSection } from "../components/explore/ExploreSection";
-import { ExploreShowcase } from "../components/explore/ExploreShowcase";
-import { Hero } from "../components/explore/Hero";
+import { ExploreTabs } from "../components/explore/ExploreTabs";
 import { SearchField } from "../components/search/SearchField";
 import { SearchResults } from "../components/search/SearchResults";
 import { useWords, wordIn } from "../i18n/messages";
 import { SITE } from "../lib/config";
 import { KINDS } from "../lib/kinds";
-import {
-  artistsAtom,
-  charactersAtom,
-  getCategories,
-  categories as kept,
-  showcasesAtom,
-} from "../rpc/client";
+import { getCategories, categories as kept } from "../rpc/client";
 
 /** A search for spaces is none. */
 const Words = Address.text.pipe(
@@ -37,7 +26,12 @@ export const Route = createFileRoute("/explore")({
       open: Address.orNothing(Address.text),
       /** What is searched for. */
       q: Address.orNothing(Words),
-      /** The kind that is shown whole. */
+      /** What merch is looked for: see `MerchFilter`. */
+      category: Address.orNothing(Address.text),
+      convention: Address.orNothing(Address.text),
+      series: Address.orNothing(Address.text),
+      stock: Address.orNothing(Schema.Literal("available")),
+      /** The kind that is shown. */
       type: Address.orNothing(Schema.Literals(KINDS)),
     }),
   ),
@@ -65,32 +59,19 @@ function ExplorePage() {
   const categories = Route.useLoaderData();
   useKeep(kept, categories);
   const { q, type } = Route.useSearch();
+  const [, show] = useViewInAddress("type");
 
   if (q) {
     return <SearchResults query={q} />;
   }
-  if (type) return <AllOfKind kind={type} />;
 
   return (
     <PageShell>
+      <h1 className="sr-only">{t("hero.title")}</h1>
       <div className="max-w-xl">
         <SearchField />
       </div>
-      <Hero />
-      <Categories categories={categories} />
-
-      <ExploreSection title={t("explore.trending")} kind="merchs">
-        <CardRow atom={showcasesAtom} />
-      </ExploreSection>
-      <ExploreSection title={t("explore.artists")} kind="artists">
-        <CardRow atom={artistsAtom} />
-      </ExploreSection>
-      <ExploreSection title={t("explore.characters")} kind="characters">
-        <CardRow atom={charactersAtom} />
-      </ExploreSection>
-
-      <ExploreEvents />
-      <ExploreShowcase />
+      <ExploreTabs categories={categories} kind={type} onKind={show} />
     </PageShell>
   );
 }

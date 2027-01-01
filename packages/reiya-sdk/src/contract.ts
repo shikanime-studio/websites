@@ -1,6 +1,6 @@
 import { SignedIn } from "@shikanime-studio/sdk/session";
 import { SortieLineSchema } from "@shikanime-studio/sorties-sdk/about";
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import * as Conventions from "./conventions";
 
@@ -41,6 +41,20 @@ export const ImageRef = Schema.Struct({
   height: Schema.Number,
 });
 
+/** A kind of merch, or the work that it is from. */
+const Named = Schema.Struct({ id: Schema.String, name: Schema.String });
+
+/** When and where a convention is, in a list of them. */
+export const ConventionOutline = Schema.Struct({
+  ...Struct.pick(Conventions.Convention.fields, [
+    "slug",
+    "name",
+    "days",
+    "place",
+  ]),
+});
+export type ConventionOutlineType = (typeof ConventionOutline)["Type"];
+
 const CardStatus = Schema.Literals(["OPEN", "CLOSED", "WAITLIST"]);
 
 export const CardData = Schema.Struct({
@@ -57,7 +71,15 @@ export const CardData = Schema.Struct({
       Schema.Literals(["online", "original", "series", "unknown"]),
     ),
     avatar: ImageRef,
+    /** Their page, for who has one. */
+    href: Schema.optional(Schema.String),
   }),
+  /** What kind of merch it is. */
+  category: Schema.optional(Named),
+  /** The works it is from. */
+  series: Schema.optional(Schema.Array(Named)),
+  /** The conventions to come where its maker has a booth, soonest first. */
+  conventions: Schema.optional(Schema.Array(ConventionOutline)),
   /** Left out when it is not known. */
   price: Schema.optional(Price),
   /** When an event starts, as an ISO date. */
@@ -98,6 +120,31 @@ export const Convention = Schema.Struct({
 });
 export type ConventionType = (typeof Convention)["Type"];
 
+/** A piece of merch, with what else its maker makes. */
+export const Item = Schema.Struct({
+  card: CardData,
+  description: Schema.NullOr(Schema.String),
+  more: Schema.Array(CardData),
+});
+export type ItemType = (typeof Item)["Type"];
+
+/** An artist or a circle, with what they make and where they sell it. */
+export const Artist = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  description: Schema.NullOr(Schema.String),
+  avatar: Schema.NullOr(ImageRef),
+  cover: Schema.NullOr(ImageRef),
+  /** Their pages elsewhere, such as a shop. */
+  links: Schema.Array(Schema.String),
+  conventions: Schema.Array(ConventionOutline),
+  merch: Schema.Array(CardData),
+});
+export type ArtistType = (typeof Artist)["Type"];
+
+/** What tells a thing from the others of its kind. */
+export const ThingId = Schema.NonEmptyString.check(Schema.isMaxLength(100));
+
 export type Card = (typeof CardData)["Type"];
 export type CardList = readonly Card[];
 /** No name is longer. */
@@ -118,6 +165,15 @@ export class ReiyaRpcs extends RpcGroup.make(
     payload: Schema.Struct({ slug: Conventions.ConventionSlug }),
     success: Schema.NullOr(Convention),
   }),
+  /** Null when there is none with this id. */
+  Rpc.make("getItem", {
+    payload: Schema.Struct({ id: ThingId }),
+    success: Schema.NullOr(Item),
+  }),
+  Rpc.make("getArtist", {
+    payload: Schema.Struct({ id: ThingId }),
+    success: Schema.NullOr(Artist),
+  }),
   /** Whether who asks lets Reiya see their sorties. */
   Rpc.make("maySeeSorties", { error: NotConnected }).middleware(SignedIn),
   /** The sorties to a convention that who asks is on. */
@@ -132,5 +188,4 @@ export class ReiyaRpcs extends RpcGroup.make(
     payload: Schema.Struct({ words: SearchWords }),
     success: Schema.Array(CardData),
   }),
-  Rpc.make("getShowcases", { success: Schema.Array(CardData) }),
 ) {}

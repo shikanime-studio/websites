@@ -21,8 +21,10 @@ import { Route as SitemapDotxmlRouteImport } from "./routes/sitemap[.]xml";
 import { Route as SortiesRouteImport } from "./routes/sorties";
 import { Route as WhatsNewRouteImport } from "./routes/whats-new";
 import { Route as ApiFailuresRouteImport } from "./routes/api/failures";
+import { Route as ArtistsIdRouteImport } from "./routes/artists/$id";
 import { Route as EventsSlugRouteImport } from "./routes/events/$slug";
 import { Route as GuideSplatRouteImport } from "./routes/guide/$";
+import { Route as ItemsIdRouteImport } from "./routes/items/$id";
 import { Route as LegalPageRouteImport } from "./routes/legal/$page";
 import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
 import { Route as RpcPlansRouteImport } from "./routes/rpc/plans";
@@ -90,6 +92,11 @@ const ApiFailuresRoute = ApiFailuresRouteImport.update({
   path: "/api/failures",
   getParentRoute: () => rootRouteImport,
 } as any);
+const ArtistsIdRoute = ArtistsIdRouteImport.update({
+  id: "/artists/$id",
+  path: "/artists/$id",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const EventsSlugRoute = EventsSlugRouteImport.update({
   id: "/events/$slug",
   path: "/events/$slug",
@@ -98,6 +105,11 @@ const EventsSlugRoute = EventsSlugRouteImport.update({
 const GuideSplatRoute = GuideSplatRouteImport.update({
   id: "/guide/$",
   path: "/guide/$",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ItemsIdRoute = ItemsIdRouteImport.update({
+  id: "/items/$id",
+  path: "/items/$id",
   getParentRoute: () => rootRouteImport,
 } as any);
 const LegalPageRoute = LegalPageRouteImport.update({
@@ -144,8 +156,10 @@ export interface FileRoutesByFullPath {
   "/sorties": typeof SortiesRoute;
   "/whats-new": typeof WhatsNewRoute;
   "/api/failures": typeof ApiFailuresRoute;
+  "/artists/$id": typeof ArtistsIdRoute;
   "/events/$slug": typeof EventsSlugRoute;
   "/guide/$": typeof GuideSplatRoute;
+  "/items/$id": typeof ItemsIdRoute;
   "/legal/$page": typeof LegalPageRoute;
   "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/subjects": typeof RpcSubjectsRoute;
@@ -166,8 +180,10 @@ export interface FileRoutesByTo {
   "/sorties": typeof SortiesRoute;
   "/whats-new": typeof WhatsNewRoute;
   "/api/failures": typeof ApiFailuresRoute;
+  "/artists/$id": typeof ArtistsIdRoute;
   "/events/$slug": typeof EventsSlugRoute;
   "/guide/$": typeof GuideSplatRoute;
+  "/items/$id": typeof ItemsIdRoute;
   "/legal/$page": typeof LegalPageRoute;
   "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/subjects": typeof RpcSubjectsRoute;
@@ -189,8 +205,10 @@ export interface FileRoutesById {
   "/sorties": typeof SortiesRoute;
   "/whats-new": typeof WhatsNewRoute;
   "/api/failures": typeof ApiFailuresRoute;
+  "/artists/$id": typeof ArtistsIdRoute;
   "/events/$slug": typeof EventsSlugRoute;
   "/guide/$": typeof GuideSplatRoute;
+  "/items/$id": typeof ItemsIdRoute;
   "/legal/$page": typeof LegalPageRoute;
   "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/subjects": typeof RpcSubjectsRoute;
@@ -213,8 +231,10 @@ export interface FileRouteTypes {
     | "/sorties"
     | "/whats-new"
     | "/api/failures"
+    | "/artists/$id"
     | "/events/$slug"
     | "/guide/$"
+    | "/items/$id"
     | "/legal/$page"
     | "/rpc/plans"
     | "/rpc/subjects"
@@ -235,8 +255,10 @@ export interface FileRouteTypes {
     | "/sorties"
     | "/whats-new"
     | "/api/failures"
+    | "/artists/$id"
     | "/events/$slug"
     | "/guide/$"
+    | "/items/$id"
     | "/legal/$page"
     | "/rpc/plans"
     | "/rpc/subjects"
@@ -257,8 +279,10 @@ export interface FileRouteTypes {
     | "/sorties"
     | "/whats-new"
     | "/api/failures"
+    | "/artists/$id"
     | "/events/$slug"
     | "/guide/$"
+    | "/items/$id"
     | "/legal/$page"
     | "/rpc/plans"
     | "/rpc/subjects"
@@ -280,8 +304,10 @@ export interface RootRouteChildren {
   SortiesRoute: typeof SortiesRoute;
   WhatsNewRoute: typeof WhatsNewRoute;
   ApiFailuresRoute: typeof ApiFailuresRoute;
+  ArtistsIdRoute: typeof ArtistsIdRoute;
   EventsSlugRoute: typeof EventsSlugRoute;
   GuideSplatRoute: typeof GuideSplatRoute;
+  ItemsIdRoute: typeof ItemsIdRoute;
   LegalPageRoute: typeof LegalPageRoute;
   RpcPlansRoute: typeof RpcPlansRoute;
   RpcSubjectsRoute: typeof RpcSubjectsRoute;
@@ -376,6 +402,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ApiFailuresRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/artists/$id": {
+      id: "/artists/$id";
+      path: "/artists/$id";
+      fullPath: "/artists/$id";
+      preLoaderRoute: typeof ArtistsIdRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/events/$slug": {
       id: "/events/$slug";
       path: "/events/$slug";
@@ -388,6 +421,13 @@ declare module "@tanstack/react-router" {
       path: "/guide/$";
       fullPath: "/guide/$";
       preLoaderRoute: typeof GuideSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/items/$id": {
+      id: "/items/$id";
+      path: "/items/$id";
+      fullPath: "/items/$id";
+      preLoaderRoute: typeof ItemsIdRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/legal/$page": {
@@ -448,8 +488,10 @@ const rootRouteChildren: RootRouteChildren = {
   SortiesRoute: SortiesRoute,
   WhatsNewRoute: WhatsNewRoute,
   ApiFailuresRoute: ApiFailuresRoute,
+  ArtistsIdRoute: ArtistsIdRoute,
   EventsSlugRoute: EventsSlugRoute,
   GuideSplatRoute: GuideSplatRoute,
+  ItemsIdRoute: ItemsIdRoute,
   LegalPageRoute: LegalPageRoute,
   RpcPlansRoute: RpcPlansRoute,
   RpcSubjectsRoute: RpcSubjectsRoute,
