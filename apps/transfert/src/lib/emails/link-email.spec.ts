@@ -171,17 +171,22 @@ describe("a link that is emailed", () => {
   });
 
   it("goes to so many in a day, whatever links they are of", async () => {
-    const all = 3 * 6;
-    const people = Array.from({ length: 6 }, (_, one) =>
-      toAddress(`friend-${String(one)}@example.com`),
+    const links = 3;
+    const people = ["ada", "ben", "cleo"].map((name) =>
+      toAddress(`${name}@example.com`),
     );
+    const all = links * people.length;
+    // There are few limits that matter, so each of them is tried, once.
+    const limits: [number][] = Array.from({ length: all + 1 }, (_, most) => [
+      most,
+    ]);
     await fc.assert(
       fc.asyncProperty(fc.nat(all), async (mostEmails) => {
         const policy = { ...usualEmails, mostEmails };
         const sender = await newSender(platform);
         const { sent, layer } = service(takesAll);
         const outcomes: EmailOutcome[] = [];
-        for (let at = 0; at < 3; at++) {
+        for (let at = 0; at < links; at++) {
           const { db, link } = await newLink(platform, sender);
           const email = { site: Site, sender, link, language: "en" as const };
           const told = await Effect.runPromise(
@@ -195,7 +200,7 @@ describe("a link that is emailed", () => {
         expect(count("sent")).toBe(mostEmails);
         expect(count("tooMany")).toBe(all - mostEmails);
       }),
-      runs,
+      { numRuns: limits.length, examples: limits },
     );
   });
 });
