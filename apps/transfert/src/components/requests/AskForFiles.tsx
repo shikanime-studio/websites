@@ -59,6 +59,7 @@ const nothingAsked: Asked = { title: "", message: "", days: USUAL_LIFETIME };
 
 function AskForm({ onClose }: { onClose: () => void }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const [asked, setAsked] = useState(nothingAsked);
   const [askAtom] = useState(askForFilesAtom);
   const [answer, ask] = useAtom(askAtom, { mode: "promiseExit" });
@@ -80,6 +81,7 @@ function AskForm({ onClose }: { onClose: () => void }) {
       <Button
         clickAction={async () => void (await ask(asked))}
         isDisabled={asked.title.trim() === ""}
+        {...onlineOnly}
         label={t("request.make")}
         variant="primary"
         width="100%"

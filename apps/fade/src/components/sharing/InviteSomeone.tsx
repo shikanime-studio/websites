@@ -1,3 +1,4 @@
+import type { ActionState } from "@shikanime-studio/design";
 import type { GivenRole } from "@shikanime-studio/fade-sdk/roles";
 import type { Invited } from "../../lib/box/box-atoms";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -12,6 +13,7 @@ import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { inviteAtom } from "../../lib/box/box-atoms";
 import { prepareBoitesAtom } from "../../lib/drive/drive-atoms";
+import { Needing } from "../attention/Needing";
 import { RoleSelector } from "./RoleSelector";
 
 const readEmail = Schema.decodeOption(EmailSchema);
@@ -71,7 +73,7 @@ export function InviteSomeone({ isOwner }: { isOwner: boolean }) {
           status: { type: "error", message: t("sharing.badEmail") },
         })}
       />
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <RoleSelector
           label={t("sharing.role")}
           isLabelHidden
@@ -79,14 +81,38 @@ export function InviteSomeone({ isOwner }: { isOwner: boolean }) {
           isDisabled={!isOwner}
           onChange={setRole}
         />
+        <SendKey
+          action={action}
+          isDisabled={!isOwner || !written.trim()}
+          onSend={() => void invite()}
+        />
+      </div>
+    </div>
+  );
+}
+
+function SendKey({
+  action,
+  isDisabled,
+  onSend,
+}: {
+  action: ActionState;
+  isDisabled: boolean;
+  onSend: () => void;
+}) {
+  const t = useWords();
+  return (
+    <Needing of="connection">
+      {(off) => (
         <StudioActionButton
           label={t("sharing.sendInvitation")}
           variant="primary"
           state={action}
-          isDisabled={!isOwner || !written.trim()}
-          onClick={() => void invite()}
+          isDisabled={isDisabled}
+          {...off}
+          onClick={onSend}
         />
-      </div>
-    </div>
+      )}
+    </Needing>
   );
 }

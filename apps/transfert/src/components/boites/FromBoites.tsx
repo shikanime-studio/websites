@@ -3,6 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useWords } from "../../i18n/messages";
 import { Top } from "../../lib/boites/picking";
 import { BoitesFiles } from "./BoitesFiles";
@@ -14,6 +15,7 @@ export function FromBoites({
   readonly onPick: (files: readonly FileEntry[]) => void;
 }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const [way, open] = useWindowInAddress("boites");
   const onOpenChange = (isOpen: boolean) => open(isOpen ? Top : null);
   return (
@@ -23,6 +25,7 @@ export function FromBoites({
         onClick={() => open(Top)}
         variant="secondary"
         width="100%"
+        {...onlineOnly}
       />
       <Dialog isOpen={way !== null} onOpenChange={onOpenChange}>
         <Layout

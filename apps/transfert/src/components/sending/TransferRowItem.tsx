@@ -2,6 +2,7 @@ import type { TransferRow } from "@shikanime-studio/transfert-sdk/contract";
 import { Badge } from "@astryxdesign/core/Badge";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { missedOf } from "@shikanime-studio/transfert-sdk/recipients";
 import { Mail, Pencil, Trash2 } from "lucide-react";
 import { useDay } from "../../hooks/useDay";
@@ -61,6 +62,7 @@ function Actions({
   onRevoke: () => void;
 }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const name = nameOf(row);
   return (
     <>
@@ -70,6 +72,7 @@ function Actions({
         onClick={onEmail}
         size="sm"
         tooltip={t("emails.title")}
+        {...onlineOnly}
         variant="ghost"
       />
       <StudioIconButton
@@ -78,6 +81,7 @@ function Actions({
         onClick={onChange}
         size="sm"
         tooltip={t("change.title")}
+        {...onlineOnly}
         variant="ghost"
       />
       <CopyLinkButton id={row.id} name={name} />
@@ -87,6 +91,7 @@ function Actions({
         onClick={onRevoke}
         size="sm"
         tooltip={t("home.revokeHint")}
+        {...onlineOnly}
         variant="ghost"
       />
     </>

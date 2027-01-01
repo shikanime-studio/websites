@@ -1,5 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useChange } from "@shikanime-studio/foundation/use-change";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { Effect } from "effect";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
@@ -18,6 +19,7 @@ const answered = (accept: boolean) =>
 /** Lets the app in or not, then goes back to it. */
 export function ConsentChoice() {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const { change, isChanging } = useChange();
   const [given, setGiven] = useState<boolean | null>(null);
 
@@ -36,6 +38,7 @@ export function ConsentChoice() {
         variant="primary"
         isDisabled={isChanging}
         isLoading={isChanging && given === true}
+        {...onlineOnly}
         onClick={() => answer(true)}
       />
       <Button
@@ -43,6 +46,7 @@ export function ConsentChoice() {
         variant="secondary"
         isDisabled={isChanging}
         isLoading={isChanging && given === false}
+        {...onlineOnly}
         onClick={() => answer(false)}
       />
     </div>

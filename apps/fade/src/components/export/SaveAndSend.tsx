@@ -22,8 +22,14 @@ export function SaveAndSend() {
             <ExportTo>
               <SaveHere {...save} />
               <SaveToDrive {...save} />
-              <SendLink {...save} />
-              <SendToSortie {...save} />
+              <Needing of="connection">
+                {(off) => (
+                  <div className="flex w-full flex-col items-stretch gap-2">
+                    <SendLink {...save} off={off} />
+                    <SendToSortie {...save} off={off} />
+                  </div>
+                )}
+              </Needing>
             </ExportTo>
           );
         }}

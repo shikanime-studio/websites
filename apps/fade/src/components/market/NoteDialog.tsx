@@ -3,6 +3,7 @@ import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent, LayoutFooter } from "@astryxdesign/core/Layout";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { longest } from "@shikanime-studio/fade-sdk/shared-module";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 
@@ -81,6 +82,7 @@ function SendOrNot({
   onSend: () => void;
 }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   return (
     <LayoutFooter>
       <div className="flex justify-end gap-2">
@@ -91,6 +93,7 @@ function SendOrNot({
         />
         <Button
           isDisabled={isDisabled}
+          {...onlineOnly}
           isLoading={isSending}
           label={title}
           variant="primary"

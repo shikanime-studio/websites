@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useSendPhotos } from "../../hooks/sortie/useSendPhotos";
 import { useWords } from "../../i18n/messages";
 import { Sending } from "../../lib/sorties/sending";
+import { Needing } from "../attention/Needing";
 import { NotSent } from "./NotSent";
 import { SentToSortie } from "./SentToSortie";
 
@@ -46,13 +47,18 @@ export function ChooseSortie({
       {sending.cause && chosen && (
         <NotSent cause={sending.cause} token={chosen.token} />
       )}
-      <Button
-        isDisabled={!chosen}
-        label={t("sortie.send")}
-        onClick={() => chosen && void sendTo(chosen)}
-        variant="primary"
-        width="100%"
-      />
+      <Needing of="connection">
+        {(off) => (
+          <Button
+            isDisabled={!chosen}
+            {...off}
+            label={t("sortie.send")}
+            onClick={() => chosen && void sendTo(chosen)}
+            variant="primary"
+            width="100%"
+          />
+        )}
+      </Needing>
     </div>
   );
 }
