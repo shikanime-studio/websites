@@ -50,7 +50,7 @@ export const ownSkills: ReadonlyArray<OwnSkill> = [
     skill: {
       name: "make-a-module",
       description:
-        "How to write a panel with buttons and sliders for make_module.",
+        "How to write a panel with buttons and sliders, or a tool for yourself, for make_module.",
       instructions: ModuleWriting,
     },
   },

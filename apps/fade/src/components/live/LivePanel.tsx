@@ -9,9 +9,10 @@ import { useWords } from "../../i18n/messages";
 import { answerLiveAtom, useLiveAtom } from "../../lib/live/live-acts";
 import { liveModulesAtom, liveSwitch } from "../../lib/live/live-modules";
 import { liveRunAtom } from "../../lib/live/live-run";
-import { liveShownAtom } from "../../lib/live/live-shown";
+import { callerAtom, liveShownAtom } from "../../lib/live/live-shown";
 import { LiveBlock } from "./LiveBlock";
 import { LiveQuestion } from "./LiveQuestion";
+import { LiveTools } from "./LiveTools";
 
 /** What a module shows, which runs from the first time that this is there. */
 export function LivePanel({ id: panel }: Pick<PanelProps, "id">) {
@@ -24,6 +25,7 @@ export function LivePanel({ id: panel }: Pick<PanelProps, "id">) {
   return (
     <div className="flex flex-col gap-3 p-3">
       <Shown key={id} id={id} name={label} />
+      <LiveTools live={live} />
       <Link
         className="text-secondary text-xs underline"
         params={{ module: panel }}
@@ -39,12 +41,14 @@ export function LivePanel({ id: panel }: Pick<PanelProps, "id">) {
 function Shown({ id, name }: { id: string; name: string }) {
   useAtomMount(liveRunAtom(id));
   const shown = useAtomValue(liveShownAtom(id));
+  // An assistant that waits for the answer has the question beside it.
+  const caller = useAtomValue(callerAtom(id));
   const answer = useAtomSet(answerLiveAtom(id));
   const use = useAtomSet(useLiveAtom(id));
   const { panel, answers, asked, state } = shown;
   return (
     <>
-      {asked && (
+      {asked && !caller && (
         <LiveQuestion
           key={Capability.keyOf(asked.question.capability)}
           name={name}

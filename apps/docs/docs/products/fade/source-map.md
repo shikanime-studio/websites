@@ -200,6 +200,8 @@ All paths are in
 | `src/lib/live/live-acts.ts` | what the person does with one: its controls, and what it may do |
 | `src/lib/live/live-primitives.ts` | what Fade does for one, once that is allowed |
 | `src/lib/live/live-trial.ts` | starts one once before it is added, with nothing of the person |
+| `src/lib/live/live-tools.ts` | makes the tools of one into tools for assistants |
+| `src/lib/live/live-asking.ts` | what one asks while an assistant waits for it, and where that is shown |
 | `src/lib/live/live-panels.ts` | gives each a panel among those of Fade |
 | `src/lib/live/capability-words.ts` | the words for what one may do |
 | `src/lib/making/making-atoms.ts` | changing an effect by asking, and stopping that |

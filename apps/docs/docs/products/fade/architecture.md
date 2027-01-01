@@ -605,8 +605,40 @@ worker in the sealed frame, and `src/lib/live` is what Fade adds to that.
 - **One photo.** All capabilities are about the photo on screen. An edit is one
   more version, to undo.
 
-It runs from when its panel is first on screen until Fade is closed, or it is
-switched off. One that no longer answers is stopped, and can be started again.
+### Modules that are tools
+
+A module can also give assistants tools, beside a panel or instead of one. What
+it says of itself has the name of each, what it is for and what it takes, so that
+both are known without running it. `live-tools.ts` makes each one a tool like
+those of Fade, named `module_<module>_<tool>`, for the assistant in Ask and for
+those outside.
+
+- **What goes in** is checked against what the tool takes before the module hears
+  of it. **What comes back** is JSON, and told as what the module said, with its
+  name. It is the word of someone else's code, so a model must not read it as
+  Fade's.
+- **It does what the module may, and no more.** A module that needs `edit` has no
+  tool for an assistant that may only look. What one says may tell of the photo
+  once the module needs `look` or `know`, so the person first allows that the
+  provider learns of photos.
+- **The question** stands in the chat for the assistant in Ask, and over the page
+  for one outside. Who closes that has said no.
+- **One call edits once**, so that it is one version to undo. A second edit in
+  the same call is refused.
+- **Late or stopped.** A call may take as long as `VITE_LIVE_WITHIN`, without the
+  time that the person is asked. After that, or when the person presses Stop, the
+  module starts anew: its code could go on and still edit.
+- The model of the browser gets none of them, as it has room for little.
+
+Fade's own tools are not modules of this kind, and stay in the page. They open
+projects, compare versions and export, and no capability gives a module that
+much.
+
+### When it runs
+
+It runs from when its panel is first on screen, or one of its tools is first
+used, until Fade is closed, or it is switched off. One that no longer answers is
+stopped, and can be started again.
 
 ## Troubleshooting
 

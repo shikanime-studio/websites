@@ -1,7 +1,7 @@
 import type { Language } from "@shikanime-studio/design/i18n";
 import type { Tool } from "@shikanime-studio/harness";
 import type { RenderPlugin } from "@shikanime-studio/images";
-import type { Ability, AssistantTool } from "../assistant/assistant-tools";
+import type { Ability } from "../assistant/assistant-tools";
 import type { Asker } from "./ask-tools";
 import { Skill } from "@shikanime-studio/harness";
 import { instructionsFor } from "@shikanime-studio/mcp/fade";
@@ -9,6 +9,7 @@ import { Effect } from "effect";
 import { family, keepAlive, make } from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../config";
 import { editsRuntime } from "../edits/edit-session";
+import { liveToolsAtom } from "../live/live-tools";
 import {
   answeringAtom,
   assistantToolsAtom,
@@ -49,7 +50,7 @@ const viewTool = (view: Ability, asker: Asker) =>
 
 interface Offered {
   readonly modules: readonly RenderPlugin[];
-  readonly abilities: readonly AssistantTool[];
+  readonly abilities: readonly Ability[];
 }
 
 /** All tools for a model with room for them, and else the sliders. */
@@ -96,10 +97,11 @@ export const conversationAtom = family((language: Language) =>
       );
       const answerer = get(answererAtom(language));
       const provider = makerOf(answerer);
+      const added = get(liveToolsAtom);
       // A change of these doesn't end a chat. The next one has it.
       const skills = provider ? get.once(skillsAtom) : [];
       const tools = yield* toolsFor(
-        { modules, abilities },
+        { modules, abilities: [...abilities, ...added] },
         { registry: get.registry, provider },
       );
       const Conversation = yield* Effect.promise(loadConversation);

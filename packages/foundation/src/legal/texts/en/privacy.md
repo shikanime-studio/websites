@@ -150,7 +150,8 @@ doesn't see it.
 A module with a panel that you add to Fade is kept in your browser, with what it
 remembers and what you allowed it. It sees or changes your photos, and sends
 something to an address, only once you allow that, and you can take it back on
-its page.
+its page. When an assistant uses such a module, what the module answers goes to
+whoever runs the model of that assistant, like the rest of your chat.
 
 For photos in a folder on your computer, Fade also saves the finished photo and
 your edits in a file beside each photo, if you let it change the folder. Whoever

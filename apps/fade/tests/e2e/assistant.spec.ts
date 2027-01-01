@@ -23,6 +23,7 @@ import {
   slider,
   versions,
 } from "../testings/folder";
+import { lighterModule, openModule } from "../testings/live";
 
 const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 
@@ -356,4 +357,34 @@ test("without an account, programs on the computer are out of reach", async ({
   await shareKey(page, null);
   await page.goto("/settings?section=assistant");
   await expect(page.getByText("Sign in first")).toBeVisible();
+});
+
+test("an assistant uses the tool of a module once the user allows it", async ({
+  page,
+}) => {
+  const words = fc.stringMatching(/^[A-Z][a-z]{3,9} [a-z]{3,9}$/);
+  const [label, hint] = await generated("Tool", fc.tuple(words, words));
+  const tool = "module_trial_lighter";
+  await rememberProgram(page, assistant);
+  await openModule(page, lighterModule({ label, hint }));
+  await expect(
+    page.getByRole("heading", { name: label, exact: true }),
+  ).toBeVisible({ timeout: 60000 });
+  await openFolder(page, [fixture(names[0])]);
+  await connect(page, "Look and edit");
+  await leaveSettings(page);
+
+  const first = call(tool, { much: 1 });
+  const question = page.getByRole("dialog").getByRole("group", {
+    name: `Let ${label} change how your photos are edited?`,
+  });
+  await question.getByRole("button", { name: "Only this time" }).click();
+  expect((await first).structuredContent).toEqual({
+    ...{ module: label, said: "Lighter by 1" },
+  });
+  await expect(question).toHaveCount(0);
+  await expect(versions(page)).toHaveCount(2);
+  const wrong = await call(tool, { much: 3 });
+  expect(wrong.isError).toBe(true);
+  await expect(versions(page)).toHaveCount(2);
 });

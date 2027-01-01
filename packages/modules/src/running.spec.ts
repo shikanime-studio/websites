@@ -5,7 +5,7 @@ import { Effect, Fiber, Ref, Stream } from "effect";
 import { describe, expect, it } from "vitest";
 import { NotDone } from "./primitives";
 import { make } from "./running";
-import { Example } from "./writing";
+import { Example, ToolExample } from "./writing";
 
 /** One pixel of each brightness, so that their mean is known. */
 const pixels = {
@@ -29,6 +29,7 @@ const options: Options = {
   ask: () => Effect.succeed("once"),
   beat: "50 millis",
   patience: "2 seconds",
+  within: "2 seconds",
 };
 
 /** What the text in the panel says once it starts like this. */
@@ -173,6 +174,94 @@ describe("a module in the seal", () => {
         yield* textOf(running, "Ready");
         yield* running.use(pressed);
         expect(yield* Fiber.join(trouble)).toMatchObject({ value: "oh no" });
+      }),
+    ));
+
+  const toolOf = (run: string, more = "") =>
+    `define({ id: "trial", label: "Trial", needs: ["edit"],
+      tools: [{ name: "do_it", hint: "Does it",
+        takes: { much: { min: 0, max: 1 }, how: { choices: ["a", "b"] } },
+        run: async (fade, { much, how }) => { ${run} } }], ${more} });`;
+  const input = { much: 0.5, how: "b" };
+  const started = (code: string, more: Partial<Options> = {}) =>
+    Effect.tap(make(code, { ...options, ...more }), ({ start }) => start);
+
+  it("has a tool answer with what it was given", () =>
+    run(
+      Effect.gen(function* () {
+        const code = toolOf("return { twice: much * 2, how };");
+        const running = yield* started(code);
+        yield* running.ready;
+        expect(running.declaration.tools).toHaveLength(1);
+        expect(yield* running.call("do_it", input)).toEqual({
+          ...{ twice: 1, how: "b" },
+        });
+      }),
+    ));
+
+  it.each([
+    [
+      "an input that it does not take",
+      "return 1;",
+      { much: 2, how: "a" },
+      "input",
+    ],
+    [
+      "an input with more in it",
+      "return 1;",
+      { ...input, photo: "a" },
+      "input",
+    ],
+    ["an error of its code", 'throw new Error("no");', input, "failed"],
+    ["what is no JSON", "return () => 1;", input, "failed"],
+    ["one that never ends", "await new Promise(() => {});", input, "late"],
+  ])("gives no answer for %s", (_, body, given, reason) =>
+    run(
+      Effect.gen(function* () {
+        const running = yield* started(toolOf(body), { within: "200 millis" });
+        expect(yield* Effect.flip(running.call("do_it", given))).toMatchObject({
+          reason,
+        });
+      }),
+    ),
+  );
+
+  it("runs the example of a tool that models get", () =>
+    run(
+      Effect.gen(function* () {
+        const edits = yield* Ref.make<unknown>(null);
+        const running = yield* started(ToolExample, {
+          primitives: {
+            ...primitives,
+            edit: (settings) => Ref.set(edits, settings),
+          },
+        });
+        const dark = yield* running.call("even_light", { brightness: 0 });
+        const bright = yield* running.call("even_light", { brightness: 1 });
+        expect(dark).toMatchObject({ exposure: expect.any(Number) });
+        expect(bright).toEqual({ exposure: 3 });
+        expect(yield* Ref.get(edits)).toEqual({ light: bright });
+      }),
+    ));
+
+  it("edits once for each call, and waits for who is asked", () =>
+    run(
+      Effect.gen(function* () {
+        const edits = yield* Ref.make(0);
+        const code = toolOf(`await fade.edit({ light: { exposure: much } });
+          return await fade.edit({}).then(() => "twice", ({ _tag }) => _tag);`);
+        const running = yield* started(code, {
+          within: "300 millis",
+          ask: () => Effect.as(Effect.sleep("600 millis"), "always"),
+          primitives: {
+            ...primitives,
+            edit: () => Ref.update(edits, (count) => count + 1),
+          },
+        });
+        for (const count of [1, 2]) {
+          expect(yield* running.call("do_it", input)).toBe("NotDone");
+          expect(yield* Ref.get(edits)).toBe(count);
+        }
       }),
     ));
 
