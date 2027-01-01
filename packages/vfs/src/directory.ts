@@ -2,6 +2,7 @@ import type { Entry, FileEntry, FolderEntry } from "./entry";
 import type { ReadError } from "./errors";
 import type { Change, Contents, NewContents, NewFile, Part } from "./vfs";
 import { Effect, Exit, Layer, Stream } from "effect";
+import { makeDatabase } from "./database";
 import {
   Changed,
   Denied,
@@ -10,22 +11,13 @@ import {
   NotFound,
   Unavailable,
 } from "./errors";
+import { join, Root, split } from "./path";
 import { Vfs } from "./vfs";
 
 /**
  * A folder of the browser's File System API: one that the user picked, or the
  * private one that every browser has. An id is the path from there.
  */
-
-const Root = "";
-
-function split(id: string) {
-  const at = id.lastIndexOf("/");
-  return { folder: id.slice(0, Math.max(0, at)), name: id.slice(at + 1) };
-}
-
-const join = (folder: string, name: string): string =>
-  folder === Root ? name : `${folder}/${name}`;
 
 function reasonOf(cause: unknown, id: string) {
   switch (cause instanceof DOMException && cause.name) {
@@ -37,7 +29,7 @@ function reasonOf(cause: unknown, id: string) {
     case "NoModificationAllowedError":
       return new Denied();
     default:
-      return new Unavailable({ message: String(cause) });
+      return new Unavailable({ message: String(cause), where: "browser" });
   }
 }
 
@@ -308,4 +300,24 @@ export const layerPrivate = (name: string): Layer.Layer<Vfs, ReadError> =>
         await root.getDirectoryHandle(name, { create: true }),
       );
     }),
+  );
+
+const isRefused = (cause: unknown): boolean =>
+  cause instanceof DOMException && cause.name === "SecurityError";
+
+/**
+ * The same, and in a browser that refuses such a storage, a database. Firefox
+ * does so in a private window, for as long as that is open.
+ */
+export const layerBrowser = (name: string): Layer.Layer<Vfs, ReadError> =>
+  Layer.unwrap(
+    attempt(name, () =>
+      navigator.storage.getDirectory().then(
+        () => layerPrivate(name),
+        (cause: unknown) =>
+          isRefused(cause)
+            ? Layer.succeed(Vfs, makeDatabase(name))
+            : Promise.reject(cause),
+      ),
+    ),
   );

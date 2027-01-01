@@ -63,11 +63,6 @@ const en = {
   install: "Install {app}",
   installNow: "Install",
   installNo: "No, thanks",
-  installInBrowser: "Open the menu of your browser (⋮), then press Install.",
-  installInShare: "Press Share in your browser, then Add to Home Screen.",
-  installInFile: "In the menu File, choose Add to Dock.",
-  installUntold:
-    "Look in the menu of your browser. It may be installed already.",
   search: "Search",
   searchWithKeys: "Search ({keys})",
   searchHint: "A page, a setting, or anything here by its name",
@@ -246,13 +241,6 @@ export const studioWords = {
     install: "Installer {app}",
     installNow: "Installer",
     installNo: "Non merci",
-    installInBrowser:
-      "Ouvrez le menu du navigateur (⋮), puis appuyez sur Installer.",
-    installInShare:
-      "Appuyez sur Partager dans le navigateur, puis sur Sur l'écran d'accueil.",
-    installInFile: "Dans le menu Fichier, choisissez Ajouter au Dock.",
-    installUntold:
-      "Cherchez dans le menu du navigateur. L'app est peut-être déjà installée.",
     search: "Rechercher",
     searchWithKeys: "Rechercher ({keys})",
     searchHint: "Une page, un réglage ou n’importe quoi d’ici, par son nom",
@@ -431,13 +419,6 @@ export const studioWords = {
     install: "{app} をインストール",
     installNow: "インストール",
     installNo: "今後表示しない",
-    installInBrowser:
-      "ブラウザーのメニュー（⋮）を開き、「インストール」を押してください。",
-    installInShare:
-      "ブラウザーの「共有」を押し、「ホーム画面に追加」を選んでください。",
-    installInFile: "「ファイル」メニューから「Dock に追加」を選んでください。",
-    installUntold:
-      "ブラウザーのメニューをご覧ください。すでにインストール済みかもしれません。",
     search: "検索",
     searchWithKeys: "検索 ({keys})",
     searchHint: "ページ、設定、ここにあるものの名前",
