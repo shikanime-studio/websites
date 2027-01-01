@@ -9,6 +9,19 @@ const TimeZone = Schema.String.check(
   Schema.makeFilter((zone) => isZone(zone) || "Expected a time zone"),
 );
 
+/**
+ * From the first hour that no clock skips or repeats, where summer begins and
+ * ends at night, to the last one of a day. So a day always has as many hours to
+ * look at as its clock says.
+ */
+export const dayHours = { minimum: 4, maximum: 23 } as const;
+const DayHour = Schema.Int.check(Schema.isBetween(dayHours));
+const DayHourFromText = Schema.NumberFromString.pipe(Schema.decodeTo(DayHour));
+const dayHour = (name: string, usual: number) =>
+  Config.schema(DayHourFromText, name).pipe(
+    Config.withDefault(DayHour.make(usual)),
+  );
+
 /** An hour has to be a whole number of these. */
 const SlotMinutes = Schema.NumberFromString.pipe(
   Schema.decodeTo(Schema.Literals([10, 15, 20, 30, 60])),
@@ -36,9 +49,9 @@ export const pagePolicy = Config.all({
   ),
 
   /** Nobody is asked out before this hour. */
-  dayStarts: Settings.amount("VITE_DAY_STARTS", 8),
+  dayStarts: dayHour("VITE_DAY_STARTS", 8),
   /** Nor after this one. */
-  dayEnds: Settings.size("VITE_DAY_ENDS", 23),
+  dayEnds: dayHour("VITE_DAY_ENDS", 23),
   /** How finely a day is looked at for a free time. */
   slotMinutes: Config.schema(SlotMinutes, "VITE_SLOT_MINUTES").pipe(
     Config.withDefault(30),

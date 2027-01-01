@@ -24,6 +24,8 @@ it("is changed by a variable, and by nothing that makes no sense", async () => {
       );
       const slot = read({ VITE_SLOT_MINUTES: String(some) });
       expect(Exit.isSuccess(slot)).toBe([10, 15, 20, 30, 60].includes(some));
+      const hour = read({ VITE_DAY_STARTS: String(some) });
+      expect(Exit.isSuccess(hour)).toBe(some >= 4 && some <= 23);
       fc.pre(zone.trim() !== "" && !/^[A-Z][A-Za-z_/]+$/.test(zone));
       expect(Exit.isFailure(read({ VITE_STUDIO_ZONE: zone }))).toBe(true);
     }),

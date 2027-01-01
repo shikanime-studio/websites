@@ -3,6 +3,7 @@ import { Config, Effect } from "effect";
 import * as fc from "fast-check";
 import {
   calendarPolicy,
+  dayHours,
   livePolicy,
   pagePolicy,
   peoplePolicy,
@@ -25,8 +26,10 @@ export const usual = Effect.runSync(
 /** The hours of a day that may be looked at, and how finely. */
 export const hours = fc
   .record({
-    dayStarts: fc.integer({ min: 0, max: 20 }),
-    length: fc.integer({ min: 1, max: 23 }),
+    ends: fc.uniqueArray(
+      fc.integer({ min: dayHours.minimum, max: dayHours.maximum }),
+      { minLength: 2, maxLength: 2 },
+    ),
     slotMinutes: fc.constantFrom(
       10 as const,
       15 as const,
@@ -34,8 +37,8 @@ export const hours = fc
       60 as const,
     ),
   })
-  .map(({ dayStarts, length, slotMinutes }) => ({
-    dayStarts,
-    dayEnds: Math.min(23, dayStarts + length),
+  .map(({ ends, slotMinutes }) => ({
+    dayStarts: Math.min(...ends),
+    dayEnds: Math.max(...ends),
     slotMinutes,
   }));
