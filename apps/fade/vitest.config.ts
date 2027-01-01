@@ -25,6 +25,7 @@ export default defineConfig({
       "src/lib/effects/slow-effects.spec.ts",
       "src/lib/export/export.spec.ts",
       "src/lib/export/exporters.spec.ts",
+      "src/lib/photos/engines.spec.ts",
       "src/lib/photos/gestures.spec.ts",
       "src/lib/photos/viewer-atoms.spec.ts",
       "src/lib/plugins/off-atoms.spec.ts",

@@ -49,7 +49,7 @@ All paths are in
 | `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
 | `src/lib/workspace/workspaces.ts`    | the workspaces, their addresses, and which modules are where |
 | `src/lib/plugins/plugins.ts`       | the rendering modules there are, in the order they run |
-| `src/lib/plugins/plugin-atoms.ts`  | what plugins add: the modules, places, panels, tools, viewers and drives there are |
+| `src/lib/plugins/plugin-atoms.ts`  | what plugins add: the photo engine, and the modules, places, panels, tools, viewers and drives there are |
 | `src/lib/plugins/switch-atoms.ts`  | switching plugins, and what a photo is shown without |
 | `src/lib/effects/own-effects.ts` | an effect that someone added, and reading it back. Pure |
 | `src/lib/effects/own-effect-atoms.ts` | the added effects, and their modules |
@@ -273,6 +273,8 @@ All paths are in
 | `src/components/workspace/PanelArea.tsx` | the panels in [the tiles of the design system](../../design/components/tiles.md) |
 | `src/lib/workspace/ready-layouts.ts` | the layouts that Fade offers in each place, and how much room each needs |
 | `src/lib/workspace/own-panels.tsx`        | the panels that Fade comes with                |
+| `src/lib/photos/engines.ts` | what a photo engine is, the list that plugins add them to, and the one that Fade comes with |
+| `src/lib/photos/photo-engine.ts` | what runs the photo engine, and what reads photos |
 | `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |
 | `src/lib/photos/own-viewers.tsx` | what Fade shows each kind of file with          |
 | `src/lib/scopes/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |

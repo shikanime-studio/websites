@@ -498,6 +498,15 @@ list. The worker always has all modules. Each drawing names those to use, so
 switching one compiles no shader and needs no message of its own. What the edits
 ask of the others is left out of the drawing, and stays in the edits.
 
+What draws is a plugin itself, `fade.engine.worker`, and `src/lib/photos/engines.ts`
+says what an engine is: the service `PhotoEngine`, and nothing of how it draws.
+The first in the list draws. When another one comes before it, Fade ends the
+worker of the old one and draws what is on screen again with the new one. An
+engine can't be switched off, as Fade shows nothing without one, so **Modules**
+doesn't list it. It reads every photo, so only engines of Fade itself can be
+added. The contract still hands over files by reference, so an engine has to be
+on the same device.
+
 When the graphics card is lost, the next drawing starts a new engine and loads
 the photo again.
 
