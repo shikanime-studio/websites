@@ -5,7 +5,11 @@ import { fileURLToPath } from "node:url";
 import { Script } from "@shikanime-studio/markdown";
 import { Effect, Schema } from "effect";
 
-import { languageOf, writtenFirst } from "#guide/internal/languages";
+import {
+  languageOf,
+  withoutFirst,
+  writtenFirst,
+} from "#guide/internal/languages";
 import { brokenLinks, pathOf } from "#guide/internal/links";
 import { introOf, renderPage, UnreadablePage } from "#guide/internal/markdown";
 import { readingOrder } from "#guide/order";
@@ -37,6 +41,12 @@ const attempt = <A>(file: string, read: () => Promise<A>) =>
 /** A translation that isn't built like the page that it is of. */
 export class UnlikeFirst extends Schema.TaggedError<UnlikeFirst>()(
   "UnlikeFirst",
+  { message: Schema.String },
+) {}
+
+/** Translations of a page that isn't there. */
+export class MissingFirst extends Schema.TaggedError<MissingFirst>()(
+  "MissingFirst",
   { message: Schema.String },
 ) {}
 
@@ -87,14 +97,33 @@ const readText = Effect.fnUntraced(function* (options: Options, file: string) {
   return translated;
 });
 
+/** The files with a page in them, below the folder of the guide. */
+const listFiles = Effect.fnUntraced(function* ({ folder }: Options) {
+  const root = fileURLToPath(folder);
+  const names = yield* attempt(root, () => readdir(root, { recursive: true }));
+  return names
+    .filter((name) => name.endsWith(".md"))
+    .map((name) => name.split(path.sep).join("/"));
+});
+
+/** Fails when a translation is of a page that isn't there. */
+const checkFirsts = Effect.fnUntraced(function* (options: Options) {
+  const orphans = withoutFirst(yield* listFiles(options));
+  if (orphans.length === 0) return;
+  yield* new MissingFirst({
+    message: orphans
+      .map(
+        (file) =>
+          `${file} translates ${writtenFirst(file)}, which is not there`,
+      )
+      .join("\n"),
+  });
+});
+
 /** Every page in reading order, each with its translations. */
 const readAll = Effect.fnUntraced(function* (options: Options) {
-  const root = fileURLToPath(options.folder);
-  const names = yield* attempt(root, () => readdir(root, { recursive: true }));
   const files = yield* Effect.forEach(
-    names
-      .filter((name) => name.endsWith(".md"))
-      .map((name) => name.split(path.sep).join("/")),
+    yield* listFiles(options),
     (file) => readFileOf(options, file),
     { concurrency: "unbounded" },
   );
@@ -180,7 +209,9 @@ export function guide(options: Options): Plugin {
       // While a page is being written, a link may be ahead of its page.
       if (!isBuild) return undefined;
       // eslint-disable-next-line no-restricted-syntax
-      return Effect.runPromise(checkLinks(options));
+      return Effect.runPromise(
+        Effect.andThen(checkFirsts(options), checkLinks(options)),
+      );
     },
     resolveId: (id) =>
       id === List || id.startsWith(Page) ? hidden(id) : undefined,

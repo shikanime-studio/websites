@@ -5,6 +5,7 @@ import {
   firstLanguage,
   inLanguage,
   languageOf,
+  withoutFirst,
   writtenFirst,
 } from "./languages";
 
@@ -21,6 +22,26 @@ describe("the files of a page", () => {
         expect(languageOf(translated)).toBe(code);
         expect(writtenFirst(first)).toBe(first);
         expect(languageOf(first)).toBe(firstLanguage);
+      }),
+    );
+  });
+});
+
+describe("translations without their page", () => {
+  const names = fc.uniqueArray(name, { maxLength: 8 });
+
+  it("are found, and no other file is", async () => {
+    await fc.assert(
+      fc.property(names, names, language, (there, translated, code) => {
+        const files = [
+          ...there.map((page) => `${page}.md`),
+          ...translated.map((page) => `${page}.${code}.md`),
+        ];
+        expect(withoutFirst(files)).toEqual(
+          translated
+            .filter((page) => !there.includes(page))
+            .map((page) => `${page}.${code}.md`),
+        );
       }),
     );
   });
