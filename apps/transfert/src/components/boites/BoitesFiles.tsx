@@ -29,7 +29,6 @@ interface Way {
   readonly onOpen: (way: string) => void;
 }
 
-/** The open folder, and the way up from it. */
 function OpenFolder({ way, onOpen }: Way) {
   const t = useWords();
   const folders = foldersIn(way);

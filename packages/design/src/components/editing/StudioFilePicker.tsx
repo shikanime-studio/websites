@@ -7,7 +7,6 @@ export interface StudioFilePickerProps
   extends
     Omit<ButtonProps, "clickAction" | "label" | "onClick">,
     Pick<FilePickerOptions, "accept" | "onPick"> {
-  /** What the button says. */
   label: string;
   /** What the field is called, where the button says too little of it. */
   fieldLabel?: string;

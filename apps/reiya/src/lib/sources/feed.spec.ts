@@ -78,7 +78,6 @@ const { sqlite, layer, all } = openDatabase();
 
 const usual = Effect.runSync(Settings.decided({})(feedPolicy));
 
-/** Reiya with nothing in it. */
 function reiya() {
   sqlite.exec(`
     DELETE FROM character_series; DELETE FROM source_entry;

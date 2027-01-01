@@ -20,8 +20,20 @@ EmptyAndFailed
 | a whole page can't be read       | `PageFailed` of `packages/foundation`, through the router        |
 | the address has no page          | [`StudioNotFound`](../components/not-found.md)            |
 | this browser or device can't   | [`Off`](../components/off.md), greyed and with a label  |
-| something stays wrong          | [the warning sign](../components/attention.md)          |
+| something stays wrong          | [in its place](#something-stays-wrong)                    |
 | an action failed                 | a toast, with `useToast`                                  |
+
+## Something stays wrong
+
+There is no one place for all that is wrong. Each thing is told where it
+matters, for as long as it is so:
+
+| What is wrong                        | Where it is told                                          |
+| ------------------------------------ | --------------------------------------------------------- |
+| a tool lacks what it needs           | at the tool, [greyed](../components/off.md) with a label  |
+| something in a tile                  | in the tile, with a sign on [its title](../components/tiles.md) |
+| a change that the server refused     | over every page, until someone tries again or discards it |
+| the connection is gone               | once over the page, and at what is greyed                 |
 
 ## Rules
 

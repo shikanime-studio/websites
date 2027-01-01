@@ -2,6 +2,10 @@ export * from "./codec/analysis";
 export * from "./codec/analyze";
 export * from "./codec/arw/arw";
 export * from "./codec/arw/arw-sensor";
+export * from "./codec/details/details";
+export * from "./codec/details/place";
+export * from "./codec/details/read-details";
+export * from "./codec/details/write-details";
 export * from "./codec/exif/camera";
 export * from "./codec/exif/exif";
 export * from "./codec/exif/exif-read";
@@ -13,6 +17,12 @@ export * from "./codec/marks/packet-text";
 export * from "./codec/marks/read-marks";
 export * from "./codec/marks/tiff-notes";
 export * from "./codec/marks/write-marks";
+export {
+  type Change,
+  changeBetween,
+  changed,
+  type WriteMarksFailure,
+} from "./codec/marks/write-notes";
 export * from "./codec/mutate";
 export * from "./codec/preview";
 export * from "./codec/raf/raf";

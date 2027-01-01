@@ -1,4 +1,8 @@
-import type { ExportOptions, Watermark } from "@shikanime-studio/images";
+import type {
+  ExportOptions,
+  SaidDetails,
+  Watermark,
+} from "@shikanime-studio/images";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { Graph } from "../edits/edit-graph";
 import type { FileItem } from "../photos/fs";
@@ -24,6 +28,8 @@ export const editsOfPhoto = Effect.fnUntraced(function* (
 interface More {
   /** A packet of XMP to put in a TIFF. */
   readonly packet?: Uint8Array;
+  /** What someone says of the photo, for what leaves Fade. */
+  readonly details?: SaidDetails;
   /** Only for what leaves Fade: see `drawMarked`. */
   readonly watermark?: Watermark | undefined;
 }
@@ -33,7 +39,7 @@ export const drawPhoto = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   item: FileItem,
   graph: Graph,
-  { packet, watermark, ...options }: ExportOptions & More,
+  { packet, details, watermark, ...options }: ExportOptions & More,
 ) {
   const opened = openPhotoAtom(item);
   // It leaves the graphics card with the last who holds it.
@@ -42,6 +48,6 @@ export const drawPhoto = Effect.fnUntraced(function* (
   const named = options.layers === "steps" ? namedSteps(graph) : undefined;
   return yield* photo.export(drawnGraph(graph), {
     ...options,
-    ...{ named, packet, watermark },
+    ...{ named, packet, details, watermark },
   });
 }, Effect.scoped);

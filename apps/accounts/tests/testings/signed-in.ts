@@ -9,7 +9,6 @@ export const change = (sql: string) => changeRows("accounts", sql);
 
 export const baseURL = offline.use?.baseURL ?? "";
 
-/** Someone new, who is signed in in this browser. */
 export async function signedIn(context: BrowserContext) {
   const statements: string[] = [];
   const someone = await someoneNew(context, {

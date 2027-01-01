@@ -32,6 +32,8 @@ const restPolicy = Config.all({
   step: Settings.span("VITE_STEP_REST", "200 millis"),
   /** Most drawings are done by then, and a sign for each would flicker. */
   drawing: Settings.span("VITE_DRAWING_REST", "200 millis"),
+  /** A panel that is pulled at changes the size of the photo all the time. */
+  room: Settings.span("VITE_ROOM_REST", "150 millis"),
   /** How long a finger stays before it means more than a tap. */
   finger: Settings.span("VITE_FINGER_REST", "450 millis"),
   /** The search gives the focus back as it closes. What it found comes after. */
@@ -100,16 +102,26 @@ const withinPolicy = Config.all({
 
 /** The longest side of pictures that Fade makes of a photo, in pixels. */
 const edgePolicy = Config.all({
-  /** A square of 80 pixels, or a third of a phone, on dense screens too. */
-  thumbnail: Settings.size("VITE_THUMBNAIL_EDGE", 240),
+  /**
+   * Of the page, and as many more as the screen has for each: a square in the
+   * grid of photos, which a photo fills with its short side.
+   */
+  thumbnail: Settings.size("VITE_THUMBNAIL_EDGE", 330),
+  /**
+   * How large effects are drawn that go by pixels, before they are made as small
+   * as they show. Never larger than the photo is, so this is as in a file.
+   */
+  finest: Settings.size("VITE_FINEST_EDGE", 16_384),
+  /** The same for the many small pictures of one photo, after each edit. */
+  finestSmall: Settings.size("VITE_FINEST_SMALL_EDGE", 2048),
   /** The photo on screen where it can't be drawn. */
   plain: Settings.size("VITE_PLAIN_EDGE", 2048),
   /** As large as a screen shows it, where a whole photo would be too much. */
   small: Settings.size("VITE_SMALL_EDGE", 1024),
   /** What a step does. Small enough to be drawn in between frames. */
-  step: Settings.size("VITE_STEP_EDGE", 160),
-  /** A third of a phone, on dense screens too. */
-  preset: Settings.size("VITE_PRESET_EDGE", 400),
+  step: Settings.size("VITE_STEP_EDGE", 216),
+  /** A third of a phone, in pixels of the page like a thumbnail. */
+  preset: Settings.size("VITE_PRESET_EDGE", 210),
   /** Photos in a row, before and after what is planned. */
   planned: Settings.size("VITE_PLANNED_EDGE", 480),
   /** As wide as a card, or the page of a module, has room for. */
@@ -301,7 +313,24 @@ const companionPolicy = Config.all({
   ),
 });
 
+/** The list of versions. */
+const versionsPolicy = Config.all({
+  /** Changes under one, before someone wants the others too. */
+  mostChanges: Settings.size("VITE_VERSION_CHANGES", 5),
+});
+
+/** What someone types about a photo. Files have room for a little text only. */
+const detailsPolicy = Config.all({
+  /** The most letters of a title, a name or a place. A link is longer. */
+  line: Settings.size("VITE_DETAIL_LINE_MOST", 1000),
+  /** The same for a description, and all keywords together. */
+  text: Settings.size("VITE_DETAIL_TEXT_MOST", 5000),
+  /** Lines of the field for a description. */
+  lines: Settings.size("VITE_DETAIL_LINES", 4),
+});
+
 export const pagePolicy = Config.all({
+  details: detailsPolicy,
   companion: companionPolicy,
   rest: restPolicy,
   round: roundPolicy,
@@ -316,6 +345,7 @@ export const pagePolicy = Config.all({
   ask: askPolicy,
   live: livePolicy,
   camera: cameraPolicy,
+  versions: versionsPolicy,
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;
 

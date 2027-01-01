@@ -3,7 +3,7 @@ import type { Reply } from "@shikanime-studio/mcp";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { Step } from "../edits/edit-graph";
 import type { PhotoEdits } from "../edits/edits";
-import { Effect, Layer, Option } from "effect";
+import { Effect, Layer, Option, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { registryWithTools } from "../../testings/assistant";
@@ -22,6 +22,7 @@ const folderWith = (names: readonly string[]) =>
 
 const saves: PhotoEdits[] = [];
 const store = Layer.succeed(EditsStore, {
+  savedElsewhere: Stream.empty,
   keys: Effect.succeed(new Set<string>()),
   remove: () => Effect.void,
   load: () => Effect.succeed(Option.none()),

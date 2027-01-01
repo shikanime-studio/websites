@@ -18,6 +18,7 @@ import {
   setParam,
   shownVersion,
 } from "../lib/edits/edits";
+import { writeTitle } from "../lib/edits/marks";
 import { pieceOf } from "../lib/edits/transactions";
 import { knowPlugins, plugins } from "../lib/plugins/plugins";
 import { useEditWords } from "./edit-words";
@@ -82,6 +83,54 @@ describe("useEditWords", () => {
         for (const version of edits.versions) {
           expect(en!.version(edits, version)).toBe(version.label);
         }
+      }),
+    );
+  });
+
+  it("lists what changed in a version where its name does not", async () => {
+    const title = fc
+      .string({ minLength: 1 })
+      .filter((text) => text.trim() !== "");
+    await fc.assert(
+      fc.property(edited, title, (edits, text) => {
+        for (const version of edits.versions) {
+          const name = en!.version(edits, version);
+          const listed = en!.changes(edits, version);
+          expect(listed.length > 0).toBe(/^\d+ changes$/.test(name));
+
+          const titled = writeTitle(edits, version.id, text, stamp);
+          expect(en!.version(titled, version)).toBe(text.trim());
+          const all = en!.changes(titled, version);
+          expect(all.length > 0).toBe(version.parent !== null);
+          // Each name was made of them, unless it only counted them.
+          if (listed.length > 0) expect(all).toEqual(listed);
+          else {
+            for (const { text, value = "" } of all) {
+              expect(name).toContain(`${text} ${value}`.trim());
+            }
+          }
+        }
+      }),
+    );
+  });
+
+  it("lists what a new step does, which the name leaves out", async () => {
+    await fc.assert(
+      fc.property(fc.integer({ min: 1, max: 20 }), (tenths) => {
+        const first = createEdits(stamp);
+        const added = addLayer(first, "radial", stamp);
+        const { id } = stepsIn(added.draft).at(-1)!;
+        const value = tenths / 10;
+        const edits = commit(
+          setParam(added, id, "light", "exposure", value),
+          stamp,
+        );
+        const version = shownVersion(edits);
+        expect(en!.version(edits, version)).toBe("Add Radial 1");
+        expect(en!.changes(edits, version)).toEqual([
+          { text: "Add Radial 1" },
+          { step: "Radial 1", text: "Exposure", value: value.toFixed(2) },
+        ]);
       }),
     );
   });

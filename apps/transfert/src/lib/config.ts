@@ -7,7 +7,6 @@ const setting = Settings.from(import.meta.env);
 const siteOf = (...site: Parameters<typeof siteConfig>) =>
   Effect.runSync(setting(siteConfig(...site)));
 
-/** What the pages follow. */
 export const PAGE_POLICY = Effect.runSync(
   Settings.decided(import.meta.env)(pagePolicy),
 );

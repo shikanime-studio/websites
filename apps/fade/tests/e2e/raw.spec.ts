@@ -1,7 +1,6 @@
 import type { ArwFixture } from "@shikanime-studio/images/testings/arw";
 import type { FolderFile } from "../testings/folder";
 import { expect, test } from "@playwright/test";
-import { trouble } from "@shikanime-studio/config/attention";
 import { buildArw } from "@shikanime-studio/images/testings/arw";
 import { buildRaf, XTrans } from "@shikanime-studio/images/testings/raf";
 import { compressPixels } from "@shikanime-studio/images/testings/raf-compressed";
@@ -17,6 +16,7 @@ import {
   select,
   toAllPhotos,
 } from "../testings/folder";
+import { trouble } from "../testings/troubles";
 
 /** Photos from the sensors of Sony and Fujifilm, however cameras store them. */
 
@@ -153,7 +153,7 @@ test("a damaged RAW photo is shown as far as it can be, and Fade says so", async
   await expect(photo(page, cut)).toBeVisible();
   await expect(
     trouble(page, `The sensor data of ${cut} is damaged.`),
-  ).toBeAttached();
+  ).toBeVisible();
   // The JPEG that the camera made is much larger than this sensor.
   await enterLibrary(page, "Info");
   await expect(page.getByText("96 × 72")).toHaveCount(0);
@@ -163,6 +163,6 @@ test("a damaged RAW photo is shown as far as it can be, and Fade says so", async
   await expect(photo(page, odd)).toBeVisible();
   await expect(
     trouble(page, `The lens correction in ${odd} is damaged.`),
-  ).toBeAttached();
+  ).toBeVisible();
   await expect(trouble(page, cut)).toHaveCount(0);
 });

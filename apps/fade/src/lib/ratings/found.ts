@@ -2,7 +2,7 @@ import type { Marks, MarksFailure, Noted } from "@shikanime-studio/images";
 import type { ReadError } from "@shikanime-studio/vfs";
 import type { FileItem } from "../photos/fs";
 import type { RatingChange, RatingChanges } from "./ratings";
-import { readNoted, readSidecarMarks } from "@shikanime-studio/images";
+import { readNoted, readSidecarNoted } from "@shikanime-studio/images";
 import { Effect } from "effect";
 import { PAGE_POLICY } from "../config";
 import { isSidecar } from "../photos/fs";
@@ -44,12 +44,16 @@ const notedIn = Effect.fnUntraced(function* (photo: FileItem) {
   );
   const sidecar = sidecars.find(isSidecar);
   if (!sidecar) return { rating: marks, takenAt };
-  const beside = yield* orElse<Marks, MarksFailure | ReadError>(
+  const beside = yield* orElse<Noted, MarksFailure | ReadError>(
     sidecar.name,
-    Effect.flatMap(sidecar.read, readSidecarMarks),
-    {},
+    Effect.flatMap(sidecar.read, readSidecarNoted),
+    { marks: {} },
   );
-  return { rating: ratingOf(mimeType, marks, beside), takenAt };
+  return {
+    rating: ratingOf(mimeType, marks, beside.marks),
+    // There is a time beside it only when someone put another one.
+    takenAt: beside.takenAt ?? takenAt,
+  };
 });
 
 /** What the files of photos say, by the keys of those. */

@@ -16,21 +16,50 @@ HistoryTimeline
 
 Shikanime Studio first appeared in November 2011, as a website about anime run
 by the Shika'team. In 2012 the team made music videos, a fanzine and a video
-intro, and in September it started a web radio, Shika'Dio. The site also moved
-more than once: its first host lost its domain name in July 2012, and another
-host broke down in October.
+intro, and in September it started a web radio, Shika'Dio. Its logo was a red
+radio mast, and the site linked to Radionomy, a service that hosted web radios.
+The site also moved more than once: its first host lost its domain name in July
+2012, and another host broke down in October.
 
 The idea behind the name still holds: people don't give themselves a name. They
 get it from what they do for others.
 
-## 2018: the cube
+## 2013: a team to play for
 
-By 2018 the studio had the name スタジオシカニメ in Japanese, and its cube logo,
-the one it still uses.
+In September 2013 the studio began to sponsor an esport team, the Skylight
+Project. It looked for League of Legends players, and aimed high: the LCS, the
+top league, in 2014.
+
+## 2014: the cube, and the first streams
+
+In January 2014 the first screens for a Twitch channel were ready. In May,
+Skynek Evolution had match screens for its own series, the Skynek Champion
+Serie.
+
+By September 2014 the studio had the name スタジオシカニメ in Japanese, and its
+cube logo, the one it still uses.
 
 ```drawing
 StudioBanner
 ```
+
+## 2015: the wolves
+
+Tricky Wolves was a League of Legends team with Shikanime as owner and general
+manager, and the studio and Skynek Evolution as partners. Its motto was "sweet
+hunters of the night". By October it was "Don't just win, dominate".
+
+The studio drew for others too: overlays for other streamers, and the banner of
+Cosplay Circle, a group on Facebook. It said コスプレを文化に, "make cosplay a
+culture". Ten years later, cosplay became a large part of the studio.
+
+## 2016: from player to coach
+
+In January 2016 Shikanime analyzed games for Exception Gaming. In February came
+Team Elemento, as its coach, with written guides on what to do before a game and
+during it.
+
+## 2019: the turn to code
 
 In 2019 and 2020 the work turned to code: a game server in Elixir, then a first
 project in C++ for VTubers.

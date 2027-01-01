@@ -47,16 +47,22 @@ export function createChooser(installed: readonly RenderPlugin[]) {
 }
 
 /** How much of a frame is asked for. */
-export type Extent = Pick<RenderOptions, "longEdge" | "view">;
+export type Extent = Pick<RenderOptions, "longEdge" | "view" | "within">;
 
 /** All of the frame, at the scale of the view or as large as it may be. */
 function wholeOf(
   { size }: Framing,
-  { view, longEdge }: Extent,
+  { view, longEdge, within }: Extent,
   largestSide: number,
 ): Size {
   if (view) return scaleSize(size, view.scale);
-  return fitSize(size.width, size.height, Math.min(longEdge, largestSide));
+  const longest = Math.min(longEdge, largestSide);
+  if (!within) return fitSize(size.width, size.height, longest);
+  const scale = Math.min(
+    ...[1, longest / Math.max(size.width, size.height)],
+    ...[within.width / size.width, within.height / size.height],
+  );
+  return scaleSize(size, scale);
 }
 
 /** A drawing, and the part of it that is asked for. */
