@@ -943,8 +943,8 @@ flowchart LR
   most that it takes as one.
 - **When it can't be kept**, such as on a full disk, Fade says why and tries
   again every `PAGE_POLICY.round.waiting`.
-- **Several cameras at once.** Each is read by itself, and all photos come over the
-  one connection.
+- **Several cameras at once.** Each is read by itself, and all photos come over
+  the one connection.
 - **Names come from the photo.** `src/lib/camera/shot-name.ts` calls it after the
   model and the time in its EXIF. Cameras count files each in their own way, and
   in Fade one name with two endings is one photo.
