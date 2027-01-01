@@ -232,7 +232,6 @@ const pictureAt = (inFrame: d.v2f, behind: d.v3f): d.v3f => {
   return color.xyz.add(behind.mul(1 - color.w));
 };
 
-/** Where in a map a pixel is. */
 const placeIn = (map: d.Infer<typeof MapSettings>, pixel: d.v2f): d.v2f => {
   "use gpu";
   return pixel.sub(map.first).div(map.cell).div(map.size);

@@ -87,7 +87,6 @@ export const readItemDraft = ({
     pictures: pictures.map(({ id }) => id),
   });
 
-/** Whether what is typed for an address is one, or nothing. */
 export const isAddressOrNothing = (typed: string) =>
   Option.isSome(
     readItemDraft({

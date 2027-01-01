@@ -18,7 +18,6 @@ export function StudioWrittenRoot({
   language,
   children,
 }: {
-  /** The language of the page. */
   language: Language;
   children: ReactNode;
 }) {

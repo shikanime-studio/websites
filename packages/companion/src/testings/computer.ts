@@ -15,8 +15,8 @@ export interface ComputerOptions {
   readonly isSignedOut?: boolean;
   /** What they do whatever they are asked, as `agent.ts` has it. */
   readonly does?: string;
-  /** The folder of a `TestCamera`. Without it, nothing speaks with cameras. */
-  readonly camera?: string;
+  /** Folders of `TestCamera`s. Without any, nothing speaks with cameras. */
+  readonly cameras?: ReadonlyArray<string>;
 }
 
 /** What a program of that computer is told. */
@@ -29,7 +29,7 @@ interface Variables {
 /** The variables with which a program finds itself on that computer. */
 export function makeComputer(
   installed: ReadonlyArray<AssistantId>,
-  { isSignedOut = false, does = "", camera }: ComputerOptions = {},
+  { isSignedOut = false, does = "", cameras }: ComputerOptions = {},
 ): Variables {
   const folder = mkdtempSync(join(tmpdir(), "studio-companion-"));
   const programs = join(folder, "programs");
@@ -41,9 +41,9 @@ export function makeComputer(
     return file;
   };
   for (const name of installed) put(name, "exit 0");
-  if (camera !== undefined) {
+  if (cameras !== undefined) {
     const run = `"${process.execPath}" --no-warnings "${cameraProgram}"`;
-    put("gphoto2", `exec ${run} "${camera}" "$@"`);
+    put("gphoto2", `exec ${run} "${cameras.join(delimiter)}" "$@"`);
   }
   // In place of what speaks ACP for them, which would be fetched.
   const script = join(folder, "does");
@@ -56,7 +56,6 @@ export function makeComputer(
   return {
     PATH: [programs, "/usr/bin", "/bin"].join(delimiter),
     STUDIO_CODEX_ADAPTER: adapter,
-    STUDIO_CLAUDE_ADAPTER: adapter,
     XDG_CONFIG_HOME: join(folder, "config"),
   };
 }

@@ -23,7 +23,7 @@ const belowOf = (companion: State) => {
   return companion._tag === "Here" && <WhoIsThere {...companion} />;
 };
 
-/** The program that lets Codex or Claude answer, if the person has one. */
+/** The program that lets Codex answer, if the person has one. */
 export function Companion() {
   const t = useWords();
   const companion = useAtomValue(companionAtom);

@@ -114,7 +114,6 @@ pub async fn run_agent(
     };
     // Nothing in this comes from the page.
     command
-        .args(assistant.flags)
         .envs(environment(id, &home))
         .env(assistant.program_variable, program)
         .env("PATH", &policy.searched)

@@ -8,7 +8,6 @@ import { effectExamples } from "../examples";
 import { anyName, anyRequest, anySettings } from "../testings/added-action";
 import { actionIn, changesOf } from "./server";
 
-/** An action that does this. */
 const written = (run: string, more: object = {}) =>
   `import { EditAction } from "fade";
 export default EditAction.make({

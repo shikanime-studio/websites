@@ -23,18 +23,27 @@ import { engineRuntime } from "./photo-engine";
 export type FileTrouble = Shortfall | "camera" | "unreadable";
 
 interface TroubleKeys {
+  readonly label: MessageKey;
   readonly what: MessageKey;
   readonly help: MessageKey;
 }
 
 /** The words for each, with the name of the file as `name`. */
 export const troubleKeys: Readonly<Record<FileTrouble, TroubleKeys>> = {
-  camera: { what: "file.camera", help: "file.camera.help" },
-  unreadable: { what: "file.unreadable", help: "file.unreadable.help" },
-  damaged: { what: "raw.damaged", help: "raw.help" },
-  unknown: { what: "raw.unknown", help: "raw.help" },
-  large: { what: "raw.large", help: "raw.help" },
-  lens: { what: "raw.lens", help: "raw.lens.help" },
+  camera: {
+    label: "problem.make",
+    what: "file.camera",
+    help: "file.camera.help",
+  },
+  unreadable: {
+    label: "problem.unreadable",
+    what: "file.unreadable",
+    help: "file.unreadable.help",
+  },
+  damaged: { label: "problem.damaged", what: "raw.damaged", help: "raw.help" },
+  unknown: { label: "problem.unknown", what: "raw.unknown", help: "raw.help" },
+  large: { label: "problem.large", what: "raw.large", help: "raw.help" },
+  lens: { label: "problem.lens", what: "raw.lens", help: "raw.lens.help" },
 };
 
 /** What the start of a RAW file tells, once its thumbnail is there. */

@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { trouble, troubleWith } from "@shikanime-studio/config/attention";
 import { generated } from "@shikanime-studio/config/generated";
 import { goOffline } from "@shikanime-studio/config/offline-tests";
 import * as fc from "fast-check";
@@ -72,7 +71,6 @@ for (const [device, viewport] of [
         page.getByRole("dialog", { name: "No connection." }),
       ).toContainText("What is greyed needs a connection.");
       await page.keyboard.press("Escape");
-      await expect(trouble(page, "No connection.")).toHaveCount(1);
 
       await context.setOffline(false);
       await expect(noConnection(page)).toHaveCount(0);
@@ -99,8 +97,6 @@ for (const [device, viewport] of [
       // One label is enough for both.
       await expect(noConnection(page)).toHaveCount(1);
       await expect(button(page, "This device")).toBeEnabled();
-      await troubleWith(page, "No connection.");
-      await page.keyboard.press("Escape");
       await context.setOffline(false);
       for (const one of sent) await expect(one).toBeEnabled();
     });

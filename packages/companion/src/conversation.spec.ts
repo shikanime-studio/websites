@@ -1,4 +1,3 @@
-import type { AssistantId } from "./messages";
 import { NodeServices } from "@effect/platform-node";
 import { Model, Tool } from "@shikanime-studio/harness";
 import * as Conversation from "@shikanime-studio/harness/conversation";
@@ -27,14 +26,11 @@ function slider() {
   return { put, tool };
 }
 
-const ask = (
-  text: string,
-  { port, tool, by }: { port: number; tool: Tool.Tool; by: AssistantId },
-) =>
+const ask = (text: string, { port, tool }: { port: number; tool: Tool.Tool }) =>
   Effect.gen(function* () {
     const talk = yield* Conversation.make({
       model: {
-        start: start(by, { port, secret }).pipe(
+        start: start("codex", { port, secret }).pipe(
           Effect.provide(layerPage()),
           Effect.mapError(
             ({ message }) => new Model.ModelFailed({ reason: "away", message }),
@@ -50,20 +46,19 @@ const ask = (
 
 describe("an ask that an assistant of the computer does", () => {
   it("uses the tools of the app, tells of each, and then answers", () =>
-    withCompanion(["codex", "claude"], (port) =>
+    withCompanion(["codex"], (port) =>
       Effect.promise(() =>
         fc.assert(
           fc.asyncProperty(
             fc.array(fc.integer({ min: -100, max: 100 }), { maxLength: 3 }),
-            fc.constantFrom("codex" as const, "claude" as const),
-            async (amounts, by) => {
+            async (amounts) => {
               const { put, tool } = slider();
               const inputs = amounts.map((exposure) => ({ exposure }));
               const lines = inputs.map(
                 (input) => `use adjust_light ${JSON.stringify(input)}`,
               );
               const events = await Effect.runPromise(
-                ask([...lines, "say Done"].join("\n"), { port, tool, by }),
+                ask([...lines, "say Done"].join("\n"), { port, tool }),
               );
               expect(put).toEqual(inputs.filter((one) => one.exposure >= 0));
               expect(
@@ -83,18 +78,14 @@ describe("an ask that an assistant of the computer does", () => {
       ),
     ));
 
-  it("has the person sign in first, where that is allowed", () =>
+  it("has the person sign in first", () =>
     withCompanion(
-      ["codex", "claude"],
+      ["codex"],
       (port) =>
         Effect.gen(function* () {
           const { tool } = slider();
-          const events = yield* ask("say Hi", { port, tool, by: "codex" });
+          const events = yield* ask("say Hi", { port, tool });
           expect(events).toMatchObject([{ _tag: "Said", text: "Hi" }]);
-          const failed = yield* Effect.flip(
-            ask("say Hi", { port, tool, by: "claude" }),
-          );
-          expect(failed).toMatchObject({ reason: "signedOut" });
         }),
       { isSignedOut: true },
     ));

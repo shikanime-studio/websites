@@ -181,6 +181,34 @@ async function prepareFolder({
   (window as any).showDirectoryPicker = async () => folder;
 }
 
+/** Saves a file in two parts, as the program of a camera does. */
+export const saveIn = (
+  page: Page,
+  folder: string,
+  { name, bytes }: FolderFile,
+) =>
+  page.evaluate(
+    async ({ folder, name, base64 }) => {
+      const root = await navigator.storage.getDirectory();
+      const into = await root.getDirectoryHandle(folder);
+      const file = await into.getFileHandle(name, { create: true });
+      const all = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const half = Math.floor(all.length / 2);
+      for (const [start, end] of [
+        [0, half],
+        [half, all.length],
+      ] as const) {
+        const writable = await file.createWritable({ keepExistingData: true });
+        await writable.write({
+          ...{ type: "write", position: start },
+          data: all.slice(start, end),
+        });
+        await writable.close();
+      }
+    },
+    { folder, name, base64: Buffer.from(bytes).toString("base64") },
+  );
+
 /** Press a button that asks for a file, and answer with this one. */
 export async function chooseFile(
   page: Page,
@@ -250,8 +278,8 @@ export async function openPanel(page: Page, name: string) {
 /** Where to ask for an edit: a panel, or on a phone a bar under the photo. */
 export async function openAsk(page: Page) {
   const key = page
-    .getByRole("banner")
-    .getByRole("button", { name: "Ask for an edit" });
+    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("button", { name: "Ask", exact: true });
   const tabs = page.getByRole("navigation", { name: "Fade on a phone" });
   if (await tabs.isVisible()) await key.click();
   else await openPanel(page, "Ask");
@@ -436,7 +464,8 @@ export async function choose(page: Page, name: string, option: string) {
 export const versions = (page: Page) =>
   page
     .getByRole("list", { name: "Versions", exact: true })
-    .getByRole("listitem");
+    // What changed in each is a list too.
+    .locator("> li");
 
 const Parts = [
   ...["Whole photo", "Linear gradient", "Radial gradient", "Brush"],

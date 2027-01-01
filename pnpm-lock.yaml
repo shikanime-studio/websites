@@ -391,6 +391,9 @@ importers:
       '@playwright/test':
         specifier: catalog:test
         version: 1.66.1
+      '@shikanime-studio/companion':
+        specifier: workspace:*
+        version: link:../../packages/companion
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -506,6 +509,9 @@ importers:
       '@playwright/test':
         specifier: catalog:test
         version: 1.66.1
+      '@shikanime-studio/companion':
+        specifier: workspace:*
+        version: link:../../packages/companion
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -1042,6 +1048,9 @@ importers:
       '@playwright/test':
         specifier: catalog:test
         version: 1.66.1
+      '@shikanime-studio/companion':
+        specifier: workspace:*
+        version: link:../../packages/companion
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -1163,6 +1172,9 @@ importers:
       '@playwright/test':
         specifier: catalog:test
         version: 1.66.1
+      '@shikanime-studio/companion':
+        specifier: workspace:*
+        version: link:../../packages/companion
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -1287,6 +1299,9 @@ importers:
       '@playwright/test':
         specifier: catalog:test
         version: 1.66.1
+      '@shikanime-studio/companion':
+        specifier: workspace:*
+        version: link:../../packages/companion
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -1501,6 +1516,9 @@ importers:
       '@shikanime-studio/harness':
         specifier: workspace:*
         version: link:../harness
+      '@shikanime-studio/sdk':
+        specifier: workspace:*
+        version: link:../sdk
       '@types/node':
         specifier: catalog:types
         version: 22.20.1
@@ -2266,22 +2284,16 @@ importers:
 
   packages/mcp:
     dependencies:
-      '@effect/platform-node':
-        specifier: catalog:runtime
-        version: 4.1.2(effect@4.1.2)(redis@6.3.1)
-      '@shikanime-studio/accounts-sdk':
-        specifier: workspace:*
-        version: link:../accounts-sdk
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../sdk
-      '@shikanime-studio/std':
-        specifier: workspace:*
-        version: link:../std
       effect:
         specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
+      '@effect/platform-node':
+        specifier: catalog:runtime
+        version: 4.1.2(effect@4.1.2)(redis@6.3.1)
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../config

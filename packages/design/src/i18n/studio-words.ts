@@ -52,7 +52,6 @@ const en = {
   connectionLostHelp:
     "You see what this device kept. What is greyed needs a connection.",
   connectionNone: "No connection",
-  attention: "Needs attention",
   account: "Your account",
   language: "Language",
   share: "Share",
@@ -230,7 +229,6 @@ export const studioWords = {
     connectionLostHelp:
       "Vous voyez ce que cet appareil a gardé. Ce qui est grisé a besoin d’une connexion.",
     connectionNone: "Pas de connexion",
-    attention: "À vérifier",
     account: "Votre compte",
     language: "Langue",
     share: "Partager",
@@ -408,7 +406,6 @@ export const studioWords = {
     connectionLostHelp:
       "この端末に残っている内容を表示しています。グレーの部分には接続が必要です。",
     connectionNone: "接続なし",
-    attention: "確認が必要なこと",
     account: "アカウント",
     language: "言語",
     share: "共有",

@@ -1,7 +1,6 @@
-import type { BrowserContext, Page } from "@playwright/test";
+import type { BrowserContext, Locator, Page } from "@playwright/test";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { trouble, troubleWith, warningSign } from "./attention";
 
 /** Opens a page, and waits until the app can do without a connection. */
 export async function visit(page: Page, path = "/"): Promise<void> {
@@ -79,7 +78,21 @@ export function opensOffline(
   }
 }
 
-/** The warning sign says it for as long as there is no connection. */
+/** What is said over every page. It is also read out, from a hidden copy. */
+const overPage = (page: Page): Locator =>
+  page.getByRole("region", { name: "Notifications" });
+
+/** What is said over the page once the connection is gone. */
+export const connectionGone = (page: Page): Locator =>
+  overPage(page).getByRole("status").filter({ hasText: "No connection." });
+
+/** What is said over every page of a change that the server refused. */
+export const refusedChange = (page: Page): Locator =>
+  overPage(page)
+    .getByRole("alert")
+    .filter({ hasText: "The server refused this change." });
+
+/** Someone is told of it once, and it goes when the connection is back. */
 export function saysWhenOffline(path = "/"): void {
   for (const width of [320, 1280]) {
     test(`a window of ${String(width)} says that the connection is gone`, async ({
@@ -88,16 +101,9 @@ export function saysWhenOffline(path = "/"): void {
     }) => {
       await page.setViewportSize({ width, height: 800 });
       await visit(page, path);
-      // The sign may be there already, for what the browser can't do.
-      const gone = trouble(page, "No connection.");
+      const gone = connectionGone(page);
       await expect(gone).toHaveCount(0);
       await goOffline(context);
-      await expect(gone).toBeAttached();
-      await expect(warningSign(page)).toBeInViewport({ ratio: 1 });
-      // It pushes nothing of the header out of the window.
-      const user = page.locator(".studio-header__user");
-      await expect(user).toBeInViewport({ ratio: 1 });
-      await troubleWith(page, "No connection.");
       await expect(gone).toBeInViewport({ ratio: 1 });
       await context.setOffline(false);
       await expect(gone).toHaveCount(0, { timeout: 2000 });

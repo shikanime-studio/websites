@@ -10,10 +10,9 @@ pnpm -C packages/<package> test
 pnpm --filter "...@shikanime-studio/<package>" check   # and all that use it
 ```
 
-A package has no `dev`, no `build` and no `test:e2e`, except `packages/mcp`,
-which has a `build`. Apps use its TypeScript as it is. `packages/companion` is
-written in Rust but for the side of the page: run `cargo clippy` and `cargo test`
-there too.
+A package has no `dev`, no `build` and no `test:e2e`. Apps use its TypeScript as
+it is. `packages/companion` is written in Rust but for the side of the page: run
+`cargo clippy` and `cargo test` there too.
 
 ## Rules for all packages
 

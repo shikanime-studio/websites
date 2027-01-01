@@ -9,7 +9,7 @@ mod updates;
 mod words;
 
 use std::sync::Mutex;
-use studio_companion::{Companion, LocalKey, Policy};
+use studio_companion::{Companion, LocalKey, Policy, serve};
 use tauri::async_runtime::{JoinHandle, block_on, spawn};
 use tauri::{App, AppHandle, Manager, RunEvent};
 use tauri_plugin_autostart::MacosLauncher;
@@ -80,7 +80,7 @@ async fn run(
 fn set_up(app: &App) -> Result<(), Box<dyn std::error::Error>> {
     let policy = Policy::from_env()?;
     let locale = sys_locale::get_locale().unwrap_or_default();
-    let words = words::words_for(&locale);
+    let words = words::words_for(&locale, cfg!(target_os = "macos"));
     let browser = app.handle().clone();
     let show = move |link: &str| tray::open_page(&browser, link);
     let key = LocalKey::new(&policy, Box::new(show));
@@ -100,7 +100,22 @@ fn set_up(app: &App) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// What an assistant's own app starts to use our apps, without an icon. So who
+/// installed this app needs no other program for that.
+fn serve_assistant() -> Result<(), Box<dyn std::error::Error>> {
+    block_on(serve(Policy::from_env()?))?;
+    Ok(())
+}
+
 fn main() -> tauri::Result<()> {
+    if std::env::args().nth(1).as_deref() == Some("mcp") {
+        let ended = serve_assistant();
+        if let Err(error) = &ended {
+            eprintln!("{error}");
+        }
+        // Nothing is left to do, and stdin may still be read.
+        std::process::exit(i32::from(ended.is_err()));
+    }
     let builder = tauri::Builder::default()
         // Opened twice, it stays one, and shows what it is for.
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -111,13 +126,13 @@ fn main() -> tauri::Result<()> {
             Some(vec![BY_ITSELF]),
         ))
         .plugin(tauri_plugin_opener::init())
-        .setup(|app| {
-            // No icon in the Dock, as there is no window to go to.
-            #[cfg(target_os = "macos")]
-            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
-            set_up(app)
-        });
-    let app = builder.build(tauri::generate_context!())?;
+        .setup(|app| set_up(app));
+    #[cfg_attr(not(target_os = "macos"), expect(unused_mut))]
+    let mut app = builder.build(tauri::generate_context!())?;
+    // No icon in the Dock, as there is no window to go to. It has to be said
+    // before the app runs, or the Dock shows the icon first, and keeps it.
+    #[cfg(target_os = "macos")]
+    app.set_activation_policy(tauri::ActivationPolicy::Accessory);
     app.run(|app: &AppHandle, event| match event {
         // Without a window, it would otherwise end at once.
         RunEvent::ExitRequested {

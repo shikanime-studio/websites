@@ -2,10 +2,10 @@
 
 use crate::agent::run_agent;
 use crate::camera::run_camera;
-use crate::connection::{Connection, Gone};
-use crate::greeting::welcome;
+use crate::connection::{Connection, Gone, open};
+use crate::greeting::greet;
 use crate::local_key::LocalKey;
-use crate::messages::ToCompanion;
+use crate::messages::{ToCompanion, ToPage, VERSION};
 use crate::policy::Policy;
 use crate::programs::find_all;
 use std::io;
@@ -15,10 +15,6 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 use tokio::time::timeout;
-use tokio_tungstenite::accept_hdr_async_with_config;
-use tokio_tungstenite::tungstenite::handshake::server::{ErrorResponse, Request, Response};
-use tokio_tungstenite::tungstenite::http::StatusCode;
-use tokio_tungstenite::tungstenite::protocol::WebSocketConfig;
 
 /// Another program listens there, or this one already does.
 #[derive(Debug, thiserror::Error)]
@@ -85,28 +81,6 @@ impl Companion {
     }
 }
 
-/// Lets in the address of Fade only. A browser always says which site it is.
-async fn open(stream: TcpStream, policy: &Policy) -> Option<Connection> {
-    let config = WebSocketConfig::default()
-        .max_message_size(Some(policy.message))
-        .max_frame_size(Some(policy.message));
-    // The error is as large as the library makes it.
-    #[allow(clippy::result_large_err)]
-    let check = |request: &Request, response: Response| {
-        let origin = request.headers().get("origin");
-        if origin.is_some_and(|origin| origin.as_bytes() == policy.site.as_bytes()) {
-            return Ok(response);
-        }
-        let mut no = ErrorResponse::new(None);
-        *no.status_mut() = StatusCode::FORBIDDEN;
-        Err(no)
-    };
-    accept_hdr_async_with_config(stream, check, Some(config))
-        .await
-        .ok()
-        .map(Connection::new)
-}
-
 /// It may stay only to see what there is, start one assistant, or wait for the
 /// photos of a camera. Both end with it.
 async fn stay(connection: &mut Connection, shared: &Shared) -> Result<(), Gone> {
@@ -115,12 +89,15 @@ async fn stay(connection: &mut Connection, shared: &Shared) -> Result<(), Gone> 
     let Some(secret) = key.kept() else {
         return Ok(());
     };
-    let found = find_all(&policy.searched);
-    let known = timeout(policy.greeting, welcome(connection, &secret, found)).await;
-    if !known.map_err(|_| Gone)?? {
+    let proof = timeout(policy.greeting, greet(connection, VERSION, &secret)).await;
+    let Some(proof) = proof.map_err(|_| Gone)?? else {
         key.refuse(secret).await;
         return Ok(());
-    }
+    };
+    let assistants = find_all(&policy.searched);
+    connection
+        .send(&ToPage::Welcome { proof, assistants })
+        .await?;
     match connection.receive().await? {
         ToCompanion::Start { assistant } => {
             if let Err(error) = run_agent(connection, assistant, policy).await {
@@ -140,8 +117,15 @@ async fn stay(connection: &mut Connection, shared: &Shared) -> Result<(), Gone> 
 }
 
 async fn attach(stream: TcpStream, shared: &Shared) {
-    let opened = timeout(shared.policy.greeting, open(stream, &shared.policy)).await;
-    let Ok(Some(mut connection)) = opened else {
+    let Policy {
+        greeting,
+        message,
+        site,
+        ..
+    } = &shared.policy;
+    // Fade only.
+    let opening = open(stream, *message, |origin| (origin == site).then_some(()));
+    let Ok(Some((mut connection, ()))) = timeout(*greeting, opening).await else {
         return;
     };
     // A tab that closes is no error, and there is nobody else to tell.

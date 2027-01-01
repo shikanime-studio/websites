@@ -68,6 +68,15 @@ describe.each(withIcons)("the icons of %s", (product) => {
   });
 });
 
+it.each([
+  ["icon.svg", tabIcon("companion")],
+  ["mac.svg", `d="${marks.companion}"`],
+])("the companion has its mark in %s", (name, mark) => {
+  const icons = "../../companion/desktop/icons/";
+  const drawing = new URL(`${icons}${name}`, import.meta.url);
+  expect(readFileSync(fileURLToPath(drawing), "utf8")).toContain(mark);
+});
+
 it("puts any pictures in an .ico, each where its entry says", async () => {
   const picture = fc.record({
     side: fc.integer({ min: 1, max: 256 }),

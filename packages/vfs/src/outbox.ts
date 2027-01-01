@@ -82,7 +82,6 @@ function namedApart(
   });
 }
 
-/** The bytes in the near place. */
 function bytesIn(near: Place) {
   /** Bytes that were given out, which can't be read once they are removed. */
   const lent = new Set<string>();
@@ -364,7 +363,6 @@ const replaceWith =
       );
     });
 
-/** A folder of the far place, and all folders in it. */
 const foldersIn = (
   far: Place,
   id: string,

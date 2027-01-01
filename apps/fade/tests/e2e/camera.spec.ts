@@ -3,10 +3,23 @@ import { expect } from "@playwright/test";
 import { makeCamera } from "@shikanime-studio/companion/testings/camera";
 import { shareKey } from "@shikanime-studio/config/connected-assistant";
 import { generated } from "@shikanime-studio/config/generated";
+import {
+  DateTimeOriginalTagId,
+  MakeTagId,
+  ModelTagId,
+} from "@shikanime-studio/images";
+import { addExif, buildTiff } from "@shikanime-studio/images/testings/exif";
 import * as fc from "fast-check";
 import { test } from "../testings/companion";
 import { button, listedPhoto, listedPhotos } from "../testings/controls";
-import { createProject, enter, fixture, openFolder } from "../testings/folder";
+import {
+  createProject,
+  enter,
+  fixture,
+  openFolder,
+  press,
+  slider,
+} from "../testings/folder";
 
 /** A camera on a cable, whose photos come in the open project. */
 
@@ -48,7 +61,7 @@ test("photos come in the project, and open by themselves", async ({
   const dialog = page.getByRole("dialog", { name: "Add photos" });
   await dialog.getByRole("button", { name: "Connect a camera" }).click();
   await expect(dialog).toContainText("Start this on your computer");
-  await companion.start([], { camera: camera.folder });
+  await companion.start([], { cameras: [camera.folder] });
   await expect(dialog).toContainText("No camera found yet");
   camera.plugIn(model);
   await expect(dialog).toContainText(`${model} is ready`);
@@ -82,7 +95,7 @@ test("a shoot begins with an empty project", async ({ companion, page }) => {
   );
   const camera = makeCamera();
   camera.plugIn(model);
-  await companion.start([], { camera: camera.folder });
+  await companion.start([], { cameras: [camera.folder] });
   await page.goto("/?new=true");
   const dialog = page.getByRole("dialog", { name: "New project" });
   await expect(async () => {
@@ -104,6 +117,88 @@ test("a shoot begins with an empty project", async ({ companion, page }) => {
     .getByRole("button", { name: "Disconnect the camera" })
     .click();
   await expect(section(page)).toContainText("Connect a camera");
+});
+
+/** What a camera of this name writes in a photo, at a time of its own. */
+const notes = fc
+  .record({
+    model: fc.stringMatching(/^[A-Z]{2}-[A-Z1-9]{4}$/),
+    day: fc.integer({ min: 10, max: 28 }),
+    second: fc.integer({ min: 10, max: 59 }),
+  })
+  .map(({ model, day, second }) => ({
+    model,
+    name: `${model} 2027-01-${day} 13-26-${second}`,
+    tiff: buildTiff({
+      littleEndian: true,
+      entries: [
+        { tag: MakeTagId, value: "SONY" },
+        { tag: ModelTagId, value: model },
+      ],
+      nested: [
+        {
+          tag: DateTimeOriginalTagId,
+          value: `2027:01:${day} 13:26:${second}`,
+        },
+      ],
+    }),
+  }));
+
+test("several cameras shoot at once, and no photo is mixed up", async ({
+  companion,
+  page,
+}) => {
+  const [one, other, [name = ""]] = await generated(
+    "Notes",
+    fc
+      .tuple(notes, notes, shots(1))
+      .filter(([first, second]) => first.model !== second.model),
+  );
+  const [first, second] = [makeCamera(), makeCamera()];
+  first.plugIn("Fuji Fujifilm X-T4");
+  await companion.start([], { cameras: [first.folder, second.folder] });
+  await openFolder(page, [own]);
+  await enter(page, "Library");
+  await button(page, "Add photos").click();
+  const dialog = page.getByRole("dialog", { name: "Add photos" });
+  await dialog.getByRole("button", { name: "Connect a camera" }).click();
+  await expect(dialog).toContainText("Fuji Fujifilm X-T4 is ready");
+  second.take();
+  second.plugIn("Sony Alpha-A7C II (PC Control)");
+  await expect(dialog).toContainText(
+    "Another app or another tab uses Sony Alpha-A7C II (PC Control)",
+  );
+  second.giveBack();
+  await expect(dialog).toContainText(
+    "Fuji Fujifilm X-T4 and Sony Alpha-A7C II (PC Control) are ready",
+  );
+  await page.keyboard.press("Escape");
+
+  // Both cameras call their photo the same.
+  await enter(page, "Color");
+  first.press(name, addExif(bytes, one.tiff));
+  await expectShown(page, `${one.name}.JPG`);
+  second.press(name, addExif(bytes, other.tiff));
+  await expectShown(page, `${other.name}.JPG`);
+  await expect(listedPhotos(page)).toHaveCount(3);
+
+  // Each goes on with the edits of its own photos, not with those of the other.
+  await press(page, "Exposure", "ArrowRight", 5);
+  const exposure = slider(page, "Exposure");
+  const edited = (await exposure.getAttribute("aria-valuenow")) ?? "";
+  const copyOf = (of: string) => listedPhoto(page, `${of} (2).JPG`).first();
+  first.press("DSCF0011.JPG", addExif(bytes, one.tiff));
+  await expect(copyOf(one.name)).toHaveAttribute("aria-current", "true");
+  await expect(exposure).not.toHaveAttribute("aria-valuenow", edited);
+  second.press("DSCF0011.JPG", addExif(bytes, other.tiff));
+  await expect(copyOf(other.name)).toHaveAttribute("aria-current", "true");
+  await expect(exposure).toHaveAttribute("aria-valuenow", edited);
+
+  // A RAW that is counted as another file goes with its JPEG.
+  second.press("DSCF0000.ARW", other.tiff);
+  first.press("DSCF0000.JPG", bytes);
+  await expect(listedPhoto(page, "DSCF0000.JPG").first()).toBeVisible();
+  await expect(listedPhotos(page)).toHaveCount(6);
 });
 
 test("without a sign-in it is greyed, and says why", async ({ page }) => {

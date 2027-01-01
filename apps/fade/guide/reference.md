@@ -45,17 +45,17 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 strongly. The crop, the lens, retouching and shaping cover the whole photo, so
 their steps have no such settings.
 
-These tools are for many photos at once. They are beside the photos, folded at
-first, or on a phone under **Details**:
+These are beside the photos, folded at first, or on a phone under **Details**:
 
-- **Copy to other photos** takes the edits of one photo to the photos you chose.
-- **Match colors** gives them its [light and
-  colors](./edit-several-photos.md#match-the-colors-of-photos).
-- **Sort** finds [blur, closed eyes, copies and similar
-  photos](./sort-a-shoot.md), and suggests which to edit first.
+- **Info** has what a photo says, such as its title, date and location, [to
+  change there](./choose-photos.md#change-what-a-photo-says).
+- **Sort** is for many photos at once. It finds [blur, closed eyes, copies and
+  similar photos](./sort-a-shoot.md), and suggests which to edit first.
 
 Over all photos is [what is shown of them](./choose-photos.md), and **Add
-photos**. Once you choose some, a bar has stars, marks and the rest.
+photos**. Once you choose some, a bar has stars, marks and the rest. Behind its
+three dots, **Copy edits**, **Paste edits** and **Match colors** make them [look
+like one of them](./edit-several-photos.md#copy-edits-from-one-photo).
 
 ## Scopes
 
@@ -82,7 +82,7 @@ looks closer.
 | `h`                        | the hand, which only moves the photo |
 | `Space`, held              | the hand, until you let go          |
 | `o`                        | show what the chosen step covers    |
-| `F2`                       | rename the chosen step              |
+| `F2`                       | rename the chosen step or version   |
 | `1` to `5`, `0`            | give stars, take them away          |
 | `p` / `x` / `u`            | pick, reject, take the mark away    |
 | `Ctrl`+`K`                 | search                              |
@@ -105,7 +105,8 @@ but `Escape`, or have
 | Photo in a list              |                      | pick, reject, give stars, copy and paste edits |
 | Name of a project            | rename it            | open, rename, delete                         |
 | Step                         | rename it            | rename, move, split, remove                  |
-| Version                      | change its note      | show, pin, write a note, fork                |
+| Name of a version            | rename it            | show, rename, pin, write a note, fork        |
+| Note on a version            | change it            |                                              |
 | Name of your preset          | rename it            | use, make a favorite, rename, delete         |
 | Name of your layout          | rename it            | use, rename, delete                          |
 | Number of a slider           | type a value         |                                              |

@@ -15,7 +15,6 @@ interface Section {
 /** Sections of the settings page, which the search opens. */
 export function useSectionEntries(
   sections: readonly Section[],
-  /** The settings page, with its search. */
   settings = "/settings",
 ): readonly SearchEntry[] {
   const words = useStudioWords();

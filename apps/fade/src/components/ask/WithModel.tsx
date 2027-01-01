@@ -27,7 +27,7 @@ interface WithModelProps {
   sent: "ask.aboutKey" | "ask.aboutLooking" | "making.aboutKey";
   /** The end of a link to a page that leads back here. */
   search: string;
-  /** Whether the steps to Codex or Claude of this computer have room here. */
+  /** Whether the steps to Codex of this computer have room here. */
   canConnect?: boolean;
   children: (answering: Answering) => ReactNode;
 }

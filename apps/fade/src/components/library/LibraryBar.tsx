@@ -11,6 +11,7 @@ import { hiddenCountAtom, shownFilesAtom } from "../../lib/library/shown-atoms";
 import { editsSavedAtom } from "../../lib/ui-atoms";
 import { AddToProject } from "../projects/AddToProject";
 import { ShareProject } from "../sharing/ShareProject";
+import { PhotosTrouble } from "../troubles/PhotosTrouble";
 import { FilterKey } from "./FilterKey";
 import { FilterMenu } from "./FilterMenu";
 import { OrderMenu } from "./OrderMenu";
@@ -44,6 +45,7 @@ export function LibraryBar() {
       <div className="min-w-0 flex-1">
         <ViewTabs />
       </div>
+      <PhotosTrouble isShort={isPhone} />
       <WayMenu hasName={hasNames} />
       {isPhone ? <FilterMenu /> : <FilterKey />}
       {/* A phone has the order in the filter, and no panels for the details. */}

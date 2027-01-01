@@ -30,7 +30,7 @@ const useToSetUp = (why: Omit<OffReason, "link"> | null): Lack => {
   const search = useWorkspaceSearch();
   const href = sectionAddress("/settings", search, "ai");
   const link = { href, label: t("ask.setUp") };
-  return why ? { kind: "toSetUp", ...why, link } : undefined;
+  return why ? { ...why, link } : undefined;
 };
 
 const useNoModel = (isMissing: boolean, help: MessageKey): Lack => {
@@ -70,8 +70,17 @@ export const Needing = needing({
   edits: function useEdits() {
     return useFeature("edits", "compat.edits.broken");
   },
+  copies: function useCopies() {
+    return useFeature("copies", "compat.copies.broken");
+  },
+  projects: function useProjects() {
+    return useFeature("projects", "compat.projects.broken");
+  },
   folders: function useFolders() {
     return useFeature("folders", "add.noFolders");
+  },
+  watching: function useWatching() {
+    return useFeature("watching", "watch.cant");
   },
   /** What answers, in this browser or at a provider. */
   model: function useModel() {

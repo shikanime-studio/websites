@@ -5,12 +5,17 @@ import { directSetting } from "./direct-setting";
 import { hostImport } from "./host-import";
 import { iconTooltip } from "./icon-tooltip";
 import { leavingMarker } from "./leaving-marker";
-import { codeRules, componentRules, onlyTests } from "./lint-rules";
+import {
+  codeRules,
+  commentsLint,
+  componentRules,
+  onlyTests,
+} from "./lint-rules";
 import { loadingPicture } from "./loading-picture";
 import { namedFailure } from "./named-failure";
 import { oneWait } from "./one-wait";
 
-export { choicesLint, smallFunctionsLint } from "./lint-rules";
+export { choicesLint, commentsLint, smallFunctionsLint } from "./lint-rules";
 
 type Lint = Linter.Config[];
 
@@ -232,7 +237,7 @@ export function studioLint(...more: Array<Linter.Config | Lint>): Lint {
 
 /** The rules of a package. See the skill `write-package`. */
 export function packageLint(...more: Linter.Config[]): Lint {
-  return studioLint(...effectStyle, ...more);
+  return studioLint(...effectStyle, commentsLint({ isInDocs: true }), ...more);
 }
 
 /** The rules of an app on TanStack Start. */

@@ -7,7 +7,6 @@ const run = (script: string, options: readonly string[]) =>
     args: [`scripts/${script}.mjs`, ...options, "--local"],
   });
 
-/** Gives someone a role in the studio. */
 export const giveRole = (email: string, role: string) =>
   run("give-role", ["--email", email, "--role", role]);
 

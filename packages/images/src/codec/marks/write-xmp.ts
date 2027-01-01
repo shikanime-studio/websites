@@ -1,5 +1,5 @@
 import type { XmpDamaged } from "../../errors";
-import type { Span, XmpPacket } from "./xmp";
+import type { Span, Written, XmpPacket } from "./xmp";
 import { Result } from "effect";
 import { damaged, isCharacter, parseXmp } from "./xmp";
 
@@ -20,6 +20,13 @@ export interface XmpValue {
    * quotes stay as they are. Most values are attributes.
    */
   readonly kind?: "attribute" | "element";
+}
+
+/** Texts to write as a list, or none to take it out. */
+export interface XmpList extends Omit<XmpValue, "value" | "kind"> {
+  /** One text in several languages, texts in any order, or in this one. */
+  readonly list: "Alt" | "Bag" | "Seq";
+  readonly items: readonly string[];
 }
 
 const put = (xml: string, { start, end }: Span, text: string): string =>
@@ -59,7 +66,7 @@ function escapeText(value: string): string {
 /** The prefix for a namespace, and what has to be said of it first. */
 function prefixFor(
   { names }: XmpPacket,
-  { namespace, prefix }: XmpValue,
+  { namespace, prefix }: Pick<XmpValue, "namespace" | "prefix">,
 ): readonly [prefix: string, declared: string] {
   for (const [known, uri] of names) {
     // An attribute without a prefix is in no namespace.
@@ -120,17 +127,62 @@ function change(xml: string, packet: XmpPacket, wanted: XmpValue): string {
   return put(xml, at, `${declared} ${prefix}:${name}="${text}"`);
 }
 
+const Rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
+
+const isSameList = (written: Written | undefined, items: readonly string[]) =>
+  written !== undefined &&
+  written.items.length === items.length &&
+  written.items.every(({ value }, i) => value === items[i]);
+
+/** The list as it is written where there is none yet. */
+function listElement(packet: XmpPacket, wanted: XmpList): string {
+  const [prefix, declared] = prefixFor(packet, wanted);
+  const [rdf, rdfDeclared] = prefixFor(packet, {
+    ...{ namespace: Rdf, prefix: "rdf" },
+  });
+  const tag = `${prefix}:${wanted.name}`;
+  const list = `${rdf}:${wanted.list}`;
+  const language = wanted.list === "Alt" ? ' xml:lang="x-default"' : "";
+  const items = wanted.items.map(
+    (text) => `<${rdf}:li${language}>${escapeText(text)}</${rdf}:li>`,
+  );
+  return [
+    `<${tag}${declared}${rdfDeclared}><${list}>`,
+    ...items,
+    `</${list}></${tag}>`,
+  ].join("");
+}
+
+/** Other languages stay as they are. */
+function changeList(xml: string, packet: XmpPacket, wanted: XmpList): string {
+  const { namespace, name, items, list } = wanted;
+  const now = packet.written.get(namespace + name);
+  if (items.length > 0 && isSameList(now, items)) return xml;
+  const text = now?.items.find((item) => item.isDefault) ?? now?.items[0];
+  if (list === "Alt" && items[0] !== undefined && text?.raw) {
+    return put(xml, text.raw, escapeText(items[0]));
+  }
+  const nothing = { ...wanted, value: null };
+  const without = now ? change(xml, packet, nothing) : xml;
+  if (items.length === 0) return without;
+  const rest = Result.getOrThrow(parseXmp(without));
+  return addElement(without, rest, name, listElement(rest, wanted));
+}
+
 /** The packet with these values, and all the rest as it was. */
 export const setXmp = (
   xml: string,
-  values: readonly XmpValue[],
+  values: ReadonlyArray<XmpValue | XmpList>,
 ): Result.Result<string, XmpDamaged> =>
   values.reduce(
     (before: Result.Result<string, XmpDamaged>, value) =>
       Result.flatMap(before, (text) =>
         Result.flatMap(parseXmp(text), (packet) =>
           Result.try({
-            try: () => change(text, packet, value),
+            try: () =>
+              "list" in value
+                ? changeList(text, packet, value)
+                : change(text, packet, value),
             catch: (cause) => damaged(String(cause)),
           }),
         ),
@@ -173,8 +225,6 @@ export function fitXmp(
     return put(xml, { start: at + more, end: at }, "");
   });
 }
-
-const Rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
 
 /** A packet that says nothing yet. */
 export const emptyXmp = [

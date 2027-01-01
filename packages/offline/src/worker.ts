@@ -33,6 +33,8 @@ export interface Surroundings {
   readonly fetch: (request: Request) => Promise<Response>;
   /** How long a page may take when there is a copy of it. */
   readonly patience: number;
+  /** How many pictures stay, those that were seen last. */
+  readonly mostPictures: number;
 }
 
 export interface Answer {
@@ -43,7 +45,6 @@ export interface Answer {
 
 const buildCache = (version: string) => `studio-build-${version}`;
 const pictureCache = "studio-pictures";
-const pictureLimit = 200;
 
 /** The files of a build that a page asks for. */
 const builtFile = /\/assets\/[\w.-]+/g;
@@ -128,7 +129,7 @@ function pagesOf(
 }
 
 /** Answers for a picture, and keeps the ones that were seen last. */
-function picturesOf({ caches, fetch }: Surroundings) {
+function picturesOf({ caches, fetch, mostPictures }: Surroundings) {
   const seenOrAsked = async (request: Request) => {
     const cache = await caches.open(pictureCache);
     const seen = await cache.match(request);
@@ -141,7 +142,7 @@ function picturesOf({ caches, fetch }: Surroundings) {
     const cache = await caches.open(pictureCache);
     await cache.put(request, copy);
     const pictures = await cache.keys();
-    const tooMany = pictures.slice(0, -pictureLimit);
+    const tooMany = pictures.slice(0, -mostPictures);
     await Promise.all(tooMany.map((old) => cache.delete(old)));
   };
 

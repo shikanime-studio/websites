@@ -162,10 +162,10 @@ autour, envoyés à OpenRouter quand vous appuyez sur le bouton. Nous demandons
 qu'ils ne soient transmis qu'à des entreprises qui disent ne rien en garder.
 L'accès à votre compte reste dans votre navigateur, chiffré.
 
-Si vous connectez Codex ou Claude sur votre ordinateur, ils reçoivent la même
-chose de Fade et l'envoient à OpenAI ou à Anthropic, avec votre propre compte et
-selon leurs conditions, et jamais à nous. La connexion à ces services reste dans
-leur programme, sur votre ordinateur. Fade ne la voit pas.
+Si vous connectez Codex sur votre ordinateur, il reçoit la même chose de Fade et
+l'envoie à OpenAI, avec votre propre compte et selon ses conditions, et jamais à
+nous. La connexion à ce service reste dans son programme, sur votre ordinateur.
+Fade ne la voit pas.
 
 Un module avec un panneau que vous ajoutez à Fade est gardé dans votre
 navigateur, avec ce qu'il retient et ce que vous lui avez permis. Il ne voit ou

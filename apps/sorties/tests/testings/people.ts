@@ -121,7 +121,6 @@ export async function makePhotoshoot(
   );
 }
 
-/** Opens what is in the menu of the planner, by its name. */
 export async function openOption(page: Page, name: string) {
   await page.getByRole("button", { name: "Options for the date" }).click();
   await page.getByRole("menuitem", { name }).click();

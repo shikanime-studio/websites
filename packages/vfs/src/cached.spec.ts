@@ -25,7 +25,6 @@ const copiesIn = (place: Place) =>
 const cachedIn = (far: Place, near: Place) =>
   Effect.map(copiesIn(near), (tiers) => makeCached(far, tiers));
 
-/** Counts what is downloaded. */
 const counted = (place: Place) => {
   const counts = { reads: 0 };
   const far: Place = {

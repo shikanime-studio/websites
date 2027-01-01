@@ -32,11 +32,13 @@ export const SettingsSchema = Schema.Struct({
   libraryScenes: Flag,
   /** How photos are cropped by themselves. */
   autocrop: Schema.optional(AutocropSchema),
+  /** What is done to a shoot in one go. */
   /** What a phone has under the photo: the others, or the presets. */
   underPhoto: Schema.optional(Schema.Literals(["photos", "presets"])),
   /** Ids of the presets to have first. */
   favoritePresets: Schema.optional(Schema.Array(Schema.String)),
   sidebarSectionCollapsedInfo: Flag,
+  sidebarSectionCollapsedDetails: Flag,
   sidebarSectionCollapsedProject: Flag,
   sidebarSectionCollapsedCrop: Flag,
   sidebarSectionCollapsedRetouch: Flag,

@@ -1,17 +1,15 @@
 import type { OwnAction } from "../../lib/actions/own-actions";
 import { MoreMenu } from "@astryxdesign/core/MoreMenu";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { CheckCheck, FolderPlus, Replace, Trash2, Undo2 } from "lucide-react";
+import { CheckCheck, FolderPlus, Replace, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useActionMenu } from "../../hooks/actions/useActionMenu";
+import { useLikeOneMenu } from "../../hooks/edits/useLikeOneMenu";
 import { useStartScene } from "../../hooks/scenes/useStartScene";
 import { useWords } from "../../i18n/messages";
 import { planActionAtom } from "../../lib/actions/run-action";
-import {
-  isChangingAllAtom,
-  lastSharedChangeAtom,
-  undoAllAtom,
-} from "../../lib/edits/together-atoms";
+import { isChangingAllAtom } from "../../lib/edits/together-atoms";
 import { menuOf } from "../../lib/menu";
 import {
   chooseAtom,
@@ -19,6 +17,7 @@ import {
   tickedFilesAtom,
 } from "../../lib/photos/chosen-atoms";
 import { openedProjectAtom } from "../../lib/projects/project-atoms";
+import { matchAtom } from "../../lib/shoot/match-atoms";
 import { openPlaceAtom } from "../../lib/ui-atoms";
 import { ActionPreview } from "../actions/ActionPreview";
 import { ProjectOfChosen } from "../projects/ProjectOfChosen";
@@ -43,21 +42,13 @@ function useChoosing() {
   ];
 }
 
-/** What is done with the photos, and taking back what was. */
+/** What the photos become. */
 function useDoing(count: number, onProject: () => void) {
   const t = useWords();
-  const undo = useAtomSet(undoAllAtom);
-  const canUndo = useAtomValue(lastSharedChangeAtom) !== null;
-  const isChanging = useAtomValue(isChangingAllAtom);
   return [
     {
       ...{ label: t("project.newOf", { count }), icon: FolderPlus },
       run: onProject,
-    },
-    {
-      ...{ label: t("chosen.undoAll"), icon: Undo2 },
-      isDisabled: !canUndo || isChanging,
-      run: () => undo(),
     },
   ];
 }
@@ -89,6 +80,9 @@ export function MoreForChosen() {
     plan({ action, files });
     setStarted(action);
   });
+  const editing = useLikeOneMenu();
+  const isMatching = useAtomValue(matchAtom).waiting;
+  const isBusy = useAtomValue(isChangingAllAtom) || isMatching;
   const choosing = useChoosing();
   const startScene = useStartScene();
   const doing = useDoing(files.length, () => setAsking("project"));
@@ -100,7 +94,10 @@ export function MoreForChosen() {
         size="sm"
         placement="above"
         alignment="end"
+        {...(isBusy && { icon: <Spinner size="sm" /> })}
         items={[
+          ...menuOf(editing),
+          Divider,
           ...menuOf([...choosing, startScene]),
           Divider,
           ...menuOf(doing),

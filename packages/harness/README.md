@@ -104,7 +104,7 @@ workers, so a conversation with it stays in the page.
 
 ## An assistant of its own
 
-Codex and Claude have a loop of their own, so one of them takes the place of Pi.
+Codex has a loop of its own, so it takes the place of Pi.
 Give `make` what starts it, with the two streams of ACP:
 
 ```ts
@@ -116,6 +116,25 @@ It is told of the tools over MCP, and has its own rounds and memory. `Called`
 and `Finished` come from the tools that ran in the page, not from what it tells.
 When it needs a sign-in, it is asked to begin one. If that doesn't help, the
 reason is `signedOut`. [companion](../companion/README.md) starts them.
+
+## Which providers fit
+
+People only get a provider or an assistant that has both:
+
+- **A standard sign-in**, OAuth 2 or OpenID Connect, with PKCE. Never a key that
+  was copied: it often has no limit, and passes through the clipboard.
+- **A standard way to talk**: ACP or MCP for an assistant. A provider has only
+  models and no assistant, so the harness is what speaks ACP for it.
+
+| Who | Sign-in | Fits |
+| --- | --- | --- |
+| Codex | OAuth 2 of ChatGPT, in Codex itself | yes, over ACP |
+| Hugging Face | OpenID Connect, with an access token | yes |
+| OpenRouter | PKCE, but the rest is its own, and gives a lasting API key | no, the one exception |
+| Claude | only a key, for other apps | no, left out |
+
+OpenRouter stays for its choice of models, free ones included. Its key works
+until the person deletes it there, so Fade encrypts it. Add no other exception.
 
 ## Signing in at a provider
 
@@ -132,8 +151,6 @@ of ours. Hugging Face reads who is asking from the app itself, so the app
 serves `SignIn.clientDocument(name, returnTo)` at `SignIn.clientPath`. That
 works only on a site that Hugging Face can reach, and not on `localhost`. The
 subscriptions of ChatGPT, Claude and Gemini can't be used from a page at all.
-There is no way in with a key that was copied: such a key often has no limit,
-and passes through the clipboard.
 
 `end` sends nothing unless the address is of a sign-in that was begun. An app
 takes the code out of the address before anything else reads that.

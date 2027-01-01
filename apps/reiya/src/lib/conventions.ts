@@ -7,7 +7,6 @@ export const readSlug = (text: string): string | null =>
 
 const PAGES = "/events/";
 
-/** Where the page of a convention is. */
 export const conventionAddress = (slug: string): string => `${PAGES}${slug}`;
 
 export const isConventionAddress = (address: string): boolean =>

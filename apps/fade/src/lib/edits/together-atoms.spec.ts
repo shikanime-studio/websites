@@ -1,7 +1,7 @@
 import type { FileItem } from "../photos/fs";
 import type { Place } from "../projects/place";
 import type { PhotoEdits } from "./edits";
-import { Effect, Fiber, Layer, Option } from "effect";
+import { Effect, Fiber, Layer, Option, Stream } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -44,6 +44,7 @@ function open(
   registry.set(activeEditsAtom, { key: names[0]!, edits, saved: edits });
 
   const store = Layer.succeed(EditsStore, {
+    savedElsewhere: Stream.empty,
     keys: Effect.sync(() => new Set(stored.keys())),
     remove: () => Effect.void,
     load: (key) =>

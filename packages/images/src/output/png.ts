@@ -89,9 +89,14 @@ export interface PngPicture<E> {
    */
   readonly codes: readonly [primaries: number, curve: number] | null;
   readonly exif: Uint8Array | null;
+  /** A packet of XMP. */
+  readonly packet?: Uint8Array | undefined;
   /** Pixels to an inch. */
   readonly resolution: number;
 }
+
+/** Text that is not packed, and in no language. */
+const XmpHeader = latin("XML:com.adobe.xmp\0\0\0\0\0");
 
 const Signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const ColorTypes = { 3: 2, 4: 6 } as const;
@@ -99,7 +104,7 @@ const ColorTypes = { 3: 2, 4: 6 } as const;
 export const encodePng = Effect.fnUntraced(function* <E>(
   picture: PngPicture<E>,
 ): Effect.fn.Return<Blob, DrawFailed | E> {
-  const { width, height, depth, channels, rows, profile, codes, exif } =
+  const { width, height, depth, channels, rows, profile, codes, exif, packet } =
     picture;
   const perMeter = Math.round(picture.resolution / 0.0254);
   const pixelBytes = (channels * depth) / 8;
@@ -127,6 +132,7 @@ export const encodePng = Effect.fnUntraced(function* <E>(
   }
   parts.push(chunk("pHYs", u32(perMeter, perMeter), Uint8Array.of(1)));
   if (exif) parts.push(chunk("eXIf", exif));
+  if (packet) parts.push(chunk("iTXt", XmpHeader, packet));
   const image = yield* Effect.promise(() => chunkOf("IDAT", data));
   parts.push(...image, chunk("IEND"));
   return new Blob(parts, { type: "image/png" });

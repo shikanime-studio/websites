@@ -9,7 +9,6 @@ const siteOf = (...site: Parameters<typeof siteConfig>) =>
 
 export const SITE = siteOf("reiya", "VITE_SITE");
 
-/** What the pages follow. */
 export const PAGE_POLICY = Effect.runSync(
   Settings.decided(import.meta.env)(pagePolicy),
 );
