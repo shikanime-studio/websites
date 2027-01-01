@@ -56,7 +56,7 @@ function FilmRow({ photoSize, rowSize, shown }: ReturnType<typeof useFilmRow>) {
             isAlone={files.length < 2}
             onPick={(more) => pick({ index, more })}
             style={{
-              transform: `translateX(${start}px)`,
+              left: start,
               width: photoSize,
               height: photoSize,
             }}

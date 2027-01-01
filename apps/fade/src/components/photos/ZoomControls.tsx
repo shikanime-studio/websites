@@ -36,10 +36,11 @@ function useParts() {
 /**
  * Alone, what keeps the mask in sight is in a corner: a shape has handles. A
  * watermark along the bottom is looked at and dragged, so all make room for it.
+ * Margins center it: some browsers put bubbles where a transform took it from.
  */
 const placeClass = (hasZoom: boolean, isWatermarkBelow: boolean) => {
   if (isWatermarkBelow) return "absolute top-2 right-2";
-  return `absolute bottom-2 ${hasZoom ? "left-1/2 -translate-x-1/2" : "right-2"}`;
+  return `absolute bottom-2 ${hasZoom ? "inset-x-0 mx-auto w-fit" : "right-2"}`;
 };
 
 interface ZoomControlsProps {

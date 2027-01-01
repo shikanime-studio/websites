@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 const someWords = /\S/;
@@ -40,6 +40,23 @@ const findIcons = (page: Page) =>
     return keys.length;
   }, Mark);
 
+/**
+ * What a key is in that is moved by a transform. Some browsers put the bubble
+ * where the key would be without it, though the one of the tests does not.
+ */
+const movedAround = (key: Locator) =>
+  key.evaluate((element) => {
+    const moved: string[] = [];
+    let around = element.parentElement;
+    while (around) {
+      const { rotate, scale, transform, translate } = getComputedStyle(around);
+      if ([rotate, scale, transform, translate].some((by) => by !== "none"))
+        moved.push(around.outerHTML.slice(0, 300));
+      around = around.parentElement;
+    }
+    return moved;
+  });
+
 /** Every icon without words says in a bubble what it does, under a mouse. */
 export async function expectTooltips(page: Page) {
   const bubble = page.getByRole("tooltip").filter({ visible: true });
@@ -57,6 +74,7 @@ export async function expectTooltips(page: Page) {
         bubble,
         await key.evaluate((element) => element.outerHTML.slice(0, 300)),
       ).toHaveText(someWords, { timeout: 2000 });
+      expect(await movedAround(key)).toEqual([]);
     }
   }).toPass({ timeout: 100_000 });
 }

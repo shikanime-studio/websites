@@ -56,6 +56,23 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Names of buttons show right over them",
+        text: "In some browsers, the name of a button in the bar over the photo showed beside the bar. It is where it belongs again.",
+      },
+      fr: {
+        title: "Le nom d'un bouton s'affiche juste au-dessus",
+        text: "Dans certains navigateurs, le nom d'un bouton de la barre sur la photo s'affichait à côté de la barre. Il est de nouveau à sa place.",
+      },
+      ja: {
+        title: "ボタンの名前がボタンの真上に出ます",
+        text: "一部のブラウザーで、写真の上のバーにあるボタンの名前がずれて表示されていました。正しい位置に戻りました。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "New photos come in while you shoot",
         text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Project. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
       },
