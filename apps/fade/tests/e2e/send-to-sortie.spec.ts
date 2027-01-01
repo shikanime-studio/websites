@@ -2,6 +2,7 @@ import type { BrowserContext, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
+import { FakePlanning } from "@shikanime-studio/foundation/testings/planning";
 import * as fc from "fast-check";
 import { bitmapFile } from "../testings/chart";
 import { enter, openFolder } from "../testings/folder";
@@ -125,6 +126,38 @@ test("the permission is given in a window, and the photos stay open", async ({
   const asked = await asking;
   await expect.poll(() => asked.isClosed(), { timeout: 30_000 }).toBe(true);
   await expect(send(page)).toBeEnabled({ timeout: 30_000 });
+});
+
+test("who is on no sortie plans one there, and sends to it", async ({
+  page,
+  context,
+}) => {
+  test.slow();
+  const { sorties } = await begin(page, context);
+  sorties.sorties = [];
+  const planning = new FakePlanning((sortie) => {
+    sorties.sorties = [sortie];
+  });
+  planning.isAllowed = false;
+  await planning.serve(context);
+  await enter(page, "Export");
+  await sortieButton(page).click();
+  await expect(dialog(page).getByText("You are on no sortie")).toBeVisible();
+  const asking = page.waitForEvent("popup");
+  await dialog(page).getByRole("button", { name: "Connect Sorties" }).click();
+  const asked = await asking;
+  await expect.poll(() => asked.isClosed(), { timeout: 30_000 }).toBe(true);
+  const title = await generated(
+    "The title",
+    fc.stringMatching(/^[A-Z][a-z]{5,9}$/),
+  );
+  await dialog(page).getByLabel("Title").fill(title);
+  await dialog(page).getByRole("button", { name: "Plan the sortie" }).click();
+  await expect(dialog(page).getByRole("radio", { name: title })).toBeChecked();
+  await send(page).click();
+  await expect(told(page)).toBeVisible({ timeout: 60_000 });
+  const [token] = [...planning.planned.keys()];
+  expect([...sorties.sent.values()]).toMatchObject([{ sortie: token }]);
 });
 
 test.describe("on the narrowest phone", () => {

@@ -15,7 +15,10 @@ export function createAuth() {
       schema,
       secret: authSecret,
       site: SITE,
-      accounts: { ...accountsClient, uses: { sorties: SORTIES_SITE } },
+      accounts: {
+        ...accountsClient,
+        uses: { sorties: SORTIES_SITE, "sorties-plan": SORTIES_SITE },
+      },
     }),
   });
 }

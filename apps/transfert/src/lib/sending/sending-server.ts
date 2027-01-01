@@ -1,11 +1,13 @@
+import type { Newsroom } from "@shikanime-studio/accounts-sdk/newsroom";
 import type { Mailer } from "@shikanime-studio/email";
+import type { ProfileType } from "@shikanime-studio/foundation/auth/person";
 import type { Caller, FindCaller } from "@shikanime-studio/sdk/caller";
 import type { Redacted } from "effect";
 import type { Contents } from "../bucket";
 import type { AllowedPolicy, EmailPolicy } from "../policy";
 import type { Stores } from "../stores";
 import type { OpenedTransfer, SendingRules } from "../transfer-store";
-import type { ProfileType } from "./person";
+import { personOf } from "@shikanime-studio/foundation/auth/person";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { Signature } from "@shikanime-studio/std";
@@ -26,7 +28,6 @@ import { transfers, users } from "../../schema";
 import { emailLink } from "../emails/link-email";
 import { removeTransfers } from "../remove-transfers";
 import { findTransfer, takeTransfer } from "../transfer-store";
-import { personOf } from "./person";
 
 export interface SendingOptions extends Stores, SendingRules {
   /** Which app asks and for whom, from the headers of a request. */
@@ -40,8 +41,8 @@ export interface SendingOptions extends Stores, SendingRules {
   readonly emails: EmailPolicy;
   /** Only this server knows it. */
   readonly secret: Redacted.Redacted;
-  /** What sends emails, or nothing while there is no service for it. */
-  readonly mailer: Layer.Layer<Mailer.Mailer> | Layer.Layer<never>;
+  /** What sends emails and news, or nothing while there is no service for it. */
+  readonly reaching: Layer.Layer<Mailer.Mailer | Newsroom> | Layer.Layer<never>;
   /** The same bytes, which fail when they are not `size` of them. */
   readonly sized: (
     body: ReadableStream<Uint8Array>,
@@ -112,7 +113,7 @@ const Handlers = SendingRpcs.toLayer({
     }),
   email: ({ id, addresses, language }) =>
     Effect.gen(function* () {
-      const { db, site, mailer, emails } = yield* SendingServer;
+      const { db, site, reaching, emails } = yield* SendingServer;
       const sender = yield* Sender;
       const link = yield* Effect.promise(() => findTransfer(db, id));
       const [person] = yield* Effect.promise(() =>
@@ -130,7 +131,7 @@ const Handlers = SendingRpcs.toLayer({
         { site, sender: from, link, language },
         addresses,
         emails,
-      ).pipe(Effect.provide(mailer));
+      ).pipe(Effect.provide(reaching));
     }),
   revoke: ({ id }) =>
     Effect.gen(function* () {

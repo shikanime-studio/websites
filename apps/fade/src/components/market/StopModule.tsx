@@ -1,5 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet } from "@effect/atom-react";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useState } from "react";
 import { useChange } from "../../hooks/sharing/useChange";
 import { useWords } from "../../i18n/messages";
@@ -10,6 +11,7 @@ import { NoteDialog } from "./NoteDialog";
 /** Takes a module from everyone, with the reason that they read. */
 export function StopModule({ module, name }: { module: string; name: string }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const stop = useAtomSet(Client.mutation("stopModule"), {
     mode: "promiseExit",
   });
@@ -22,6 +24,7 @@ export function StopModule({ module, name }: { module: string; name: string }) {
         label={label}
         size="sm"
         variant="destructive"
+        {...onlineOnly}
         onClick={() => setIsOpen(true)}
       >
         {t("market.stopShort")}

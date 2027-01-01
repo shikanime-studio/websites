@@ -19,6 +19,7 @@ const SCOPE_WORDS: Readonly<Record<string, MessageKey>> = {
   [assistantScopes.reiya]: "scope.reiya.assistant",
   [assistantScopes.sorties]: "scope.sorties.assistant",
   [assistantScopes.transfert]: "scope.transfert.assistant",
+  [accessScopes["sorties-plan"]]: "scope.sorties.plan",
 };
 
 /** The words for an OAuth scope, or none for one that only its app knows. */

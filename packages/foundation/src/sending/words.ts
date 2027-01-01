@@ -12,14 +12,14 @@ export const {
   wordIn: sendingWordIn,
 } = defineCatalogs({
   en: {
-    "emails.to": "Email it to",
-    "emails.address": "Email address",
+    "emails.to": "Send it to",
+    "emails.address": "Handle or email address",
     "emails.add": "Add",
-    "emails.added": "Gets the email",
+    "emails.added": "Gets the link",
     "emails.remove": "Remove {address}",
-    "emails.wrong": "{address} is not an email address.",
-    "emails.tooMany": "A link goes to up to {count} addresses at a time.",
-    "emails.list": "Emails",
+    "emails.wrong": "{address} is no email address or @handle.",
+    "emails.tooMany": "A link goes to up to {count} people at a time.",
+    "emails.list": "Sent to",
     "emails.again": "Try again",
     "emails.otherWay":
       "The link works all the same: copy it and send it another way.",
@@ -28,11 +28,17 @@ export const {
     "emails.outcome.refused":
       "Not sent: this address takes no email from us. Check how it is written.",
     "emails.outcome.tooMany":
-      "Not sent: you reached the emails of a day. Try again tomorrow.",
+      "Not sent: you reached what a day allows. Try again tomorrow.",
     "emails.outcome.unreachable":
       "Not sent: Transfert can't email this address yet.",
     "emails.outcome.unavailable":
       "Not sent: the email service did not answer. Try again.",
+    "handles.outcome.sent": "Sent to their notifications.",
+    "handles.outcome.nobody": "Not sent: nobody has this handle.",
+    "handles.outcome.refused":
+      "Not sent: they get no notifications from Transfert.",
+    "handles.outcome.unavailable":
+      "Not sent: the studio's accounts did not answer. Try again.",
     "details.title": "Name",
     "details.message": "Message",
     "details.end": "The link ends after",
@@ -80,14 +86,14 @@ export const {
       "Transfert does not answer now. Try again in a while.",
   },
   fr: {
-    "emails.to": "Envoyer par e-mail à",
-    "emails.address": "Adresse e-mail",
+    "emails.to": "Envoyer à",
+    "emails.address": "Identifiant ou adresse e-mail",
     "emails.add": "Ajouter",
-    "emails.added": "Reçoivent l'e-mail",
+    "emails.added": "Reçoivent le lien",
     "emails.remove": "Retirer {address}",
-    "emails.wrong": "{address} n'est pas une adresse e-mail.",
-    "emails.tooMany": "Un lien s'envoie à {count} adresses au plus à la fois.",
-    "emails.list": "E-mails",
+    "emails.wrong": "{address} n'est ni une adresse e-mail ni un @identifiant.",
+    "emails.tooMany": "Un lien s'envoie à {count} personnes au plus à la fois.",
+    "emails.list": "Envoyé à",
     "emails.again": "Réessayer",
     "emails.otherWay":
       "Le lien fonctionne quand même : copiez-le et envoyez-le autrement.",
@@ -96,11 +102,17 @@ export const {
     "emails.outcome.refused":
       "Non envoyé : cette adresse n'accepte pas nos e-mails. Vérifiez son écriture.",
     "emails.outcome.tooMany":
-      "Non envoyé : vous avez atteint le nombre d'e-mails par jour. Réessayez demain.",
+      "Non envoyé : vous avez atteint la limite d'une journée. Réessayez demain.",
     "emails.outcome.unreachable":
       "Non envoyé : Transfert ne peut pas encore écrire à cette adresse.",
     "emails.outcome.unavailable":
       "Non envoyé : le service d'e-mail n'a pas répondu. Réessayez.",
+    "handles.outcome.sent": "Envoyé dans ses notifications.",
+    "handles.outcome.nobody": "Non envoyé : personne n'a cet identifiant.",
+    "handles.outcome.refused":
+      "Non envoyé : cette personne ne reçoit pas de notifications de Transfert.",
+    "handles.outcome.unavailable":
+      "Non envoyé : les comptes du studio n'ont pas répondu. Réessayez.",
     "details.title": "Nom",
     "details.message": "Message",
     "details.end": "Le lien expire après",
@@ -150,14 +162,15 @@ export const {
       "Transfert ne répond pas pour le moment. Réessayez dans un instant.",
   },
   ja: {
-    "emails.to": "メールの宛先",
-    "emails.address": "メールアドレス",
+    "emails.to": "送る相手",
+    "emails.address": "ユーザー名またはメールアドレス",
     "emails.add": "追加",
-    "emails.added": "メールが届く人",
+    "emails.added": "リンクが届く人",
     "emails.remove": "{address} を外す",
-    "emails.wrong": "{address} はメールアドレスではありません。",
-    "emails.tooMany": "一度に送れる宛先は {count} 件までです。",
-    "emails.list": "メール",
+    "emails.wrong":
+      "{address} はメールアドレスでも @ユーザー名でもありません。",
+    "emails.tooMany": "一度に送れる相手は {count} 人までです。",
+    "emails.list": "送信先",
     "emails.again": "もう一度試す",
     "emails.otherWay":
       "リンクはそのまま使えます。コピーして別の方法で送ってください。",
@@ -171,6 +184,12 @@ export const {
       "送信できません：Transfert からはまだこのアドレスにメールを送れません。",
     "emails.outcome.unavailable":
       "送信できません：メールサービスが応答しませんでした。もう一度お試しください。",
+    "handles.outcome.sent": "通知に届きました。",
+    "handles.outcome.nobody": "送信できません：このユーザー名の人はいません。",
+    "handles.outcome.refused":
+      "送信できません：この人は Transfert からの通知を受け取っていません。",
+    "handles.outcome.unavailable":
+      "送信できません：スタジオのアカウントが応答しませんでした。もう一度お試しください。",
     "details.title": "名前",
     "details.message": "メッセージ",
     "details.end": "リンクの期限",

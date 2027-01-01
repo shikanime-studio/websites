@@ -1,10 +1,36 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
 import convention from "../../whats-new/images/convention.webp";
+import planSortie from "../../whats-new/images/plan-sortie.webp";
 import yourSorties from "../../whats-new/images/your-sorties.webp";
 
 /** What changed in Reiya, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Plan a sortie without leaving Reiya",
+        text: "Press Plan a sortie on the page of a convention, and the link to send to your friends is ready there. The days and the place of the convention are filled in.",
+      },
+      fr: {
+        title: "Organisez une sortie sans quitter Reiya",
+        text: "Appuyez sur Planifier une sortie sur la page d'une convention : le lien à envoyer à vos amis est prêt sur place. Les jours et le lieu de la convention sont déjà remplis.",
+      },
+      ja: {
+        title: "Reiya の中でお出かけを計画",
+        text: "イベントのページで「お出かけを計画」を押すと、友だちに送るリンクがその場でできます。日程と場所は入力済みです。",
+      },
+    },
+    picture: {
+      src: planSortie,
+      alt: {
+        en: "A window over the page of a convention, with the title of a new sortie",
+        fr: "Une fenêtre sur la page d'une convention, avec le titre d'une nouvelle sortie",
+        ja: "イベントのページの上に開いた、新しい予定のタイトルを入れるウィンドウ",
+      },
+    },
+  },
   {
     doneOn: "2026-12-30",
     words: {
@@ -27,15 +53,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "See your sorties to a convention",
-        text: "On the page of a convention, press Show my sorties. You see the day, the place and how many are going, and a press opens the sortie.",
+        text: "On the page of a convention, press Connect Sorties. You see the day, the place and how many are going, and a press opens the sortie.",
       },
       fr: {
         title: "Retrouvez vos sorties à une convention",
-        text: "Sur la page d'une convention, appuyez sur Afficher mes sorties. Vous voyez le jour, le lieu et le nombre de personnes, et un appui ouvre la sortie.",
+        text: "Sur la page d'une convention, appuyez sur Connecter Sorties. Vous voyez le jour, le lieu et le nombre de personnes, et un appui ouvre la sortie.",
       },
       ja: {
         title: "イベントに行く予定を確認できます",
-        text: "イベントのページで「予定を表示する」を押すと、日付、場所、参加人数が表示されます。予定を押すと Sorties で開きます。",
+        text: "イベントのページで「Sorties に接続」を押すと、日付、場所、参加人数が表示されます。予定を押すと Sorties で開きます。",
       },
     },
     picture: {
@@ -137,23 +163,6 @@ export const changes: readonly Change[] = [
         en: "The page of a convention, with its days and its place",
         fr: "La page d'une convention, avec ses jours et son lieu",
         ja: "日程と場所がのったイベントのページ",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-28",
-    words: {
-      en: {
-        title: "Go there with friends",
-        text: "Press Plan a sortie on the page of a convention, and Sorties opens with its days and place filled in.",
-      },
-      fr: {
-        title: "Allez-y entre amis",
-        text: "Appuyez sur Planifier une sortie sur la page d'une convention : Sorties s'ouvre avec les jours et le lieu déjà remplis.",
-      },
-      ja: {
-        title: "友だちと一緒に行く",
-        text: "イベントのページから計画すると、日程と場所が入力された状態で Sorties が開きます。",
       },
     },
   },

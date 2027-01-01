@@ -13,6 +13,7 @@ import {
   ProjectNotFound,
 } from "@shikanime-studio/fade-sdk/project";
 import { SharedModuleNotFound } from "@shikanime-studio/fade-sdk/shared-module";
+import { answerCall } from "@shikanime-studio/foundation/testings/calls";
 import {
   CurrentUser,
   SignedIn,
@@ -20,7 +21,6 @@ import {
   Visitor,
 } from "@shikanime-studio/sdk/session";
 import { Effect, Layer } from "effect";
-import { answerCall } from "./calls";
 
 /**
  * The server of Fade, as far as projects and their people go, for stories in

@@ -3,6 +3,7 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtom, useAtomValue } from "@effect/atom-react";
+import { useOnlineField } from "@shikanime-studio/foundation/use-online-only";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
@@ -23,6 +24,7 @@ export function SyncProject({
   readonly isNeeded?: boolean;
 }) {
   const t = useWords();
+  const onlineField = useOnlineField();
   const why = useWhy();
   const [setting, setSync] = useAtom(setSyncAtom);
   const isOn = project.sync === "on";
@@ -31,6 +33,8 @@ export function SyncProject({
       <Switch
         {...(isNeeded && { description: t("box.needed") })}
         isDisabled={isOn && isNeeded}
+        // It can always be turned off.
+        {...(!isOn && onlineField)}
         isLoading={setting.waiting}
         label={t("box.sync")}
         onChange={(value) => setSync(value)}

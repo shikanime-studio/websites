@@ -1,6 +1,7 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
 import { accessWords } from "@shikanime-studio/foundation/access/words";
+import { planningWords } from "@shikanime-studio/foundation/planning/words";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { explainMessages } from "./explain-messages";
 import { makingMessages } from "./making-messages";
@@ -11,6 +12,7 @@ import { watermarkMessages } from "./watermark-messages";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    ...planningWords.en,
     ...accessWords.en,
     ...sendingWords.en,
     ...moduleMessages.en,
@@ -500,7 +502,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.open": "Open the sortie",
     "sortie.noDate": "No date yet",
     "sortie.none": "You are on no sortie yet.",
-    "sortie.plan": "Plan a sortie",
     "sortie.again": "Try again",
     "sortie.notAllowed": "Fade needs your permission to send to your sorties.",
     "sortie.notConnected":
@@ -1271,7 +1272,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.off": "{viewer}: switched off in Settings.",
     assistant: "Assistant",
     ask: "Ask for an edit",
-    "ask.example": "For example: warmer, with softer shadows",
+    "ask.example": "Warmer, softer shadows",
     "ask.send": "Ask",
     "ask.stop": "Stop",
     "ask.close": "Close",
@@ -1294,9 +1295,27 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.steps": "What was changed",
     "ask.step": "{tool}: {sliders}",
     "ask.slider": "{slider} {amount}",
-    "ask.nothing": "Nothing was changed.",
+    "ask.nothing": "No photo was changed.",
     "ask.aboutKey":
-      "What you write and where the sliders are is sent to {company}, for {model}. The photo isn't sent.",
+      "What you write or add, and your edits, go to {company}, for {model}. It asks you before it sees your photos.",
+    "ask.aboutLooking":
+      "What you write or add, your edits, and previews and names of the photos it looks at go to {company}, for {model}.",
+    "ask.addImages": "Add images",
+    "ask.images": "Added images",
+    "ask.cantSee": "This model can't look at images",
+    "ask.notAnImage": "This browser can't open that as an image.",
+    "ask.tooManyImages": "No more than {count} images at a time.",
+    "ask.new": "New chat",
+    "ask.forgotten": "The assistant doesn't know what was said before",
+    "ask.look": "Let {company} see your photos?",
+    "ask.look.why":
+      "Previews and names of the photos it looks at go there. The settings can undo this.",
+    "ask.look.yes": "Allow",
+    "ask.look.no": "Not now",
+    "ask.undone": "Undone",
+    "ask.cantUndo": "A photo was edited since",
+    "ask.notUndone": "This could not be undone.",
+    "ai.look": "{provider} may see your photos",
     "ask.useKey": "Use another model",
     ai: "Assistant",
     "ai.why":
@@ -1381,6 +1400,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Saved # photo.} other {Saved # photos.}} {failed, plural, one {# photo could not be saved.} other {# photos could not be saved.}}",
   },
   fr: {
+    ...planningWords.fr,
     ...accessWords.fr,
     ...sendingWords.fr,
     ...moduleMessages.fr,
@@ -1890,7 +1910,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.open": "Ouvrir la sortie",
     "sortie.noDate": "Pas encore de date",
     "sortie.none": "Vous n'êtes encore dans aucune sortie.",
-    "sortie.plan": "Organiser une sortie",
     "sortie.again": "Réessayer",
     "sortie.notAllowed":
       "Fade a besoin de votre autorisation pour envoyer à vos sorties.",
@@ -2675,7 +2694,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.off": "{viewer} : désactivé dans les Réglages.",
     assistant: "Assistant",
     ask: "Demander une retouche",
-    "ask.example": "Par exemple : plus chaud, avec des ombres plus douces",
+    "ask.example": "Plus chaud, ombres plus douces",
     "ask.send": "Demander",
     "ask.stop": "Arrêter",
     "ask.close": "Fermer",
@@ -2699,9 +2718,28 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.steps": "Ce qui a changé",
     "ask.step": "{tool} : {sliders}",
     "ask.slider": "{slider} {amount}",
-    "ask.nothing": "Rien n'a été changé.",
+    "ask.nothing": "Aucune photo n'a changé.",
     "ask.aboutKey":
-      "Ce que vous écrivez et la position des curseurs sont envoyés à {company}, pour {model}. La photo n'est pas envoyée.",
+      "Ce que vous écrivez ou ajoutez et vos retouches sont envoyés à {company}, pour {model}. Votre accord est demandé avant qu'il voie vos photos.",
+    "ask.aboutLooking":
+      "Ce que vous écrivez ou ajoutez, vos retouches, ainsi que les aperçus et les noms des photos regardées sont envoyés à {company}, pour {model}.",
+    "ask.addImages": "Ajouter des images",
+    "ask.images": "Images ajoutées",
+    "ask.cantSee": "Ce modèle ne peut pas voir d'images",
+    "ask.notAnImage":
+      "Ce navigateur ne peut pas ouvrir ce fichier comme image.",
+    "ask.tooManyImages": "Pas plus de {count} images à la fois.",
+    "ask.new": "Nouvelle discussion",
+    "ask.forgotten": "L'assistant ne sait pas ce qui a été dit avant",
+    "ask.look": "Laisser {company} voir vos photos ?",
+    "ask.look.why":
+      "Les aperçus et les noms des photos regardées y sont envoyés. Les réglages permettent d'annuler cela.",
+    "ask.look.yes": "Autoriser",
+    "ask.look.no": "Pas maintenant",
+    "ask.undone": "Annulé",
+    "ask.cantUndo": "Une photo a été retouchée depuis",
+    "ask.notUndone": "L'annulation a échoué.",
+    "ai.look": "{provider} peut voir vos photos",
     "ask.useKey": "Utiliser un autre modèle",
     ai: "Assistant",
     "ai.why":
@@ -2791,6 +2829,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo enregistrée.} other {# photos enregistrées.}} {failed, plural, one {# photo n'a pas pu être enregistrée.} other {# photos n'ont pas pu être enregistrées.}}",
   },
   ja: {
+    ...planningWords.ja,
     ...accessWords.ja,
     ...sendingWords.ja,
     ...moduleMessages.ja,
@@ -3281,7 +3320,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.open": "予定を開く",
     "sortie.noDate": "日付は未定",
     "sortie.none": "参加している予定はまだありません。",
-    "sortie.plan": "予定を立てる",
     "sortie.again": "もう一度試す",
     "sortie.notAllowed": "予定に送るには、Fade への許可が必要です。",
     "sortie.notConnected":
@@ -4041,7 +4079,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "viewer.off": "「{viewer}」は設定でオフになっています。",
     assistant: "アシスタント",
     ask: "言葉で編集",
-    "ask.example": "例：暖かく、影をやわらかく",
+    "ask.example": "暖かく、影をやわらかく",
     "ask.send": "頼む",
     "ask.stop": "停止",
     "ask.close": "閉じる",
@@ -4064,9 +4102,27 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.steps": "変更した内容",
     "ask.step": "{tool}：{sliders}",
     "ask.slider": "{slider} {amount}",
-    "ask.nothing": "何も変更されませんでした。",
+    "ask.nothing": "写真は変更されていません。",
     "ask.aboutKey":
-      "入力した言葉とスライダーの位置が、{model}のために{company}に送信されます。写真は送信されません。",
+      "入力・追加した内容と編集内容が、{model}のために{company}へ送られます。写真を見る前に確認します。",
+    "ask.aboutLooking":
+      "入力・追加した内容、編集内容、アシスタントが見る写真のプレビューと名前が、{model}のために{company}へ送られます。",
+    "ask.addImages": "画像を追加",
+    "ask.images": "追加した画像",
+    "ask.cantSee": "このモデルは画像を見ることができません",
+    "ask.notAnImage": "このブラウザでは画像として開けません。",
+    "ask.tooManyImages": "一度に追加できる画像は{count}枚までです。",
+    "ask.new": "新しいチャット",
+    "ask.forgotten": "アシスタントはこれより前の会話を覚えていません",
+    "ask.look": "{company}に写真を見せますか？",
+    "ask.look.why":
+      "見る写真のプレビューと名前が送られます。設定で取り消せます。",
+    "ask.look.yes": "許可",
+    "ask.look.no": "今はしない",
+    "ask.undone": "元に戻しました",
+    "ask.cantUndo": "その後に写真が編集されました",
+    "ask.notUndone": "元に戻せませんでした。",
+    "ai.look": "{provider}が写真を見ることを許可",
     "ask.useKey": "別のモデルを使う",
     ai: "アシスタント",
     "ai.why":

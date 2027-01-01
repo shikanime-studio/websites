@@ -2,6 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useState } from "react";
 import { useChange } from "../../hooks/sharing/useChange";
 import { useWords } from "../../i18n/messages";
@@ -18,6 +19,7 @@ export function ReportModule({
   name: string;
 }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const toast = useToast();
   const user = useStudioUser();
   const report = useAtomSet(Client.mutation("reportModule"), {
@@ -34,6 +36,7 @@ export function ReportModule({
         size="sm"
         variant="ghost"
         {...(!user && { tooltip: t("market.reportSignIn") })}
+        {...onlineOnly}
         onClick={() => setIsOpen(true)}
       />
       <NoteDialog

@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
@@ -12,7 +13,8 @@ import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
 import { buildArw } from "@shikanime-studio/images/testings/arw";
 import { assistantAddress } from "@shikanime-studio/sdk/assistants";
-import { giveModel } from "../testings/browser-model";
+import { answer, ask, bar } from "../testings/ask";
+import { giveModel, takeModel } from "../testings/browser-model";
 import { button, listedPhoto } from "../testings/controls";
 import { FakeDrive } from "../testings/drive";
 import {
@@ -22,16 +24,19 @@ import {
   enterLibrary,
   fixture,
   leavePlugins,
+  openAsk,
   openFolder,
   openPlugins,
   openSettings,
   press,
   search,
   select,
+  settled,
   slider,
   tick,
   withChosen,
 } from "../testings/folder";
+import { playSignIn, signedIn } from "../testings/provider";
 import { slowDown } from "../testings/slow-drawing";
 import { FakeSorties } from "../testings/sorties";
 import { FakeStudio } from "../testings/studio";
@@ -270,6 +275,42 @@ const shadowInk = readFileSync(
   .replace("const light = std.mix", "const paper = std.mix")
   .replace("std.mix(dark, light,", "std.mix(dark, paper,");
 
+test("a chat about a photo", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1200, height: 750 });
+  await takeModel(context);
+  const said = "It has the light and the warmth of your image now.";
+  await playSignIn(context, "OpenRouter", {
+    ...{ key: `sk-or-v1-${"0".repeat(64)}`, code: "a".repeat(32) },
+    ...{ models: ["Some model"], takes: ["text", "image"] },
+    answers: [
+      { calls: [{ tool: "adjust_light", input: { exposure: 0.5 } }], say: "" },
+      {
+        calls: [{ tool: "adjust_color", input: { temperature: 0.45 } }],
+        say: "",
+      },
+      { calls: [], say: said },
+    ],
+  });
+  await page.goto("/settings?section=ai");
+  await signedIn(page, "OpenRouter");
+  await choose(page, "Model", "Some model");
+  const photo = fixture("_DSC0385.JPG");
+  await openFolder(page, [photo]);
+  await settled(page, photo.name);
+  await openAsk(page);
+  await bar(page)
+    .locator("input")
+    .setInputFiles({
+      ...{ name: "other.jpg", mimeType: "image/jpeg" },
+      buffer: Buffer.from(fixture("_DSC0455.JPG").bytes),
+    });
+  await ask(page, "Make it look like this one");
+  await expect(answer(page)).toContainText(said);
+  await settled(page, photo.name);
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "ask-chat");
+});
+
 test("an effect that is changed by asking", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 750 });
   await giveModel(page, {
@@ -478,4 +519,18 @@ test("a button that says that it worked", async ({ page }) => {
   await button(page, "Paste edits on 3 photos").click();
   await expect(page.getByText("Done", { exact: true })).toBeVisible();
   await shoot(News, page, "pressed");
+});
+
+test("what is greyed without a connection", async ({ page, context }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await enter(page, "Export");
+  await expect(button(page, "A sortie")).toBeEnabled();
+  await context.setOffline(true);
+  await expect(button(page, "A sortie")).toBeDisabled();
+  await page.getByRole("button", { name: /^Needs attention/ }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Needs attention" }),
+  ).toContainText("What is greyed needs a connection.");
+  await shoot(News, page, "offline");
 });

@@ -1,6 +1,7 @@
 import type { ButtonProps } from "@astryxdesign/core/Button";
 import { useAtomValue } from "@effect/atom-react";
 import { StudioLeavingButton } from "@shikanime-studio/design";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { OwnKey } from "@shikanime-studio/harness";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
@@ -21,6 +22,7 @@ export function SignInButton({
   variant: NonNullable<ButtonProps["variant"]>;
 }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const address = useAtomValue(signInAddressAtom(provider));
   const href = AsyncResult.isSuccess(address) ? address.value : undefined;
   return (
@@ -34,6 +36,7 @@ export function SignInButton({
             },
           })}
       label={t("ask.signIn", { provider: OwnKey.providers[provider].name })}
+      {...onlineOnly}
       size="sm"
       target="_blank"
       variant={variant}

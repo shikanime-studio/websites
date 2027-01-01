@@ -25,6 +25,8 @@ export const usualLeaving: Wait = "1.5 seconds";
 export const usualPointing: Wait = "2.4 seconds";
 /** For what a page asks its own server about Boites. */
 export const usualBoites: Wait = "20 seconds";
+/** For what a page asks its own server about a sortie to plan. */
+export const usualPlanning: Wait = "20 seconds";
 /** So long before its end a pass is renewed, for a request that begins now. */
 export const usualMargin: Wait = "30 seconds";
 

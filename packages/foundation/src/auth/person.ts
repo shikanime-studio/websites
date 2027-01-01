@@ -1,9 +1,10 @@
-import type { Stores } from "../stores";
+import type { Database } from "@shikanime-studio/platform";
+import type { Caller } from "@shikanime-studio/sdk/caller";
 import { and, eq } from "drizzle-orm";
-import { Schema as S } from "effect";
-import { accounts, users } from "../../schema";
+import { Option, Schema as S } from "effect";
+import { accounts, users } from "./tables";
 
-type Db = Stores["db"];
+type Db = Database.Db;
 
 /** What Accounts says of someone to an app that they allowed. */
 export const Profile = S.Struct({
@@ -14,6 +15,19 @@ export const Profile = S.Struct({
   picture: S.optional(S.NullOr(S.String)),
 });
 export type ProfileType = (typeof Profile)["Type"];
+
+const readProfile = S.decodeUnknownOption(Profile);
+
+/** Asks Accounts who someone is, with the token that the other app showed. */
+export const profilesIn =
+  (accountsSite: string) =>
+  async ({ token }: Caller): Promise<ProfileType | null> => {
+    const answer = await fetch(`${accountsSite}/api/auth/oauth2/userinfo`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    if (!answer.ok) return null;
+    return Option.getOrNull(readProfile(await answer.json()));
+  };
 
 async function knownAs(db: Db, subject: string): Promise<string | null> {
   const [account] = await db
@@ -28,7 +42,7 @@ async function knownAs(db: Db, subject: string): Promise<string | null> {
 
 /**
  * Who `subject` of Accounts is here. Someone who never came gets the account
- * that signing in would have made, so they find their files when they do.
+ * that signing in would have made, so they find what is theirs when they do.
  * `null` when Accounts does not say who it is, or never checked their address.
  */
 export async function personOf(

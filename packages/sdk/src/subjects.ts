@@ -50,7 +50,8 @@ export const readSubject = (value: unknown): Subject | null =>
     onSome: ([app, , key]) => ({ app, key }),
   });
 
-const Timezone = Schema.String.check(
+/** A name that a calendar understands: "Europe/Paris". */
+export const Timezone = Schema.String.check(
   Schema.makeFilter(
     (text) =>
       Option.isSome(DateTime.zoneMakeNamed(text)) || "Expected a time zone",

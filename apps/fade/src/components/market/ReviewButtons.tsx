@@ -1,6 +1,7 @@
 import type { WaitingVersion } from "@shikanime-studio/fade-sdk/shared-module";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet } from "@effect/atom-react";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useState } from "react";
 import { useChange } from "../../hooks/sharing/useChange";
 import { useWords } from "../../i18n/messages";
@@ -33,6 +34,7 @@ function useReview({ module, number }: WaitingVersion) {
 /** Lets everyone have the version that is on screen, or sends it back. */
 export function ReviewButtons({ version }: { version: WaitingVersion }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const { accept, sendBack, isChanging } = useReview(version);
   const [isWriting, setIsWriting] = useState(false);
   const { name } = version.words;
@@ -43,6 +45,7 @@ export function ReviewButtons({ version }: { version: WaitingVersion }) {
         isLoading={isChanging}
         label={t("market.accept", { name })}
         variant="primary"
+        {...onlineOnly}
         onClick={() => void accept()}
       >
         {t("market.acceptShort")}
@@ -51,6 +54,7 @@ export function ReviewButtons({ version }: { version: WaitingVersion }) {
         isDisabled={isChanging}
         label={back}
         variant="secondary"
+        {...onlineOnly}
         onClick={() => setIsWriting(true)}
       >
         {t("market.sendBackShort")}

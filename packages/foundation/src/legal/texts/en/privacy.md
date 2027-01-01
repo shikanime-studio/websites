@@ -30,7 +30,10 @@ For each device that you are signed in on, we keep its IP address, its browser
 and the time. You see them in Accounts, where you can sign the others out.
 
 If you choose a handle, Accounts keeps it, and it is public: it is in the
-addresses of your pages. The studio's apps can look up whose it is.
+addresses of your pages. The studio's apps can look up whose it is. Anyone who
+knows it can send you files with [Transfert](#transfert), which you find in your
+notifications, unless you turned Transfert off there. They don't get your email
+address, but they see that someone has the handle.
 
 Accounts also keeps your notifications: which app told you what, when, and
 whether you read it, with the apps that you turned off. The names of people,
@@ -92,6 +95,9 @@ you added and used, and when, until your account is deleted.
 - The email addresses that you have a link sent to, until the link is gone. Each
   gets your name, your address, the name and the message of the link, and no word
   of the others. Only you see the list.
+- The handles that you have a link sent to, until the link is gone. Accounts puts
+  your name and the name of the link in that person's notifications, not your
+  address. Only you see the list.
 - The password of a link, scrambled so that nobody can read it, us included.
 - What you ask others for with a link, and the message, until its end. Who has the
   link sees them, with your name.
@@ -126,8 +132,10 @@ and people in a photo happens on your device, and recognises nobody.
 
 If you sign in at OpenRouter or Hugging Face and use an AI model there, what it
 needs goes from your browser straight to that company, on your own account and
-under its terms, and never to us. When you ask for an edit, that is your words
-and where the sliders are. When you change an effect, it is your words and the
+under its terms, and never to us. When you ask for an edit, that is your words,
+the images that you add to them, and your edits. Previews and names of your
+photos go there too, but only once you allow it in the chat, and you can take
+that back in the settings. When you change an effect, it is your words and the
 effect. When you fill a part of a photo with AI, it is your words, that part and
 some of the photo around it, sent to OpenRouter when you press the button. We
 have it passed on only to companies that say they keep nothing of it. The access

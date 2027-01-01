@@ -19,7 +19,7 @@ import {
   RequestError,
 } from "@agentclientprotocol/sdk/unstable";
 import { Effect, Schema } from "effect";
-import { Listed, TextPart, ToolAnswer } from "./messages";
+import { Listed, PicturePart, TextPart, ToolAnswer } from "./messages";
 import { makeSession } from "./session";
 
 /**
@@ -28,6 +28,7 @@ import { makeSession } from "./session";
  */
 
 const isSaid = Schema.is(TextPart);
+const isShown = Schema.is(PicturePart);
 const readEnd = Schema.decodeUnknownSync(
   Schema.Struct({
     ...ToolAnswer.fields,
@@ -35,15 +36,23 @@ const readEnd = Schema.decodeUnknownSync(
   }),
 );
 
-/** What the app is told of what Pi does. */
-function updatesOf(event: AgentEvent): ReadonlyArray<SessionUpdate> {
+/** What the app is told of what Pi does, with the message that it is part of. */
+function updatesOf(
+  event: AgentEvent,
+  messageId: string,
+): ReadonlyArray<SessionUpdate> {
   switch (event.type) {
-    case "message_end":
-      return event.message.role === "assistant"
-        ? event.message.content.filter(isSaid).map(({ text }) => ({
-            sessionUpdate: "agent_message_chunk",
-            content: { type: "text", text },
-          }))
+    case "message_update":
+      return event.assistantMessageEvent.type === "text_delta"
+        ? [
+            {
+              ...{ sessionUpdate: "agent_message_chunk", messageId },
+              content: {
+                type: "text",
+                text: event.assistantMessageEvent.delta,
+              },
+            },
+          ]
         : [];
     case "tool_execution_start":
       return [
@@ -62,7 +71,10 @@ function updatesOf(event: AgentEvent): ReadonlyArray<SessionUpdate> {
           status: event.isError ? "failed" : "completed",
           // Pi may have rounded what the model wrote, to fit the schema.
           ...(!event.isError && { rawInput: details }),
-          content: content.map((part) => ({ type: "content", content: part })),
+          // The app has its own pictures: only what was said comes back to it.
+          content: content
+            .filter(isSaid)
+            .map((part) => ({ type: "content", content: part })),
         },
       ];
     }
@@ -109,7 +121,8 @@ const piTool = (
         ),
       ).pipe(
         Effect.map(({ content, isError = false }) => ({
-          ...{ content: [...content], isError, details: input },
+          ...{ content: content.map((part) => ({ ...part })) },
+          ...{ isError, details: input },
         })),
       ),
     ),
@@ -148,10 +161,18 @@ const answerPrompt = Effect.fnUntraced(function* (
   app: AgentContext,
   { sessionId, prompt }: PromptRequest,
 ) {
-  const text = prompt.filter(isSaid).map((part) => part.text);
+  const asked = {
+    text: prompt
+      .filter(isSaid)
+      .map((part) => part.text)
+      .join("\n\n"),
+    pictures: prompt.filter(isShown),
+  };
   const sent: Array<Promise<void>> = [];
-  const stopReason = yield* start(text.join("\n\n"), (event) => {
-    for (const update of updatesOf(event)) {
+  let message = "";
+  const stopReason = yield* start(asked, (event) => {
+    if (event.type === "message_start") message = crypto.randomUUID();
+    for (const update of updatesOf(event, message)) {
       sent.push(
         app.notify(methods.client.session.update, { ...{ sessionId, update } }),
       );

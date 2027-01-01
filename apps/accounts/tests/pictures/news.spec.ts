@@ -13,7 +13,7 @@ const photo = fileURLToPath(
   new URL("../../../fade/tests/e2e/fixtures/_DSC0385.JPG", import.meta.url),
 );
 
-test("who gets a link by email", async ({ browser }) => {
+test("who gets a link", async ({ browser }) => {
   const mika = await person(browser, {
     name: "Mika",
     viewport: { width: 900, height: 680 },
@@ -23,8 +23,8 @@ test("who gets a link by email", async ({ browser }) => {
   await enterApp(mika, "transfert");
   await page.locator("input[type=file]").first().setInputFiles(photo);
   await expect(page.locator("main img")).toBeVisible();
-  const to = page.getByRole("textbox", { name: "Email it to" });
-  for (const one of ["ren@example.com", "sora@example.com"]) {
+  const to = page.getByRole("textbox", { name: "Send it to" });
+  for (const one of ["@ren", "sora@example.com"]) {
     await to.fill(one);
     await to.press("Enter");
   }

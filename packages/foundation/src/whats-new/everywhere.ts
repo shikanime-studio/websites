@@ -5,6 +5,7 @@ import boites from "./images/boites.webp";
 import leaving from "./images/leaving.webp";
 import loading from "./images/loading.webp";
 import look from "./images/look.webp";
+import offline from "./images/offline.webp";
 import pressed from "./images/pressed.webp";
 import reading from "./images/reading.webp";
 import search from "./images/search.webp";
@@ -35,6 +36,31 @@ export const everywhere: readonly Change[] = [
         en: "The settings of Fade, with the address for an assistant",
         fr: "Les réglages de Fade, avec l'adresse pour un assistant",
         ja: "Fade の設定画面。アシスタント用のアドレスが表示されています",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "See what needs a connection",
+        text: "When your connection is gone, the warning sign says so, and only what needs it turns grey. Go on with the rest: nothing you typed is lost, and everything comes back with the connection.",
+      },
+      fr: {
+        title: "Voyez ce qui a besoin d'une connexion",
+        text: "Quand la connexion est coupée, le signe d'avertissement l'indique, et seul ce qui en a besoin devient gris. Continuez avec le reste : rien de ce que vous avez écrit n'est perdu, et tout revient avec la connexion.",
+      },
+      ja: {
+        title: "接続が必要なものがわかります",
+        text: "接続が切れると警告マークでお知らせし、接続が必要なものだけがグレーになります。ほかの操作はそのまま続けられます。入力した内容は消えず、接続が戻るとすべて元どおりになります。",
+      },
+    },
+    picture: {
+      src: offline,
+      alt: {
+        en: "The warning sign says that there is no connection, and the two keys that send photos away are grey",
+        fr: "Le signe d'avertissement indique qu'il n'y a pas de connexion, et les deux boutons qui envoient des photos sont gris",
+        ja: "警告マークに接続がないと表示され、写真を送る 2 つのボタンがグレーになっています",
       },
     },
   },

@@ -36,7 +36,7 @@ learned something.
 | Keep projects and edits     | IndexedDB                                 | nothing is there on the next visit          |
 | Choose where an export goes | `showSaveFilePicker`                      | exports go to the downloads                 |
 | Export as WebP              | `convertToBlob` and `toBlob`              | JPEG and PNG are left                       |
-| Ask for an edit in words    | `LanguageModel`, the model of the browser | it takes a key of one's own                 |
+| Ask for an edit in words    | `LanguageModel`, the model of the browser | it takes an account at a provider           |
 
 - In Firefox, WebGPU is only there on Windows and on Macs with Apple silicon.
 - Any browser can have WebGPU and refuse a graphics card that it doesn't know.

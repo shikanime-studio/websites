@@ -1,3 +1,4 @@
+import type { Doing } from "../../hooks/projects/useProjectMenu";
 import type { ProjectEntry } from "../../lib/projects/project-entries";
 import type { Standing } from "./DeleteProject";
 import { Badge } from "@astryxdesign/core/Badge";
@@ -8,6 +9,7 @@ import {
 } from "@shikanime-studio/design";
 import { useEffect, useId, useRef, useState } from "react";
 import { useOpenProject } from "../../hooks/projects/useOpenProject";
+import { useProjectMenu } from "../../hooks/projects/useProjectMenu";
 import { useRenameProject } from "../../hooks/projects/useRenameProject";
 import { useWords } from "../../i18n/messages";
 import { ProjectAttribute } from "../../lib/pointing/marks";
@@ -29,25 +31,6 @@ interface ProjectCardProps {
   takesFocus: boolean;
 }
 
-type Doing = "rename" | "delete";
-
-/** What can be done with a project. Its name is for its owner to choose. */
-function useChanges(standing: Standing, onDo: (what: Doing) => void) {
-  const t = useWords();
-  const isGuest = standing === "guest";
-  return [
-    {
-      isDisabled: isGuest,
-      label: t("project.rename"),
-      onClick: () => onDo("rename"),
-    },
-    {
-      label: t(isGuest ? "sharing.leave" : "project.delete"),
-      onClick: () => onDo("delete"),
-    },
-  ];
-}
-
 /** One project: its photos, its name, and what can be done with it. */
 export function ProjectCard({ project, takesFocus }: ProjectCardProps) {
   const t = useWords();
@@ -55,7 +38,7 @@ export function ProjectCard({ project, takesFocus }: ProjectCardProps) {
   const standing = standingOf(project);
   const opening = useOpenProject(project);
   const [doing, setDoing] = useState<Doing | null>(null);
-  const items = useChanges(standing, setDoing);
+  const items = useProjectMenu(project, standing, setDoing);
   const open = {
     label: t("project.openMade"),
     onClick: () => void opening.open(),

@@ -215,6 +215,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "See your sorties about what this app shows, such as a convention",
     "scope.sorties.files.send":
       "See which sorties you are on, and send files to everyone on them",
+    "scope.sorties.plan": "Plan sorties in your name",
     "scope.boites.files": "Keep your files, and open them",
     "scope.accounts.assistant": "Use Accounts as you, while you have it open",
     "scope.boites.assistant": "Use Boites as you, while you have it open",
@@ -447,6 +448,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Voir vos sorties liées à ce que montre cette app, comme une convention",
     "scope.sorties.files.send":
       "Voir à quelles sorties vous participez, et envoyer des fichiers à leurs participants",
+    "scope.sorties.plan": "Organiser des sorties en votre nom",
     "scope.boites.files": "Conserver vos fichiers et les ouvrir",
     "scope.accounts.assistant":
       "Utiliser Accounts en votre nom, tant que vous l'avez ouvert",
@@ -679,6 +681,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "このアプリのイベントなどについての、あなたの予定を見る",
     "scope.sorties.files.send":
       "あなたが参加する予定を見て、参加者全員にファイルを送る",
+    "scope.sorties.plan": "あなたの名前で予定を立てる",
     "scope.boites.files": "あなたのファイルを保管し、開く",
     "scope.accounts.assistant": "Accounts を開いているあいだ、あなたとして使う",
     "scope.boites.assistant": "Boites を開いているあいだ、あなたとして使う",

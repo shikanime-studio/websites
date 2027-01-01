@@ -11,6 +11,7 @@ import { useChange } from "../../hooks/sharing/useChange";
 import { useWords } from "../../i18n/messages";
 import { Market } from "../../lib/market/market-atoms";
 import { Client } from "../../rpc/client";
+import { Needing } from "../attention/Needing";
 
 interface SendButtonProps {
   id: string;
@@ -62,13 +63,18 @@ export function SendButton({
   const { onSend, isChanging } = useSending();
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button
-        isDisabled={!isSignedIn || version === null}
-        isLoading={isChanging}
-        label={t(audience === "link" ? "market.shareNow" : "market.send")}
-        variant="primary"
-        onClick={() => version && void onSend(version)}
-      />
+      <Needing of="connection">
+        {(off) => (
+          <Button
+            isDisabled={!isSignedIn || version === null}
+            {...off}
+            isLoading={isChanging}
+            label={t(audience === "link" ? "market.shareNow" : "market.send")}
+            variant="primary"
+            onClick={() => version && void onSend(version)}
+          />
+        )}
+      </Needing>
       {children}
       {!isSignedIn && (
         <>

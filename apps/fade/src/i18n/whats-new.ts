@@ -22,6 +22,7 @@ import several from "../../guide/images/several.webp";
 import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
 import watermark from "../../guide/images/watermark.webp";
+import askChat from "../../whats-new/images/ask-chat.webp";
 import boites from "../../whats-new/images/boites.webp";
 import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
 import drawing from "../../whats-new/images/drawing.webp";
@@ -39,6 +40,48 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Talk with the assistant about your photos",
+        text: "Ask is a chat now. Add images to show what you mean, and go on from what was said, also with another photo. With an account at OpenRouter or Hugging Face, the assistant can edit a part of a photo or several photos, and look at them if you allow it. Undo takes back each answer.",
+      },
+      fr: {
+        title: "Discutez de vos photos avec l'assistant",
+        text: "Demander est maintenant une discussion. Ajoutez des images pour montrer ce que vous voulez, et continuez à partir de ce qui a été dit, même avec une autre photo. Avec un compte chez OpenRouter ou Hugging Face, l'assistant peut retoucher une partie d'une photo ou plusieurs photos, et les regarder si vous l'autorisez. Chaque réponse peut être annulée.",
+      },
+      ja: {
+        title: "写真についてアシスタントと話す",
+        text: "アシスタントへの依頼がチャットになりました。画像を追加してイメージを伝えたり、別の写真に移っても話の続きをしたりできます。OpenRouter または Hugging Face のアカウントがあれば、写真の一部や複数の写真を編集でき、許可すれば写真を見ることもできます。回答ごとに元に戻せます。",
+      },
+    },
+    picture: {
+      src: askChat,
+      alt: {
+        en: "The chat with an image, what the assistant did and said, and Undo",
+        fr: "La discussion avec une image, ce que l'assistant a fait et dit, et Annuler",
+        ja: "画像付きのチャットと、アシスタントが行った編集と返事、元に戻すボタン",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Plan a sortie while you export",
+        text: "On no sortie yet? Press Export, then A sortie, and give one a title there. Your photos can go to it at once.",
+      },
+      fr: {
+        title: "Organisez une sortie pendant l'export",
+        text: "Pas encore de sortie ? Appuyez sur Exporter, puis sur Une sortie, et donnez-lui un titre sur place. Vos photos peuvent y partir aussitôt.",
+      },
+      ja: {
+        title: "書き出しながら予定を立てる",
+        text: "参加している予定がなくても、書き出しの画面で予定を選ぶときにタイトルを入れるだけで作れます。写真もすぐに送れます。",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

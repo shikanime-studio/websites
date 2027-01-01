@@ -37,6 +37,26 @@ come from `seeds/conventions.sql`.
 | `VITE_SITE`              | build, optional      | the address of the site                   |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts                   |
 
+## Change what Reiya may do
+
+The client `reiya` in Accounts sees sorties and plans them. To change it, run
+this in `apps/accounts`, which replaces its redirects and permissions. Without
+`--local` it changes the live database. Leave out `--out`, so that Reiya keeps
+its secret:
+
+```sh
+live=https://reiya.shikanime.studio/api/auth/callback
+local=http://localhost:3103/api/auth/callback
+node scripts/register-client.mjs --id reiya --name Reiya \
+  --redirect $live/accounts \
+  --redirect $live/accounts-sorties \
+  --redirect $live/accounts-sorties-plan \
+  --redirect $local/accounts \
+  --redirect $local/accounts-sorties \
+  --redirect $local/accounts-sorties-plan \
+  --uses sorties --uses sorties-plan
+```
+
 ## Change a limit
 
 How much of a source is read each hour, how many characters a page shows: each
@@ -95,6 +115,7 @@ of their reader. What it holds is in `packages/sdk/src/subjects.ts`. See
 | `src/lib/conventions.ts`           | checks what a convention's row holds                      |
 | `src/lib/subject-card.ts` | the card that other apps show of a convention |
 | `src/lib/sorties.ts` | asks Sorties for someone's sorties to a convention |
+| `src/components/convention/PlanWindow.tsx` | plans a sortie over a convention |
 | `src/rpc/subjects.ts` | answers the other apps |
 | `src/lib/price.ts`                 | reads a price, and writes it in a language                |
 | `src/hooks/useCardResult.ts`       | says once that a list could not be loaded                 |

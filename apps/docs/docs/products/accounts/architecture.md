@@ -104,6 +104,7 @@ named after the app and what it lets others do.
 | `accounts.people.find` | find people who agreed to it by name, to invite them | Sorties       |
 | `sorties.about.read` | see the sorties of a person that are about a thing of that app | Reiya |
 | `sorties.files.send` | see which sorties a person is on, and send files to everyone on one | Fade |
+| `sorties.plan` | plan a sortie that is theirs | Fade, Reiya |
 
 - It is asked apart from signing in, when someone first needs it.
 - The token names the one app it is for, and is refused by the others. It lasts
@@ -214,6 +215,10 @@ sequenceDiagram
 - It names people by their Accounts id. Who never let the app use their account
   is left out without a word, so an app learns nothing from it. Letting Sorties
   send files with Transfert counts as using Transfert too.
+- What one person sends another goes by `tellHolder`, with a handle in place of
+  an id. It reaches who has the handle even if they never used the app, unless they
+  muted it, and answers `told`, `muted` or `nobody`. The app does not learn who
+  that is.
 - News has a key, such as `status/12`. Told again, it takes the place of the
   last and is new again, or is left out, as the app says.
 - The answer to what someone did never waits for this, and never fails with it.

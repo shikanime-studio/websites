@@ -162,7 +162,8 @@ fails is counted, and the others go on.
 2. Press **Export**, then **A Transfert link**. The first time, press **Connect
    Transfert**, and allow Fade to send for you.
 3. Change the name, or add a message, a password or an end if you want to.
-4. Write addresses to email it to and press **Send**, or press **Get a link**.
+4. Write handles or email addresses to send it to and press **Send**, or press
+   **Get a link**.
 5. Copy the link, or share it from your phone. Press **Done** to go on where you
    were.
 
@@ -180,6 +181,7 @@ there, and is told once.
 2. Press **Export**, then **A sortie**. The first time, press
    **Connect Sorties**, and allow Fade to send to your sorties.
 3. Choose the sortie. The one nearest to today is chosen already.
+   If you are on none yet, give it a title there and press **Plan the sortie**.
 4. Press **Send**. Closing the window before the end sends nothing.
 
 If Sorties may not use Transfert for you yet, Fade says so. Press **Open the

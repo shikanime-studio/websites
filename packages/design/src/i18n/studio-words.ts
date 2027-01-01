@@ -47,7 +47,9 @@ const en = {
   signOutUnsentBody:
     "Some changes were not sent yet. Signing out erases them from this device.",
   connectionLost: "No connection.",
-  connectionLostHelp: "You see what this device kept.",
+  connectionLostHelp:
+    "You see what this device kept. What is greyed needs a connection.",
+  connectionNone: "No connection",
   attention: "Needs attention",
   account: "Your account",
   language: "Language",
@@ -227,7 +229,9 @@ export const studioWords = {
     signOutUnsentBody:
       "Des modifications n'ont pas encore été envoyées. La déconnexion les efface de cet appareil.",
     connectionLost: "Pas de connexion.",
-    connectionLostHelp: "Vous voyez ce que cet appareil a gardé.",
+    connectionLostHelp:
+      "Vous voyez ce que cet appareil a gardé. Ce qui est grisé a besoin d’une connexion.",
+    connectionNone: "Pas de connexion",
     attention: "À vérifier",
     account: "Votre compte",
     language: "Langue",
@@ -410,7 +414,9 @@ export const studioWords = {
     signOutUnsentBody:
       "まだ送信していない変更があります。ログアウトすると、この端末から消えます。",
     connectionLost: "接続がありません。",
-    connectionLostHelp: "この端末に残っている内容を表示しています。",
+    connectionLostHelp:
+      "この端末に残っている内容を表示しています。グレーの部分には接続が必要です。",
+    connectionNone: "接続なし",
     attention: "確認が必要なこと",
     account: "アカウント",
     language: "言語",

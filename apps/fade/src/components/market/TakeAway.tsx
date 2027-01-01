@@ -1,6 +1,7 @@
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { useAtomSet } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useChange } from "../../hooks/sharing/useChange";
@@ -17,6 +18,7 @@ interface TakeAwayProps {
 /** Offers a module to nobody any more, once its author is sure. */
 export function TakeAway({ module, name, isDisabled }: TakeAwayProps) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const leave = useAtomSet(Client.mutation("leaveMarket"), {
     mode: "promiseExit",
   });
@@ -28,6 +30,7 @@ export function TakeAway({ module, name, isDisabled }: TakeAwayProps) {
       <StudioIconButton
         icon={<Trash2 className="h-4 w-4" />}
         isDisabled={isDisabled}
+        {...onlineOnly}
         label={label}
         size="sm"
         variant="ghost"

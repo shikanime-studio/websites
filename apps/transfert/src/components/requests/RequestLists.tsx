@@ -8,6 +8,7 @@ import { useLanguage } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { copyLabel } from "@shikanime-studio/foundation/sending/words";
 import { useCopy } from "@shikanime-studio/foundation/use-copy";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { FileSize } from "@shikanime-studio/std";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { Check, Link2, Trash2, X } from "lucide-react";
@@ -52,6 +53,7 @@ export function RequestLists() {
 
 function ReceivedItem({ row }: { row: ReceivedRow }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const day = useDay();
   const language = useLanguage();
   const attempt = useAttempt();
@@ -82,6 +84,7 @@ function ReceivedItem({ row }: { row: ReceivedRow }) {
           }}
           size="sm"
           tooltip={t("received.deleteHint")}
+          {...onlineOnly}
           variant="ghost"
         />
       }
@@ -99,6 +102,7 @@ function ReceivedItem({ row }: { row: ReceivedRow }) {
 
 function RequestItem({ request }: { request: MyRequest }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const day = useDay();
   const attempt = useAttempt();
   const refresh = useAtomRefresh(requestsAtom);
@@ -133,6 +137,7 @@ function RequestItem({ request }: { request: MyRequest }) {
             }}
             size="sm"
             tooltip={t("requests.closeHint")}
+            {...onlineOnly}
             variant="ghost"
           />
         </>
