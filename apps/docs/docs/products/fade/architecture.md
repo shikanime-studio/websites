@@ -296,9 +296,10 @@ copying edits and matching colors start from.
 The other ways to look at the photos are in the same tab (`components/judging`),
 and the address says which, as `way=duel`. What an answer does to the marks and
 who comes next is plain data in `lib/judging/rounds.ts`, and an atom writes it.
-Side by side no single photo is on screen, so `data-judging` keeps the keys for
-one photo away. They show the photo as the camera made it, like the grid, and
-load the next ones ahead.
+Stars and marks are the same buttons everywhere (`RateButtons`) with the same
+keys (`useRateHotkeys`). Side by side the round says which photo has the keys,
+so `data-judging` keeps those for the photo on screen away. They show the photo
+as the camera made it, like the grid, and load the next ones ahead.
 
 ## What is open is in the address
 
