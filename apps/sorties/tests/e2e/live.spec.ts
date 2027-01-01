@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import { whenAlive } from "@shikanime-studio/config/when-alive";
+import { standInForMaps } from "@shikanime-studio/foundation/testings/google-maps";
 import * as fc from "fast-check";
-import { standInForMaps } from "../testings/google-maps";
 import {
   dayFromNow,
   lastMinute,

@@ -443,8 +443,16 @@ sequenceDiagram
   last picture that stayed the same and goes on from there, also between the
   edits of one step ("What is remembered" in
   [`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images#what-is-remembered)).
-- On screen, only as many pixels are drawn as the window has. Up close, only the
-  part in view.
+- On screen, only as many pixels are drawn as the photo's place has. Up close,
+  only the part in view.
+- Effects that go by pixels, such as Pixel sort, sharpening and grain, would look
+  stronger there than in the file. So the photo is then drawn at its own size and
+  scaled down ("What a file will show" in
+  [`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images#what-a-file-will-show)).
+  While a slider moves it is drawn the quick way, and right again 150 ms after.
+- The small picture of a photo in the grid is drawn from the same size, so that
+  both look alike. Those of steps, versions and presets go by a photo of at most
+  2048 pixels, which is `finestSmall` in `policy.ts`, as one photo has many.
 - The scopes are counted on the graphics card, for each frame, and only those
   that are shown: in front of a space that is open, or switched on on a phone.
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
@@ -801,6 +809,10 @@ A linear or radial mask can be pulled at over the photo.
 the part that is held, and the places of the photo that the pointer came from and
 is at. It knows nothing of the screen.
 
+- Shapes, spots and the red veil are put away and brought back together, by
+  `areMarksShownAtom` in `src/lib/edits/edits-atoms.ts`. A new area, or the tool
+  for spots, brings them back, since neither can be used unseen. The ring of a
+  brush always shows, as it stands for the pointer.
 - Every move starts again from the mask as it was when it was taken, so nothing
   is lost when the pointer goes beyond a limit and comes back.
 - What is drawn goes through the same framing as the photo. So a shape stays on
@@ -1043,10 +1055,17 @@ Title, description, keywords, author, copyright, date, place, city and country
 are only in the files: Fade keeps no copy. `src/lib/details` reads and writes
 them, and `packages/images/src/codec/details` knows where each of them goes.
 
-- A JPEG has them inside: in EXIF where that has a tag for it, and in XMP. A RAW
-  or any other format, and a JPEG whose notes are damaged, has them in the TIFF
-  beside it. There, an empty one says that there is none, as the photo itself
-  may still have one. What is beside it goes before what is inside.
+- A photo has them inside: in EXIF where that has a tag for it, and in XMP. A
+  RAW, a photo whose notes are damaged, and one larger than
+  `VITE_WRITTEN_BYTES`, has them in the TIFF beside it. There, an empty one says
+  that there is none, as the photo itself may still have one. What is beside it
+  goes before what is inside.
+- `codec/containers` knows where PNG, WebP, TIFF, HEIC, HEIF and AVIF keep notes.
+  In a HEIC, longer notes go to the end of the file and the lists of it, which
+  come before the picture, tell where all is then. In a TIFF, tags that grow go
+  to the end too. The picture is compared before anything is written.
+- Nothing writes into a RAW: not by its type, and not when a DNG or another TIFF
+  with a sensor in it is named `.tif`.
 - Texts are read from XMP before EXIF, as with stars. The date and the place are
   read from EXIF first.
 - `editExif` changes EXIF where it is, and moves only the values that grew. What

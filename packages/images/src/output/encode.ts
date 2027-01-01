@@ -11,6 +11,7 @@ import type { Drawing } from "./drawing";
 import type { ExportFormat, SettledOptions } from "./formats";
 import type { Channels } from "./pixels";
 import { Effect, Stream } from "effect";
+import { webp as webpNotes } from "../codec/containers/webp";
 import {
   DescriptionTagId,
   resolutionTags,
@@ -36,7 +37,6 @@ import { encodeLayers } from "./photoshop";
 import { pickChannels, toBytes, toDepth, toFileBytes } from "./pixels";
 import { encodePng } from "./png";
 import { encodeTiff } from "./tiff";
-import { withWebpNotes } from "./webp-notes";
 
 /** What of the camera's data goes in the file, and what the file adds. */
 export function notesOf(
@@ -252,16 +252,13 @@ const jpeg: Encode = Effect.fnUntraced(function* (drawing, options, taken) {
 
 const webp: Encode = Effect.fnUntraced(function* (drawing, options, taken) {
   const look = lookOf(options, "pq");
-  const { width, height } = drawing;
   const file = yield* Effect.flatMap(
     throughCanvas(drawing, look, drawing, options),
     bytesOf,
   );
-  const picture = { width, height, hasOpacity: taken.hasOpacity };
-  const notes = { exif: exifOf(taken), packet: taken.packet };
+  const notes = { exif: exifOf(taken) ?? undefined, xmp: taken.packet };
   return yield* Effect.try({
-    try: () =>
-      new Blob([withWebpNotes(file, picture, notes)], { type: options.type }),
+    try: () => new Blob([webpNotes.put(file, notes)], { type: options.type }),
     catch: failed,
   });
 });

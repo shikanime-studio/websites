@@ -1,4 +1,4 @@
-import type { Result, Scope } from "effect";
+import type { Cause, Scope } from "effect";
 import type { RpcClientError } from "effect/rpc";
 import type { LensProfile } from "../codec/sensor/lens-profile";
 import type { ImageSource } from "../codec/source";
@@ -23,7 +23,15 @@ import type { DrawingPatience } from "../usual";
 import type { DrawError, DrawnExport, DrawnOptions, GpuInfo } from "./darkroom";
 import type { FieldValues, OpenedCopy } from "./workspace";
 import { BrowserWorker } from "@effect/platform-browser";
-import { Context, Effect, Layer, Schedule, Stream } from "effect";
+import {
+  Context,
+  Effect,
+  Layer,
+  Queue,
+  Result,
+  Schedule,
+  Stream,
+} from "effect";
 import { RpcClient } from "effect/rpc";
 import { addedIn } from "../engine";
 import { EffectTooSlow } from "../errors";
@@ -65,9 +73,10 @@ export interface OpenPhoto {
     options: DrawnExport,
   ) => Effect.Effect<Blob, DrawError | TooManyPixels | WorkerGone>;
   /**
-   * Draw each drawing in turn. When they come faster than frames, only the
-   * newest is drawn, and those before it are skipped. Losing the GPU costs a
-   * moment. A drawing that fails even so does not end the stream: the next one
+   * Draw each drawing in turn. One with `finest` is first drawn without it, and
+   * as asked once no other came for a moment: that is a second frame. When they
+   * come faster than frames, only the newest is drawn, and those before it are
+   * skipped. Losing the GPU costs a moment. A drawing that fails even so does not end the stream: the next one
    * may well be drawn. `onDrawn` is told when one is done with, either way.
    */
   readonly frames: <E, R>(
@@ -135,6 +144,49 @@ type Picked = ImageSource & { readonly file: File };
 type Client = Effect.Success<typeof newClient>;
 const newClient = RpcClient.make(ImageRpcs);
 
+/** The same drawing, without what takes long. */
+const quickOf = ({ overlays, options }: Drawing): Drawing => ({
+  overlays,
+  options: { ...options, quick: true },
+});
+
+interface Goes<F> {
+  readonly quick: (drawing: Drawing) => Effect.Effect<Result.Result<Frame, F>>;
+  readonly refined: (
+    drawing: Drawing,
+  ) => Stream.Stream<Result.Result<Frame, F>>;
+}
+
+/** Draws the newest quickly, and then better, until there is a newer one. */
+const inTwoGoes = <E, R, F>(
+  drawings: Stream.Stream<Drawing, E, R>,
+  { quick, refined }: Goes<F>,
+) =>
+  Effect.gen(function* () {
+    /** What to draw better next, or nothing, which ends the one before. */
+    const rough = yield* Queue.unbounded<Drawing | null, Cause.Done>();
+    const first = Effect.fnUntraced(function* (drawing: Drawing) {
+      yield* Queue.offer(rough, null);
+      const drawn = yield* quick(drawing);
+      if (Result.isSuccess(drawn) && drawn.success.isRough) {
+        yield* Queue.offer(rough, drawing);
+      }
+      return drawn;
+    });
+    return Stream.merge(
+      drawings.pipe(
+        Stream.buffer({ capacity: 1, strategy: "sliding" }),
+        Stream.mapEffect(first),
+        Stream.ensuring(Queue.end(rough)),
+      ),
+      Stream.fromQueue(rough).pipe(
+        Stream.switchMap((drawing) =>
+          drawing ? refined(drawing) : Stream.empty,
+        ),
+      ),
+    );
+  }).pipe(Stream.unwrap);
+
 /** Decodes a photo, and lets it go with the scope. */
 const openPhoto = (client: Client, patience: DrawingPatience) =>
   Effect.fnUntraced(function* (source: Picked) {
@@ -143,26 +195,40 @@ const openPhoto = (client: Client, patience: DrawingPatience) =>
         Effect.ignore(client.unload(loaded)),
       );
     const render = (drawing: Drawing) => client.render({ photo, ...drawing });
+    const inOneGo = (drawing: Drawing) =>
+      inTime(drawing, render(drawing), patience);
+    /** As a file shows it, unless that takes too long. */
+    const atBest = (drawing: Drawing) =>
+      drawing.options.finest === undefined
+        ? inOneGo(drawing)
+        : Effect.catchTag(inOneGo(drawing), "EffectTooSlow", () =>
+            inOneGo(quickOf(drawing)),
+          );
+    /** What is on screen already is good enough where this fails. */
+    const refined = (drawing: Drawing) =>
+      Stream.fromEffect(
+        Effect.delay(inOneGo(drawing), patience.rest).pipe(
+          Effect.map((frame) => Result.succeed(frame)),
+        ),
+      ).pipe(Stream.catchCause(() => Stream.empty));
     return {
       ...{ id: photo, width, height, lens, shortfall },
-      render: (drawing) => inTime(drawing, render(drawing), patience),
+      render: atBest,
       setPeople: (found) => client.people({ photo, found }),
       export: (overlays, options) =>
         client.export({ photo, overlays, options }),
       frames: (drawings, { onDrawn = () => Effect.void } = {}) =>
-        drawings.pipe(
-          Stream.buffer({ capacity: 1, strategy: "sliding" }),
-          Stream.mapEffect((drawing) =>
-            inTime(
-              drawing,
-              render(drawing).pipe(Effect.retry(afterGpuLoss(patience.again))),
+        inTwoGoes(drawings, {
+          refined,
+          quick: (drawing) => {
+            const asked = quickOf(drawing);
+            return inTime(
+              asked,
+              render(asked).pipe(Effect.retry(afterGpuLoss(patience.again))),
               patience,
-            ).pipe(
-              Effect.result,
-              Effect.tap(() => onDrawn(drawing)),
-            ),
-          ),
-        ),
+            ).pipe(Effect.result, Effect.tap(onDrawn(drawing)));
+          },
+        }),
     } satisfies OpenPhoto;
   });
 

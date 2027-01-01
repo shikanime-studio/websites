@@ -177,6 +177,11 @@ finie et vos retouches dans un fichier à côté de chaque photo, si vous
 l'autorisez à modifier le dossier. La personne à qui vous donnez ce fichier peut
 les lire, avec vos notes sur les versions.
 
+Quand vous ouvrez la carte du lieu d'une photo, c'est Google qui l'affiche.
+Quand vous y cherchez un lieu, notre serveur transmet vos mots à Photon. Aucun
+des deux ne reçoit la photo. Voir
+[Qui d'autre les reçoit](#qui-dautre-les-reçoit).
+
 Quand vous êtes connecté, vos propres appareils se trouvent tout seuls. Tant que
 Fade est ouvert avec un projet fait d'un dossier, notre serveur sait quel
 navigateur et quel système a cet appareil. Quand vous l'ouvrez depuis un autre,
@@ -223,7 +228,7 @@ votre appareil. Docs ne garde rien sur vous, à part les signalements
 ci-dessous.
 
 Si vous ajoutez des goodies dans Reiya, tout le monde voit ce que vous y
-écrivez&nbsp;: votre nom d'artiste, vos liens, vos conventions, et vos articles avec
+écrivez : votre nom d'artiste, vos liens, vos conventions, et vos articles avec
 leurs images. Votre navigateur réduit d'abord chaque image, ce qui enlève le lieu
 où elle a été prise. Tout est gardé jusqu'à ce que vous le supprimiez. Quand vous
 signalez un article, nous gardons votre message et qui vous êtes jusqu'à ce que
@@ -313,16 +318,16 @@ l'exige.
   titre du cadre de protection des données UE–États-Unis (Data Privacy
   Framework). Elle achemine aussi nos e-mails&nbsp;: elle traite donc votre
   adresse et leur contenu.
-- **Google** vous connecte, fournit l'agenda et les cartes dans Sorties, et
-  conserve les fichiers de votre drive si vous connectez votre Google Drive.
-  Quand vous regardez une carte, Google reçoit votre adresse IP et le lieu
-  affiché. Il est certifié au titre du même cadre.
+- **Google** vous connecte, fournit l'agenda dans Sorties et les cartes dans
+  Sorties et Fade, et conserve les fichiers de votre drive si vous connectez
+  votre Google Drive. Quand vous regardez une carte, Google reçoit votre adresse
+  IP et le lieu affiché. Il est certifié au titre du même cadre.
 - **L'éditeur de votre navigateur** (Google, Mozilla, Apple ou Microsoft)
   achemine les notifications vers votre appareil, si vous les y avez activées. Il
   ne peut pas les lire, mais il sait qu'un message a été envoyé.
 - **Photon**, un service de l'entreprise allemande komoot, trouve des lieux dans
-  Sorties par leur nom ou sur la carte. Il reçoit ce que vous cherchez, mais pas
-  votre adresse IP.
+  Sorties et Fade par leur nom, et aussi sur la carte dans Sorties. Il reçoit
+  ce que vous cherchez, mais pas votre adresse IP.
 - **placehold.co** fournit à Reiya certaines de ses images, et reçoit votre
   adresse IP.
 - **Mixpanel** ne reçoit plus rien de nous. Il peut encore avoir ce qu'il a

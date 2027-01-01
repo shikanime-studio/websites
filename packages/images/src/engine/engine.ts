@@ -3,12 +3,15 @@ import type { DrawFailed } from "../errors";
 import type { PictureLimits } from "../usual";
 import type { AddedEffect } from "./added/added-effect";
 import type { KeptDrawing } from "./file-drawing";
+import type { FinePlan } from "./fine";
+import type { Checked } from "./gpu-work";
 import type { Graph } from "./graph/graph";
 import type { DrawnLayer } from "./graph/layers";
 import type { RenderPlugin } from "./plugin";
 import type {
   DeliverOptions,
   DrawnWith,
+  Frame,
   LoadedPhoto,
   RenderEngine,
   RenderOptions,
@@ -20,7 +23,12 @@ import { usualPictures } from "../usual";
 import { addedIn } from "./added/added-effect";
 import { tryEffect } from "./added/trial";
 import { createFileDrawing } from "./file-drawing";
-import { createFrameDrawing } from "./frame-drawing";
+import { finePlanOf } from "./fine";
+import {
+  createFineDrawing,
+  createFrameDrawing,
+  createShowing,
+} from "./frame-drawing";
 import {
   createChecked,
   createHeld,
@@ -59,20 +67,24 @@ function buildEngine(
 ) {
   const root = tgpu.initFromDevice({ device });
   const stages = createStages(root, installed, pictures);
+  const showing = createShowing(root);
+  const fine = createFineDrawing(root, stages, showing, pictures);
   const { pool, memory } = stages;
   /** Gives back what is only kept to be faster, if there is any. */
   const makeRoom = () => {
     pool.clear();
+    fine.clear();
     return memory.forget();
   };
   return {
-    ...{ device, makeRoom },
+    ...{ device, makeRoom, fine },
+    bandPixels: pictures.bandPixels,
     largestSide: device.limits.maxTextureDimension2D,
     choose: createChooser(installed),
     finished: createFinished(device),
     // With the photo goes all that was drawn of it.
     upload: createUpload(root, memory.forget),
-    drawFrame: createFrameDrawing(root, stages),
+    drawFrame: createFrameDrawing(stages, showing),
     drawForFile: createFileDrawing(root, stages),
     tryEffect: (effect: AddedEffect) => tryEffect(root, effect),
     destroy: () => {
@@ -93,15 +105,47 @@ const othersDone = async (
   if (addedIn(graph, added).length > 0) await finished();
 };
 
+const closeFrame = ({ bitmap }: Frame) => bitmap.close();
+
+/** In bands, with time for other drawings between them. */
+const drawFine = Effect.fnUntraced(function* (
+  { fine, finished }: Engine,
+  checked: Checked,
+  plan: FinePlan,
+  options: RenderOptions,
+) {
+  const held = createHeld(checked);
+  const { target } = yield* held(() => fine.begin(plan));
+  yield* Effect.addFinalizer(() => Effect.sync(fine.clear));
+  for (const band of plan.bands) {
+    yield* checked(
+      () => fine.drawBand(target, plan, band),
+      () => {},
+    );
+    yield* Effect.tryPromise({ try: finished, catch: drawFailed });
+  }
+  return yield* checked(() => fine.show(target, plan, options), closeFrame);
+}, Effect.scoped);
+
 const render =
-  (engine: Engine) =>
-  async (photo: LoadedPhoto, asked: Graph, options: RenderOptions) => {
-    const chosen = engine.choose(asked, options);
-    const plan = planOf(photo, chosen, options, engine.largestSide);
-    const frame = await engine.drawFrame(plan, options);
-    await othersDone(engine, chosen.graph, options);
-    return frame;
-  };
+  (engine: Engine, checked: Checked): RenderEngine["render"] =>
+  (photo, asked, options) =>
+    Effect.suspend(() => {
+      const { largestSide, bandPixels } = engine;
+      const chosen = engine.choose(asked, options);
+      const plan = planOf(photo, chosen, options, largestSide);
+      const limits = { ...options, largestSide, bandPixels };
+      const fine = finePlanOf(photo, chosen, plan, limits);
+      const plain = checked(async () => {
+        const frame = await engine.drawFrame(plan, options);
+        await othersDone(engine, chosen.graph, options);
+        return { ...frame, isRough: fine !== null };
+      }, closeFrame);
+      if (!fine || options.quick) return plain;
+      return drawFine(engine, checked, fine, options).pipe(
+        Effect.catchTag("OutOfGpuMemory", () => plain),
+      );
+    });
 
 const drawKept =
   (engine: Engine) =>
@@ -196,17 +240,12 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
   );
   const checked = createChecked(device, engine.makeRoom);
   const held = createHeld(checked);
-  const drawFrame = render(engine);
   return {
     largestSide: engine.largestSide,
     layers: layers(engine),
     load: (source) => held(() => engine.upload(source)),
     ...delivering(engine, held),
-    render: (photo, graph, options) =>
-      checked(
-        () => drawFrame(photo, graph, options),
-        ({ bitmap }) => bitmap.close(),
-      ),
+    render: render(engine, checked),
     tryEffect: trying(engine),
   };
 });

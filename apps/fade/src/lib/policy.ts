@@ -32,6 +32,8 @@ const restPolicy = Config.all({
   step: Settings.span("VITE_STEP_REST", "200 millis"),
   /** Most drawings are done by then, and a sign for each would flicker. */
   drawing: Settings.span("VITE_DRAWING_REST", "200 millis"),
+  /** A panel that is pulled at changes the size of the photo all the time. */
+  room: Settings.span("VITE_ROOM_REST", "150 millis"),
   /** How long a finger stays before it means more than a tap. */
   finger: Settings.span("VITE_FINGER_REST", "450 millis"),
   /** The search gives the focus back as it closes. What it found comes after. */
@@ -100,16 +102,26 @@ const withinPolicy = Config.all({
 
 /** The longest side of pictures that Fade makes of a photo, in pixels. */
 const edgePolicy = Config.all({
-  /** A square of 80 pixels, or a third of a phone, on dense screens too. */
-  thumbnail: Settings.size("VITE_THUMBNAIL_EDGE", 240),
+  /**
+   * Of the page, and as many more as the screen has for each: a square in the
+   * grid of photos, which a photo fills with its short side.
+   */
+  thumbnail: Settings.size("VITE_THUMBNAIL_EDGE", 330),
+  /**
+   * How large effects are drawn that go by pixels, before they are made as small
+   * as they show. Never larger than the photo is, so this is as in a file.
+   */
+  finest: Settings.size("VITE_FINEST_EDGE", 16_384),
+  /** The same for the many small pictures of one photo, after each edit. */
+  finestSmall: Settings.size("VITE_FINEST_SMALL_EDGE", 2048),
   /** The photo on screen where it can't be drawn. */
   plain: Settings.size("VITE_PLAIN_EDGE", 2048),
   /** As large as a screen shows it, where a whole photo would be too much. */
   small: Settings.size("VITE_SMALL_EDGE", 1024),
   /** What a step does. Small enough to be drawn in between frames. */
-  step: Settings.size("VITE_STEP_EDGE", 160),
-  /** A third of a phone, on dense screens too. */
-  preset: Settings.size("VITE_PRESET_EDGE", 400),
+  step: Settings.size("VITE_STEP_EDGE", 216),
+  /** A third of a phone, in pixels of the page like a thumbnail. */
+  preset: Settings.size("VITE_PRESET_EDGE", 210),
   /** Photos in a row, before and after what is planned. */
   planned: Settings.size("VITE_PLANNED_EDGE", 480),
   /** As wide as a card, or the page of a module, has room for. */
@@ -150,6 +162,11 @@ const effortPolicy = Config.all({
   opened: Settings.size("VITE_OPENED_TOGETHER", 16),
   /** Photos looked at once for stars, each with the files beside it. */
   rated: Settings.size("VITE_RATED_TOGETHER", 8),
+  /**
+   * Bytes of a photo that is changed in its place: it is in memory a few times
+   * over then. What is said of a larger one goes beside it.
+   */
+  written: Settings.size("VITE_WRITTEN_BYTES", 192 * 1024 * 1024),
   /** How often a change is made again that another device overtook. */
   overtaken: Settings.amount("VITE_OVERTAKEN_TRIES", 5),
   /** So many tries of the others that fail are not just a bad moment. */
@@ -317,8 +334,19 @@ const detailsPolicy = Config.all({
   lines: Settings.size("VITE_DETAIL_LINES", 4),
 });
 
+/** The map of where a photo was taken, and its search. */
+const mapPolicy = Config.all({
+  /** Close enough to tell one corner of a street from another. */
+  closeZoom: Settings.size("VITE_CLOSE_ZOOM", 15),
+  /** How long someone stops typing before their text is searched. */
+  rest: Settings.span("VITE_PLACES_REST", "350 millis"),
+  /** The fewest letters that are searched. The server takes no less than 3. */
+  fewest: Settings.size("VITE_PLACES_FEWEST", 3),
+});
+
 export const pagePolicy = Config.all({
   details: detailsPolicy,
+  map: mapPolicy,
   companion: companionPolicy,
   rest: restPolicy,
   round: roundPolicy,
@@ -336,6 +364,16 @@ export const pagePolicy = Config.all({
   versions: versionsPolicy,
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;
+
+/** The search of places by their name. */
+export const placesPolicy = Config.all({
+  /** How long the search of places has to answer. */
+  patience: Settings.span("PLACES_PATIENCE", "5 seconds"),
+  /** How many places are offered. */
+  mostOffered: Settings.size("PLACES_MOST", 6),
+  /** How long browsers keep an answer. */
+  keptFor: Settings.span("PLACES_KEPT_FOR", "1 day"),
+});
 
 /** The projects that people share. */
 export const sharingPolicy = Config.all({

@@ -41,6 +41,7 @@ All paths are in
 | `src/lib/edits/together-atoms.ts` | changing the chosen photos, and undoing that as one |
 | `src/lib/photos/chosen-atoms.ts`  | choosing several photos                             |
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
+| `src/lib/photos/viewport-atoms.ts` | how much room there is for the photo, and so how large it is drawn |
 | `src/lib/photos/edited-thumbnail-atoms.ts` | small pictures of photos with their edits  |
 | `src/lib/photos/file-trouble.ts`  | what is wrong with a photo, and the words for it    |
 | `src/lib/photos/drawing.ts`       | whether a photo is still being drawn, for its ring. Pure |

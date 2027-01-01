@@ -13,7 +13,7 @@ import { ProjectCard } from "./ProjectCard";
 const ProjectIcon = toolIcon("project");
 
 /** The projects there are, the last one changed first. */
-export function ProjectList({ focused }: { focused: string | undefined }) {
+export function ProjectList() {
   const t = useWords();
   const why = useWhy();
   const { entries: result, isAsking } = useProjectEntries();
@@ -48,10 +48,7 @@ export function ProjectList({ focused }: { focused: string | undefined }) {
       >
         {result.value.map((project) => (
           <li key={project.id} className="min-w-0">
-            <ProjectCard
-              project={project}
-              takesFocus={project.id === focused}
-            />
+            <ProjectCard project={project} />
           </li>
         ))}
       </ul>

@@ -140,7 +140,11 @@ export const cardAtom = family((tried: Tried) =>
         const effect = yield* get.result(triedEffectAtom(tried));
         const values = shownValues(tried, slidersOf(tried, effect));
         const using = yield* drawnWith(get, effect);
-        const options = { longEdge: PAGE_POLICY.edge.card, ...using };
+        const options = {
+          longEdge: PAGE_POLICY.edge.card,
+          finest: PAGE_POLICY.edge.finestSmall,
+          ...using,
+        };
         const overlays = triedGraph(tried, values);
         const { bitmap } = yield* photo.render({ overlays, options });
         setCard(cards, tried, bitmap);
@@ -157,7 +161,11 @@ export const triedAtom = family((tried: Tried) =>
       const photo = yield* shownOn(get);
       const effect = yield* get.result(triedEffectAtom(tried));
       const using = yield* drawnWith(get, effect);
-      const options = { longEdge: PAGE_POLICY.edge.page, ...using };
+      const options = {
+        longEdge: PAGE_POLICY.edge.page,
+        finest: PAGE_POLICY.edge.finest,
+        ...using,
+      };
       return get.stream(triedValuesAtom(tried)).pipe(
         Stream.map((values) => ({
           overlays: triedGraph(tried, values, effect),

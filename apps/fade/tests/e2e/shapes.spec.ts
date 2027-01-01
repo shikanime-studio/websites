@@ -209,6 +209,63 @@ test("the photo shows what a step covers", async ({ page }) => {
   await expect(part(page, "center")).toHaveCount(0);
 });
 
+test("all that is drawn over the photo can be put away, and comes back", async ({
+  page,
+}) => {
+  const bar = page.getByRole("group", { name: "Zoom" });
+  const marks = bar.getByRole("button", { name: "Show overlays" });
+  const mask = bar.getByRole("button", { name: "Show mask" });
+  const isOn = (toggle: typeof marks, wanted: boolean) =>
+    expect(toggle).toHaveAttribute("aria-pressed", String(wanted));
+  await expect(marks).toBeDisabled();
+
+  await addStep(page, "Radial gradient");
+  await press(page, "Exposure", "ArrowRight", 10);
+  await mask.click();
+  await isVeiled(page, Middle, true);
+  await marks.click();
+  await isOn(marks, false);
+  await isOn(mask, false);
+  await isVeiled(page, Middle, false);
+  await expect(part(page, "center")).toHaveCount(0);
+
+  // The sliders go on without them, and the step still does what it did.
+  const before = await valueOf(page, "Size");
+  await press(page, "Size", "ArrowRight", 2);
+  expect(await valueOf(page, "Size")).toBeGreaterThan(before);
+  await isLit(page, Middle, true);
+  await isOn(marks, false);
+
+  await page.keyboard.press("Shift+o");
+  await isOn(marks, true);
+  await isVeiled(page, Middle, true);
+  await expect(part(page, "center")).toBeVisible();
+
+  // A new shape has to be seen to be placed.
+  await page.keyboard.press("Shift+o");
+  await expect(part(page, "center")).toHaveCount(0);
+  await addStep(page, "Linear gradient");
+  await isOn(marks, true);
+  await expect(part(page, "middle")).toBeVisible();
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page
+    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("button", { name: "Color" })
+    .click();
+  await expect(part(page, "middle")).toBeVisible();
+  await marks.click();
+  await expect(part(page, "middle")).toHaveCount(0);
+  await expect(marks).toBeInViewport({ ratio: 1 });
+  // The hand brings the rest of the bar, and all of it fits.
+  await page.keyboard.press("h");
+  await expect(button(page, "Full size")).toBeInViewport({ ratio: 1 });
+  await expect(bar).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("v");
+  await marks.click();
+  await expect(part(page, "middle")).toBeVisible();
+});
+
 test("a shape stays under the pointer in a turned, zoomed photo", async ({
   page,
 }) => {

@@ -67,6 +67,7 @@
     "@mdn/browser-compat-data": "catalog:test",
     "@playwright/test": "catalog:test",
     "@shikanime-studio/config": "workspace:*",
+    "@types/google.maps": "catalog:types",
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
