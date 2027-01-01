@@ -19,7 +19,8 @@ by the Shika'team. In 2012 the team made music videos, a fanzine and a video
 intro, and in September it started a web radio, Shika'Dio. Its logo was a red
 radio mast, and the site linked to Radionomy, a service that hosted web radios.
 In November the studio drew its own logos for Radionomy, YouTube, Dailymotion,
-Rutube, Facebook and Twitter.
+Rutube, Facebook and Twitter. The radio's address,
+`radionomy.com/shika-dio`, stood even on the site's error pages.
 
 The site also moved more than once: its first host lost its domain name in July
 2012, and another host broke down in October.
