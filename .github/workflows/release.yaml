@@ -31,7 +31,7 @@ jobs:
       OPERATOR_PRIVATE_KEY: ${{ secrets.OPERATOR_PRIVATE_KEY }}
     uses: ./.github/workflows/nix.yaml
     with:
-      cachix-name: shikanime-labs
+      cachix-name: shikanime-studio
   release:
     environment:
       deployment: false

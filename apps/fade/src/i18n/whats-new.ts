@@ -10,6 +10,7 @@ import group from "../../guide/images/group.webp";
 import headToHead from "../../guide/images/head-to-head.webp";
 import libraryPanels from "../../guide/images/library-panels.webp";
 import library from "../../guide/images/library.webp";
+import matchBackdrop from "../../guide/images/match-backdrop.webp";
 import modulePanel from "../../guide/images/module-question.webp";
 import modules from "../../guide/images/modules.webp";
 import newProject from "../../guide/images/new-project.webp";
@@ -25,6 +26,7 @@ import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
 import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
+import watch from "../../guide/images/watch.webp";
 import watermark from "../../guide/images/watermark.webp";
 import askChat from "../../whats-new/images/ask-chat.webp";
 import askMakes from "../../whats-new/images/ask-makes.webp";
@@ -81,6 +83,31 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "New photos come in while you shoot",
+        text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Project. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
+      },
+      fr: {
+        title: "Les nouvelles photos arrivent pendant la séance",
+        text: "Laissez le logiciel de votre appareil enregistrer dans le dossier d'un projet, puis activez Guetter les nouvelles photos dans Projet. Chaque photo arrive toute seule, avec les retouches de la précédente. Il faut Chrome ou Edge sur un ordinateur.",
+      },
+      ja: {
+        title: "撮影中に新しい写真が自動で追加",
+        text: "カメラのソフトでプロジェクトのフォルダーに保存し、「プロジェクト」で「新しい写真を自動で取り込む」をオンにします。写真は、直前の写真と同じ編集で自動で追加されます。パソコンの Chrome か Edge が必要です。",
+      },
+    },
+    picture: {
+      src: watch,
+      alt: {
+        en: "Three photos, and the switch that takes in new ones",
+        fr: "Trois photos, et l'interrupteur qui fait venir les nouvelles",
+        ja: "3 枚の写真と、新しい写真を取り込むスイッチ",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "See what changed in each version, and name it",
         text: "Under Versions, each version now lists what you changed in it. Double-click its name, or tap it twice, to call it something else. Dots under a text mean that you can change it, everywhere in Fade.",
       },
@@ -99,6 +126,31 @@ export const changes: readonly Change[] = [
         en: "Versions of a photo on the left, one of them named Warm evening, with the list of what changed in it",
         fr: "Les versions d'une photo à gauche, dont une nommée Warm evening, avec la liste de ce qui y a changé",
         ja: "左側に写真のバージョン。「Warm evening」と名付けたものの下に、変更内容の一覧",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "One backdrop color in all photos",
+        text: "Choose the photo with the right backdrop, then the others. Behind the three dots, press Match backdrops. Only what is behind the people changes. Copy edits and Match colors are there too. While photos are grouped by scene, each scene is matched by itself.",
+      },
+      fr: {
+        title: "Le même arrière-plan sur toutes les photos",
+        text: "Choisissez la photo dont l'arrière-plan convient, puis les autres. Derrière les trois points, appuyez sur Harmoniser les arrière-plans. Seul ce qui est derrière les personnes change. La copie des retouches et l'harmonisation des couleurs s'y trouvent aussi. Quand les photos sont groupées par scène, chaque scène est harmonisée à part.",
+      },
+      ja: {
+        title: "すべての写真の背景を同じ色に",
+        text: "背景がよい写真を選び、ほかの写真も選びます。3 つの点のメニューから「背景を合わせる」を押すと、人物の後ろだけが変わります。編集のコピーと色合わせも同じメニューにあります。シーンごとにまとめているときは、シーンごとに合わせます。",
+      },
+    },
+    picture: {
+      src: matchBackdrop,
+      alt: {
+        en: "Three photos of the same people side by side, all before the same grey wall",
+        fr: "Trois photos des mêmes personnes côte à côte, toutes devant le même mur gris",
+        ja: "並んだ 3 枚の写真。同じ人物が同じ灰色の壁の前にいる",
       },
     },
   },
@@ -125,15 +177,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Photos arrive in Fade as your camera takes them",
-        text: "In Photos, press Add photos and Connect a camera, and follow the steps. It works with Sony and Fujifilm cameras, on a computer with macOS or Linux.",
+        text: "In Photos, press Add photos and Connect a camera, and follow the steps. It works with Sony and Fujifilm cameras, several at once too, on a computer with macOS or Linux.",
       },
       fr: {
         title: "Vos photos arrivent dans Fade à la prise de vue",
-        text: "Dans Photos, appuyez sur Ajouter des photos puis Connecter un appareil photo, et suivez les étapes. Cela marche avec les appareils Sony et Fujifilm, sur un ordinateur avec macOS ou Linux.",
+        text: "Dans Photos, appuyez sur Ajouter des photos puis Connecter un appareil photo, et suivez les étapes. Cela marche avec les appareils Sony et Fujifilm, même plusieurs à la fois, sur un ordinateur avec macOS ou Linux.",
       },
       ja: {
         title: "撮影した写真がそのまま Fade に届きます",
-        text: "「写真」ページで「写真を追加」、「カメラを接続」の順に押し、手順に従ってください。Sony と Fujifilm のカメラに対応し、macOS か Linux のパソコンで使えます。",
+        text: "「写真」ページで「写真を追加」、「カメラを接続」の順に押し、手順に従ってください。Sony と Fujifilm のカメラに対応し、複数台を同時につなげます。macOS か Linux のパソコンで使えます。",
       },
     },
   },

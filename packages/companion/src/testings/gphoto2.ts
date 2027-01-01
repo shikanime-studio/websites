@@ -6,12 +6,12 @@ import {
   readFileSync,
   renameSync,
 } from "node:fs";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import process from "node:process";
 import { setInterval, setTimeout } from "node:timers";
 
 /**
- * Stands in for gPhoto2, with a camera that is a folder: `model` names it,
+ * Stands in for gPhoto2, with cameras that are folders: `model` names one,
  * `taken` is there while another program has it, `slow` when it opens late, and
  * what comes into `shots` is what it takes. The words are those of gPhoto2
  * 2.5.32. Node runs this file as it is.
@@ -19,7 +19,13 @@ import { setInterval, setTimeout } from "node:timers";
 
 const Often = 20;
 const Slow = 1000;
-const [, , camera = "", ...asked] = process.argv;
+const [, , folders = "", ...asked] = process.argv;
+const portOf = (index: number) =>
+  `usb:001,${String(index + 1).padStart(3, "0")}`;
+const cameras = new Map(
+  folders.split(delimiter).map((folder, index) => [portOf(index), folder]),
+);
+const camera = cameras.get(asked[asked.indexOf("--port") + 1] ?? "") ?? "";
 const model = join(camera, "model");
 const shots = join(camera, "shots");
 
@@ -28,8 +34,11 @@ const say = (line: string) => process.stdout.write(`${line}\n`);
 const detect = () => {
   say("Model                          Port            ");
   say("-".repeat(58));
-  if (!existsSync(model)) return;
-  say(`${readFileSync(model, "utf8").padEnd(30)} ${"usb:001,004".padEnd(16)}`);
+  for (const [port, folder] of cameras) {
+    const plugged = join(folder, "model");
+    if (!existsSync(plugged)) continue;
+    say(`${readFileSync(plugged, "utf8").padEnd(30)} ${port.padEnd(16)}`);
+  }
 };
 
 const download = (name: string) => {

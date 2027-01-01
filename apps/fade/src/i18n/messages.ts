@@ -151,6 +151,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.projects.lacking":
       "The browser lets Fade save nothing. Leave the private window, or allow this site to store data.",
     "compat.saving.lacking": "Exports go to your downloads instead.",
+    "compat.watching.lacking":
+      "Only Chrome and Edge on a computer can. Here, add the photos once they are in the folder.",
     "compat.webp.lacking":
       "This browser can't make WebP files. Use JPEG or PNG.",
     "compat.noAnswer": "There was no answer. Reload the page to try again.",
@@ -571,7 +573,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.undoAll": "Undo the last change to several photos",
     "chosen.changing": "Changing the photos",
     "chosen.result": "What was changed",
-    "chosen.changed": "{count} of {of} photos changed",
+    "chosen.changed":
+      "{of, plural, one {{count} of # photo changed} other {{count} of # photos changed}}",
     "chosen.undone": "Undone on {count} of {of} photos",
     "library.bar": "Filter and add",
     view: "Which photos are shown",
@@ -701,6 +704,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# other photo is} other {# other photos are}} nearly the same.",
     "sort.fine": "Nothing stood out.",
     match: "Match colors",
+    "match.part": "What to match",
+    "match.whole": "Whole photo",
+    "match.backdrop": "Backdrop",
+    "match.step": "Match backdrop",
+    "match.backdrops": "Match backdrops",
     "match.others": "Match the others",
     "match.do":
       "{count, plural, one {Match # other photo} other {Match # other photos}}",
@@ -713,6 +721,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Matched # photo} other {Matched # photos}}",
     "match.doneSome":
       "{count, plural, one {Matched # photo} other {Matched # photos}}. {failed, plural, one {# photo} other {# photos}} could not be matched",
+    watch: "Watch for new photos",
+    "watch.came":
+      "{count, plural, =0 {New photos in the folder come in by themselves.} one {# new photo came in} other {# new photos came in}}",
+    "watch.result": "New photos",
+    "watch.ended":
+      "The folder can't be watched. It may have been moved, or its disk is not connected.",
+    "watch.stopped": "New photos can't be taken in now. Fade keeps trying.",
+    "watch.cant": "New photos in a folder are not noticed here.",
     autocrop: "Automatic crop",
     "autocrop.close": "How close",
     "autocrop.all": "As much as fits",
@@ -738,6 +754,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.pasteOnPhotos":
       "{count, plural, one {Paste edits on # photo} other {Paste edits on # photos}}",
     "copy.pasteEdits": "Paste edits",
+    "copy.pasteAll": "Paste with crop and spots",
     "copy.overlays": "Paste masked overlays",
     "copy.crop": "Paste the crop",
     "copy.healing": "Paste healed spots",
@@ -1447,9 +1464,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "No camera found yet. Connect it with a cable, and turn it on.",
     "camera.busy":
       "Another app or another tab uses the camera. Close it there.",
+    "camera.taken": "Another app or another tab uses {models}. Close it there.",
     "camera.wrongMode":
-      "The camera only shows its card. In its menu, set USB to “PC Remote”.",
-    "camera.ready": "{model} is ready. Each photo you take comes here.",
+      "{models} only {count, plural, one {shows its card. In its menu} other {show their cards. In their menus}}, set USB to “PC Remote”.",
+    "camera.ready":
+      "{count, plural, one {{models} is ready.} other {{models} are ready.}} Each photo you take comes here.",
     "camera.missing": "gPhoto2 is not installed on this computer.",
     "camera.noProject": "A photo is waiting. Open the project it goes in.",
     "camera.notKept":
@@ -1674,6 +1693,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.projects.lacking":
       "Le navigateur ne laisse Fade rien enregistrer. Quittez la fenêtre privée, ou autorisez ce site à stocker des données.",
     "compat.saving.lacking": "Les exports vont dans vos téléchargements.",
+    "compat.watching.lacking":
+      "Seuls Chrome et Edge le peuvent, sur un ordinateur. Ici, ajoutez les photos une fois qu'elles sont dans le dossier.",
     "compat.webp.lacking":
       "Ce navigateur ne peut pas créer de fichiers WebP. Utilisez JPEG ou PNG.",
     "compat.noAnswer": "Pas de réponse. Rechargez la page pour réessayer.",
@@ -2107,7 +2128,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.undoAll": "Annuler le dernier changement sur plusieurs photos",
     "chosen.changing": "Modification des photos",
     "chosen.result": "Résultat de la modification",
-    "chosen.changed": "{count} photos modifiées sur {of}",
+    "chosen.changed":
+      "{count, plural, one {# photo modifiée} other {# photos modifiées}} sur {of}",
     "chosen.undone": "Annulé sur {count} photos sur {of}",
     "library.bar": "Filtrer et ajouter",
     view: "Photos affichées",
@@ -2238,6 +2260,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# autre photo est presque identique} other {# autres photos sont presque identiques}}.",
     "sort.fine": "Rien à signaler.",
     match: "Harmoniser les couleurs",
+    "match.part": "Quoi harmoniser",
+    "match.whole": "Photo entière",
+    "match.backdrop": "Arrière-plan",
+    "match.step": "Harmoniser l'arrière-plan",
+    "match.backdrops": "Harmoniser les arrière-plans",
     "match.others": "Harmoniser les autres",
     "match.do":
       "{count, plural, one {Harmoniser # autre photo} other {Harmoniser # autres photos}}",
@@ -2250,6 +2277,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo harmonisée} other {# photos harmonisées}}",
     "match.doneSome":
       "{count, plural, one {# photo harmonisée} other {# photos harmonisées}}. {failed, plural, one {# photo n'a pas pu l'être} other {# photos n'ont pas pu l'être}}",
+    watch: "Guetter les nouvelles photos",
+    "watch.came":
+      "{count, plural, =0 {Les nouvelles photos du dossier arrivent toutes seules.} one {# nouvelle photo est arrivée} other {# nouvelles photos sont arrivées}}",
+    "watch.result": "Nouvelles photos",
+    "watch.ended":
+      "Le dossier ne peut pas être surveillé. Il a peut-être été déplacé, ou son disque n'est pas branché.",
+    "watch.stopped":
+      "Les nouvelles photos ne peuvent pas arriver pour l'instant. Fade continue d'essayer.",
+    "watch.cant":
+      "Les nouvelles photos d'un dossier ne sont pas remarquées ici.",
     autocrop: "Recadrage automatique",
     "autocrop.close": "Cadrage",
     "autocrop.all": "Le plus large possible",
@@ -2275,6 +2312,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.pasteOnPhotos":
       "{count, plural, one {Coller les retouches sur # photo} other {Coller les retouches sur # photos}}",
     "copy.pasteEdits": "Coller les retouches",
+    "copy.pasteAll": "Coller avec recadrage et corrections",
     "copy.overlays": "Coller les calques masqués",
     "copy.crop": "Coller le recadrage",
     "copy.healing": "Coller les corrections",
@@ -3003,10 +3041,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Aucun appareil photo trouvé pour l'instant. Branchez-le avec un câble et allumez-le.",
     "camera.busy":
       "Une autre application ou un autre onglet utilise l'appareil photo. Fermez-le là-bas.",
+    "camera.taken":
+      "Une autre application ou un autre onglet utilise {models}. Fermez-le là-bas.",
     "camera.wrongMode":
-      "L'appareil photo ne montre que sa carte. Dans son menu, réglez l'USB sur « PC Remote » (commande à distance).",
+      "{models} {count, plural, one {ne montre que sa carte. Dans son menu} other {ne montrent que leurs cartes. Dans leurs menus}}, réglez l'USB sur « PC Remote » (commande à distance).",
     "camera.ready":
-      "{model} est prêt. Chaque photo que vous prenez arrive ici.",
+      "{count, plural, one {{models} est prêt.} other {{models} sont prêts.}} Chaque photo que vous prenez arrive ici.",
     "camera.missing": "gPhoto2 n'est pas installé sur cet ordinateur.",
     "camera.noProject":
       "Une photo attend. Ouvrez le projet où elle doit aller.",
@@ -3231,6 +3271,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.projects.lacking":
       "ブラウザーが保存を許可していません。プライベートウィンドウを閉じるか、このサイトのデータ保存を許可してください。",
     "compat.saving.lacking": "書き出したファイルはダウンロードに入ります。",
+    "compat.watching.lacking":
+      "パソコンの Chrome と Edge だけができます。ここでは、フォルダーに入った写真を後から追加してください。",
     "compat.webp.lacking":
       "このブラウザーは WebP ファイルを作れません。JPEG か PNG を使ってください。",
     "compat.noAnswer":
@@ -3766,6 +3808,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sort.isLike": "ほぼ同じ写真がほかに{count}枚あります。",
     "sort.fine": "気になる点はありません。",
     match: "色を合わせる",
+    "match.part": "合わせる部分",
+    "match.whole": "写真全体",
+    "match.backdrop": "背景",
+    "match.step": "背景の色を合わせる",
+    "match.backdrops": "背景を合わせる",
     "match.others": "ほかの写真を合わせる",
     "match.do": "ほかの写真{count}枚を合わせる",
     "match.stop": "停止",
@@ -3776,6 +3823,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "match.done": "写真{count}枚の色を合わせました",
     "match.doneSome":
       "写真{count}枚の色を合わせました。{failed}枚は合わせられませんでした",
+    watch: "新しい写真を自動で取り込む",
+    "watch.came":
+      "{count, plural, =0 {フォルダーに入った新しい写真は自動で追加されます。} other {新しい写真が#枚届きました}}",
+    "watch.result": "新しい写真",
+    "watch.ended":
+      "フォルダーを確認できません。移動されたか、ディスクが接続されていない可能性があります。",
+    "watch.stopped": "今は新しい写真を取り込めません。自動でやり直します。",
+    "watch.cant": "ここでは、フォルダーの新しい写真に気づけません。",
     autocrop: "自動トリミング",
     "autocrop.close": "人物の大きさ",
     "autocrop.all": "できるだけ広く",
@@ -3799,6 +3854,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.pasteOn": "{count}枚に貼り付け",
     "copy.pasteOnPhotos": "写真{count}枚に編集を貼り付け",
     "copy.pasteEdits": "編集を貼り付け",
+    "copy.pasteAll": "トリミングと修復も貼り付け",
     "copy.overlays": "マスク付きレイヤーを貼り付け",
     "copy.crop": "切り抜きを貼り付け",
     "copy.healing": "スポット修正を貼り付け",
@@ -4512,9 +4568,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "カメラがまだ見つかりません。ケーブルでつなぎ、電源を入れてください。",
     "camera.busy":
       "ほかのアプリかタブがカメラを使っています。そちらを閉じてください。",
+    "camera.taken":
+      "ほかのアプリかタブが {models} を使っています。そちらを閉じてください。",
     "camera.wrongMode":
-      "カメラはカードの中身だけを見せています。カメラのメニューで USB を「PC リモート」にしてください。",
-    "camera.ready": "{model} の準備ができました。撮った写真がここに届きます。",
+      "{count, plural, other {{models} はカードの中身だけを見せています。}}カメラのメニューで USB を「PC リモート」にしてください。",
+    "camera.ready":
+      "{count, plural, other {{models} の準備ができました。}}撮った写真がここに届きます。",
     "camera.missing": "このパソコンに gPhoto2 がインストールされていません。",
     "camera.noProject":
       "写真が待っています。入れるプロジェクトを開いてください。",

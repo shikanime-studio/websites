@@ -85,6 +85,11 @@ const rawTypeOf = (name: string): string | undefined => {
   return Object.hasOwn(RawTypes, extension) ? RawTypes[extension] : undefined;
 };
 
+/** Whether a file that other programs save is a photo, by its name. */
+export const isPhotoName = (name: string): boolean =>
+  !isSidecar({ name }) &&
+  isPhoto({ mimeType: mediaTypeOf(name) ?? rawTypeOf(name) });
+
 /** What a place knows of its files by itself. */
 type Known = Pick<Place, "keyOf" | "addedSizeOf">;
 

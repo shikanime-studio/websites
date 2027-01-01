@@ -7,7 +7,7 @@ import { Schema } from "effect";
  */
 
 /** Goes up when an older page or companion would not understand. */
-export const CompanionVersion = 2;
+export const CompanionVersion = 3;
 
 /** This computer, which no other one can reach. Never another address. */
 export const ThisComputer = "127.0.0.1";
@@ -30,20 +30,31 @@ export const Found = Schema.Struct({
 });
 export type Found = typeof Found.Type;
 
-/** How it is with the camera on a cable, as far as this computer can tell. */
+/** A camera on a cable, and how it is with that one. */
+export const Plugged = Schema.Struct({
+  model: Schema.String,
+  state: Schema.Literals([
+    "ready",
+    /** Another program has it. */
+    "busy",
+    /** It only shows its card. Its menu has to say that a computer controls it. */
+    "wrongMode",
+  ]),
+});
+export type Plugged = typeof Plugged.Type;
+
+/** How it is with the cameras on a cable, as far as this computer can tell. */
 export const CameraState = Schema.Union([
   /** The program that speaks with cameras is not installed. */
   Schema.TaggedStruct("missing", {}),
   Schema.TaggedStruct("searching", {}),
-  /** There is one, and another program or tab has it. */
+  /** Another page has them all. */
   Schema.TaggedStruct("busy", {}),
-  /** It only shows its card. Its menu has to say that a computer controls it. */
-  Schema.TaggedStruct("wrongMode", { model: Schema.String }),
-  Schema.TaggedStruct("ready", { model: Schema.String }),
+  Schema.TaggedStruct("found", { cameras: Schema.NonEmptyArray(Plugged) }),
 ]);
 export type CameraState = typeof CameraState.Type;
 
-/** A file that the camera made. Its parts follow, until there are `size` bytes. */
+/** A file that a camera made. Its parts follow, until there are `size` bytes. */
 export const Shot = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
@@ -73,7 +84,7 @@ export const ToCompanion = Schema.Union([
   /** Starts an assistant, which ends with the connection. */
   Schema.TaggedStruct("start", { assistant: AssistantId }),
   Schema.TaggedStruct("acp", { message: AcpMessage }),
-  /** Waits for photos of a camera, until the connection ends. */
+  /** Waits for photos of all cameras, until the connection ends. */
   Schema.TaggedStruct("shoot", {}),
   /** The page has this one for good, so the copy here can go. */
   Schema.TaggedStruct("kept", { id: Schema.String }),
