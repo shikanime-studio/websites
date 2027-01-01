@@ -24,7 +24,8 @@ label: Export
 A page can be there in other languages too: `export.fr.md` and `export.ja.md` are
 translations of `export.md`. One that isn't there is shown in English, and says
 so. The headings of a translation have the ids of the English page, so a link to
-one works in every language.
+one works in every language. The build stops at a translation without its
+English page.
 
 | Part                                | Gives                                             |
 | ----------------------------------- | ------------------------------------------------- |
