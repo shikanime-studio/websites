@@ -297,7 +297,7 @@ All paths are in
 | `fade-rating:<photo>`    | `localStorage` | a rating on its way to IndexedDB   |
 | `fade-shoot`             | IndexedDB      | what sorting found in each photo                   |
 | `fade-folder`            | IndexedDB      | what was open last                                 |
-| `photos`                 | private file storage | copies of photos that were chosen one by one |
+| `photos`                 | private file storage | copies of photos that were chosen one by one. In IndexedDB in a private window of Firefox |
 | `drive`                  | private file storage | downloaded photos of the drive |
 | `models`                 | Cache storage  | the models that find people        |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
