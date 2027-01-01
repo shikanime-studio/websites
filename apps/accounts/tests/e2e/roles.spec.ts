@@ -215,17 +215,18 @@ test("a developer looks after their own app, and an admin after all", async ({
   const seen = rowOf(admin.page).first();
   await expect(seen).toContainText(developer.email);
   await expect(seen.getByRole("button", { name: "New secret" })).toBeDisabled();
-  await seen.getByRole("button", { name: "Switch off" }).click();
+  const isOn = seen.getByRole("switch");
+  await isOn.click();
   await admin.page
     .getByRole("alertdialog")
     .getByRole("button", { name: "Switch off" })
     .click();
-  await expect(seen.getByText("Off", { exact: true })).toBeVisible();
+  await expect(isOn).not.toBeChecked();
   await visitor.page.goto(signInTo(id, back));
   await expect(visitor.page).not.toHaveURL(/\/consent/);
 
-  await seen.getByRole("button", { name: "Switch on" }).click();
-  await expect(seen.getByText("On", { exact: true })).toBeVisible();
+  await isOn.click();
+  await expect(isOn).toBeChecked();
   await visitor.page.goto(signInTo(id, back));
   await expect(visitor.page).toHaveURL(/\/consent/);
 });

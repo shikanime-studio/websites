@@ -7,5 +7,12 @@
     "fr": "De gros pixels carrés, comme sur un vieil écran.",
     "ja": "古い画面のような、大きな四角いピクセルにします。"
   },
-  "shown": { "size": 24 }
+  "guide": {
+    "en": "Raise Pixel size until the photo is as coarse as you like.\nTo hide one thing only, such as a number plate, give the step a mask of it.",
+    "fr": "Montez Pixel size jusqu'à ce que les carrés vous plaisent.\nPour cacher une seule chose, comme une plaque, donnez à l'étape un masque de celle-ci.",
+    "ja": "好みの粗さになるまで Pixel size を上げます。\nナンバープレートなど一か所だけを隠すには、ステップにそのマスクを付けます。"
+  },
+  "shown": {
+    "size": 24
+  }
 }

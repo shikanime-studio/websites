@@ -86,6 +86,9 @@ effect stays as it last was.
 An effect can work in several passes, each of which goes on from what the ones
 before it drew. The example **melt** does, to sort pixels by brightness.
 
+Write how to use it in `guide`, a paragraph a line. People read that behind the
+**?** of your effect, as plain text.
+
 What the code can use is in the README of
 [`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects).
 

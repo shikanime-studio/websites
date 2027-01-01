@@ -10,7 +10,7 @@ import { boitesAtom } from "../../lib/drive/drive-atoms";
 import { driveProblem } from "../../lib/drive/drive-message";
 import { keptStateAtom } from "../../lib/kept/kept-atoms";
 import { keyOf } from "../../lib/plugins/modules";
-import { ModuleWhere } from "./ModuleWhere";
+import { SyncProgress } from "../box/SyncProgress";
 import { OtherVersion } from "./OtherVersion";
 
 /** Has a module that someone added on their other devices too, or only here. */
@@ -22,7 +22,8 @@ export function SyncModule({ module, name }: { module: Module; name: string }) {
 function SyncAdded({ of, name }: { of: string; name: string }) {
   const t = useWords();
   const why = useWhy();
-  const { field, isOn, setting, sync } = useSyncModule(of);
+  const { field, isOn, place, setting, sync } = useSyncModule(of);
+  const { stopped } = useAtomValue(keptStateAtom);
   return (
     <div className="flex flex-col items-start gap-1">
       <Switch
@@ -32,7 +33,9 @@ function SyncAdded({ of, name }: { of: string; name: string }) {
         onChange={(value) => void sync(value)}
         value={isOn}
       />
-      <ModuleWhere of={of} />
+      <SyncProgress>
+        {place === "syncing" && !stopped ? t("sync.busy") : null}
+      </SyncProgress>
       {isOn && <Stopped />}
       {AsyncResult.isFailure(setting) && !setting.waiting && (
         <Banner status="error" title={why(setting.cause)} />

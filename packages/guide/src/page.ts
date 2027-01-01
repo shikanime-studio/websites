@@ -1,9 +1,7 @@
 import type { Markdown } from "@shikanime-studio/markdown";
 
-/** A page of the guide, as an app lists it. Its text comes when it is opened. */
-export interface Page {
-  /** Where it stands: `guides/export`, or nothing for the first one. */
-  readonly path: string;
+/** What a page is called, in one language, and its text. */
+export interface Told {
   readonly title: string;
   /** Its name in a list, which is often shorter. */
   readonly label: string;
@@ -11,6 +9,19 @@ export interface Page {
   readonly group?: string | undefined;
   /** Written by the bundler. `Pages.read` is what an app calls. */
   readonly load: () => Promise<Text>;
+}
+
+/** A page of the guide, as an app lists it. Its text comes when it is opened. */
+export interface Page extends Told {
+  /** Where it stands: `guides/export`, or nothing for the first one. */
+  readonly path: string;
+  readonly language: string;
+}
+
+/** A page as it is written: in English, and in the languages it is there in. */
+export interface Written extends Told {
+  readonly path: string;
+  readonly translations: Readonly<Record<string, Told>>;
 }
 
 /** The text of a page. */

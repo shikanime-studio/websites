@@ -19,11 +19,11 @@ export interface PlotPoint extends Place {
   /** Which of the points of the control it is. */
   readonly slot: number;
   /**
-   * An `end` goes anywhere and a `fixed` one up and down, but neither can be
-   * taken away.
+   * An `end` can't be taken away. A `fixed` one is there from the start, and can
+   * go back to where it was then.
    */
   readonly kind: "end" | "fixed" | "placed";
-  /** The parameter with a slider that it stands for, if there is one. */
+  /** The parameter that its slider sets, which it is also named by. */
   readonly param?: string;
 }
 
@@ -49,8 +49,12 @@ export interface PlotCurve {
   readonly move: (slot: number, to: Place) => Changes;
   /** A new point on the curve, or nothing where there is no room for one. */
   readonly add: (x: number) => AddedPoint | null;
-  /** Take a point away, or put it back where it was at first. */
+  /** Take a point away, or put an end back in its corner. */
   readonly remove: (slot: number) => Changes;
+  /** Put a point back where it was at first. One that was placed goes away. */
+  readonly putBack: (slot: number) => Changes;
+  /** What to set for all points to be as at first, or nothing if they are. */
+  readonly restored: Changes | null;
 }
 
 /** Points are kept this far apart, so that each can be taken hold of. */
@@ -79,11 +83,25 @@ export function placeBetween(
   );
 }
 
+/** These changes, unless everything is that way already. */
+export const unlessSame = (changes: Changes, values: Values): Changes | null =>
+  Object.entries(changes).some(([param, value]) => values[param] !== value)
+    ? changes
+    : null;
+
+/** Closer than this to where a point was at first, it goes there. */
+const Snap = 0.0075;
+
+/** Exactly where a point was at first, for one that is put as good as there. */
+export const snapped = (x: number, usual: number): number =>
+  Math.abs(x - usual) < Snap ? usual : x;
+
 /** In the middle of the widest gap, for who can't point at a place. */
-export function widestGap(points: readonly Place[]): number {
-  const gaps = points.slice(1).map((point, i) => {
-    const { x } = points[i]!;
-    return { width: point.x - x, middle: (point.x + x) / 2 };
+export function widestGap(points: readonly Pick<Place, "x">[]): number {
+  const places = [0, ...points.map(({ x }) => x), 1];
+  const gaps = places.slice(1).map((x, i) => {
+    const before = places[i]!;
+    return { width: x - before, middle: (x + before) / 2 };
   });
   return gaps.reduce((widest, gap) => (gap.width > widest.width ? gap : widest))
     .middle;

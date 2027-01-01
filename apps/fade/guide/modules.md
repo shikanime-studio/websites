@@ -43,6 +43,9 @@ Without an open photo, Fade shows a picture of its own. Modules that need people
 in the photo, the crop, and those that aren't about how a photo looks have no
 picture.
 
+The **?** beside a module opens its guide: what it's for, and what each setting
+does. Every module has one, also those that other people made.
+
 **Modules**, above the page, leads back to your list.
 
 ## Add a preset, an effect or an action

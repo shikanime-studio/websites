@@ -1,7 +1,8 @@
 import { Link } from "@astryxdesign/core/Link";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { Spot } from "@shikanime-studio/guide";
-import { GuideAddress, start } from "../../guide/guide";
+import { GuideAddress } from "../../guide/address";
+import { start } from "../../guide/guide";
 
 /** Where an app is still empty: the way to learn it. */
 export function GuideOffer() {

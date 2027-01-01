@@ -25,11 +25,23 @@ export const PeopleEditSchema = Schema.Struct({
 });
 export type PeopleEdit = typeof PeopleEditSchema.Type;
 
+/**
+ * What someone called the points and wheels of a module: by module, and then by
+ * the parameter that each is named by.
+ */
+const PointNamesSchema = Schema.Record(
+  Schema.String,
+  Schema.Record(Schema.String, Schema.NonEmptyString),
+);
+export type PointNames = typeof PointNamesSchema.Type;
+
 const LayerSchema = Schema.Struct({
   ...step,
   ...OverlaySchema.fields,
   /** Drawn right after it, each as strong as it is times the strength of this. */
   people: Schema.optionalKey(Schema.Array(PeopleEditSchema)),
+  /** Those of its points that don't have the name that Fade gives them. */
+  names: Schema.optionalKey(PointNamesSchema),
   /** Which preset it is, if it was put there as one. */
   preset: Schema.optionalKey(Schema.String),
 });

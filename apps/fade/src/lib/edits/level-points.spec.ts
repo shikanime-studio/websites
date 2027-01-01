@@ -23,16 +23,22 @@ describe("levelCurve", () => {
     }
   });
 
-  it("moves a fixed point as its slider, and not across", async () => {
+  it("moves a fixed point as its slider, and across up to the next", async () => {
     await fc.assert(
       fc.property(control, fc.nat(4), share, share, (one, slot, x, y) => {
-        const { param, at } = one.points[slot]!;
-        const changes = levelCurve(one, defaults).move(slot, { x, y });
-        expect(changes).toEqual({ [param]: levelOf(y) });
+        const { param, place } = one.points[slot]!;
+        const before = levelCurve(one, defaults);
+        const changes = before.move(slot, { x, y });
+        expect(Object.keys(changes).sort()).toEqual([param, place].sort());
+        expect(changes[param]).toBe(levelOf(y));
         const { points } = levelCurve(one, { ...defaults, ...changes });
-        const point = points.find((other) => other.slot === slot)!;
-        expect(point.x).toBe(at);
-        expect(Math.abs(point.y - y)).toBeLessThan(0.006);
+        const [low, high] = [points[slot - 1], points[slot + 1]];
+        const { x: at } = points[slot]!;
+        expect(at).toBeGreaterThan(low?.x ?? -1);
+        expect(at).toBeLessThan(high?.x ?? 2);
+        const isFree = x > (low?.x ?? 0) + 0.03 && x < (high?.x ?? 0.98) - 0.03;
+        // Close to where it was at first, it goes back there.
+        if (isFree) expect(Math.abs(at - x)).toBeLessThanOrEqual(0.02);
       }),
     );
   });

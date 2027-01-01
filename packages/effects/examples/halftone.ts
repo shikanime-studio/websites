@@ -5,6 +5,7 @@ export default PhotoEffect.make({
   id: "halftone",
   label: "Halftone",
   icon: "grip",
+  guide: "Raise Strength to see the dots. Dot size says how large they are.",
   sliders: {
     strength: Slider.make({
       label: "Strength",

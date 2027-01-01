@@ -11,6 +11,7 @@ import {
   versions,
 } from "../testings/folder";
 import { FakeStudio } from "../testings/studio";
+import { expectSynced } from "../testings/sync";
 
 /** Two people in one project. Boites and Fade's own server are the test's. */
 
@@ -111,7 +112,7 @@ test("someone shares a project, and both work on its photos", async ({
   const sync = share(mine).getByRole("switch", { name: "Sync with Boites" });
   await expect(sync).toBeChecked();
   await expect(sync).toBeDisabled();
-  await expect(share(mine).getByText("Everything is synced")).toBeVisible();
+  await expectSynced(share(mine));
   await mine.keyboard.press("Escape");
 
   await join(theirs);
@@ -244,7 +245,7 @@ test("a project opens on another computer of the same person", async ({
   await enter(one, "Library");
   await openShare(one);
   await share(one).getByRole("switch", { name: "Sync with Boites" }).click();
-  await expect(share(one).getByText("Everything is synced")).toBeVisible();
+  await expectSynced(share(one));
 
   const another = await studio.visit(aiko);
   await another.goto("/");

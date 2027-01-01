@@ -7,6 +7,7 @@ import * as fc from "fast-check";
 import { FakeDrive } from "../testings/drive";
 import { openModule } from "../testings/live";
 import { FakeStudio } from "../testings/studio";
+import { expectSynced } from "../testings/sync";
 
 /** What someone added to Fade, on two devices that they are signed in to. */
 
@@ -29,14 +30,11 @@ const button = (page: Page, name: string) => page.getByRole("button", { name });
 const sync = (page: Page) =>
   page.getByRole("switch", { name: "Sync with Boites" });
 
-/** Has it synced, from its page, which says so once Boites has it. */
+/** Has it synced, from its page, and waits until Boites has it. */
 async function turnOn(page: Page) {
-  await expect(page.getByText("On this device", { exact: true })).toBeVisible();
   await expect(sync(page)).not.toBeChecked();
   await sync(page).click();
-  await expect(page.getByText("Synced", { exact: true })).toBeVisible({
-    timeout: 30_000,
-  });
+  await expectSynced(page, { timeout: 30_000 });
 }
 
 /** A module with a panel, which says nothing but its name. */
@@ -172,7 +170,7 @@ test("who is signed out keeps it on this device, and sees why", async ({
   const drive = new FakeDrive();
   const page = await device(browser, drive, false);
   await add(page, label);
-  await expect(page.getByText("On this device", { exact: true })).toBeVisible();
+  await expect(sync(page)).not.toBeChecked();
   await expect(sync(page)).toBeDisabled();
 
   await new FakeStudio().signIn(page.context(), me);

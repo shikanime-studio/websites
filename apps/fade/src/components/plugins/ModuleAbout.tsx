@@ -1,4 +1,5 @@
 import type { ShownModule } from "../../hooks/plugins/useModules";
+import type { ModuleTag } from "../../lib/plugins/module-tags";
 import type { Module } from "../../lib/plugins/modules";
 import type { ModulesAsked } from "./ModuleFrame";
 import { Link } from "@tanstack/react-router";
@@ -18,6 +19,9 @@ interface ModuleAboutProps {
 const isMade = (module: Module): boolean =>
   (module._tag === "effect" && module.effect.madeBy !== undefined) ||
   (module._tag === "live" && module.live.madeBy !== undefined);
+
+/** The switch over it says that it is off, or not here yet. */
+const isNotOnSwitch = (tag: ModuleTag) => tag !== "off" && tag !== "new";
 
 /** What a module is for, whose it is, and its tags. */
 export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
@@ -45,7 +49,7 @@ export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
         aria-label={t("plugins.tags")}
         className="m-0 flex list-none flex-wrap gap-1 p-0"
       >
-        {tags.map((tag) => (
+        {tags.filter(isNotOnSwitch).map((tag) => (
           <li key={tag}>
             <Link
               className="border-border hover:bg-surface flex min-h-11 items-center border px-3 text-xs sm:min-h-7 sm:px-2"

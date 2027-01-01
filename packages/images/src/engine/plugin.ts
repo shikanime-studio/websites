@@ -92,6 +92,11 @@ export type Control =
       readonly amount: string;
       /** Shown under the wheel. */
       readonly level?: string;
+      /**
+       * Of which tone it is about, from 0 to 1, for one that can be moved. Below
+       * 0 it is not there. It has no slider: see `slidersOf`.
+       */
+      readonly place?: string;
     }
   | {
       /** A picture to draw with, which the overlay then names. */
@@ -120,10 +125,15 @@ export type Control =
   | CurveControl
   | PointsControl;
 
-/** Points of a curve that stay at their place from left to right, 0 to 1. */
-export type FixedPoints = ReadonlyArray<{
+/**
+ * Points of a curve with a slider each, and where they usually are from left to
+ * right, 0 to 1. `place` is where someone moved it to. It has no slider, and
+ * below 0 the point is not there.
+ */
+export type SlidPoints = ReadonlyArray<{
   readonly param: string;
   readonly at: number;
+  readonly place: string;
 }>;
 
 /**
@@ -146,7 +156,7 @@ export interface CurveControl {
   /** What to show behind it. */
   readonly ground?: Ground;
   /** Those with a slider. They keep what is done to one place near it. */
-  readonly points: FixedPoints;
+  readonly points: SlidPoints;
   readonly added: FreePoints;
 }
 
@@ -160,19 +170,20 @@ export interface PointsControl {
   /** What to show behind it. */
   readonly ground?: Ground;
   /** What sliders do to the same tones, which is added to it. */
-  readonly over: { readonly points: FixedPoints };
+  readonly over: { readonly points: SlidPoints };
   /** Of how much it does, from nothing at 0 to all that is drawn at 1. */
   readonly strength: string;
 }
 
 const placesOf = (points: FreePoints) => points.flatMap(({ x, y }) => [x, y]);
+const movedBy = (points: SlidPoints) => points.map(({ place }) => place);
 
 /** The parameters that a control sets. */
 export function paramsOf(control: Control): readonly string[] {
   switch (control.kind) {
     case "curve":
       return [
-        ...control.points.map(({ param }) => param),
+        ...control.points.flatMap(({ param, place }) => [param, place]),
         ...placesOf(control.added),
       ];
     case "points":
@@ -185,7 +196,24 @@ export function paramsOf(control: Control): readonly string[] {
       return [
         ...[control.hue, control.amount],
         ...(control.level ? [control.level] : []),
+        ...(control.place ? [control.place] : []),
       ];
+  }
+}
+
+/** The parameters of a control that have no slider. */
+function placedBy(control: Control): readonly string[] {
+  switch (control.kind) {
+    case "points":
+      return [...placesOf(control.points), ...movedBy(control.over.points)];
+    case "curve":
+      return [...placesOf(control.added), ...movedBy(control.points)];
+    case "made":
+      return paramsOf(control);
+    case "wheel":
+      return control.place ? [control.place] : [];
+    case "picture":
+      return [];
   }
 }
 
@@ -194,13 +222,7 @@ export function slidersOf({
   params,
   controls = [],
 }: PluginBase<Params>): ReadonlyArray<readonly [string, ParamSpec]> {
-  const placed = new Set(
-    controls.flatMap((control) => {
-      if (control.kind === "points") return placesOf(control.points);
-      if (control.kind === "made") return paramsOf(control);
-      return control.kind === "curve" ? placesOf(control.added) : [];
-    }),
-  );
+  const placed = new Set(controls.flatMap(placedBy));
   return Object.entries(params).filter(([param]) => !placed.has(param));
 }
 
@@ -533,7 +555,7 @@ export function isActive(
 /** What a module or a parameter can be called, since shaders name them too. */
 export const ParamName = /^[a-z][a-z0-9]*$/i;
 
-function checkFixed(id: string, points: FixedPoints): void {
+function checkSlid(id: string, points: SlidPoints): void {
   const isRising = points.every(
     ({ at }, i) => at >= 0 && at <= 1 && (i === 0 || at > points[i - 1]!.at),
   );
@@ -556,7 +578,13 @@ export function checkPlugins(plugins: readonly RenderPlugin[]): void {
     for (const control of controls) {
       const own =
         control.kind === "points"
-          ? [...control.over.points.map(({ param }) => param), control.strength]
+          ? [
+              ...control.over.points.flatMap(({ param, place }) => [
+                param,
+                place,
+              ]),
+              control.strength,
+            ]
           : [];
       const unknown = [...paramsOf(control), ...own].find(
         (name) => !names.includes(name),
@@ -564,8 +592,8 @@ export function checkPlugins(plugins: readonly RenderPlugin[]): void {
       if (unknown !== undefined) {
         throw new Error(`${id} has a control for ${unknown}, which it has not`);
       }
-      if (control.kind === "curve") checkFixed(id, control.points);
-      if (control.kind === "points") checkFixed(id, control.over.points);
+      if (control.kind === "curve") checkSlid(id, control.points);
+      if (control.kind === "points") checkSlid(id, control.over.points);
     }
   }
 }

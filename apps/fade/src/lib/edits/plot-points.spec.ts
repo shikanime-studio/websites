@@ -47,7 +47,8 @@ const reached = fc
   .map(({ one, steps }) => {
     const values = steps.reduce((now: Values, { doing, pick, to }) => {
       const at = one.of(now);
-      const { slot } = at.points[pick % at.points.length]!;
+      // All points of a level curve can be taken away.
+      const { slot } = at.points[pick % at.points.length] ?? { slot: -1 };
       const changes = {
         add: () => at.add(to.x)?.changes,
         move: () => at.move(slot, to),
@@ -112,7 +113,7 @@ describe("a curve that is pulled at", () => {
     await fc.assert(
       fc.property(reached, fc.nat(20), place, ({ of, values }, pick, to) => {
         const { points, move } = of(values);
-        const { slot } = points[pick % points.length]!;
+        const { slot } = points[pick % points.length] ?? { slot: -1 };
         const after = of({ ...values, ...move(slot, to) });
         expect(after.points.map((point) => point.slot)).toEqual(
           points.map((point) => point.slot),
@@ -121,15 +122,40 @@ describe("a curve that is pulled at", () => {
     );
   });
 
-  it("is as it was at first once every point is taken away", async () => {
+  it("keeps only its ends once every point is taken away", async () => {
     await fc.assert(
-      fc.property(reached, ({ of, values, defaults }) => {
-        const { points, remove } = of(values);
-        const bare = points.reduce(
-          (now, { slot }) => ({ ...now, ...remove(slot) }),
+      fc.property(reached, ({ of, values }) => {
+        const bare = of(values).points.reduce(
+          (now, { slot }) => ({ ...now, ...of(now).remove(slot) }),
           values,
         );
-        expect(bare).toEqual(defaults);
+        const kinds = of(bare).points.map(({ kind }) => kind);
+        expect(kinds.filter((kind) => kind !== "end")).toEqual([]);
+      }),
+    );
+  });
+
+  it("can be put back as it was at first, until it is", async () => {
+    await fc.assert(
+      fc.property(reached, ({ of, values, defaults }) => {
+        const { restored } = of(values);
+        expect({ ...values, ...restored }).toEqual(defaults);
+        expect(of(defaults).restored).toBeNull();
+      }),
+    );
+  });
+
+  it("puts one point back where it was, and no other", async () => {
+    await fc.assert(
+      fc.property(reached, fc.nat(20), ({ of, values, defaults }, pick) => {
+        const { points, putBack } = of(values);
+        const { slot } = points[pick % points.length] ?? { slot: -1 };
+        const after = { ...values, ...putBack(slot) };
+        const isAtFirst = ({ slot: one }: { slot: number }) => one === slot;
+        expect(of(after).points.find(isAtFirst)?.x).toBe(
+          of(defaults).points.find(isAtFirst)?.x,
+        );
+        expect(Object.keys(putBack(slot)).length).toBeLessThanOrEqual(2);
       }),
     );
   });

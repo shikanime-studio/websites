@@ -9,6 +9,7 @@ import { Effect, Schema } from "effect";
 import { markdownToHtml } from "satteri";
 import { readFields } from "#markdown/front-matter";
 import { headingIds } from "#markdown/heading-ids";
+import { joinLines, joinMarkedLines } from "#markdown/lines";
 
 /** A file that can't be brought into a page as it is. */
 export class Unreadable extends Schema.TaggedError<Unreadable>()("Unreadable", {
@@ -37,6 +38,11 @@ export interface Options {
   readonly mdast?: readonly MdastPluginInput[];
   /** To the elements that are made of it. */
   readonly hast?: readonly HastPluginInput[];
+  /**
+   * The ids of its headings, in their order, where they are not made of their
+   * titles: a translation has those of the text that it is of.
+   */
+  readonly ids?: readonly string[];
 }
 
 const front = /^---\n([\s\S]*?)\n---\n/;
@@ -78,7 +84,7 @@ const tableBox = (name = "Table"): HastParentContent => ({
  * that scrolls when it is too wide, also with a keyboard, so it needs a name:
  * that of the heading above it.
  */
-function namedHeadings() {
+function namedHeadings(ids: readonly string[]) {
   const idOf = headingIds();
   const headings: Heading[] = [];
   const plugin: HastPluginDefinition = {
@@ -91,7 +97,7 @@ function namedHeadings() {
           return;
         }
         const text = context.textContent(node);
-        const id = idOf(text);
+        const id = ids[headings.length] ?? idOf(text);
         headings.push({ depth: levels.indexOf(node.tagName) + 1, id, text });
         context.setProperty(node, "id", id);
       },
@@ -99,6 +105,14 @@ function namedHeadings() {
   };
   return { headings, plugin };
 }
+
+/** Puts the lines of Japanese together, which were only cut in the file. */
+const joined: MdastPluginInput = {
+  name: "joined-lines",
+  text(node, context) {
+    context.setField(node, "value", joinLines(node.value));
+  },
+};
 
 function firstParagraph() {
   const found: string[] = [];
@@ -116,21 +130,24 @@ function firstParagraph() {
 export const render = Effect.fn("Markdown.render")(function* (
   file: string,
   source: string,
-  { mdast = [], hast = [] }: Options = {},
+  { mdast = [], hast = [], ids = [] }: Options = {},
 ) {
-  const { headings, plugin: ids } = namedHeadings();
+  const { headings, plugin: named } = namedHeadings(ids);
   const { found, plugin: first } = firstParagraph();
   const { html } = yield* Effect.tryPromise({
     // It gives a promise only when one of the plugins does.
     try: () =>
       Promise.resolve(
         markdownToHtml(source, {
-          mdastPlugins: [...mdast, first],
-          hastPlugins: [...hast, ids],
+          mdastPlugins: [...mdast, joined, first],
+          hastPlugins: [...hast, named],
           fileURL: pathToFileURL(file),
         }),
       ),
     catch: (cause) => new Unreadable({ file, cause }),
   });
-  return { html, headings, summary: found[0] } satisfies Page;
+  return {
+    ...{ html: joinMarkedLines(html), headings },
+    summary: found[0],
+  } satisfies Page;
 });

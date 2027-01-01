@@ -9,7 +9,16 @@ interface CurveDrag {
   height: number;
   onSet: (changes: Changes) => void;
   onChoose: (slot: number | null) => void;
-  onRemove: (slot: number) => void;
+  /** It was pressed twice. */
+  onPutBack: (slot: number) => void;
+}
+
+interface Held {
+  readonly slot: number;
+  readonly from: Place;
+  readonly at: Place;
+  /** `upright` until it was pulled across far enough. */
+  holds: "upright" | "freely";
 }
 
 /** How far from a point it can still be taken hold of, in pixels. */
@@ -27,6 +36,12 @@ const placeOf = (
     y: 1 - ((clientY - box.top) * scale - 4) / height,
   };
 };
+
+/**
+ * How far a point that was there from the start is pulled before it moves across
+ * the plot. Most only want to raise or lower it.
+ */
+const Across = 0.02;
 
 /** The point under this pointer or finger. */
 const pointAt = (
@@ -49,9 +64,9 @@ export function useCurveDrag({
   height,
   onSet,
   onChoose,
-  onRemove,
+  onPutBack,
 }: CurveDrag) {
-  const heldRef = useRef<{ slot: number; from: Place; at: Place }>(null);
+  const heldRef = useRef<Held>(null);
 
   const take = (event: PointerEvent<SVGSVGElement>) => {
     if (event.button !== 0) return;
@@ -62,7 +77,10 @@ export function useCurveDrag({
     const added = near ? null : curve.add(at.x);
     const held = near ?? added;
     if (added) onSet(added.changes);
-    if (held) heldRef.current = { slot: held.slot, from: held, at };
+    if (held) {
+      const holds = near?.kind === "fixed" ? "upright" : "freely";
+      heldRef.current = { slot: held.slot, from: held, at, holds };
+    }
     onChoose(held?.slot ?? null);
   };
 
@@ -71,7 +89,9 @@ export function useCurveDrag({
     if (!held) return;
     const { slot, from, at } = held;
     const { x, y } = placeOf(event, height);
-    onSet(curve.move(slot, { x: from.x + x - at.x, y: from.y + y - at.y }));
+    if (Math.abs(x - at.x) > Across) held.holds = "freely";
+    const across = held.holds === "freely" ? x - at.x : 0;
+    onSet(curve.move(slot, { x: from.x + across, y: from.y + y - at.y }));
   };
 
   const letGo = () => {
@@ -85,7 +105,7 @@ export function useCurveDrag({
     onPointerCancel: letGo,
     onDoubleClick: (event: MouseEvent<SVGSVGElement>) => {
       const point = pointAt(event, { curve, height }, "mouse");
-      if (point) onRemove(point.slot);
+      if (point) onPutBack(point.slot);
     },
   };
 }
