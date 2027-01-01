@@ -6,15 +6,14 @@ import { useAtomSet } from "@effect/atom-react";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { usePerform } from "@shikanime-studio/foundation/outbox-atoms";
-import { randomTransferId } from "@shikanime-studio/transfert-sdk/transfer";
+import {
+  MaxFileBytes,
+  randomTransferId,
+} from "@shikanime-studio/transfert-sdk/transfer";
 import { Cause, Effect, Exit, Predicate, Schema } from "effect";
 import { isOfBoites } from "../lib/boites/picking";
 import { PhaseEvent } from "../lib/phase";
-import {
-  bytesToSend,
-  MAX_UPLOAD_SIZE,
-  UploadIntentSchema,
-} from "../lib/transfert";
+import { bytesToSend, UploadIntentSchema } from "../lib/transfert";
 import { eraseFiles, keepFiles } from "../lib/waiting/kept-files";
 import { outbox, sendNowAtom } from "../lib/waiting/outbox";
 import { FilesRefused, SendFiles } from "../lib/waiting/send-files";
@@ -105,7 +104,7 @@ export function useSendFiles() {
         ...(recipients.length > 0 ? { recipients, language } : {}),
       });
     const mine = files.filter(isFile);
-    const isLarge = bytesToSend(files) > MAX_UPLOAD_SIZE;
+    const isLarge = bytesToSend(files) > MaxFileBytes;
     const transfer = transferOf(files);
     if (!isLarge && !canBeSent(transfer)) return failed;
     const exit = isLarge

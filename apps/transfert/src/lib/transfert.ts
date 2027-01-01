@@ -10,9 +10,6 @@ import {
 } from "@shikanime-studio/transfert-sdk/transfer";
 import { Duration, Schema } from "effect";
 
-/** Hard cap per upload (bytes), for this site as for the other apps. */
-export const MAX_UPLOAD_SIZE = MaxFileBytes;
-
 /** The id of a transfer, from the server or from the device that sends it. */
 export const TransferIdSchema = Schema.String.check(
   Schema.isPattern(/^[0-9a-z]{20}$/),
@@ -43,7 +40,7 @@ const MostZipped = 40;
 export const canZip = (
   files: readonly { readonly sizeBytes: number; readonly storedIn: string }[],
 ): boolean =>
-  files.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0) <= MAX_UPLOAD_SIZE &&
+  files.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0) <= MaxFileBytes &&
   files.filter(({ storedIn }) => storedIn === "boites").length <= MostZipped;
 
 const FileIntentSchema = Schema.Struct({
@@ -51,9 +48,7 @@ const FileIntentSchema = Schema.Struct({
   size: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)),
   revision: Schema.optional(Schema.String.check(Schema.isUUID())),
 }).check(
-  Schema.makeFilter(
-    (file) => !isOnDevice(file) || file.size <= MAX_UPLOAD_SIZE,
-  ),
+  Schema.makeFilter((file) => !isOnDevice(file) || file.size <= MaxFileBytes),
 );
 
 /** The files of one transfer. */

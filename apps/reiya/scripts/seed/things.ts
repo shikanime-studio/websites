@@ -123,12 +123,15 @@ const addItems = (db: Tables) =>
 
 /** Everything that stands by itself. */
 export async function addThings(db: Tables) {
-  await db.insert(schema.categories).values(
-    categories.map((category) => ({
-      id: category.name.toLowerCase(),
-      ...category,
-    })),
-  );
+  await db
+    .insert(schema.categories)
+    .values(
+      categories.map((category) => ({
+        id: category.name.toLowerCase(),
+        ...category,
+      })),
+    )
+    .onConflictDoNothing();
   await addUsers(db);
   await addMakers(db);
   await addSeries(db);

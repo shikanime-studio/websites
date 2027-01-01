@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { FakePlanning } from "@shikanime-studio/foundation/testings/planning";
@@ -87,4 +88,34 @@ test("finding merch", async ({ page }) => {
   await expect(page.getByRole("group", { name: "Category" })).toBeVisible();
   await page.waitForLoadState("networkidle");
   await shoot(News, page, "merch");
+});
+
+test("adding merch", async ({ page }) => {
+  const pictures = [];
+  for (const index of [0, 3]) {
+    await page.setContent(
+      `<div style="width:600px;height:600px;display:grid">${drawing(index)}</div>`,
+    );
+    const buffer = await page.locator("svg").screenshot();
+    pictures.push({ name: `${index}.png`, mimeType: "image/png", buffer });
+  }
+  const { baseURL = "" } = test.info().project.use;
+  const made = await page.request.post("/api/auth/sign-up/email", {
+    headers: { origin: baseURL },
+    data: {
+      ...{ name: "Aiko Works", email: `${randomUUID()}@example.com` },
+      password: "a-password-for-tests",
+    },
+  });
+  expect(made.status()).toBe(200);
+  await page.goto("/your-merch");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Add an item" }).click();
+  const form = page.getByRole("dialog", { name: "Add an item" });
+  await form.locator('input[type="file"]').setInputFiles(pictures);
+  await expect(form.getByRole("img")).toHaveCount(2);
+  await form.getByLabel("Name").fill("Silent Keychain");
+  await page.waitForLoadState("networkidle");
+  await shoot(News, page, "add-merch");
 });

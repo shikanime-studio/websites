@@ -26,7 +26,7 @@ const MiB = 1024 ** 2;
 export const PieceSize = 64 * KiB;
 /** Bytes on their way, enough to keep a fast network busy. */
 const HighWater = 4 * MiB;
-const LowWater = MiB;
+const LowWater = 1 * MiB;
 /** The most that is said in one go, as the serialization has it too. */
 const MostSaid = 16 * MiB;
 

@@ -12,6 +12,7 @@ testOnPhones([
   "/items/1",
   "/artists/1",
   "/following",
+  "/your-merch",
   "/settings",
   "/legal/privacy",
   "/whats-new",

@@ -1,13 +1,18 @@
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import * as Address from "@shikanime-studio/foundation/address";
 import { publicPage } from "@shikanime-studio/foundation/public-page";
 import { useKeep } from "@shikanime-studio/foundation/use-keep";
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Schema } from "effect";
 import { ItemPage } from "../../components/item/ItemPage";
 import { wordIn } from "../../i18n/messages";
 import { SITE } from "../../lib/config";
 import { getItem, itemCopy } from "../../rpc/client";
 
 export const Route = createFileRoute("/items/$id")({
+  validateSearch: Schema.toStandardSchemaV1(
+    Schema.Struct({ report: Address.orNothing(Schema.Literal("item")) }),
+  ),
   loader: async ({ params }) => {
     const item = await getItem(params.id);
     if (item === null) throw notFound();

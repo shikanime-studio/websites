@@ -5,7 +5,7 @@ import type {
 } from "@shikanime-studio/reiya-sdk/contract";
 import type { SQL } from "drizzle-orm";
 import { readEach } from "@shikanime-studio/foundation/read-each";
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { Array as Arr, Effect, Schema } from "effect";
 import {
   categories,
@@ -17,7 +17,13 @@ import {
   series,
 } from "../schema";
 import { faceOf, named } from "./card";
-import { dayAt, isOver, readDays, soonestFirst } from "./conventions";
+import {
+  dayAt,
+  isOver,
+  readDays,
+  readWebsite,
+  soonestFirst,
+} from "./conventions";
 import { readPrice } from "./price";
 
 /** Zero when it is not known. */
@@ -55,6 +61,7 @@ const readItems = (db: Database.Db, which: SQL | undefined) =>
       description: items.description,
       price: items.price,
       images: items.images,
+      shopUrl: items.shopUrl,
       availability: items.availability,
       makerId: items.makerId,
       maker: {
@@ -145,15 +152,20 @@ const cardOf = (
 export interface Piece {
   readonly card: Card;
   readonly description: string | null;
+  readonly shopUrl: string | null;
   readonly makerId: string | null;
 }
+
+/** What everybody sees: nothing that the studio took down. */
+export const isShown = isNull(items.hiddenSince);
 
 /** The pieces asked for, the newest first, each with all that is tied to it. */
 export async function getMerch(
   db: Database.Db,
-  which: SQL | undefined,
+  asked: SQL | undefined,
   now: Date,
 ): Promise<Piece[]> {
+  const which = and(asked, isShown);
   const theirs = db.select({ id: items.makerId }).from(items).where(which);
   const [rows, works, booths] = await Promise.all([
     readItems(db, which),
@@ -171,6 +183,7 @@ export async function getMerch(
       conventions: toCome(boothsOf[item.makerId ?? ""] ?? [], now),
     }),
     description: item.description,
+    shopUrl: readWebsite(item.shopUrl),
     makerId: item.makerId,
   }));
 }
