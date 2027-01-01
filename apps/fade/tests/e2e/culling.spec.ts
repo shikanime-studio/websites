@@ -19,6 +19,7 @@ import {
   withChosen,
 } from "../testings/folder";
 import { lensRaf } from "../testings/raf";
+import { troubleIn } from "../testings/troubles";
 
 /** Rating photos, and showing and choosing them by that. */
 
@@ -513,20 +514,19 @@ test.describe("rated in the files", () => {
       Object.assign(window, { allow: () => (isAllowed = true) });
     });
     await rate(page, names[0], "4");
-    await page
-      .getByRole("banner")
-      .getByRole("button", { name: /attention|wrong/i })
-      .click();
-    const trouble = page.getByRole("dialog", { name: "Needs attention" });
-    await expect(trouble).toContainText("is only in Fade");
+    const told = await troubleIn(page, "Photos", "is only in Fade");
+    // Who hides it keeps a sign that shows it again.
+    await button(page, "Hide the problems").click();
+    await expect(told).toBeHidden();
+    await button(page, "Show the problems").click();
     expect(await onDisk(page, names[0])).toEqual(
       new Uint8Array(fixture(names[0]).bytes),
     );
     await page.evaluate("window.allow()");
-    await trouble.getByRole("button", { name: "Allow changes" }).click();
+    await told.getByRole("button", { name: "Allow changes" }).click();
     await expect
       .poll(() => textOnDisk(page, names[0]))
       .toContain("<xmp:Rating>4</xmp:Rating>");
-    await expect(trouble).toBeHidden();
+    await expect(told).toBeHidden();
   });
 });

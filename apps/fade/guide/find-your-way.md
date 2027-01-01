@@ -28,7 +28,7 @@ other guides use.
    Press one to see its tools. **Export** waits folded under them.
 6. **Guide** is what you are reading. Press **Photos** to go back to your photo.
 7. **Search** finds any tool, photo or page of this guide by its name. `Ctrl`+`K`,
-   or `⌘`+`K` on a Mac, opens it too. On a phone it is behind the name **Fade**.
+   or `⌘`+`K` on a Mac, opens it too.
    Every other app of the studio has it.
 
 Every part is a panel that you can

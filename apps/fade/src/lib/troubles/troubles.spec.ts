@@ -1,9 +1,13 @@
+import type { Trouble } from "./troubles";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as Troubles from "./troubles";
 
 const name = fc.constantFrom("a", "b", "c", "d");
-const trouble = fc.record({ id: name, what: fc.string() });
+const spot = fc.constantFrom<Trouble["spot"][]>(
+  ...(["photos", "edits", "effects", "export"] as const),
+);
+const trouble = fc.record({ id: name, spot, what: fc.string() });
 const steps = fc.array(
   fc.oneof(
     fc.record({ _tag: fc.constant("tell" as const), key: name, trouble }),
@@ -23,15 +27,17 @@ const after = (given: Step) =>
   );
 
 describe("what is wrong", () => {
-  it("is listed once, for as long as one place tells of it", async () => {
+  it("is told in at least one tile of a computer, and one of a phone", async () => {
     await fc.assert(
-      fc.property(steps, (given) => {
-        const all = after(given);
-        const ids = Troubles.listed(all).map(({ id }) => id);
-        expect(new Set(ids).size).toBe(ids.length);
-        expect(new Set(ids)).toEqual(
-          new Set(Array.from(all.values(), ({ id }) => id)),
-        );
+      fc.property(name, trouble, (key, one) => {
+        const all = Troubles.tell(Troubles.none, key, one);
+        const tells = (tile: string) =>
+          Troubles.troublesIn(all, tile).includes(one);
+        expect(["preview", "tools", "export"].some(tells)).toBe(true);
+        expect(
+          ["preview", "frame", "effects", "color", "export"].some(tells),
+        ).toBe(true);
+        expect(tells("steps")).toBe(false);
       }),
     );
   });
@@ -56,6 +62,15 @@ describe("what is wrong", () => {
         const told = Troubles.tell(before, key, next);
         expect([...told.keys()]).toEqual([...before.keys()]);
         expect(told.get(key)).toBe(next);
+      }),
+    );
+  });
+
+  it("is all in the text for who can't see the sign", async () => {
+    await fc.assert(
+      fc.property(fc.array(trouble), (told) => {
+        const text = Troubles.inOneText(told);
+        for (const { what } of told) expect(text).toContain(what);
       }),
     );
   });

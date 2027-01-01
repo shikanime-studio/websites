@@ -1,5 +1,5 @@
 import type { MessageKey } from "../../i18n/messages";
-import type { Feature, VitalFeature } from "./features";
+import type { Feature } from "./features";
 import { Effect } from "effect";
 import { isSuccess } from "effect/reactivity/AsyncResult";
 import { family, keepAlive, make } from "effect/reactivity/Atom";
@@ -8,7 +8,6 @@ import { canOpenFolders } from "../photos/fs";
 import { hasNoGpuAtom } from "../photos/gallery-atoms";
 import { engineRuntime } from "../photos/photo-engine";
 import { checks } from "./checks";
-import { VitalFeatures } from "./features";
 
 /** Whether a feature works here, tried once for each page load. */
 export const findingAtom = family((feature: Feature) =>
@@ -39,24 +38,24 @@ export const adviceAtom = family((feature: Feature) =>
   }),
 );
 
-/** What a tool can need, and how the page knows at once that it is missing. */
+/**
+ * What a tool can need, and how the page knows that it is missing: at once, or
+ * by trying it when that costs nothing.
+ */
 const missing = {
   edits: hasNoGpuAtom,
   folders: make(() => !canOpenFolders()),
+  copies: make((get) => get(adviceAtom("copies")) !== null),
+  projects: make((get) => get(adviceAtom("projects")) !== null),
 } as const;
 export type Need = keyof typeof missing;
 
 /**
  * What helps where a tool lacks what it needs. Null where it does not, and then
- * nothing is tried, as that would start the graphics card once more.
+ * the graphics card is not started once more only to find that out.
  */
 export const lackAtom = family((need: Need) =>
   make((get): MessageKey | null =>
     get(missing[need]) ? (get(adviceAtom(need)) ?? "compat.checking") : null,
   ),
-);
-
-/** What does not work and matters, as far as it is known by now. */
-export const brokenAtom = make((get): readonly VitalFeature[] =>
-  VitalFeatures.filter((feature) => get(adviceAtom(feature)) !== null),
 );

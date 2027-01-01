@@ -154,6 +154,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.webp.lacking":
       "This browser can't make WebP files. Use JPEG or PNG.",
     "compat.noAnswer": "There was no answer. Reload the page to try again.",
+    problems: "Problems",
+    "problems.hide": "Hide the problems",
+    "problems.show": "Show the problems",
     trouble: "Troubleshooting",
     "trouble.fine": "Nothing is wrong",
     "trouble.attention":
@@ -1652,6 +1655,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.webp.lacking":
       "Ce navigateur ne peut pas créer de fichiers WebP. Utilisez JPEG ou PNG.",
     "compat.noAnswer": "Pas de réponse. Rechargez la page pour réessayer.",
+    problems: "Problèmes",
+    "problems.hide": "Masquer les problèmes",
+    "problems.show": "Afficher les problèmes",
     trouble: "Dépannage",
     "trouble.fine": "Tout va bien",
     "trouble.attention":
@@ -3185,6 +3191,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "このブラウザーは WebP ファイルを作れません。JPEG か PNG を使ってください。",
     "compat.noAnswer":
       "応答がありませんでした。ページを再読み込みしてください。",
+    problems: "問題",
+    "problems.hide": "問題を隠す",
+    "problems.show": "問題を表示",
     trouble: "トラブルシューティング",
     "trouble.fine": "問題はありません",
     "trouble.attention": "確認が必要な項目：{count} 件",

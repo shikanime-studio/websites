@@ -252,8 +252,8 @@ export async function openPanel(page: Page, name: string) {
 /** Where to ask for an edit: a panel, or on a phone a bar under the photo. */
 export async function openAsk(page: Page) {
   const key = page
-    .getByRole("banner")
-    .getByRole("button", { name: "Ask for an edit" });
+    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("button", { name: "Ask", exact: true });
   const tabs = page.getByRole("navigation", { name: "Fade on a phone" });
   if (await tabs.isVisible()) await key.click();
   else await openPanel(page, "Ask");

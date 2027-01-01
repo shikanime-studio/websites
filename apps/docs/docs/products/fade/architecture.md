@@ -232,9 +232,9 @@ sequenceDiagram
 - **What is shared** is the folders of the projects, those that the browser lets
   Fade read without a question. Whoever is signed in has it, without a switch.
   Only a browser with such a folder waits in the room, and only one of its tabs.
-- **When it does not work** the warning sign of the header says so, after a few
-  tries. Being offline is no reason for it. Fade tries again by itself, less
-  often the longer it takes, up to five minutes apart.
+- **When it does not work** the list of devices says so, after a few tries.
+  Being offline is no reason for it. Fade tries again by itself, less often the
+  longer it takes, up to five minutes apart.
 - **For the rest of Fade** a device is a drive that can't be written to, so its
   photos are kept in memory and in the browser as those of a drive.
 
@@ -482,13 +482,14 @@ A format only decides how its pixels reach the first texture. JPEG is decoded by
 the browser. A RAF (Fujifilm) or an ARW (Sony) has its sensor data read and
 demosaiced, for X-Trans and Bayer, with the colors and the lens correction of
 its camera. If those data are damaged or stored in an unknown way, the JPEG in
-the file stands in, and the warning sign says so. The small photos say it before
-one is opened: `PhotoReader` tells from a few small reads (`raw-check.ts`) how
-the data are stored and whether they are all there. It never warns of a photo
-that can be read, and what only shows once all is read is added then. Then every
-photo goes through the same plugins, in this order: crop, lens, light, color
-wheels, RGB mixer, curve, color, color mixer, saturation curves, color tone,
-vignette, noise reduction, presence, sharpening, pixel sort, grain.
+the file stands in, and a notice over the photo says so. The small photos say it
+before one is opened: `PhotoReader` tells from a few small reads
+(`raw-check.ts`) how the data are stored and whether they are all there. It
+never warns of a photo that can be read, and what only shows once all is read is
+added then. Then every photo goes through the same plugins, in this order: crop,
+lens, light, color wheels, RGB mixer, curve, color, color mixer, saturation
+curves, color tone, vignette, noise reduction, presence, sharpening, pixel sort,
+grain.
 
 Each of these is a plugin in the page too, which a runner
 ([`packages/plugins`](https://github.com/shikanime-studio/websites/tree/main/packages/plugins))

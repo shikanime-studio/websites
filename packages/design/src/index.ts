@@ -49,7 +49,6 @@ export {
   type StudioPathLevel,
 } from "./components/navigation/StudioPath";
 export { StudioSearchKey } from "./components/navigation/StudioSearchKey";
-export { StudioSearchLine } from "./components/navigation/StudioSearchLine";
 export { StudioSkip } from "./components/navigation/StudioSkip";
 export { StudioTabBar } from "./components/navigation/StudioTabBar";
 export {
@@ -101,10 +100,6 @@ export {
   StudioReading,
   type StudioReadingProps,
 } from "./components/reading/StudioReading";
-export {
-  StudioAttention,
-  type Trouble,
-} from "./components/state/StudioAttention";
 export {
   StudioLight,
   type StudioLightState,

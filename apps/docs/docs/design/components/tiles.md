@@ -49,6 +49,14 @@ StudioTiles
 They are in `@shikanime-studio/design/tiles/grid` and
 `@shikanime-studio/design/tiles/grid-changes`, without React.
 
+## Something is wrong in a tile
+
+Give its panel a `trouble`. A warning sign then takes the place of the icon on
+its title, also while the tile is folded or behind another one, and the bubble
+of the title says all of it (`said`). The `notice` is told in the tile, under
+what it shows, so that nothing in it moves when the notice comes. Leave the
+notice out where the tile says it by itself, as [greyed tools](./off.md) do.
+
 ## Good to know
 
 - Everything that is dragged can be done with the keyboard too, but for moving a

@@ -9,6 +9,7 @@ import { LibraryBar } from "../library/LibraryBar";
 import { LibraryDetails } from "../library/LibraryDetails";
 import { MainViewer } from "../photos/MainViewer";
 import { PhotoGrid } from "../photos/PhotoGrid";
+import { PhotosTrouble } from "../troubles/PhotosTrouble";
 
 /**
  * All photos, to choose one from. What comes up for them lies over the grid, so
@@ -29,9 +30,12 @@ export function AllPhotos() {
           {way === "one" && <OneByOne />}
           {way === "duel" && <HeadToHead />}
           {way === "several" && <SeveralAtOnce />}
-          <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end *:pointer-events-auto">
-            <LibraryDetails />
-            {way === "grid" && <ChosenActions />}
+          <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end">
+            <PhotosTrouble />
+            <div className="pointer-events-auto">
+              <LibraryDetails />
+              {way === "grid" && <ChosenActions />}
+            </div>
           </div>
         </div>
       )}

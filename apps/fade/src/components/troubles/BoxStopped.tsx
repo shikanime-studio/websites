@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { useAttention } from "@shikanime-studio/foundation/attention";
+import { useTrouble } from "../../hooks/troubles/useTrouble";
 import { useWords } from "../../i18n/messages";
 import { boxStateAtom } from "../../lib/box/box-atoms";
 import { boxTrouble } from "../../lib/box/box-message";
@@ -10,9 +10,14 @@ export function BoxStopped() {
   const t = useWords();
   const state = useAtomValue(boxStateAtom);
   const trouble = boxTrouble(state);
-  useAttention(
+  useTrouble(
     trouble
-      ? { id: "box", what: t(trouble), actions: <BoxHelp state={state} /> }
+      ? {
+          id: "box",
+          spot: "photos",
+          what: t(trouble),
+          actions: <BoxHelp state={state} />,
+        }
       : undefined,
   );
   return null;

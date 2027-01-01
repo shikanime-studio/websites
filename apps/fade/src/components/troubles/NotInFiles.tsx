@@ -1,8 +1,8 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
-import { useAttention } from "@shikanime-studio/foundation/attention";
 import { Cause } from "effect";
+import { useTrouble } from "../../hooks/troubles/useTrouble";
 import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import {
@@ -25,11 +25,12 @@ export function NotInFiles() {
   const names = notWritten.slice(0, MostNames).map(({ name }) => name);
   const last = notWritten.at(-1);
 
-  useAttention(
+  useTrouble(
     blocked === 0
       ? undefined
       : {
           id: "files-blocked",
+          spot: "photos",
           what: t("files.blocked", { count: blocked }),
           actions: (
             <Button
@@ -42,9 +43,10 @@ export function NotInFiles() {
           ),
         },
   );
-  useAttention(
+  useTrouble(
     last && {
       id: "files-not-written",
+      spot: "photos",
       what: t("files.notWritten", {
         names: list.format(
           notWritten.length > MostNames ? [...names, "…"] : names,

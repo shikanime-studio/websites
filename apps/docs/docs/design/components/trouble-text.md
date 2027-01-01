@@ -15,8 +15,9 @@ TroubleText
 
 - For a list of what went wrong, such as Fade's troubleshooting. Put a
   `WarningIcon` before each.
-- For something that can't be used now, use [`StudioOff`](./off.md). For the
-  whole app, use [the warning sign](./attention.md). Both have this text inside.
+- For something that can't be used now, use [`StudioOff`](./off.md). For
+  something wrong in [a tile](./tiles.md), give its panel a `trouble`. Both have
+  this text inside.
 
 ## Options
 

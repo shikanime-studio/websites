@@ -47,8 +47,8 @@ one, and the next photos open by themselves again.
 
 - **On the card of the camera.** Fade never deletes anything there.
 - **In this browser**, as with **Choose photos**. They take up room on your
-  computer. If there is none left, the warning sign at the top says so, and the
-  photos wait on your computer until Fade can take them.
+  computer. If there is none left, a message over the photos says so, and they
+  wait on your computer until Fade can take them.
 
 A Sony camera doesn't tell Fade the names of its files. They are called after
 the time instead, such as `20270101093005-0000.ARW`, and a RAW and its JPEG are

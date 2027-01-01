@@ -41,6 +41,7 @@ import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import onePage from "../../whats-new/images/one-page.webp";
+import panelWarning from "../../whats-new/images/panel-warning.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import smallPictures from "../../whats-new/images/small-pictures.webp";
@@ -107,6 +108,31 @@ export const changes: readonly Change[] = [
         en: "The window to save a preset, with the color of hair and clothes in its list",
         fr: "La fenêtre pour enregistrer un préréglage, avec la couleur des cheveux et des vêtements dans la liste",
         ja: "プリセットを保存する画面。髪と服の色が一覧にある",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "See which panel has a problem",
+        text: "A panel with a problem has a yellow triangle beside its name, also while it is folded. What is wrong, and what helps, is in the panel. On a phone, the assistant now has its tab, Ask, beside Export.",
+      },
+      fr: {
+        title: "Voyez quel panneau a un problème",
+        text: "Un panneau qui a un problème porte un triangle jaune à côté de son nom, même replié. Ce qui ne va pas, et ce qui aide, est dans le panneau. Sur téléphone, l'assistant a maintenant son onglet, Demander, à côté d'Exporter.",
+      },
+      ja: {
+        title: "問題のあるパネルがひと目でわかります",
+        text: "問題があるパネルは、たたんでいても名前の横に黄色い三角が出ます。内容と対処方法はパネルの中で読めます。スマートフォンでは、アシスタントのタブ「頼む」が「書き出し」の横にあります。",
+      },
+    },
+    picture: {
+      src: panelWarning,
+      alt: {
+        en: "Fade with a yellow triangle beside the name of the photo's panel, and a message over the photo that says what is wrong",
+        fr: "Fade avec un triangle jaune à côté du nom du panneau de la photo, et un message sur la photo qui dit ce qui ne va pas",
+        ja: "写真のパネル名の横に黄色い三角があり、写真の上に問題を知らせるメッセージが出ている Fade の画面",
       },
     },
   },

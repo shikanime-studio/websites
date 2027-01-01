@@ -81,8 +81,8 @@ picture shows the ones you made last.
 > it in another app, save that under another name.
 
 The first time, your browser wants to know whether Fade may change files in the
-folder. If you say no, your edits are only in Fade. Press the warning sign and
-then **Allow changes** when you change your mind.
+folder. If you say no, your edits are only in Fade, and a message over the
+photo says so. Press **Allow changes** in it when you change your mind.
 
 > **Note:** Photos that you chose one by one, that are on another device or in a
 > drive have no such file. [Sync the project](./sync-drive.md) to have their

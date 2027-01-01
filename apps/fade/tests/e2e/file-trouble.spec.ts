@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { troubleWith } from "@shikanime-studio/config/attention";
 import { buildArw } from "@shikanime-studio/images/testings/arw";
 import { enter, fixture, openFolder, photo, select } from "../testings/folder";
+import { anyTrouble, expectWarned } from "../testings/troubles";
 
 /** Files that Fade or this browser can't open whole, and the sign on them. */
 
@@ -67,7 +67,8 @@ test("a file that can't be shown says so in its place", async ({ page }) => {
   for (const [name, why] of told.slice(1)) {
     await select(page, name);
     await expect(page.getByRole("heading", { name: why })).toBeVisible();
-    await troubleWith(page, why);
-    await page.keyboard.press("Escape");
+    // Once is enough, with a sign on the title.
+    await expectWarned(page, "Preview", new RegExp(why.replaceAll(".", "\\.")));
+    await expect(anyTrouble(page)).toHaveCount(0);
   }
 });

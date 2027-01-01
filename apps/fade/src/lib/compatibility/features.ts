@@ -9,7 +9,3 @@ export const Features = [
   "asking",
 ] as const;
 export type Feature = (typeof Features)[number];
-
-/** Without these there is no other way, so the user is warned at the start. */
-export const VitalFeatures = ["edits", "copies", "projects"] as const;
-export type VitalFeature = (typeof VitalFeatures)[number];

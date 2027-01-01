@@ -1,7 +1,7 @@
 import type { Camera } from "../../lib/camera/camera";
 import { useAtomValue } from "@effect/atom-react";
-import { useAttention } from "@shikanime-studio/foundation/attention";
 import { useCameraWords } from "../../hooks/camera/useCameraWords";
+import { useTrouble } from "../../hooks/troubles/useTrouble";
 import { cameraAtom } from "../../lib/camera/camera-atoms";
 import { StartCommand } from "../ask/StartCommand";
 
@@ -15,10 +15,15 @@ export function CameraStopped() {
   const what = isReady(camera) ? null : words(camera);
   const isAway =
     camera._tag === "NoProgram" && camera.companion._tag === "Away";
-  useAttention(
+  useTrouble(
     what === null
       ? undefined
-      : { id: "camera", what, ...(isAway && { actions: <StartCommand /> }) },
+      : {
+          id: "camera",
+          spot: "photos",
+          what,
+          ...(isAway && { actions: <StartCommand /> }),
+        },
   );
   return null;
 }

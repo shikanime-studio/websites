@@ -1,7 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
-import { useAttention } from "@shikanime-studio/foundation/attention";
+import { useTrouble } from "../../hooks/troubles/useTrouble";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { slowEffectsAtom } from "../../lib/effects/slow-effects";
@@ -49,11 +49,12 @@ function useSwitchedOff(off: readonly LeftOut[], isWithoutPeople: boolean) {
     for (const { id } of off) switchPlugin({ id, isOn: true });
     if (isWithoutPeople) switchPlugin({ id: PeoplePluginId, isOn: true });
   };
-  useAttention(
+  useTrouble(
     names.length === 0
       ? undefined
       : {
           id: "effects-off",
+          spot: "effects",
           what: t(isSlow ? "effects.slow" : "plugins.off", {
             names: namesOf(names),
           }),
@@ -74,11 +75,12 @@ function useStopped(stopped: readonly LeftOut[]) {
   const t = useWords();
   const words = useModuleWords();
   const namesOf = useNames();
-  useAttention(
+  useTrouble(
     stopped.length === 0
       ? undefined
       : {
           id: "effects-stopped",
+          spot: "effects",
           what: t("market.photoStopped", {
             names: namesOf(stopped.map(words.label)),
           }),
@@ -89,11 +91,12 @@ function useStopped(stopped: readonly LeftOut[]) {
 function useUnknown(unknown: readonly string[]) {
   const t = useWords();
   const namesOf = useNames();
-  useAttention(
+  useTrouble(
     unknown.length === 0
       ? undefined
       : {
           id: "effects-unknown",
+          spot: "effects",
           what: t("plugins.unknown", { names: namesOf(unknown) }),
           link: {
             href: `/modules?tags=${encodeURIComponent(JSON.stringify(["new"]))}`,
