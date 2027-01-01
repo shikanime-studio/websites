@@ -51,6 +51,31 @@ If they should all have the same shape, let Fade
 [crop them](./edit-several-photos.md#crop-many-photos-at-once). It also
 straightens those that lean.
 
+## Or do it all in one go
+
+**Finish a shoot** does these parts one after the other, on all photos that are
+shown, or on those you chose:
+
+1. Open **Finish a shoot** beside the photos, or on a phone under **Details**.
+2. Switch on what it should do. Choose a **Preset** if they should all get one.
+3. Press **Finish photos**. The button says how many there are.
+
+![Three finished photos are chosen, and Finish a shoot shows what was done to them.](./images/finish.webp)
+
+- **Keep only the best** leaves out what is blurry, has closed eyes or is there
+  twice, and all but the best of nearly the same pose. Nothing is deleted.
+- **Crop automatically** and **Match colors in each scene** do it as you set it
+  in [Crop](./edit-several-photos.md#crop-many-photos-at-once) and in [Match
+  colors](./edit-several-photos.md#match-the-colors-of-photos). Colors
+  are matched between photos that show the same place. They go by the photo on
+  screen, and elsewhere by the best one.
+- **Export at the end** asks for a folder first, and uses the format that is set
+  in **Export**.
+
+The photos that were kept are chosen after it, so you can look through them. The
+arrow among the actions for the chosen photos takes the edits back on all of
+them.
+
 ## Give the best ones more time
 
 Open each of your favorites by itself: [crop

@@ -1,6 +1,8 @@
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { FoundFor } from "../crop/autocrop-atoms";
 import type { Graph } from "../edits/edit-graph";
+import type { PhotoEdits } from "../edits/edits";
 import type { ExportProgress } from "../export/export-each";
 import type { FileItem } from "../photos/fs";
 import type { MatchPart, Places } from "./match";
@@ -12,7 +14,7 @@ import { PAGE_POLICY } from "../config";
 import { withoutPeople } from "../crop/autocrop";
 import { drawnGraph, isSplit, mapSteps } from "../edits/edit-graph";
 import { editsRuntime } from "../edits/edit-session";
-import { globalLayer, systemStamp } from "../edits/edits";
+import { createEdits, systemStamp } from "../edits/edits";
 import { changeAll, settleEdits } from "../edits/together-atoms";
 import { editsOfPhoto } from "../export/draw-photo";
 import { foundPeopleAtom } from "../people/people-atoms";
@@ -56,15 +58,21 @@ const uncropped = (graph: Graph): Graph =>
     return { ...step, modules };
   });
 
+export interface HowToMatch {
+  readonly part: MatchPart;
+  /** What is about to be done to each of them, and isn't saved yet. */
+  readonly before?: (edits: PhotoEdits, key: string) => PhotoEdits;
+}
+
 /** Opens a photo with its edits, to look at it with sliders elsewhere. */
 const openToMatch = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   item: FileItem,
-  part: MatchPart,
+  { part, before = (edits) => edits }: HowToMatch,
 ) {
   const key = yield* editsKeyOf(item);
   const edits = yield* editsOfPhoto(registry, key);
-  const graph = edits?.draft ?? [globalLayer];
+  const graph = before(edits ?? createEdits(systemStamp), key).draft;
   const opened = openPhotoAtom(item);
   yield* mount(registry, opened);
   const { photo } = yield* getResult(registry, opened);
@@ -86,6 +94,42 @@ const openToMatch = Effect.fnUntraced(function* (
   return { key, start: placesOf(graph, part), drawn, hasPart };
 });
 
+/** Finds how these photos get the colors of `lead`, and changes none. */
+export const findMatches = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  lead: FileItem,
+  targets: readonly FileItem[],
+  how: HowToMatch,
+  onProgress: (at: number) => void,
+) {
+  const wanted = yield* openToMatch(registry, lead, how).pipe(
+    Effect.flatMap(({ start, drawn }) => drawn(start)),
+    Effect.scoped,
+  );
+  const found = new Map<string, Places>();
+  const items: FileItem[] = [];
+  for (const [index, item] of targets.entries()) {
+    onProgress(index + 1);
+    yield* openToMatch(registry, item, how).pipe(
+      Effect.filterOrFail(
+        ({ hasPart }) => hasPart,
+        () => new NoBackdrop(),
+      ),
+      Effect.flatMap(({ key, start, drawn }) =>
+        Effect.map(matchLight(start, wanted, drawn), (places) => {
+          found.set(key, places);
+          items.push(item);
+        }),
+      ),
+      Effect.scoped,
+      Effect.catch((error) =>
+        Effect.logError("Could not match a photo:", error),
+      ),
+    );
+  }
+  return { found, items } satisfies FoundFor<Places>;
+});
+
 /**
  * Gives the other chosen photos the colors of the one on screen, as one change.
  * Nothing changes when it is stopped before the last.
@@ -100,34 +144,13 @@ export const matchAtom = keepAlive(
         if (!shown || targets.length === 0) return { matched: 0, failed: 0 };
         const part = registry.get(matchPartAtom);
         yield* settleEdits(registry);
-        const wanted = yield* openToMatch(registry, shown, part).pipe(
-          Effect.flatMap(({ start, drawn }) => drawn(start)),
-          Effect.scoped,
+        const { found, items } = yield* findMatches(
+          registry,
+          shown,
+          targets,
+          { part },
+          (at) => registry.set(matchProgressAtom, { at, of: targets.length }),
         );
-        const found = new Map<string, Places>();
-        const items: FileItem[] = [];
-        for (const [index, item] of targets.entries()) {
-          registry.set(matchProgressAtom, {
-            at: index + 1,
-            of: targets.length,
-          });
-          yield* openToMatch(registry, item, part).pipe(
-            Effect.filterOrFail(
-              ({ hasPart }) => hasPart,
-              () => new NoBackdrop(),
-            ),
-            Effect.flatMap(({ key, start, drawn }) =>
-              Effect.map(matchLight(start, wanted, drawn), (places) => {
-                found.set(key, places);
-                items.push(item);
-              }),
-            ),
-            Effect.scoped,
-            Effect.catch((error) =>
-              Effect.logError("Could not match a photo:", error),
-            ),
-          );
-        }
         const { failed } = yield* changeAll(
           items,
           (edits, key) => {

@@ -2,6 +2,7 @@ import { Option, Schema } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
 import { attempt } from "./attempt";
 import { AutocropSchema } from "./crop/autocrop";
+import { FinishSchema } from "./finish/finish";
 import { OrderSchema } from "./library/order";
 import { StoredPartSchema } from "./workspace/stored-grid";
 import { ToolGroupSchema } from "./workspace/tool-groups";
@@ -32,6 +33,8 @@ export const SettingsSchema = Schema.Struct({
   libraryScenes: Flag,
   /** How photos are cropped by themselves. */
   autocrop: Schema.optional(AutocropSchema),
+  /** What is done to a shoot in one go. */
+  finish: Schema.optional(FinishSchema),
   /** What a phone has under the photo: the others, or the presets. */
   underPhoto: Schema.optional(Schema.Literals(["photos", "presets"])),
   /** Ids of the presets to have first. */
@@ -46,6 +49,7 @@ export const SettingsSchema = Schema.Struct({
   sidebarSectionCollapsedCopy: Flag,
   sidebarSectionCollapsedSort: Flag,
   sidebarSectionCollapsedMatch: Flag,
+  sidebarSectionCollapsedFinish: Flag,
   sidebarSectionCollapsedOwnEffects: Flag,
   sidebarSectionCollapsedDrive: Flag,
   sidebarSectionCollapsedCamera: Flag,

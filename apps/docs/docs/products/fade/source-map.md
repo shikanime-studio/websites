@@ -145,6 +145,9 @@ All paths are in
 | `src/lib/library/filter.ts`      | which photos a filter shows. Pure                   |
 | `src/lib/library/shown-atoms.ts` | the photos that are shown, and their order          |
 | `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once, and choosing a kind     |
+| `src/lib/finish/finish.ts` | what finishing a shoot can do, and which photos go by which. Pure |
+| `src/lib/finish/finish-changes.ts` | what it does to the edits of a photo. Pure |
+| `src/lib/finish/finish-atoms.ts` | finishing a shoot: checking, planning, saving, exporting |
 | `src/lib/shoot/match.ts`         | which sliders make a photo, or its backdrop, look like another. Pure |
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
 | `src/lib/drive/drives.ts`        | what a drive is, and those that Fade comes with     |
