@@ -160,7 +160,7 @@ describe("a model at a provider", () => {
           const ran: Array<unknown> = [];
           const events = await Effect.runPromise(ask(model, ran, ["Brighter"]));
           expect(ran).toEqual(rounds.flatMap(({ calls }) => calls));
-          expect(events.at(-1)).toEqual({ _tag: "Said", text });
+          expect(events.at(-1)).toMatchObject({ _tag: "Said", text });
           // What a model signed has to come back to it, or it refuses to go on.
           for (const [at, { body }] of asked.entries()) {
             for (let before = 0; before < at; before++) {
@@ -270,6 +270,73 @@ describe("a model at a provider", () => {
     },
     60_000,
   );
+
+  it(
+    "sends a picture to a model that sees, and to no other",
+    () =>
+      fc.assert(
+        fc.asyncProperty(own, fc.boolean(), async (model, seesPictures) => {
+          const look = { tool: "look", input: {} };
+          const asked = provider([
+            () =>
+              sent[model.provider]({ text: "", calls: [look] }, signature(0)),
+            () => sent[model.provider]({ text: "ok", calls: [] }, signature(1)),
+          ]);
+          const shown = (data: string) => [{ data, mimeType: "image/png" }];
+          await Effect.runPromise(
+            Effect.gen(function* () {
+              const made = yield* Conversation.make({
+                ...{ model: { ...model, seesPictures }, instructions: "Edit." },
+                tools: [
+                  {
+                    ...{ name: "look", description: "Looks" },
+                    inputSchema: { type: "object", properties: {} },
+                    run: () =>
+                      Effect.succeed({ text: "", pictures: shown("c2Vlbg==") }),
+                  },
+                ],
+              });
+              yield* Stream.runDrain(
+                made.ask({
+                  ...{ text: "Like this", situation: "light 0" },
+                  pictures: shown("YWRkZWQ="),
+                }),
+              );
+            }).pipe(Effect.scoped),
+          );
+          const body = asked.at(-1)?.body ?? "";
+          expect(body.includes("YWRkZWQ=")).toBe(seesPictures);
+          expect(body.includes("c2Vlbg==")).toBe(seesPictures);
+        }),
+        { numRuns: 20 },
+      ),
+    60_000,
+  );
+
+  it("says which models see pictures, where the provider does", () =>
+    fc.assert(
+      fc.asyncProperty(
+        own,
+        fc.option(fc.subarray(["text", "image", "file"])),
+        async (model, modalities) => {
+          const { data } = listed[model.provider]([["new-one", true, false]]);
+          const architecture = {
+            output_modalities: ["text"],
+            ...(modalities && { input_modalities: modalities }),
+          };
+          provider([
+            () =>
+              Response.json({
+                data: data.map((one) => ({ ...one, architecture })),
+              }),
+          ]);
+          const offered = await Effect.runPromise(OwnKey.models(model));
+          expect(offered.at(-1)?.seesPictures).toBe(
+            modalities?.includes("image"),
+          );
+        },
+      ),
+    ));
 
   it("is kept as it was, and is no key when it can't be one", async () => {
     const read = Schema.decodeUnknownOption(OwnKey.OwnKey);

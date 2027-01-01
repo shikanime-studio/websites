@@ -8,7 +8,13 @@ import type { Draft, Making, Subject } from "./drafts";
 import { Deferred, Effect, Exit, Option, Stream } from "effect";
 import { family, keepAlive, make } from "effect/reactivity/Atom";
 import { answererAtom } from "../ask/ask-model";
-import { endingOf, loadConversation, openModel } from "../ask/open-model";
+import { withWords } from "../ask/chat";
+import {
+  endingOf,
+  loadConversation,
+  openModel,
+  spawn,
+} from "../ask/open-model";
 import { ownEffectsAtom } from "../effects/own-effect-atoms";
 import { idIn, withFreeId, withId } from "../effects/own-effects";
 import { readSource, tryDrawing } from "../effects/try-effect";
@@ -113,7 +119,7 @@ const converse = Effect.fnUntraced(function* (
   });
   const { ask } = yield* Conversation.make({
     model: yield* openModel(answerer, language),
-    instructions: Instructions,
+    ...{ instructions: Instructions, spawn },
     tools: [tool],
   });
   const asked = before.drafts.map((draft) => draft.asked);
@@ -136,6 +142,7 @@ export const askChangeAtom = family((module: string) =>
       const taken = idsIn(registry.get(ownEffectsAtom));
       const start = startOf(before, subject, taken);
       let unmade: Unmade = { isCutShort: false, said: "" };
+      let words: ReturnType<typeof withWords> | undefined;
 
       show({ ...before, now: Now.Working() });
       yield* converse(
@@ -145,7 +152,10 @@ export const askChangeAtom = family((module: string) =>
         (event) => {
           if (event._tag === "CutShort")
             unmade = { ...unmade, isCutShort: true };
-          if (event._tag === "Said") unmade = { ...unmade, said: event.text };
+          if (event._tag === "Said") {
+            words = withWords(words, event);
+            unmade = { ...unmade, said: words.text };
+          }
         },
       ).pipe(
         Effect.flatMap(Effect.transposeOption),

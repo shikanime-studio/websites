@@ -15,6 +15,7 @@ import {
   rememberProjectAtom,
 } from "../../lib/projects/project-atoms";
 import { resumeWritingAtom } from "../../lib/ratings/writing-atoms";
+import { AskMemory } from "../ask/AskMemory";
 import { AssistantExport } from "../assistant/AssistantExport";
 import { BoxStopped } from "../attention/BoxStopped";
 import { DriveStopped } from "../attention/DriveStopped";
@@ -43,6 +44,7 @@ export function Background() {
   useAtomMount(resumeWritingAtom);
   return (
     <>
+      <AskMemory />
       <AssistantExport />
       <BoxStopped />
       <DriveStopped />

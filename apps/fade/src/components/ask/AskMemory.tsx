@@ -1,15 +1,12 @@
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import { useLanguage } from "@shikanime-studio/design/i18n";
-import {
-  askAtom,
-  conversationAtom,
-  isAskOpenAtom,
-} from "../../lib/ask/ask-atoms";
+import { askAtom, isAskOpenAtom } from "../../lib/ask/ask-atoms";
 import { answererAtom } from "../../lib/ask/ask-model";
+import { conversationAtom } from "../../lib/ask/conversation-atom";
 
 /**
  * Keeps what was said once someone asks, and lets an answer go on while another
- * tab is in front of the field.
+ * tab is in front of the chat, or another page is open.
  */
 export function AskMemory() {
   const isOpen = useAtomValue(isAskOpenAtom);

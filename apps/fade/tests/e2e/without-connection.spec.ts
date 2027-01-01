@@ -54,13 +54,13 @@ for (const [device, viewport] of [
       if (!other.isClosed()) await other.waitForEvent("close");
       await page.goBack();
       const field = bar(page).getByRole("textbox");
-      const greyed = bar(page).locator("[inert] input");
+      const greyed = bar(page).locator('[inert] [role="textbox"]');
       await field.fill(typed);
       await expect(greyed).toHaveCount(0);
 
       await goOffline(context);
       await expect(noConnection(page)).toBeVisible();
-      await expect(greyed).toHaveValue(typed);
+      await expect(greyed).toHaveText(typed);
       await noConnection(page).click();
       await expect(
         page.getByRole("dialog", { name: "No connection." }),
@@ -71,7 +71,7 @@ for (const [device, viewport] of [
       await context.setOffline(false);
       await expect(noConnection(page)).toHaveCount(0);
       await expect(greyed).toHaveCount(0);
-      await expect(field).toHaveValue(typed);
+      await expect(field).toHaveText(typed);
     });
 
     test("photos are still saved here, and not sent", async ({

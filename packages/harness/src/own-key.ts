@@ -28,6 +28,8 @@ export interface ModelChoice {
   readonly name: string;
   /** Whether the provider wants nothing for it. */
   readonly isFree?: boolean;
+  /** Whether it can be shown pictures, as far as the provider says. */
+  readonly seesPictures?: boolean;
 }
 
 export const providers: Readonly<Record<ProviderId, Provider>> = {
@@ -38,8 +40,11 @@ export const providers: Readonly<Record<ProviderId, Provider>> = {
     models: [
       // Any of those that cost nothing, so it works without credit.
       freeRouter,
-      { id: "~openai/gpt-luna-latest", name: "GPT Luna" },
-      { id: "~google/gemini-flash-latest", name: "Gemini Flash" },
+      { id: "~openai/gpt-luna-latest", name: "GPT Luna", seesPictures: true },
+      {
+        ...{ id: "~google/gemini-flash-latest", name: "Gemini Flash" },
+        seesPictures: true,
+      },
     ],
   },
   huggingface: {
@@ -94,6 +99,8 @@ export const ModelId = Schema.String.check(Schema.isPattern(/^[\w.~/:-]+$/));
 export const OwnKey = Schema.Struct({
   ...Access.fields,
   model: ModelId,
+  /** As `ModelChoice` has it. Pi decides when it is left out. */
+  seesPictures: Schema.optionalKey(Schema.Boolean),
 }).check(isKey);
 export type OwnKey = typeof OwnKey.Type;
 

@@ -1,15 +1,15 @@
 import { useAtomSet } from "@effect/atom-react";
 import { useEffect } from "react";
 import { isAskOpenAtom } from "../../lib/ask/ask-atoms";
-import { Asking } from "./Asking";
+import { AskHere } from "./AskHere";
 
-/** Asking for an edit in a panel. */
+/** The chat with the assistant in a panel. */
 export function AskPanel() {
   const open = useAtomSet(isAskOpenAtom);
   useEffect(() => open(true), [open]);
   return (
-    <div className="flex flex-col gap-2 p-3">
-      <Asking />
+    <div className="flex h-full min-h-0 flex-col">
+      <AskHere />
     </div>
   );
 }

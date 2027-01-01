@@ -15,8 +15,22 @@ export class Refused extends Schema.TaggedError<Refused>()("Refused", {
   message: Schema.String,
 }) {}
 
+/** A picture as MCP, ACP and the providers all take it. */
+export const Picture = Schema.Struct({
+  /** Its bytes, in Base64. */
+  data: Schema.String,
+  mimeType: Schema.String,
+});
+export type Picture = typeof Picture.Type;
+
+/** What a tool answers when words alone don't do. */
+export interface Shown {
+  readonly text: string;
+  readonly pictures: ReadonlyArray<Picture>;
+}
+
 /** Something that a model can do in an app. */
 export interface Tool extends Description {
   /** Reads the input itself, since it comes from a model. */
-  readonly run: (input: unknown) => Effect.Effect<string, Refused>;
+  readonly run: (input: unknown) => Effect.Effect<string | Shown, Refused>;
 }

@@ -1,52 +1,161 @@
+import type { OwnKey } from "@shikanime-studio/harness";
 import type { RenderPlugin } from "@shikanime-studio/images";
+import type { Answered } from "@shikanime-studio/mcp/answers";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { Ability } from "../assistant/assistant-tools";
 import type { EditsStore } from "../edits/edits-store";
+import type { Input } from "./ask-work";
 import { Tool } from "@shikanime-studio/harness";
 import { Effect, Schema } from "effect";
-import { keepAlive, make } from "effect/reactivity/Atom";
-import { moduleTool } from "../assistant/module-tools";
-import { shownVersion } from "../edits/edits";
-import { activeEditsAtom } from "../edits/edits-atoms";
+import { moduleOfTool, moduleTool } from "../assistant/module-tools";
+import {
+  isOvertaken,
+  OnScreen,
+  photosIn,
+  versionsOf,
+  withoutName,
+  withPhotos,
+  workAtom,
+  worked,
+} from "./ask-work";
+import { askToLook, mayLook } from "./looking";
 
 /**
- * The tools of the modules, for a model that only knows the photo on screen. It
- * names sliders and nothing else: which photo, and what the edit goes on from,
- * is known here.
+ * What the assistant of the page can do: the same as one outside of Fade, by the
+ * same answers. Which version an edit goes on from is known here, so the model
+ * doesn't have to say it.
  */
 
-/** What an ask is at work on. */
-export interface Work {
-  readonly photo: string;
-  /** The version that its last edit made, or that it began with. */
-  readonly base: string;
-  /** Whether the person edited the photo meanwhile, which ends the ask. */
-  readonly who: "assistant" | "person";
+export interface Asker {
+  readonly registry: AtomRegistry;
+  /** Where the model runs, or null when that is this device. */
+  readonly provider: OwnKey.ProviderId | null;
 }
 
-export const workAtom = keepAlive(
-  make<Work>({ photo: "", base: "", who: "assistant" }),
+/** What tells of the photos, and not only of their sliders. */
+const Looks: ReadonlySet<string> = new Set([
+  ...["list_photos", "get_photo", "view_photo"],
+]);
+
+const readInput = Schema.decodeUnknownEffect(
+  Schema.Record(Schema.String, Schema.Unknown),
 );
 
-/** What a slider is set to, by its name. */
-export const Sliders = Schema.Record(Schema.String, Schema.Finite);
+const refuse = (message: string) => Effect.fail(new Tool.Refused({ message }));
 
-const Edited = Schema.Struct({
-  version: Schema.Struct({ id: Schema.String }),
+/** Whether the model may learn more than what "on-screen" is. */
+const isOpen = ({ registry, provider }: Asker) =>
+  provider === null || mayLook(registry, provider);
+
+/** Nothing of the photos goes to a provider before the person allowed it. */
+const allowed = Effect.fnUntraced(function* (
+  { id }: Pick<Ability, "id">,
+  input: Input,
+  asker: Asker,
+) {
+  const { registry, provider } = asker;
+  if (provider === null || isOpen(asker)) return;
+  if (!Looks.has(id)) {
+    if (photosIn(input).every((photo) => photo === OnScreen)) return;
+    return yield* refuse(
+      `Only "${OnScreen}" is known here. Use list_photos first, which asks the person.`,
+    );
+  }
+  const { look } = registry.get(workAtom);
+  if (look !== "no" && (yield* askToLook(registry, provider)) === "yes") return;
+  registry.update(workAtom, (work) => ({ ...work, look: "no" as const }));
+  return yield* refuse(
+    "The person doesn't want you to see the photos now. Go on without that.",
+  );
 });
 
-/** The version of the photo that is on screen, if one is. */
-const versionShown = (registry: AtomRegistry): string | undefined => {
-  const active = registry.get(activeEditsAtom);
-  return active ? shownVersion(active.edits).id : undefined;
+/** What goes on from a version, and is refused when that is not the last. */
+const hasBase = (id: string) =>
+  id === "edit_photo" || moduleOfTool(id) !== undefined;
+
+const withBase = (
+  id: string,
+  input: Input,
+  known: ReadonlyMap<string, string>,
+) => {
+  const [photo = ""] = photosIn(input);
+  const base = known.get(photo);
+  return hasBase(id) && base !== undefined ? { ...input, base } : input;
 };
 
-const refused = ({ message }: { readonly message: string }) =>
-  new Tool.Refused({ message });
+const toldAs = (
+  id: string,
+  { value, image }: Answered,
+): string | Tool.Shown => {
+  // It knows what it asked for, and the rest would only take room.
+  if (hasBase(id)) return "Done.";
+  const text = JSON.stringify(value);
+  return image ? { text, pictures: [image] } : text;
+};
+
+/** Without the name of the photo, as long as the model may not know it. */
+const hidden = (said: string | Tool.Shown, asker: Asker) => {
+  const { photo } = asker.registry.get(workAtom);
+  return isOpen(asker) || typeof said !== "string"
+    ? said
+    : withoutName(said, photo);
+};
+
+/** Notes what the model now knows, and what it has changed. */
+const noteDone = (
+  id: string,
+  input: Input,
+  asker: Asker,
+  before: Effect.Success<ReturnType<typeof versionsOf>>,
+) =>
+  Effect.map(versionsOf(asker.registry, photosIn(input)), (after) =>
+    asker.registry.update(workAtom, (work) => ({
+      ...worked(work, before, after),
+      ...(id === "show_photo" && { photo: photosIn(input)[0] ?? work.photo }),
+    })),
+  );
+
+/** Does what the model asks of one of Fade's own tools. */
+const use = (ability: Ability, asker: Asker) =>
+  Effect.fnUntraced(
+    function* (given: unknown) {
+      const { id, answer } = ability;
+      const { registry } = asker;
+      const input = yield* readInput(given);
+      yield* allowed(ability, input, asker);
+      const { photo: shown, known } = registry.get(workAtom);
+      const named = withPhotos(input, (photo) =>
+        photo === OnScreen ? shown : photo,
+      );
+      const before = yield* versionsOf(registry, photosIn(named));
+      const answered = yield* answer(
+        withBase(id, named, known),
+        registry,
+        "",
+      ).pipe(
+        Effect.tapError(() =>
+          Effect.sync(() => {
+            if (!hasBase(id)) return;
+            if (!isOvertaken(registry.get(workAtom), before)) return;
+            registry.update(workAtom, (work) => ({
+              ...work,
+              who: "person" as const,
+            }));
+          }),
+        ),
+      );
+      yield* noteDone(id, named, asker, before);
+      return hidden(toldAs(id, answered), asker);
+    },
+    Effect.mapError(
+      ({ message }) =>
+        new Tool.Refused({ message: String(hidden(message, asker)) }),
+    ),
+  );
 
 /** In few words: each one takes room that a small model needs to think. */
-const inputOf = ({ params }: RenderPlugin) => ({
-  type: "object",
-  properties: Object.fromEntries(
+const slidersOf = ({ params }: RenderPlugin) =>
+  Object.fromEntries(
     Object.entries(params).map(
       ([name, { label, group, min, max, ...spec }]) => [
         name,
@@ -62,37 +171,58 @@ const inputOf = ({ params }: RenderPlugin) => ({
         },
       ],
     ),
-  ),
+  );
+
+const Other = {
+  type: "string",
+  description: `An id of list_photos. "${OnScreen}" when left out`,
+};
+
+/** A model on the device only knows the photo on screen, and sliders. */
+const inputOf = (module: RenderPlugin, { provider }: Asker) => ({
+  type: "object",
+  properties: {
+    ...slidersOf(module),
+    ...(provider !== null && { photo: Other }),
+  },
   minProperties: 1,
   additionalProperties: false,
 });
 
-export const askTool = Effect.fnUntraced(function* (
+/** The sliders of a module, by their names and nothing else. */
+export const sliderTool = Effect.fnUntraced(function* (
   module: RenderPlugin,
-  registry: AtomRegistry,
+  asker: Asker,
 ) {
   const store = yield* Effect.context<EditsStore>();
-  const { id, answer } = moduleTool(module);
-  const run = Effect.fnUntraced(
-    function* (input: unknown) {
-      const { photo, base } = registry.get(workAtom);
-      const settings = yield* Schema.decodeUnknownEffect(Sliders)(input);
-      const { value } = yield* answer({ photo, base, settings }, registry, "");
-      const { version } = yield* Schema.decodeUnknownEffect(Edited)(value);
-      registry.update(workAtom, (now) => ({ ...now, base: version.id }));
-      return "Done.";
-    },
-    Effect.tapError(() =>
-      Effect.sync(() => {
-        if (versionShown(registry) === registry.get(workAtom).base) return;
-        registry.update(workAtom, (now): Work => ({ ...now, who: "person" }));
-      }),
-    ),
-    Effect.mapError(refused),
-    Effect.provide(store),
-  );
+  const ability = moduleTool(module);
+  const run = use(ability, asker);
   return {
-    ...{ name: id, run, inputSchema: inputOf(module) },
+    ...{ name: ability.id, inputSchema: inputOf(module, asker) },
     description: `Sets ${module.label}. ${module.hint ?? ""}`.trim(),
+    run: (given) =>
+      Effect.mapError(
+        readInput(given),
+        ({ message }) => new Tool.Refused({ message }),
+      ).pipe(
+        Effect.flatMap(({ photo = OnScreen, ...settings }) =>
+          run({ photo, settings }),
+        ),
+        Effect.provide(store),
+      ),
+  } satisfies Tool.Tool;
+});
+
+/** One of the tools that Fade has for any assistant. */
+export const ownTool = Effect.fnUntraced(function* (
+  ability: Ability,
+  told: Omit<Tool.Description, "name">,
+  asker: Asker,
+) {
+  const store = yield* Effect.context<EditsStore>();
+  const run = use(ability, asker);
+  return {
+    ...{ ...told, name: ability.id },
+    run: (given) => Effect.provide(run(given), store),
   } satisfies Tool.Tool;
 });
