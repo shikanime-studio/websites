@@ -17,7 +17,9 @@ test("a card opens from any page, by its name", async ({ page }) => {
   const { title } = await generated("The item", fc.constantFrom(...cards));
   await page.goto("/settings");
   await goTo(page, title, title);
-  await expect(page.getByRole("dialog", { name: title })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: title }),
+  ).toBeVisible();
 });
 
 test("what has no name here is looked for in all of Reiya", async ({

@@ -18,12 +18,18 @@ flowchart LR
 ## A card for everything
 
 Merch, artists, characters and events are all shown as a card. The server turns
-each kind of row into the same `CardData`, so one grid, one search and one
-window serve them all.
+each kind of row into the same `CardData`, so one grid and one search serve them
+all. An item, an artist and a convention open a page of their own. A character
+opens in a window over the page.
 
-The window shows a price only when the row has one that names its currency. It
-keeps that currency, written the way of the reader's language. Nothing is
-converted.
+A card of merch also names its category, its series and the conventions ahead
+where its maker has a booth. Explore narrows the merch by these in the browser,
+and keeps the choice in the address as ids. An id that is gone is ignored.
+
+There is no filter by price, as prices are in several currencies.
+
+A price is shown only when the row has one that names its currency. It keeps
+that currency, written the way of the reader's language. Nothing is converted.
 
 ```mermaid
 sequenceDiagram
@@ -113,10 +119,10 @@ A drawing of the model is in
 
 ## Found by search engines
 
-The front page, Explore and the page of each convention may be shown by search
-engines, and `/sitemap.xml` lists them. A convention also says its days and its
-place in a form that they read as an event. It never
-claims a rating, as Reiya has none. All other pages are hidden, the results
+The front page, Explore and the pages of conventions, items and artists may be
+shown by search engines, and `/sitemap.xml` lists them. A
+convention also says its days and its place in a form that they read as an event.
+It never claims a rating, as Reiya has none. All other pages are hidden, the results
 of a search too.
 
 ## Sign-in

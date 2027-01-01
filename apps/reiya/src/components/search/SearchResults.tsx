@@ -19,7 +19,6 @@ import {
   eventsAtom,
   foundCharactersAtom,
   merchsAtom,
-  showcasesAtom,
 } from "../../rpc/client";
 import { GalleryLoading } from "../cards/CardsLoading";
 import { GalleryColumns } from "../gallery/GalleryColumns";
@@ -31,7 +30,6 @@ function useFound(query: string) {
   const artistName = useArtistName();
   const kinds = [
     useCardResult(merchsAtom),
-    useCardResult(showcasesAtom),
     useCardResult(artistsAtom),
     useCardResult(charactersAtom),
     useCardResult(eventsAtom),
