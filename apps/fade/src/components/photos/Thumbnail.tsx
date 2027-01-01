@@ -1,11 +1,37 @@
 import type { FileItem } from "../../lib/photos/fs";
-import { useAtomSuspense } from "@effect/atom-react";
+import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { StudioPicture } from "@shikanime-studio/design";
 import { FileIcon, mediaTypeOf } from "@shikanime-studio/preview";
+import { getOrElse } from "effect/reactivity/AsyncResult";
+import { editedThumbnailAtom } from "../../lib/photos/edited-thumbnail-atoms";
 import { thumbnailAtom } from "../../lib/photos/photo-atoms";
+import { PhotoCanvas } from "./PhotoCanvas";
 
-/** What a file looks like, small, in a square. */
+/** What a file looks like, small, in a square: with its edits, once drawn. */
 export function Thumbnail({ fileItem }: { fileItem: FileItem }) {
+  return (
+    <span className="relative block h-full w-full">
+      <AsTaken fileItem={fileItem} />
+      <WithEdits fileItem={fileItem} />
+    </span>
+  );
+}
+
+/** Lies over the photo as it was taken, which has its name. */
+function WithEdits({ fileItem }: { fileItem: FileItem }) {
+  const drawn = useAtomValue(editedThumbnailAtom(fileItem));
+  const bitmap = getOrElse(drawn, () => null);
+  return (
+    bitmap && (
+      <PhotoCanvas
+        bitmap={bitmap}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+    )
+  );
+}
+
+function AsTaken({ fileItem }: { fileItem: FileItem }) {
   const url = useAtomSuspense(thumbnailAtom(fileItem)).value;
   const icon = (
     <div className="flex h-full w-full items-center justify-center">

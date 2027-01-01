@@ -8,7 +8,7 @@ import { Closeness, closeSpotAtom } from "../../lib/judging/close-atoms";
 import { plainPhotoAtom, thumbnailAtom } from "../../lib/photos/photo-atoms";
 
 /**
- * All of a photo as the camera made it, like in the grid. The small picture of
+ * All of a photo as the camera made it. The small picture of
  * the grid stands there until it is loaded. Up close it shows the same spot as
  * the photos beside it.
  */
