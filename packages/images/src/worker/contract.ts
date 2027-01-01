@@ -2,6 +2,7 @@ import { cloned, isObjectWith } from "@shikanime-studio/std/cloned";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
+import { SaidDetailsSchema } from "../codec/details/details";
 import { LensProfileSchema } from "../codec/sensor/lens-profile";
 import {
   AddedEffectSchema,
@@ -126,6 +127,7 @@ export class ImageRpcs extends RpcGroup.make(
         ...drawnWith,
         named: Schema.optional(NamedStepsSchema),
         packet: Schema.optional(Schema.Uint8Array),
+        details: Schema.optional(SaidDetailsSchema),
         watermark: Schema.optional(WatermarkSchema),
       }),
     },
