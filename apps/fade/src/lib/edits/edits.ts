@@ -687,7 +687,8 @@ export const fillLayer = (
 
 /** Steps that retouch what a mask of people finds. */
 export const RetouchKinds = [
-  ...(["skin", "neck", "undereyes", "blush", "contour"] as const),
+  ...(["skin", "neck", "hands", "nails"] as const),
+  ...(["undereyes", "blush", "contour"] as const),
   ...([
     "eyes",
     "redeyes",
@@ -775,6 +776,8 @@ const newMasks = {
   eyeliner: everyones("lashLine"),
   contour: everyones("hollows"),
   neck: everyones("neck"),
+  hands: everyones("hands"),
+  nails: everyones("nails"),
   // A pupil is in the iris.
   redeyes: everyones("irises"),
   creases: everyones("clothes"),
@@ -809,6 +812,11 @@ const newModules: Partial<Record<NewLayerKind, ModuleSettings>> = {
   teeth: { [whiten.id]: { whiten: 0.6, brighten: 0.3 } },
   undereyes: { [skin.id]: { smooth: 0.5, even: 0.6, lines: 0.6 } },
   neck: { [skin.id]: { smooth: 0.7, even: 0.4, lines: 1 } },
+  hands: { [skin.id]: { smooth: 0.5, even: 0.5, lines: 0.6 } },
+  nails: {
+    [whiten.id]: { whiten: 0.3, brighten: 0.5 },
+    [skin.id]: { smooth: 0.6 },
+  },
   redeyes: { [whiten.id]: { redEyes: 1 } },
   creases: { [fabric.id]: { creases: 0.6, moire: 0.7 } },
   backdropcreases: { [fabric.id]: { creases: 0.8, size: 0.6 } },

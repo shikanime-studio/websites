@@ -43,6 +43,8 @@ const StepKeys: ReadonlyMap<string, `step.${string}` & MessageKey> = new Map([
   ["Eyeliner", "step.eyeliner"],
   ["Contour", "step.contour"],
   ["Neck", "step.neck"],
+  ["Hands", "step.hands"],
+  ["Nails", "step.nails"],
   ["Redeyes", "step.redeyes"],
   ["Creases", "step.creases"],
   ["Backdropcreases", "step.backdropcreases"],

@@ -13,7 +13,8 @@ your device for this.
 ## Before you begin
 
 - Fade looks for people in each photo, which takes a few seconds. The first
-  time, it also downloads about 32 MB.
+  time, it also downloads about 32 MB. Steps for hands or nails add about 8 MB,
+  once.
 - It finds up to eight people. It can be wrong, above all with wigs, face paint,
   masks and people who hold each other. Check the edges up close.
 
@@ -24,7 +25,8 @@ your device for this.
 3. Under **What of them**, choose the face, body skin, hair, clothes, belongings
    or the backdrop. **Of the face, more finely** has eyes, irises,
    eyebrows, eyelids, the lash line, the skin under the eyes, cheeks, what is
-   below the cheekbones, lips, teeth, the hairline, and the neck.
+   below the cheekbones, lips, teeth, the hairline, and the neck. **Of the
+   hands** has hands and nails.
 4. Use any tool. It changes that part, and nothing else.
 
 A red veil shows the part until the step changes something. The same step on
@@ -67,6 +69,20 @@ It is one correction for all of a person's body skin. It doesn't tell one warm
 patch from a cold one. It needs a photo that shows both the face and some skin of
 the body. Skin with
 body paint changes too, so lower the strength there.
+
+## Smooth hands and brighten nails
+
+1. Press **Add step** at the end of the graph, then **Retouch people**, and
+   choose **Smooth hands** or **Brighten nails**.
+2. Optional: choose one person in the step.
+3. Under **Skin and eyes** in **People**, adjust the sliders. For hands, those
+   are the ones of skin. For nails, **Whiten** takes out yellow and **Brighten**
+   makes them lighter. To paint nails, use the color of **Makeup** in the same
+   step.
+
+Fade finds bare hands that show most of their fingers, and leaves gloves alone.
+It finds nails where the back of a hand shows, or where fingers curl into a palm.
+Very long nails are covered only in part.
 
 ## Cover blemishes and lint
 

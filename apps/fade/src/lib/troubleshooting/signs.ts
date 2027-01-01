@@ -23,6 +23,7 @@ const Told = {
   "Could not export a photo": "export",
   "Could not fill a part of a photo": "change",
   "Could not find the bodies in a photo": "find",
+  "Could not find the hands in a photo": "find",
   "Could not find the people in a photo": "find",
   "Could not keep the effect": "save",
   "Could not list the folder": "folder",

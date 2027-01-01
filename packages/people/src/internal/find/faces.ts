@@ -66,10 +66,12 @@ const extentOf = (values: readonly number[]) => {
   return { middle: (least + most) / 2, length: most - least };
 };
 
-/** The area around a face of which the points are known, turned as it is. */
-export function areaOfFace(places: readonly Place[]): FaceArea {
-  const [left, right] = [places[EyeCorners.left]!, places[EyeCorners.right]!];
-  const turn = Math.atan2(right[1] - left[1], right[0] - left[0]);
+/** The area around places, with some room, turned as they are. */
+export function areaAround(
+  places: readonly Place[],
+  turn: number,
+  room: number,
+): FaceArea {
   // As they are when the face is turned back.
   const upright = { x: 0, y: 0, side: 1, turn: -turn };
   const turned = places.map(([x, y]) => placeIn(upright, [x + 0.5, y + 0.5]));
@@ -79,7 +81,14 @@ export function areaOfFace(places: readonly Place[]): FaceArea {
     across.middle + 0.5,
     down.middle + 0.5,
   ]);
-  return { x, y, turn, side: Math.max(across.length, down.length) * Room };
+  return { x, y, turn, side: Math.max(across.length, down.length) * room };
+}
+
+/** The area around a face of which the points are known, turned as it is. */
+export function areaOfFace(places: readonly Place[]): FaceArea {
+  const [left, right] = [places[EyeCorners.left]!, places[EyeCorners.right]!];
+  const turn = Math.atan2(right[1] - left[1], right[0] - left[0]);
+  return areaAround(places, turn, Room);
 }
 
 /** The area around a region of a map. */

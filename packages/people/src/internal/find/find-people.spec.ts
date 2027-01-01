@@ -1,6 +1,6 @@
 import type {
-  FacePart,
   FoundPeople,
+  Outline,
   PhotoPart,
 } from "@shikanime-studio/images/people";
 import type { Figure } from "../../testings/scene";
@@ -46,7 +46,7 @@ function* certainCells(
 }
 
 /** How far from its middle a part of a face goes, in sizes of the head. */
-const reachOf = (part: FacePart) => {
+const reachOf = (part: Outline["part"]) => {
   // The edge of a wig is over that of the face, and a neck is below it.
   if (part === "hairline") return 0.6;
   return part === "neck" ? 1.1 : 0.5;

@@ -446,7 +446,9 @@
                             "lips",
                             "teeth",
                             "hairline",
-                            "neck"
+                            "neck",
+                            "hands",
+                            "nails"
                           ]
                         }
                       },
@@ -558,6 +560,8 @@
             "range",
             "skin",
             "neck",
+            "hands",
+            "nails",
             "undereyes",
             "blush",
             "contour",
@@ -734,7 +738,9 @@
                       "lips",
                       "teeth",
                       "hairline",
-                      "neck"
+                      "neck",
+                      "hands",
+                      "nails"
                     ]
                   }
                 },
@@ -988,7 +994,9 @@
                           "lips",
                           "teeth",
                           "hairline",
-                          "neck"
+                          "neck",
+                          "hands",
+                          "nails"
                         ]
                       }
                     },

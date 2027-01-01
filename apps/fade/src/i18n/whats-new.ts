@@ -56,6 +56,23 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Hands and nails",
+        text: "Press Add step, then Retouch people. Smooth hands evens out the skin of bare hands, and Brighten nails cleans up the nails. Fade finds them by itself, on your device.",
+      },
+      fr: {
+        title: "Mains et ongles",
+        text: "Appuyez sur Ajouter une étape, puis Retoucher les personnes. Lisser les mains unifie la peau des mains nues, et Éclaircir les ongles nettoie les ongles. Fade les trouve tout seul, sur votre appareil.",
+      },
+      ja: {
+        title: "手と爪",
+        text: "「ステップを追加」から「人物をレタッチ」を押します。「手をなめらかに」は素手の肌を整え、「爪を明るく」は爪をきれいにします。Fade がこの端末の中で自動で見つけます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Skin of the body like the face",
         text: "In People, open Skin and eyes and press Match body to face. Necks, arms and hands take the color of each person's own face, also in several chosen photos.",
       },

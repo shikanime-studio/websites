@@ -39,8 +39,8 @@ import { useStepChanges } from "./useStepChanges";
 
 /** Where the sliders are of what a new step does, unless it does nothing yet. */
 const ToolOf: Partial<Record<NewLayerKind, RenderPlugin>> = {
-  ...{ skin, neck: skin, undereyes: skin },
-  ...{ eyes: whiten, redeyes: whiten, teeth: whiten },
+  ...{ skin, neck: skin, hands: skin, undereyes: skin },
+  ...{ eyes: whiten, redeyes: whiten, teeth: whiten, nails: whiten },
   ...{ lips: makeup, blush: makeup, eyeshadow: makeup },
   ...{ brows: makeup, eyeliner: makeup, contour: makeup },
   ...{ haircolor: recolor, clothescolor: recolor, eyecolor: recolor },
