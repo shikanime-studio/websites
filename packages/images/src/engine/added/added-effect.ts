@@ -129,6 +129,8 @@ const WheelSchema = Schema.Struct({
   amount: Name,
   /** Shown under the wheel. */
   level: Schema.optionalKey(Name),
+  /** Of which tone it is about, for one that can be moved. */
+  place: Schema.optionalKey(Name),
 });
 
 /** All sliders that are named, apart from their own names. */
@@ -149,8 +151,8 @@ const slidersNamed = ({
   ...Object.values(sliders).flatMap(({ track }) =>
     track !== undefined && "hueOf" in track ? [track.hueOf] : [],
   ),
-  ...controls.flatMap(({ hue, amount, level }) =>
-    level === undefined ? [hue, amount] : [hue, amount, level],
+  ...controls.flatMap(({ hue, amount, level, place }) =>
+    [hue, amount, level, place].filter((name) => name !== undefined),
   ),
 ];
 

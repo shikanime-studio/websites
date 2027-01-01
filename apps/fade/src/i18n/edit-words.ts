@@ -86,6 +86,9 @@ function stepName(t: Say, name: string): string {
   const [, kind = "", number = ""] = NumberedStep.exec(name) ?? [];
   const key = StepKeys.get(kind);
   if (key) return t(key, { number });
+  // A name can end with a number of its own, such as that of a tone.
+  const whole = ToolNames.get(name);
+  if (whole) return whole(t);
   const [, tool = "", count = ""] = Numbered.exec(name) ?? [];
   const say = ToolNames.get(tool);
   return say ? `${say(t)}${count}` : name;
@@ -120,9 +123,10 @@ const alone = (
 ) => t(`change.${change.kind}`);
 
 const changeName = nameWith<[t: Say, amount: Amount]>({
-  param: ({ module, param, value }, t, amount) => {
+  param: ({ module, param, value, name }, t, amount) => {
     const plugin = findPlugin(module);
-    const setting = plugin ? moduleWords(t).param(plugin, param) : param;
+    const usual = plugin ? moduleWords(t).param(plugin, param) : param;
+    const setting = name ?? usual;
     return t("change.param", { setting, value: amount(value) });
   },
   module: ({ module }, t) => {

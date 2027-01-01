@@ -265,7 +265,7 @@ describe("moduleLayerAtom", () => {
     const { id, picture } = registry.get(selectedLayerAtom)!;
     expect(registry.get(moduleLayerAtom("light"))).toEqual({
       ...{ id, picture },
-      ...{ settings: { exposure: 1 }, shown: { exposure: 1 } },
+      ...{ settings: { exposure: 1 }, shown: { exposure: 1 }, names: {} },
     });
     // Another step has settings of its own.
     act({ _tag: "select", id: GlobalLayerId });

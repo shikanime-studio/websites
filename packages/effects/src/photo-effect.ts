@@ -88,6 +88,11 @@ export interface Wheel<Name extends string> {
   readonly amount: Name;
   /** Shown under the wheel. */
   readonly level?: Name;
+  /**
+   * Of which tone it is about, from black at 0 to white at 1, for one that
+   * people can move. Below 0 it is not there, so that they can add it.
+   */
+  readonly place?: Name;
 }
 
 /** What any effect says of itself. */

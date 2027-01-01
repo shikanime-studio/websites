@@ -84,15 +84,22 @@ all before it.
   being cut off. A dashed line then shows what comes out.
 - **Colors behind a curve:** they show where a point leads. For red, the photo
   gets redder above the diagonal and more cyan below it.
-- **Curves over hues and saturation:** drag their points up and down, or press
-  anywhere else on the curve to add a point there, up to eight. What you do to
-  one place stays between the points beside it. While you point at the photo, a
-  dashed line shows where its color is on the curve, and so which point changes
-  it.
+- **Curves over hues and saturation:** drag their points any way, or press
+  anywhere else on the curve to add a point there, up to eight. Each point has a
+  slider, from left to right. What you do to one place stays between the points
+  beside it. While you point at the photo, a dashed line shows where its color is
+  on the curve, and so which point changes it.
 - **Pick from the photo:** press the pipette under a curve, then a color in the
   photo, and the curve gets a point there. Drag that point to change the color.
   On a curve over hues it gets a point on each side too, which keeps other
   colors as they are.
+- **Points of your own:** double-click the name of a point or a wheel, such as
+  **Blacks saturation**, to call it something else. Right-click it, or keep a
+  finger on it, to rename it, put it back or remove it. The arrow under a curve
+  puts all its points back.
+- **Tones:** the strip under the wheels of **Color tone** says which tones each
+  wheel is for. Drag a dot along it, or press the strip to add a wheel, up to
+  four. The strip under the tone curve does the same for its sliders.
 - **Sliders in color:** the track shows the color or the brightness that the
   slider leads to, such as blue to yellow for the temperature.
 - **To type a value**, double-click the number of a slider.

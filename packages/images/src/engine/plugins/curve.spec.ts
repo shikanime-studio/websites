@@ -18,13 +18,53 @@ const level = fc.double({ min: 0, max: 1, noNaN: true });
 const heights = fc.tuple(level, level, level, level, level);
 type Heights = typeof heights extends fc.Arbitrary<infer A> ? A : never;
 
+/** The curve through heights at even distances. */
+const evenly = (points: readonly number[], x: number) =>
+  curveThrough(
+    points.map((y, i) => ({ x: i / 4, y })),
+    x,
+  );
+
+/** Up to five points anywhere, in no order. */
+const anywhere = fc.uniqueArray(
+  fc.record({ x: fc.nat(20).map((x) => x / 20), y: level }),
+  { maxLength: 5, selector: ({ x }) => x },
+);
+
 describe("curveThrough", () => {
   it("goes through every point", async () => {
     await fc.assert(
       fc.property(heights, (points) => {
         points.forEach((height, i) => {
-          expect(curveThrough(points, i / 4)).toBeCloseTo(height, 5);
+          expect(evenly(points, i / 4)).toBeCloseTo(height, 5);
         });
+      }),
+    );
+  });
+
+  it("goes through points wherever they are, however few", async () => {
+    await fc.assert(
+      fc.property(anywhere, (points) => {
+        for (const { x, y } of points) {
+          expect(curveThrough(points, x)).toBeCloseTo(y, 5);
+        }
+      }),
+    );
+  });
+
+  it("only moves tones along past the outermost points", async () => {
+    await fc.assert(
+      fc.property(anywhere, level, (points, x) => {
+        const [first, last] = [
+          points.reduce((a, b) => (b.x < a.x ? b : a), { x: 2, y: 2 }),
+          points.reduce((a, b) => (b.x > a.x ? b : a), { x: -1, y: -1 }),
+        ];
+        fc.pre(x <= first.x || x >= last.x);
+        const near = x <= first.x && points.length > 0 ? first : last;
+        expect(curveThrough(points, x)).toBeCloseTo(
+          points.length > 0 ? near.y + x - near.x : x,
+          5,
+        );
       }),
     );
   });
@@ -34,12 +74,10 @@ describe("curveThrough", () => {
       fc.property(heights, level, (points, x) => {
         const i = Math.min(Math.floor(x * 4), 3);
         const pair = [points[i]!, points[i + 1]!];
-        expect(curveThrough(points, x)).toBeGreaterThanOrEqual(
+        expect(evenly(points, x)).toBeGreaterThanOrEqual(
           Math.min(...pair) - 1e-6,
         );
-        expect(curveThrough(points, x)).toBeLessThanOrEqual(
-          Math.max(...pair) + 1e-6,
-        );
+        expect(evenly(points, x)).toBeLessThanOrEqual(Math.max(...pair) + 1e-6);
       }),
     );
   });
@@ -49,8 +87,8 @@ describe("curveThrough", () => {
       fc.property(heights, level, level, (points, a, b) => {
         const rising = [...points].sort((p, q) => p - q) as Heights;
         const [low, high] = [Math.min(a, b), Math.max(a, b)];
-        expect(curveThrough(rising, high)).toBeGreaterThanOrEqual(
-          curveThrough(rising, low) - 1e-6,
+        expect(evenly(rising, high)).toBeGreaterThanOrEqual(
+          evenly(rising, low) - 1e-6,
         );
       }),
     );
@@ -61,7 +99,7 @@ describe("curveThrough", () => {
     await fc.assert(
       fc.property(heights, wide, (points, x) => {
         expect(
-          Math.abs(curveThrough(points, x + 1e-4) - curveThrough(points, x)),
+          Math.abs(evenly(points, x + 1e-4) - evenly(points, x)),
         ).toBeLessThan(0.002);
       }),
     );
@@ -185,7 +223,7 @@ describe("toneCurveAt", () => {
           Math.min(1, Math.max(0, from + values[param]!)),
         );
         expect(toneCurveAt(all, values, tone).y).toBeCloseTo(
-          curveThrough(by, tone),
+          evenly(by, tone),
           5,
         );
       }),
@@ -328,6 +366,35 @@ describe("curve", () => {
         for (const value of applyPlugin(curve, params, [tone, tone, tone])) {
           expect(value).toBeCloseTo(expected, 5);
         }
+      }),
+    );
+  });
+
+  it("moves a tone at a point, wherever that was moved to", async () => {
+    await fc.assert(
+      fc.property(fc.nat(4), level, offset, (i, tone, by) => {
+        const params = {
+          ...Object.fromEntries(CurveKnots.map((knot) => [`all${knot}At`, -1])),
+          [`all${CurveKnots[i]}`]: by,
+          [`all${CurveKnots[i]}At`]: tone,
+        };
+        const expected = Math.min(1, Math.max(0, tone + by));
+        for (const value of applyPlugin(curve, params, [tone, tone, tone])) {
+          expect(value).toBeCloseTo(expected, 5);
+        }
+      }),
+    );
+  });
+
+  it("does nothing by points that only moved", async () => {
+    const places = fc.record(
+      Object.fromEntries(CurveKnots.map((knot) => [`all${knot}At`, level])),
+    );
+    await fc.assert(
+      fc.property(places, anyColor, (moved, color) => {
+        applyPlugin(curve, moved, color).forEach((value, i) =>
+          expect(value).toBeCloseTo(color[i]!, 5),
+        );
       }),
     );
   });

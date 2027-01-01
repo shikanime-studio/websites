@@ -513,7 +513,8 @@ test("a finger bends the tone curve, and a button takes the point away", async (
     "aria-valuetext",
     /^From 0\.(39|40) to 0\.7[12]$/,
   );
-  await button(page, "Remove the point").tap();
+  // The strip of tones under it has such a button too.
+  await button(page, "Remove the point").first().tap();
   await expect(points).toHaveCount(2);
 });
 

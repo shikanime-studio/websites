@@ -2,7 +2,12 @@ import type { Locator, Page } from "@playwright/test";
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { Color, Workspace } from "../testings/folder";
 import { expect, test } from "@playwright/test";
-import { pictureControlOf, slidersOf } from "@shikanime-studio/images";
+import {
+  paramValues,
+  pictureControlOf,
+  slidersOf,
+} from "@shikanime-studio/images";
+import { isUsable } from "../../src/lib/edits/grading-points";
 import { plugins } from "../../src/lib/plugins/plugins";
 import { modulesOf, Workspaces } from "../../src/lib/workspace/workspaces";
 import { colorChart, grayRamp, turnedChart } from "../testings/chart";
@@ -77,12 +82,9 @@ const Needs: Readonly<Record<string, string>> = {
   "Blue curve strength": "Blue curve midtones",
 };
 
-/** A double click on the name of a slider puts it back. */
+/** A double click on a slider puts it back. On its name, it can rename it. */
 const reset = (tools: Locator, label: string) =>
-  tools
-    .locator("[data-type=label]")
-    .filter({ hasText: new RegExp(`^${label}$`) })
-    .dblclick();
+  tools.getByRole("slider", { name: label, exact: true }).dblclick();
 
 /** What a version says. One noted together with others is only counted. */
 const noted = (label: string) => new RegExp(`${label}|\\d+ changes`);
@@ -92,7 +94,11 @@ const undone = (label: string) => new RegExp(`^Remove |${noted(label).source}`);
 
 async function moves(page: Page, file: string, plugin: RenderPlugin) {
   const tools = page.getByRole("group", { name: ToolsOfAny });
-  const specs = slidersOf(plugin).map(([, spec]) => spec);
+  const usual = paramValues(plugin, {});
+  // A wheel that people add has no sliders until then.
+  const specs = slidersOf(plugin)
+    .filter(([param]) => isUsable(plugin, param, usual))
+    .map(([, spec]) => spec);
   const groups = new Set(specs.map(({ group }) => group));
   /** How the photo looks with only one slider moved, by its name. */
   const looks = new Map<string, string>();
@@ -104,9 +110,11 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
         .click();
     }
     if (specs.some((spec) => spec.group === group && spec.place === "folded")) {
-      await tools
+      const folded = tools
         .getByRole("button", { name: "More settings", exact: true })
-        .click();
+        .and(page.locator("[aria-expanded=false]"));
+      // Entering a group of tools unfolds all that is in it.
+      if ((await folded.count()) > 0) await folded.click();
     }
     const pictured = pictureControlOf(plugin);
     if (pictured && pictured.group === group) {
@@ -165,7 +173,11 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
   }
 }
 
-const title = (id: string) => id[0]!.toUpperCase() + id.slice(1);
+const Called: Readonly<Partial<Record<string, Workspace>>> = {
+  ...{ frame: "Crop", color: "Color", people: "People" },
+  ...{ retouch: "Repair", effects: "Effects" },
+};
+const groupOf = (id: string): Workspace => Called[id] ?? "Effects";
 
 for (const workspace of Workspaces) {
   for (const plugin of modulesOf(workspace, plugins)) {
@@ -184,9 +196,7 @@ for (const workspace of Workspaces) {
             ? await (plugin.of === "faces" ? drawnPeople : drawnBodies)(page)
             : colorChart;
       await openFolder(page, [file]);
-      if (workspace !== "color") {
-        await enter(page, title(workspace) as Workspace);
-      }
+      await enter(page, groupOf(workspace));
       await moves(page, file.name, plugin);
     });
   }

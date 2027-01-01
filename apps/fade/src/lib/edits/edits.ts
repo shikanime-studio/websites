@@ -4,7 +4,14 @@ import type {
   ModuleSettings,
   PeoplePart,
 } from "@shikanime-studio/images";
-import type { Branch, Graph, Layer, Split, Step } from "./edit-graph";
+import type {
+  Branch,
+  Graph,
+  Layer,
+  PointNames,
+  Split,
+  Step,
+} from "./edit-graph";
 import {
   aiFill,
   backdrop,
@@ -35,6 +42,7 @@ import {
   mapSteps,
   stepsIn,
 } from "./edit-graph";
+import { pointPlacedBy } from "./grading-points";
 import { ExportMarkSchema, hasMarks, NoteSchema, PinSchema } from "./marks";
 
 /**
@@ -196,6 +204,8 @@ export type Change =
       readonly module: string;
       readonly param: string;
       readonly value: number;
+      /** What someone called it. */
+      readonly name?: string;
     }
   | { readonly kind: "module"; readonly in?: string; readonly module: string }
   | {
@@ -222,7 +232,11 @@ const when = (isChanged: boolean, change: Change): readonly Change[] =>
   isChanged ? [change] : [];
 
 /** Each parameter that differs. */
-function changedParams(before: ModuleSettings, after: ModuleSettings) {
+function changedParams(
+  before: ModuleSettings,
+  after: ModuleSettings,
+  names: PointNames = {},
+) {
   const ids = new Set([...Object.keys(before), ...Object.keys(after)]);
   return [...ids].flatMap((module): readonly Change[] => {
     const plugin = findPlugin(module);
@@ -249,12 +263,35 @@ function changedParams(before: ModuleSettings, after: ModuleSettings) {
       ),
       ...changed
         .filter((param) => slid.has(param))
-        .map((param) => ({
-          ...({ kind: "param", module, param } as const),
-          value: now![param]!,
-        })),
+        .map((param) => {
+          const name = names[module]?.[param];
+          return {
+            ...({ kind: "param", module, param } as const),
+            ...{ value: now![param]!, ...(name !== undefined && { name }) },
+          };
+        }),
     ];
   });
+}
+
+/** What a point is called in English, unless someone called it something else. */
+const nameOfPoint = (names: PointNames, module: string, param: string) =>
+  names[module]?.[param] ?? findPlugin(module)?.params[param]?.label ?? param;
+
+/** Each point that is called something else than before. */
+function changedNames(before: PointNames, after: PointNames) {
+  const named = [before, after].flatMap((names) =>
+    Object.entries(names).flatMap(([module, own]) =>
+      Object.keys(own).map((param) => [module, param] as const),
+    ),
+  );
+  const changes = named.map(([module, param]) => ({
+    kind: "rename" as const,
+    old: nameOfPoint(before, module, param),
+    name: nameOfPoint(after, module, param),
+  }));
+  const told = new Map(changes.map((one) => [`${one.old}\n${one.name}`, one]));
+  return Array.from(told.values()).filter(({ old, name }) => old !== name);
 }
 
 /** Said with a change to an overlay, unless it is for the whole photo. */
@@ -324,7 +361,14 @@ function changesOf(old: Step, now: Step): readonly Change[] {
   const layers = isSplit(old) || isSplit(now) ? null : { old, now };
   const splits = isSplit(old) && isSplit(now) ? { old, now } : null;
   const settings = layers
-    ? changedParams(layers.old.modules, layers.now.modules)
+    ? [
+        ...changedParams(
+          layers.old.modules,
+          layers.now.modules,
+          layers.now.names,
+        ),
+        ...changedNames(layers.old.names ?? {}, layers.now.names ?? {}),
+      ]
     : [];
   return [
     ...settings.map((change) => ({ ...change, ...place })),
@@ -390,9 +434,9 @@ const titleAndName = (change: { kind: Kind; name: string }) =>
 
 /** "Exposure 0.20", which is how a change is saved in every language. */
 const nameOf = nameWith({
-  param: ({ module, param, value }) => {
+  param: ({ module, param, value, name }) => {
     const { label = param } = findPlugin(module)?.params[param] ?? {};
-    return `${label} ${value.toFixed(2)}`;
+    return `${name ?? label} ${value.toFixed(2)}`;
   },
   module: ({ module }) => findPlugin(module)?.label ?? module,
   blend: ({ blend }) => `Blend, ${blend}`,
@@ -589,6 +633,41 @@ const withoutDefaults = (settings: ModuleSettings): Layer["modules"] =>
       {},
     );
 
+/** Call a point something else, or with nothing what Fade calls it. */
+export const namePoint = (
+  edits: PhotoEdits,
+  layerId: string,
+  { module, param, name }: Record<"module" | "param" | "name", string>,
+): PhotoEdits =>
+  updateLayer(edits, layerId, ({ names = {}, ...layer }) => {
+    const { [param]: _, ...others } = names[module] ?? {};
+    const own = name === "" ? others : { ...others, [param]: name };
+    const { [module]: __, ...rest } = names;
+    const all = Object.keys(own).length > 0 ? { ...rest, [module]: own } : rest;
+    return Object.keys(all).length > 0 ? { ...layer, names: all } : layer;
+  });
+
+/** A point that went away takes its name with it: the next one is another. */
+function forgetPoint(
+  edits: PhotoEdits,
+  layerId: string,
+  {
+    module,
+    param,
+    value,
+  }: {
+    readonly module: string;
+    readonly param: string;
+    readonly value: number;
+  },
+): PhotoEdits {
+  const plugin = value < 0 ? findPlugin(module) : undefined;
+  const point = plugin && pointPlacedBy(plugin, param);
+  return point
+    ? namePoint(edits, layerId, { module, param: point.param, name: "" })
+    : edits;
+}
+
 export const setParam = (
   edits: PhotoEdits,
   layerId: string,
@@ -596,10 +675,14 @@ export const setParam = (
   param: string,
   value: number,
 ): PhotoEdits =>
-  updateLayer(edits, layerId, (layer) => ({
-    ...layer,
-    modules: withParam(layer.modules, module, param, value),
-  }));
+  forgetPoint(
+    updateLayer(edits, layerId, (layer) => ({
+      ...layer,
+      modules: withParam(layer.modules, module, param, value),
+    })),
+    layerId,
+    { module, param, value },
+  );
 
 /** Whether a module is made for one photo, as its crop and what fills it are. */
 export const isForOne = (module: string): boolean => {
@@ -1000,7 +1083,7 @@ const hasOwnPart = ({ id, modules, spots, reshape }: Layer): boolean =>
 
 /** The formats below that this build can read, which are all of them. */
 export const KnownFormats: ReadonlySet<number> = new Set([
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12,
 ]);
 
 /**
@@ -1010,14 +1093,16 @@ export const KnownFormats: ReadonlySet<number> = new Set([
  * those that can bend a photo, 7 for those that know of ellipses, 8 for those
  * that know of pins and notes, 9 for those that look for the crop, the lens and
  * what is healed or bent in steps of their own, 10 for those that know of what
- * was exported. Others must leave them alone.
+ * was exported, 12 for those that know of names for points. Others must leave
+ * them alone.
  */
 export function formatOf(
   edits: PhotoEdits,
-): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 {
+): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 {
   const { versions, draft } = edits;
   const graphs = [draft, ...versions.map(({ stack }) => stack)];
   const layers = graphs.flatMap(layersIn);
+  if (layers.some(({ names }) => names)) return 12;
   if (edits.exports) return 10;
   if (layers.some(hasOwnPart)) return 9;
   if (hasMarks(edits)) return 8;

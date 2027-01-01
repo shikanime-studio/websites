@@ -20,6 +20,8 @@ All paths are in
 | `src/lib/edits/exports.ts` | which version was exported, and whether it changed since. Pure |
 | `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
 | `src/components/edits/StepGraph.tsx` | the steps as a `StudioGraph` of the design system |
+| `src/lib/edits/grading-points.ts` | the points and wheels for color that people move, name and add. Pure |
+| `src/lib/edits/tone-strip.ts`    | which tones they are for, as a strip to pull at. Pure |
 | `src/lib/edits/transactions.ts`  | which step an edit goes to, or starts. Pure         |
 | `src/lib/edits/photo-parts.ts`   | what a photo has once: crop, lens, spots, bends. Pure |
 | `src/lib/edits/edit-commands.ts` | everything that can be done to edits, as data       |

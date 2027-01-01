@@ -602,6 +602,25 @@ test("a photo that is still being drawn", async ({ page }) => {
   await shoot(FadeNews, page, "drawing");
 });
 
+test("a wheel for tones of one's own", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await enter(page, "Color");
+  const strip = page.getByRole("group", {
+    name: "Points: Tones of the wheels",
+  });
+  await strip.getByRole("button", { name: "Add a point" }).click();
+  await page.getByRole("button", { name: "Change Tone 1" }).dblclick();
+  await page.getByRole("textbox", { name: "Name of the point" }).fill("Dusk");
+  await page.keyboard.press("Enter");
+  await press(page, "Dusk hue", "End", 1);
+  await press(page, "Dusk hue", "ArrowLeft", 38);
+  await press(page, "Dusk amount", "End", 1);
+  await expect(page.getByLabel("Drawing the photo")).toHaveCount(0);
+  await strip.evaluate((bar) => bar.scrollIntoView({ block: "end" }));
+  await shoot(FadeNews, page, "own-tones");
+});
+
 test("a button that says that it worked", async ({ page }) => {
   await page.setViewportSize(Wide);
   await openFolder(page, [

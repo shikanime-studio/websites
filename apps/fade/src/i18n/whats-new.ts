@@ -43,6 +43,7 @@ import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import onePage from "../../whats-new/images/one-page.webp";
+import ownTones from "../../whats-new/images/own-tones.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import smallPictures from "../../whats-new/images/small-pictures.webp";
@@ -52,6 +53,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    picture: {
+      src: ownTones,
+      alt: {
+        en: "Four color wheels, one of them called Dusk, over a strip from black to white with a dot for each.",
+        fr: "Quatre roues de couleur, dont une nommée Dusk, au-dessus d'une bande du noir au blanc avec un point pour chacune.",
+        ja: "4 つのカラーホイール。1 つは Dusk という名前で、下には黒から白への帯とそれぞれの点があります。",
+      },
+    },
+    words: {
+      en: {
+        title: "Color points of your own",
+        text: "Drag the points of any curve where you want them, and add or remove some. Double-click a name, such as Blacks saturation, to change it. In Color tone, press the strip under the wheels to add one for the tones you choose.",
+      },
+      fr: {
+        title: "Vos propres points de couleur",
+        text: "Glissez les points de chaque courbe où vous voulez, ajoutez-en ou supprimez-en. Double-cliquez sur un nom, comme celui d'un curseur, pour le changer. Dans Virage partiel, appuyez sur la bande sous les roues pour en ajouter une aux tons de votre choix.",
+      },
+      ja: {
+        title: "自分だけのカラーポイント",
+        text: "カーブのポイントを好きな位置に動かし、追加や削除ができます。名前をダブルクリックすると変更できます。カラートーンでは、ホイールの下の帯を押すと、選んだ明るさのホイールを追加できます。",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     picture: {

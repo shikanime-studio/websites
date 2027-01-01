@@ -59,7 +59,6 @@ export {
 export { cropValues, frameCrop, SmallestCrop } from "./crop";
 export type { CropParams } from "./crop";
 export {
-  curveAt,
   CurveChannels,
   CurveKnots,
   toneCurveAt,
