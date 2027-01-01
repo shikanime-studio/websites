@@ -8,6 +8,7 @@ import { FindFailed, fromUnknown } from "../../people-error";
 import { BodySide, toBodyPoints } from "./body-points";
 import { FaceSide, toFaceInput, toFacePoints } from "./face-points";
 import { withFixedShapes } from "./fixed-shapes";
+import { HandSide, PalmSide, toHandPoints, toPalms } from "./hand-points";
 import {
   getGlobalLiteRtPromise,
   loadAndCompile,
@@ -144,12 +145,13 @@ const pixelsOn = (side: number) => {
       : Effect.fail(new FindFailed({ message: "There is no canvas here" }));
 };
 
-const make = Effect.gen(function* () {
+/** What opens a model on what it looks at. They start one after the other. */
+const makeViewers = Effect.gen(function* () {
   const store = yield* ModelStore;
   const starting = yield* Semaphore.make(1);
 
   /** A model and what it looks at. Both are made for the first picture. */
-  const viewerOf = (model: Model, side: number) => {
+  return (model: Model, side: number) => {
     const inputOf = pixelsOn(side);
     let started: Run | undefined;
     // Once, and again the next time if it could not.
@@ -166,9 +168,15 @@ const make = Effect.gen(function* () {
       return yield* run(yield* inputOf(draw, toInput));
     });
   };
+});
+
+const make = Effect.gen(function* () {
+  const viewerOf = yield* makeViewers;
   const viewParts = viewerOf(Models.parts, LookSide);
   const viewFace = viewerOf(Models.facePoints, FaceSide);
   const viewBody = viewerOf(Models.bodyPoints, BodySide);
+  const viewPalms = viewerOf(Models.palms, PalmSide);
+  const viewHand = viewerOf(Models.handPoints, HandSide);
   return PartsReader.of({
     look: (photo) => (area) =>
       viewParts(drawPart(photo, area), toInput).pipe(
@@ -184,6 +192,20 @@ const make = Effect.gen(function* () {
       viewBody(drawArea(photo, area, BodySide), toFaceInput).pipe(
         Effect.flatMap(bothOf),
         Effect.map(([points, sure]) => toBodyPoints(points, sure)),
+      ),
+    lookForPalms: (photo) => (area) =>
+      viewPalms(drawArea(photo, area, PalmSide), toFaceInput).pipe(
+        Effect.flatMap(bothOf),
+        Effect.map(([boxes, sure]) => toPalms(boxes, sure)),
+      ),
+    lookAtHand: (photo) => (area) =>
+      viewHand(drawArea(photo, area, HandSide), toFaceInput).pipe(
+        Effect.flatMap((answers) =>
+          Effect.all([bothOf(answers), answerOf(answers, 2)]),
+        ),
+        Effect.map(([[points, sure], right]) =>
+          toHandPoints(points, sure, right),
+        ),
       ),
   });
 });

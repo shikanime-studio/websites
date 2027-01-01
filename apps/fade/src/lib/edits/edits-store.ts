@@ -123,7 +123,9 @@ export class EditsStore extends Context.Service<
     ) => Effect.Effect<void, KeyValueStoreError>;
     /** Deletes the edits of a photo, with all versions. */
     readonly remove: (key: string) => Effect.Effect<void, KeyValueStoreError>;
-    /** The photos whose edits another window saved, as it does. */
+    /** Tells the other windows that this one has the photo open. */
+    readonly greet: (key: string) => Effect.Effect<void>;
+    /** The photos that another window opened or saved edits of, as it does. */
     readonly savedElsewhere: Stream.Stream<string>;
   }
 >()("@shikanime-studio/fade/EditsStore") {
@@ -155,6 +157,7 @@ export class EditsStore extends Context.Service<
           ),
           save: (key, edits) =>
             Effect.andThen(note(stores, key, edits), settle(stores, key)),
+          greet: others.tell,
           savedElsewhere: others.told,
           remove: (key) =>
             inTurn(Effect.andThen(pending.remove(key), database.remove(key))),

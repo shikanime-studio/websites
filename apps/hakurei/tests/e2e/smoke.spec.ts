@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 test("the page says what the game is, and that it is not out", async ({
@@ -16,7 +17,7 @@ test("the page says what the game is, and that it is not out", async ({
   ).toHaveAttribute("href", "https://github.com/shikanime-studio/hakurei");
 });
 
-test("the gate leads to a turn to play", async ({ page }) => {
+test("the first screen leads to a turn to play", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Play a turn" }).click();
   await expect(
@@ -24,7 +25,33 @@ test("the gate leads to a turn to play", async ({ page }) => {
   ).toBeInViewport();
 });
 
-test("the land unrolls to the side", async ({ page }) => {
+/** Checks that one place is behind the window, and no other. */
+async function expectPlace(page: Page, name: string) {
+  const places = page.locator(".gate .about").filter({ visible: true });
+  // A list, as two of them show while one gives way to the next.
+  await expect(places).toContainText([name]);
+}
+
+test("the window looks at the place that is chosen", async ({ page }) => {
+  await page.goto("/");
+  await expectPlace(page, "Hakurei Shrine");
+  await page.getByRole("radio", { name: "Misty Lake" }).check();
+  await expectPlace(page, "Misty Lake");
+  await page.keyboard.press("ArrowRight");
+  await expectPlace(page, "Netherworld");
+});
+
+test.describe("without scripts", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the window still looks at another place", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("radio", { name: "Human Village" }).check();
+    await expectPlace(page, "Human Village");
+  });
+});
+
+test("the land moves to the side", async ({ page }) => {
   await page.goto("/");
   const back = page.getByRole("button", { name: "Back" });
   const onward = page.getByRole("button", { name: "Onward" });

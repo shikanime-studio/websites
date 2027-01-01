@@ -1,7 +1,6 @@
 import type { NamedDesk } from "../../hooks/desks/useDesks";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
-import { StudioIconButton, StudioWaiting } from "@shikanime-studio/design";
+import { StudioIconButton, StudioStillComing } from "@shikanime-studio/design";
 import { X } from "lucide-react";
 import { useDesks } from "../../hooks/desks/useDesks";
 import { useIsPhone } from "../../hooks/useIsPhone";
@@ -16,24 +15,20 @@ export function OpenDesks() {
   const t = useWords();
   const isPhone = useIsPhone();
   const { lastUsed, isWaiting } = useDesks();
-  if (!isPhone || (!isWaiting && lastUsed.length === 0)) return null;
+  if (!isPhone) return null;
+  if (isWaiting) return <StudioStillComing />;
+  if (lastUsed.length === 0) return null;
   return (
     <section aria-label={t("desk.open")} className="mb-8 flex flex-col gap-3">
       <h2 className="m-0 text-base font-medium">{t("desk.open")}</h2>
-      {isWaiting ? (
-        <StudioWaiting>
-          <Skeleton height={136} width={144} />
-        </StudioWaiting>
-      ) : (
-        <ul
-          aria-label={t("desk.open")}
-          className="m-0 flex list-none gap-3 overflow-x-auto p-0"
-        >
-          {lastUsed.map((named) => (
-            <OpenDesk key={named.desk.id} {...named} />
-          ))}
-        </ul>
-      )}
+      <ul
+        aria-label={t("desk.open")}
+        className="m-0 flex list-none gap-3 overflow-x-auto p-0"
+      >
+        {lastUsed.map((named) => (
+          <OpenDesk key={named.desk.id} {...named} />
+        ))}
+      </ul>
     </section>
   );
 }

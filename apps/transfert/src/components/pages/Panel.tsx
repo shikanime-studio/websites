@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { StudioWaiting } from "@shikanime-studio/design";
+import { StudioFormLoading, StudioTogether } from "@shikanime-studio/design";
 
 interface PanelProps {
   /** The engraved line on top: what this panel is. */
@@ -22,28 +21,19 @@ export function Panel({ label, title, children }: PanelProps) {
           {label}
         </p>
         <div className="flex flex-col gap-5 p-4 sm:p-8">
-          {title === null ? (
-            <PanelLoading />
-          ) : (
-            <>
-              <h1 className="studio-title">{title}</h1>
-              {children}
-            </>
-          )}
+          <StudioTogether
+            isRead={title !== null}
+            waiting={<StudioFormLoading />}
+          >
+            {title !== null && (
+              <>
+                <h1 className="studio-title">{title}</h1>
+                {children}
+              </>
+            )}
+          </StudioTogether>
         </div>
       </section>
     </div>
-  );
-}
-
-/** The outline of a title, a line, files, and what to press. */
-function PanelLoading() {
-  return (
-    <StudioWaiting>
-      <Skeleton height={36} width="70%" />
-      <Skeleton height={16} width="90%" />
-      <Skeleton height={160} />
-      <Skeleton height={36} radius={2} />
-    </StudioWaiting>
   );
 }

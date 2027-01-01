@@ -15,16 +15,16 @@ its settings. [All tools](./tools/index.md) lists those pages.
 | Tool | Group | What it does |
 | --- | --- | --- |
 | Crop | Crop | sides, shape, straightening, quarter turns, mirroring, and [framing people](./edit-several-photos.md#crop-many-photos-at-once) |
-| Lens | Crop | distortion, dark corners and color fringes, from the RAW file's own data |
+| Lens | Crop | distortion, [walls that lean](./fix-a-photo.md#walls-lean-in), dark corners and color fringes, from the RAW file's own data |
 | Light | Color | exposure, contrast, highlights, shadows, whites, blacks |
 | Color | Color | temperature, tint, vibrance, saturation, hue. **Color tone** in it tints shadows, midtones and highlights, without a change in brightness |
 | Curve | Color | tone curve through points that you add, for all channels, brightness or one, with a strength for each and soft limits for white and black |
 | Color mixer | Color | curves over the hues: another hue, saturation or brightness for eight of them. **Saturation curves** in it go by brightness and by saturation |
 | Color wheels | Color | lift, gamma, gain and offset: a hue and a brightness for the blacks, what's between, the whites, and everything. **RGB mixer** in it is what red, green and blue are made of, also to swap them |
 | Presets | Color | [presets](./presets.md) for a step with a mask. Those for the whole photo are under it |
-| Skin and eyes | People | [smooths skin](./retouch-people.md#smooth-skin) and keeps its texture, evens out its tone, takes off shine, softens lines, and [whitens eyes and teeth](./retouch-people.md#change-eyes-teeth-and-makeup) |
+| Skin and eyes | People | [smooths skin](./retouch-people.md#smooth-skin) and keeps its texture, evens out its tone, takes off shine, softens lines, [matches the skin of a body to the face](./retouch-people.md#match-the-skin-of-a-body-to-the-face), [smooths hands and brightens nails](./retouch-people.md#smooth-hands-and-brighten-nails), [whitens eyes and teeth, and takes red out of eyes](./retouch-people.md#change-eyes-teeth-and-makeup) |
 | Makeup | People | [a color on lips, cheeks, eyelids or eyebrows](./retouch-people.md#change-eyes-teeth-and-makeup) |
-| Hair and clothes | People | [another color](./retouch-people.md#change-the-color-of-hair-and-clothes) for them, and [less shine and fewer loose strands](./retouch-people.md#fix-a-wig) for a wig |
+| Hair and clothes | People | [another color](./retouch-people.md#change-the-color-of-hair-and-clothes) for them, [softer creases and less moiré](./retouch-people.md#soften-creases), and [less shine and fewer loose strands](./retouch-people.md#fix-a-wig) for a wig |
 | Face and body | People | [the width of faces, and how large eyes, nose and mouth are](./retouch-people.md#change-the-shape-of-faces), and [the width of shoulders, waist, hips, arms and legs](./retouch-people.md#change-the-shape-of-bodies) |
 | Heal | Repair | heals spots, finds [blemishes](./retouch-people.md#cover-blemishes-and-lint), copies another place over them, or removes [objects](./edit-photos.md#remove-an-object) and [people in the background](./retouch-people.md#remove-people-in-the-background) |
 | Shape | Repair | [pushes, enlarges or shrinks](./edit-photos.md#change-a-shape-by-hand) what a stroke goes over |
@@ -83,6 +83,8 @@ looks closer.
 | `Ctrl`+`K`                 | search                              |
 | `Alt`+`L`                  | the workspace before; hold `Alt` to go on |
 | `Ctrl`+`A`                 | choose all photos                   |
+| `Ctrl`+`Z`                 | undo                                |
+| `Ctrl`+`Shift`+`Z`         | redo                                |
 | `Ctrl`+`Shift`+`C`         | copy the edits of the photo         |
 | `Ctrl`+`Shift`+`V`         | paste them on the chosen photos     |
 | `Escape`                   | go back to one photo                |

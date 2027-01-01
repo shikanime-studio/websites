@@ -32,8 +32,9 @@ import { isProjectPlace } from "../projects/project-place";
 import { listProjects } from "../projects/projects-store";
 import { openPlaceAtom } from "../ui-atoms";
 import { editsRuntime } from "./edit-session";
+import { isSaved } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
-import { isUntouched, sameHistory } from "./edits-merge";
+import { isUntouched, sameEdits } from "./edits-merge";
 import { EditsStore } from "./edits-store";
 import { editsHere, takeEdits } from "./exchange-edits";
 import { editsInSidecar, notesWith } from "./sidecar-edits";
@@ -87,6 +88,8 @@ const ownerOf = ({ place, origin }: Kept) => ({
   fileName: origin.fileName,
 });
 
+const isBlank = (edits: PhotoEdits) => isUntouched(edits) && isSaved(edits);
+
 /** What a file and this device both had, so that it is not written again. */
 type Settled = Map<string, PhotoEdits>;
 
@@ -110,7 +113,7 @@ const take = Effect.fnUntraced(function* (
   }
   if (!fromElsewhere) return;
   const here = yield* editsHere(photo.key, registry);
-  if (!here || isUntouched(here)) {
+  if (!here || isBlank(here)) {
     yield* takeEdits(photo.key, fromElsewhere, registry);
   }
 });
@@ -138,9 +141,7 @@ const put = Effect.fnUntraced(function* (
   const { place, item, photo, origin } = kept;
   const edits = yield* editsHere(photo.key, registry);
   const last = settled.get(photo.key);
-  if (!edits || (last ? sameHistory(edits, last) : isUntouched(edits))) {
-    return null;
-  }
+  if (!edits || (last ? sameEdits(edits, last) : isBlank(edits))) return null;
   if (!(yield* mayWrite(kept))) {
     // Within some seconds of a click the browser lets a page ask.
     if (navigator.userActivation?.isActive) {

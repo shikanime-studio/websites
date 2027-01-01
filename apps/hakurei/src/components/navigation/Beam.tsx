@@ -11,8 +11,8 @@ import { game, hakurei } from "../../lib/addresses";
 const sections = ["cards", "duel", "land", "story"] as const;
 
 /**
- * The black upper beam of the torii. It stays when one has gone through, and
- * leads to the sections of the front page.
+ * The bar at the top. It stays while one scrolls, and leads to the sections of
+ * the front page.
  */
 export function Beam() {
   const words = useWords();

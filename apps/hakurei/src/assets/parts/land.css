@@ -1,122 +1,115 @@
 .land-roll {
+  --tall: clamp(23rem, 62svh, 32rem);
+  --slip: 9.5rem;
+
   padding-block: clamp(4rem, 9vw, 7rem);
   background: var(--paper);
-  --tall: clamp(18rem, 62svh, 38rem);
 
   .head {
     display: grid;
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     align-items: end;
     gap: 1.5rem clamp(2rem, 6vw, 6rem);
-    max-width: calc(80rem + 2 * var(--gutter));
+    max-width: calc(82rem + 2 * var(--gutter));
     margin-inline: auto;
     padding-inline: var(--gutter);
     font-size: 1.125rem;
   }
 
   .scroll {
-    display: flex;
     overflow-x: auto;
-    margin-top: clamp(2rem, 5vw, 4rem);
-    padding: 0 var(--gutter);
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+    padding: 0 calc(var(--side) + 2rem) 1.25rem;
     scroll-behavior: smooth;
-    scrollbar-color: var(--lacquer) #eceaf2;
-  }
-
-  /* What the scroll is wound around, with its red ends. */
-  .roller {
-    flex: none;
-    width: 1.5rem;
-    margin-block: 0 1rem;
-    background: linear-gradient(90deg, #2a1f47, #52437c 40%, #17102b);
-    border-block: 1.25rem solid var(--lacquer);
+    scrollbar-color: var(--accent) var(--mist);
   }
 
   ol {
     display: flex;
-    flex: none;
-    margin-bottom: 1rem;
-    border-block: 1.25rem solid #17102b;
+    gap: 0.75rem;
+    width: max-content;
   }
 
+  /* Panes that lean, with what is in them upright. */
   li {
-    display: flex;
+    position: relative;
     flex: none;
+    overflow: clip;
+    width: clamp(17rem, 25vw, 23rem);
+    height: var(--tall);
+    background: var(--mist);
+    transform: skewX(-6deg);
+  }
+
+  li picture {
+    position: absolute;
+    inset: 0 0 var(--slip);
+    overflow: clip;
   }
 
   li img {
+    position: absolute;
+    top: 0;
+    left: 50%;
     width: auto;
     max-width: none;
-    height: var(--tall);
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
+    height: 100%;
+    transform: translateX(-50%) skewX(6deg);
   }
 
-  .slip {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 2rem;
-    width: clamp(12rem, 22vw, 17rem);
-    padding: 1.25rem;
+  li picture::after {
+    position: absolute;
+    inset: 0;
+    background: light-dark(transparent, #0d163659);
+    content: "";
   }
 
-  h3 {
-    font-size: clamp(2.3rem, 3.7vw, 3.2rem);
-  }
-
-  .slip:lang(ja) {
-    flex-direction: row-reverse;
-    justify-content: flex-start;
-    gap: 1.25rem;
-    width: auto;
-    height: var(--tall);
-  }
-
-  .slip:lang(ja) > * {
-    white-space: normal;
+  .sign {
+    position: absolute;
+    top: 1.1rem;
+    left: 2.4rem;
+    padding: 0.4em 0.14em;
+    background: var(--panel);
+    font: 800 1.8rem/1.1 var(--title);
+    transform: skewX(6deg);
     writing-mode: vertical-rl;
   }
 
-  .slip:lang(ja) p {
-    align-self: flex-end;
-    /* A height of its own, or the lines are laid out for the whole window. */
-    height: calc(var(--tall) * 0.72);
-    font-family: var(--title);
+  .slip {
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--slip);
+    padding: 0.9rem 1.6rem 1rem 1.1rem;
+    border-top: 4px solid var(--accent);
+    background: var(--panel);
+    line-height: 1.45;
+  }
+
+  .slip > div {
+    transform: skewX(6deg);
+  }
+
+  h3 {
+    margin-bottom: 0.35rem;
+    font-size: 1.45rem;
   }
 
   .turns {
     display: flex;
     gap: 0.75rem;
-    margin-top: 1.5rem;
-    padding-inline: var(--gutter);
+    margin-top: 1.25rem;
+    padding-inline: var(--side);
   }
 
   .turns[hidden] {
     display: none;
   }
 
-  .turns .key:disabled {
-    background: #e4e0ee;
-    color: #5f5775;
-  }
-
   @media (max-width: 52rem) {
+    --slip: 11rem;
+
     .head {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    --tall: min(48svh, 70vw);
-
-    .slip {
-      width: 11.5rem;
-      padding: 0.9rem;
-      font-size: 1rem;
-      line-height: 1.45;
-    }
-
-    h3 {
-      font-size: 1.75rem;
     }
   }
 

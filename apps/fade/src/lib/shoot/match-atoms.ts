@@ -1,18 +1,16 @@
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
-import type { Graph } from "../edits/edit-graph";
 import type { ExportProgress } from "../export/export-each";
 import type { FileItem } from "../photos/fs";
 import type { Series } from "../scenes/series";
 import type { MatchPart, Places } from "./match";
 import type { Findings } from "./shoot";
-import { crop } from "@shikanime-studio/images";
 import { Data, Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { getResult, mount } from "effect/reactivity/AtomRegistry";
 import { PAGE_POLICY } from "../config";
 import { withoutPeople } from "../crop/autocrop";
-import { drawnGraph, isSplit, mapSteps } from "../edits/edit-graph";
+import { drawnGraph } from "../edits/edit-graph";
 import { editsRuntime } from "../edits/edit-session";
 import { createEdits, systemStamp } from "../edits/edits";
 import { changeAll, settleEdits } from "../edits/together-atoms";
@@ -28,7 +26,14 @@ import { inCommon } from "../scenes/scenes";
 import { seriesOf } from "../scenes/series";
 import { knownAtom, verdictsAtom } from "./findings-atoms";
 import { layersOf } from "./likeness";
-import { lightOf, matchLight, moveTo, placesOf, withPlaces } from "./match";
+import {
+  lightOf,
+  matchLight,
+  moveTo,
+  placesOf,
+  uncropped,
+  withPlaces,
+} from "./match";
 
 /** Of a step that is only drawn, and never kept. */
 const MatchStepId = "match";
@@ -52,14 +57,6 @@ interface FoundFor<A> {
 
 /** Nobody was found, so nothing is known to be behind them. */
 class NoBackdrop extends Data.TaggedError("NoBackdrop") {}
-
-/** As the camera framed it: people are found in the photo as it was taken. */
-const uncropped = (graph: Graph): Graph =>
-  mapSteps(graph, (step) => {
-    if (isSplit(step)) return step;
-    const { [crop.id]: _, ...modules } = step.modules;
-    return { ...step, modules };
-  });
 
 /** Opens a photo with its edits, to look at it with sliders elsewhere. */
 const openToMatch = Effect.fnUntraced(function* (

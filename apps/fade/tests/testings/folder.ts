@@ -578,6 +578,7 @@ const Parts = [
 
 const Cosplay = [
   ...["Fix wig shine", "Remove loose strands", "Blend the hairline"],
+  ...["Soften creases in clothes", "Soften creases in the backdrop"],
   "Relight the scene",
 ];
 

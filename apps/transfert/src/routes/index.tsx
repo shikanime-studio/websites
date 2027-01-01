@@ -2,7 +2,7 @@ import type { TransferRow } from "@shikanime-studio/transfert-sdk/contract";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
+import { StudioFormLoading, StudioTogether } from "@shikanime-studio/design";
 import { currentLanguage, useLanguage } from "@shikanime-studio/design/i18n";
 import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
 import {
@@ -56,17 +56,19 @@ function HomePage() {
 
   return (
     <Panel label={t("home.label")} title={APP_NAME}>
-      {user ? (
-        <SignedInArea email={user.email} />
-      ) : user === null ? (
-        <div className="flex flex-col items-start gap-3">
-          <Text color="secondary">{t("home.lead")}</Text>
-          <SignInButton size="md" />
-          <GuideOffer />
-        </div>
-      ) : (
-        <StudioLoading />
-      )}
+      <StudioTogether
+        isRead={user !== undefined}
+        waiting={<StudioFormLoading />}
+      >
+        {user && <SignedInArea email={user.email} />}
+        {user === null && (
+          <div className="flex flex-col items-start gap-3">
+            <Text color="secondary">{t("home.lead")}</Text>
+            <SignInButton size="md" />
+            <GuideOffer />
+          </div>
+        )}
+      </StudioTogether>
     </Panel>
   );
 }
@@ -139,21 +141,21 @@ function SignedInArea({ email }: { email: string }) {
       <WaitingFiles transfers={waiting} />
       <AskForFiles />
       {/* All at once, or each list would push down those before it. */}
-      {transfers === null || !hasRequests ? (
-        <StudioLoading />
-      ) : (
-        <>
-          <RequestLists />
-          {transfers.length === 0 && waiting.length === 0 ? (
-            <GuideOffer />
-          ) : null}
-          <NotRead />
-          {linkRows.length > 0 ? <LinkList rows={linkRows} /> : null}
-          <Text color="secondary" size="sm">
-            {email}
-          </Text>
-        </>
-      )}
+      <StudioTogether isRead={transfers !== null && hasRequests}>
+        {transfers !== null && hasRequests && (
+          <>
+            <RequestLists />
+            {transfers.length === 0 && waiting.length === 0 ? (
+              <GuideOffer />
+            ) : null}
+            <NotRead />
+            {linkRows.length > 0 ? <LinkList rows={linkRows} /> : null}
+            <Text color="secondary" size="sm">
+              {email}
+            </Text>
+          </>
+        )}
+      </StudioTogether>
     </div>
   );
 }

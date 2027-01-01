@@ -5,7 +5,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
+import { StudioTogether } from "@shikanime-studio/design";
 import { Cause, Predicate } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ChevronRight, FolderClosed } from "lucide-react";
@@ -41,24 +41,29 @@ export function FolderListing({
     if (!listing.waiting) return <NotListed drive={drive} onAgain={again} />;
   }
   const found = AsyncResult.getOrElse(listing, () => null);
-  if (!found) return <StudioLoading />;
   return (
-    <>
-      {found.folders.length > 0 && (
-        <List>
-          {found.folders.map((folder) => (
-            <ListItem
-              key={folder.id}
-              label={folder.name}
-              startContent={<FolderClosed className="h-4 w-4" />}
-              endContent={<ChevronRight className="h-4 w-4" />}
-              onClick={() => onOpen(folder)}
-            />
-          ))}
-        </List>
+    <StudioTogether isRead={found !== null}>
+      {found && (
+        <>
+          {found.folders.length > 0 && (
+            <List>
+              {found.folders.map((folder) => (
+                <ListItem
+                  key={folder.id}
+                  label={folder.name}
+                  startContent={<FolderClosed className="h-4 w-4" />}
+                  endContent={<ChevronRight className="h-4 w-4" />}
+                  onClick={() => onOpen(folder)}
+                />
+              ))}
+            </List>
+          )}
+          <Text type="supporting">
+            {t("drive.files", { count: found.count })}
+          </Text>
+        </>
       )}
-      <Text type="supporting">{t("drive.files", { count: found.count })}</Text>
-    </>
+    </StudioTogether>
   );
 }
 

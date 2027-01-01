@@ -2,6 +2,7 @@ import {
   PageShell,
   StudioFrame,
   StudioPageHeader,
+  StudioTogether,
 } from "@shikanime-studio/design";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
@@ -15,6 +16,7 @@ import { TabBar } from "../navigation/TabBar";
 import { OpenInvitations } from "../sharing/OpenInvitations";
 import { NewProject } from "./NewProject";
 import { ProjectList } from "./ProjectList";
+import { ProjectsLoading } from "./ProjectsLoading";
 import { TakeLink } from "./TakeLink";
 
 /**
@@ -66,10 +68,12 @@ export function ProjectsPage() {
             />
           }
         />
-        {user && <OpenInvitations />}
         {link !== undefined && <TakeLink key={link} link={link} />}
-        <OpenDesks />
-        <ProjectList />
+        <StudioTogether waiting={<ProjectsLoading />}>
+          {user && <OpenInvitations />}
+          <OpenDesks />
+          <ProjectList />
+        </StudioTogether>
       </PageShell>
     </StudioFrame>
   );

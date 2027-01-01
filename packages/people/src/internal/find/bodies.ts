@@ -152,7 +152,7 @@ function measuresOf(
 }
 
 /** The square around someone, if any of them is there. */
-function areaOf(
+export function areaOf(
   { width, height }: FoundPeople,
   isTheirs: (at: number) => boolean,
 ): FaceArea | null {

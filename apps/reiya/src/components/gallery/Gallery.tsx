@@ -1,6 +1,5 @@
 import type { ComponentProps } from "react";
 import type { merchsAtom } from "../../rpc/client";
-import { GalleryLoading } from "../cards/CardsLoading";
 import { CardsOf } from "../cards/CardsOf";
 import { OpenableCards } from "./OpenableCards";
 
@@ -14,7 +13,7 @@ interface GalleryProps extends Omit<
 /** Every card of one kind, and their outline until they are here. */
 export function Gallery({ atom, ...shown }: GalleryProps) {
   return (
-    <CardsOf atom={atom} loading={<GalleryLoading />}>
+    <CardsOf atom={atom}>
       {(cards) => <OpenableCards cards={cards} {...shown} />}
     </CardsOf>
   );

@@ -36,13 +36,15 @@ export const explainMessages = {
     "explain.pixelSort":
       "A glitch effect: it lines up neighboring pixels by brightness, so that parts of the photo seem to melt.\nRaise Length to see it. From and To brightness say which parts it takes.",
     "explain.lens":
-      "Undoes what the lens did: bent lines, dark corners, and red or blue fringes along edges.\nThe camera's correction does most of it for RAW photos. The rest is by eye.",
+      "Undoes what the lens did: bent lines, dark corners, and red or blue fringes along edges.\nThe camera's correction does most of it for RAW photos. The rest is by eye.\nStraighten walls makes walls upright that lean in, as they do from below.",
     "explain.skin":
       "Evens out skin and keeps its pores.\nPress Add step, Retouch people, then Add skin retouch, so that it changes only skin.",
     "explain.whiten":
       "Takes the yellow out of teeth and the red out of eyes.\nAdd it with Add step, Retouch people, so that it changes nothing else.",
     "explain.makeup":
       "Lays a color over lips, cheeks, eyelids or eyebrows, and keeps their light and shade.\nAdd it with Add step, Retouch people, then choose the color on the wheel.",
+    "explain.fabric":
+      "Softens creases in clothes and backdrops, and keeps the weave. It also takes out moiré, the false colors that fine fabric gets in a photo.\nAdd it with Add step, Retouch people, so that it changes nothing else.",
     "explain.wig":
       "Makes a wig look like hair: it takes off the plastic shine, and loose strands against a calm backdrop.\nAdd it with Retouch people. Paint a mask where hair isn't found.",
     "explain.aifill":
@@ -90,13 +92,15 @@ export const explainMessages = {
     "explain.pixelSort":
       "Un effet de glitch : il range des pixels voisins par luminosité, et des parties de la photo semblent fondre.\nMontez la longueur pour le voir. Les deux réglages de luminosité disent quelles parties il prend.",
     "explain.lens":
-      "Annule ce que l'objectif a fait : lignes courbées, coins sombres, franges rouges ou bleues le long des contours.\nLa correction de l'appareil fait l'essentiel pour les photos RAW. Le reste se règle à l'œil.",
+      "Annule ce que l'objectif a fait : lignes courbées, coins sombres, franges rouges ou bleues le long des contours.\nLa correction de l'appareil fait l'essentiel pour les photos RAW. Le reste se règle à l'œil.\nRedresser les murs rend verticaux les murs qui penchent, comme vus d'en bas.",
     "explain.skin":
       "Unifie la peau et garde ses pores.\nAppuyez sur Ajouter une étape, Retoucher les personnes, puis sur Ajouter une retouche de la peau, pour ne changer que la peau.",
     "explain.whiten":
       "Enlève le jaune des dents et le rouge des yeux.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes, pour ne rien changer d'autre.",
     "explain.makeup":
       "Pose une couleur sur les lèvres, les joues, les paupières ou les sourcils, en gardant leurs ombres et leurs lumières.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes, puis choisissez la couleur sur la roue.",
+    "explain.fabric":
+      "Adoucit les plis des vêtements et des fonds, et garde la trame. Enlève aussi le moiré, ces fausses couleurs que prend un tissu fin en photo.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes, pour ne rien changer d'autre.",
     "explain.wig":
       "Rend une perruque plus naturelle : enlève le brillant plastique, et les mèches folles devant un fond calme.\nAjoutez-le avec Retoucher les personnes. Peignez un masque là où les cheveux ne sont pas trouvés.",
     "explain.aifill":
@@ -144,13 +148,15 @@ export const explainMessages = {
     "explain.pixelSort":
       "グリッチ効果です。隣り合うピクセルを明るさの順に並べ、写真の一部が溶けたように見せます。\n長さを上げると現れます。2 つの明るさの設定で、どの部分に効くかを決めます。",
     "explain.lens":
-      "曲がった線、暗い四隅、輪郭の赤や青のにじみなど、レンズの影響を取り除きます。\nRAW 写真では、カメラの補正でほとんど直ります。残りは目で見て調整してください。",
+      "曲がった線、暗い四隅、輪郭の赤や青のにじみなど、レンズの影響を取り除きます。\nRAW 写真では、カメラの補正でほとんど直ります。残りは目で見て調整してください。\n「壁をまっすぐに」は、見上げて撮ったときなどに傾いた壁をまっすぐにします。",
     "explain.skin":
       "毛穴を残したまま、肌を整えます。\n「ステップを追加」の「人物をレタッチ」から「肌補正を追加」を選ぶと、肌だけが変わります。",
     "explain.whiten":
       "歯の黄ばみや目の赤みを取ります。\n「ステップを追加」の「人物をレタッチ」から追加すると、ほかの部分は変わりません。",
     "explain.makeup":
       "光と影を残したまま、唇、頬、まぶた、眉に色をのせます。\n「ステップを追加」の「人物をレタッチ」から追加し、ホイールで色を選んでください。",
+    "explain.fabric":
+      "織り目を残したまま、服や背景のしわをやわらげます。細かい布に写り込む偽の色、モアレも抑えます。\n「ステップを追加」の「人物をレタッチ」から追加すると、ほかの部分は変わりません。",
     "explain.wig":
       "ウィッグを自然な髪に近づけます。人工的なテカリと、落ち着いた背景にはみ出た毛を抑えます。\n「人物をレタッチ」から追加できます。髪が見つからない所はマスクを塗ってください。",
     "explain.aifill":

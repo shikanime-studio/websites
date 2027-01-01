@@ -3,8 +3,9 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioStillComing } from "@shikanime-studio/design";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
-import { getOrElse } from "effect/reactivity/AsyncResult";
+import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useChange } from "../../hooks/sharing/useChange";
 import { useWords } from "../../i18n/messages";
@@ -13,8 +14,10 @@ import { Client } from "../../rpc/client";
 
 /** What someone was invited to, for them to join or decline. */
 export function OpenInvitations() {
-  const invitations = getOrElse(useAtomValue(invitationsAtom), () => []);
+  const read = useAtomValue(invitationsAtom);
+  const invitations = getOrElse(read, () => []);
   const t = useWords();
+  if (isInitial(read)) return <StudioStillComing />;
   if (invitations.length === 0) return null;
   return (
     <div className="mb-8">

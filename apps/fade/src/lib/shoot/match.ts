@@ -1,10 +1,10 @@
-import type { ModuleSettings } from "@shikanime-studio/images";
+import type { Mask, ModuleSettings } from "@shikanime-studio/images";
 import type { Blemish } from "@shikanime-studio/people";
 import type { Graph, Layer } from "../edits/edit-graph";
 import type { PhotoEdits, Stamp } from "../edits/edits";
-import { color, light, paramValues } from "@shikanime-studio/images";
+import { color, crop, light, paramValues } from "@shikanime-studio/images";
 import { Effect, Equal } from "effect";
-import { isSplit } from "../edits/edit-graph";
+import { isSplit, mapSteps } from "../edits/edit-graph";
 import {
   freeName,
   globalLayer,
@@ -45,12 +45,30 @@ export const MatchLabels = {
   backdrop: "Match backdrop",
 } as const satisfies Record<MatchPart, string>;
 
+/** The step that a match is kept in: what it is called, and where it works. */
+export interface MatchStep {
+  readonly label: string;
+  readonly mask: Mask;
+}
+
+const stepFor = (part: MatchPart): MatchStep => ({
+  label: MatchLabels[part],
+  mask: newMaskOf(part),
+});
+
+/** As the camera framed it: people are found in the photo as it was taken. */
+export const uncropped = (graph: Graph): Graph =>
+  mapSteps(graph, (step) => {
+    if (isSplit(step)) return step;
+    const { [crop.id]: _, ...modules } = step.modules;
+    return { ...step, modules };
+  });
+
 /**
  * The step that an earlier match left. It is someone's own once they gave it
  * another name, or other places or colors to work on.
  */
-function matchStepOf(graph: Graph, part: MatchPart): Layer | undefined {
-  const meant = newMaskOf(part);
+function matchStepOf(graph: Graph, meant: MatchStep): Layer | undefined {
   return graph
     .filter((step): step is Layer => !isSplit(step))
     .reverse()
@@ -58,28 +76,28 @@ function matchStepOf(graph: Graph, part: MatchPart): Layer | undefined {
       ({ id, name, mask, range, preset }) =>
         id !== GlobalLayerId &&
         preset === undefined &&
-        name === MatchLabels[part] &&
+        name === meant.label &&
         range === undefined &&
-        Equal.equals(mask, meant),
+        Equal.equals(mask, meant.mask),
     );
 }
 
 /** Where an earlier match put the sliders, if there was one. */
 export const placesOf = (graph: Graph, part: MatchPart): Places =>
-  placesIn(matchStepOf(graph, part)?.modules ?? {});
+  placesIn(matchStepOf(graph, stepFor(part))?.modules ?? {});
 
 /**
  * A graph with a step that has the sliders there, on top of all that was done.
  * With all of them where they start, there is nothing for a step to do. What
  * else someone did in an earlier one stays.
  */
-export function withPlaces(
+export function withStep(
   graph: Graph,
   places: Places,
-  part: MatchPart,
+  meant: MatchStep,
   newId: () => string,
 ): Graph {
-  const before = matchStepOf(graph, part);
+  const before = matchStepOf(graph, meant);
   const modules = Sliders.reduce(
     (moved, { plugin, param }, i) =>
       withParam(moved, plugin.id, param, places[i]!),
@@ -88,8 +106,8 @@ export function withPlaces(
   const isIdle = Object.keys(modules).length === 0;
   if (!before) {
     if (isIdle) return graph;
-    const name = freeName(graph, MatchLabels[part]);
-    const mask = newMaskOf(part);
+    const name = freeName(graph, meant.label);
+    const { mask } = meant;
     return [...graph, { ...globalLayer, id: newId(), name, mask, modules }];
   }
   return graph.flatMap((step) => {
@@ -97,6 +115,14 @@ export function withPlaces(
     return isIdle ? [] : [{ ...before, visible: true, modules }];
   });
 }
+
+/** The same in the step for this part of the photo. */
+export const withPlaces = (
+  graph: Graph,
+  places: Places,
+  part: MatchPart,
+  newId: () => string,
+): Graph => withStep(graph, places, stepFor(part), newId);
 
 /**
  * What a picture looks like in numbers: how bright it is, by how much that

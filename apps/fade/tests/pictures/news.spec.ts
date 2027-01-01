@@ -769,6 +769,18 @@ test("the keys of another app", async ({ page }) => {
   await shoot(FadeNews, page, "keymaps");
 });
 
+test("Undo over the photo, and a version for each tool", async ({ page }) => {
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await press(page, "Exposure", "ArrowRight", 8);
+  await expect(versions(page)).toHaveCount(2);
+  await press(page, "Saturation", "ArrowRight", 8);
+  await expect(versions(page)).toHaveCount(3);
+  await settled(page, "_DSC0385.JPG");
+  await expect(versions(page).getByRole("progressbar")).toHaveCount(0);
+  await expect(versions(page).locator("[aria-busy=true]")).toHaveCount(0);
+  await shoot(FadeNews, page, "undo");
+});
+
 test("What changed in a version, under its name", async ({ page }) => {
   await openFolder(page, [fixture("_DSC0385.JPG")]);
   await press(page, "Exposure", "ArrowRight", 4);
@@ -776,7 +788,7 @@ test("What changed in a version, under its name", async ({ page }) => {
   for (const name of ["Contrast", "Highlights", "Shadows"])
     await slider(page, name).press("PageUp");
   const newest = versions(page).first();
-  await newest.getByText("3 changes").dblclick();
+  await newest.getByText("4 changes").dblclick();
   const field = newest.getByRole("textbox");
   await field.fill("Warm evening");
   await field.press("Enter");

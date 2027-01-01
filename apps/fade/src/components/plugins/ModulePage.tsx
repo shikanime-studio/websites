@@ -4,7 +4,11 @@ import type { Tried } from "../../lib/plugins/tried";
 import type { ModulesAsked } from "./ModuleFrame";
 import { Badge } from "@astryxdesign/core/Badge";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioBlockLoading, StudioPageHeader } from "@shikanime-studio/design";
+import {
+  StudioBlockLoading,
+  StudioPageHeader,
+  StudioTogether,
+} from "@shikanime-studio/design";
 import { make } from "effect/reactivity/Atom";
 import { useDraft } from "../../hooks/making/useMaking";
 import { useModuleAt } from "../../hooks/plugins/useModules";
@@ -38,15 +42,20 @@ export function ModulePage({ id, asked }: ModulePageProps) {
   const { shown, state, isUnreviewed } = useModuleAt(id);
   return (
     <ModuleFrame asked={asked} module={shown?.name ?? ""}>
-      {shown ? (
-        <Shown key={id} {...{ asked, shown, isUnreviewed }} />
-      ) : state === "opening" ? (
-        <StudioBlockLoading height={320} />
-      ) : (
-        <p role="status">
-          {t(state === "unread" ? "market.notOpened" : "plugins.gone")}
-        </p>
-      )}
+      <StudioTogether
+        isRead={shown !== undefined || state !== "opening"}
+        waiting={<StudioBlockLoading height={320} />}
+      >
+        {shown ? (
+          <Shown key={id} {...{ asked, shown, isUnreviewed }} />
+        ) : (
+          state !== "opening" && (
+            <p role="status">
+              {t(state === "unread" ? "market.notOpened" : "plugins.gone")}
+            </p>
+          )
+        )}
+      </StudioTogether>
     </ModuleFrame>
   );
 }
@@ -122,7 +131,14 @@ function OnceMade({
   children: ReactNode;
 }) {
   const isMaking = useAtomValue(tried ? isMakingAtom(tried) : neverAtom);
-  return isMaking ? <StudioBlockLoading height={132} /> : children;
+  return (
+    <StudioTogether
+      isRead={!isMaking}
+      waiting={<StudioBlockLoading height={132} />}
+    >
+      {!isMaking && children}
+    </StudioTogether>
+  );
 }
 
 function Heading({ shown, isUnreviewed }: Omit<ShownProps, "asked">) {

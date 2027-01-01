@@ -1,4 +1,8 @@
-import { PageShell, StudioPageHeader } from "@shikanime-studio/design";
+import {
+  PageShell,
+  StudioPageHeader,
+  StudioTogether,
+} from "@shikanime-studio/design";
 import { nothingOwn } from "@shikanime-studio/foundation/failure";
 import { FailureText } from "@shikanime-studio/foundation/failure-text";
 import { Link } from "@tanstack/react-router";
@@ -20,8 +24,7 @@ import {
   foundCharactersAtom,
   merchsAtom,
 } from "../../rpc/client";
-import { GalleryLoading } from "../cards/CardsLoading";
-import { GalleryColumns } from "../gallery/GalleryColumns";
+import { GalleryLoading } from "../cards/GalleryLoading";
 import { OpenableCards } from "../gallery/OpenableCards";
 import { SearchField } from "./SearchField";
 
@@ -64,13 +67,9 @@ export function SearchResults({ query }: { query: string }) {
       </div>
       <ResultsHeader count={count} query={query} />
       {missing && <FailureText cause={missing.cause} own={nothingOwn} />}
-      <GalleryColumns>
-        {isSearching && cards.length === 0 ? (
-          <GalleryLoading />
-        ) : (
-          <OpenableCards cards={cards} />
-        )}
-      </GalleryColumns>
+      <StudioTogether isRead={!isSearching} waiting={<GalleryLoading />}>
+        {!isSearching && <OpenableCards cards={cards} />}
+      </StudioTogether>
     </PageShell>
   );
 }

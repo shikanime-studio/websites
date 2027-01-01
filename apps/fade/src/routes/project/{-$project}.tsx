@@ -5,7 +5,7 @@ import {
   useAtomSubscribe,
   useAtomValue,
 } from "@effect/atom-react";
-import { PageId, StudioLoading } from "@shikanime-studio/design";
+import { PageId, StudioLoading, StudioWaits } from "@shikanime-studio/design";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
@@ -21,6 +21,7 @@ import { ToolBar } from "../../components/workspace/ToolBar";
 import { ToolSheet } from "../../components/workspace/ToolSheet";
 import { useDeskInAddress } from "../../hooks/desks/useDeskInAddress";
 import { useCopyKeys } from "../../hooks/edits/useCopyKeys";
+import { useUndoKeys } from "../../hooks/edits/useUndoKeys";
 import { useFilterInAddress } from "../../hooks/library/useFilterInAddress";
 import { useChoiceKeys } from "../../hooks/photos/useChoiceKeys";
 import { useGallery } from "../../hooks/photos/useGallery";
@@ -107,6 +108,7 @@ function useWhereOneIs() {
 function GalleryContainer() {
   useWayKeys();
   useCopyKeys();
+  useUndoKeys();
   useChoiceKeys();
   useRatingKeys();
   const isPhone = useIsPhone();
@@ -190,7 +192,10 @@ function Editor() {
     // It is the whole page, so the page that failed takes its place.
     // eslint-disable-next-line studio/one-wait
     <Suspense fallback={<Opening />}>
-      <ProjectInAddress />
+      {/* Each photo of a large shoot shows as soon as it is there. */}
+      <StudioWaits patience={0}>
+        <ProjectInAddress />
+      </StudioWaits>
     </Suspense>
   );
 }

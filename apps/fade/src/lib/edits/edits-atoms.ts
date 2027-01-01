@@ -34,6 +34,7 @@ import {
 } from "./edit-graph";
 import {
   commit,
+  commitAs,
   freeName,
   globalLayer,
   GlobalLayerId,
@@ -42,6 +43,7 @@ import {
 } from "./edits";
 import { holderOf, isCropStep, isPhotoPart } from "./photo-parts";
 import { presetLookOf, presetStepOf, withPreset } from "./preset-step";
+import { subjectOf } from "./subjects";
 import { isForAll, withIds } from "./together";
 import { editedStep, lastForPhoto, stepFor } from "./transactions";
 
@@ -54,6 +56,24 @@ export interface ActiveEdits {
 
 /** The edits of the photo on screen; `null` until they have loaded. */
 export const activeEditsAtom = keepAlive(make<ActiveEdits | null>(null));
+
+const versionsAtom = make((get) => get(activeEditsAtom)?.edits.versions);
+
+/** What the draft is known by once it is a version, and until then to the list. */
+export const draftIdAtom = keepAlive(
+  make((get) => {
+    get(versionsAtom);
+    return crypto.randomUUID();
+  }),
+);
+
+/**
+ * What was worked on last, and on which photo. Nothing after undoing: what is
+ * done next goes on from there, whatever it is.
+ */
+export const lastSubjectAtom = keepAlive(
+  make<{ readonly key: string; readonly subject: string } | null>(null),
+);
 
 const selectedIdAtom = keepAlive(make<string | null>(null));
 
@@ -487,13 +507,46 @@ const KeepsChosen: ReadonlySet<EditAction["_tag"]> = new Set([
 const samePlaces = (before: Graph, after: Graph): boolean =>
   Equal.equals(new Set(placesIn(before)), new Set(placesIn(after)));
 
+/** Whether a command is for the draft, which has to be a version for it. */
+const isOfDraft = (command: EditCommand, draft: string): boolean =>
+  "version" in command && command.version === draft;
+
+/**
+ * The edits with a version of their own before this command, if it goes on to
+ * something else. What comes in one go, as from a button, is one version.
+ */
+const startedAtom = make((get) => {
+  const active = get(activeEditsAtom);
+  const last = get(lastSubjectAtom);
+  const draft = get(draftIdAtom);
+  return (command: EditCommand): ActiveEdits | null => {
+    if (!active) return null;
+    const subject = subjectOf(command);
+    const isElsewhere =
+      subject !== null &&
+      last?.key === active.key &&
+      last.subject !== subject &&
+      active.edits === active.saved;
+    return isElsewhere || isOfDraft(command, draft)
+      ? { ...active, edits: commitAs(active.edits, draft, systemStamp) }
+      : active;
+  };
+});
+
 /** Runs one command on the photo on screen. */
 const runCommandAtom = writable(
   () => null,
   (ctx, asked: EditCommand) => {
-    const active = ctx.get(activeEditsAtom);
-    if (!active) return;
     const command = withIds(asked, systemStamp);
+    // It shows already, and is not to become a version for that.
+    if (
+      command._tag === "showVersion" &&
+      command.version === ctx.get(draftIdAtom)
+    ) {
+      return;
+    }
+    const active = ctx.get(startedAtom)(command);
+    if (!active) return;
     const chosen = ctx.get(chosenAtom);
     const { base, waiting } = noteForOthers(
       ctx.get(waitingEditsAtom),
@@ -514,6 +567,10 @@ const runCommandAtom = writable(
     ctx.set(waitingEditsAtom, waiting);
     const { id } = ctx.get(selectedNodeAtom);
     ctx.set(activeEditsAtom, { ...active, edits });
+    const subject = subjectOf(command);
+    if (subject !== null) {
+      ctx.set(lastSubjectAtom, { key: active.key, subject });
+    }
     if (command._tag === "adjust") ctx.set(triedStepAtom, command.layer);
     // From a step that takes no edits, the one that did is what to go on with.
     const { id: edited } = ctx.get(editedLayerAtom) ?? {};
