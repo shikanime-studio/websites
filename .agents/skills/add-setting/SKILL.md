@@ -117,5 +117,6 @@ in one place. Which place depends on who decides:
   number of a file format, the radius of the earth, what a contract allows
 
 `choicesLint` refuses a time, a size that is worked out and a number of rows
-where they are used. A workspace adds it once it follows. `apps/links` is the
+where they are used. Every app and package has it in its
+`eslint.config.ts`, and a new one adds it. `apps/links` is the
 example.

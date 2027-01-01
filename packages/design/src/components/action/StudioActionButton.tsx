@@ -5,6 +5,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Sign } from "../../action/sign";
 import { useSign } from "../../action/useSign";
 import { useStudioWords } from "../../i18n/words";
+import { usualSignStays } from "../../usual";
 
 export interface StudioActionButtonProps extends Omit<
   ButtonProps,
@@ -22,7 +23,7 @@ export interface StudioActionButtonProps extends Omit<
  */
 export function StudioActionButton({
   state,
-  signStays = "2 seconds",
+  signStays = usualSignStays,
   ...props
 }: StudioActionButtonProps) {
   const words = useStudioWords();
