@@ -54,8 +54,8 @@ merge passed its checks and the last round was two hours ago or more.
 
 - A round brings all merges since the last one, in one build for each app. A
   build for each merge would need more than the free 3,000 minutes a month
-- To go live at once, start `live.yaml` by hand. It moves only to a commit that
-  passed the merge queue
+- To go live at once, start `live.yaml` by hand. It moves only to a commit
+  whose `release.yaml` passed
 - An app is built when its folder changes, or a package that it uses. A change
   of only its tests builds nothing
 - An app with a database gets its new migrations first, in the same build. When

@@ -33,7 +33,8 @@ jobs:
       - id: status
         uses: shikanime-labs/actions/status@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
-          names: Integration
+          # Of Release, which needs every check: in the queue, or on `main`.
+          names: Promote
 name: Live
 "on":
   # GitHub can start these hours late, so a merge is what starts most rounds.
