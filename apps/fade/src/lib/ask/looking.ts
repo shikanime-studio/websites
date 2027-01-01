@@ -1,5 +1,5 @@
-import type { OwnKey } from "@shikanime-studio/harness";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { MakerId } from "./makers";
 import { Deferred, Effect } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { keptAtom, letLookAtom } from "./accounts";
@@ -10,7 +10,7 @@ import { keptAtom, letLookAtom } from "./accounts";
  */
 
 interface LookRequest {
-  readonly provider: OwnKey.ProviderId;
+  readonly provider: MakerId;
   readonly reply: Deferred.Deferred<"yes" | "no">;
 }
 
@@ -34,15 +34,13 @@ export const answerLookAtom = writable(
   },
 );
 
-export const mayLook = (
-  registry: AtomRegistry,
-  provider: OwnKey.ProviderId,
-): boolean => registry.get(keptAtom).lookers?.includes(provider) ?? false;
+export const mayLook = (registry: AtomRegistry, provider: MakerId): boolean =>
+  registry.get(keptAtom).lookers?.includes(provider) ?? false;
 
 /** Waits for the person, unless they said yes before. */
 export const askToLook = Effect.fnUntraced(function* (
   registry: AtomRegistry,
-  provider: OwnKey.ProviderId,
+  provider: MakerId,
 ) {
   if (mayLook(registry, provider)) return "yes" as const;
   const reply = yield* Deferred.make<"yes" | "no">();

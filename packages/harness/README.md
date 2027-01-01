@@ -42,6 +42,7 @@ some 65 kB: load it with `import()` once it is needed.
 | `Model`        | what answers: a function from what was said to a reply    |
 | `BuiltInModel` | the model of Chrome: is it there, get it, ask it          |
 | `OwnKey`       | a model at a provider where the person signed in          |
+| `Outside`      | an assistant that thinks for itself, such as Codex        |
 | `PictureModel` | a model there that changes a picture                       |
 | `SignIn`       | signing in there, which gives a key with nothing to copy  |
 | `Skill`        | what a model can read up on when it needs it              |
@@ -100,6 +101,21 @@ yield* Conversation.make({ model, instructions, tools, spawn });
 With `spawn`, a model at a provider is asked from a worker, and the page doesn't
 load Pi. The tools still run in the page. The model of Chrome isn't there in
 workers, so a conversation with it stays in the page.
+
+## An assistant of its own
+
+Codex and Claude have a loop of their own, so one of them takes the place of Pi.
+Give `make` what starts it, with the two streams of ACP:
+
+```ts
+const model = { start: Companion.start("codex", { port, secret }) };
+yield* Conversation.make({ model, instructions, tools });
+```
+
+It is told of the tools over MCP, and has its own rounds and memory. `Called`
+and `Finished` come from the tools that ran in the page, not from what it tells.
+When it needs a sign-in, it is asked to begin one. If that doesn't help, the
+reason is `signedOut`. [companion](../companion/README.md) starts them.
 
 ## Signing in at a provider
 

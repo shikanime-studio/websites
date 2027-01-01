@@ -126,6 +126,7 @@
             };
           };
           legacyPackages.tests = pkgs.callPackage ./pkgs/tests { };
+          packages.companion = pkgs.callPackage ./pkgs/companion.nix { };
         };
       systems = [
         "x86_64-linux"
