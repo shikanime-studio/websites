@@ -27,6 +27,7 @@ All paths are in
 | `src/lib/presets/presets.ts`     | the presets of Fade, and those that are saved       |
 | `src/lib/presets/preset-list.ts` | their order, favorites, groups and filters. Pure    |
 | `src/lib/presets/look-of-photo.ts` | what a preset of a photo would hold. Pure         |
+| `src/lib/presets/people-look.ts` | what a preset keeps of people who were retouched. Pure |
 | `src/lib/presets/preset-picture-atoms.ts` | the open photo with each preset            |
 | `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
@@ -188,6 +189,9 @@ All paths are in
 | `src/lib/ask/adding-atoms.ts` | the images that go with the next ask |
 | `src/lib/ask/tool-words.ts` | what a model at a provider is told of Fade's tools |
 | `src/lib/ask/step-input.ts` | what a tool was given, as far as the chat tells of it |
+| `src/lib/ask/answerer.ts` | who answers, as data |
+| `src/lib/ask/answering.ts` | what a module that can answer is, and the list that plugins add them to |
+| `src/lib/ask/own-answering.ts` | those that Fade comes with: the browser, each provider, and the computer |
 | `src/lib/ask/ask-model.ts` | who answers: the chosen model, of the browser or a provider |
 | `src/lib/ask/open-model.ts` | what a conversation needs of who answers, and how it ended |
 | `src/lib/live/live-modules.ts` | modules with a panel: kept in this browser, with what each is allowed |

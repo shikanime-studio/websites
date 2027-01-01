@@ -18,6 +18,7 @@ import pictureEffect from "../../guide/images/picture-effect.webp";
 import presetSliders from "../../guide/images/preset-sliders.webp";
 import removed from "../../guide/images/removed.webp";
 import retouchPeople from "../../guide/images/retouch-people.webp";
+import retouchPreset from "../../guide/images/retouch-preset.webp";
 import scenes from "../../guide/images/scenes.webp";
 import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
@@ -81,6 +82,48 @@ export const changes: readonly Change[] = [
       ja: {
         title: "撮影した写真がそのまま Fade に届きます",
         text: "「写真」ページで「写真を追加」、「カメラを接続」の順に押し、手順に従ってください。Sony と Fujifilm のカメラに対応し、macOS か Linux のパソコンで使えます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Save how you retouch people",
+        text: "A preset now keeps what you did to people too, such as skin, eyes or hair. Retouch one portrait, save it as a preset, and give it to your other photos. One slider makes all of it weaker.",
+      },
+      fr: {
+        title: "Enregistrez votre façon de retoucher",
+        text: "Un préréglage garde aussi ce que vous avez fait aux personnes, comme la peau, les yeux ou les cheveux. Retouchez un portrait, enregistrez-le comme préréglage et appliquez-le à vos autres photos. Un seul curseur atténue le tout.",
+      },
+      ja: {
+        title: "人物のレタッチを保存する",
+        text: "プリセットに、肌や目、髪など人物への編集も保存できるようになりました。一枚をレタッチしてプリセットにし、ほかの写真にも使えます。スライダー一つで全体を弱められます。",
+      },
+    },
+    picture: {
+      src: retouchPreset,
+      alt: {
+        en: "The window to save a preset, with the color of hair and clothes in its list",
+        fr: "La fenêtre pour enregistrer un préréglage, avec la couleur des cheveux et des vêtements dans la liste",
+        ja: "プリセットを保存する画面。髪と服の色が一覧にある",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Choose who may answer",
+        text: "The model of your browser, OpenRouter, Hugging Face and the assistants on your computer are now modules. Turn one off in Modules, and it never answers what you ask.",
+      },
+      fr: {
+        title: "Choisissez qui peut répondre",
+        text: "Le modèle de votre navigateur, OpenRouter, Hugging Face et les assistants de votre ordinateur sont maintenant des modules. Désactivez-en un dans Modules, et il ne répondra jamais à vos demandes.",
+      },
+      ja: {
+        title: "答えるものを選べます",
+        text: "ブラウザーのモデル、OpenRouter、Hugging Face、パソコンのアシスタントがモジュールになりました。「モジュール」でオフにすると、頼みごとに答えることはありません。",
       },
     },
   },

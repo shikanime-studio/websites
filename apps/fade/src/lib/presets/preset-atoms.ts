@@ -43,8 +43,8 @@ export const givePresetAtom = writable(
   (get) => get(givenPresetAtom),
   (ctx, preset: Preset | null) => {
     if (preset) {
-      const { id, name, modules } = preset;
-      const given = { preset: id, name, modules };
+      const { id, name, modules, people } = preset;
+      const given = { preset: id, name, modules, ...(people && { people }) };
       ctx.set(editActionAtom, { _tag: "applyPreset", ...given });
     } else if (ctx.get(givenPresetAtom)) {
       ctx.set(editActionAtom, { _tag: "removePreset" });

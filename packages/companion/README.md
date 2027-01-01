@@ -145,6 +145,32 @@ On Linux this takes `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev` and
 `librsvg2-dev`. `.github/workflows/companion.yaml` tests and builds it on all
 three systems. The app is not published yet.
 
+### Release it
+
+Started by hand on `main`, the same workflow leaves the app for Mac and Linux as
+a draft on GitHub's releases page. Nobody else sees it until you
+publish it there. Windows gets the app from the Microsoft Store, which is still
+to come.
+
+Once, before the first release, make the key that signs new versions:
+
+```sh
+npx @tauri-apps/cli@2.13.1 signer generate --write-keys companion.key
+```
+
+Make it outside of the repository, which everybody can read. In the `trusted`
+environment on GitHub, keep the public key as the variable
+`COMPANION_UPDATE_KEY`, `companion.key` as the secret `COMPANION_SIGNING_KEY`,
+and its password as `COMPANION_SIGNING_PASSWORD`. Keep a copy of all three.
+Without the key, the apps that people have take no new version.
+
+For each release:
+
+1. Raise `version` in `Cargo.toml`, and merge that.
+1. Start **Companion** on `main`, under Actions.
+1. Try the files of the draft, and then publish it as the latest release. The
+   apps look there, so no other release of this repository may be the latest.
+
 - **Programs.** An app that is opened with its icon isn't told of the folders
   that a terminal knows. So it asks the person's shell for them once.
 - **Updates.** A build with the `updater` plugin in its Tauri settings looks for

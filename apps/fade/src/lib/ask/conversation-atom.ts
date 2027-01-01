@@ -9,9 +9,14 @@ import { Effect } from "effect";
 import { family, keepAlive, make } from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../config";
 import { editsRuntime } from "../edits/edit-session";
-import { assistantToolsAtom, pluginsAtom } from "../plugins/plugin-atoms";
+import {
+  answeringAtom,
+  assistantToolsAtom,
+  pluginsAtom,
+} from "../plugins/plugin-atoms";
 import { programKeyAtom } from "../program-key";
-import { answererAtom, makerOf, seesPicturesAtom } from "./ask-model";
+import { makerOf } from "./answerer";
+import { answererAtom, seesPicturesAtom } from "./ask-model";
 import { ownTool, sliderTool } from "./ask-tools";
 import { askable } from "./ask-words";
 import { OnScreen } from "./ask-work";
@@ -99,8 +104,8 @@ export const conversationAtom = family((language: Language) =>
       );
       const Conversation = yield* Effect.promise(loadConversation);
       const { ask } = yield* Conversation.make({
-        model: yield* openModel(answerer, language, {
-          seesPictures,
+        model: yield* openModel(get.once(answeringAtom), answerer, {
+          ...{ language, seesPictures },
           // A key that comes later ends no chat with anyone else.
           secret: answerer._tag === "Assistant" ? get(programKeyAtom) : null,
         }),
@@ -109,7 +114,7 @@ export const conversationAtom = family((language: Language) =>
         tools: [...tools, ...(skills.length > 0 ? [Skill.tool(skills)] : [])],
         ...(provider && { spawn, mostRounds }),
       });
-      return { ask, modules, id: crypto.randomUUID() };
+      return { ask, modules, answerer, id: crypto.randomUUID() };
     }),
   ),
 );

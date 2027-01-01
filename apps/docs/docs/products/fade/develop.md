@@ -167,6 +167,10 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
 - **A new drive:** write a `Vfs` for it in `packages/vfs`, held to the same laws
   as the others by `testings/laws.ts`. Then add it to `ownDrives` in `drives.ts`,
   with how it is connected. Its `id` is kept in projects, so never change it.
+- **Something new that answers in Ask:** add it to `own-answering.ts`, with how
+  it is opened for one conversation: a model, or two streams that carry ACP. It
+  is then a module with a switch. Its `id` is kept in people's settings, so never
+  change it.
 - **A new text:** add it to `src/i18n/messages.ts` in each language. See the
   README of `packages/design`.
 - **A new tool:** write a component, and add it to `own-tools.tsx` with its
