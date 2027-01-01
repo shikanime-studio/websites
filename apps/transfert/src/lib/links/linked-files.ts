@@ -8,6 +8,7 @@ import {
 } from "@shikanime-studio/transfert-sdk/links";
 import { LinkGone } from "@shikanime-studio/transfert-sdk/sending";
 import { Duration, Effect } from "effect";
+import { canZip } from "../transfert";
 
 /** What is behind a link, for the pages of the other apps. */
 
@@ -20,7 +21,7 @@ export interface Linked {
     /** They came with a request for files. */ readonly isReceived: boolean;
   };
   readonly files: ReadonlyArray<
-    Pick<TransferFile, "filename" | "position" | "sizeBytes">
+    Pick<TransferFile, "filename" | "position" | "sizeBytes" | "storedIn">
   >;
 }
 
@@ -89,6 +90,7 @@ export async function answerLinks(
       }
       return {
         title: transfer.title,
+        isZipped: canZip(files),
         files: files.map(({ position, filename, sizeBytes }) => ({
           ...{ position, name: filename, size: sizeBytes },
         })),
