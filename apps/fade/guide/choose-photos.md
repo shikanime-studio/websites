@@ -5,8 +5,8 @@ group: Work through a shoot
 
 # Rate and filter photos
 
-In the **Library** you can give photos stars, mark them, and show only those you
-need. Nothing here deletes a file or changes a picture.
+You can give photos stars, mark them, and show only those you need. Nothing here
+deletes a file or changes a picture.
 
 ## Rate a photo
 
@@ -15,8 +15,8 @@ Press the circle in the corner of a photo to choose it, or of
 stars, a flag to pick and a sign to reject. A second press on one of them takes
 it away. When you are done, press the cross.
 
-With a keyboard one key is enough, also in **Edit**. Go from photo to photo with
-the arrows, and press:
+With a keyboard one key is enough, also while a photo is open. Go from photo to
+photo with the arrows, and press:
 
 | Key        | What it does         |
 | ---------- | -------------------- |
@@ -41,7 +41,7 @@ grid is there at first.
   [look alike](./sort-a-shoot.md#choose-the-photos-of-a-kind). Press the weak
   ones, then **Keep** the others. Those are picked, and the next ones come.
 
-![Two photos side by side in the Library, with Neither and Both under them.](./images/head-to-head.webp)
+![Two photos side by side, with Neither and Both under them.](./images/head-to-head.webp)
 
 The magnifier shows all photos on screen up close, at the same spot. Drag one,
 and the others follow. The arrow at the other end takes back your last answer.
@@ -95,8 +95,8 @@ stars, what is still to do, what [Sort](./sort-a-shoot.md) found, and the kind o
 file. A photo needs one of what you choose in each group. The number on the icon
 says how many you chose.
 
-The filter stays on in **Edit**. The funnel beside the row of photos shows all
-of them again. So does opening another project.
+The filter stays on when you open a photo. The funnel beside the row of photos
+shows all of them again. So does opening another project.
 
 To go through a shoot quickly, look at the photos
 [one at a time](#choose-between-photos).
@@ -112,7 +112,7 @@ Press the **Order** icon, and then **Group by scene**. On a phone it is in the
 filter. Fade puts the photos of each place or outfit together, in the order they
 were taken.
 
-![The Library in scenes, each with its name, how many photos it has and when.](./images/scenes.webp)
+![All photos in scenes, each with its name, how many photos it has and when.](./images/scenes.webp)
 
 - **Choose a whole scene** with the box in front of its name, and then
   [edit its photos together](./edit-several-photos.md).

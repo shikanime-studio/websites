@@ -2,17 +2,20 @@ import {
   RegistryContext,
   useAtomInitialValues,
   useAtomSet,
+  useAtomSubscribe,
+  useAtomValue,
 } from "@effect/atom-react";
 import { PageId, StudioLoading } from "@shikanime-studio/design";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
 import { GroupDialog } from "../../components/groups/GroupDialog";
+import { LayoutSwitcher } from "../../components/layouts/LayoutSwitcher";
 import { TabBar } from "../../components/navigation/TabBar";
 import { UnderPhoto } from "../../components/presets/UnderPhoto";
 import { AllPhotos } from "../../components/workspace/AllPhotos";
 import { EditTabs } from "../../components/workspace/EditTabs";
-import { OnePhoto } from "../../components/workspace/OnePhoto";
+import { OpenedPhoto } from "../../components/workspace/OpenedPhoto";
 import { PanelArea } from "../../components/workspace/PanelArea";
 import { ToolBar } from "../../components/workspace/ToolBar";
 import { ToolSheet } from "../../components/workspace/ToolSheet";
@@ -24,21 +27,26 @@ import { usePhotoInAddress } from "../../hooks/projects/usePhotoInAddress";
 import { useProjectInAddress } from "../../hooks/projects/useProjectInAddress";
 import { useRatingKeys } from "../../hooks/ratings/useRatingKeys";
 import { useIsPhone } from "../../hooks/useIsPhone";
+import { usePanels } from "../../hooks/workspace/usePanels";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { editorSearch } from "../../lib/address";
 import { watchEffects } from "../../lib/effects/slow-effects";
+import { tickedFilesAtom } from "../../lib/photos/chosen-atoms";
 import { ownViewers } from "../../lib/photos/own-viewers";
 import { ownViewersAtom } from "../../lib/photos/viewer-atoms";
 import { isOnOnePhoto } from "../../lib/shortcuts/among-photos";
 import { shortcuts } from "../../lib/shortcuts/shortcuts";
+import { WatermarkId } from "../../lib/watermark/watermark";
+import { middleAtom } from "../../lib/workspace/middle-atoms";
 import { ownPanels } from "../../lib/workspace/own-panels";
-import { ownPlaces } from "../../lib/workspace/own-places";
 import { ownTools } from "../../lib/workspace/own-tools";
 import { ownPanelsAtom } from "../../lib/workspace/panel-atoms";
-import { ownPlacesAtom } from "../../lib/workspace/places";
 import { ownToolsAtom } from "../../lib/workspace/tools";
-import { workspaceAtom } from "../../lib/workspace/workspace-atoms";
-import { placeOf } from "../../lib/workspace/workspaces";
+import {
+  frameToolAtom,
+  isExportingAtom,
+  workspaceAtom,
+} from "../../lib/workspace/workspace-atoms";
 
 export const Route = createFileRoute("/project/{-$project}")({
   component: Editor,
@@ -67,16 +75,41 @@ function useWayKeys() {
   );
 }
 
+/** Tells what draws the photo where one is, and opens it for what works on it. */
+function useWhereOneIs() {
+  const isPhone = useIsPhone();
+  const { workspace, place, middle, show } = useWorkspace();
+  const { panel, isShown, change } = usePanels();
+  const current = isPhone ? workspace : place;
+  const isExporting = isPhone
+    ? workspace === "export"
+    : ["export", WatermarkId].map(panel).some((one) => one && isShown(one));
+  const enter = useAtomSet(workspaceAtom);
+  const see = useAtomSet(middleAtom);
+  const tellExport = useAtomSet(isExportingAtom);
+  useEffect(() => enter(current), [enter, current]);
+  useEffect(() => see(middle), [see, middle]);
+  useEffect(() => tellExport(isExporting), [tellExport, isExporting]);
+  // A link to it, or a phone that was turned on its side with it open.
+  const isAskedFor = !isPhone && workspace === "export";
+  useEffect(() => {
+    if (isAskedFor) change({ _tag: "reveal", place, id: "export" });
+    // Once, as it may be folded again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAskedFor]);
+  useAtomSubscribe(frameToolAtom, (tool) => {
+    if (tool && middle === "all") show("one");
+  });
+}
+
 function GalleryContainer() {
   useWayKeys();
   useCopyKeys();
   useChoiceKeys();
   useRatingKeys();
   const isPhone = useIsPhone();
-  const { workspace, place } = useWorkspace();
-  const enter = useAtomSet(workspaceAtom);
-  const current = isPhone ? workspace : place;
-  useEffect(() => enter(current), [enter, current]);
+  const { place } = useWorkspace();
+  useWhereOneIs();
   usePhotoInAddress();
   useFilterInAddress();
 
@@ -87,6 +120,7 @@ function GalleryContainer() {
         {isPhone ? <PhoneLayout /> : <PanelArea />}
       </main>
       {!isPhone && <GroupDialog />}
+      {!isPhone && <LayoutSwitcher />}
       <TabBar place={place} />
     </div>
   );
@@ -121,20 +155,27 @@ function Opening() {
 
 /** The photo and its tools under it, or all photos. */
 function PhoneLayout() {
-  const { workspace } = useWorkspace();
-  if (workspace === "library") return <AllPhotos />;
+  const { workspace, middle } = useWorkspace();
+  const hasTicked = useAtomValue(tickedFilesAtom).length > 0;
+  if (middle === "all") {
+    return (
+      <>
+        <AllPhotos />
+        {hasTicked && <EditTabs />}
+      </>
+    );
+  }
   return (
     <>
-      <OnePhoto />
+      <OpenedPhoto />
       {workspace ? <ToolSheet workspace={workspace} /> : <UnderPhoto />}
-      {placeOf(workspace) === "edit" && <EditTabs />}
+      <EditTabs />
     </>
   );
 }
 
 function Editor() {
   useAtomInitialValues([
-    [ownPlacesAtom, ownPlaces],
     [ownPanelsAtom, ownPanels],
     [ownViewersAtom, ownViewers],
     [ownToolsAtom, ownTools],

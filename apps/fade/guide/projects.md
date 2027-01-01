@@ -36,18 +36,16 @@ until you open it.
 Fade always starts there. A refresh stays where you are, with the same project,
 photo and filter. Two tabs can each have a project of their own.
 
-A project always opens in the **Library**, with all its photos. The one you
-worked on last is in view. Press a photo to go on in **Edit**.
-**Export** comes last.
+A project always opens with all its photos. The one you worked on last is in
+view. Press a photo to open it.
 
 To switch projects, press Fade's logo, or **Projects**: it is the first link in
 the header, and the first tab at the foot of a phone. To return to the open one
-from there, press **Library** or **Edit**. They are greyed until a project is
-open.
+from there, press **Photos**. It is greyed until a project is open.
 
 ## Add photos
 
-In the **Library**, press **Add photos**, and choose them the same way as at the
+Over all photos, press **Add photos**, and choose them the same way as at the
 start. Choosing a folder again adds what's new in it.
 
 Files with the same name and another extension, such as `DSC1.RAF` and
@@ -57,15 +55,15 @@ name, the second is called `DSC1 (2).JPG` in the project.
 
 ## Remove photos
 
-In the **Library**, choose the photos, press the three dots in the bar, and then
-**Remove from project**. The files stay where they are, with
-[the edits beside them](./versions.md#where-your-edits-are-kept). Photos without
-such a file lose the edits they have in this project. When the project is
+Choose the photos, press the three dots in the bar, and then **Remove from
+project**. The files stay where they are, with [the edits beside
+them](./versions.md#where-your-edits-are-kept). Photos without such a file lose
+the edits they have in this project. When the project is
 [synced](./sync-drive.md) or [shared](./share-projects.md), they go everywhere.
 
 ## Make a project from some photos
 
-1. In the **Library**, choose the photos.
+1. Choose the photos.
 2. Press the three dots in the bar, and then **New project of 5 photos**. The
    number is that of the photos you chose.
 
@@ -101,9 +99,8 @@ this needs version 26 or later.
 ## Move edits from an older Fade
 
 If you used Fade before it had projects, your folder still opens with its edits.
-To continue in a project, open **Project** beside the photos of the **Library**,
-or on a phone under **Details**, and press **Make a project**. It takes a copy
-of the edits.
+To continue in a project, open **Project** beside the photos, or on a phone
+under **Details**, and press **Make a project**. It takes a copy of the edits.
 
 ## Come here with a link
 

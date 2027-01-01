@@ -26,12 +26,12 @@ an account, and nothing is uploaded.
 
 ![The window for a new project, with its name and the ways to add photos.](./images/new-project.webp)
 
-The project is now the first on the page, marked **New**. Press it to open it in
-the **Library**, with all your photos.
+The project is now the first on the page, marked **New**. Press it to open it,
+with all your photos.
 
 ## Edit a photo
 
-1. In the **Library**, press a photo. It opens in **Edit**.
+1. Press a photo. It opens in place, with the tools beside it.
 2. In the tools, open **Color**, then **Light**.
 3. Drag **Exposure** until the photo is as bright as you like.
 
@@ -44,7 +44,8 @@ When you don't know what a tool is for, press the **?** beside its name.
 
 ## Export the result
 
-1. At the top of the window, press **Export**.
+1. Beside the photo, press the icon **Export** under the tools. On a phone,
+   **Export** is in the row under the photo.
 2. Choose a format and a size. JPEG at full size is a good start.
 3. Press **This device**, and choose a folder if a window opens for it.
 

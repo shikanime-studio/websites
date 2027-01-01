@@ -55,13 +55,13 @@ export const unopened = (page: Page) =>
   page.getByRole("button", { name: openAny, description: "New" });
 
 /** What the address says of the project that is open, whichever that is. */
-export const expectPlace = (page: Page, workspace?: string) =>
+export const expectPlace = (page: Page, middle: "all" | "one" = "one") =>
   expect
     .poll(() => {
       const { pathname, searchParams } = new URL(page.url());
-      return [pathname.split("/")[1], searchParams.get("workspace")];
+      return [pathname.split("/")[1], searchParams.get("photos") ?? "one"];
     })
-    .toEqual(["project", workspace ?? null]);
+    .toEqual(["project", middle]);
 
 /** The project that is open, at another of its places. */
 export async function goToPlace(page: Page, workspace: string) {
@@ -69,10 +69,18 @@ export async function goToPlace(page: Page, workspace: string) {
   await page.goto(`${pathname}?workspace=${workspace}`);
 }
 
+const anyPhoto = /^Select /;
+
+/** All photos in the middle. A tall panel beside an open one has them too. */
+export const allPhotos = (page: Page) =>
+  page
+    .getByRole("group", { name: "All photos" })
+    .and(page.locator(':not([data-panel="photos"] *)'));
+
 /** Open the project that was just made, which shows all its photos. */
 export async function openMade(page: Page) {
   await unopened(page).first().click();
-  await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
+  await expect(allPhotos(page)).toBeVisible();
 }
 
 /** The pages of Fade, at the foot of a phone. */
@@ -81,27 +89,53 @@ export const pageTab = (page: Page, name: string) =>
     .getByRole("navigation", { name: "Fade on a phone" })
     .getByRole("link", { name });
 
-/** What has a tab of its own, and not one that several groups share. */
-const isPlace = (workspace: string) =>
-  workspace === "Library" || workspace === "Export";
+/** In the header, and on a phone at the foot of every page. */
+export const backToPhotos = (page: Page) =>
+  page.getByRole("link", { name: "Photos", exact: true });
 
-/** The library, the export, or a group of tools in Edit, on a phone. */
+/** What is done with all photos, and not under one of them. */
+const isForAll = (workspace: string) => workspace === "Library";
+
+/** Goes to all photos from the one that is open, in the same layout. */
+export async function toAllPhotos(page: Page) {
+  await page.getByRole("button", { name: "All photos", exact: true }).click();
+  await expect(allPhotos(page)).toBeVisible();
+}
+
+/** Opens a photo among all, or the ticked ones, as the page has it then. */
+export async function openPhoto(page: Page, name?: string) {
+  const all = allPhotos(page);
+  const one = page.getByRole("button", { name: "All photos", exact: true });
+  await expect(all.or(one).first()).toBeVisible();
+  if (await one.isVisible()) return;
+  const ticked = page
+    .getByRole("group", { name: "Chosen photos" })
+    .getByRole("button", { name: "Open", exact: true });
+  const photos = all.getByRole("button", { name: anyPhoto });
+  const current = all.locator("button[aria-current=true]");
+  if (name !== undefined) {
+    await all.getByRole("button", { name: `Select ${name}` }).click();
+  } else if (await ticked.isVisible()) await ticked.click();
+  else if ((await current.count()) > 0) await current.click();
+  else await photos.first().click();
+  await expect(one).toBeVisible();
+}
+
+/** All photos, or a group of tools under one or the ticked, on a phone. */
 export async function openOnPhone(page: Page, workspace: string) {
-  if (isPlace(workspace)) return pageTab(page, workspace).tap();
+  if (isForAll(workspace)) return pageTab(page, "Photos").click();
   const tools = page
     .getByRole("navigation", { name: "Workspaces" })
     .getByRole("button", { name: workspace });
-  if (!(await tools.isVisible())) await pageTab(page, "Edit").tap();
-  await tools.tap();
+  if (!(await tools.isVisible())) await openPhoto(page);
+  await tools.click();
 }
 
 /** Make a project of what was picked, and look at its first photo in Edit. */
 export async function startProject(page: Page, name?: string) {
   await createProject(page, name);
   await openMade(page);
-  const tabs = page.getByRole("navigation", { name: "Fade on a phone" });
-  const pages = (await tabs.isVisible()) ? tabs : page.getByRole("banner");
-  await pages.getByRole("link", { name: "Edit", exact: true }).click();
+  await openPhoto(page);
 }
 
 /**
@@ -165,17 +199,31 @@ export async function chooseFile(
 
 export type Workspace = "Library" | "Frame" | "Color" | "Effects" | "Export";
 
-/** Go to other tools, in a window that is wide enough for panels. */
+/**
+ * Go to other tools, in a window that is wide enough for panels: those for all
+ * photos, or those for one that is open then.
+ */
 export async function enter(page: Page, workspace: Workspace) {
-  const header = page.getByRole("banner");
-  const link = header.getByRole("link", {
-    name: isPlace(workspace) ? workspace : "Edit",
-    exact: true,
-  });
-  await link.click();
-  await expect(link).toHaveAttribute("aria-current", "page");
-  if (isPlace(workspace)) return;
-  await openGroup(page, workspace);
+  if (!new URL(page.url()).pathname.startsWith("/project/"))
+    await backToPhotos(page).click();
+  if (isForAll(workspace)) {
+    const all = allPhotos(page);
+    const one = page.getByRole("button", { name: "All photos", exact: true });
+    await expect(all.or(one).first()).toBeVisible();
+    if (await one.isVisible()) await toAllPhotos(page);
+    return;
+  }
+  await openPhoto(page);
+  if (workspace === "Export") await openPanel(page, "Export");
+  else await openGroup(page, workspace);
+}
+
+/** Takes one of the layouts, around what the middle shows. */
+export async function takeLayout(page: Page, name: string) {
+  await page.getByRole("button", { name: "Layouts", exact: true }).click();
+  const list = page.getByRole("dialog", { name: "Layouts" });
+  await list.getByText(name, { exact: true }).click();
+  await expect(list).toHaveCount(0);
 }
 
 /** What a phone shows of the photo and the project, under those of Library. */
@@ -461,10 +509,6 @@ export async function toProjects(page: Page) {
     page.getByRole("heading", { name: "Projects", exact: true }),
   ).toBeVisible();
 }
-
-/** In the header, and on a phone at the foot of every page. */
-export const backToPhotos = (page: Page) =>
-  page.getByRole("link", { name: "Edit", exact: true });
 
 /** The list of them, or one of the sections by its id. */
 export async function openSettings(page: Page, section?: string) {

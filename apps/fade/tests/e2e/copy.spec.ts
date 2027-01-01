@@ -85,12 +85,13 @@ test("the keyboard copies and pastes, with what is asked for", async ({
   await button(page, "Turn right").click();
   await page.keyboard.press("Control+Shift+C");
   await enterLibrary(page, "Copy edits");
-  await openPanel(page, "Info");
   await page.getByRole("switch", { name: "Paste the crop" }).click();
+  await openPanel(page, "Info");
+  const info = page.getByRole("region", { name: "Info" });
   await tick(page, names[1]);
-  await expect(page.getByText("584 × 876")).toBeVisible();
+  await expect(info.getByText("584 × 876")).toBeVisible();
   await page.keyboard.press("Control+Shift+V");
-  await expect(page.getByText("876 × 584")).toBeVisible();
+  await expect(info.getByText("876 × 584")).toBeVisible();
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",

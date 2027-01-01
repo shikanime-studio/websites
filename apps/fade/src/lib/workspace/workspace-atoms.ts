@@ -59,6 +59,9 @@ export const isEditingAtom = make((get) => {
   return workspace !== "library" && workspace !== "export";
 });
 
+/** Whether what leaves Fade is being set, which is a panel or a phone's sheet. */
+export const isExportingAtom = keepAlive(make(false));
+
 const shownToolsAtom = keepAlive(
   make<Partial<Readonly<Record<Workspace, string>>>>({}),
 );

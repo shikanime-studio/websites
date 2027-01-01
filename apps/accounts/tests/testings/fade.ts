@@ -13,8 +13,22 @@ export const pathOfPicture = new URL(
   import.meta.url,
 ).pathname;
 
-export const headerLink = (page: Page, name: string) =>
-  page.getByRole("banner").getByRole("link", { name, exact: true });
+/** All photos of the project that is open. */
+export const toAllPhotos = (page: Page) =>
+  page
+    .getByRole("banner")
+    .getByRole("link", { name: "Photos", exact: true })
+    .click();
+
+/** The photo, opened among all of them. */
+export const openPicture = (page: Page) =>
+  page
+    .getByRole("button", { name: `Select ${picture}` })
+    .click({ timeout: 20_000 });
+
+/** The panel that starts folded beside the tools. */
+export const openExport = (page: Page) =>
+  page.getByRole("button", { name: "Show Export", exact: true }).click();
 
 /** As on a phone, where single photos are chosen. Before the first page. */
 export const withoutFolders = (page: Page) =>
@@ -53,7 +67,7 @@ export const startProject = (page: Page, title: string) =>
     await choosePicture(page);
     await nameProject(page, title);
     await openProject(page, title);
-    await headerLink(page, "Edit").click({ timeout: 20_000 });
+    await openPicture(page);
     await expect(page.locator(`canvas[aria-label="${picture}"]`)).toBeVisible({
       timeout: 60_000,
     });

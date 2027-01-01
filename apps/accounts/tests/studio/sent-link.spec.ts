@@ -4,7 +4,7 @@ import { generated } from "@shikanime-studio/config/generated";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
 import * as fc from "fast-check";
 import { allowInWindow } from "../testings/allowing";
-import { headerLink, startProject, withoutFolders } from "../testings/fade";
+import { openExport, startProject, withoutFolders } from "../testings/fade";
 import { enterApp, person } from "../testings/people";
 
 /**
@@ -28,7 +28,7 @@ test("a photo is sent from Fade with a link", async ({ browser }) => {
 
   const link =
     await test.step("they send it, without leaving Fade", async () => {
-      await headerLink(page, "Export").click();
+      await openExport(page);
       const before = page.url();
       await page
         .getByRole("button", { name: "A Transfert link", exact: true })

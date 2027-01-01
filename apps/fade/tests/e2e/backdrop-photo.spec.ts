@@ -133,11 +133,15 @@ test("the backdrop is there after a visit, and its absence is told", async ({
   await enter(page, "Effects");
   await page.getByRole("button", { name: "Backdrop 1", exact: true }).click();
   await openPhotoTab(page);
-  await expect(missing).toBeVisible();
+  // Beside what the export says, which is still there.
+  const told = page
+    .getByRole("region", { name: "Edit", exact: true })
+    .getByText("isn't on this device");
+  await expect(told).toBeVisible();
   await choose(page, "Choose another");
   // People are looked for again after the visit, which takes long on some.
   await expect.poll(() => wall(page), { timeout: 120_000 }).toEqual(Whole);
-  await expect(missing).toBeHidden();
+  await expect(told).toBeHidden();
 });
 
 test("a file that is no photo is refused, and nothing changes", async ({

@@ -2,8 +2,9 @@ import type { Line, Part, Space } from "@shikanime-studio/design/tiles/grid";
 import type { MessageKey } from "../../i18n/messages";
 import type { Panel } from "./panel-atoms";
 import { previewPart } from "@shikanime-studio/design/tiles/grid";
-import { FilterId, SideWidth } from "./panels";
-import { edit, library } from "./places";
+import { WatermarkId } from "../watermark/watermark";
+import { AsideId, FilterId, SideWidth } from "./panels";
+import { photos } from "./places";
 
 /** A layout that Fade comes with, for one kind of work. */
 export interface ReadyLayout {
@@ -31,9 +32,10 @@ const folded = (panels: readonly string[]): Space => ({
 
 const { left, right } = SideWidth;
 const waves = ["histogram", "waveform", "parade"];
+const scopes = [...waves, "vectorscope"];
 const about = ["info", "camera", "files"];
 const project = ["project", "sort", "match", "copy"];
-
+const exporting = [AsideId, WatermarkId];
 const under = ["steps", "presets"];
 
 /** Photos and versions, as icons at the left. */
@@ -43,10 +45,10 @@ const foldedLeft = line("column", [
 ]);
 
 /**
- * None of them puts a panel at another side than Fade does: they only say what
- * is open, so that everything is found where it was.
+ * None of them puts a panel at another side than Fade does, but for the filter:
+ * they only say what is open, so that everything is found where it was.
  */
-const editing: readonly Omit<ReadyLayout, "place">[] = [
+const layouts: readonly Omit<ReadyLayout, "place">[] = [
   {
     id: "simple",
     title: "layout.simple",
@@ -56,7 +58,30 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
       line("column", [previewPart, folded(under)]),
       line(
         "column",
-        [folded([...waves, "vectorscope"]), open(["tools"])],
+        [
+          folded(scopes),
+          open(["tools"]),
+          folded([...exporting, ...about, ...project]),
+        ],
+        right,
+      ),
+    ]),
+  },
+  {
+    id: "choose",
+    title: "layout.choose",
+    startsIn: "wide",
+    grid: line("row", [
+      foldedLeft,
+      open([FilterId], left),
+      line("column", [previewPart, folded(under)]),
+      line(
+        "column",
+        [
+          open(about, 220),
+          { ...open(project), front: "sort" },
+          folded([...scopes, "tools", ...exporting]),
+        ],
         right,
       ),
     ]),
@@ -73,31 +98,23 @@ const editing: readonly Omit<ReadyLayout, "place">[] = [
         [open(["vectorscope"]), { ...open(waves, 400), front: "waveform" }],
         right,
       ),
-      open(["tools"], right),
-    ]),
-  },
-];
-
-const browsing: readonly Omit<ReadyLayout, "place">[] = [
-  {
-    id: "details",
-    title: "details",
-    startsIn: "medium",
-    grid: line("row", [
-      previewPart,
-      line("column", [open(about, 220), open(project)], right),
-    ]),
-  },
-  {
-    id: "sort",
-    title: "layout.sort",
-    startsIn: "medium",
-    grid: line("row", [
-      open([FilterId], left),
-      previewPart,
       line(
         "column",
-        [open(about, 220), { ...open(project), front: "sort" }],
+        [open(["tools"]), folded([...exporting, ...about, ...project])],
+        right,
+      ),
+    ]),
+  },
+  {
+    id: "export",
+    title: "workspace.export",
+    startsIn: "any",
+    grid: line("row", [
+      foldedLeft,
+      line("column", [previewPart, folded(under)]),
+      line(
+        "column",
+        [open(exporting), folded([...scopes, "tools", ...about, ...project])],
         right,
       ),
     ]),
@@ -105,7 +122,7 @@ const browsing: readonly Omit<ReadyLayout, "place">[] = [
 ];
 
 /** What Fade offers besides the way that it starts. */
-export const readyLayouts: readonly ReadyLayout[] = [
-  ...editing.map((one) => ({ ...one, place: edit.id })),
-  ...browsing.map((one) => ({ ...one, place: library.id })),
-];
+export const readyLayouts: readonly ReadyLayout[] = layouts.map((one) => ({
+  ...one,
+  place: photos.id,
+}));

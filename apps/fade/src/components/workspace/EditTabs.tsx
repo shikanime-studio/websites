@@ -12,14 +12,14 @@ import {
   isFrameTool,
   shownToolAtom,
 } from "../../lib/workspace/workspace-atoms";
-import { placeOf, Workspaces } from "../../lib/workspace/workspaces";
+import { Workspaces } from "../../lib/workspace/workspaces";
 
-const InEdit = Workspaces.filter((id) => placeOf(id) === "edit");
+const ForPhotos = Workspaces.filter((id) => id !== "library");
 
 /**
- * What Edit holds, on a phone held upright: a row of its own over the pages,
- * which are the same everywhere. A second tap on the open one leaves only the
- * photo.
+ * What is done with a photo, or the ticked ones, on a phone held upright: a row
+ * of its own over the pages, which are the same everywhere. A second tap on the
+ * open one leaves only the photo.
  */
 export function EditTabs() {
   const t = useWords();
@@ -43,7 +43,7 @@ export function EditTabs() {
       aria-label={t("workspaces")}
       className="bg-surface border-border flex shrink-0 border-t"
     >
-      {InEdit.map((id) => {
+      {ForPhotos.map((id) => {
         const Icon = WorkspaceIcons[id];
         return (
           <button

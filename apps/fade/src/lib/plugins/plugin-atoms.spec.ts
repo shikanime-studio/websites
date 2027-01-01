@@ -8,13 +8,7 @@ import { Wrench } from "lucide-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PeoplePluginId } from "../people/people";
 import { ownPanelsAtom } from "../workspace/panel-atoms";
-import {
-  comparePlaces,
-  edit,
-  exporting,
-  library,
-  ownPlacesAtom,
-} from "../workspace/places";
+import { comparePlaces, ownPlacesAtom, photos } from "../workspace/places";
 import {
   addedAtom,
   hasPeopleAtom,
@@ -124,13 +118,13 @@ describe("placesAtom", () => {
     await fc.assert(
       fc.asyncProperty(orders, async (all) => {
         const added = all.map((order) => ({
-          ...{ ...edit, id: `added${order}`, order },
+          ...{ ...photos, id: `added${order}`, order },
         }));
         const registry = makeRegistry();
         const stop = registry.mount(placesAtom);
-        expect(registry.get(placesAtom)).toEqual([library, edit, exporting]);
-        registry.set(ownPlacesAtom, [edit, ...added, exporting, library]);
-        const wanted = [library, edit, exporting, ...added].sort(comparePlaces);
+        expect(registry.get(placesAtom)).toEqual([photos]);
+        registry.set(ownPlacesAtom, [...added, photos]);
+        const wanted = [photos, ...added].sort(comparePlaces);
         expect(registry.get(placesAtom)).toEqual(wanted);
         await expect
           .poll(

@@ -4,7 +4,7 @@ import { generated } from "@shikanime-studio/config/generated";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
 import { allowFrom, allowInWindow } from "../testings/allowing";
-import { headerLink, startProject, withoutFolders } from "../testings/fade";
+import { openExport, startProject, withoutFolders } from "../testings/fade";
 import { enterApp, person } from "../testings/people";
 
 /**
@@ -39,7 +39,7 @@ test("a photo is sent from Fade to a sortie", async ({ browser }) => {
   await test.step("they open a photo in Fade", async () => {
     await enterApp(host, "fade");
     await startProject(page, title);
-    await headerLink(page, "Export").click();
+    await openExport(page);
   });
 
   await test.step("they let Fade send to their sorties", async () => {

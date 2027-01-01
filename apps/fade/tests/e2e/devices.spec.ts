@@ -8,7 +8,7 @@ import {
   createProject,
   fixture,
   openMade,
-  pageTab,
+  openPhoto,
   photo,
 } from "../testings/folder";
 
@@ -100,7 +100,7 @@ test("a phone opens a folder of the computer, and nobody else can", async ({
   await dialog.getByRole("button", { name: "Choose this folder" }).click();
   await createProject(here);
   await openMade(here);
-  await pageTab(here, "Edit").click();
+  await openPhoto(here);
   await expect(photo(here, camera.name)).toBeVisible();
 
   // The room of someone else is another one.

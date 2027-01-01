@@ -13,7 +13,7 @@ and sees what the others do within about half a minute.
 
 ## Invite someone
 
-1. Open the project, go to the **Library**, and press **Share**.
+1. Open the project, and press **Share** over all photos.
 2. Type their email address, and choose what they may do.
 3. Press **Invite**. The first time, allow Fade to keep files in
    [Boites](https://boites.shikanime.studio/guide/get-started). The photos go
