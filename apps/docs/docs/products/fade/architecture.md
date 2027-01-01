@@ -999,6 +999,27 @@ to a file, so a page that closes goes on with it on the next visit.
   and is on two devices, counts as two photos for sync. Its edits then stay on
   each device.
 
+## What a photo says
+
+Title, description, keywords, author, copyright, date, place, city and country
+are only in the files: Fade keeps no copy. `src/lib/details` reads and writes
+them, and `packages/images/src/codec/details` knows where each of them goes.
+
+- A JPEG has them inside: in EXIF where that has a tag for it, and in XMP. A RAW
+  or any other format, and a JPEG whose notes are damaged, has them in the TIFF
+  beside it. There, an empty one says that there is none, as the photo itself
+  may still have one. What is beside it goes before what is inside.
+- Texts are read from XMP before EXIF, as with stars. The date and the place are
+  read from EXIF first.
+- `editExif` changes EXIF where it is, and moves only the values that grew. What
+  was there is wiped. It then reads all other tags again and refuses when one
+  has changed, so that the notes of the camera stay whole.
+- A new place takes the height, direction and time of the old one out.
+- Each change is a function of what a photo says now (`changes.ts`), so that it
+  can go to several: keywords are added and taken out, and dates are moved.
+
+## The filter and the order
+
 `src/lib/library/shown-atoms.ts` is where the filter
 and the order apply. The grid, the row of photos, the arrow keys and choosing all
 use the files it shows, so nothing goes to a photo that nobody sees. When a

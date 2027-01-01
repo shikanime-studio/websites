@@ -48,6 +48,8 @@ their steps have no such settings.
 These tools are for many photos at once. They are beside the photos, folded at
 first, or on a phone under **Details**:
 
+- **Info** has what a photo says, such as its title, date and location, [to
+  change there](./choose-photos.md#change-what-a-photo-says).
 - **Copy to other photos** takes the edits of one photo to the photos you chose.
 - **Match colors** gives them its [light and
   colors](./edit-several-photos.md#match-the-colors-of-photos).

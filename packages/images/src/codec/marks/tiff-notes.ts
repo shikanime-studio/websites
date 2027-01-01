@@ -1,12 +1,12 @@
 import type { UnreadablePhoto } from "../../errors";
-import type { Change } from "./write-marks";
+import type { Change } from "./write-notes";
 import type { PacketLimits } from "./xmp";
 import { Effect, Result } from "effect";
 import { NotesDamaged } from "../../errors";
 import { usualPacket } from "../../usual";
 import { readBytes } from "../source";
 import { readDirectory } from "../tiff-directory";
-import { changed } from "./write-marks";
+import { changed } from "./write-notes";
 import { encodeXmp, fitXmp } from "./write-xmp";
 import { decodeXmp } from "./xmp";
 

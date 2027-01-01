@@ -2559,6 +2559,8 @@ body:has(.studio-one-tap[aria-hidden="false"]) .studio-install {
   letter-spacing: inherit;
   text-align: inherit;
   user-select: text;
+  /* Of one with several lines. What is around it has no room for more. */
+  resize: none;
 }
 
 /* Smaller, and a phone zooms in on it. */

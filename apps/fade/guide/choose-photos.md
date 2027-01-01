@@ -85,6 +85,31 @@ app. It reads them in JPEG and RAF files.
 - A photo or TIFF that is damaged is not believed, and shows no stars.
 - Photos in a drive or on another device don't show theirs yet.
 
+## Change what a photo says
+
+**Info** has what a photo says about itself: its title, description, keywords,
+author, copyright, when it was taken, and where. Dots under a text mean that you
+can change it. Press it, type, and press `Enter`. `Escape` leaves it as it was.
+
+- **Location** takes two numbers, such as `48.8584, 2.2945`, or the long link of
+  a place in Google Maps, Apple Maps or OpenStreetMap. Clear it to take the
+  location out of the photo. **Map** shows it on OpenStreetMap, which then gets
+  these two numbers.
+- **Keywords** have commas between them.
+- **Description** can have several lines: `Shift`+`Enter` starts another one.
+
+While several photos are chosen, a change goes to all of them. Each keeps the
+keywords that you didn't touch. A new date moves the others by as much, so a
+camera whose clock was wrong is put right in one go.
+
+A JPEG gets all this inside the file, where other apps find it. Any other
+photo, such as a RAW, PNG or HEIC, is never changed: it goes in the TIFF beside
+it, such as `DSC1.fade.tif`. What is in there counts more than what is in the
+photo, which still has what it said before. So to share a RAW without its
+location, don't send the RAW itself.
+
+Photos in a drive or on another device only show what they say.
+
 ## Show only some photos
 
 Over the photos are **All**, **Picked**, **Rejected** and **Edited**, each with

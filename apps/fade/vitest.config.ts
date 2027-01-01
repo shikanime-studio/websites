@@ -12,6 +12,7 @@ export default defineConfig({
       "src/lib/actions/run-action.spec.ts",
       "src/lib/ask/sign-in.spec.ts",
       "src/lib/compatibility/checks.spec.ts",
+      "src/lib/details/write-details.spec.ts",
       "src/lib/edits/edit-session.spec.ts",
       "src/lib/effects/slow-effects.spec.ts",
       "src/lib/export/export.spec.ts",

@@ -305,7 +305,18 @@ const versionsPolicy = Config.all({
   mostChanges: Settings.size("VITE_VERSION_CHANGES", 5),
 });
 
+/** What someone types about a photo. Files have room for a little text only. */
+const detailsPolicy = Config.all({
+  /** The most letters of a title, a name or a place. A link is longer. */
+  line: Settings.size("VITE_DETAIL_LINE_MOST", 1000),
+  /** The same for a description, and all keywords together. */
+  text: Settings.size("VITE_DETAIL_TEXT_MOST", 5000),
+  /** Lines of the field for a description. */
+  lines: Settings.size("VITE_DETAIL_LINES", 4),
+});
+
 export const pagePolicy = Config.all({
+  details: detailsPolicy,
   companion: companionPolicy,
   rest: restPolicy,
   round: roundPolicy,

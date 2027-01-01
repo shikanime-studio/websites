@@ -41,6 +41,7 @@ import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import onePage from "../../whats-new/images/one-page.webp";
+import photoDetails from "../../whats-new/images/photo-details.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import smallPictures from "../../whats-new/images/small-pictures.webp";
@@ -51,6 +52,31 @@ import versionChanges from "../../whats-new/images/version-changes.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Change what your photos say about themselves",
+        text: "Info now has the title, description, keywords, author, copyright, date and location of a photo. Press one to change it, for all chosen photos at once. A JPEG gets it inside the file, where other apps find it. For a RAW or a PNG, it goes in the file beside it.",
+      },
+      fr: {
+        title: "Modifiez ce que vos photos disent d'elles-mêmes",
+        text: "Infos contient maintenant le titre, la description, les mots-clés, l'auteur, le copyright, la date et le lieu d'une photo. Appuyez dessus pour les modifier, sur toutes les photos choisies à la fois. Un JPEG les reçoit dans le fichier, où d'autres applis les trouvent. Pour un RAW ou un PNG, ils vont dans le fichier à côté.",
+      },
+      ja: {
+        title: "写真のメタデータを書き換える",
+        text: "「情報」に、写真のタイトル、説明、キーワード、作成者、著作権、撮影日時、位置情報が表示されるようになりました。押すだけで、選択中のすべての写真をまとめて書き換えられます。JPEG ではファイルの中に書き込まれるので、ほかのアプリでも使えます。RAW や PNG では、隣のファイルに保存されます。",
+      },
+    },
+    picture: {
+      src: photoDetails,
+      alt: {
+        en: "A photo with Info beside it: its title, keywords, date, location and author",
+        fr: "Une photo avec Infos à côté : son titre, ses mots-clés, sa date, son lieu et son auteur",
+        ja: "写真の横に「情報」。タイトル、キーワード、撮影日時、位置情報、作成者が並ぶ",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

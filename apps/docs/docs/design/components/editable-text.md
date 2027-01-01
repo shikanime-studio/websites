@@ -43,6 +43,8 @@ StudioInlineField
 - Enter or a press elsewhere keeps what was typed, and Escape doesn't.
 - `onKeep` runs only when the text is another one. It may be empty: say there
   what that means.
+- With `lines`, the field takes several. Shift and Enter start another one.
+- A date has a field of its own: `type="datetime-local"`.
 - The dots show without a mouse too, as a phone has nothing to hover with. There,
   two taps are a double click.
 - A screen reader doesn't tell of the dots. Offer **Rename** in a menu too, and

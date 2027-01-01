@@ -661,3 +661,24 @@ test("What changed in a version, under its name", async ({ page }) => {
   await settled(page, "_DSC0385.JPG");
   await shoot(FadeNews, page, "version-changes");
 });
+
+test("What a photo says, and can be changed", async ({ page }) => {
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await enterLibrary(page, "Info");
+  const details = [
+    ["Title", "Evening at the tower"],
+    ["Keywords", "night, Paris"],
+    ["Location", "48.8584, 2.2945"],
+    ["Author", "Ana Lee"],
+  ] as const;
+  for (const [label, text] of details) {
+    await button(page, new RegExp(`^${label}: `)).click();
+    await page.getByLabel(label, { exact: true }).fill(text);
+    await page.keyboard.press("Enter");
+    await expect(page.getByLabel("Writing into the file")).toHaveCount(0);
+    await expect(button(page, `${label}: ${text}`)).toBeVisible();
+  }
+  await button(page, "Title: Evening at the tower").scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "photo-details");
+});
