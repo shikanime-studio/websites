@@ -34,7 +34,7 @@ export const JoinedTools: readonly JoinedTool[] = [
   },
   {
     ...{ id: "hair", label: "tool.hair", group: "people" },
-    parts: ["recolor", "wig"],
+    parts: ["recolor", "fabric", "wig"],
   },
   {
     ...{ id: "figure", label: "tool.figure", group: "people" },

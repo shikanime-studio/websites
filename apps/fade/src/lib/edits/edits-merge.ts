@@ -1,6 +1,15 @@
 import type { PhotoEdits, Stamp, Version } from "./edits";
-import { commit, currentFork, open, shownVersion } from "./edits";
+import { Equal } from "effect";
+import {
+  commit,
+  currentFork,
+  isSaved,
+  open,
+  shownVersion,
+  withoutDraft,
+} from "./edits";
 import { hasMarks, mergeMarks, sameMarks } from "./marks";
+import { newestOf } from "./written-edits";
 
 /**
  * Puts together what was done to one photo in two places, such as this device
@@ -99,6 +108,17 @@ function settleForks(versions: Versions, forks: readonly Fork[]): Fork[] {
 export const isUntouched = (edits: PhotoEdits): boolean =>
   edits.versions.length === 1 && edits.forks.length === 1 && !hasMarks(edits);
 
+/** What is no version yet becomes one, unless they made one of the same. */
+function withVersion(mine: PhotoEdits, theirs: PhotoEdits, stamp: Stamp) {
+  const { id } = shownVersion(mine);
+  const isMade =
+    mine.shown === undefined &&
+    theirs.versions.some(
+      ({ parent, stack }) => parent === id && Equal.equals(stack, mine.draft),
+    );
+  return isMade ? withoutDraft(mine) : commit(mine, stamp);
+}
+
 /**
  * My edits, with theirs. I stay on my own line, which moves forward when they
  * went on from it, unless I am looking at an older version of it. What is not a
@@ -109,7 +129,7 @@ export function mergeEdits(
   theirs: PhotoEdits,
   stamp: Stamp,
 ): PhotoEdits {
-  const saved = commit(mine, stamp);
+  const saved = withVersion(mine, theirs, stamp);
   const isMineBlank = isUntouched(saved);
   if (isUntouched(theirs)) {
     const isTheirsFirst =
@@ -138,6 +158,33 @@ export function mergeEdits(
   );
   const { shown, draft } = saved;
   return shown === undefined ? merged : { ...merged, shown, draft };
+}
+
+/** A draft is theirs to make a version of, unless there is nothing here. */
+function addToNothing(mine: PhotoEdits, theirs: PhotoEdits, stamp: Stamp) {
+  if (!isSaved(theirs)) return newestOf(theirs);
+  const all = mergeEdits(mine, theirs, stamp);
+  return sameHistory(all, mine) ? mine : all;
+}
+
+/**
+ * My edits, with what is new in theirs. Where nothing is, mine are as they were,
+ * and what is no version yet stays so.
+ */
+export function addEdits(
+  mine: PhotoEdits,
+  theirs: PhotoEdits,
+  stamp: Stamp,
+): PhotoEdits {
+  if (sameHistory(mine, theirs)) return mine;
+  if (isUntouched(mine) && isSaved(mine))
+    return addToNothing(mine, theirs, stamp);
+  const versions = withoutDraft(mine);
+  const all = mergeEdits(versions, withoutDraft(theirs), stamp);
+  if (sameHistory(all, versions)) return mine;
+  return versions === mine
+    ? all
+    : mergeEdits(mine, withoutDraft(theirs), stamp);
 }
 
 /** Whether both hold the same but for which version is on screen. */
@@ -169,3 +216,7 @@ export function withKept(
   const all = mergeEdits({ ...mine, draft: stack }, kept, stamp);
   return sameHistory(all, mine) ? mine : mergeEdits(mine, kept, stamp);
 }
+
+/** Whether both also go on from it in the same way, version or not. */
+export const sameEdits = (a: PhotoEdits, b: PhotoEdits): boolean =>
+  sameHistory(a, b) && Equal.equals(newestOf(a).draft, newestOf(b).draft);

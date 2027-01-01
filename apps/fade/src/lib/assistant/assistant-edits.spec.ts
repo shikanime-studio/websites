@@ -36,6 +36,7 @@ async function openFolder() {
   const saved = new Map<string, PhotoEdits>();
   const store = Layer.succeed(EditsStore, {
     savedElsewhere: Stream.empty,
+    greet: () => Effect.void,
     keys: Effect.sync(() => new Set(saved.keys())),
     remove: () => Effect.void,
     load: (key) => Effect.sync(() => Option.fromUndefinedOr(saved.get(key))),

@@ -48,8 +48,29 @@ export const bodyPoints: Model = {
   within: { start: 2_959_160, length: 6_438_874 },
 };
 
-/** Every one that there is. */
-export const all: readonly Model[] = [parts, facePoints, bodyPoints];
+/**
+ * MediaPipe's hand landmarks (Apache 2.0). It comes in an archive, uncompressed,
+ * with a model of its own that finds where there are hands.
+ */
+export const hands: Model = {
+  id: "hands-1",
+  source:
+    "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+  sha256: "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+};
+/** Where palms are, in a picture of 192 pixels a side. */
+export const palms: Model = {
+  ...hands,
+  within: { start: 52, length: 2_339_878 },
+};
+/** Where 21 points of a hand are, in a picture of it of 224 pixels a side. */
+export const handPoints: Model = {
+  ...hands,
+  within: { start: 2_339_992, length: 5_478_949 },
+};
+
+/** Every file that there is. */
+export const all: readonly Model[] = [parts, facePoints, bodyPoints, hands];
 
 /** The model with an id, if it is one of them. */
 export const find = (id: string): Option.Option<Model> =>

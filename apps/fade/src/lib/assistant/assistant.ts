@@ -39,6 +39,7 @@ import {
   isEdited,
   isPhoto,
   photoOf,
+  versionedEditsOf,
 } from "./assistant-photos";
 import { ownAssistantToolsAtom } from "./assistant-tools";
 import { moduleOfTool } from "./module-tools";
@@ -194,7 +195,7 @@ const answers: Answers = {
 
   get_photo: Effect.fnUntraced(function* ({ photo }, registry) {
     const { item, isShown } = yield* photoOf(registry, photo);
-    const edits = yield* editsOf(registry, item);
+    const edits = yield* versionedEditsOf(registry, item);
     const tags = yield* getResult(registry, exifAtom(item)).pipe(
       Effect.orElseSucceed((): readonly ExifTagEntry[] => []),
     );

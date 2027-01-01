@@ -3,17 +3,26 @@ import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { NoFilter } from "../library/filter";
 import { filterAtom, shownFilesAtom } from "../library/shown-atoms";
 import { chosenAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
+import { isPhoto } from "./fs";
 import { galleryActionAtom, selectedItemAtom } from "./gallery-atoms";
 import { galleryFilesAtom } from "./gallery-files-atom";
 
 /** Choosing several photos, to change them together. */
 
-export { isPhoto } from "./fs";
+export { isPhoto };
 
 /** The photos that were chosen together, if more than the one on screen. */
 export const chosenFilesAtom = make((get): readonly FileItem[] => {
   const chosen = get(chosenAtom);
   return get(galleryFilesAtom).filter(({ name }) => chosen.has(name));
+});
+
+/** The photos that are chosen, or only the one on screen. */
+export const targetFilesAtom = make((get): readonly FileItem[] => {
+  const shown = get(selectedItemAtom);
+  const chosen = get(chosenFilesAtom);
+  const files = chosen.length > 1 || !shown ? chosen : [shown];
+  return files.filter(isPhoto);
 });
 
 const choosingInAtom = keepAlive(make<object | null>(null));

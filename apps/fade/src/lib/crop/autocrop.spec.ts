@@ -1,6 +1,6 @@
 import type { CropParams, FoundPeople } from "@shikanime-studio/images";
 import type { Autocrop } from "./autocrop";
-import { frameCrop, PhotoParts } from "@shikanime-studio/images";
+import { frameCrop, PhotoParts, photoUvOf } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { drawPicture } from "../../testings/picture";
@@ -12,11 +12,12 @@ import {
   reshaped,
   withoutPeople,
 } from "./autocrop";
+import { correctionIn } from "./corrected";
 import { Aspects, uncropped } from "./crop";
 import { Closenesses, intoFrame } from "./frame-people";
 
 const limits = {
-  ...{ mostTilt: 8, shortestLine: 0.06, leastLines: 0.2 },
+  ...{ mostTilt: 8, shortestLine: 0.06, leastLines: 0.2, leastGain: 0.15 },
   ...{ leastPerson: 0.25, air: 0.06, leastSide: 0.25 },
 };
 const Cells = 40;
@@ -188,6 +189,28 @@ describe("cropping a photo by what is in it", () => {
         if (lean === null || !want.straightens) expect(angle).toBe(0);
         else expect(angle).toBeCloseTo(before.mirrored === 1 ? lean : -lean);
       }),
+    );
+  });
+});
+
+describe("a place in the frame", () => {
+  it("is where the photo is drawn there, also with upright walls", async () => {
+    const share = fc.double({ min: 0.05, max: 0.95, noNaN: true });
+    const amount = fc.double({ min: -1, max: 1, noNaN: true });
+    await fc.assert(
+      fc.property(
+        ...([photo, turned, share, share, amount, amount] as const),
+        (size, turn, x, y, vertical, horizontal) => {
+          const undone = correctionIn([], size, { vertical, horizontal });
+          const taken = photoUvOf({ ...frameCrop(size, turn), lens: undone }, [
+            x,
+            y,
+          ]);
+          const [u, v] = intoFrame(size, turn, undone)(taken);
+          expect(u).toBeCloseTo(x, 6);
+          expect(v).toBeCloseTo(y, 6);
+        },
+      ),
     );
   });
 });

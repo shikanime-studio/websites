@@ -1,5 +1,6 @@
-import type { FoundPeople } from "@shikanime-studio/images";
+import type { FoundPeople, PeoplePart } from "@shikanime-studio/images";
 import type { Area } from "./sharpness";
+import { HandParts } from "@shikanime-studio/images/people";
 
 /** What the outlines of faces say about eyes. */
 
@@ -64,12 +65,19 @@ export function openEyesOf({ outlines }: Faces, size: Size): number[] {
   return [...widest.values()];
 }
 
+/** These go to the side of the face, above or below it, and past it, or hold it. */
+const BesideFace: ReadonlySet<PeoplePart> = new Set([
+  "hollows",
+  "hairline",
+  "neck",
+  ...HandParts,
+]);
+
 /** Where the eyes and mouths are, with what is between: that has to be sharp. */
 export function faceAreasOf({ outlines }: Faces, size: Size): Area[] {
   const places = new Map<number, Place[]>();
   for (const { person, part, loops } of outlines) {
-    // Those go to the side of the face or above it, and past it.
-    if (part === "hollows" || part === "hairline") continue;
+    if (BesideFace.has(part)) continue;
     const all = places.get(person) ?? [];
     all.push(...loops.flatMap((loop) => inPixels(loop, size)));
     places.set(person, all);

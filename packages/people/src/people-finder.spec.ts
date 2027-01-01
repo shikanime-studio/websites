@@ -9,12 +9,23 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { findBodies } from "./internal/find/bodies";
 import { findPeople } from "./internal/find/find-people";
+import { findHands } from "./internal/find/hands";
 import { PartsReader } from "./internal/model/parts-reader";
 import * as PeopleServer from "./internal/worker/people-server";
 import { FindFailed, ModelUnavailable } from "./people-error";
 import * as PeopleFinder from "./people-finder";
 import { anyDoll, foundIn, lookAtBody } from "./testings/body";
+import { anyHand, lookAtHands, skinOf } from "./testings/hands";
 import { lookAt, lookAtFace, scene } from "./testings/scene";
+
+/** Looks that none of a test is about. */
+const unasked = {
+  look: () => () => Effect.die("Nobody asked"),
+  lookAtFace: () => () => Effect.die("Nobody asked"),
+  lookAtBody: () => () => Effect.die("Nobody asked"),
+  lookForPalms: () => () => Effect.die("Nobody asked"),
+  lookAtHand: () => () => Effect.die("Nobody asked"),
+};
 
 /** A photo that can be closed once, and is then of no use. */
 const bitmapOf = (size: { width: number; height: number }) => {
@@ -57,6 +68,7 @@ describe("peopleFinder", () => {
           ...bitmapOf(one.scene.photo),
         }));
         const reader = Layer.succeed(PartsReader, {
+          ...unasked,
           look: (bitmap): Look<PeopleError, never> => {
             const one = photos.find((photo) => photo.bitmap === bitmap)!;
             const { photo, figures } = one.scene;
@@ -68,7 +80,6 @@ describe("peopleFinder", () => {
             const one = photos.find((photo) => photo.bitmap === bitmap)!;
             return lookAtFace(one.scene.figures);
           },
-          lookAtBody: () => () => Effect.die("Nobody asked"),
         });
         const server = PeopleServer.layer.pipe(
           Layer.provide(reader),
@@ -114,8 +125,7 @@ describe("peopleFinder", () => {
         const photo = { width: 150, height: 100 };
         const { bitmap, state } = bitmapOf(photo);
         const reader = Layer.succeed(PartsReader, {
-          look: () => () => Effect.die("Nobody asked"),
-          lookAtFace: () => () => Effect.die("Nobody asked"),
+          ...unasked,
           lookAtBody: () => lookAtBody([doll]),
         });
         const server = PeopleServer.layer.pipe(
@@ -137,6 +147,42 @@ describe("peopleFinder", () => {
         expect(bodies).toEqual(
           Effect.runSync(findBodies(found, lookAtBody([doll]))),
         );
+        expect(state.isOpen).toBe(false);
+        expect(moved).toEqual([bitmap]);
+      }),
+      { numRuns: 10 },
+    );
+  });
+
+  it("answers with the hands of people who were found before", async () => {
+    await fc.assert(
+      fc.asyncProperty(anyHand, async (hand) => {
+        const { page, worker, moved } = connectPorts();
+        const looks = lookAtHands([hand]);
+        const photo = { width: 150, height: 100 };
+        const { bitmap, state } = bitmapOf(photo);
+        const reader = Layer.succeed(PartsReader, {
+          ...unasked,
+          lookForPalms: () => looks.forPalms,
+          lookAtHand: () => looks.atHand,
+        });
+        const server = PeopleServer.layer.pipe(
+          Layer.provide(reader),
+          Layer.provide(BrowserWorkerRunner.layerMessagePort(worker)),
+        );
+        const found = skinOf([hand], photo);
+        const running: Array<Fiber.Fiber<never, unknown>> = [];
+        const spawn = () => {
+          running.push(Effect.runFork(Layer.launch(server)));
+          return page;
+        };
+        const hands = await PeopleFinder.PeopleFinder.pipe(
+          Effect.flatMap((finder) => finder.findHands(bitmap, found)),
+          Effect.provide(PeopleFinder.layer(spawn)),
+          Effect.runPromise,
+        );
+        await Effect.runPromise(Fiber.interruptAll(running));
+        expect(hands).toEqual(Effect.runSync(findHands(found, looks)));
         expect(state.isOpen).toBe(false);
         expect(moved).toEqual([bitmap]);
       }),

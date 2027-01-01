@@ -12,6 +12,7 @@ import {
 import { titleOn } from "../lib/edits/marks";
 import { findPlugin, plugins } from "../lib/plugins/plugins";
 import { builtinPresets } from "../lib/presets/presets";
+import { BodyToneLabel } from "../lib/retouch/body-tone";
 import { MatchLabels } from "../lib/shoot/match";
 import { useAmount } from "./amounts";
 import { useWords } from "./messages";
@@ -44,6 +45,12 @@ const StepKeys: ReadonlyMap<string, `step.${string}` & MessageKey> = new Map([
   ["Eyecolor", "step.eyecolor"],
   ["Eyeliner", "step.eyeliner"],
   ["Contour", "step.contour"],
+  ["Neck", "step.neck"],
+  ["Hands", "step.hands"],
+  ["Nails", "step.nails"],
+  ["Redeyes", "step.redeyes"],
+  ["Creases", "step.creases"],
+  ["Backdropcreases", "step.backdropcreases"],
   ["Faceshape", "step.faceshape"],
   ["Bodyshape", "step.bodyshape"],
   ["Backdrop", "step.backdrop"],
@@ -81,6 +88,7 @@ const ToolNames: ReadonlyMap<string, (t: Say) => string> = new Map([
   ["Shape", (t: Say) => t("change.reshape")] as const,
   [MatchLabels.whole, (t: Say) => t("match")] as const,
   [MatchLabels.backdrop, (t: Say) => t("match.step")] as const,
+  [BodyToneLabel, (t: Say) => t("bodyTone")] as const,
 ]);
 const Numbered = /^(.+?)( \d+)?$/;
 
@@ -165,6 +173,7 @@ const NamedOnPurpose: ReadonlyMap<string, MessageKey> = new Map([
   ["Paste edits", "copy.pasteEdits"],
   [MatchLabels.whole, "match"],
   [MatchLabels.backdrop, "match.step"],
+  [BodyToneLabel, "bodyTone"],
 ]);
 
 /** One thing that changed, and the number that it was set to, if any. */

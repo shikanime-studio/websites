@@ -1,5 +1,6 @@
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type { FnContext, Type } from "effect/reactivity/Atom";
+import type { PeopleExtra } from "../people/people-atoms";
 import type { Place } from "../projects/place";
 import type { FileItem } from "./fs";
 import type { Drawing } from "./photo-atoms";
@@ -14,7 +15,11 @@ import {
 } from "effect/reactivity/AsyncResult";
 import { fn, make, writable } from "effect/reactivity/Atom";
 import { arrangeAtom, shownFilesAtom } from "../library/shown-atoms";
-import { knownBodiesAtom, knownPeopleAtom } from "../people/people-atoms";
+import {
+  knownBodiesAtom,
+  knownHandsAtom,
+  knownPeopleAtom,
+} from "../people/people-atoms";
 import { isSamePlace } from "../projects/place";
 import {
   chosenAtom,
@@ -107,6 +112,15 @@ export const selectedPeopleAtom = ofSelected(knownPeopleAtom);
 
 /** The same with their bodies, which are looked for once this is asked. */
 export const selectedBodiesAtom = ofSelected(knownBodiesAtom);
+
+/** The same with their hands. */
+export const selectedHandsAtom = ofSelected(knownHandsAtom);
+
+/** What something more of them is asked with, if it is anything more. */
+export const selectedWith = (extra: PeopleExtra | null) => {
+  if (extra === "bodies") return selectedBodiesAtom;
+  return extra === "hands" ? selectedHandsAtom : selectedPeopleAtom;
+};
 
 /** The drawing of the selected photo, once there is one. */
 export const selectedDrawingAtom = make((get): Drawing | null => {

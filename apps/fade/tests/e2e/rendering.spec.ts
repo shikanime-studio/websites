@@ -28,6 +28,7 @@ import {
   correctionOf,
   unbend,
 } from "../../../../packages/images/src/engine/passes/lens";
+import { paramValues } from "../../../../packages/images/src/engine/plugin";
 import {
   crop,
   frameCrop,
@@ -413,10 +414,10 @@ test("a lens is corrected: lines straight, colors together, corners lit", async 
   await page.waitForLoadState("networkidle");
   const [width, height] = [600, 400];
   const settings = { distortion: 0.8, shade: 0.7, red: 0.9, blue: -0.6 };
-  const model = (lens as LensPlugin).lens(undefined, {
-    profile: 1,
-    ...settings,
-  });
+  const model = (lens as LensPlugin).lens(
+    undefined,
+    paramValues(lens, { [lens.id]: settings }),
+  );
   const correction = correctionOf(model, { width, height })!;
   const linear = (value: number) => ((value / 255 + 0.055) / 1.055) ** 2.4;
   const encoded = (value: number) => (1.055 * value ** (1 / 2.4) - 0.055) * 255;

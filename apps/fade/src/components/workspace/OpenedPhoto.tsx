@@ -8,8 +8,12 @@ import { Filmstrip } from "../photos/Filmstrip";
 import { RateControls } from "../ratings/RateControls";
 import { PhotosTrouble } from "../troubles/PhotosTrouble";
 import { OnePhoto } from "./OnePhoto";
+import { UndoButtons } from "./UndoButtons";
 
-/** One photo, over it the way back to all of them, and under it the others. */
+/**
+ * One photo, under the way back: to all of them, and of its edits. The others
+ * are below it.
+ */
 export function OpenedPhoto() {
   const isPhone = useIsPhone();
   return (
@@ -32,7 +36,7 @@ function BackToAll() {
   const { files, selectedIndex } = useGallery();
   if (files.length === 0) return null;
   return (
-    <div className="bg-surface border-border flex shrink-0 items-center gap-3 border-b px-2 py-1">
+    <div className="bg-surface border-border flex shrink-0 items-center gap-3 border-b px-2 max-md:gap-1 py-1">
       <Button
         icon={<ArrowLeft aria-hidden className="h-4 w-4" />}
         label={t("photos.all")}
@@ -40,10 +44,13 @@ function BackToAll() {
         size="sm"
         variant="ghost"
       />
-      <span className="text-sm whitespace-nowrap tabular-nums">
+      <span className="truncate text-sm tabular-nums max-md:ml-auto">
         {t("photos.at", { at: selectedIndex + 1, count: files.length })}
       </span>
       <PhotosTrouble />
+      <div className="flex shrink-0">
+        <UndoButtons />
+      </div>
       {/* A phone has the stars with the ticked photos. */}
       <div className="ml-auto max-md:hidden">
         <RateControls />

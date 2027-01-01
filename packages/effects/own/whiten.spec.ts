@@ -5,7 +5,7 @@ import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
 import { applyColor } from "../src/testings/drawing";
-import whiten, { whiteness } from "./whiten";
+import whiten, { redness, whiteness } from "./whiten";
 
 const amount = fc.double({ min: 0, max: 1, noNaN: true });
 const settings = fc.record({ whiten: amount, brighten: amount });
@@ -53,6 +53,35 @@ describe("whiten", () => {
         const isPlain = less >= 0.5;
         if (isPlain) expect(gainOf(more)).toBeLessThan(gainOf(less) + 1e-5);
         expect(gainOf(1)).toBeCloseTo(0, 5);
+      }),
+    );
+  });
+});
+
+describe("less red eyes", () => {
+  const level = fc.double({ min: 0, max: 0.35, noNaN: true });
+  const flash = fc.tuple(fc.double({ min: 0.5, max: 1, noNaN: true }), level);
+
+  it("leaves a dark gray pupil, and is half done at half", async () => {
+    await fc.assert(
+      fc.property(flash, amount, ([red, other], redEyes) => {
+        const pupil: Rgb = [red, other * red, other * red];
+        const all = applyColor(whiten, { redEyes: 1 }, pupil);
+        expect(all[0] - all[1]).toBeCloseTo(0, 4);
+        expect(lumaOf(all)).toBeLessThan(lumaOf(pupil));
+        const some = applyColor(whiten, { redEyes }, pupil);
+        expect(some[0]).toBeCloseTo(red + (all[0] - red) * redEyes, 4);
+      }),
+    );
+  });
+
+  it("leaves every color alone that has less red than a flash makes", async () => {
+    await fc.assert(
+      fc.property(anyColor, amount, (color, redEyes) => {
+        fc.pre(redness(d.vec3f(...color)) === 0);
+        applyColor(whiten, { redEyes }, color).forEach((value, i) => {
+          expect(value).toBeCloseTo(color[i]!, 5);
+        });
       }),
     );
   });
