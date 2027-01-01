@@ -2,13 +2,13 @@ import type { BrowserContext, Page } from "@playwright/test";
 import type { EmailOutcome } from "@shikanime-studio/transfert-sdk/recipients";
 import type { NewTransfer } from "@shikanime-studio/transfert-sdk/transfer";
 import { NotAllowed } from "@shikanime-studio/foundation/access/contract";
+import { fulfillSignedIn } from "@shikanime-studio/foundation/testings/calls";
 import { NoRoom } from "@shikanime-studio/transfert-sdk/sending";
 import { Effect } from "effect";
 import {
   TransfertRpcs,
   TransfertSilent,
 } from "../../src/lib/transfert/contract";
-import { fulfillSignedIn } from "./calls";
 import { Uploads } from "./uploads";
 
 const Title = /with a link$/;

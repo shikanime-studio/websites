@@ -1,7 +1,7 @@
+import type { ProfileType } from "@shikanime-studio/foundation/auth/person";
 import type { FindCaller } from "@shikanime-studio/sdk/caller";
 import type { RpcGroup } from "effect/rpc";
 import type { Platform } from "../../testings/platform";
-import type { ProfileType } from "./person";
 import type { SendingOptions } from "./sending-server";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";

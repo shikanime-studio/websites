@@ -594,6 +594,30 @@ window.location.assign(url);
 | `./handover`        | `handOver`, `askOutcomes`: for the app with the files |
 | `./handover/answer` | `answerApp`: for the page of Transfert that takes them |
 
+## Planning a sortie
+
+Any app can plan one in a window of its own, without sending anyone to Sorties:
+
+```tsx
+<PlanSortie app="Reiya" about={slug} title={name} onPlanned={setPlanned} />
+```
+
+- The app `uses` the access `sorties-plan`, answers `/rpc/plans` with
+  `answerPlanning`, and has a page `/plan` that shows `Allowed` with
+  `planningPermission`.
+- The app takes `planningWords`, `accessWords` and `sendingWords` into its own.
+- `about` is a thing that the app answers a card for. Sorties takes the days and
+  the place from it.
+- `SortiePlanned` then shows the link, to copy or share.
+
+| Entry                       | Gives                                          |
+| --------------------------- | ---------------------------------------------- |
+| `./planning`                | the permission, and what the window asks       |
+| `./planning/plan-sortie`    | `PlanSortie`: the form, or what it takes       |
+| `./planning/sortie-planned` | `SortiePlanned`: the link at the end           |
+| `./planning/server`         | `answerPlanning`: for `/rpc/plans` of the app  |
+| `./testings/planning`       | `FakePlanning`: Sorties, for browser tests     |
+
 ## Calls from pages and loaders
 
 ```ts

@@ -22,6 +22,7 @@ import { Route as LegalPageRouteImport } from "./routes/legal/$page";
 import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
 import { Route as RpcFilesRouteImport } from "./routes/rpc/files";
 import { Route as RpcInvitationsRouteImport } from "./routes/rpc/invitations";
+import { Route as RpcPlansRouteImport } from "./routes/rpc/plans";
 import { Route as RpcSortiesRouteImport } from "./routes/rpc/sorties";
 import { Route as STokenRouteImport } from "./routes/s/$token";
 import { Route as SortiesIdRouteImport } from "./routes/sorties/$id";
@@ -95,6 +96,11 @@ const RpcInvitationsRoute = RpcInvitationsRouteImport.update({
   path: "/rpc/invitations",
   getParentRoute: () => rootRouteImport,
 } as any);
+const RpcPlansRoute = RpcPlansRouteImport.update({
+  id: "/rpc/plans",
+  path: "/rpc/plans",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const RpcSortiesRoute = RpcSortiesRouteImport.update({
   id: "/rpc/sorties",
   path: "/rpc/sorties",
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   "/legal/$page": typeof LegalPageRoute;
   "/rpc/files": typeof RpcFilesRoute;
   "/rpc/invitations": typeof RpcInvitationsRoute;
+  "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/sorties": typeof RpcSortiesRoute;
   "/s/$token": typeof STokenRoute;
   "/sorties/$id": typeof SortiesIdRoute;
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   "/legal/$page": typeof LegalPageRoute;
   "/rpc/files": typeof RpcFilesRoute;
   "/rpc/invitations": typeof RpcInvitationsRoute;
+  "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/sorties": typeof RpcSortiesRoute;
   "/s/$token": typeof STokenRoute;
   "/sorties/$id": typeof SortiesIdRoute;
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   "/legal/$page": typeof LegalPageRoute;
   "/rpc/files": typeof RpcFilesRoute;
   "/rpc/invitations": typeof RpcInvitationsRoute;
+  "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/sorties": typeof RpcSortiesRoute;
   "/s/$token": typeof STokenRoute;
   "/sorties/$id": typeof SortiesIdRoute;
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | "/legal/$page"
     | "/rpc/files"
     | "/rpc/invitations"
+    | "/rpc/plans"
     | "/rpc/sorties"
     | "/s/$token"
     | "/sorties/$id"
@@ -237,6 +247,7 @@ export interface FileRouteTypes {
     | "/legal/$page"
     | "/rpc/files"
     | "/rpc/invitations"
+    | "/rpc/plans"
     | "/rpc/sorties"
     | "/s/$token"
     | "/sorties/$id"
@@ -259,6 +270,7 @@ export interface FileRouteTypes {
     | "/legal/$page"
     | "/rpc/files"
     | "/rpc/invitations"
+    | "/rpc/plans"
     | "/rpc/sorties"
     | "/s/$token"
     | "/sorties/$id"
@@ -282,6 +294,7 @@ export interface RootRouteChildren {
   LegalPageRoute: typeof LegalPageRoute;
   RpcFilesRoute: typeof RpcFilesRoute;
   RpcInvitationsRoute: typeof RpcInvitationsRoute;
+  RpcPlansRoute: typeof RpcPlansRoute;
   RpcSortiesRoute: typeof RpcSortiesRoute;
   STokenRoute: typeof STokenRoute;
   SortiesIdRoute: typeof SortiesIdRoute;
@@ -385,6 +398,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof RpcInvitationsRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/rpc/plans": {
+      id: "/rpc/plans";
+      path: "/rpc/plans";
+      fullPath: "/rpc/plans";
+      preLoaderRoute: typeof RpcPlansRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/rpc/sorties": {
       id: "/rpc/sorties";
       path: "/rpc/sorties";
@@ -450,6 +470,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalPageRoute: LegalPageRoute,
   RpcFilesRoute: RpcFilesRoute,
   RpcInvitationsRoute: RpcInvitationsRoute,
+  RpcPlansRoute: RpcPlansRoute,
   RpcSortiesRoute: RpcSortiesRoute,
   STokenRoute: STokenRoute,
   SortiesIdRoute: SortiesIdRoute,

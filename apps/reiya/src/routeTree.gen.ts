@@ -13,16 +13,19 @@ import { Route as IndexRouteImport } from "./routes/index";
 import { Route as R404RouteImport } from "./routes/404";
 import { Route as ExploreRouteImport } from "./routes/explore";
 import { Route as FollowingRouteImport } from "./routes/following";
+import { Route as PlanRouteImport } from "./routes/plan";
 import { Route as PrivacyNoticesRouteImport } from "./routes/privacy-notices";
 import { Route as SettingsRouteImport } from "./routes/settings";
 import { Route as SignInFailedRouteImport } from "./routes/sign-in-failed";
 import { Route as SitemapDotxmlRouteImport } from "./routes/sitemap[.]xml";
+import { Route as SortiesRouteImport } from "./routes/sorties";
 import { Route as WhatsNewRouteImport } from "./routes/whats-new";
 import { Route as ApiFailuresRouteImport } from "./routes/api/failures";
 import { Route as EventsSlugRouteImport } from "./routes/events/$slug";
 import { Route as GuideSplatRouteImport } from "./routes/guide/$";
 import { Route as LegalPageRouteImport } from "./routes/legal/$page";
 import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
+import { Route as RpcPlansRouteImport } from "./routes/rpc/plans";
 import { Route as RpcSubjectsRouteImport } from "./routes/rpc/subjects";
 import { Route as UserIndexRouteImport } from "./routes/user/index";
 import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$";
@@ -47,6 +50,11 @@ const FollowingRoute = FollowingRouteImport.update({
   path: "/following",
   getParentRoute: () => rootRouteImport,
 } as any);
+const PlanRoute = PlanRouteImport.update({
+  id: "/plan",
+  path: "/plan",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const PrivacyNoticesRoute = PrivacyNoticesRouteImport.update({
   id: "/privacy-notices",
   path: "/privacy-notices",
@@ -65,6 +73,11 @@ const SignInFailedRoute = SignInFailedRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: "/sitemap.xml",
   path: "/sitemap.xml",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const SortiesRoute = SortiesRouteImport.update({
+  id: "/sorties",
+  path: "/sorties",
   getParentRoute: () => rootRouteImport,
 } as any);
 const WhatsNewRoute = WhatsNewRouteImport.update({
@@ -97,6 +110,11 @@ const RpcIndexRoute = RpcIndexRouteImport.update({
   path: "/rpc/",
   getParentRoute: () => rootRouteImport,
 } as any);
+const RpcPlansRoute = RpcPlansRouteImport.update({
+  id: "/rpc/plans",
+  path: "/rpc/plans",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const RpcSubjectsRoute = RpcSubjectsRouteImport.update({
   id: "/rpc/subjects",
   path: "/rpc/subjects",
@@ -118,15 +136,18 @@ export interface FileRoutesByFullPath {
   "/404": typeof R404Route;
   "/explore": typeof ExploreRoute;
   "/following": typeof FollowingRoute;
+  "/plan": typeof PlanRoute;
   "/privacy-notices": typeof PrivacyNoticesRoute;
   "/settings": typeof SettingsRoute;
   "/sign-in-failed": typeof SignInFailedRoute;
   "/sitemap.xml": typeof SitemapDotxmlRoute;
+  "/sorties": typeof SortiesRoute;
   "/whats-new": typeof WhatsNewRoute;
   "/api/failures": typeof ApiFailuresRoute;
   "/events/$slug": typeof EventsSlugRoute;
   "/guide/$": typeof GuideSplatRoute;
   "/legal/$page": typeof LegalPageRoute;
+  "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/subjects": typeof RpcSubjectsRoute;
   "/rpc/": typeof RpcIndexRoute;
   "/user/": typeof UserIndexRoute;
@@ -137,15 +158,18 @@ export interface FileRoutesByTo {
   "/404": typeof R404Route;
   "/explore": typeof ExploreRoute;
   "/following": typeof FollowingRoute;
+  "/plan": typeof PlanRoute;
   "/privacy-notices": typeof PrivacyNoticesRoute;
   "/settings": typeof SettingsRoute;
   "/sign-in-failed": typeof SignInFailedRoute;
   "/sitemap.xml": typeof SitemapDotxmlRoute;
+  "/sorties": typeof SortiesRoute;
   "/whats-new": typeof WhatsNewRoute;
   "/api/failures": typeof ApiFailuresRoute;
   "/events/$slug": typeof EventsSlugRoute;
   "/guide/$": typeof GuideSplatRoute;
   "/legal/$page": typeof LegalPageRoute;
+  "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/subjects": typeof RpcSubjectsRoute;
   "/rpc": typeof RpcIndexRoute;
   "/user": typeof UserIndexRoute;
@@ -157,15 +181,18 @@ export interface FileRoutesById {
   "/404": typeof R404Route;
   "/explore": typeof ExploreRoute;
   "/following": typeof FollowingRoute;
+  "/plan": typeof PlanRoute;
   "/privacy-notices": typeof PrivacyNoticesRoute;
   "/settings": typeof SettingsRoute;
   "/sign-in-failed": typeof SignInFailedRoute;
   "/sitemap.xml": typeof SitemapDotxmlRoute;
+  "/sorties": typeof SortiesRoute;
   "/whats-new": typeof WhatsNewRoute;
   "/api/failures": typeof ApiFailuresRoute;
   "/events/$slug": typeof EventsSlugRoute;
   "/guide/$": typeof GuideSplatRoute;
   "/legal/$page": typeof LegalPageRoute;
+  "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/subjects": typeof RpcSubjectsRoute;
   "/rpc/": typeof RpcIndexRoute;
   "/user/": typeof UserIndexRoute;
@@ -178,15 +205,18 @@ export interface FileRouteTypes {
     | "/404"
     | "/explore"
     | "/following"
+    | "/plan"
     | "/privacy-notices"
     | "/settings"
     | "/sign-in-failed"
     | "/sitemap.xml"
+    | "/sorties"
     | "/whats-new"
     | "/api/failures"
     | "/events/$slug"
     | "/guide/$"
     | "/legal/$page"
+    | "/rpc/plans"
     | "/rpc/subjects"
     | "/rpc/"
     | "/user/"
@@ -197,15 +227,18 @@ export interface FileRouteTypes {
     | "/404"
     | "/explore"
     | "/following"
+    | "/plan"
     | "/privacy-notices"
     | "/settings"
     | "/sign-in-failed"
     | "/sitemap.xml"
+    | "/sorties"
     | "/whats-new"
     | "/api/failures"
     | "/events/$slug"
     | "/guide/$"
     | "/legal/$page"
+    | "/rpc/plans"
     | "/rpc/subjects"
     | "/rpc"
     | "/user"
@@ -216,15 +249,18 @@ export interface FileRouteTypes {
     | "/404"
     | "/explore"
     | "/following"
+    | "/plan"
     | "/privacy-notices"
     | "/settings"
     | "/sign-in-failed"
     | "/sitemap.xml"
+    | "/sorties"
     | "/whats-new"
     | "/api/failures"
     | "/events/$slug"
     | "/guide/$"
     | "/legal/$page"
+    | "/rpc/plans"
     | "/rpc/subjects"
     | "/rpc/"
     | "/user/"
@@ -236,15 +272,18 @@ export interface RootRouteChildren {
   R404Route: typeof R404Route;
   ExploreRoute: typeof ExploreRoute;
   FollowingRoute: typeof FollowingRoute;
+  PlanRoute: typeof PlanRoute;
   PrivacyNoticesRoute: typeof PrivacyNoticesRoute;
   SettingsRoute: typeof SettingsRoute;
   SignInFailedRoute: typeof SignInFailedRoute;
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
+  SortiesRoute: typeof SortiesRoute;
   WhatsNewRoute: typeof WhatsNewRoute;
   ApiFailuresRoute: typeof ApiFailuresRoute;
   EventsSlugRoute: typeof EventsSlugRoute;
   GuideSplatRoute: typeof GuideSplatRoute;
   LegalPageRoute: typeof LegalPageRoute;
+  RpcPlansRoute: typeof RpcPlansRoute;
   RpcSubjectsRoute: typeof RpcSubjectsRoute;
   RpcIndexRoute: typeof RpcIndexRoute;
   UserIndexRoute: typeof UserIndexRoute;
@@ -281,6 +320,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof FollowingRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/plan": {
+      id: "/plan";
+      path: "/plan";
+      fullPath: "/plan";
+      preLoaderRoute: typeof PlanRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/privacy-notices": {
       id: "/privacy-notices";
       path: "/privacy-notices";
@@ -307,6 +353,13 @@ declare module "@tanstack/react-router" {
       path: "/sitemap.xml";
       fullPath: "/sitemap.xml";
       preLoaderRoute: typeof SitemapDotxmlRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/sorties": {
+      id: "/sorties";
+      path: "/sorties";
+      fullPath: "/sorties";
+      preLoaderRoute: typeof SortiesRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/whats-new": {
@@ -351,6 +404,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof RpcIndexRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/rpc/plans": {
+      id: "/rpc/plans";
+      path: "/rpc/plans";
+      fullPath: "/rpc/plans";
+      preLoaderRoute: typeof RpcPlansRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/rpc/subjects": {
       id: "/rpc/subjects";
       path: "/rpc/subjects";
@@ -380,15 +440,18 @@ const rootRouteChildren: RootRouteChildren = {
   R404Route: R404Route,
   ExploreRoute: ExploreRoute,
   FollowingRoute: FollowingRoute,
+  PlanRoute: PlanRoute,
   PrivacyNoticesRoute: PrivacyNoticesRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SortiesRoute: SortiesRoute,
   WhatsNewRoute: WhatsNewRoute,
   ApiFailuresRoute: ApiFailuresRoute,
   EventsSlugRoute: EventsSlugRoute,
   GuideSplatRoute: GuideSplatRoute,
   LegalPageRoute: LegalPageRoute,
+  RpcPlansRoute: RpcPlansRoute,
   RpcSubjectsRoute: RpcSubjectsRoute,
   RpcIndexRoute: RpcIndexRoute,
   UserIndexRoute: UserIndexRoute,

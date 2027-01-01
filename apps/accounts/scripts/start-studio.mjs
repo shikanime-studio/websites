@@ -25,8 +25,8 @@ const known = {
     env: { GOOGLE_CLIENT_SECRET: "unused", SORTIES_OFFLINE: "true" },
   },
   links: {},
-  reiya: { uses: ["sorties"], prepare: ["db:seed"] },
-  fade: { uses: ["files", "sorties-files", "transfert"] },
+  reiya: { uses: ["sorties", "sorties-plan"], prepare: ["db:seed"] },
+  fade: { uses: ["files", "sorties-files", "sorties-plan", "transfert"] },
 };
 const clients = Object.fromEntries(
   Object.entries(known).filter(([app]) => wanted(app)),
