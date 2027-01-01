@@ -182,6 +182,34 @@ async function prepareFolder({
   (window as any).showDirectoryPicker = async () => folder;
 }
 
+/** Saves a file in two parts, as the program of a camera does. */
+export const saveIn = (
+  page: Page,
+  folder: string,
+  { name, bytes }: FolderFile,
+) =>
+  page.evaluate(
+    async ({ folder, name, base64 }) => {
+      const root = await navigator.storage.getDirectory();
+      const into = await root.getDirectoryHandle(folder);
+      const file = await into.getFileHandle(name, { create: true });
+      const all = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const half = Math.floor(all.length / 2);
+      for (const [start, end] of [
+        [0, half],
+        [half, all.length],
+      ] as const) {
+        const writable = await file.createWritable({ keepExistingData: true });
+        await writable.write({
+          ...{ type: "write", position: start },
+          data: all.slice(start, end),
+        });
+        await writable.close();
+      }
+    },
+    { folder, name, base64: Buffer.from(bytes).toString("base64") },
+  );
+
 /** Press a button that asks for a file, and answer with this one. */
 export async function chooseFile(
   page: Page,

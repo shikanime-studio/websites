@@ -48,8 +48,9 @@ test("a page of the guide is found by its name in the search", async ({
   page,
 }) => {
   await openFolder(page, [fixture(name)]);
-  await search(page, "finish a shoot");
-  await expect(title(page, "Finish a shoot")).toBeVisible();
+  // No tool has this name: the search would open that first.
+  await search(page, "edit several photos");
+  await expect(title(page, "Edit several photos")).toBeVisible();
 });
 
 testGuide("/", new URL("../../guide/", import.meta.url));

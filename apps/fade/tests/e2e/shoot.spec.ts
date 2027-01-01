@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 import type { FolderFile } from "../testings/folder";
-import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { button, listedPhoto, listedPhotos } from "../testings/controls";
+import { filtered } from "../testings/filtered";
 import {
   colorsAt,
   enter,
@@ -21,29 +21,6 @@ import {
 const street = fixture("_DSC0385.JPG");
 const other = fixture("_DSC0455.JPG");
 const two = fixture("two-people.jpg");
-
-/** The same photo again, drawn by the browser through a filter. */
-async function filtered(
-  page: Page,
-  { bytes }: FolderFile,
-  name: string,
-  filter: string,
-): Promise<FolderFile> {
-  const base64 = await page.evaluate(
-    async ({ base64, filter }) => {
-      const answer = await fetch(`data:image/jpeg;base64,${base64}`);
-      const bitmap = await createImageBitmap(await answer.blob());
-      const canvas = document.createElement("canvas");
-      [canvas.width, canvas.height] = [bitmap.width, bitmap.height];
-      const context = canvas.getContext("2d")!;
-      context.filter = filter;
-      context.drawImage(bitmap, 0, 0);
-      return canvas.toDataURL("image/jpeg", 0.95).split(",")[1]!;
-    },
-    { base64: Buffer.from(bytes).toString("base64"), filter },
-  );
-  return { name, bytes: Buffer.from(base64, "base64") };
-}
 
 const chosen = async (page: Page, files: readonly FolderFile[]) => {
   const pressed = await Promise.all(

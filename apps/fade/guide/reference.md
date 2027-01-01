@@ -39,17 +39,12 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 strongly. The crop, the lens, retouching and shaping cover the whole photo, so
 their steps have no such settings.
 
-These tools are for many photos at once. They are beside the photos, folded at
-first, or on a phone under **Details**:
-
-- **Copy to other photos** takes the edits of one photo to the photos you chose.
-- **Match colors** gives them its [light and
-  colors](./edit-several-photos.md#match-the-colors-of-photos).
-
 Over all photos is [what is shown of them](./choose-photos.md), and **Add
 photos**. Their filter finds [blur, closed eyes, copies and similar
 photos](./sort-a-shoot.md), and suggests which to edit first. Once you choose
-some, a bar has stars, marks and the rest.
+some, a bar has stars, marks and the rest. Behind its three dots, **Copy
+edits**, **Paste edits** and **Match colors** make them [look like one of
+them](./edit-several-photos.md#copy-edits-from-one-photo).
 
 ## Scopes
 

@@ -15,6 +15,7 @@ import {
   rememberProjectAtom,
 } from "../../lib/projects/project-atoms";
 import { resumeWritingAtom } from "../../lib/ratings/writing-atoms";
+import { editLikeLastAtom } from "../../lib/watch/like-last-atoms";
 import { AskMemory } from "../ask/AskMemory";
 import { AssistantExport } from "../assistant/AssistantExport";
 import { BoxStopped } from "../attention/BoxStopped";
@@ -22,6 +23,7 @@ import { CameraStopped } from "../attention/CameraStopped";
 import { DriveStopped } from "../attention/DriveStopped";
 import { LeftOutEffects } from "../attention/LeftOutEffects";
 import { NotInFiles } from "../attention/NotInFiles";
+import { WatchStopped } from "../attention/WatchStopped";
 import { DeviceDoor } from "../devices/DeviceDoor";
 
 /**
@@ -34,6 +36,7 @@ export function Background() {
   useAtomMount(assistantLinkAtom);
   useAtomMount(editSessionAtom);
   useAtomMount(editTogetherAtom);
+  useAtomMount(editLikeLastAtom);
   useAtomMount(keepBesideAtom);
   useAtomMount(syncBoxAtom);
   useAtomMount(sendWaitingAtom);
@@ -52,6 +55,7 @@ export function Background() {
       <DriveStopped />
       <LeftOutEffects />
       <NotInFiles />
+      <WatchStopped />
       <DeviceDoor />
     </>
   );

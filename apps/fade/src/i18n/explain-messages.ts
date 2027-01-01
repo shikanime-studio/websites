@@ -8,7 +8,7 @@ export const explainMessages = {
     "explain.filter":
       "Shows only some of the photos, in the order that you like.\nCheck the photos to find those that are blurry, where someone has their eyes closed, or that look much alike. Nothing is deleted.",
     "explain.match":
-      "Gives other photos the light and the colors of this one, so that a series looks taken in one go.\nEdit one photo until you like it, choose the others, then match them.",
+      "Gives other photos the light and the colors of this one, so that a series looks taken in one go.\nEdit one photo until you like it, choose the others, then match them. It can also match only the backdrop behind people.",
     "explain.copy":
       "Puts the edits of this photo on others.\nPress Copy, choose the other photos, then Paste. The switches say what goes along, such as the crop.",
     "explain.project":
@@ -94,7 +94,7 @@ export const explainMessages = {
     "explain.filter":
       "Ne montre qu'une partie des photos, dans l'ordre qui vous plaît.\nVérifiez les photos pour trouver celles qui sont floues, celles où quelqu'un a les yeux fermés et celles qui se ressemblent beaucoup. Rien n'est supprimé.",
     "explain.match":
-      "Donne à d'autres photos la lumière et les couleurs de celle-ci, pour qu'une série paraisse prise d'un seul coup.\nRetouchez une photo à votre goût, choisissez les autres, puis accordez-les.",
+      "Donne à d'autres photos la lumière et les couleurs de celle-ci, pour qu'une série paraisse prise d'un seul coup.\nRetouchez une photo à votre goût, choisissez les autres, puis accordez-les. Vous pouvez aussi n'accorder que l'arrière-plan derrière les personnes.",
     "explain.copy":
       "Applique les retouches de cette photo à d'autres.\nAppuyez sur Copier, choisissez les autres photos, puis Coller. Les interrupteurs disent ce qui suit, comme le recadrage.",
     "explain.project":
@@ -180,7 +180,7 @@ export const explainMessages = {
     "explain.filter":
       "一部の写真だけを、好きな順番で表示します。\n写真を調べると、ぼけた写真、目を閉じている写真、よく似た写真が見つかります。何も削除されません。",
     "explain.match":
-      "ほかの写真の明るさと色を、この写真に合わせます。一連の写真に統一感が出ます。\nまず 1 枚を仕上げ、ほかの写真を選んでから合わせてください。",
+      "ほかの写真の明るさと色を、この写真に合わせます。一連の写真に統一感が出ます。\nまず 1 枚を仕上げ、ほかの写真を選んでから合わせてください。人物の後ろの背景だけを合わせることもできます。",
     "explain.copy":
       "この写真の編集を、ほかの写真にも使います。\nコピーを押し、ほかの写真を選んでから貼り付けます。切り抜きなど、何を含めるかはスイッチで選べます。",
     "explain.project":

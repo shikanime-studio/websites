@@ -32,6 +32,7 @@ type Support =
 const Calls: Readonly<Record<Feature, readonly string[]>> = {
   edits: ["GPU.requestAdapter", "OffscreenCanvas.getContext.webgpu_context"],
   folders: ["Window.showDirectoryPicker"],
+  watching: ["FileSystemObserver.observe"],
   copies: [
     "StorageManager.getDirectory",
     "FileSystemFileHandle.createWritable",
@@ -110,6 +111,7 @@ function worstOf(all: readonly Support[]): Support {
 const Names: Readonly<Record<Feature, string>> = {
   edits: "See and export edits",
   folders: "Open a folder",
+  watching: "Notice new photos in it",
   copies: "Add single photos",
   projects: "Keep projects and edits",
   saving: "Choose where an export goes",

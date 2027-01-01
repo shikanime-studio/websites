@@ -255,5 +255,6 @@ too: it's meant for a plain backdrop, and would keep the pattern of a wallpaper.
 
 ## What's next
 
+- [Give the backdrop one color in all photos](./edit-several-photos.md#give-the-backdrop-one-color)
 - [Save your retouching, and use it on other photos](./presets.md#save-how-you-retouch-people)
 - [Edit several photos](./edit-several-photos.md)

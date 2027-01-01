@@ -137,3 +137,11 @@ export function wrapWebp(tiff: Uint8Array, before = new Uint8Array()) {
     body,
   );
 }
+
+/** The same JPEG, that says this of itself. */
+export const addExif = (jpeg: Uint8Array, tiff: Uint8Array) => {
+  const [start, body] = [[0xff, 0xd8], concat(ascii("Exif\0\0"), tiff)];
+  const length = body.length + 2;
+  const segment = [0xff, 0xe1, length >> 8, length & 0xff];
+  return concat(start, segment, body, jpeg.subarray(start.length));
+};
