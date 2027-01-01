@@ -4,7 +4,8 @@
 use std::io;
 use std::path::PathBuf;
 
-fn base() -> Option<PathBuf> {
+/// Where programs keep what is theirs, as each system says it.
+pub fn base() -> Option<PathBuf> {
     ["XDG_CONFIG_HOME", "APPDATA"]
         .into_iter()
         .find_map(std::env::var_os)

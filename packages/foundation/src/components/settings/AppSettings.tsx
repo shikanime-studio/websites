@@ -45,7 +45,7 @@ export function AppSettings({
   accountsSite,
   app,
   assistant,
-  ownNews,
+  ownDevice,
   sections = [],
 }: {
   /** The way back. Fade leaves it out, and draws a longer one. */
@@ -55,8 +55,8 @@ export function AppSettings({
   app: SiteName;
   /** Fade leaves it out, where it is a part that can be switched off. */
   assistant?: AssistantOfApp;
-  /** Accounts' own switches for where news comes. Other apps lead there. */
-  ownNews?: ReactNode;
+  /** Accounts' own switch for this device. Other apps open a window of it. */
+  ownDevice?: ReactNode;
   /** What only this app has. */
   sections?: readonly StudioSettingsEntry[];
 }) {
@@ -72,7 +72,9 @@ export function AppSettings({
           id: "notifications",
           title: words.news,
           icon: <BellIcon />,
-          content: <NewsSettings accountsSite={accountsSite} own={ownNews} />,
+          content: (
+            <NewsSettings accountsSite={accountsSite} ownDevice={ownDevice} />
+          ),
         },
       ]}
       lists={[

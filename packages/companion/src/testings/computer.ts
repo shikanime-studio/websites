@@ -19,11 +19,18 @@ export interface ComputerOptions {
   readonly camera?: string;
 }
 
+/** What a program of that computer is told. */
+interface Variables {
+  readonly [name: string]: string;
+  readonly PATH: string;
+  readonly XDG_CONFIG_HOME: string;
+}
+
 /** The variables with which a program finds itself on that computer. */
 export function makeComputer(
   installed: ReadonlyArray<AssistantId>,
   { isSignedOut = false, does = "", camera }: ComputerOptions = {},
-): Readonly<Record<string, string>> {
+): Variables {
   const folder = mkdtempSync(join(tmpdir(), "studio-companion-"));
   const programs = join(folder, "programs");
   mkdirSync(programs);

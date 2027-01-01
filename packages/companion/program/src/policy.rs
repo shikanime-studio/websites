@@ -7,6 +7,7 @@ use std::time::Duration;
 /// Where it usually listens. The apps only look there.
 const PORT: u16 = 47831;
 const FADE: &str = "https://fade.shikanime.studio";
+const ACCOUNTS: &str = "https://accounts.shikanime.studio";
 
 #[derive(Debug, thiserror::Error)]
 #[error("{name} can't be {value:?}")]
@@ -22,8 +23,6 @@ pub struct CameraPolicy {
     pub program: String,
     /// Between two looks for one.
     pub round: Duration,
-    /// A camera that another program has is refused sooner than this.
-    pub settled: Duration,
     /// For a file to have its name, once that was said.
     pub named: Duration,
     /// Between two looks for that name.
@@ -36,6 +35,14 @@ pub struct CameraPolicy {
 pub struct Policy {
     /// The address of Fade, the only one that is let in.
     pub site: String,
+    /// Where a person signs in.
+    pub accounts: String,
+    /// For the person to sign in.
+    pub sign_in: Duration,
+    /// For Accounts to answer.
+    pub answer: Duration,
+    /// Whether the page to sign in on opens by itself, and is not only named.
+    pub is_opening: bool,
     /// For a tab to prove that it knows the secret.
     pub greeting: Duration,
     /// Bytes of one message of a tab, such as one with a preview of a photo.
@@ -108,6 +115,10 @@ impl Policy {
         let millis = Duration::from_millis;
         Ok(Self {
             site: setting(look, "STUDIO_FADE", FADE.to_owned(), read_site)?,
+            accounts: setting(look, "STUDIO_ACCOUNTS", ACCOUNTS.to_owned(), read_site)?,
+            sign_in: span("STUDIO_SIGN_IN_TIME", millis(600_000))?,
+            answer: span("STUDIO_ACCOUNTS_TIME", millis(10_000))?,
+            is_opening: setting(look, "STUDIO_OPENS_BROWSER", true, |text| text.parse().ok())?,
             greeting: span("STUDIO_GREETING_TIME", millis(10_000))?,
             message: size("STUDIO_LARGEST_MESSAGE", 32 * 1024 * 1024)?,
             port: setting(look, "STUDIO_COMPANION_PORT", PORT, |text| {
@@ -122,7 +133,6 @@ impl Policy {
             camera: CameraPolicy {
                 program: look("STUDIO_CAMERA_PROGRAM").unwrap_or_else(|| "gphoto2".to_owned()),
                 round: span("STUDIO_CAMERA_ROUND", millis(2000))?,
-                settled: span("STUDIO_CAMERA_SETTLED", millis(1500))?,
                 named: span("STUDIO_CAMERA_NAMED", millis(5000))?,
                 look: span("STUDIO_CAMERA_LOOK", millis(10))?,
                 part: size("STUDIO_CAMERA_PART", 1024 * 1024)?,

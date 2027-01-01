@@ -3,7 +3,6 @@ import again from "./images/again.webp";
 import apps from "./images/apps.webp";
 import assistant from "./images/assistant.webp";
 import boites from "./images/boites.webp";
-import leaving from "./images/leaving.webp";
 import loading from "./images/loading.webp";
 import look from "./images/look.webp";
 import offline from "./images/offline.webp";
@@ -30,6 +29,23 @@ export const everywhere: readonly Change[] = [
       ja: {
         title: "パソコンのアシスタントは一度のログインで",
         text: "パソコンのプログラムを使うとき、コードの入力は不要になりました。アシスタントにアプリのことを聞き、開いたページで「許可する」を押すと、すべてのアプリで使えます。スマートフォンでだけ開いているアプリにもつながります。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Choose where notifications come, in any app",
+        text: "In the settings of every app, Notifications now has the switches for this device and for email. You no longer have to open Accounts for it. What you choose counts for all apps.",
+      },
+      fr: {
+        title: "Choisissez où arrivent les notifications, dans chaque app",
+        text: "Dans les réglages de chaque app, Notifications a maintenant les boutons pour cet appareil et pour l'e-mail. Plus besoin d'ouvrir Accounts. Votre choix vaut pour toutes les apps.",
+      },
+      ja: {
+        title: "通知の届け先をどのアプリでも選べます",
+        text: "すべてのアプリの設定の「通知」で、この端末とメールへの通知を切り替えられます。Accounts を開く必要はありません。設定はすべてのアプリに反映されます。",
       },
     },
   },
@@ -340,14 +356,6 @@ export const everywhere: readonly Change[] = [
       ja: {
         title: "アプリの外に出るリンクがわかる",
         text: "小さな矢印の付いたボタンやリンクは、別のアプリやサイトを開きます。マウスを合わせると、行き先が表示されます。",
-      },
-    },
-    picture: {
-      src: leaving,
-      alt: {
-        en: "Settings with a button and its arrow, and a label that says where it leads",
-        fr: "Les réglages, avec un bouton et sa flèche, et une étiquette qui dit où il mène",
-        ja: "設定画面。矢印の付いたボタンと、行き先を示すラベル",
       },
     },
   },

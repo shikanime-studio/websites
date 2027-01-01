@@ -66,6 +66,7 @@
     "./logged-answer": "./src/logged-answer.ts",
     "./news/atoms": "./src/news/news-atoms.ts",
     "./news/bell": "./src/components/news/NewsBell.tsx",
+    "./news/places": "./src/news/news-places.ts",
     "./news/teller": "./src/news/teller.ts",
     "./one-tap-prompt": "./src/components/auth/OneTapPrompt.tsx",
     "./outbox": "./src/outbox.ts",

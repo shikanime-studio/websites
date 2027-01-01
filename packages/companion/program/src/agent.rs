@@ -118,8 +118,6 @@ pub async fn run_agent(
         .envs(environment(id, &home))
         .env(assistant.program_variable, program)
         .env("PATH", &policy.searched)
-        // It is for the companion, and no business of an assistant.
-        .env_remove("STUDIO_LOCAL_KEY")
         .current_dir(folder.path())
         .stdin(Stdio::piped());
     let mut child = children::start(command)?;

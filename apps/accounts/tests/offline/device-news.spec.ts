@@ -115,6 +115,34 @@ for (const width of [320, 1280]) {
   });
 }
 
+test("the window that other apps open turns it on, and closes", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await givePushService(context);
+  await context.grantPermissions(["notifications"], { origin: baseURL });
+  await visit(page, "/preferences?section=notifications");
+  await expect(deviceSwitch(page)).not.toBeChecked();
+  const opening = context.waitForEvent("page");
+  await page.evaluate(() => {
+    window.open("/device-news", "_blank", "popup,width=520,height=720");
+  });
+  const small = await opening;
+  const closing = small.waitForEvent("close");
+  await small.getByRole("button", { name: "Show them here" }).click();
+  await closing;
+  await page.reload();
+  await expect(deviceSwitch(page)).toBeChecked();
+});
+
+test("the window of other apps says so to who is not signed in", async ({
+  page,
+}) => {
+  await visit(page, "/device-news");
+  await expect(page.getByText("Sign in to choose this.")).toBeVisible();
+});
+
 test("someone who signs in after another is not shown their news", async ({
   context,
   page,

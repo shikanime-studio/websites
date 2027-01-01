@@ -4,7 +4,6 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { useToast } from "@astryxdesign/core/Toast";
 import { newsApps } from "@shikanime-studio/accounts-sdk/news";
 import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
-import { StudioLeavingButton } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import {
   StudioSetting,
@@ -13,15 +12,17 @@ import {
 import { Exit, Struct } from "effect";
 import { useStudioUser } from "../../auth/use-session";
 import { useNews } from "../../news/news-atoms";
+import { DeviceElsewhere } from "./DeviceElsewhere";
+import { EmailNews } from "./EmailNews";
 
 /** Which apps may tell something, for whoever is signed in to Accounts. */
 export function NewsSettings({
   accountsSite,
-  own,
+  ownDevice,
 }: {
   accountsSite: string;
-  /** What says where else they come, in the app that brings them there. */
-  own?: ReactNode;
+  /** The switch for this device, in the app that brings them there. */
+  ownDevice?: ReactNode;
 }) {
   const words = useStudioWords();
   const user = useStudioUser();
@@ -32,27 +33,10 @@ export function NewsSettings({
       ) : (
         <Switches reason={user === null ? words.newsSignIn : undefined} />
       )}
-      {own ?? <Elsewhere accountsSite={accountsSite} />}
+      {ownDevice ?? <DeviceElsewhere accountsSite={accountsSite} />}
+      <EmailNews accountsSite={accountsSite} />
     </StudioSettingsRows>
   );
-}
-
-/** Only Accounts brings news to a device or an address, for every app. */
-function Elsewhere({ accountsSite }: { accountsSite: string }) {
-  const words = useStudioWords();
-  return [
-    { name: words.newsDevice, hint: words.newsDeviceHint },
-    { name: words.newsEmail },
-  ].map(({ name, hint }) => (
-    <StudioSetting hint={hint} key={name} name={name}>
-      <StudioLeavingButton
-        href={`${accountsSite}/preferences?section=notifications`}
-        label={words.newsDeviceElsewhere}
-        size="sm"
-        variant="secondary"
-      />
-    </StudioSetting>
-  ));
 }
 
 function Choices({ accountsSite }: { accountsSite: string }) {

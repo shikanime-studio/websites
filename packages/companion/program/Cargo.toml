@@ -42,6 +42,7 @@ ureq = { version = "3", default-features = false, features = [
   "platform-verifier",
   "rustls",
 ] }
+url = "2"
 
 [dev-dependencies]
 proptest = "1"

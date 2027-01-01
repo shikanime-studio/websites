@@ -3,8 +3,10 @@ import { defineCatalogs } from "@shikanime-studio/design/i18n";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
-    "newsEmail.unavailable":
-      "No email could be sent just now, so this stays off. Try again later.",
+    "deviceNews.title": "Notifications on this device",
+    "deviceNews.body":
+      "Show the notifications of every app here, also while no app is open.",
+    "deviceNews.turnOn": "Show them here",
     "newsEmail.onTitle": "Notifications by email are on",
     "newsEmail.onBody":
       "From now on you also get the news of your apps at this address.",
@@ -235,8 +237,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "assistant.tool.list_connected_apps": "List connected apps",
   },
   fr: {
-    "newsEmail.unavailable":
-      "Aucun e-mail n'a pu être envoyé pour l'instant, donc ceci reste désactivé. Réessayez plus tard.",
+    "deviceNews.title": "Notifications sur cet appareil",
+    "deviceNews.body":
+      "Affichez ici les notifications de toutes les apps, même sans app ouverte.",
+    "deviceNews.turnOn": "Les afficher ici",
     "newsEmail.onTitle": "Les notifications par e-mail sont activées",
     "newsEmail.onBody":
       "Vous recevez désormais aussi les nouvelles de vos apps à cette adresse.",
@@ -478,8 +482,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "assistant.tool.list_connected_apps": "Lister les apps connectées",
   },
   ja: {
-    "newsEmail.unavailable":
-      "今はメールを送信できないため、オフのままです。しばらくしてからもう一度お試しください。",
+    "deviceNews.title": "この端末の通知",
+    "deviceNews.body":
+      "すべてのアプリの通知を、アプリを閉じていてもこの端末に表示します。",
+    "deviceNews.turnOn": "ここに表示する",
     "newsEmail.onTitle": "メール通知をオンにしました",
     "newsEmail.onBody": "これからは、アプリの通知がこのアドレスにも届きます。",
     "newsEmail.onOpen": "設定を開く",

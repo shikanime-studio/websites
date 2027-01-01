@@ -234,8 +234,12 @@ sequenceDiagram
 
 ### On the phone or computer itself
 
-Someone can turn this on for a device, in the settings of Accounts. Accounts
-alone does it for every app, so a device has one switch and shows news once.
+Someone can turn this on for a device, in the settings of any app. Accounts alone
+does it for every app, so a device shows news once. A browser only lets a page of
+Accounts turn that on, so another app opens `/device-news` in a small window,
+which closes once it is done. Whether it is on, turning it off, and the choice
+of news by email are asked at `/rpc/news-places` with the cookies of Accounts, as
+the bell does at `/rpc/news`.
 
 ```mermaid
 sequenceDiagram
@@ -263,6 +267,8 @@ sequenceDiagram
 - A device belongs to a sign-in, so signing out of Accounts ends it. If someone
   never signed out, the first page of Accounts that is opened without them, such
   as the one to sign in, ends it too.
+- Turned off in another app, it ends in Accounts at once. The browser forgets its
+  address when it next opens a page of Accounts.
 - An address that no longer works is deleted the first time it is used.
 - The app that tells has its answer before anything is sent, and never fails
   with it. A device that is off gets the message for a day.

@@ -4,6 +4,7 @@ use crate::agent::run_agent;
 use crate::camera::run_camera;
 use crate::connection::{Connection, Gone};
 use crate::greeting::welcome;
+use crate::local_key::LocalKey;
 use crate::messages::ToCompanion;
 use crate::policy::Policy;
 use crate::programs::find_all;
@@ -30,7 +31,7 @@ pub struct NotStarted {
 struct Shared {
     policy: Policy,
     /// What the page knows too. It is never sent.
-    secret: String,
+    key: LocalKey,
     /// Only one tab at a time has the camera.
     turn: Semaphore,
 }
@@ -47,18 +48,14 @@ impl Companion {
     /// # Errors
     ///
     /// When the port is taken.
-    pub async fn start(policy: Policy, secret: String) -> Result<Self, NotStarted> {
+    pub async fn start(policy: Policy, key: LocalKey) -> Result<Self, NotStarted> {
         let port = policy.port;
         // This computer, which no other one can reach. Never another address.
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port))
             .await
             .map_err(|cause| NotStarted { port, cause })?;
         let turn = Semaphore::new(1);
-        let shared = Arc::new(Shared {
-            policy,
-            secret,
-            turn,
-        });
+        let shared = Arc::new(Shared { policy, key, turn });
         Ok(Self { listener, shared })
     }
 
@@ -113,14 +110,15 @@ async fn open(stream: TcpStream, policy: &Policy) -> Option<Connection> {
 /// It may stay only to see what there is, start one assistant, or wait for the
 /// photos of a camera. Both end with it.
 async fn stay(connection: &mut Connection, shared: &Shared) -> Result<(), Gone> {
-    let Shared {
-        policy,
-        secret,
-        turn,
-    } = shared;
+    let Shared { policy, key, turn } = shared;
+    // Nobody signed in yet.
+    let Some(secret) = key.kept() else {
+        return Ok(());
+    };
     let found = find_all(&policy.searched);
-    let known = timeout(policy.greeting, welcome(connection, secret, found)).await;
+    let known = timeout(policy.greeting, welcome(connection, &secret, found)).await;
     if !known.map_err(|_| Gone)?? {
+        key.refuse(secret).await;
         return Ok(());
     }
     match connection.receive().await? {

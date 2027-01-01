@@ -8,16 +8,16 @@ In every studio app, your photo in the header, then your name, opens **Home** in
 Accounts, which sums up your account. **Home**, **Profile** and **Security** are
 in the header, and at the foot of the screen on a phone.
 
-| To                                                      | Open                                                                  |
-| ------------------------------------------------------- | --------------------------------------------------------------------- |
-| see your profile, and open the studio's other apps      | [`/settings`](https://accounts.shikanime.studio/settings)             |
-| change your name                                        | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile) |
-| choose your handle                                      | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile) |
-| let people find you by your name, or not                | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile) |
+| To                                                       | Open                                                                        |
+| -------------------------------------------------------- | --------------------------------------------------------------------------- |
+| see your profile, and open the studio's other apps       | [`/settings`](https://accounts.shikanime.studio/settings)                   |
+| change your name                                         | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile)   |
+| choose your handle                                       | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile)   |
+| let people find you by your name, or not                 | [`/settings/profile`](https://accounts.shikanime.studio/settings/profile)   |
 | see where you're signed in, and sign out everywhere else | [`/settings/security`](https://accounts.shikanime.studio/settings/security) |
-| see how much room you have in each app | [`/settings/usage`](https://accounts.shikanime.studio/settings/usage) |
-| see which apps use your account, and remove one         | [`/settings/security`](https://accounts.shikanime.studio/settings/security) |
-| choose which apps notify you                            | [`/preferences`](https://accounts.shikanime.studio/preferences)       |
+| see how much room you have in each app                   | [`/settings/usage`](https://accounts.shikanime.studio/settings/usage)       |
+| see which apps use your account, and remove one          | [`/settings/security`](https://accounts.shikanime.studio/settings/security) |
+| choose which apps notify you                             | [`/preferences`](https://accounts.shikanime.studio/preferences)             |
 
 ## Choose your handle
 
@@ -87,11 +87,11 @@ read is sent when there's a connection.
 
 Notifications can also come from the device itself, while no app is open.
 
-1. Open
-   [Notifications in Accounts](https://accounts.shikanime.studio/preferences?section=notifications)
-   in the browser that should show them, and sign in.
-2. Under **Notifications**, turn on **On this device**, and allow it in the
-   browser.
+1. In the browser that should show them, open the settings of any app, and go to
+   **Notifications**.
+2. Turn on **On this device**. In another app than Accounts, a small window of
+   Accounts opens: press **Show them here**.
+3. Allow it in the browser. The window closes by itself.
 
 Do this on each device. Press a notification to open what it's about. They come
 in the language that this device uses in Accounts, and only from the apps that
@@ -109,11 +109,8 @@ closed.
 
 ### Get them by email
 
-1. Open
-   [Notifications in Accounts](https://accounts.shikanime.studio/preferences?section=notifications),
-   and sign in.
-2. Under **Notifications**, turn on **By email**. A first email says that it is
-   on.
+In the settings of any app, under **Notifications**, turn on **By email**. A
+first email says that it is on.
 
 For now we can only write to a few addresses, that the studio confirmed. For any
 other, the switch turns grey and says so.

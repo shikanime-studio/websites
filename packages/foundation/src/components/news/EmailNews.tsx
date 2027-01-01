@@ -4,43 +4,39 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { AddressRefused } from "@shikanime-studio/accounts-sdk/email-news";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSetting } from "@shikanime-studio/design/settings";
-import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
-import { useChange } from "@shikanime-studio/foundation/use-change";
-import { useOnlineField } from "@shikanime-studio/foundation/use-online-only";
 import { Cause, Exit, Match } from "effect";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
-import { useWords } from "../../i18n/messages";
-import { emailNewsAtom, EmailNewsKeys } from "../../lib/atoms";
-import { Client } from "../../rpc/client";
+import { useStudioUser } from "../../auth/use-session";
+import { EmailNewsKeys, newsPlacesAt } from "../../news/news-places";
+import { useChange } from "../../use-change";
+import { useOnlineField } from "../../use-online-only";
 
 /** Whether the news of every app also comes by email. */
-export function EmailNews() {
+export function EmailNews({ accountsSite }: { accountsSite: string }) {
   const words = useStudioWords();
   const user = useStudioUser();
   return user ? (
-    <OwnChoice />
+    <OwnChoice accountsSite={accountsSite} />
   ) : (
     <EmailSwitch reason={user === null ? words.newsSignIn : undefined} />
   );
 }
 
-function OwnChoice() {
-  const t = useWords();
+function OwnChoice({ accountsSite }: { accountsSite: string }) {
   const words = useStudioWords();
   const { change } = useChange();
   const page = useLanguage();
-  const result = useAtomValue(emailNewsAtom);
+  const { emailAtom, setEmailAtom } = newsPlacesAt(accountsSite);
+  const result = useAtomValue(emailAtom);
   const chosen = getOrElse(result, () => null);
-  const set = useAtomSet(Client.mutation("setEmailNews"), {
-    mode: "promiseExit",
-  });
+  const set = useAtomSet(setEmailAtom, { mode: "promiseExit" });
   const [isRefused, setIsRefused] = useState(false);
   const isOn = chosen?.state === "on";
 
   const refusal = Match.typeTags<AddressRefused | EmailUnavailable, string>()({
     AddressRefused: () => words.newsEmailRefused,
-    EmailUnavailable: () => t("newsEmail.unavailable"),
+    EmailUnavailable: () => words.newsEmailUnavailable,
   });
   const choose = async (isOn: boolean) => {
     await change(async () => {

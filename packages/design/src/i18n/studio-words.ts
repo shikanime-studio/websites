@@ -134,7 +134,8 @@ const en = {
   newsSignIn: "Sign in to choose this.",
   newsDevice: "On this device",
   newsDeviceHint: "Also while no app is open",
-  newsDeviceElsewhere: "Choose in Accounts",
+  newsDeviceNoWindow:
+    "Your browser blocked the window of Accounts. Allow it, then try again.",
   unsupported: "Not in this browser",
   newsDeviceMissing: "This browser can't show notifications.",
   newsDeviceMissingHelp:
@@ -143,6 +144,8 @@ const en = {
     "You refused notifications for this site. Allow them in the settings of your browser.",
   newsEmail: "By email",
   newsEmailRefused: "We can't send emails to your address yet.",
+  newsEmailUnavailable:
+    "No email could be sent just now, so this stays off. Try again later.",
   newsEmailUnverified: "Your address has to be verified first.",
   "news.sorties": "Dates, files and who has arrived",
   "news.transfert": "When your files are downloaded",
@@ -318,7 +321,8 @@ export const studioWords = {
     newsSignIn: "Connectez-vous pour choisir.",
     newsDevice: "Sur cet appareil",
     newsDeviceHint: "Même sans app ouverte",
-    newsDeviceElsewhere: "Choisir dans Accounts",
+    newsDeviceNoWindow:
+      "Votre navigateur a bloqué la fenêtre d'Accounts. Autorisez-la, puis réessayez.",
     unsupported: "Pas dans ce navigateur",
     newsDeviceMissing: "Ce navigateur ne peut pas afficher de notifications.",
     newsDeviceMissingHelp:
@@ -328,6 +332,8 @@ export const studioWords = {
     newsEmail: "Par e-mail",
     newsEmailRefused:
       "Nous ne pouvons pas encore envoyer d'e-mails à votre adresse.",
+    newsEmailUnavailable:
+      "Aucun e-mail n'a pu être envoyé pour l'instant, donc ceci reste désactivé. Réessayez plus tard.",
     newsEmailUnverified: "Votre adresse doit d'abord être vérifiée.",
     "news.sorties": "Dates, fichiers et arrivées",
     "news.transfert": "Quand vos fichiers sont téléchargés",
@@ -499,7 +505,8 @@ export const studioWords = {
     newsSignIn: "設定するにはログインしてください。",
     newsDevice: "この端末",
     newsDeviceHint: "アプリを閉じていても表示します",
-    newsDeviceElsewhere: "Accounts で設定",
+    newsDeviceNoWindow:
+      "ブラウザーが Accounts のウィンドウをブロックしました。許可してから、もう一度お試しください。",
     unsupported: "このブラウザーでは使えません",
     newsDeviceMissing: "このブラウザーでは通知を表示できません。",
     newsDeviceMissingHelp:
@@ -508,6 +515,8 @@ export const studioWords = {
       "このサイトの通知は拒否されています。ブラウザーの設定で許可してください。",
     newsEmail: "メール",
     newsEmailRefused: "このアドレスにはまだメールを送信できません。",
+    newsEmailUnavailable:
+      "今はメールを送信できないため、オフのままです。しばらくしてからもう一度お試しください。",
     newsEmailUnverified: "先にアドレスの確認が必要です。",
     "news.sorties": "日程、ファイル、到着",
     "news.transfert": "ファイルがダウンロードされたとき",
