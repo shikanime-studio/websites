@@ -1319,6 +1319,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.noModel": "The assistant isn't set up yet.",
     "ask.toSetUp":
       "Download a model for this browser, or sign in to a provider.",
+    "ask.aboutAnswering": "Can answer when you ask for an edit in words.",
+    "ask.isOff": "Off in Modules",
+    "ask.allOff": "All that can answer is off. Switch one on in Modules.",
     "ask.toSignIn":
       "This browser has no assistant of its own. Sign in to a provider to use one.",
     "ask.toGet":
@@ -2841,6 +2844,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.noModel": "L'assistant n'est pas encore configuré.",
     "ask.toSetUp":
       "Téléchargez un modèle pour ce navigateur, ou connectez-vous à un fournisseur.",
+    "ask.aboutAnswering":
+      "Peut répondre quand vous demandez une retouche avec vos mots.",
+    "ask.isOff": "Désactivé dans Modules",
+    "ask.allOff":
+      "Tout ce qui peut répondre est désactivé. Activez-en un dans Modules.",
     "ask.toSignIn":
       "Ce navigateur n'a pas d'assistant. Connectez-vous à un fournisseur pour en utiliser un.",
     "ask.toGet":
@@ -4325,6 +4333,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.noModel": "アシスタントはまだ設定されていません。",
     "ask.toSetUp":
       "このブラウザー用のモデルをダウンロードするか、プロバイダーにログインしてください。",
+    "ask.aboutAnswering": "言葉で頼んだ編集に答えられます。",
+    "ask.isOff": "モジュールでオフになっています",
+    "ask.allOff":
+      "答えられるものがすべてオフです。モジュールで一つオンにしてください。",
     "ask.toSignIn":
       "このブラウザーにはアシスタントがありません。使うにはプロバイダーにログインしてください。",
     "ask.toGet":

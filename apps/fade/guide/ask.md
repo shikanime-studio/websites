@@ -123,6 +123,10 @@ to **Assistant**. The list under **Model** has the model of your browser, those
 of each provider that you are signed in at, and Codex and Claude. The one that
 you choose answers from then on.
 
+To be sure that one never answers, turn it off in
+[Modules](./modules.md#turn-modules-off), under the tag **Assistant**. When all
+of them are off, the field is gray.
+
 Fade gets the list from the provider, so a new model is there as soon as the
 provider has it. Models that can't move sliders are left out. The small ones
 cost the least. Choose a larger one if it misunderstands you.
