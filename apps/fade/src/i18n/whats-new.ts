@@ -31,6 +31,7 @@ import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
 import hand from "../../whats-new/images/hand.webp";
 import layers from "../../whats-new/images/layers.webp";
+import link from "../../whats-new/images/link.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import sortie from "../../whats-new/images/sortie.webp";
@@ -38,6 +39,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Send photos with a link, without leaving Fade",
+        text: "Choose photos and press Export, then A Transfert link. Write who gets it, or press Get a link and copy it. Your photos stay open. The first time, press Connect Transfert.",
+      },
+      fr: {
+        title: "Envoyez des photos avec un lien, sans quitter Fade",
+        text: "Choisissez des photos, puis appuyez sur Exporter et Un lien Transfert. Indiquez qui le reçoit, ou appuyez sur Obtenir un lien et copiez-le. Vos photos restent ouvertes. La première fois, appuyez sur Connecter Transfert.",
+      },
+      ja: {
+        title: "Fade を離れずに、写真をリンクで送る",
+        text: "写真を選び、書き出しから「Transfert のリンク」を押します。宛先を入力するか、「リンクを作る」を押してコピーしてください。写真は開いたままです。初回は「Transfert に接続」を押します。",
+      },
+    },
+    picture: {
+      src: link,
+      alt: {
+        en: "A window over a photo in Fade, with the address, the name and the message of a link",
+        fr: "Une fenêtre sur une photo dans Fade, avec l'adresse, le nom et le message d'un lien",
+        ja: "Fade の写真の上に開いた、リンクの宛先、名前、メッセージの入力画面",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {
@@ -897,31 +923,6 @@ export const changes: readonly Change[] = [
         en: "A photo in Export, with the format TIFF and Layers turned on",
         fr: "Une photo dans Exporter, avec le format TIFF et les calques activés",
         ja: "書き出し画面の写真。形式は TIFF で、レイヤーがオン",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-30",
-    words: {
-      en: {
-        title: "Send photos with a link",
-        text: "Choose photos and press Export, then A Transfert link. Transfert opens with the photos and their name in place, where you can add a message, a password or emails. Whoever gets the link needs no account.",
-      },
-      fr: {
-        title: "Envoyez des photos avec un lien",
-        text: "Choisissez des photos, puis appuyez sur Exporter et Un lien Transfert. Transfert s'ouvre avec les photos et leur nom en place, et vous y ajoutez un message, un mot de passe ou des e-mails. Qui reçoit le lien n'a pas besoin de compte.",
-      },
-      ja: {
-        title: "写真をリンクで送る",
-        text: "写真を選び、書き出しから「Transfert のリンク」を押してください。写真と名前が入った状態で Transfert が開き、メッセージ、パスワード、メールを設定できます。受け取る人にアカウントは不要です。",
-      },
-    },
-    picture: {
-      src: exporting,
-      alt: {
-        en: "The Export panel, with the places that photos can go to",
-        fr: "Le panneau Exporter, avec les endroits où les photos peuvent aller",
-        ja: "写真の書き出し先が並ぶ書き出しパネル",
       },
     },
   },

@@ -1093,6 +1093,8 @@ other app reaches projects.
 | `/boites`              | the window where someone lets Fade use Boites  |
 | `/rpc/sorties`         | someone's sorties, and sending photos to one  |
 | `/sorties`             | the window where someone lets Fade send to them |
+| `/rpc/transfert`       | making, emailing and ending a link of Transfert |
+| `/transfert`           | the window where someone lets Fade send with it |
 | `/api/devices`         | the room where the devices of a person meet    |
 | `/api/auth/*`          | Better Auth: signing in and out, and the session |
 
@@ -1162,13 +1164,18 @@ other app reaches projects.
   30 days. A pass that is out by then works for ten minutes at most.
 - **The permission is asked for in a window of its own.** The page with the open
   photos stays, as a browser may not give a folder back after a reload. The
-  window is the page `/boites`, or `/sorties`, which signs someone in first where
-  that is needed. Both are a `permissionFor`, in
+  window is the page `/boites`, `/sorties` or `/transfert`, which signs someone in
+  first where that is needed. Each is a `permissionFor`, in
   `packages/foundation/src/access/permission.ts`.
 - **Photos for a sortie go straight to Transfert.** Fade's server asks Sorties,
   which makes the link and hands back a key that only fills that one. The page
   puts the photos there itself, and nobody on the sortie hears of them before the
   last one arrived. The token for Sorties never leaves the server.
+- **A link is made in Fade, and not in Transfert.** Who exports should not have
+  to leave their photos for it. Fade's server asks Transfert for a link and for a
+  key that only fills that one, and the page puts the photos there. A link that
+  was begun and never finished is taken back when its window closes. What a link
+  says is set when it is made, so changing it after a failed try makes a new one.
 - **Fade no longer opens the drive that Transfert had.** A project from then
   keeps its photos and their edits, and says why the photos don't show. It is
   `isFormer`, in `src/lib/projects/projects.ts`, that tells.
