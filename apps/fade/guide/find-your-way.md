@@ -55,14 +55,15 @@ press the name **Fade** at the top, then **Guide**.
 | **Project** | the photos of a shoot, with the edits you made to them         |
 | **Step**    | a layer of edits, for the whole photo or a part of it          |
 | **Mask**    | which part of the photo a step changes                         |
-| **Version** | the photo as it was after a change. Fade keeps all of them     |
+| **Version** | the photo as it was after some edits. Fade keeps all of them   |
 | **Fork**    | a second line of versions, to try something else               |
 | **Drive**   | a place online for your photos, if you want one                |
 
 ## What if I make a mistake?
 
 Nothing you do in Fade can harm a photo. The file on your computer is never
-changed, and every change is a [version](./versions.md) that you can go back to.
+changed. Press `Ctrl`+`Z` to undo, or go back to an earlier
+[version](./versions.md).
 Double-click the name of a slider to set it back, or its number to type another.
 
 ## What's next

@@ -88,6 +88,8 @@ looks closer.
 | `Ctrl`+`K`                 | search                              |
 | `Alt`+`L`                  | the layout before; hold `Alt` to go on |
 | `Ctrl`+`A`                 | choose all photos                   |
+| `Ctrl`+`Z`                 | undo                                |
+| `Ctrl`+`Shift`+`Z`         | redo                                |
 | `Ctrl`+`Shift`+`C`         | copy the edits of the photo         |
 | `Ctrl`+`Shift`+`V`         | paste them on the chosen photos     |
 | `Escape`                   | go back to one photo                |

@@ -170,12 +170,18 @@ test("the version chosen in Export is the one that is exported", async ({
   page,
 }) => {
   const times = await generated(
-    "how far the light goes, twice",
+    "how far the light and the color go",
     fc.tuple(fc.integer({ min: 8, max: 14 }), fc.integer({ min: 8, max: 14 })),
   );
   const before = await colorsAt(page, name, middle);
+  // Each tool starts a version.
   for (const [i, presses] of times.entries()) {
-    await press(page, "Exposure", "ArrowRight", presses);
+    await press(
+      page,
+      i === 0 ? "Exposure" : "Saturation",
+      "ArrowRight",
+      presses,
+    );
     await expect(versions(page)).toHaveCount(i + 2);
   }
 

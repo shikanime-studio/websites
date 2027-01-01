@@ -6,6 +6,7 @@ import { getResult } from "effect/reactivity/AtomRegistry";
 import { PAGE_POLICY } from "../config";
 import { drawnGraph, graphUpTo } from "../edits/edit-graph";
 import { activeEditsAtom, PhotoNodeId, stackAtom } from "../edits/edits-atoms";
+import { shownVersionsAtom } from "../edits/versions-atoms";
 import { usesPeople } from "../people/people";
 import { knownPeopleAtom } from "../people/people-atoms";
 import { drawnWithAtom } from "../plugins/plugin-atoms";
@@ -29,14 +30,16 @@ const drawnUpToAtom = family((id: string) =>
   }).pipe(withEquality(Equal.equals)),
 );
 
-/** The same while a slider moves, which only changes the draft. */
-const versionsAtom = make((get) => get(activeEditsAtom)?.edits.versions ?? []);
+/** The same while a slider moves. What it rests at is a version here too. */
+const versionsAtom = make(
+  (get) => get(shownVersionsAtom)?.edits.versions ?? [],
+);
 
 const stacksAtom = make(
   (get) => new Map(get(versionsAtom).map(({ id, stack }) => [id, stack])),
 );
 
-/** What is drawn for a version, which never changes. */
+/** What is drawn for a version. Only one that is not finished changes. */
 const drawnVersionAtom = family((id: string) =>
   make((get) => {
     const graph = get(stacksAtom).get(id);

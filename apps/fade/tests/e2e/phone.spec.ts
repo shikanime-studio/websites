@@ -693,3 +693,22 @@ test("a version gets a name with two taps, in a list of what changed", async ({
   await expect(row.getByRole("list")).toHaveText("Add Radial 1");
   await expectFitForPhone(page);
 });
+
+test("has undo and redo at the top, which fingers have no keys for", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  const undo = button(page, "Undo");
+  const redo = button(page, "Redo");
+  await expect(undo).toBeDisabled();
+  const before = await undo.boundingBox();
+  await tab(page, "Color").tap();
+  await addStep(page, "Radial gradient");
+  await undo.tap();
+  await expect(redo).toBeEnabled();
+  await expect(undo).toBeDisabled();
+  await redo.tap();
+  await expect(redo).toBeDisabled();
+  expect(await undo.boundingBox()).toEqual(before);
+  await expectFitForPhone(page);
+});

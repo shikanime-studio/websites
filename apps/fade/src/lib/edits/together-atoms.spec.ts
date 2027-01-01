@@ -19,6 +19,7 @@ import { EditsStore } from "./edits-store";
 import {
   changeAll,
   lastSharedChangeAtom,
+  redoAll,
   settleEdits,
   sharedResultAtom,
   undoAll,
@@ -69,10 +70,37 @@ function open(
     });
   const undo = () =>
     Effect.runPromise(undoAll(registry).pipe(Effect.provide(store)));
-  return { registry, names, store, editsOf, exposureOf, adjust, undo };
+  const redo = () =>
+    Effect.runPromise(redoAll(registry).pipe(Effect.provide(store)));
+  return { registry, names, store, editsOf, exposureOf, adjust, undo, redo };
 }
 
 describe("editing together", () => {
+  it("does again on every photo what was undone", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.integer({ min: 2, max: 4 }),
+        fc.integer({ min: 1, max: 20 }),
+        async (count, value) => {
+          const { registry, names, exposureOf, adjust, undo, redo } =
+            open(count);
+          adjust(value / 10);
+          await undo();
+          await redo();
+          const all = { count, of: count };
+          expect(registry.get(sharedResultAtom)).toEqual({
+            kind: "redone",
+            ...all,
+          });
+          expect(names.map(exposureOf)).toEqual(names.map(() => value / 10));
+          // And back once more, as the same change.
+          await undo();
+          expect(names.map(exposureOf)).toEqual(names.map(() => undefined));
+        },
+      ),
+    );
+  });
+
   it("gives every photo one version, which one step undoes", async () => {
     const values = fc.array(fc.integer({ min: 1, max: 20 }), {
       minLength: 1,

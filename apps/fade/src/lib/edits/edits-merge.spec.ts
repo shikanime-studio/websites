@@ -15,7 +15,7 @@ import {
   showVersion,
   switchFork,
 } from "./edits";
-import { mergeEdits, sameHistory } from "./edits-merge";
+import { addEdits, mergeEdits, sameEdits, sameHistory } from "./edits-merge";
 import {
   exportedAt,
   isPinned,
@@ -263,5 +263,42 @@ describe("mergeEdits", () => {
     const theirs = commit(expose(createEdits(device("b")), 1), device("c"));
     const merged = merge(createEdits(device("a")), theirs);
     expect(merged).toEqual(theirs);
+  });
+});
+
+describe("addEdits", () => {
+  const nonzero = fc.integer({ min: 5, max: 9 });
+
+  it("leaves a draft as it is, unless there is something new", async () => {
+    await fc.assert(
+      fc.property(steps, nonzero, (list, value) => {
+        const here = device("a");
+        const saved = list.reduce(
+          (edits, action) => commit(perform(edits, action, here), here),
+          createEdits(here),
+        );
+        const mine = expose(saved, value);
+        expect(addEdits(mine, saved, here)).toBe(mine);
+        expect(sameHistory(mine, saved)).toBe(true);
+        expect(sameEdits(mine, saved)).toBe(saved.shown !== undefined);
+
+        // A version of elsewhere comes in, and the draft is not lost to it.
+        const theirs = commit(expose(saved, value + 9), device("b", 99));
+        const all = addEdits(mine, theirs, here);
+        const stacks = all.versions.map(({ stack }) => stack);
+        expect(stacks).toContainEqual(mine.draft);
+        expect(stacks).toContainEqual(theirs.draft);
+      }),
+    );
+  });
+
+  it("takes a draft over where nothing was done yet", async () => {
+    await fc.assert(
+      fc.property(nonzero, (value) => {
+        const theirs = expose(createEdits(device("b")), value);
+        const all = addEdits(createEdits(device("a")), theirs, device("a", 9));
+        expect(all.draft).toEqual(theirs.draft);
+      }),
+    );
   });
 });

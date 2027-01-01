@@ -6,11 +6,34 @@ label: Go back to a version
 
 # Go back to a version
 
-Every edit becomes a version once you rest for half a second. Versions are never
-overwritten, so you can always go back, or try something else beside what you
-have.
+Fade keeps every edit as you go. It gathers what you do with one tool in a
+version, so you can always go back, or try something else beside what you have.
+Versions are never overwritten.
 
 ![Three versions of a photo, of which one is pinned.](./images/versions.webp)
+
+## Undo the last thing you did
+
+Press `Ctrl`+`Z`, or `⌘`+`Z` on a Mac. Each press takes back one move, also those
+inside a version. `Ctrl`+`Shift`+`Z` does it again. The two arrows over the photo
+do the same, and are the way to do it on a phone.
+
+With several photos chosen, this is for the last change to all of them.
+
+## When a new version starts
+
+The version on top of the list is the one you are working on. It's finished, and
+the next edit starts another one, when you:
+
+- go on to another tool, such as from **Light** to **Color**, or to another step
+- leave your edits alone for three minutes
+- paste edits, export the photo, or ask the assistant for something
+- name the version, pin it, or write a note on it
+- open another version or photo, or close Fade
+
+With several photos chosen, each one gets a version whenever you rest.
+
+Undoing makes no version either, until you go on from there.
 
 ## See an earlier version
 

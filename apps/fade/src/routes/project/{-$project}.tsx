@@ -20,6 +20,7 @@ import { PanelArea } from "../../components/workspace/PanelArea";
 import { ToolBar } from "../../components/workspace/ToolBar";
 import { ToolSheet } from "../../components/workspace/ToolSheet";
 import { useCopyKeys } from "../../hooks/edits/useCopyKeys";
+import { useUndoKeys } from "../../hooks/edits/useUndoKeys";
 import { useFilterInAddress } from "../../hooks/library/useFilterInAddress";
 import { useChoiceKeys } from "../../hooks/photos/useChoiceKeys";
 import { useGallery } from "../../hooks/photos/useGallery";
@@ -105,6 +106,7 @@ function useWhereOneIs() {
 function GalleryContainer() {
   useWayKeys();
   useCopyKeys();
+  useUndoKeys();
   useChoiceKeys();
   useRatingKeys();
   const isPhone = useIsPhone();

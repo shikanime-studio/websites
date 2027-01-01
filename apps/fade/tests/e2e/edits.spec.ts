@@ -203,3 +203,44 @@ test("a version is as high as its picture, however late its styles come", async 
     )
     .toBeGreaterThanOrEqual(0);
 });
+
+test("keeps one version for one tool, and undoes each move by keyboard", async ({
+  page,
+}) => {
+  await openFolder(page, photos);
+  const exposure = await press(page, "Exposure", "ArrowRight", 2);
+  const top = versions(page).first();
+  await expect(top).toContainText("Exposure 0.10");
+  await press(page, "Exposure", "ArrowRight", 2);
+  await expect(top).toContainText("Exposure 0.20");
+  await expect(versions(page)).toHaveCount(2);
+
+  // Another tool starts another one.
+  const saturation = await press(page, "Saturation", "ArrowRight", 3);
+  await expect(versions(page)).toHaveCount(3);
+  await expect(top).toContainText("Saturation");
+
+  // Each rest is a step back, past what is a version already.
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(saturation).toHaveAttribute("aria-valuenow", "0");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(exposure).toHaveAttribute("aria-valuenow", "0.1");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(exposure).toHaveAttribute("aria-valuenow", "0");
+  const undo = page.getByRole("button", { name: "Undo", exact: true });
+  await expect(undo).toBeDisabled();
+
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect(exposure).toHaveAttribute("aria-valuenow", "0.1");
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect(exposure).toHaveAttribute("aria-valuenow", "0.2");
+
+  // It still goes back after a reload, and nothing is lost on the way.
+  await page.reload();
+  await expect(exposure).toHaveAttribute("aria-valuenow", "0.2");
+  await undo.click();
+  await expect(exposure).not.toHaveAttribute("aria-valuenow", "0.2");
+  await expect(
+    page.getByRole("button", { name: "Exposure 0.20", exact: true }),
+  ).toBeVisible();
+});

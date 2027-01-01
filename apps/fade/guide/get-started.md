@@ -37,8 +37,8 @@ with all your photos.
 
 ![The sliders of Light, with the exposure raised.](./images/light.webp)
 
-The photo changes while you drag. When you stop, Fade saves the edit as a
-version. To undo it, choose an earlier one in **Versions**.
+The photo changes while you drag, and Fade saves it when you stop. To undo it,
+press `Ctrl`+`Z`, or the arrow over the photo.
 
 When you don't know what a tool is for, press the **?** beside its name.
 

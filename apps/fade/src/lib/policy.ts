@@ -6,8 +6,10 @@ import { Config, Schema, SchemaGetter } from "effect";
 
 /** How long something rests before Fade goes on, so that it isn't done twice. */
 const restPolicy = Config.all({
-  /** A drag of a slider is one version: it is recorded once it rests. */
+  /** Edits are kept once they rest, and that is one step to undo. */
   edits: Settings.span("VITE_EDITS_REST", "500 millis"),
+  /** Edits become a version when nothing was changed for this long. */
+  version: Settings.span("VITE_VERSION_REST", "3 minutes"),
   /** Drawing takes seconds of the graphics card, so not while someone edits. */
   sidecars: Settings.span("VITE_SIDECARS_REST", "5 seconds"),
   /** Whoever is typing pauses this long now and then. */

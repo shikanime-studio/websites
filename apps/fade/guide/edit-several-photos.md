@@ -40,7 +40,8 @@ While several photos are chosen, each edit goes to all of them:
 
 The crop, healed spots, shaping and versions stay with their own photo.
 
-To undo the last change on all of them at once, press the arrow in the bar. Over
+To undo the last change on all of them at once, press the arrow in the bar, or
+`Ctrl`+`Z`. Over
 all photos it is behind the three dots. A photo that you edited since is left as
 it is. Each photo also has the change as a version of its own, so you can go
 back on one of them later.

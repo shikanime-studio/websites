@@ -515,14 +515,38 @@ function append(
   };
 }
 
-const isSaved = (edits: PhotoEdits): boolean =>
+/** Whether the draft is the version that is shown, and no later. */
+export const isSaved = (edits: PhotoEdits): boolean =>
   same(shownVersion(edits).stack, edits.draft);
+
+/** The same edits, without what is no version yet. */
+export const withoutDraft = (edits: PhotoEdits): PhotoEdits =>
+  isSaved(edits) ? edits : { ...edits, draft: shownVersion(edits).stack };
 
 /** Turn the draft into a version; the same value back when nothing changed. */
 export function commit(edits: PhotoEdits, stamp: Stamp): PhotoEdits {
   const { stack } = shownVersion(edits);
   if (same(stack, edits.draft)) return edits;
   return append(edits, edits.draft, describeChange(stack, edits.draft), stamp);
+}
+
+/**
+ * Starts the fork of a draft that is of an older version, which is only on a
+ * line of its own once it is a version otherwise.
+ */
+export const onOwnLine = (edits: PhotoEdits, stamp: Stamp): PhotoEdits =>
+  edits.shown === undefined || isSaved(edits)
+    ? edits
+    : { ...withFork(edits, edits.shown, stamp), draft: edits.draft };
+
+/** Turn the draft into a version whose id is known already. */
+export function commitAs(
+  edits: PhotoEdits,
+  id: string,
+  stamp: Stamp,
+): PhotoEdits {
+  // On its own line, only the version needs an id.
+  return commit(onOwnLine(edits, stamp), { ...stamp, id: () => id });
 }
 
 /** Go on from another stack, as a version of its own. What was there is kept. */

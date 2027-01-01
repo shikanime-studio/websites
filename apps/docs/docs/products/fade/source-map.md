@@ -16,6 +16,9 @@ All paths are in
 | Path                       | What it holds                                       |
 | -------------------------- | --------------------------------------------------- |
 | `src/lib/edits/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
+| `src/lib/edits/subjects.ts` | what a command works on, as another thing starts a version. Pure |
+| `src/lib/edits/trail.ts` | where undo and redo go. Pure |
+| `src/lib/edits/trail-atoms.ts` | undo and redo on the photo on screen |
 | `src/lib/edits/marks.ts`         | pins, titles, notes and exports on versions, and merging them. Pure |
 | `src/lib/edits/exports.ts` | which version was exported, and whether it changed since. Pure |
 | `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
@@ -35,7 +38,7 @@ All paths are in
 | `src/lib/edits/sidecar-atoms.ts` | drawing those TIFFs as one edits, and reading them  |
 | `src/lib/photos/change-file.ts`  | changing a few bytes of a file, and checking it     |
 | `src/lib/photos/write-access.ts` | asking whether Fade may write in a folder           |
-| `src/lib/edits/edit-session.ts`  | recording a version, and saving it on the way out   |
+| `src/lib/edits/edit-session.ts`  | saving the draft, and making a version of it in time |
 | `src/lib/edits/together.ts`      | which commands suit other photos, and running them there. Pure |
 | `src/lib/edits/together-atoms.ts` | changing the chosen photos, and undoing that as one |
 | `src/lib/photos/chosen-atoms.ts`  | choosing several photos                             |

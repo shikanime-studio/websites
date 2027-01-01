@@ -142,6 +142,23 @@ named line of versions. Versions are never rewritten:
 
 So nothing that was saved can be lost by going back.
 
+What is edited now is the **draft**. It is saved each time it rests
+(`VITE_EDITS_REST`), and becomes a version when a command is for another tool or
+step (`subjects.ts`), when nothing changed for some minutes
+(`VITE_VERSION_REST`), and before anything that needs a version: another one that
+is shown, a mark, a paste, an export, an ask, or leaving the photo. The list shows
+the draft as the version that it will be, under the id that it gets
+(`draftIdAtom`). A draft of an older version has its fork as soon as it rests.
+
+The draft is also in the TIFF beside a photo and in the one in Boites, so that
+nothing is lost with a device. Others leave it alone until it is a version, as
+each would make one of its own of it.
+
+**Undo** goes along a trail of where the edits rested (`trail.ts`). It changes the
+draft and what is shown, and never a version. It starts with the versions that
+led to the draft, so it also works after a reload. What is undone and then edited
+over is gone unless it was a version.
+
 Pins and notes are **marks** beside the versions, each with the id of its
 version and the time it was made. The latest mark of a version counts, on every
 device. Unpinning and emptying a note leave a mark too, so that a device which
@@ -163,7 +180,8 @@ before that, so each photo knows them by the same one. One that the photo on
 screen had from before is added to the others first. A command that a photo
 refuses, such as one for a step that it lacks, is passed over. What each photo
 went from and to is kept until the page closes, and undoing shows the version
-from before.
+from before. Each rest is a version in those photos, so that one step undoes it
+in all of them.
 
 ```mermaid
 flowchart LR
@@ -428,7 +446,7 @@ sequenceDiagram
   A->>W: draw these overlays
   W-->>S: frame and scopes
   Note over A: at rest for 500 ms
-  A->>D: record a version
+  A->>D: save the draft
 ```
 
 - One frame is drawn at a time. When edits come faster than that, only the

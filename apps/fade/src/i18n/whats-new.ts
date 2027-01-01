@@ -51,10 +51,36 @@ import smallPictures from "../../whats-new/images/small-pictures.webp";
 import sortie from "../../whats-new/images/sortie.webp";
 import stepLayouts from "../../whats-new/images/step-layouts.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
+import undo from "../../whats-new/images/undo.webp";
 import versionChanges from "../../whats-new/images/version-changes.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Undo and redo, and fewer versions",
+        text: "Press Ctrl+Z, or Cmd+Z on a Mac, to take back your last move, and add Shift to do it again. The two arrows over the photo do the same on a phone. Versions now gather all you do with one tool, so the list is shorter.",
+      },
+      fr: {
+        title: "Annuler, rétablir, et moins de versions",
+        text: "Appuyez sur Ctrl+Z, ou Cmd+Z sur Mac, pour annuler votre dernier geste, et ajoutez Maj pour le rétablir. Sur un téléphone, les deux flèches au-dessus de la photo font de même. Une version réunit maintenant tout ce que vous faites avec un même outil : la liste est plus courte.",
+      },
+      ja: {
+        title: "元に戻す・やり直す、そしてバージョンをすっきりと",
+        text: "Ctrl+Z（Mac では Cmd+Z）で直前の操作を元に戻し、Shift を加えるとやり直せます。スマートフォンでは、写真の上にある 2 つの矢印を使います。1 つのツールでの操作は 1 つのバージョンにまとまるので、一覧が短くなりました。",
+      },
+    },
+    picture: {
+      src: undo,
+      alt: {
+        en: "Arrows to undo and redo over an open photo, and three versions on the left, one for each tool",
+        fr: "Les flèches pour annuler et rétablir au-dessus d'une photo ouverte, et trois versions à gauche, une par outil",
+        ja: "開いた写真の上に「元に戻す」と「やり直す」の矢印。左側にはツールごとのバージョンが 3 つ",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

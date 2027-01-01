@@ -1,6 +1,8 @@
 import type { PhotoEdits, Stamp, Version } from "./edits";
-import { commit, currentFork, open } from "./edits";
+import { Equal } from "effect";
+import { commit, currentFork, isSaved, open, withoutDraft } from "./edits";
 import { hasMarks, mergeMarks, sameMarks } from "./marks";
+import { newestOf } from "./written-edits";
 
 /**
  * Puts together what was done to one photo in two places, such as this device
@@ -140,6 +142,33 @@ export function mergeEdits(
   return shown === undefined ? merged : { ...merged, shown, draft };
 }
 
+/** A draft is theirs to make a version of, unless there is nothing here. */
+function addToNothing(mine: PhotoEdits, theirs: PhotoEdits, stamp: Stamp) {
+  if (!isSaved(theirs)) return newestOf(theirs);
+  const all = mergeEdits(mine, theirs, stamp);
+  return sameHistory(all, mine) ? mine : all;
+}
+
+/**
+ * My edits, with what is new in theirs. Where nothing is, mine are as they were,
+ * and what is no version yet stays so.
+ */
+export function addEdits(
+  mine: PhotoEdits,
+  theirs: PhotoEdits,
+  stamp: Stamp,
+): PhotoEdits {
+  if (sameHistory(mine, theirs)) return mine;
+  if (isUntouched(mine) && isSaved(mine))
+    return addToNothing(mine, theirs, stamp);
+  const versions = withoutDraft(mine);
+  const all = mergeEdits(versions, withoutDraft(theirs), stamp);
+  if (sameHistory(all, versions)) return mine;
+  return versions === mine
+    ? all
+    : mergeEdits(mine, withoutDraft(theirs), stamp);
+}
+
 /** Whether both hold the same but for which version is on screen. */
 export function sameHistory(a: PhotoEdits, b: PhotoEdits): boolean {
   const heads = new Map(b.forks.map((fork) => [fork.id, fork]));
@@ -155,3 +184,7 @@ export function sameHistory(a: PhotoEdits, b: PhotoEdits): boolean {
     sameMarks(a, b)
   );
 }
+
+/** Whether both also go on from it in the same way, version or not. */
+export const sameEdits = (a: PhotoEdits, b: PhotoEdits): boolean =>
+  sameHistory(a, b) && Equal.equals(newestOf(a).draft, newestOf(b).draft);

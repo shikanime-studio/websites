@@ -33,6 +33,8 @@ export const OwnKeys = {
   search: "Mod+K",
   nextLayout: "Alt+L",
   chooseAll: "Mod+A",
+  undo: "Mod+Z",
+  redo: "Mod+Shift+Z",
   copyEdits: "Mod+Shift+C",
   pasteEdits: "Mod+Shift+V",
 } as const satisfies Readonly<Record<string, HotkeyChord>>;
@@ -83,6 +85,8 @@ export const ShortcutNames: Readonly<Record<ShortcutId, MessageKey>> = {
   search: "shortcut.search",
   nextLayout: "shortcut.nextLayout",
   chooseAll: "chosen.all",
+  undo: "undo",
+  redo: "redo",
   copyEdits: "copy",
   pasteEdits: "copy.pasteEdits",
 };
@@ -119,6 +123,8 @@ const kinds: Readonly<Record<ShortcutId, ShortcutKind>> = {
   chooseAll: "rate",
   toggleMask: "edit",
   renameStep: "edit",
+  undo: "edit",
+  redo: "edit",
   copyEdits: "edit",
   pasteEdits: "edit",
 };
