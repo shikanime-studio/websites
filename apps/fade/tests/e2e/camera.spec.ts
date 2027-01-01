@@ -18,6 +18,8 @@ import {
   fixture,
   newProject,
   openFolder,
+  press,
+  slider,
   sourceItem,
 } from "../testings/folder";
 
@@ -174,11 +176,23 @@ test("several cameras shoot at once, and no photo is mixed up", async ({
   await expectShown(page, `${other.name}.JPG`);
   await expect(listedPhotos(page)).toHaveCount(3);
 
+  // Each goes on with the edits of its own photos, not with those of the other.
+  await press(page, "Exposure", "ArrowRight", 5);
+  const exposure = slider(page, "Exposure");
+  const edited = (await exposure.getAttribute("aria-valuenow")) ?? "";
+  const copyOf = (of: string) => listedPhoto(page, `${of} (2).JPG`).first();
+  first.press("DSCF0011.JPG", addExif(bytes, one.tiff));
+  await expect(copyOf(one.name)).toHaveAttribute("aria-current", "true");
+  await expect(exposure).not.toHaveAttribute("aria-valuenow", edited);
+  second.press("DSCF0011.JPG", addExif(bytes, other.tiff));
+  await expect(copyOf(other.name)).toHaveAttribute("aria-current", "true");
+  await expect(exposure).toHaveAttribute("aria-valuenow", edited);
+
   // A RAW that is counted as another file goes with its JPEG.
   second.press("DSCF0000.ARW", other.tiff);
   first.press("DSCF0000.JPG", bytes);
   await expect(listedPhoto(page, "DSCF0000.JPG").first()).toBeVisible();
-  await expect(listedPhotos(page)).toHaveCount(4);
+  await expect(listedPhotos(page)).toHaveCount(6);
 });
 
 test("without a sign-in it is greyed, and says why", async ({ page }) => {
