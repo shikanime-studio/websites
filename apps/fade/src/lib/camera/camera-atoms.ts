@@ -3,7 +3,6 @@ import type { EditsStore } from "../edits/edits-store";
 import type { Failure } from "../failures";
 import type { Arrival } from "./camera";
 import { Companion as Page } from "@shikanime-studio/companion";
-import { localKeyAtom } from "@shikanime-studio/foundation/assistant/local-key";
 import { Effect, Queue, Ref, Schedule, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
@@ -11,6 +10,7 @@ import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
 import { useCompanionAtom } from "../ask/accounts";
 import { companionAtom } from "../ask/companion";
 import { PAGE_POLICY } from "../config";
+import { programKeyAtom } from "../program-key";
 import { openedProjectAtom, projectRuntime } from "../projects/project-atoms";
 import { selectedNameAtom } from "../ui-atoms";
 import { addCopy, copyOf, isFollowing, shownName } from "./arrival";
@@ -99,7 +99,7 @@ const listen = Effect.fnUntraced(function* (
 });
 
 const heardAtom = projectRuntime.atom((get) => {
-  const secret = get(localKeyAtom);
+  const secret = get(programKeyAtom);
   if (secret === null) return Stream.empty;
   return Stream.callback<Camera, never, EditsStore>((queue) =>
     listen(secret, get.registry, (camera) => Queue.offer(queue, camera)),

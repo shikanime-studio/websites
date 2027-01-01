@@ -3,6 +3,7 @@ import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
 import {
   comeBack,
   invitation,
@@ -12,6 +13,7 @@ import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
 import { buildArw } from "@shikanime-studio/images/testings/arw";
+import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
 import { assistantAddress } from "@shikanime-studio/sdk/assistants";
 import { answer, ask, bar } from "../testings/ask";
 import { giveModel, takeModel } from "../testings/browser-model";
@@ -74,15 +76,16 @@ test("the invitation to install the app", async ({ page }) => {
 });
 
 test("the address of an app for an assistant", async ({ page }) => {
+  const assistant = await startAssistant("fade");
   await page.setViewportSize(Wide);
-  await page.goto("/settings?section=assistant");
-  await page.waitForLoadState("networkidle");
+  await connectAssistant(page, assistant, { may: "Look and edit" });
   await expect(button(page, "Copy address")).toBeVisible();
   // This runs on a development server. People get the address of the real app.
   await page.getByText(/^http:.*\/mcp$/).evaluate((address, real) => {
     address.textContent = real;
   }, assistantAddress("https://fade.shikanime.studio"));
   await shoot(News, page, "assistant");
+  assistant.stop();
 });
 
 test("the theme and the language, behind the settings", async ({ page }) => {

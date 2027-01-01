@@ -63,7 +63,9 @@ test("connecting another app is found under Assistant, and leads back there", as
   await list.getByRole("link", { name: "Assistant" }).click();
   const way = page.getByRole("link", { name: "Connect Claude or another app" });
   await way.click();
-  await expect(page.getByLabel("Code from the assistant")).toBeVisible();
+  await expect(
+    page.getByText("Address for your assistant", { exact: true }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Assistant", exact: true }).click();
   await expect(way).toBeVisible();
 });

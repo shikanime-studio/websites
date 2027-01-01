@@ -19,6 +19,24 @@ export const everywhere: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Sign in once for the assistant on your computer",
+        text: "With our program on your computer, there is no code to type any more. Ask your assistant about one of the apps, press Allow on the page that opens, and it works in every app. If an app is only open on your phone, your assistant reaches it there.",
+      },
+      fr: {
+        title:
+          "Connectez-vous une seule fois pour l'assistant de votre ordinateur",
+        text: "Avec notre programme sur votre ordinateur, il n'y a plus de code à saisir. Parlez d'une app à votre assistant, appuyez sur Autoriser dans la page qui s'ouvre, et il fonctionne dans toutes les apps. Si une app n'est ouverte que sur votre téléphone, il la trouve là.",
+      },
+      ja: {
+        title: "パソコンのアシスタントは一度のログインで",
+        text: "パソコンのプログラムを使うとき、コードの入力は不要になりました。アシスタントにアプリのことを聞き、開いたページで「許可する」を押すと、すべてのアプリで使えます。スマートフォンでだけ開いているアプリにもつながります。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Use the apps from Claude, ChatGPT and others",
         text: "Each app has an address for your assistant now, so there is nothing to install. Press Copy address in Settings, under Assistant, add it in Claude or ChatGPT, and sign in. Keep the app open: the assistant works through it, and in Fade it sees your photos as previews.",
       },

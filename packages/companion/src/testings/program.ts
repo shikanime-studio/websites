@@ -1,11 +1,12 @@
 import type { AssistantId } from "../messages";
 import type { ComputerOptions } from "./computer";
 import { execFileSync, spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { join } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { keepSignIn } from "@shikanime-studio/mcp/testings/kept";
 import { makeComputer } from "./computer";
 
 /** The program itself, for the browser tests. */
@@ -25,9 +26,11 @@ export interface ProgramOptions extends ComputerOptions {
 /** Starts it on a computer with these assistants, which are stand-ins. */
 export async function startProgram(
   installed: ReadonlyArray<AssistantId>,
-  { secret = randomUUID(), ...options }: ProgramOptions = {},
+  { secret = randomBytes(32).toString("hex"), ...options }: ProgramOptions = {},
 ): Promise<Program> {
   execFileSync("pnpm", ["run", "build"], { cwd: folder });
+  const computer = makeComputer(installed, options);
+  keepSignIn(computer.XDG_CONFIG_HOME, secret);
   const program = spawn(
     process.execPath,
     [join(folder, "dist/studio-companion.js")],
@@ -35,9 +38,9 @@ export async function startProgram(
       stdio: ["ignore", "pipe", "inherit"],
       env: {
         ...process.env,
-        ...makeComputer(installed, options),
+        ...computer,
         STUDIO_DEVELOPMENT: "true",
-        STUDIO_LOCAL_KEY: secret,
+        STUDIO_OPENS_BROWSER: "false",
       },
     },
   );

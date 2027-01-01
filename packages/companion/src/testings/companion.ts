@@ -35,7 +35,11 @@ export const withCompanion = <A, E>(
     const turn = yield* Semaphore.make(1);
     yield* Effect.forkScoped(
       run((socket) =>
-        attach(socket, { secret, greeting, adapters, camera, turn }),
+        attach(socket, {
+          secret: Effect.succeed(secret),
+          refused: () => Effect.void,
+          ...{ greeting, adapters, camera, turn },
+        }),
       ),
     );
     if (!("port" in address)) throw new Error("Not a port");

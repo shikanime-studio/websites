@@ -3,11 +3,12 @@ import type {
   ProgramOptions,
 } from "@shikanime-studio/companion/testings/program";
 import type { Server } from "node:net";
-import { randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:net";
 import { test as base } from "@playwright/test";
 import { startProgram } from "@shikanime-studio/companion/testings/program";
+import { shareKey } from "@shikanime-studio/config/connected-assistant";
 
 /** The program on the person's computer, for tests that start and stop it. */
 export interface Companion {
@@ -40,10 +41,8 @@ export const test = base.extend<{ companion: Companion }>({
   companion: [
     async ({ context }, use) => {
       const turn = await takeTurn();
-      const secret = randomUUID();
-      await context.addInitScript((key) => {
-        localStorage.setItem("studio-local-key", JSON.stringify(key));
-      }, secret);
+      const secret = randomBytes(32).toString("hex");
+      await shareKey(context, { key: secret });
       let program: Program | undefined;
       const stop = async () => {
         await program?.stop();

@@ -6,14 +6,17 @@ import {
   NodeSocketServer,
   NodeStdio,
 } from "@effect/platform-node";
+import { siteOf } from "@shikanime-studio/sdk/site";
 import { Config, Effect, Layer, Logger, Option } from "effect";
 import { McpServer } from "effect/ai";
 import manifest from "../bundle/manifest.json";
 import { appAt, sitesOf } from "./apps";
 import { Bridge } from "./bridge";
-import { loadCode } from "./code-file";
+import { howToConnect } from "./connecting";
 import { bridgePolicy } from "./lib/policy";
+import { LocalKey } from "./local-key";
 import { BridgePorts } from "./messages";
+import { askOnline } from "./online";
 import { instructions, protocols, registrations } from "./server";
 
 /** What an assistant app starts: MCP on stdio, and the apps over WebSockets. */
@@ -65,11 +68,11 @@ const acceptPages = (options: ListenOptions) =>
     }),
   );
 
-const program = Layer.unwrap(
+/** What goes on between the assistant and the apps, once it is known who. */
+const serve = ({ siteOfApp, ...policy }: BridgePolicy & ListenOptions) =>
   Effect.gen(function* () {
-    const code = yield* loadCode;
-    const { message, ...patience } = yield* bridgePolicy;
-    const siteOfApp = sitesOf(yield* isDevelopment);
+    const key = yield* LocalKey;
+    const bridges = yield* Bridge;
     return McpServer.layerStdio({
       name: manifest.name,
       version: manifest.version,
@@ -77,10 +80,29 @@ const program = Layer.unwrap(
       websiteUrl: manifest.homepage,
       instructions,
       protocols,
-      registrations: registrations({ code, siteOfApp }),
-    }).pipe(
-      Layer.merge(acceptPages({ siteOfApp, message })),
-      Layer.provide(Bridge.layer({ code, ...patience })),
+      registrations: registrations(howToConnect(siteOfApp, key, bridges)),
+    }).pipe(Layer.merge(acceptPages({ siteOfApp, ...policy })));
+  });
+
+/** The open tabs, on this computer first and online otherwise. */
+const bridgeOf = ({ siteOfApp, ...policy }: BridgePolicy & ListenOptions) =>
+  Layer.unwrap(
+    Effect.gen(function* () {
+      const { kept, token } = yield* LocalKey;
+      const ask = askOnline({ ...policy, siteOfApp, token });
+      return Bridge.layer({ ...policy, key: kept, elsewhere: ask });
+    }),
+  );
+
+const program = Layer.unwrap(
+  Effect.gen(function* () {
+    const policy = yield* bridgePolicy;
+    const isLocal = yield* isDevelopment;
+    const siteOfApp = sitesOf(isLocal);
+    const accountsSite = siteOf("accounts", undefined, isLocal);
+    return Layer.unwrap(serve({ ...policy, siteOfApp })).pipe(
+      Layer.provide(bridgeOf({ ...policy, siteOfApp })),
+      Layer.provide(LocalKey.layer({ ...policy, accountsSite })),
     );
   }),
 ).pipe(

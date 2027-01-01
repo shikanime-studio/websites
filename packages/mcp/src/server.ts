@@ -1,4 +1,4 @@
-import type { SiteOfApp, ToolApp } from "./apps";
+import type { ToolApp } from "./apps";
 import type { AppBridge } from "./bridge";
 import type { Answer, ToldTool } from "./messages";
 import {
@@ -18,7 +18,6 @@ import { appNames, apps } from "./apps";
 import { Bridge } from "./bridge";
 import { inputSchemaOf } from "./input-schema";
 import { nameOf } from "./names";
-import { showCode } from "./pairing";
 
 /** The tools as an MCP server, whatever carries it. */
 
@@ -43,14 +42,18 @@ export const instructionsOf = (app: ToolApp) =>
     apps[app].instructions,
   ].join("\n\n");
 
-/** What the program knows when it starts. */
-export interface Setting {
-  readonly code: string;
-  readonly siteOfApp: SiteOfApp;
-}
+/**
+ * Marks an answer that only says that no tab is there, for a program of ours
+ * that asked online and knows better what the user has to do.
+ */
+export const AwayMark = "shikanime.studio/away";
 
-const howToConnect = (app: ToolApp, { code, siteOfApp }: Setting) =>
-  `${apps[app].title} is not connected. Ask the user to open ${siteOfApp(app)}${apps[app].settings}?section=assistant in a browser on this computer, and to enter this code there: ${showCode(code)}. The page has to stay open. Then try again.`;
+const away = (text: string) =>
+  new McpSchema.CallToolResult({
+    _meta: { [AwayMark]: true },
+    isError: true,
+    content: [{ type: "text", text }],
+  });
 
 const failed = (text: string) =>
   new McpSchema.CallToolResult({
@@ -112,7 +115,7 @@ const describe = Effect.fnUntraced(function* (
 export interface Answering extends Pick<AppBridge, "ask"> {
   readonly app: ToolApp;
   /** How the user connects it, for an assistant to tell them. */
-  readonly whenAway: string;
+  readonly whenAway: Effect.Effect<string>;
   /** What the assistant is called. Without it, it says so itself. */
   readonly by?: string;
 }
@@ -132,7 +135,7 @@ const handleBy = (
       return answered(yield* ask({ tool: name, input, by }));
     },
     Effect.catchTags({
-      PageAway: () => Effect.succeed(failed(whenAway)),
+      PageAway: () => Effect.map(whenAway, away),
       PageFailed: ({ message }) => Effect.succeed(failed(message)),
       SchemaError: ({ message }) => Effect.succeed(failed(message)),
     }),
@@ -212,13 +215,16 @@ const offerTold = Effect.fnUntraced(function* (
 });
 
 /** The tools of every app, for the program that speaks for all of them. */
-export const registrations = (setting: Setting) =>
+export const registrations = (
+  /** How the user connects an app, once somebody asks for it. */
+  howToConnect: (app: ToolApp) => Effect.Effect<string>,
+) =>
   Layer.effectDiscard(
     Effect.gen(function* () {
       const bridges = yield* Bridge;
       for (const app of appNames) {
         const { ask, told } = bridges[app];
-        const whenAway = howToConnect(app, setting);
+        const whenAway = howToConnect(app);
         yield* offerKnown({ app, ask, whenAway });
         yield* offerTold({ app, ask, whenAway }, told);
       }

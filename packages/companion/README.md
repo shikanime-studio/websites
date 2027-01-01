@@ -27,7 +27,8 @@ pnpm --filter @shikanime-studio/companion build
 node packages/companion/dist/studio-companion.js
 ```
 
-Leave it open, and press **Connect** in Fade, under **Ask**.
+The first time, a page opens to sign in with a studio account. Leave the program
+open, and press **Connect** in Fade, under **Ask**.
 
 The assistants have to be installed. What makes each speak ACP is fetched from
 npm the first time, in the version that `src/lib/policy.ts` names.
@@ -77,8 +78,10 @@ It was tried with gPhoto2's own virtual camera, and not yet with a real one.
 - The program listens on `127.0.0.1` only. That can't be changed.
 - It takes connections from the address of Fade only. A browser always says
   which site a connection comes from.
-- Both sides prove that they know a secret, and neither sends it. Until Accounts
-  gives it to them, the program reads it from `STUDIO_LOCAL_KEY`.
+- Both sides prove that they know a key, and neither sends it. Accounts gives it
+  to both once the person signs in, which the program asks for when it starts. It
+  is [the same sign-in](../mcp/README.md#what-the-sign-in-gives) as for `mcp`. A
+  page of another account is refused, and the program then asks for a new one.
 
 One connection stays open to know what is there. Each conversation has one of
 its own, and its assistant ends with it.
@@ -92,6 +95,8 @@ With variables, when the program starts:
 | `STUDIO_COMPANION_PORT`  | where it listens                          | 47831                              |
 | `STUDIO_GREETING_TIME`   | for a tab to prove that it knows the key  | 10 seconds                         |
 | `STUDIO_LARGEST_MESSAGE` | the bytes of the largest message of a tab | 32 MiB                             |
+| `STUDIO_SIGN_IN_TIME`    | for the person to sign in                 | 10 minutes                         |
+| `STUDIO_OPENS_BROWSER`   | whether the page for it opens by itself   | true                               |
 | `STUDIO_CODEX_ADAPTER`   | what speaks ACP for Codex, from npm       | the version in `src/lib/policy.ts` |
 | `STUDIO_CLAUDE_ADAPTER`  | the same for Claude                       | the version in `src/lib/policy.ts` |
 

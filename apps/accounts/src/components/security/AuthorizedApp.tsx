@@ -6,6 +6,7 @@ import { useAtomRefresh, useAtomSet } from "@effect/atom-react";
 import { nothingOwn } from "@shikanime-studio/foundation/failure";
 import { useChange } from "@shikanime-studio/foundation/use-change";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
+import { programsClient } from "@shikanime-studio/sdk/assistants";
 import { useDay } from "../../hooks/useDay";
 import { useWords } from "../../i18n/messages";
 import { authorizedClientsAtom } from "../../lib/atoms";
@@ -27,7 +28,9 @@ export function AuthorizedApp({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <Text size="sm" weight="medium">
-            {name ?? clientId}
+            {clientId === programsClient
+              ? t("consent.programs")
+              : (name ?? clientId)}
           </Text>
           <Text size="sm" color="secondary">
             {authorizedAt

@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { makeCamera } from "@shikanime-studio/companion/testings/camera";
+import { shareKey } from "@shikanime-studio/config/connected-assistant";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { test } from "../testings/companion";
@@ -106,11 +107,11 @@ test("a shoot begins with an empty project", async ({ companion, page }) => {
 });
 
 test("without a sign-in it is greyed, and says why", async ({ page }) => {
-  await page.addInitScript(() => localStorage.removeItem("studio-local-key"));
+  await shareKey(page, null);
   await page.goto("/?new=true");
   await expect(button(page, "Connect a camera")).toBeDisabled();
   await expect(page.getByRole("dialog", { name: "New project" })).toContainText(
-    "Not ready yet",
+    "Sign in first",
   );
 });
 

@@ -1,12 +1,14 @@
+import type { SignInPolicy } from "@shikanime-studio/mcp/policy";
 import type { Duration } from "effect";
 import type { AssistantId } from "../messages";
+import { signInSettings } from "@shikanime-studio/mcp/policy";
 import { Settings } from "@shikanime-studio/std";
 import { Config, Schema } from "effect";
 import { CompanionPort } from "../messages";
 
 /** What the companion decides for itself, each with the variable for it. */
-export interface CompanionPolicy {
-  /** For a tab to prove that it knows the code. */
+export interface CompanionPolicy extends SignInPolicy {
+  /** For a tab to prove that it knows the key. */
   readonly greeting: Duration.Duration;
   /** Bytes of one message of a tab, such as one with a preview of a photo. */
   readonly message: number;
@@ -66,4 +68,5 @@ export const companionPolicy: Config.Config<CompanionPolicy> = Config.all({
     ),
   }),
   camera: cameraPolicy,
+  ...signInSettings,
 });

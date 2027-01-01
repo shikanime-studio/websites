@@ -26,6 +26,7 @@ import { Route as NewsIdRouteImport } from "./routes/news.$id";
 import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
 import { Route as RpcCreditRouteImport } from "./routes/rpc/credit";
 import { Route as RpcHandlesRouteImport } from "./routes/rpc/handles";
+import { Route as RpcLocalKeyRouteImport } from "./routes/rpc/local-key";
 import { Route as RpcNewsRouteImport } from "./routes/rpc/news";
 import { Route as RpcOwnHandleRouteImport } from "./routes/rpc/own-handle";
 import { Route as RpcPeopleRouteImport } from "./routes/rpc/people";
@@ -128,6 +129,11 @@ const RpcHandlesRoute = RpcHandlesRouteImport.update({
   path: "/rpc/handles",
   getParentRoute: () => rootRouteImport,
 } as any);
+const RpcLocalKeyRoute = RpcLocalKeyRouteImport.update({
+  id: "/rpc/local-key",
+  path: "/rpc/local-key",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const RpcNewsRoute = RpcNewsRouteImport.update({
   id: "/rpc/news",
   path: "/rpc/news",
@@ -227,6 +233,7 @@ export interface FileRoutesByFullPath {
   "/news/$id": typeof NewsIdRoute;
   "/rpc/credit": typeof RpcCreditRoute;
   "/rpc/handles": typeof RpcHandlesRoute;
+  "/rpc/local-key": typeof RpcLocalKeyRoute;
   "/rpc/news": typeof RpcNewsRoute;
   "/rpc/own-handle": typeof RpcOwnHandleRoute;
   "/rpc/people": typeof RpcPeopleRoute;
@@ -261,6 +268,7 @@ export interface FileRoutesByTo {
   "/news/$id": typeof NewsIdRoute;
   "/rpc/credit": typeof RpcCreditRoute;
   "/rpc/handles": typeof RpcHandlesRoute;
+  "/rpc/local-key": typeof RpcLocalKeyRoute;
   "/rpc/news": typeof RpcNewsRoute;
   "/rpc/own-handle": typeof RpcOwnHandleRoute;
   "/rpc/people": typeof RpcPeopleRoute;
@@ -297,6 +305,7 @@ export interface FileRoutesById {
   "/news/$id": typeof NewsIdRoute;
   "/rpc/credit": typeof RpcCreditRoute;
   "/rpc/handles": typeof RpcHandlesRoute;
+  "/rpc/local-key": typeof RpcLocalKeyRoute;
   "/rpc/news": typeof RpcNewsRoute;
   "/rpc/own-handle": typeof RpcOwnHandleRoute;
   "/rpc/people": typeof RpcPeopleRoute;
@@ -334,6 +343,7 @@ export interface FileRouteTypes {
     | "/news/$id"
     | "/rpc/credit"
     | "/rpc/handles"
+    | "/rpc/local-key"
     | "/rpc/news"
     | "/rpc/own-handle"
     | "/rpc/people"
@@ -368,6 +378,7 @@ export interface FileRouteTypes {
     | "/news/$id"
     | "/rpc/credit"
     | "/rpc/handles"
+    | "/rpc/local-key"
     | "/rpc/news"
     | "/rpc/own-handle"
     | "/rpc/people"
@@ -403,6 +414,7 @@ export interface FileRouteTypes {
     | "/news/$id"
     | "/rpc/credit"
     | "/rpc/handles"
+    | "/rpc/local-key"
     | "/rpc/news"
     | "/rpc/own-handle"
     | "/rpc/people"
@@ -439,6 +451,7 @@ export interface RootRouteChildren {
   NewsIdRoute: typeof NewsIdRoute;
   RpcCreditRoute: typeof RpcCreditRoute;
   RpcHandlesRoute: typeof RpcHandlesRoute;
+  RpcLocalKeyRoute: typeof RpcLocalKeyRoute;
   RpcNewsRoute: typeof RpcNewsRoute;
   RpcOwnHandleRoute: typeof RpcOwnHandleRoute;
   RpcPeopleRoute: typeof RpcPeopleRoute;
@@ -570,6 +583,13 @@ declare module "@tanstack/react-router" {
       path: "/rpc/handles";
       fullPath: "/rpc/handles";
       preLoaderRoute: typeof RpcHandlesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/local-key": {
+      id: "/rpc/local-key";
+      path: "/rpc/local-key";
+      fullPath: "/rpc/local-key";
+      preLoaderRoute: typeof RpcLocalKeyRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/rpc/news": {
@@ -728,6 +748,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewsIdRoute: NewsIdRoute,
   RpcCreditRoute: RpcCreditRoute,
   RpcHandlesRoute: RpcHandlesRoute,
+  RpcLocalKeyRoute: RpcLocalKeyRoute,
   RpcNewsRoute: RpcNewsRoute,
   RpcOwnHandleRoute: RpcOwnHandleRoute,
   RpcPeopleRoute: RpcPeopleRoute,

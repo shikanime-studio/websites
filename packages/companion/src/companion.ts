@@ -13,8 +13,10 @@ export interface CompanionOptions extends Pick<
   CompanionPolicy,
   "greeting" | "adapters" | "camera"
 > {
-  /** What the page knows too. It is never sent. */
-  readonly secret: string;
+  /** What the page knows too, or null while nobody signed in. Never sent. */
+  readonly secret: Effect.Effect<string | null>;
+  /** Hears that a page has another one than this. */
+  readonly refused: (secret: string) => Effect.Effect<void>;
   /** Only one tab at a time has the camera. */
   readonly turn: Semaphore.Semaphore;
 }
@@ -26,19 +28,21 @@ export interface CompanionOptions extends Pick<
 export const attach = Effect.fnUntraced(
   function* (
     socket: Socket,
-    { secret, greeting, adapters, camera, turn }: CompanionOptions,
+    { secret: known, refused, greeting, ...options }: CompanionOptions,
   ) {
+    const secret = yield* known;
+    if (secret === null) return;
     const connection = yield* talk(socket, ToCompanion, ToPage);
     const assistants = yield* findAll;
     const isKnown = yield* welcome(connection, { secret, assistants }).pipe(
       Effect.timeout(greeting),
     );
-    if (!isKnown) return;
+    if (!isKnown) return yield* refused(secret);
     const said = yield* connection.receive;
     if (said._tag === "start") {
-      yield* runAgent(said.assistant, connection, { adapters });
+      yield* runAgent(said.assistant, connection, options);
     }
-    if (said._tag === "shoot") yield* runCamera(connection, { camera, turn });
+    if (said._tag === "shoot") yield* runCamera(connection, options);
   },
   Effect.scoped,
   // A tab that closes is no error, and there is nobody else to tell.

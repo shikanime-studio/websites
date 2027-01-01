@@ -23,7 +23,7 @@ export interface ComputerOptions {
 export function makeComputer(
   installed: ReadonlyArray<AssistantId>,
   { isSignedOut = false, does = "", camera }: ComputerOptions = {},
-): Readonly<Record<string, string>> {
+): Readonly<Record<"PATH" | "XDG_CONFIG_HOME", string>> {
   const folder = mkdtempSync(join(tmpdir(), "studio-companion-"));
   const programs = join(folder, "programs");
   mkdirSync(programs);

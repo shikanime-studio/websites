@@ -1,7 +1,7 @@
 import type { TokenKeys } from "@shikanime-studio/sdk/signed-token";
 import type { Settings } from "@shikanime-studio/std";
 import type { Asker } from "./api-limit";
-import { tokensOf } from "@shikanime-studio/sdk/caller";
+import { assistantsOf, tokensOf } from "@shikanime-studio/sdk/caller";
 import { getSessionCookie } from "better-auth/cookies";
 import { constantTimeEqual, makeSignature } from "better-auth/crypto";
 import { Effect } from "effect";
@@ -30,6 +30,20 @@ export const bySession =
     );
     return isOurs ? `session ${token}` : null;
   };
+
+/** An assistant that asks in someone's name, whichever way it got in. */
+export function byAssistant(
+  options: Parameters<typeof assistantsOf>[0],
+): Asker {
+  const read = assistantsOf(options);
+  return (headers) =>
+    Effect.runPromise(
+      Effect.map(
+        read(headers),
+        (caller) => caller && `app ${caller.app} ${caller.subject}`,
+      ),
+    );
+}
 
 /** An app that asks in someone's name, by the token that Accounts gave it. */
 export function byToken(options: {

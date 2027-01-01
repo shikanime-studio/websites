@@ -22,6 +22,19 @@ export interface AssistantOfApp {
   readonly isLookOnly?: boolean;
 }
 
+const assistantEntry = (
+  { why, site, nameOfTool, isLookOnly = false }: AssistantOfApp,
+  { title, accountsSite }: { title: string; accountsSite: string },
+): StudioSettingsEntry => ({
+  id: AssistantSection,
+  title,
+  icon: <AssistantIcon />,
+  lede: why,
+  content: (
+    <AssistantSettings {...{ accountsSite, isLookOnly, nameOfTool, site }} />
+  ),
+});
+
 /**
  * The settings page of an app that people sign in to: what every app shares,
  * then the app's own sections. Each opens settings right there. The guide and
@@ -49,21 +62,7 @@ export function AppSettings({
 }) {
   const words = useStudioWords();
   const assistants = assistant
-    ? [
-        {
-          id: AssistantSection,
-          title: words.assistant,
-          icon: <AssistantIcon />,
-          lede: assistant.why,
-          content: (
-            <AssistantSettings
-              isLookOnly={assistant.isLookOnly ?? false}
-              nameOfTool={assistant.nameOfTool}
-              site={assistant.site}
-            />
-          ),
-        },
-      ]
+    ? [assistantEntry(assistant, { title: words.assistant, accountsSite })]
     : [];
   return (
     <StudioSettings
