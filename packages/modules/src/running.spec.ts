@@ -265,6 +265,53 @@ describe("a module in the seal", () => {
       }),
     ));
 
+  it("lets one of the edits through that come at the same moment", () =>
+    run(
+      Effect.gen(function* () {
+        const edits = yield* Ref.make(0);
+        const code = toolOf(`const all = [0, 1, 2].map(() => fade.edit({}));
+          const ends = await Promise.allSettled(all);
+          return ends.filter(({ status }) => status === "fulfilled").length;`);
+        const running = yield* started(code, {
+          primitives: {
+            ...primitives,
+            edit: () =>
+              Effect.andThen(
+                Effect.sleep("50 millis"),
+                Ref.update(edits, (count) => count + 1),
+              ),
+          },
+        });
+        for (const count of [1, 2]) {
+          expect(yield* running.call("do_it", input)).toBe(1);
+          expect(yield* Ref.get(edits)).toBe(count);
+        }
+      }),
+    ));
+
+  it("lets a call edit again when its edit came to nothing", () =>
+    run(
+      Effect.gen(function* () {
+        const tries = yield* Ref.make(0);
+        const code = toolOf(`await fade.edit({}).catch(() => {});
+          return await fade.edit({}).then(() => "done", ({ _tag }) => _tag);`);
+        const running = yield* started(code, {
+          primitives: {
+            ...primitives,
+            edit: () =>
+              Effect.flatMap(
+                Ref.updateAndGet(tries, (count) => count + 1),
+                (count) =>
+                  count === 1
+                    ? Effect.fail(new NotDone({ message: "no photo" }))
+                    : Effect.void,
+              ),
+          },
+        });
+        expect(yield* running.call("do_it", input)).toBe("done");
+      }),
+    ));
+
   it.each([
     ["code that is none", "define({", "broken"],
     ["one that needs what there is not", moduleOf("", ["camera"]), "broken"],

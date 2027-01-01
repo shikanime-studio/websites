@@ -5,6 +5,8 @@ import type { Answered, Call } from "./contract";
 import {
   Deferred,
   Effect,
+  Exit,
+  Option,
   Queue,
   Ref,
   Schema,
@@ -80,21 +82,45 @@ export const callHandlers = (calls: Calls) => ({
   }),
 });
 
+/**
+ * Says which call edits, or nothing for one that did already. It is marked
+ * before the edit, as another can come while that goes on.
+ */
+const claimEdit = ({ waiting }: Calls) =>
+  Ref.modify(waiting, (now) =>
+    now?.hasEdited === true
+      ? [Option.none(), now]
+      : [Option.some(now?.id), now && { ...now, hasEdited: true }],
+  );
+
+/** An edit that came to nothing leaves its call another one. */
+const giveEditBack = ({ waiting }: Calls, id: number | undefined) =>
+  Ref.update(waiting, (now) =>
+    now?.id === id ? now && { ...now, hasEdited: false } : now,
+  );
+
 /** Lets a call edit once, so that it is one version to undo. */
 export const editOnce = <A, E>(
-  { waiting }: Calls,
+  calls: Calls,
   edit: Effect.Effect<A, E>,
 ): Effect.Effect<A, E | NotDone> =>
-  Effect.gen(function* () {
-    if ((yield* Ref.get(waiting))?.hasEdited === true) {
-      return yield* new NotDone({
-        message: "A tool edits once for each call: put all of it in one edit",
-      });
-    }
-    const done = yield* edit;
-    yield* Ref.update(waiting, (now) => now && { ...now, hasEdited: true });
-    return done;
-  });
+  Effect.acquireUseRelease(
+    claimEdit(calls),
+    Option.match({
+      onNone: (): Effect.Effect<A, E | NotDone> =>
+        Effect.fail(
+          new NotDone({
+            message:
+              "A tool edits once for each call: put all of it in one edit",
+          }),
+        ),
+      onSome: (): Effect.Effect<A, E | NotDone> => edit,
+    }),
+    (claimed, exit) =>
+      Exit.isFailure(exit) && Option.isSome(claimed)
+        ? giveEditBack(calls, claimed.value)
+        : Effect.void,
+  );
 
 /** Fails after this long. Time in which the person is asked doesn't count. */
 const late = ({ asking }: Calls, within: Duration.Input) =>
