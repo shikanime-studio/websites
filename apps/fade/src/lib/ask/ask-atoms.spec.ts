@@ -201,7 +201,22 @@ describe("an ask", { timeout: 60_000 }, () => {
         await vi.waitFor(() => expect(edits().draft).toEqual(before), Patience);
         expect(canUndo(id)).toBe(false);
       }),
-      { numRuns: 25 },
+      {
+        numRuns: 25,
+        // A slider that goes up and back leaves nothing to undo.
+        examples: [
+          [
+            [0.01, 0].map((value) => ({
+              ...{ tool: "adjust_sharpen", module: "sharpen" },
+              ...{ param: "masking", value },
+            })),
+            {
+              ...{ tool: "adjust_sharpen", module: "sharpen" },
+              ...{ param: "masking", value: -1 },
+            },
+          ],
+        ],
+      },
     ));
 
   it("stops as soon as the person edits the photo, and keeps that edit", () =>
