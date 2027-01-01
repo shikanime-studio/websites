@@ -59,22 +59,35 @@ test("the usual way takes over when the quiet one fails", async ({ page }) => {
   await expect(page).toHaveURL(`${app}/`);
 });
 
-test("who closes the prompt or signs out is left alone", async ({ page }) => {
+test("who closes the prompt is left alone", async ({ page }) => {
+  await signIn(page);
+  await page.goto(app);
+  await prompt(page).getByRole("button", { name: "Not now" }).click();
+  await expect(enter(page)).toHaveCount(0);
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(enter(page)).toHaveCount(0);
+});
+
+test("who signs out of an app is out of Accounts, and left alone", async ({
+  page,
+}) => {
   await signIn(page);
   await page.goto(app);
   await enter(page).click();
   await userMenu(page).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
-  const way = page.getByRole("banner").getByRole("button", { name: "Sign in" });
-  await expect(way).toBeVisible();
+  const way = (of: Page) =>
+    of.getByRole("banner").getByRole("button", { name: "Sign in" });
+  await expect(way(page)).toBeVisible();
   await expect(page.locator("iframe")).toHaveCount(0);
 
+  // A new tab has nobody to offer either, as Accounts no longer knows them.
   const other = await page.context().newPage();
-  await other.goto(app);
-  await prompt(other).getByRole("button", { name: "Not now" }).click();
+  await other.goto(app, { waitUntil: "networkidle" });
+  await expect(way(other)).toBeVisible();
   await expect(enter(other)).toHaveCount(0);
-  await other.reload({ waitUntil: "networkidle" });
-  await expect(enter(other)).toHaveCount(0);
+  await other.goto("/settings/security");
+  await expect(other).toHaveURL(/\/login/);
 });
 
 test("who is not signed in to Accounts is asked by Google", async ({

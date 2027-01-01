@@ -35,6 +35,7 @@ import { Effect, Layer, Redacted } from "effect";
 import { signInFailedPage } from "../failure-code";
 import { ipAddress } from "../limits/address";
 import { cookiePrefixOf } from "./cookie-prefix";
+import { oneSession, sessionEndedPath } from "./one-session";
 
 /**
  * Says why something was refused in the language chosen in any app of the
@@ -97,8 +98,7 @@ function accountsSignIn(client: AccountsClient) {
         clientSecret: revealed(clientSecret),
         scopes: ["openid", "profile", "email"],
         pkce: true,
-        // The Accounts Center session is the studio identity: signing out of
-        // one app must not end it everywhere.
+        // `oneSession` ends the one of Accounts, without leaving the app.
         disableProviderLogout: true,
       },
     ],
@@ -147,6 +147,8 @@ export const signInLimits = {
     // show a secret or a token.
     "/oauth2/token": { window: 60, max: 600 },
     "/oauth2/userinfo": { window: 60, max: 600 },
+    // Accounts tells of everyone who signs out, and signs what it says.
+    [sessionEndedPath]: { window: 60, max: 600 },
   },
 };
 
@@ -208,7 +210,10 @@ export function studioAuth<
   /** The app's own. Those of every app come before them. */
   plugins?: Plugins;
 }) {
-  const shared = [authWords(), ...(accounts ? [accountsSignIn(accounts)] : [])];
+  const shared = [
+    authWords(),
+    ...(accounts ? [accountsSignIn(accounts), oneSession(accounts)] : []),
+  ];
   return {
     ...testSignIn,
     ...(accounts ? { account: { accountLinking: accountsLinking } } : {}),

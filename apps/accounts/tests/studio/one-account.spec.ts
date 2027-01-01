@@ -11,9 +11,9 @@ import {
   wayIn,
 } from "../testings/people";
 
-/** One account for every app, with the real Accounts behind each of them. */
+/** One account and one session for every app, with the real Accounts behind each of them. */
 
-test("one account opens every app, and signing out of one leaves the others", async ({
+test("one account opens every app, and signing out of one signs out of all", async ({
   browser,
 }) => {
   test.setTimeout(600_000);
@@ -46,20 +46,19 @@ test("one account opens every app, and signing out of one leaves the others", as
     await expect(menuOf(who)).toHaveCount(0);
   });
   for (const app of others) {
-    await test.step(`they are still in ${app}`, async () => {
+    await test.step(`they are out of ${app} too`, async () => {
       await page.goto(developmentSite(app));
-      await expect(menuOf(who)).toBeVisible();
+      await expect(wayIn(page)).toBeVisible();
+      await expect(menuOf(who)).toHaveCount(0);
     });
   }
 
-  await test.step(`nothing is asked again on the way back to ${left}`, async () => {
+  await test.step("they are asked who they are on the way back", async () => {
     await page.goto(developmentSite(left));
-    await expect(async () => {
-      if (await wayIn(page).isVisible()) await wayIn(page).click();
-      await expect(menuOf(who)).toBeVisible({ timeout: 15_000 });
-    }).toPass({ timeout: 90_000 });
-    await expect(page).toHaveURL(
-      new RegExp(`^${developmentSite(left)}(?:/|$)`),
+    await pressUntil(wayIn(page), () =>
+      page.waitForURL(`${developmentSite("accounts")}/login?**`, {
+        timeout: 15_000,
+      }),
     );
   });
 });
