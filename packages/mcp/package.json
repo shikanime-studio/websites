@@ -25,6 +25,7 @@
   "dependencies": {
     "@effect/platform-node": "catalog:runtime",
     "@shikanime-studio/sdk": "workspace:*",
+    "@shikanime-studio/std": "workspace:*",
     "effect": "catalog:runtime"
   },
   "devDependencies": {

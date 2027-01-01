@@ -113,3 +113,12 @@ After a change to Fade's edit commands, run
 
 To work with the development servers of the apps, set `STUDIO_DEVELOPMENT=true`.
 The program then takes connections from those, and not from the live apps.
+
+These have a usual value, in `src/lib/policy.ts`. Set one in the settings of the
+assistant app that starts the program:
+
+| Variable                 | What it decides                                 | Usual value  |
+| ------------------------ | ----------------------------------------------- | ------------ |
+| `STUDIO_GREETING_TIME`   | how long a tab may take to prove it has the code | `10 seconds` |
+| `STUDIO_ANSWER_TIME`     | how long a tab may take to answer               | `60 seconds` |
+| `STUDIO_LARGEST_MESSAGE` | the bytes of the largest message of a tab       | 32 MiB       |

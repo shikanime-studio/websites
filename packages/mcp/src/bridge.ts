@@ -1,5 +1,7 @@
+import type { Duration } from "effect";
 import type { Socket } from "effect/socket/Socket";
 import type { ToolApp } from "./apps";
+import type { BridgePolicy } from "./lib/policy";
 import type { Answer, ToBridge, ToldTool, ToPage } from "./messages";
 import type { Request } from "./page";
 import type { Talk } from "./talk";
@@ -34,8 +36,13 @@ interface Page {
 
 type Told = SubscriptionRef.SubscriptionRef<readonly ToldTool[]>;
 
-const HandshakeTime = "10 seconds";
-const AnswerTime = "60 seconds";
+/** The code that a tab has to know, and how long one is waited for. */
+export interface BridgeOptions extends Pick<
+  BridgePolicy,
+  "greeting" | "answer"
+> {
+  readonly code: string;
+}
 
 /** The one tab of an app that answers, which is the last that connected. */
 export interface AppBridge {
@@ -58,12 +65,12 @@ type Waiting = Map<number, Deferred.Deferred<Answer, PageAway>>;
 
 /** Whether the other side knows the code. It hears that this one does too. */
 const greet = Effect.fnUntraced(function* (
-  code: string,
+  { code, greeting }: Omit<BridgeOptions, "answer">,
   { receive, send }: WithPage,
 ) {
   const bridge = yield* makeNonce;
   yield* send({ _tag: "hello", version: WireVersion, nonce: bridge });
-  const first = yield* Effect.timeout(receive, HandshakeTime);
+  const first = yield* Effect.timeout(receive, greeting);
   if (first._tag !== "prove") return false;
   const nonces = { bridge, page: first.nonce };
   if (!(yield* isProven(code, "page", nonces, first.proof))) {
@@ -138,12 +145,12 @@ function createSeat() {
 const askPage = Effect.fnUntraced(function* (
   page: Page,
   request: Request,
-  title: string,
+  { title, wait }: { readonly title: string; readonly wait: Duration.Input },
 ) {
   const message = `${title} took too long to answer.`;
   const answer = yield* page.ask(request).pipe(
     Effect.timeoutOrElse({
-      duration: AnswerTime,
+      duration: wait,
       orElse: () => Effect.fail(new PageFailed({ message })),
     }),
   );
@@ -154,7 +161,7 @@ const askPage = Effect.fnUntraced(function* (
 });
 
 const makeAppBridge = Effect.fnUntraced(function* (
-  code: string,
+  { answer, ...greeting }: BridgeOptions,
   title: string,
 ): Effect.fn.Return<AppBridge> {
   const told: Told = yield* SubscriptionRef.make<readonly ToldTool[]>([]);
@@ -162,7 +169,7 @@ const makeAppBridge = Effect.fnUntraced(function* (
 
   const attach = Effect.fnUntraced(function* (socket: Socket) {
     const connection = yield* talk(socket, ToBridgeSchema, ToPageSchema);
-    if (!(yield* greet(code, connection))) return;
+    if (!(yield* greet(greeting, connection))) return;
     const waiting: Waiting = new Map();
     const replaced = yield* Deferred.make<void>();
     const page: Page = {
@@ -191,7 +198,7 @@ const makeAppBridge = Effect.fnUntraced(function* (
     ask: Effect.fnUntraced(function* (request) {
       const page = yield* seat.taken;
       if (!page) return yield* new PageAway();
-      return yield* askPage(page, request, title);
+      return yield* askPage(page, request, { title, wait: answer });
     }),
   };
 });
@@ -201,9 +208,11 @@ export class Bridge extends Context.Service<
   Bridge,
   Readonly<Record<ToolApp, AppBridge>>
 >()("@shikanime-studio/mcp/Bridge") {
-  static readonly layer = (code: string) =>
+  static readonly layer = (options: BridgeOptions) =>
     Layer.effect(
       Bridge,
-      Effect.all(Record.map(apps, ({ title }) => makeAppBridge(code, title))),
+      Effect.all(
+        Record.map(apps, ({ title }) => makeAppBridge(options, title)),
+      ),
     );
 }
