@@ -56,6 +56,9 @@ import { trackFrom, trackSchema } from "./slider-looks";
 export const Words = (most: number) =>
   Schema.String.check(Schema.isTrimmed(), Schema.isBetweenLength(1, most));
 
+/** What an author tells at length, as plain text: a paragraph a line. */
+export const Paragraphs = Words(2000);
+
 /** What an author calls something in its code. */
 export const Name = Schema.String.check(
   Schema.isPattern(ParamName),
@@ -161,6 +164,8 @@ export const EffectDeclarationSchema = Schema.Struct({
   /** The name of a Lucide icon. */
   icon: Schema.optionalKey(Words(40)),
   hint: Schema.optionalKey(Words(300)),
+  /** How to go about it, for its page in the guide. */
+  guide: Schema.optionalKey(Paragraphs),
   workspace: Schema.optionalKey(Schema.Literals(["color", "effects"])),
   stage: Schema.optionalKey(Schema.Literals(Stages)),
   sliders: SlidersSchema,

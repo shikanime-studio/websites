@@ -10,13 +10,14 @@ import {
 import {
   chooseLanguage,
   languages,
+  useLanguage,
   useStudioWords,
 } from "@shikanime-studio/design/i18n";
 import { Spot } from "@shikanime-studio/guide";
 import * as Pages from "@shikanime-studio/guide/pages";
 import { useNavigate } from "@tanstack/react-router";
 import { AssistantSection } from "../assistant/section";
-import { GuideAddress } from "../guide/guide";
+import { GuideAddress } from "../guide/address";
 import {
   AppsKey,
   greyedPage,
@@ -95,7 +96,7 @@ function useSettingEntries({ settings }: AppPages): readonly SearchEntry[] {
 function useGuideEntries(): readonly SearchEntry[] {
   const words = useStudioWords();
   const navigate = useNavigate();
-  return Pages.all.map(({ path, title }) => ({
+  return Pages.allIn(useLanguage()).map(({ path, title }) => ({
     ...{ id: `guide:${path}`, group: words.guide, label: title },
     icon: <GuideIcon />,
     isSearchedOnly: true,

@@ -6,12 +6,16 @@ import { generated } from "./generated";
 import { expectFitForPhone, phone } from "./phone-page";
 import { chooseInNavbar } from "./settings-page";
 
+/** A page in another language, such as `export.fr.md`, has no address. */
+const translation = /\.[a-z]{2}\.md$/;
+const ofFolder = /(?:^|\/)index$/;
+
 /** Addresses of all pages in the folder `guide` of an app. */
 const pagesIn = (folder: URL) =>
-  readdirSync(folder)
-    .filter((file) => file.endsWith(".md"))
-    .map((file) => file.slice(0, -".md".length))
-    .map((name) => (name === "index" ? "/guide" : `/guide/${name}`));
+  readdirSync(folder, { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".md") && !translation.test(file))
+    .map((file) => file.slice(0, -".md".length).replace(ofFolder, ""))
+    .map((name) => (name === "" ? "/guide" : `/guide/${name}`));
 
 const [guide, start] = [/\/guide$/, /\/guide\/get-started$/];
 const changesPage = /\/whats-new$/;

@@ -6,5 +6,10 @@
     "en": "Black and white with bright whites and deep blacks.",
     "fr": "Du noir et blanc, aux blancs clairs et aux noirs profonds.",
     "ja": "明るい白と深い黒のモノクロにします。"
+  },
+  "guide": {
+    "en": "For photos with clear light and shade. It adds a little grain.\nTo say how dark each color becomes, such as the sky, use the mixer on a step before it.",
+    "fr": "Pour des photos aux ombres et aux lumières nettes. Il ajoute un peu de grain.\nPour choisir la clarté que prend chaque couleur, comme le ciel, réglez le mélangeur dans une étape qui le précède.",
+    "ja": "光と影がはっきりした写真に向いています。粒子も少し加わります。\n空など、色ごとの濃さを変えるには、手前のステップでカラーミキサーを使います。"
   }
 }

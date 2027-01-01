@@ -16,6 +16,7 @@ import { isMakingAtom } from "../../lib/plugins/tried-atoms";
 import { findKeymap } from "../../lib/shortcuts/keymaps";
 import { searchOf } from "../../lib/workspace/workspaces";
 import { EffectPicture } from "../effects/EffectPicture";
+import { ModuleGuideLink } from "../guide/ModuleGuideLink";
 import { ChangeEffect } from "../making/ChangeEffect";
 import { KeymapKeys } from "../shortcuts/KeymapKeys";
 import { ModuleAbout } from "./ModuleAbout";
@@ -132,6 +133,7 @@ function Heading({ shown, isUnreviewed }: Omit<ShownProps, "asked">) {
           {isUnreviewed && (
             <Badge label={t("market.unreviewed")} variant="warning" />
           )}
+          <ModuleGuideLink shown={shown} />
           <ModuleSwitch shown={shown} />
         </div>
       }

@@ -115,6 +115,6 @@ explains it is left out, unless it is one of a few kinds.
 - **Kept** — What went wrong and what helps, what is lost or sent, who sees it,
   what it costs or downloads, why something is grey, and what a field takes
 - **Unclear without it** — Change the name, the icon or the order first. What a
-  tool is for goes behind its "?" (`StudioExplain`) or in the guide
+  tool is for goes in the guide, which its "?" (`StudioExplain`) leads to
 - **Everywhere** — "Words on the screen" in the design system of the docs
   (`apps/docs/docs/design/patterns/words.md`) has examples

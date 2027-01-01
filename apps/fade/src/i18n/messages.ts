@@ -8,6 +8,7 @@ import { explainMessages } from "./explain-messages";
 import { liveMessages } from "./live-messages";
 import { makingMessages } from "./making-messages";
 import { marketMessages } from "./market-messages";
+import { moduleGuideMessages } from "./module-guide-messages";
 import { moduleMessages } from "./module-messages";
 import { pictureEffectMessages } from "./picture-effect-messages";
 import { watermarkMessages } from "./watermark-messages";
@@ -25,6 +26,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...makingMessages.en,
     ...pictureEffectMessages.en,
     ...explainMessages.en,
+    ...moduleGuideMessages.en,
     guide: "Guide",
     "app.description": "A photo editor that keeps your photos on your device",
     "failed.badName":
@@ -1493,6 +1495,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...makingMessages.fr,
     ...pictureEffectMessages.fr,
     ...explainMessages.fr,
+    ...moduleGuideMessages.fr,
     guide: "Guide",
     "app.description":
       "Un éditeur de photos qui garde vos photos sur votre appareil",
@@ -3010,6 +3013,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...makingMessages.ja,
     ...pictureEffectMessages.ja,
     ...explainMessages.ja,
+    ...moduleGuideMessages.ja,
     guide: "ガイド",
     "app.description":
       "写真をお使いの端末に残したまま編集できる、写真エディター",

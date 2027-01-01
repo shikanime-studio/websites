@@ -7,5 +7,12 @@
     "fr": "Une lumière chaude entrée dans l'appareil par un côté.",
     "ja": "カメラの片側から漏れた、暖かい光を重ねます。"
   },
-  "shown": { "strength": 0.9 }
+  "guide": {
+    "en": "Raise Strength to let the light in.\nSide turns where it comes from, all the way around the photo. Width says how far it reaches in.\nKeep it away from faces, which it makes pale.",
+    "fr": "Montez Strength pour laisser entrer la lumière.\nSide tourne l'endroit d'où elle vient, tout autour de la photo. Width dit jusqu'où elle entre.\nÉloignez-la des visages, qu'elle pâlit.",
+    "ja": "Strength を上げると光が入ります。\nSide で光の入る側を写真のまわりに回し、Width でどこまで入るかを決めます。\n顔にかかると白っぽくなるので、離して使います。"
+  },
+  "shown": {
+    "strength": 0.9
+  }
 }

@@ -9,8 +9,8 @@ Look up a tool, a scope, a shortcut or a limit.
 
 ## Tools
 
-The **?** beside a tool, a panel or the steps says in a few sentences what it is
-for and how to go about it. On a phone, it is at the end of the row of tools.
+The **?** beside a tool, a panel or the steps opens its page here, with each of
+its settings. [All tools](./tools/index.md) lists those pages.
 
 | Tool | Group | What it does |
 | --- | --- | --- |

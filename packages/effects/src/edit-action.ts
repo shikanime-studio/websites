@@ -31,6 +31,8 @@ export interface EditAction<Name extends string = never> {
   readonly icon?: string;
   /** What to know about it that its name does not say. */
   readonly hint?: string;
+  /** How to go about it, for its page in the guide: a paragraph a line. */
+  readonly guide?: string;
   /** What to ask before it starts. */
   readonly sliders?: { readonly [Key in Name]: Slider };
   /** How many photos it needs. One when left out. */

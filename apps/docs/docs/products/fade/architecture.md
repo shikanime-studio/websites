@@ -409,6 +409,19 @@ build.
 It is at the address `/guide`, a tab in the header. On a phone, that is in the
 list behind the name of the app. Going back to Photos shows the same photo.
 
+A page can be there in other languages too, as `<page>.fr.md` and
+`<page>.ja.md`. Those of the tools are.
+
+The **?** beside a tool, a panel or a module leads to its page. For what Fade
+comes with, that is a page or a heading in `guide/tools`, and `guide-pages.ts`
+says which. Tests make sure that none is missing, and that every slider is named
+there in each language.
+
+What other people made has a page too, at `/guide/modules/<module>`. Fade makes
+it of what the module says of itself: its `guide`, its sliders, and how one of its
+kind is used. Nobody at the studio wrote that text, so it is only shown as plain
+text, never as HTML.
+
 ## A preset is a step
 
 The preset of a photo is a step for all of it, right after the global one, which

@@ -4,6 +4,7 @@ import type {
   ListedPlugin,
   ListedPreset,
 } from "@shikanime-studio/effects/listed";
+import type { Spot } from "@shikanime-studio/guide";
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { LucideIcon } from "lucide-react";
 import type { MessageKey } from "../../i18n/messages";
@@ -51,6 +52,8 @@ export interface PartModule extends Here {
   readonly title: MessageKey | undefined;
   readonly name: string;
   readonly about: MessageKey;
+  /** Where the guide tells of it. */
+  readonly guide: Spot.Spot;
 }
 
 export interface PresetModule extends Here {

@@ -7,10 +7,12 @@ import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { Spot } from "@shikanime-studio/guide";
 import { Option } from "effect";
 import { useEffect, useRef, useState } from "react";
-import { GuideAddress } from "../../guide/guide";
+import { GuideAddress } from "../../guide/address";
 import { pressedLink } from "../../guide/press";
 
 interface GuideTextProps {
+  /** The language that it is in. */
+  language: string;
   /** Null when there is no such page. */
   html: string | null;
   spot: Spot.Spot;
@@ -42,7 +44,7 @@ function useTextAt({ html, spot }: Pick<GuideTextProps, "html" | "spot">) {
 }
 
 /** A page of the guide, from the heading that was asked for. */
-export function GuideText({ html, spot, onOpen }: GuideTextProps) {
+export function GuideText({ html, language, spot, onOpen }: GuideTextProps) {
   const words = useStudioWords();
   const textRef = useTextAt({ html, spot });
   useWrittenPictures(textRef, html);
@@ -65,7 +67,7 @@ export function GuideText({ html, spot, onOpen }: GuideTextProps) {
       <article
         ref={textRef}
         className="prose scroll-mt-40"
-        lang="en"
+        lang={language}
         onClick={follow}
         // Written by us, and made into HTML when Fade is built.
         // eslint-disable-next-line react/html

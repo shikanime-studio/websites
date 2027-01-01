@@ -161,6 +161,16 @@ test("a TIFF with layers in Export", async ({ page }) => {
   await shoot(FadeNews, page, "layers");
 });
 
+test("the guide of a tool", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await page.goto("/guide/tools/curve");
+  await expect(
+    page.getByRole("article").getByRole("heading", { name: "Curve" }),
+  ).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await shoot(FadeNews, page, "module-guide");
+});
+
 test("the hand beside the arrow", async ({ page }) => {
   await page.setViewportSize(Wide);
   await openFolder(page, [fixture("_DSC0385.JPG")]);
