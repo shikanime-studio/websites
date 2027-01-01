@@ -1,6 +1,7 @@
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyMoment } from "../../testings/details";
 import { buildTiff } from "../../testings/exif";
 import {
   anyMarks,
@@ -10,8 +11,10 @@ import {
   xmpStyle,
 } from "../../testings/marks";
 import { tiffWith } from "../../testings/tiff-with-notes";
+import { putDetailsInPacket } from "../details/write-details";
 import { RatingTagId, StarCounts } from "./marks";
-import { readMarks, readNoted, readSidecarMarks } from "./read-marks";
+import { readMarks, readNoted, readSidecarNoted } from "./read-marks";
+import { changed } from "./write-notes";
 import { encodeXmp } from "./write-xmp";
 
 const { runPromise } = Effect;
@@ -138,17 +141,21 @@ describe("readNoted", () => {
   });
 });
 
-describe("readSidecarMarks", () => {
-  it("reads the notes of the TIFF beside a photo", async () => {
+describe("readSidecarNoted", () => {
+  it("reads the notes of the TIFF beside a photo, and its date", async () => {
     await fc.assert(
       fc.asyncProperty(
-        ...[anyMarks, xmpStyle, fc.boolean()],
-        async (marks, style, isLittle) => {
+        ...[anyMarks, xmpStyle, fc.boolean(), fc.option(anyMoment)],
+        async (marks, style, isLittle, takenAt) => {
           const packet = encodeXmp(buildXmp(marks, style));
-          const file = new Blob([tiffWith(packet, { isLittle })]);
-          expect(await runPromise(readSidecarMarks(file))).toEqual(
-            saidOf(marks),
-          );
+          const how = takenAt && putDetailsInPacket(packet, { takenAt });
+          const change = how && Result.getOrThrow(how);
+          const dated = change ? changed(packet, change) : packet;
+          const file = new Blob([tiffWith(dated, { isLittle })]);
+          expect(await runPromise(readSidecarNoted(file))).toEqual({
+            marks: saidOf(marks),
+            ...(takenAt && { takenAt: new Date(takenAt).getTime() }),
+          });
         },
       ),
     );

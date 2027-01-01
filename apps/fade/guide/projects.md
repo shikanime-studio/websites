@@ -81,8 +81,8 @@ project goes for everyone.
 
 ## Work without folders
 
-Safari, Firefox and all browsers on the iPhone can't open a folder. Use **Choose
-photos** there. Fade copies the photos into the storage that your browser has
+Safari, Firefox and all browsers on the iPhone can't open a folder. Use
+**Photos** there. Fade copies the photos into the storage that your browser has
 for it, so they're still there on your next visit. They aren't sent anywhere,
 unless you sync them. In Chrome and Edge, **Photos** does the same.
 

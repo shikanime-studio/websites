@@ -1,14 +1,13 @@
-import { useAtom } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
 import { X } from "lucide-react";
+import { useAskBar } from "../../hooks/ask/useAskBar";
 import { useWords } from "../../i18n/messages";
-import { isAskOpenAtom } from "../../lib/ask/ask-atoms";
 import { AskHere } from "./AskHere";
 
 /** The chat with the assistant on a phone, under the photo it is about. */
 export function AskBar() {
   const t = useWords();
-  const [isOpen, setIsOpen] = useAtom(isAskOpenAtom);
+  const { isOpen, close } = useAskBar();
   if (!isOpen) return null;
   return (
     <section
@@ -21,7 +20,7 @@ export function AskBar() {
       <StudioIconButton
         icon={<X aria-hidden className="h-4.5 w-4.5" />}
         label={t("ask.close")}
-        onClick={() => setIsOpen(false)}
+        onClick={close}
         size="sm"
         variant="ghost"
       />

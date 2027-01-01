@@ -43,12 +43,15 @@ import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import onePage from "../../whats-new/images/one-page.webp";
+import panelWarning from "../../whats-new/images/panel-warning.webp";
+import photoDetails from "../../whats-new/images/photo-details.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import smallPictures from "../../whats-new/images/small-pictures.webp";
 import sortie from "../../whats-new/images/sortie.webp";
 import stepLayouts from "../../whats-new/images/step-layouts.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
+import versionChanges from "../../whats-new/images/version-changes.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
@@ -81,6 +84,31 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Change what your photos say about themselves",
+        text: "Info now has the title, description, keywords, author, copyright, date and location of a photo. Press one to change it, for all chosen photos at once. A JPEG gets it inside the file, where other apps find it. For a RAW or a PNG, it goes in the file beside it.",
+      },
+      fr: {
+        title: "Modifiez ce que vos photos disent d'elles-mêmes",
+        text: "Infos contient maintenant le titre, la description, les mots-clés, l'auteur, le copyright, la date et le lieu d'une photo. Appuyez dessus pour les modifier, sur toutes les photos choisies à la fois. Un JPEG les reçoit dans le fichier, où d'autres applis les trouvent. Pour un RAW ou un PNG, ils vont dans le fichier à côté.",
+      },
+      ja: {
+        title: "写真のメタデータを書き換える",
+        text: "「情報」に、写真のタイトル、説明、キーワード、作成者、著作権、撮影日時、位置情報が表示されるようになりました。押すだけで、選択中のすべての写真をまとめて書き換えられます。JPEG ではファイルの中に書き込まれるので、ほかのアプリでも使えます。RAW や PNG では、隣のファイルに保存されます。",
+      },
+    },
+    picture: {
+      src: photoDetails,
+      alt: {
+        en: "A photo with Info beside it: its title, keywords, date, location and author",
+        fr: "Une photo avec Infos à côté : son titre, ses mots-clés, sa date, son lieu et son auteur",
+        ja: "写真の横に「情報」。タイトル、キーワード、撮影日時、位置情報、作成者が並ぶ",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "New photos come in while you shoot",
         text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Project. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
       },
@@ -106,6 +134,31 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "See what changed in each version, and name it",
+        text: "Under Versions, each version now lists what you changed in it. Double-click its name, or tap it twice, to call it something else. Dots under a text mean that you can change it, everywhere in Fade.",
+      },
+      fr: {
+        title: "Voyez ce qui a changé dans chaque version, et nommez-la",
+        text: "Dans Versions, chaque version liste maintenant ce que vous y avez modifié. Double-cliquez sur son nom, ou touchez-le deux fois, pour lui en donner un autre. Partout dans Fade, des points sous un texte indiquent que vous pouvez le modifier.",
+      },
+      ja: {
+        title: "バージョンごとの変更内容を見て、名前を付ける",
+        text: "「バージョン」で、それぞれの変更内容が一覧で見られるようになりました。名前をダブルクリックするか 2 回タップすると、好きな名前に変えられます。Fade では、点線の付いた文字はどれも書き換えられます。",
+      },
+    },
+    picture: {
+      src: versionChanges,
+      alt: {
+        en: "Versions of a photo on the left, one of them named Warm evening, with the list of what changed in it",
+        fr: "Les versions d'une photo à gauche, dont une nommée Warm evening, avec la liste de ce qui y a changé",
+        ja: "左側に写真のバージョン。「Warm evening」と名付けたものの下に、変更内容の一覧",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "One backdrop color in all photos",
         text: "Choose the photo with the right backdrop, then the others. Behind the three dots, press Match backdrops. Only what is behind the people changes. Copy edits and Match colors are there too. While photos are grouped by scene, each scene is matched by itself.",
       },
@@ -124,6 +177,31 @@ export const changes: readonly Change[] = [
         en: "Three photos of the same people side by side, all before the same grey wall",
         fr: "Trois photos des mêmes personnes côte à côte, toutes devant le même mur gris",
         ja: "並んだ 3 枚の写真。同じ人物が同じ灰色の壁の前にいる",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Give stars and flags while you compare photos",
+        text: "Each photo now has its stars, a flag to pick and a sign to reject under it, also head to head and several at once. Pick or reject one of two, and the next takes its place. The keys are the same as everywhere: 1 to 5, P and X.",
+      },
+      fr: {
+        title: "Donnez étoiles et drapeaux en comparant vos photos",
+        text: "Chaque photo a maintenant sous elle ses étoiles, un drapeau pour la retenir et un signe pour la rejeter, même face à face ou à plusieurs. Retenez ou rejetez l'une des deux, et la suivante prend sa place. Les touches sont les mêmes que partout : 1 à 5, P et X.",
+      },
+      ja: {
+        title: "比べながら星とフラグを付ける",
+        text: "対決や複数表示でも、それぞれの写真の下に星、採用のフラグ、不採用のマークが付きました。2 枚のどちらかを採用か不採用にすると、次の写真がその場所に入ります。キーはどこでも同じで、1〜5、P、X です。",
+      },
+    },
+    picture: {
+      src: headToHead,
+      alt: {
+        en: "Two photos side by side, each with stars, a flag and a sign to reject under it",
+        fr: "Deux photos côte à côte, chacune avec des étoiles, un drapeau et un signe pour rejeter en dessous",
+        ja: "2 枚の写真が並び、それぞれの下に星、フラグ、不採用のマークがある",
       },
     },
   },
@@ -183,6 +261,31 @@ export const changes: readonly Change[] = [
         en: "The window to save a preset, with the color of hair and clothes in its list",
         fr: "La fenêtre pour enregistrer un préréglage, avec la couleur des cheveux et des vêtements dans la liste",
         ja: "プリセットを保存する画面。髪と服の色が一覧にある",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "See which panel has a problem",
+        text: "A panel with a problem has a yellow triangle beside its name, also while it is folded. In it, a short label says what is wrong. Press it for more, and for what helps. On a phone, the assistant now has its tab, Ask, beside Export.",
+      },
+      fr: {
+        title: "Voyez quel panneau a un problème",
+        text: "Un panneau qui a un problème porte un triangle jaune à côté de son nom, même replié. Dedans, une courte étiquette dit ce qui ne va pas. Touchez-la pour en savoir plus et voir ce qui aide. Sur téléphone, l'assistant a maintenant son onglet, Demander, à côté d'Exporter.",
+      },
+      ja: {
+        title: "問題のあるパネルがひと目でわかります",
+        text: "問題があるパネルは、たたんでいても名前の横に黄色い三角が出ます。パネルの中では短いラベルが内容を伝え、押すと詳しい説明と対処方法が読めます。スマートフォンでは、アシスタントのタブ「頼む」が「書き出し」の横にあります。",
+      },
+    },
+    picture: {
+      src: panelWarning,
+      alt: {
+        en: "Fade with a yellow triangle beside the name of the photo's panel, and a short label above the photo that says what is wrong",
+        fr: "Fade avec un triangle jaune à côté du nom du panneau de la photo, et une courte étiquette au-dessus de la photo qui dit ce qui ne va pas",
+        ja: "写真のパネル名の横に黄色い三角があり、写真の上のバーに問題を知らせる短いラベルが出ている Fade の画面",
       },
     },
   },
@@ -840,9 +943,9 @@ export const changes: readonly Change[] = [
     picture: {
       src: headToHead,
       alt: {
-        en: "Two photos side by side in the Library, with Neither and Both under them",
-        fr: "Deux photos côte à côte dans la Galerie, avec Aucune et Les deux en dessous",
-        ja: "ライブラリで 2 枚の写真が並び、その下に「どちらも不採用」と「どちらも採用」がある",
+        en: "Two photos side by side in the Library",
+        fr: "Deux photos côte à côte dans la Galerie",
+        ja: "ライブラリで 2 枚の写真が並んでいる",
       },
     },
   },

@@ -23,6 +23,7 @@ export function isForAll(command: EditCommand): command is DraftCommand {
     case "commit":
     case "pin":
     case "note":
+    case "title":
       return false;
     case "adjust":
       return !isForOne(command.module);

@@ -16,7 +16,7 @@ All paths are in
 | Path                       | What it holds                                       |
 | -------------------------- | --------------------------------------------------- |
 | `src/lib/edits/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
-| `src/lib/edits/marks.ts`         | pins, notes and exports on versions, and merging them. Pure |
+| `src/lib/edits/marks.ts`         | pins, titles, notes and exports on versions, and merging them. Pure |
 | `src/lib/edits/exports.ts` | which version was exported, and whether it changed since. Pure |
 | `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
 | `src/components/edits/StepGraph.tsx` | the steps as a `StudioGraph` of the design system |
@@ -143,6 +143,11 @@ All paths are in
 | `src/lib/ratings/found.ts`       | the stars and marks that other apps wrote in files  |
 | `src/lib/ratings/write-files.ts` | writing ratings into JPEGs and beside RAW files     |
 | `src/lib/ratings/writing-atoms.ts` | which ratings wait to be written, and asking      |
+| `src/lib/details/changes.ts`     | what a change does to what each photo says. Pure    |
+| `src/lib/details/place-text.ts`  | reads places as people write them. Pure             |
+| `src/lib/details/fields.ts`      | what can be typed about a photo. Pure               |
+| `src/lib/details/write-details.ts` | writing it into JPEGs, and beside all others      |
+| `src/lib/details/details-atoms.ts` | what the photo on screen says, and changing it    |
 | `src/lib/library/filter.ts`      | which photos a filter shows. Pure                   |
 | `src/lib/library/shown-atoms.ts` | the photos that are shown, and their order          |
 | `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once, and choosing a kind     |

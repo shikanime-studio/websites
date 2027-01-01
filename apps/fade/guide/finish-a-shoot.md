@@ -39,27 +39,6 @@ and removed spots stay with their photo.
 
 Without the program, [connect the camera](./connect-a-camera.md) to Fade.
 
-### While you still take photos
-
-The program of your camera, such as Imaging Edge Desktop or FUJIFILM X
-Acquire, can save each photo in a folder on your computer. Make a project of that
-folder, open **Project** beside the photos, and switch on **Watch for new
-photos**.
-
-![Three photos of a project, two of which came in by themselves with the edits of the first.](./images/watch.webp)
-
-Each photo comes into the project a moment after it is saved, and starts with the
-edits of the one before it. Edit one, and the next ones look like it. The crop
-and removed spots stay with their photo.
-
-- While you look at the newest photo, the next one takes its place.
-- It works in Chrome and Edge on a computer. Elsewhere the switch is greyed.
-- Photos that were in the folder before stay as they are. What you export there
-  doesn't come in.
-- It is off again when you reload Fade.
-
-Without the program, [connect the camera](./connect-a-camera.md) to Fade.
-
 ## Keep only the good ones
 
 ![All photos of a project, and over them which are shown.](./images/library.webp)

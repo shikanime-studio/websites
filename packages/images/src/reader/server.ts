@@ -2,6 +2,7 @@ import type { Layer as Layers } from "effect";
 import type { WorkerRunner } from "effect/workers";
 import * as WorkerService from "@shikanime-studio/std/worker-service";
 import { Effect, Layer } from "effect";
+import { readDetails } from "../codec/details/read-details";
 import { readExif } from "../codec/exif/exif-read";
 import { checkRaw } from "../codec/raw-check";
 import { shortfallOf } from "../engine/photo-source";
@@ -17,6 +18,7 @@ export const readerLayer = (
     Layer.provide(
       ReaderRpcs.toLayer({
         exif: ({ file, mimeType }) => readExif({ file, mimeType }),
+        details: ({ file, mimeType }) => readDetails({ file, mimeType }),
         thumbnail: ({ file, mimeType, longEdge }) =>
           thumbnail({ file, mimeType }, longEdge),
         shortfall: ({ file, mimeType }) =>

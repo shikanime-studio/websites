@@ -1,14 +1,16 @@
 import type { StudioOutbox } from "../../outbox-atoms";
 import { Button } from "@astryxdesign/core/Button";
+import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
+import { TroubleText } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
-import { useAttention } from "../../attention/use-attention";
+import { useEffect, useEffectEvent } from "react";
 import { useStudioUser } from "../../auth/use-session";
 import { useSending, useWaiting } from "../../outbox-atoms";
 
 /**
  * Sends the changes that wait, on every page of an app. One that the server
- * refuses is behind the warning sign until someone decides about it.
+ * refuses is told over the page until someone decides about it.
  */
 export function SendChanges<C, R, E>({
   outbox,
@@ -39,31 +41,40 @@ function RefusedChange<C, R, E>({
   const user = useStudioUser();
   const drop = useAtomSet(outbox.dropAtom);
   const again = useAtomSet(outbox.againAtom);
+  const toast = useToast();
+  const tell = useEffectEvent(() =>
+    toast({
+      body: (
+        <TroubleText
+          actions={
+            <>
+              <Button
+                label={words.tryAgain}
+                onClick={() => {
+                  if (user) again({ owner: user.id, id });
+                }}
+                size="sm"
+                variant="ghost"
+              />
+              <Button
+                label={words.discard}
+                onClick={() => {
+                  drop(id);
+                }}
+                size="sm"
+                variant="ghost"
+              />
+            </>
+          }
+          help={words.changeRefused}
+          what={name}
+        />
+      ),
+      type: "error",
+      uniqueID: id,
+    }),
+  );
   // It goes with the refusal.
-  useAttention({
-    id,
-    what: name,
-    help: words.changeRefused,
-    actions: (
-      <>
-        <Button
-          label={words.tryAgain}
-          onClick={() => {
-            if (user) again({ owner: user.id, id });
-          }}
-          size="sm"
-          variant="secondary"
-        />
-        <Button
-          label={words.discard}
-          onClick={() => {
-            drop(id);
-          }}
-          size="sm"
-          variant="ghost"
-        />
-      </>
-    ),
-  });
+  useEffect(() => tell(), [id, name]);
   return null;
 }

@@ -2,7 +2,6 @@ import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { bitmapFile } from "../testings/chart";
@@ -19,6 +18,7 @@ import {
   settled,
   slider,
 } from "../testings/folder";
+import { anyTrouble, troubleIn } from "../testings/troubles";
 
 /** Effects that people write themselves, or get from others. */
 
@@ -391,14 +391,13 @@ test("an effect that is deleted leaves the photo, and its settings stay", async 
     .getByRole("button", { name: "Delete Paint" })
     .click();
   await expect.poll(() => picture(page, name)).toBe(original);
-  await troubleWith(page, "This photo uses paint");
-  await page.keyboard.press("Escape");
+  await troubleIn(page, "Edit", "This photo uses paint");
   await expect(code(page)).toHaveCount(0);
 
   await addFile(page, painting("d.vec3f(0, 1, 0)"));
   await works(page);
   await expect.poll(() => middle(page)).toEqual([0, 255, 0]);
-  await expect(warningSign(page)).toHaveCount(0);
+  await expect(anyTrouble(page)).toHaveCount(0);
 });
 
 test("a shader that never ends does not take the screen with it", async ({
