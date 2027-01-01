@@ -321,6 +321,12 @@ const livePolicy = Config.all({
   within: Settings.span("VITE_LIVE_WITHIN", "30 seconds"),
 });
 
+/** The workspaces that stay open. */
+const desksPolicy = Config.all({
+  /** More would not fit in one window to choose from. */
+  most: Settings.size("VITE_WORKSPACES_MOST", 12),
+});
+
 /** Grading by a drag on the photo. */
 const pullPolicy = Config.all({
   /** Pixels of the page that take a value from nothing to all of it. */
@@ -390,6 +396,7 @@ export const pagePolicy = Config.all({
   camera: cameraPolicy,
   pull: pullPolicy,
   versions: versionsPolicy,
+  desks: desksPolicy,
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;
 

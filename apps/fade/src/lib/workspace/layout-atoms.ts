@@ -1,5 +1,7 @@
 import type { Part } from "@shikanime-studio/design/tiles/grid";
 import type { GridChange } from "@shikanime-studio/design/tiles/grid-changes";
+import type { WriteContext } from "effect/reactivity/Atom";
+import type { MessageKey } from "../../i18n/messages";
 import type { SavedLayout, Settings } from "../settings";
 import type { Panel } from "./panel-atoms";
 import type { ReadyLayout } from "./ready-layouts";
@@ -17,8 +19,8 @@ import {
   changeGrid,
   holderOf,
 } from "@shikanime-studio/design/tiles/grid-changes";
-import { Equal } from "effect";
 import { make, writable } from "effect/reactivity/Atom";
+import { currentDeskAtom, desksAtom } from "../desks/desk-atoms";
 import { placesAtom } from "../plugins/plugin-atoms";
 import { settingActionAtom, settingsAtom } from "../settings";
 import { allPanelsAtom } from "./group-atoms";
@@ -36,7 +38,7 @@ const whole = (stored: StoredPart, here: readonly Panel[]): Part =>
 
 /** The grid of a place: as it is stored, with what is new since then. */
 export function gridOf(
-  { grids }: Settings,
+  { grids }: Pick<Settings, "grids">,
   panels: readonly Panel[],
   place: string,
 ): Part {
@@ -46,13 +48,8 @@ export function gridOf(
 
 export type LayoutAction = { readonly place: string } & (
   | GridChange
+  /** Back to where they started. */
   | { readonly _tag: "reset" }
-  /** Go back to a layout that was saved. */
-  | { readonly _tag: "use"; readonly name: string }
-  /** Have the panels like this. */
-  | { readonly _tag: "arrange"; readonly grid: Part }
-  /** Take one that Fade comes with. */
-  | { readonly _tag: "ready"; readonly id: string }
 );
 
 const byPlace = <A>(
@@ -61,36 +58,24 @@ const byPlace = <A>(
 ): Readonly<Record<string, A>> =>
   Object.fromEntries(places.map(({ id }) => [id, of(id)]));
 
+/** Those of the workspace in sight, or else how panels were left last. */
+const gridsAtom = make((get) => get(currentDeskAtom) ?? get(settingsAtom));
+
 const layoutsAtom = make((get) => {
-  const settings = get(settingsAtom);
+  const grids = get(gridsAtom);
   const panels = get(allPanelsAtom);
-  return byPlace(get(placesAtom), (place) => gridOf(settings, panels, place));
+  return byPlace(get(placesAtom), (place) => gridOf(grids, panels, place));
 });
 
-function change(
-  grid: Part,
-  action: LayoutAction,
-  panels: readonly Panel[],
-  saved: readonly SavedLayout[],
-): Part {
-  switch (action._tag) {
-    case "reset":
-      return previewPart;
-    case "use": {
-      const used = saved.find(({ name }) => name === action.name);
-      return used ? fromStored(used.grid) : grid;
-    }
-    case "arrange":
-      return action.grid;
-    case "ready":
-      return (
-        readyLayouts.find(
-          ({ id, place }) => id === action.id && place === action.place,
-        )?.grid ?? grid
-      );
-    default:
-      return changeGrid(grid, action, panels);
-  }
+/** Keeps how the panels are now, which is also how the next project starts. */
+function keep(ctx: WriteContext<unknown>, place: string, grid: Part) {
+  const desk = ctx.get(currentDeskAtom);
+  ctx.set(desksAtom, { _tag: "arrange", place, grid });
+  // One that was started for some other work is no way for all to start.
+  if (desk?.start !== undefined) return;
+  const { grids } = ctx.get(settingsAtom);
+  const value = { ...grids, [place]: grid };
+  ctx.set(settingActionAtom, { _tag: "set", id: "grids", value });
 }
 
 /** The panel with the buttons that end a crop, healing or shaping. */
@@ -115,118 +100,60 @@ export const layoutAtom = writable(
   (ctx, action: LayoutAction) => {
     const { place } = action;
     const panels = ctx.get(allPanelsAtom);
-    const before = gridOf(ctx.get(settingsAtom), panels, place);
-    const saved = ctx.get(settingsAtom).savedLayouts?.[place] ?? [];
-    const after = change(before, action, panels, saved);
-    ctx.set(settingActionAtom, {
-      _tag: "set",
-      id: "grids",
-      value: { ...ctx.get(settingsAtom).grids, [place]: after },
-    });
+    const before = gridOf(ctx.get(gridsAtom), panels, place);
+    const after =
+      action._tag === "reset"
+        ? previewPart
+        : changeGrid(before, action, panels);
+    keep(ctx, place, after);
     if (
       place === "edit" &&
       hasFrameTools(before, panels) &&
-      !hasFrameTools(gridOf(ctx.get(settingsAtom), panels, place), panels)
+      !hasFrameTools(gridOf(ctx.get(gridsAtom), panels, place), panels)
     ) {
       ctx.set(frameToolAtom, null);
     }
   },
 );
 
-/** A layout to choose, and whether the panels are like that now. */
-interface LayoutChoice {
+/** A way for the tiles of a new workspace to start. */
+export interface Start extends Pick<ReadyLayout, "startsIn"> {
+  /** What a workspace keeps of it. */
+  readonly id: string;
+  /** What Fade calls it, or the name that someone gave it. */
+  readonly title: MessageKey | { readonly name: string };
   readonly grid: Part;
-  readonly isUsed: boolean;
-}
-export interface SavedChoice extends LayoutChoice {
-  readonly name: string;
-}
-export interface ReadyChoice
-  extends LayoutChoice, Pick<ReadyLayout, "id" | "title" | "startsIn"> {}
-
-export interface LayoutChoices {
-  /** Where the panels start. */
-  readonly own: LayoutChoice;
-  /** The others that Fade comes with. */
-  readonly ready: readonly ReadyChoice[];
-  readonly saved: readonly SavedChoice[];
 }
 
-export type SavedLayoutAction = {
-  readonly place: string;
-  readonly name: string;
-} & (
-  | /** In place of one with that name, if there is. */
-    { readonly _tag: "save" }
-  | { readonly _tag: "delete" }
-  /** To a name that no other one has. */
-  | { readonly _tag: "rename"; readonly to: string }
-);
+const ownStart = {
+  ...{ id: "own", title: "layout.own", startsIn: "any", grid: previewPart },
+} as const satisfies Start;
 
-function changeSaved(
-  saved: readonly SavedLayout[],
-  action: SavedLayoutAction,
-  grid: Part,
-): readonly SavedLayout[] {
-  const { name } = action;
-  const has = (sought: string) => saved.some((one) => one.name === sought);
-  switch (action._tag) {
-    case "delete":
-      return saved.filter((one) => one.name !== name);
-    case "rename":
-      return has(action.to)
-        ? saved
-        : saved.map((one) =>
-            one.name === name ? { ...one, name: action.to } : one,
-          );
-    case "save":
-      return has(name)
-        ? saved.map((one) => (one.name === name ? { name, grid } : one))
-        : [...saved, { name, grid }];
-  }
-}
+const Saved = "saved:";
+const savedStart = ({ name, grid }: SavedLayout): Start => ({
+  ...{ id: `${Saved}${name}`, title: { name }, startsIn: "any" },
+  grid: fromStored(grid),
+});
 
-/** For each place, the layouts to choose from. To keep one moves no panel. */
-export const savedLayoutsAtom = writable(
-  (get): Readonly<Record<string, LayoutChoices>> => {
-    const settings = get(settingsAtom);
+/** Those that Fade comes with, and those saved before there were workspaces. */
+export const startsAtom = make(
+  (get): Readonly<Record<string, readonly Start[]>> => {
+    const { savedLayouts } = get(settingsAtom);
     const panels = get(allPanelsAtom);
     return byPlace(get(placesAtom), (place) => {
-      const now = gridOf(settings, panels, place);
       const here = inPlace(panels, place);
-      const choice = (stored: StoredPart): LayoutChoice => {
-        const grid = whole(stored, here);
-        return { grid, isUsed: Equal.equals(grid, now) };
-      };
-      return {
-        own: choice(previewPart),
-        ready: readyLayouts
-          .filter((one) => one.place === place)
-          .map(({ id, title, startsIn, grid }) => ({
-            ...{ id, title, startsIn },
-            ...choice(grid),
-          })),
-        saved: (settings.savedLayouts?.[place] ?? []).map(({ name, grid }) => ({
-          name,
-          ...choice(grid),
-        })),
-      };
-    });
-  },
-  (ctx, action: SavedLayoutAction) => {
-    const { place } = action;
-    const settings = ctx.get(settingsAtom);
-    const { savedLayouts } = settings;
-    const grid = gridOf(settings, ctx.get(allPanelsAtom), place);
-    ctx.set(settingActionAtom, {
-      ...{ _tag: "set", id: "savedLayouts" },
-      value: {
-        ...savedLayouts,
-        [place]: changeSaved(savedLayouts?.[place] ?? [], action, grid),
-      },
+      const ready = readyLayouts.filter((one) => one.place === place);
+      const saved = (savedLayouts?.[place] ?? []).map(savedStart);
+      return [ownStart, ...ready, ...saved].map((one) => ({
+        ...one,
+        grid: whole(one.grid, here),
+      }));
     });
   },
 );
 
-/** Whether the window to choose a layout is open. */
-export const isChoosingLayoutAtom = make(false);
+/** What one is called by its id, also when it is no longer there to start. */
+export const titleOfStart = (id: string): Start["title"] | undefined =>
+  id.startsWith(Saved)
+    ? { name: id.slice(Saved.length) }
+    : readyLayouts.find((one) => one.id === id)?.title;

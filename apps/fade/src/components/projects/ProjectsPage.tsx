@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { useNewProject } from "../../hooks/projects/useNewProject";
 import { useOpenProjects } from "../../hooks/projects/useOpenProject";
 import { useWords } from "../../i18n/messages";
+import { OpenDesks } from "../desks/OpenDesks";
 import { Navbar } from "../navigation/Navbar";
 import { TabBar } from "../navigation/TabBar";
 import { OpenInvitations } from "../sharing/OpenInvitations";
@@ -70,6 +71,7 @@ export function ProjectsPage() {
         {link !== undefined && <TakeLink key={link} link={link} />}
         <StudioTogether waiting={<ProjectsLoading />}>
           {user && <OpenInvitations />}
+          <OpenDesks />
           <ProjectList />
         </StudioTogether>
       </PageShell>

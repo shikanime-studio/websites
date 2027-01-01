@@ -37,6 +37,7 @@ import {
   select,
   settled,
   slider,
+  startWorkspace,
   tick,
   versions,
   withChosen,
@@ -302,24 +303,26 @@ test("Gradual edits, for the chosen photos", async ({ page }) => {
   await shoot(FadeNews, page, "gradual-edits");
 });
 
-test("one photo opened in place, and the layouts to step through", async ({
-  page,
-}) => {
+test("one photo opened in place, and the workspaces", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 750 });
   await openFolder(page, [
     ...["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"].map(fixture),
   ]);
   await settled(page, "_DSC0385.JPG");
-  await page.mouse.move(0, 0);
-  await page.keyboard.down("Alt");
-  await page.keyboard.press("l");
-  await expect(page.getByRole("list", { name: "Layouts" })).toBeVisible();
-  await shoot(FadeNews, page, "step-layouts");
-  await page.keyboard.press("Escape");
-  await page.keyboard.up("Alt");
   await openPanel(page, "Export");
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "one-page");
+
+  await startWorkspace(page, "Color");
+  await select(page, "_DSC0455.JPG");
+  await settled(page, "_DSC0455.JPG");
+  await startWorkspace(page, "Choosing");
+  await select(page, "_DSC0466.JPG");
+  await settled(page, "_DSC0466.JPG");
+  await button(page, "Workspaces").click();
+  await expect(page.getByRole("dialog", { name: "Workspaces" })).toBeVisible();
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "workspaces");
 });
 
 test("edits on the small pictures", async ({ page }) => {

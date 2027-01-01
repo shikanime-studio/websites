@@ -2,7 +2,7 @@ import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { Duration } from "effect";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { PAGE_POLICY } from "../lib/config";
-import { follow, notFollowing } from "../lib/following";
+import { follow, notFollowing, wrote } from "../lib/following";
 
 interface Followed {
   /** Where it is in the address of the editor. */
@@ -32,6 +32,7 @@ export function useFollowed({ part, shown, isKnown, show }: Followed) {
       () => {
         if (router.latestLocation.pathname !== pathname) return;
         wroteAtRef.current = performance.now();
+        followingRef.current = wrote(followingRef.current, writing);
         void navigate({
           to: ".",
           search: (prev: Record<string, unknown>) => ({

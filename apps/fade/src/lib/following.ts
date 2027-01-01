@@ -8,12 +8,21 @@ export interface Following {
   readonly address: string | undefined;
   /** What is to be written there, and is not yet. */
   readonly writing: string | undefined;
+  /** What was written there, and is not seen there yet, the oldest first. */
+  readonly written: readonly string[];
 }
 
 export const notFollowing: Following = {
   address: undefined,
   writing: undefined,
+  written: [],
 };
+
+/** Something was written in the address, which is seen there a moment later. */
+export const wrote = (following: Following, writing: string): Following => ({
+  ...following,
+  written: [...following.written, writing],
+});
 
 export interface Seen {
   /** What the address says, if that is there to show. */
@@ -30,13 +39,14 @@ export interface Step {
 }
 
 /** What to do about what is seen now. */
-export function follow(
-  { address: before, writing }: Following,
-  { address, shown }: Seen,
-): Step {
-  const isMoved = address !== before && address !== writing;
-  if (isMoved && address !== undefined) {
-    return { next: { address, writing: undefined }, show: address };
+export function follow(before: Following, { address, shown }: Seen): Step {
+  const isMoved = address !== before.address;
+  const at = address === undefined ? -1 : before.written.indexOf(address);
+  const isOwn = at >= 0 || address === before.writing;
+  if (isMoved && !isOwn && address !== undefined) {
+    return { next: { ...notFollowing, address }, show: address };
   }
-  return { next: { address, writing: shown === address ? undefined : shown } };
+  const written = isMoved ? before.written.slice(at + 1) : before.written;
+  const writing = shown === address ? undefined : shown;
+  return { next: { address, writing, written } };
 }

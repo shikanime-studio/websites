@@ -292,12 +292,16 @@ All paths are in
 | `src/lib/workspace/info-tools.ts` | what the panel Info holds. Pure |
 | `src/lib/workspace/places.ts` | what a place is, and the list that plugins add them to |
 | `src/lib/workspace/middle-address.ts` | whether all photos show or one, by the address. Pure |
-| `src/lib/workspace/layout-switch.ts` | stepping through the layouts with a held key. Pure |
+| `src/lib/desks/desk.ts` | what a workspace is, which one a project opens in, and which ones go. Pure |
+| `src/lib/desks/desk-atoms.ts` | all workspaces, the one in sight, and every way to change them |
+| `src/lib/desks/kept-desks.ts` | the workspaces on this device, each under a key of its own |
+| `src/lib/desks/stepping.ts` | stepping through them with a held key. Pure |
+| `src/hooks/desks/useDeskInAddress.ts` | the workspace in the address |
 | `src/lib/workspace/stored-grid.ts`   | the grid of the panels as Fade stores it, today and before. Pure |
 | `src/lib/workspace/panel-atoms.ts`   | what a panel is, and the list that plugins add them to |
-| `src/lib/workspace/layout-atoms.ts`  | the grid of each place, every way to change it, and the ones saved under a name |
+| `src/lib/workspace/layout-atoms.ts`  | the grid of each place, every way to change it, and the ways to start a workspace |
 | `src/components/workspace/PanelArea.tsx` | the panels in [the tiles of the design system](../../design/components/tiles.md) |
-| `src/lib/workspace/ready-layouts.ts` | the layouts that Fade offers in each place, and how much room each needs |
+| `src/lib/workspace/ready-layouts.ts` | the layouts that a workspace can start with in each place, and how much room each needs |
 | `src/lib/workspace/own-panels.tsx`        | the panels that Fade comes with                |
 | `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |
 | `src/lib/photos/own-viewers.tsx` | what Fade shows each kind of file with          |
@@ -339,7 +343,8 @@ All paths are in
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |
 | `fade-troubles` | `sessionStorage` | the last errors, for troubleshooting |
 | `fade-running` | `sessionStorage` | what the workers are doing, to know that a tab ended in the middle of it |
-| `fade-settings`        | `localStorage`       | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, which keymap is on, and the order of the photos |
+| `fade-desk:…` | `localStorage` | one workspace: its project, where it was, and its panels |
+| `fade-settings`        | `localStorage`       | where the panels of a new workspace start, the layouts saved before there were any, which sections are open, which plugins are off, which of them were too slow, which keymap is on, and the order of the photos |
 | `fade-keymaps`           | `localStorage` | shortcuts that someone changed by hand |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |

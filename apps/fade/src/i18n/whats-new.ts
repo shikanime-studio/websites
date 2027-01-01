@@ -55,13 +55,38 @@ import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import smallPictures from "../../whats-new/images/small-pictures.webp";
 import sortie from "../../whats-new/images/sortie.webp";
-import stepLayouts from "../../whats-new/images/step-layouts.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 import undo from "../../whats-new/images/undo.webp";
 import versionChanges from "../../whats-new/images/version-changes.webp";
+import workspaces from "../../whats-new/images/workspaces.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Keep several projects open, each in its workspace",
+        text: "Each project that you open keeps its photo and its panels. Press Workspaces in the header to see all of them, or to open the same photos again with other panels. Hold Alt and press L to go from one to the next, and let go to take it. One can have a window of its own, for a second screen. On a phone, they are over your projects. Layouts that you saved are there too.",
+      },
+      fr: {
+        title: "Gardez plusieurs projets ouverts, chacun dans son espace",
+        text: "Chaque projet ouvert garde sa photo et ses panneaux. Appuyez sur Espaces de travail dans l'en-tête pour les voir tous, ou pour ouvrir les mêmes photos avec d'autres panneaux. Maintenez Alt et appuyez sur L pour passer de l'un à l'autre, puis relâchez. L'un d'eux peut avoir sa propre fenêtre, pour un second écran. Sur un téléphone, ils sont au-dessus de vos projets. Vos dispositions enregistrées y sont aussi.",
+      },
+      ja: {
+        title: "複数のプロジェクトを、それぞれのワークスペースで",
+        text: "開いたプロジェクトごとに、写真とパネルの配置が残ります。ヘッダーの「ワークスペース」を押すと一覧が開き、同じ写真を別のパネル配置で開くこともできます。Alt を押したまま L を押すと順に移り、離すと決定します。2 台目の画面用に、別ウィンドウで開くこともできます。スマートフォンではプロジェクトの上に並びます。保存したレイアウトもそこにあります。",
+      },
+    },
+    picture: {
+      src: workspaces,
+      alt: {
+        en: "Three workspaces as small pictures with their photos, and under them the other panels to start with",
+        fr: "Trois espaces de travail en petites images avec leurs photos, et dessous les autres panneaux pour commencer",
+        ja: "写真入りの小さな図で並ぶ 3 つのワークスペースと、その下の別のパネル配置",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {
@@ -730,31 +755,6 @@ export const changes: readonly Change[] = [
         en: "One photo open over the row of the others, beside the tools, with the export open under them",
         fr: "Une photo ouverte au-dessus de la rangée des autres, à côté des outils, avec l'export ouvert en dessous",
         ja: "ほかの写真の列の上に開いた 1 枚の写真と、その横のツール、その下に開いた書き出し",
-      },
-    },
-  },
-  {
-    doneOn: "2027-01-01",
-    words: {
-      en: {
-        title: "Step through your layouts with Alt and L",
-        text: "Hold Alt and press L to go from layout to layout, and let go to take one. One press goes back to the layout you used before. You can change the keys in the settings.",
-      },
-      fr: {
-        title: "Passez d'une disposition à l'autre avec Alt et L",
-        text: "Maintenez Alt et appuyez sur L pour parcourir les dispositions, puis relâchez pour en prendre une. Un seul appui ramène à la précédente. Les touches se changent dans les réglages.",
-      },
-      ja: {
-        title: "Alt と L でレイアウトを切り替え",
-        text: "Alt を押したまま L を押すとレイアウトが順に選ばれ、離すと決定します。1 回だけ押すと、直前のレイアウトに戻ります。キーは設定で変えられます。",
-      },
-    },
-    picture: {
-      src: stepLayouts,
-      alt: {
-        en: "The layouts as small drawings over the photo, with one of them marked",
-        fr: "Les dispositions en petits dessins par-dessus la photo, dont une marquée",
-        ja: "写真の上に並ぶレイアウトの小さな図。1 つに印が付いている",
       },
     },
   },

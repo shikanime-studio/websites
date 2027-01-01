@@ -81,7 +81,7 @@ looks closer.
 | `1` to `5`, `0`            | give stars, take them away          |
 | `p` / `x` / `u`            | pick, reject, take the mark away    |
 | `Ctrl`+`K`                 | search                              |
-| `Alt`+`L`                  | the layout before; hold `Alt` to go on |
+| `Alt`+`L`                  | the workspace before; hold `Alt` to go on |
 | `Ctrl`+`A`                 | choose all photos                   |
 | `Ctrl`+`Z`                 | undo                                |
 | `Ctrl`+`Shift`+`Z`         | redo                                |
@@ -105,12 +105,12 @@ but `Escape`, or have
 | Name of a version            | rename it            | show, rename, pin, write a note, fork        |
 | Note on a version            | change it            |                                              |
 | Name of your preset          | rename it            | use, make a favorite, rename, delete         |
-| Name of your layout          | rename it            | use, rename, delete                          |
+| Name of a workspace          | rename it            | go to it, rename, close                      |
 | Number of a slider           | type a value         |                                              |
 | Name of a slider             | set it back          |                                              |
 
 `Enter` keeps what you typed, and `Escape` doesn't. On a phone, hold a finger on
-a project, a version, a preset or a layout to open its menu.
+a project, a version, a preset or a workspace to open its menu.
 
 ## Files and limits
 

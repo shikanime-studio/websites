@@ -40,6 +40,8 @@ async function arrange(page: Page, grid: object) {
     const settings = {
       grids: { edit: stored },
     };
+    // Without the workspaces that there are, which keep their own.
+    localStorage.clear();
     localStorage.setItem("fade-settings", JSON.stringify(settings));
   }, grid);
   await page.reload();

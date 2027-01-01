@@ -6,7 +6,7 @@ import { useModal } from "../../hooks/useModal";
 import { useWords } from "../../i18n/messages";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { KeyAttribute } from "../../lib/pointing/marks";
-import { LayoutsButton } from "../layouts/LayoutsButton";
+import { DesksButton } from "../desks/DesksButton";
 
 /** The keys of the editor, as far as the window has room for them. */
 export function ToolBarActions() {
@@ -17,7 +17,7 @@ export function ToolBarActions() {
 
   return (
     <div className="studio-header__group">
-      {!isPhone && <LayoutsButton />}
+      {!isPhone && <DesksButton />}
       {/* Elsewhere they are a panel. */}
       {isPhone && (
         <StudioIconButton

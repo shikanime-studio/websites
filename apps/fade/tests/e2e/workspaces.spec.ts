@@ -226,61 +226,6 @@ test("Export is a tile beside the tools, for one photo and for all", async ({
   await expect(button(page, "Show Export")).toBeVisible();
 });
 
-test("a held key steps through the layouts, and lets go of one", async ({
-  page,
-}) => {
-  const list = page.getByRole("list", { name: "Layouts" });
-  const wanted = list.locator("[aria-current=true]");
-  const step = () => page.keyboard.press("l");
-  /** As often as said, and then lets go. */
-  const go = async (times: number) => {
-    await page.keyboard.down("Alt");
-    for (let at = 0; at < times; at++) await step();
-    const taken = (await wanted.textContent()) ?? "";
-    await page.keyboard.up("Alt");
-    await expect(list).toHaveCount(0);
-    return taken;
-  };
-  const isTaken = async (of: string) => {
-    await button(page, "Layouts").click();
-    const window = page.getByRole("dialog", { name: "Layouts" });
-    await expect(window.getByRole("checkbox", { name: of })).toBeChecked();
-    await page.keyboard.press("Escape");
-    await expect(window).toHaveCount(0);
-  };
-
-  const times = await generated("presses", fc.integer({ min: 1, max: 4 }));
-  const taken = await go(times);
-  expect(taken).not.toBe("Fade's own");
-  await isTaken(taken);
-
-  // One press goes back to the one before, and another one comes here again.
-  expect(await go(1)).toBe("Fade's own");
-  await isTaken("Fade's own");
-  expect(await go(1)).toBe(taken);
-
-  // Escape leaves the panels as they are.
-  await page.keyboard.down("Alt");
-  await step();
-  await expect(wanted).toHaveText("Fade's own");
-  await page.keyboard.press("Escape");
-  await expect(list).toHaveCount(0);
-  await page.keyboard.up("Alt");
-  await isTaken(taken);
-});
-
-test("panels that were moved are not lost by stepping to a layout", async ({
-  page,
-}) => {
-  await dragPanel(page, "Levels", { x: 5, y: 300 });
-  const moved = async () => (await boxOf(page, "Levels")).x;
-  await expect.poll(moved).toBe(0);
-  await page.keyboard.press("Alt+l");
-  await expect.poll(moved).not.toBe(0);
-  await page.keyboard.press("Alt+l");
-  await expect.poll(moved).toBe(0);
-});
-
 test("leaving Crop puts the frame away", async ({ page }) => {
   await groupTab(page, "Color").click();
   await groupTab(page, "Crop").click();
@@ -548,128 +493,6 @@ test("panels that this Fade does not have keep their spot", async ({
   expect(stored).toMatch(/"future".*"histogram".*"versions".*"photos"/);
 });
 
-/** The window to choose a layout, once it is open. */
-const layoutsOf = (page: Page) => {
-  const list = page.getByRole("dialog", { name: "Layouts" });
-  const layout = (of: string) =>
-    list.getByRole("checkbox", { name: of, exact: true });
-  return {
-    ...{ list, layout },
-    open: () => button(page, "Layouts").click(),
-    choose: async (of: string) => {
-      await list.getByText(of, { exact: true }).click();
-      await expect(list).toHaveCount(0);
-    },
-  };
-};
-
-test("layouts are saved under a name, and gone back to", async ({ page }) => {
-  const { list, layout, open, choose } = layoutsOf(page);
-  const act = (of: string) => list.getByRole("button", { name: of });
-  const field = list.getByRole("textbox", { name: "Name this layout" });
-  const [first, second] = await generated(
-    "names of a layout",
-    fc.uniqueArray(fc.stringMatching(/^[A-Z][a-z]{4,12}$/), {
-      ...{ minLength: 2, maxLength: 2 },
-    }),
-  );
-  const start = await boxOf(page, "Levels");
-  await dragPanel(page, "Levels", { x: 5, y: 300 });
-  await expect.poll(async () => (await boxOf(page, "Levels")).x).toBe(0);
-
-  await open();
-  await expect(layout("Fade's own")).not.toBeChecked();
-  await expect(act("Save layout")).toBeDisabled();
-  await field.fill(first!);
-  await page.keyboard.press("Enter");
-  await expect(layout(first!)).toBeChecked();
-  await choose("Fade's own");
-  await expect.poll(() => boxOf(page, "Levels")).toEqual(start);
-
-  // It gets another name, but not that of another one.
-  await open();
-  await expect(layout("Fade's own")).toBeChecked();
-  await field.fill("Other");
-  await page.keyboard.press("Enter");
-  await act(`Rename the layout ${first}`).click();
-  const renamed = list.getByRole("textbox", { name: "Name of the layout" });
-  await renamed.fill("Other");
-  await expect(act("Save the name")).toBeDisabled();
-  await renamed.fill(second!);
-  await page.keyboard.press("Enter");
-  await expect(layout(second!)).not.toBeChecked();
-  await expect(layout(first!)).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await expect(list).toHaveCount(0);
-
-  // It is there on the next visit, and the search knows it by its name.
-  await openFolder(page, [{ name, bytes }]);
-  await search(page, `use the layout ${second}`);
-  await expect.poll(async () => (await boxOf(page, "Levels")).x).toBe(0);
-
-  // All photos have the same.
-  await enter(page, "Library");
-  await open();
-  await expect(layout(second!)).toBeChecked();
-  await page.keyboard.press("Escape");
-
-  await search(page, "layouts");
-  await act(`Delete the layout ${second}`).click();
-  await expect(layout(second!)).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  // The panels stay where they are.
-  expect((await boxOf(page, "Levels")).x).toBe(0);
-});
-
-/** What is in front in each layout that comes with Fade, but the preview. */
-const InFront = {
-  Simple: ["Edit"],
-  Choosing: ["Filter", "Info"],
-  Color: ["Edit", "Waveform", "Vectorscope", "Steps"],
-  Export: ["Export"],
-} as const satisfies Record<string, readonly string[]>;
-
-test("a layout that comes with Fade is chosen by its picture", async ({
-  page,
-}) => {
-  const { list, layout, open, choose } = layoutsOf(page);
-  const layouts = Object.entries(InFront);
-  for (const middle of ["Library", "Color"] as const) {
-    const order = await generated(
-      `the order they are chosen in, in ${middle}`,
-      fc.shuffledSubarray(layouts, { minLength: layouts.length }),
-    );
-    await enter(page, middle);
-    for (const [one, inFront] of order) {
-      await open();
-      await choose(one);
-      for (const of of inFront) await expect(panel(page, of)).toBeVisible();
-      await expect(page.locator("[data-panel]")).toHaveCount(
-        inFront.length + 1,
-      );
-      await open();
-      await expect(list.getByRole("checkbox", { checked: true })).toHaveCount(
-        1,
-      );
-      await expect(layout(one)).toBeChecked();
-      await page.keyboard.press("Escape");
-    }
-    await open();
-    await choose("Fade's own");
-  }
-
-  // A phone on its side has room for two of them, and scrolls to the rest.
-  await page.setViewportSize({ width: 844, height: 390 });
-  await open();
-  await expect(layout("Simple")).toBeVisible();
-  await expect(layout("Color")).toHaveCount(0);
-  await list.getByRole("textbox").scrollIntoViewIfNeeded();
-  const box = (await list.boundingBox())!;
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(844);
-  expect(box.y + box.height).toBeLessThanOrEqual(390);
-});
-
 /** Move a finger to the right, as far as it says. */
 async function swipe(page: Page, from: { x: number; y: number }, by: number) {
   const cdp = await page.context().newCDPSession(page);
@@ -715,6 +538,8 @@ for (const look of ["open", "folded"] as const) {
     await page.evaluate(
       (grid) => {
         const grids = { edit: grid };
+        // How a workspace starts, once those that there are are gone.
+        localStorage.clear();
         localStorage.setItem("fade-settings", JSON.stringify({ grids }));
       },
       tabsIn(ids, look === "folded"),

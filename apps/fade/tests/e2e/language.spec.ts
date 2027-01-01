@@ -7,7 +7,7 @@ import {
   photo,
   press,
   slider,
-  takeLayout,
+  startWorkspace,
   versions,
 } from "../testings/folder";
 
@@ -125,7 +125,7 @@ test("the header fits a computer beside a photo, in every language", async ({
 }) => {
   await openFolder(page, [fixture(name)]);
   // It has the most keys of all pages.
-  await takeLayout(page, "Choosing");
+  await startWorkspace(page, "Choosing");
   for (const language of ["English", "Français", "日本語"]) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await chooseInNavbar(page, language);

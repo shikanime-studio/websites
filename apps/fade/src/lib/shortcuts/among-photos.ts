@@ -2,9 +2,15 @@
 const Elsewhere =
   "dialog, [role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
 
+/** A dialog keeps the focus for a moment after it closed, while it fades. */
+const isClosed = (found: Element): boolean =>
+  found instanceof HTMLDialogElement && !found.open;
+
 /** Whether nothing lies over the page that the keys would be for. */
-export const isOverNothing = (): boolean =>
-  !document.activeElement?.closest(Elsewhere);
+export const isOverNothing = (): boolean => {
+  const found = document.activeElement?.closest(Elsewhere);
+  return !found || isClosed(found);
+};
 
 /** Whether no text of the page is marked, which the keys would be for. */
 export const hasNoTextChosen = (): boolean =>

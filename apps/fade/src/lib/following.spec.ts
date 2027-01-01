@@ -1,7 +1,7 @@
 import type { Following } from "./following";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { follow, notFollowing } from "./following";
+import { follow, notFollowing, wrote } from "./following";
 
 /** An address and a screen, where what is written takes its time. */
 function makePage(address: string | undefined, shown: string | undefined) {
@@ -12,15 +12,30 @@ function makePage(address: string | undefined, shown: string | undefined) {
     following = next;
     if (show !== undefined) seen.shown = show;
   };
-  const arrive = () => {
+  /** Written, and in sight only once the page is drawn again. */
+  const sent: string[] = [];
+  const write = () => {
     if (following.writing === undefined) return;
-    seen.address = following.writing;
+    sent.push(following.writing);
+    following = wrote(following, following.writing);
+  };
+  const draw = () => {
+    const next = sent.shift();
+    if (next === undefined) return;
+    seen.address = next;
     look();
+  };
+  /** All of it, and what is written again for that. */
+  const arrive = () => {
+    while (sent.length > 0 || following.writing !== undefined) {
+      if (sent.length === 0) write();
+      draw();
+    }
   };
   look();
   return {
     seen,
-    arrive,
+    ...{ arrive, write, draw },
     isAtRest: () => following.writing === undefined,
     choose: (photo: string) => {
       seen.shown = photo;
@@ -37,14 +52,16 @@ const photo = fc.constantFrom("a", "b", "c", "d");
 const address = fc.option(photo, { nil: undefined });
 const event = fc.oneof(
   fc.record({ kind: fc.constant("choose" as const), photo }),
-  fc.record({ kind: fc.constant("arrive" as const) }),
+  fc.record({
+    kind: fc.constantFrom("arrive" as const, "write" as const, "draw" as const),
+  }),
 );
 type Event = typeof event extends fc.Arbitrary<infer E> ? E : never;
 
 const play = (page: ReturnType<typeof makePage>, events: readonly Event[]) => {
   for (const one of events) {
     if (one.kind === "choose") page.choose(one.photo);
-    else page.arrive();
+    else page[one.kind]();
   }
 };
 
