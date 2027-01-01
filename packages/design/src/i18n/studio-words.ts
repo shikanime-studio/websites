@@ -116,6 +116,16 @@ const en = {
   assistantOtherVersion:
     "The assistant's program and this app are of different versions.",
   assistantReplaced: "Another tab of this app is connected now.",
+  assistantAddress: "Address for your assistant",
+  assistantAddressHint:
+    "Add it in Claude, ChatGPT or another assistant as a connector, and sign in.",
+  assistantCopy: "Copy address",
+  assistantCopied: "Copied!",
+  assistantNotCopied: "Could not copy",
+  assistantReach: "Let assistants reach this app",
+  assistantReachOff: "From anywhere, while this app is open in this browser.",
+  assistantReaching: "Connecting, once you are signed in here",
+  assistantReachable: "Ready while this app is open",
   news: "Notifications",
   newsReadAll: "Mark all read",
   newsToday: "Today",
@@ -292,6 +302,17 @@ export const studioWords = {
     assistantOtherVersion:
       "Le programme de l'assistant et cette app n'ont pas la même version.",
     assistantReplaced: "Un autre onglet de cette app est maintenant connecté.",
+    assistantAddress: "Adresse pour votre assistant",
+    assistantAddressHint:
+      "Ajoutez-la comme connecteur dans Claude, ChatGPT ou un autre assistant, puis connectez-vous.",
+    assistantCopy: "Copier l'adresse",
+    assistantCopied: "Copié !",
+    assistantNotCopied: "Copie impossible",
+    assistantReach: "Rendre cette app accessible aux assistants",
+    assistantReachOff:
+      "De partout, tant que cette app est ouverte dans ce navigateur.",
+    assistantReaching: "Connexion, dès que vous êtes connecté ici",
+    assistantReachable: "Prêt tant que cette app est ouverte",
     news: "Notifications",
     newsReadAll: "Tout marquer comme lu",
     newsToday: "Aujourd'hui",
@@ -468,6 +489,17 @@ export const studioWords = {
     assistantOtherVersion:
       "アシスタントのプログラムとこのアプリのバージョンが異なります。",
     assistantReplaced: "このアプリの別のタブが接続されています。",
+    assistantAddress: "アシスタント用のアドレス",
+    assistantAddressHint:
+      "Claude や ChatGPT などのアシスタントにコネクターとして追加し、ログインしてください。",
+    assistantCopy: "アドレスをコピー",
+    assistantCopied: "コピーしました",
+    assistantNotCopied: "コピーできません",
+    assistantReach: "アシスタントからこのアプリを使えるようにする",
+    assistantReachOff:
+      "このブラウザでアプリを開いている間、どこからでも使えます。",
+    assistantReaching: "接続中（このアプリへのログインが必要です）",
+    assistantReachable: "アプリを開いている間、使えます",
     news: "通知",
     newsReadAll: "すべて既読にする",
     newsToday: "今日",

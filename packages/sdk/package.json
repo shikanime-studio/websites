@@ -6,6 +6,7 @@
   "exports": {
     "./accounts-client": "./src/accounts-client.ts",
     "./ask": "./src/ask.ts",
+    "./assistants": "./src/assistants.ts",
     "./caller": "./src/caller.ts",
     "./copies": "./src/copies.ts",
     "./not-authorized": "./src/not-authorized.ts",
@@ -17,6 +18,7 @@
     "./signed-token": "./src/signed-token.ts",
     "./site": "./src/site.ts",
     "./subjects": "./src/subjects.ts",
+    "./testings/*": "./src/testings/*.ts",
     "./too-fast": "./src/too-fast.ts",
     "./usage": "./src/usage.ts",
     "./usage-server": "./src/usage-server.ts"

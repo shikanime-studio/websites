@@ -57,7 +57,7 @@ flowchart LR
 | `packages/vfs`           | one way to files: folders, browser storage, a drive                                          | Boites, Fade, Transfert                                           |
 | `packages/std`           | general helpers that Effect does not have: prints of files, sizes, names in order            | Accounts, Fade, Sorties, Transfert                                |
 | `packages/harness`       | lets an AI model use the tools of an app, over ACP                                           | Fade                                                              |
-| `packages/mcp`           | lets an assistant use the apps that are open                                                 | Accounts, Fade, Reiya, Sorties, Transfert                         |
+| `packages/mcp`           | lets an assistant use the apps that are open                                                 | Accounts, Boites, Fade, Reiya, Sorties, Transfert                         |
 | `packages/companion`     | lets Codex, Claude or a camera on a computer work with an app                                     | Fade                                                              |
 
 Each has a page in [Libraries](./libraries/index.md), and the
@@ -71,8 +71,9 @@ Each has a page in [Libraries](./libraries/index.md), and the
 - **The header** is `AppHeader` of `packages/foundation` in every app that
   people sign in to: the bell, the settings and the sign-in are in the same
   corner on every page, signed in or not.
-- **Assistants** such as Claude reach every app in the same way: through one
-  program on the computer of the user, which asks the open tab. See
+- **Assistants** such as Claude reach every app in the same way: at the
+  address `/mcp` of the app, or through one program on the computer of the user.
+  Both ask the open tab. See
   [mcp](../../../../packages/mcp/README.md#add-a-tool).
 - **Sending files to anyone** is Transfert's own page. An app hands the files
   over in the browser with `handOver` of `packages/foundation`, and goes there.

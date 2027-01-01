@@ -37,3 +37,7 @@ export const paces = {
 /** The same bytes, which fail when they are not `size` of them. */
 export const sized = (body: ReadableStream<Uint8Array>, size: number) =>
   body.pipeThrough(new FixedLengthStream(size));
+
+/** Where assistants and the tab of a person meet, by their id in Accounts. */
+export const assistantRoomOf = (person: string) =>
+  env.ASSISTANT_ROOMS.getByName(person);

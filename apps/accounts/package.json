@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@astryxdesign/core": "catalog:runtime",
+    "@better-auth/cimd": "catalog:runtime",
     "@better-auth/oauth-provider": "catalog:runtime",
     "@effect/atom-react": "catalog:runtime",
     "@shikanime-studio/accounts-sdk": "workspace:*",

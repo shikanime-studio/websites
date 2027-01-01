@@ -15,6 +15,8 @@ import { NewsSettings } from "../news/NewsSettings";
 export interface AssistantOfApp {
   /** What one gets to know, and can't do, before anybody connects it. */
   readonly why: string;
+  /** Where the app is, which is where assistants find it. */
+  readonly site: string;
   readonly nameOfTool: NameOfTool;
   /** Whether there is nothing that an assistant could change. */
   readonly isLookOnly?: boolean;
@@ -57,6 +59,7 @@ export function AppSettings({
             <AssistantSettings
               isLookOnly={assistant.isLookOnly ?? false}
               nameOfTool={assistant.nameOfTool}
+              site={assistant.site}
             />
           ),
         },

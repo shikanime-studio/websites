@@ -20,7 +20,8 @@ What one app answers is in its own SDK, such as
 | --- | --- |
 | `./site`           | `siteOf`: where an app lives, in development and deployed                       |
 | `./scopes`  | What an app can let the others do for someone, and the names of it              |
-| `./caller`  | `callersOf`: who allowed the app that calls, from its token                     |
+| `./assistants` | `assistantAddress`, `assistantScopes`, `assistantNamed`: assistants from elsewhere |
+| `./caller`  | `callersOf`: who allowed the app that calls, from its token. `assistantsOf`: the same for an assistant                   |
 | `./ask`     | `askApp`: how the server of one app calls another, in Effect RPC                |
 | `./own-token` | `ownToken`: the token of an app that speaks in its own name                   |
 | `./subjects` | `SubjectRpcs`, `Subjects`: the card of what a sortie is about, in any app |

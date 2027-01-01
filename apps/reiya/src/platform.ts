@@ -19,3 +19,7 @@ export const paces = {
   people: env.PEOPLE_PACE,
   addresses: env.ADDRESS_PACE,
 };
+
+/** Where assistants and the tab of a person meet, by their id in Accounts. */
+export const assistantRoomOf = (person: string) =>
+  env.ASSISTANT_ROOMS.getByName(person);

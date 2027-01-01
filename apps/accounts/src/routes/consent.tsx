@@ -5,8 +5,10 @@ import { useAtomValue } from "@effect/atom-react";
 import { StudioPageLoading } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { pageHead } from "@shikanime-studio/foundation/head";
+import { assistantNamed } from "@shikanime-studio/sdk/assistants";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
+import { ConsentBack } from "../components/consent/ConsentBack";
 import { ConsentChoice } from "../components/consent/ConsentChoice";
 import { ConsentFootnote } from "../components/consent/ConsentFootnote";
 import { ConsentParties } from "../components/consent/ConsentParties";
@@ -18,6 +20,7 @@ import { session as studio } from "../lib/auth-client";
 
 interface ConsentSearch {
   client_id?: string;
+  redirect_uri?: string;
   scope?: string;
 }
 
@@ -25,12 +28,15 @@ export const Route = createFileRoute("/consent")({
   component: ConsentPage,
   validateSearch: ({
     client_id,
+    redirect_uri,
     scope,
   }: {
     client_id?: unknown;
+    redirect_uri?: unknown;
     scope?: unknown;
   }): ConsentSearch => ({
     ...(typeof client_id === "string" && { client_id }),
+    ...(typeof redirect_uri === "string" && { redirect_uri }),
     ...(typeof scope === "string" && { scope }),
   }),
   head: () => pageHead(wordIn(currentLanguage(), "consent.title"), "Accounts"),
@@ -38,7 +44,12 @@ export const Route = createFileRoute("/consent")({
 
 function ConsentPage() {
   const t = useWords();
-  const { client_id: app = t("consent.anApp"), scope = "" } = Route.useSearch();
+  const {
+    client_id: app = t("consent.anApp"),
+    redirect_uri: back,
+    scope = "",
+  } = Route.useSearch();
+  const assistant = assistantNamed(app);
   const asked = useAtomValue(studio.sessionAtom);
   const session = getOrElse(asked, () => null);
 
@@ -54,10 +65,11 @@ function ConsentPage() {
           {t("consent.title")}
         </Heading>
         <Text color="secondary" textWrap="balance">
-          {t("consent.body", { app })}
+          {t("consent.body", { app: assistant ?? app })}
         </Text>
       </div>
       <Permissions scope={scope} />
+      {assistant && back ? <ConsentBack address={back} /> : null}
       <Divider />
       <ConsentChoice />
     </ConsentShell>

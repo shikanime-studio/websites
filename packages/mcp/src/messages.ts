@@ -3,7 +3,8 @@ import { Schema } from "effect";
 /**
  * What the bridge and the page say to each other, as JSON over a WebSocket on
  * this computer. Neither listens to the other before both have proven that
- * they know the pairing code, which itself is never sent.
+ * they know the pairing code, which itself is never sent. A page and the room
+ * of its app say the same, without that, as the app knows who is signed in.
  */
 
 /** Goes up when an older page or bridge would not understand. */
@@ -30,7 +31,17 @@ export type ToldTool = typeof ToldToolSchema.Type;
  */
 export const BridgePorts = [47821, 47822, 47823, 47824] as const;
 
+/**
+ * What a page says to the room of its app to be heard of, and what it hears
+ * back. The platform of the room answers it, so that the room can sleep on.
+ */
+export const HereSchema = Schema.TaggedStruct("here", {});
+export const hereText = Schema.encodeSync(Schema.fromJsonString(HereSchema))({
+  _tag: "here",
+});
+
 export const ToPageSchema = Schema.Union([
+  HereSchema,
   Schema.TaggedStruct("hello", {
     version: Schema.Finite,
     nonce: Schema.String,
@@ -66,6 +77,7 @@ export const AnswerSchema = Schema.Union([
 export type Answer = typeof AnswerSchema.Type;
 
 export const ToBridgeSchema = Schema.Union([
+  HereSchema,
   Schema.TaggedStruct("prove", { nonce: Schema.String, proof: Schema.String }),
   AnswerSchema,
   /** All that it adds to the tools that the bridge knows, after each change. */
