@@ -128,7 +128,6 @@ const childOf =
     );
   };
 
-/** Finds things in the folder by their ids. */
 function handlesIn(directory: FileSystemDirectoryHandle) {
   const openFolder = (id: string) =>
     attempt(id, async () => {

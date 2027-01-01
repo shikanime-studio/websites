@@ -92,7 +92,7 @@ function UndoRun({ run }: { run: AssistantRun }) {
 function Pinned({ versions, edits }: Omit<RowsProps, "name">) {
   const t = useWords();
   return (
-    <div className="border-s-accent-bg bg-muted border-s-4 p-1">
+    <div className="bg-muted p-1">
       <div className="flex items-center gap-1.5 px-1.5 pb-1">
         <Pin aria-hidden className="h-4 w-4 shrink-0 fill-current" />
         <Title text={t("version.pinned")} />
@@ -113,17 +113,18 @@ function Rows({ name, versions, edits }: RowsProps) {
   const t = useWords();
   const words = useEditWords();
   const shown = shownVersion(edits);
-  const labelOf = (version: Version) => {
-    const label = words.version(edits, version);
-    return version.author
-      ? t("version.by", { name: version.author.name, version: label })
-      : label;
+  const namesOf = (version: Version) => {
+    const name = words.version(edits, version);
+    const label = version.author
+      ? t("version.by", { name: version.author.name, version: name })
+      : name;
+    return { name, label };
   };
   return (
     <StudioLongList
       aria-label={name}
       as="ol"
-      className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-x-0.5 gap-y-2 p-0"
+      className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-0.5 p-0"
       items={versions}
       keyOf={({ id }) => id}
       mark={{ by: VersionAttribute, as: ({ id }) => id }}
@@ -132,7 +133,8 @@ function Rows({ name, versions, edits }: RowsProps) {
         <VersionRow
           place={place}
           version={version}
-          label={labelOf(version)}
+          {...namesOf(version)}
+          changes={words.changes(edits, version)}
           note={noteOn(edits, version.id)}
           exported={exportOf(edits, version)}
           isPinned={isPinned(edits, version.id)}

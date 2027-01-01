@@ -30,7 +30,6 @@ const Missing = Schema.Struct({
 type Missing = typeof Missing.Type;
 
 interface Asked {
-  /** The page of that window. */
   readonly page: string;
   /** The name of the other app. */
   readonly other: string;

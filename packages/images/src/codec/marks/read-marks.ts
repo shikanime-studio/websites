@@ -6,13 +6,14 @@ import type { Marks } from "./marks";
 import { Effect, Result } from "effect";
 import { NotesDamaged } from "../../errors";
 import { usualNotes } from "../../usual";
+import { detailsInXmp } from "../details/details";
 import { DateTimeOriginalTagId, ExifDataView } from "../exif/exif";
 import { readPreview } from "../preview";
 import { readBytes } from "../source";
 import { notesOfJpeg } from "./jpeg-notes";
 import { eitherMarks, marksOfExif, marksOfXmp } from "./marks";
 import { xmpOfTiff } from "./tiff-notes";
-import { decodeXmp } from "./xmp";
+import { decodeXmp, parseXmp } from "./xmp";
 
 /**
  * Finds the marks in a photo and beside it, and reads no more than it needs. A
@@ -64,22 +65,29 @@ export function marksOfJpeg({
   );
 }
 
-const inJpeg = Effect.fnUntraced(function* (
+/** The notes of a JPEG, of which no more is read than is needed. */
+export const notesIn = Effect.fnUntraced(function* (
   file: Blob,
   { first, most }: NotesLimits,
-): Effect.fn.Return<Noted, MarksFailure> {
+): Effect.fn.Return<JpegNotes, UnreadablePhoto | NotesDamaged> {
   for (let size = first; ; size *= 4) {
     const bytes = yield* readBytes(file.slice(0, size));
     const notes = yield* Effect.fromResult(notesOfJpeg(new Uint8Array(bytes)));
-    if (notes) {
-      const marks = yield* Effect.fromResult(marksOfJpeg(notes));
-      const takenAt = takenAtOf(notes);
-      return { marks, ...(takenAt !== undefined && { takenAt }) };
-    }
+    if (notes) return notes;
     if (size >= file.size || size >= most) {
       return yield* new NotesDamaged({ reason: "Its notes don't end" });
     }
   }
+});
+
+const inJpeg = Effect.fnUntraced(function* (
+  file: Blob,
+  limits: NotesLimits,
+): Effect.fn.Return<Noted, MarksFailure> {
+  const notes = yield* notesIn(file, limits);
+  const marks = yield* Effect.fromResult(marksOfJpeg(notes));
+  const takenAt = takenAtOf(notes);
+  return { marks, ...(takenAt !== undefined && { takenAt }) };
 });
 
 const Fuji = "image/x-fujifilm-raf";
@@ -108,12 +116,21 @@ export const readMarks = (
 ): Effect.Effect<Marks, MarksFailure> =>
   Effect.map(readNoted(source, limits), ({ marks }) => marks);
 
-/** The marks in the TIFF beside a photo. */
-export const readSidecarMarks = (
+const notedInPacket = (packet: Uint8Array) =>
+  Result.gen(function* () {
+    const xml = yield* decodeXmp(packet);
+    const marks = yield* marksOfXmp(xml);
+    const { takenAt } = detailsInXmp((yield* parseXmp(xml)).written);
+    const time = takenAt ? { takenAt: new Date(takenAt).getTime() } : {};
+    return { marks, ...time } satisfies Noted;
+  });
+
+/** What is noted in the TIFF beside a photo. */
+export const readSidecarNoted = (
   file: Blob,
-): Effect.Effect<Marks, MarksFailure> =>
+): Effect.Effect<Noted, MarksFailure> =>
   Effect.flatMap(xmpOfTiff(file), (packet) =>
     packet
-      ? Effect.fromResult(Result.flatMap(decodeXmp(packet), marksOfXmp))
-      : Effect.succeed({}),
+      ? Effect.fromResult(notedInPacket(packet))
+      : Effect.succeed({ marks: {} }),
   );

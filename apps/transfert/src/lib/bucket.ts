@@ -29,7 +29,6 @@ export interface Bucket {
 /** The most keys that R2 deletes at once. */
 const MostRemoved = 1000;
 
-/** A bucket of Cloudflare R2. */
 export const r2Bucket = (bucket: R2Bucket): Bucket => ({
   read: async (key, part) =>
     (await bucket.get(key, part ? { range: part } : {}))?.body ?? null,

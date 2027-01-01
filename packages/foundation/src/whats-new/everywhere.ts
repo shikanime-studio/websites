@@ -8,6 +8,7 @@ import look from "./images/look.webp";
 import offline from "./images/offline.webp";
 import pressed from "./images/pressed.webp";
 import reading from "./images/reading.webp";
+import searchKey from "./images/search-key.webp";
 import search from "./images/search.webp";
 import settings from "./images/settings.webp";
 import toInstall from "./images/to-install.webp";
@@ -46,6 +47,31 @@ export const everywhere: readonly Change[] = [
       ja: {
         title: "パソコンのアシスタントは一度のログインで",
         text: "パソコンのプログラムを使うとき、コードの入力は不要になりました。アシスタントにアプリのことを聞き、開いたページで「許可する」を押すと、すべてのアプリで使えます。スマートフォンでだけ開いているアプリにもつながります。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Search is back at the top",
+        text: "On a phone, the key to search is at the top of every app again. The yellow triangle has left that place: what is wrong is now said where it is wrong.",
+      },
+      fr: {
+        title: "La recherche revient en haut",
+        text: "Sur téléphone, le bouton de recherche est de nouveau en haut de chaque app. Le triangle jaune n'y est plus : ce qui ne va pas est maintenant dit là où ça ne va pas.",
+      },
+      ja: {
+        title: "検索ボタンが画面上部に戻りました",
+        text: "スマートフォンでも、すべてのアプリで検索ボタンが画面の上にあります。黄色い三角はそこからなくなり、問題はその場所に表示されます。",
+      },
+    },
+    picture: {
+      src: searchKey,
+      alt: {
+        en: "The top of Fade on a small screen, with the key to search beside the bell",
+        fr: "Le haut de Fade sur un petit écran, avec le bouton de recherche près de la cloche",
+        ja: "小さな画面の Fade の上部。ベルの横に検索ボタンがあります",
       },
     },
   },
@@ -121,23 +147,23 @@ export const everywhere: readonly Change[] = [
     words: {
       en: {
         title: "See what needs a connection",
-        text: "When your connection is gone, the warning sign says so, and only what needs it turns grey. Go on with the rest: nothing you typed is lost, and everything comes back with the connection.",
+        text: "When your connection is gone, a short message says so, and only what needs it turns grey. Go on with the rest: nothing you typed is lost, and everything comes back with the connection.",
       },
       fr: {
         title: "Voyez ce qui a besoin d'une connexion",
-        text: "Quand la connexion est coupée, le signe d'avertissement l'indique, et seul ce qui en a besoin devient gris. Continuez avec le reste : rien de ce que vous avez écrit n'est perdu, et tout revient avec la connexion.",
+        text: "Quand la connexion est coupée, un court message l'indique, et seul ce qui en a besoin devient gris. Continuez avec le reste : rien de ce que vous avez écrit n'est perdu, et tout revient avec la connexion.",
       },
       ja: {
         title: "接続が必要なものがわかります",
-        text: "接続が切れると警告マークでお知らせし、接続が必要なものだけがグレーになります。ほかの操作はそのまま続けられます。入力した内容は消えず、接続が戻るとすべて元どおりになります。",
+        text: "接続が切れると短いメッセージでお知らせし、接続が必要なものだけがグレーになります。ほかの操作はそのまま続けられます。入力した内容は消えず、接続が戻るとすべて元どおりになります。",
       },
     },
     picture: {
       src: offline,
       alt: {
-        en: "The warning sign says that there is no connection, and the two keys that send photos away are grey",
-        fr: "Le signe d'avertissement indique qu'il n'y a pas de connexion, et les deux boutons qui envoient des photos sont gris",
-        ja: "警告マークに接続がないと表示され、写真を送る 2 つのボタンがグレーになっています",
+        en: "A message says that there is no connection, and that what is greyed needs one",
+        fr: "Un message indique qu'il n'y a pas de connexion, et que ce qui est gris en a besoin",
+        ja: "接続がなく、グレーのものには接続が必要だというメッセージが出ています",
       },
     },
   },

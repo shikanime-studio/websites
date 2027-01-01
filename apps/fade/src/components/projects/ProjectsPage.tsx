@@ -10,7 +10,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
-import { BrokenHere } from "../attention/BrokenHere";
+import { Needing } from "../attention/Needing";
 import { Navbar } from "../navigation/Navbar";
 import { TabBar } from "../navigation/TabBar";
 import { OpenInvitations } from "../sharing/OpenInvitations";
@@ -40,7 +40,6 @@ export function ProjectsPage() {
           title={t("fade.projects")}
           actions={<NewKey onPress={() => setIsCreating(true)} />}
         />
-        <BrokenHere />
         {link !== undefined && <TakeLink key={link} link={link} />}
         {/* Before the list: as it closes, it gives the focus back first. */}
         <NewProject
@@ -60,11 +59,16 @@ export function ProjectsPage() {
 function NewKey({ onPress }: { onPress: () => void }) {
   const t = useWords();
   return (
-    <Button
-      icon={<Plus className="h-4 w-4" />}
-      label={t("project.new")}
-      onClick={onPress}
-      variant="primary"
-    />
+    <Needing of="projects">
+      {(off) => (
+        <Button
+          {...off}
+          icon={<Plus className="h-4 w-4" />}
+          label={t("project.new")}
+          onClick={onPress}
+          variant="primary"
+        />
+      )}
+    </Needing>
   );
 }

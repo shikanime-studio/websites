@@ -23,7 +23,6 @@ const ask = (query: Record<string, string>) =>
     ),
   );
 
-/** The places whose name is like `text`. */
 export const findPlaces = (text: string): Promise<readonly PlaceType[]> =>
   Effect.runPromise(ask({ q: text }));
 

@@ -32,7 +32,6 @@ export const workerPolicy = Config.all({
    * between, which can't go on forever.
    */
   putBackTries: Settings.size("PUT_BACK_TRIES", 10),
-  /** After this an upload was given up. */
   uploadGivenUpAfter: Settings.span("UPLOAD_GIVEN_UP_AFTER", "2 days"),
   /** How long an upload that arrived is remembered, to be asked for again. */
   uploadKeptFor: Settings.span("UPLOAD_KEPT_FOR", "30 days"),

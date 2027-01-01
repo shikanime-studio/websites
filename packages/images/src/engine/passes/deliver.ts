@@ -316,7 +316,6 @@ const createTargets = (
 
 type Targets = ReturnType<typeof createTargets>;
 
-/** Copies the rows that were drawn to where they can be read. */
 function copyRows(
   device: GPUDevice,
   { target, buffer }: Targets,

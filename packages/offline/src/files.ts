@@ -4,6 +4,11 @@ export interface BuiltFile {
   readonly size: number;
 }
 
+export interface Needs {
+  /** In bytes. A larger picture is kept when it is first seen. */
+  readonly largestPicture: number;
+}
+
 const needed = /\.(?:css|html|js|mjs|svg|wasm|webmanifest|woff2)$/;
 const picture = /\.(?:avif|jpe?g|png|webp)$/;
 /**
@@ -11,8 +16,6 @@ const picture = /\.(?:avif|jpe?g|png|webp)$/;
  * them. A page needs a few of the hundred, which are kept when first seen.
  */
 const slice = /-\d{1,3}-\d{3}-(?:normal|italic)-/;
-/** A larger one is kept when it is first seen. */
-const largestPicture = 200_000;
 const folderPage = /(^|\/)index\.html$/;
 /**
  * The worker itself, at the top, pages for when there is none, and what only
@@ -25,7 +28,10 @@ const unneeded = /^(?:sw\.js|share\.png)$|(?:^|\/)(?:404\.html$|\.)/;
  * A page has the address of its folder: asked by its file, the server leads
  * there, and a browser refuses a page that was led elsewhere.
  */
-export function addressOf({ path, size }: BuiltFile): string | undefined {
+export function addressOf(
+  { path, size }: BuiltFile,
+  { largestPicture }: Needs,
+): string | undefined {
   if (unneeded.test(path)) return undefined;
   if (path.endsWith(".woff2") && slice.test(path)) return undefined;
   if (!needed.test(path) && !(picture.test(path) && size <= largestPicture)) {

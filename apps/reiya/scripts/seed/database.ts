@@ -18,7 +18,6 @@ function attempt(sqlite: DatabaseSync, statement: string, file: string) {
   }
 }
 
-/** Runs every file of a folder. */
 function runFolder(sqlite: DatabaseSync, folder: string) {
   if (!existsSync(folder)) {
     console.error(`⚠️ There is no folder ${folder}.`);

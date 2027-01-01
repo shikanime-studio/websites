@@ -12,7 +12,6 @@ const without = [
   "StudioThemeColor",
   "StudioApps",
   "StudioSearchKey",
-  "StudioSearchLine",
   "StudioSkip",
   "AssistantIcon",
   "BellIcon",

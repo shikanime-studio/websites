@@ -66,7 +66,6 @@ async function signUp(
   };
 }
 
-/** What people let the apps do. */
 const consentsWith = (query: Query) => ({
   /** Remembers that someone let an app use their account. */
   allow: async (person: string, app: string, scopes: readonly string[]) => {
@@ -109,7 +108,6 @@ export async function openAccounts() {
     query,
     dispose: () => platform.dispose(),
     ...consentsWith(query),
-    /** Someone new, who is signed in. */
     newPerson: async (isVerified = true): Promise<TestPerson> => {
       const person = await signUp(server);
       if (isVerified) {

@@ -1,6 +1,7 @@
 import {
   appLint,
   choicesLint,
+  commentsLint,
   platformLint,
   smallFunctionsLint,
 } from "@shikanime-studio/config/eslint";
@@ -11,4 +12,5 @@ export default appLint(
   platformLint,
   smallFunctionsLint,
   choicesLint,
+  commentsLint(),
 );

@@ -24,12 +24,9 @@ StudioOff tall
 
 An app doesn't use `StudioOff` itself. It lists once what its tools can need,
 with `needing` of [`packages/foundation`](../../../../../packages/foundation/README.md), and a
-tool names its need. The greyed look, the label and the line behind [the warning
-sign](./attention.md) all follow from that.
+tool names its need. The greyed look and the label follow from that.
 
-Every app has the needs `connection` and `signIn`. What only waits to be set up,
-such as a sign-in, is not wrong: its reason has `kind: "toSetUp"`, and the header
-says nothing of it.
+Every app has the needs `connection` and `signIn`.
 
 | A tool that needs             | Shows                                            |
 | ----------------------------- | ------------------------------------------------ |

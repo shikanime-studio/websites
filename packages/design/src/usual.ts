@@ -40,3 +40,9 @@ export const usualLongLists: LongLists = { whole: 60, beside: 1 };
 
 /** How many lists keep their sizes for the way back to them. */
 export const usualListsKept = 20;
+
+/**
+ * In milliseconds: how long typing pauses before a text is handed over. A plain
+ * number, as above.
+ */
+export const usualTypingPause = 250;
