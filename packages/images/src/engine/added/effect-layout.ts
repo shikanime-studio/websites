@@ -1,4 +1,5 @@
 import tgpu, { d } from "typegpu";
+import { LevelTable } from "../plugins/level-curve";
 
 /**
  * What the shader of an added effect is given, and in which places. It is apart
@@ -42,7 +43,8 @@ export const paramsInShader = (
 
 /**
  * The function of an effect that makes each color from that color alone. It is
- * given the color, its place from 0 to 1, and one number for each slider.
+ * given the color, its place from 0 to 1, one number for each slider, and then
+ * the heights of its curves, if it has some.
  */
 export const ColorsMain = "colors_main";
 
@@ -52,7 +54,15 @@ export const paramsSchemaOf = (names: readonly string[]) =>
     Object.fromEntries(names.map((name) => [paramInShader(name), d.f32])),
   );
 
-export const effectLayoutOf = (names: readonly string[]) =>
+/** What an effect of colors is given: its sliders, and heights of its curves. */
+export const ColorsSchemaOf = (names: readonly string[], hasCurves: boolean) =>
+  d.struct({
+    ...paramsSchemaOf(names).propTypes,
+    ...(hasCurves && { levels: LevelTable }),
+  });
+
+/** With curves, their heights are in a place of their own, after all others. */
+export const effectLayoutOf = (names: readonly string[], hasCurves = false) =>
   tgpu
     .bindGroupLayout({
       drawing: { uniform: DrawingSchema },
@@ -61,6 +71,7 @@ export const effectLayoutOf = (names: readonly string[]) =>
       target: {
         storageTexture: d.textureStorage2d(TargetFormat, "write-only"),
       },
+      ...(hasCurves && { levels: { uniform: LevelTable } }),
     })
     .$idx(0);
 

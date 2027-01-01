@@ -1,0 +1,610 @@
+{
+  "format": 1,
+  "declaration": {
+    "id": "mixer",
+    "label": "Color mixer",
+    "icon": "swatch-book",
+    "workspace": "color",
+    "sliders": {
+      "redHue": {
+        "label": "Red hue",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Hue",
+        "track": [
+          [1, 0, 0.5],
+          [1, 0, 0.417],
+          [1, 0, 0.333],
+          [1, 0, 0.25],
+          [1, 0, 0.167],
+          [1, 0, 0.083],
+          [1, 0, 0],
+          [1, 0.083, 0],
+          [1, 0.167, 0],
+          [1, 0.25, 0],
+          [1, 0.333, 0],
+          [1, 0.417, 0],
+          [1, 0.5, 0]
+        ]
+      },
+      "orangeHue": {
+        "label": "Orange hue",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Hue",
+        "track": [
+          [1, 0, 0],
+          [1, 0.083, 0],
+          [1, 0.167, 0],
+          [1, 0.25, 0],
+          [1, 0.333, 0],
+          [1, 0.417, 0],
+          [1, 0.5, 0],
+          [1, 0.583, 0],
+          [1, 0.667, 0],
+          [1, 0.75, 0],
+          [1, 0.833, 0],
+          [1, 0.917, 0],
+          [1, 1, 0]
+        ]
+      },
+      "yellowHue": {
+        "label": "Yellow hue",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Hue",
+        "track": [
+          [1, 0.5, 0],
+          [1, 0.583, 0],
+          [1, 0.667, 0],
+          [1, 0.75, 0],
+          [1, 0.833, 0],
+          [1, 0.917, 0],
+          [1, 1, 0],
+          [0.917, 1, 0],
+          [0.833, 1, 0],
+          [0.75, 1, 0],
+          [0.667, 1, 0],
+          [0.583, 1, 0],
+          [0.5, 1, 0]
+        ]
+      },
+      "greenHue": {
+        "label": "Green hue",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Hue",
+        "track": [
+          [0.5, 1, 0],
+          [0.417, 1, 0],
+          [0.333, 1, 0],
+          [0.25, 1, 0],
+          [0.167, 1, 0],
+          [0.083, 1, 0],
+          [0, 1, 0],
+          [0, 1, 0.083],
+          [0, 1, 0.167],
+          [0, 1, 0.25],
+          [0, 1, 0.333],
+          [0, 1, 0.417],
+          [0, 1, 0.5]
+        ]
+      },
+      "aquaHue": {
+        "label": "Aqua hue",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Hue",
+        "track": [
+          [0, 1, 0.5],
+          [0, 1, 0.583],
+          [0, 1, 0.667],
+          [0, 1, 0.75],
+          [0, 1, 0.833],
+          [0, 1, 0.917],
+          [0, 1, 1],
+          [0, 0.917, 1],
+          [0, 0.833, 1],
+          [0, 0.75, 1],
+          [0, 0.667, 1],
+          [0, 0.583, 1],
+          [0, 0.5, 1]
+        ]
+      },
+      "blueHue": {
+        "label": "Blue hue",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Hue",
+        "track": [
+          [0, 0.5, 1],
+          [0, 0.417, 1],
+          [0, 0.333, 1],
+          [0, 0.25, 1],
+          [0, 0.167, 1],
+          [0, 0.083, 1],
+          [0, 0, 1],
+          [0.083, 0, 1],
+          [0.167, 0, 1],
+          [0.25, 0, 1],
+          [0.333, 0, 1],
+          [0.417, 0, 1],
+          [0.5, 0, 1]
+        ]
+      },
+      "purpleHue": {
+        "label": "Purple hue",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Hue",
+        "track": [
+          [0, 0, 1],
+          [0.083, 0, 1],
+          [0.167, 0, 1],
+          [0.25, 0, 1],
+          [0.333, 0, 1],
+          [0.417, 0, 1],
+          [0.5, 0, 1],
+          [0.583, 0, 1],
+          [0.667, 0, 1],
+          [0.75, 0, 1],
+          [0.833, 0, 1],
+          [0.917, 0, 1],
+          [1, 0, 1]
+        ]
+      },
+      "magentaHue": {
+        "label": "Magenta hue",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Hue",
+        "track": [
+          [0.5, 0, 1],
+          [0.583, 0, 1],
+          [0.667, 0, 1],
+          [0.75, 0, 1],
+          [0.833, 0, 1],
+          [0.917, 0, 1],
+          [1, 0, 1],
+          [1, 0, 0.917],
+          [1, 0, 0.833],
+          [1, 0, 0.75],
+          [1, 0, 0.667],
+          [1, 0, 0.583],
+          [1, 0, 0.5]
+        ]
+      },
+      "redSaturation": {
+        "label": "Red saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Saturation",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "orangeSaturation": {
+        "label": "Orange saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Saturation",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [1, 0.5, 0]
+        ]
+      },
+      "yellowSaturation": {
+        "label": "Yellow saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Saturation",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [1, 1, 0]
+        ]
+      },
+      "greenSaturation": {
+        "label": "Green saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Saturation",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0, 1, 0]
+        ]
+      },
+      "aquaSaturation": {
+        "label": "Aqua saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Saturation",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0, 1, 1]
+        ]
+      },
+      "blueSaturation": {
+        "label": "Blue saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Saturation",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0, 0, 1]
+        ]
+      },
+      "purpleSaturation": {
+        "label": "Purple saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Saturation",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0.5, 0, 1]
+        ]
+      },
+      "magentaSaturation": {
+        "label": "Magenta saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Saturation",
+        "track": [
+          [0.5, 0.5, 0.5],
+          [1, 0, 1]
+        ]
+      },
+      "redBrightness": {
+        "label": "Red brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Brightness",
+        "track": [
+          [0.25, 0, 0],
+          [1, 0, 0],
+          [1, 0.75, 0.75]
+        ]
+      },
+      "orangeBrightness": {
+        "label": "Orange brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Brightness",
+        "track": [
+          [0.25, 0.125, 0],
+          [1, 0.5, 0],
+          [1, 0.875, 0.75]
+        ]
+      },
+      "yellowBrightness": {
+        "label": "Yellow brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Brightness",
+        "track": [
+          [0.25, 0.25, 0],
+          [1, 1, 0],
+          [1, 1, 0.75]
+        ]
+      },
+      "greenBrightness": {
+        "label": "Green brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Brightness",
+        "track": [
+          [0, 0.25, 0],
+          [0, 1, 0],
+          [0.75, 1, 0.75]
+        ]
+      },
+      "aquaBrightness": {
+        "label": "Aqua brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Brightness",
+        "track": [
+          [0, 0.25, 0.25],
+          [0, 1, 1],
+          [0.75, 1, 1]
+        ]
+      },
+      "blueBrightness": {
+        "label": "Blue brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Brightness",
+        "track": [
+          [0, 0, 0.25],
+          [0, 0, 1],
+          [0.75, 0.75, 1]
+        ]
+      },
+      "purpleBrightness": {
+        "label": "Purple brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Brightness",
+        "track": [
+          [0.125, 0, 0.25],
+          [0.5, 0, 1],
+          [0.875, 0.75, 1]
+        ]
+      },
+      "magentaBrightness": {
+        "label": "Magenta brightness",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "group": "Brightness",
+        "track": [
+          [0.25, 0, 0.25],
+          [1, 0, 1],
+          [1, 0.75, 1]
+        ]
+      }
+    },
+    "curves": {
+      "hue": {
+        "label": "Hue vs Hue",
+        "group": "Hue",
+        "axis": "hue",
+        "points": [
+          {
+            "slider": "redHue",
+            "at": 0
+          },
+          {
+            "slider": "orangeHue",
+            "at": 0.08333333333333333
+          },
+          {
+            "slider": "yellowHue",
+            "at": 0.16666666666666666
+          },
+          {
+            "slider": "greenHue",
+            "at": 0.3333333333333333
+          },
+          {
+            "slider": "aquaHue",
+            "at": 0.5
+          },
+          {
+            "slider": "blueHue",
+            "at": 0.6666666666666666
+          },
+          {
+            "slider": "purpleHue",
+            "at": 0.75
+          },
+          {
+            "slider": "magentaHue",
+            "at": 0.8333333333333334
+          }
+        ],
+        "ground": [
+          [
+            [1, 0, 0.5],
+            [1, 0, 0],
+            [1, 0.5, 0],
+            [1, 1, 0],
+            [0.5, 1, 0],
+            [0, 1, 0],
+            [0, 1, 0.5],
+            [0, 1, 1],
+            [0, 0.5, 1],
+            [0, 0, 1],
+            [0.5, 0, 1],
+            [1, 0, 1],
+            [1, 0, 0.5]
+          ],
+          [
+            [1, 0, 0],
+            [1, 0.5, 0],
+            [1, 1, 0],
+            [0.5, 1, 0],
+            [0, 1, 0],
+            [0, 1, 0.5],
+            [0, 1, 1],
+            [0, 0.5, 1],
+            [0, 0, 1],
+            [0.5, 0, 1],
+            [1, 0, 1],
+            [1, 0, 0.5],
+            [1, 0, 0]
+          ],
+          [
+            [1, 0.5, 0],
+            [1, 1, 0],
+            [0.5, 1, 0],
+            [0, 1, 0],
+            [0, 1, 0.5],
+            [0, 1, 1],
+            [0, 0.5, 1],
+            [0, 0, 1],
+            [0.5, 0, 1],
+            [1, 0, 1],
+            [1, 0, 0.5],
+            [1, 0, 0],
+            [1, 0.5, 0]
+          ]
+        ]
+      },
+      "saturation": {
+        "label": "Hue vs Saturation",
+        "group": "Saturation",
+        "axis": "hue",
+        "points": [
+          {
+            "slider": "redSaturation",
+            "at": 0
+          },
+          {
+            "slider": "orangeSaturation",
+            "at": 0.08333333333333333
+          },
+          {
+            "slider": "yellowSaturation",
+            "at": 0.16666666666666666
+          },
+          {
+            "slider": "greenSaturation",
+            "at": 0.3333333333333333
+          },
+          {
+            "slider": "aquaSaturation",
+            "at": 0.5
+          },
+          {
+            "slider": "blueSaturation",
+            "at": 0.6666666666666666
+          },
+          {
+            "slider": "purpleSaturation",
+            "at": 0.75
+          },
+          {
+            "slider": "magentaSaturation",
+            "at": 0.8333333333333334
+          }
+        ],
+        "ground": [
+          [
+            [0.5, 0.5, 0.5],
+            [0.5, 0.5, 0.5]
+          ],
+          [
+            [1, 0, 0],
+            [1, 0.5, 0],
+            [1, 1, 0],
+            [0.5, 1, 0],
+            [0, 1, 0],
+            [0, 1, 0.5],
+            [0, 1, 1],
+            [0, 0.5, 1],
+            [0, 0, 1],
+            [0.5, 0, 1],
+            [1, 0, 1],
+            [1, 0, 0.5],
+            [1, 0, 0]
+          ]
+        ]
+      },
+      "brightness": {
+        "label": "Hue vs Brightness",
+        "group": "Brightness",
+        "axis": "hue",
+        "points": [
+          {
+            "slider": "redBrightness",
+            "at": 0
+          },
+          {
+            "slider": "orangeBrightness",
+            "at": 0.08333333333333333
+          },
+          {
+            "slider": "yellowBrightness",
+            "at": 0.16666666666666666
+          },
+          {
+            "slider": "greenBrightness",
+            "at": 0.3333333333333333
+          },
+          {
+            "slider": "aquaBrightness",
+            "at": 0.5
+          },
+          {
+            "slider": "blueBrightness",
+            "at": 0.6666666666666666
+          },
+          {
+            "slider": "purpleBrightness",
+            "at": 0.75
+          },
+          {
+            "slider": "magentaBrightness",
+            "at": 0.8333333333333334
+          }
+        ],
+        "ground": [
+          [
+            [0, 0, 0],
+            [0, 0, 0]
+          ],
+          [
+            [1, 0, 0],
+            [1, 0.5, 0],
+            [1, 1, 0],
+            [0.5, 1, 0],
+            [0, 1, 0],
+            [0, 1, 0.5],
+            [0, 1, 1],
+            [0, 0.5, 1],
+            [0, 0, 1],
+            [0.5, 0, 1],
+            [1, 0, 1],
+            [1, 0, 0.5],
+            [1, 0, 0]
+          ],
+          [
+            [1, 1, 1],
+            [1, 1, 1]
+          ]
+        ]
+      }
+    },
+    "apart": true
+  },
+  "code": "@group(0) @binding(3) var target_1: texture_storage_2d<rgba16float, write>;\n\n@group(0) @binding(2) var source: texture_2d<f32>;\n\nvar<private> last: vec2i;\n\nfn begin() {\n  last = (vec2i(textureDimensions(source)) - 1i);\n}\n\nstruct DrawingSchema {\n  size: vec2f,\n  origin: vec2f,\n  unit: f32,\n  round: f32,\n  scale: f32,\n}\n\n@group(0) @binding(0) var<uniform> drawing: DrawingSchema;\n\nfn placeOf(at: vec2f) -> vec2i {\n  let place = vec2i((at - drawing.origin));\n  return clamp(place, vec2i(), last);\n}\n\nfn read_1(at: vec2f) -> vec3f {\n  return textureLoad(source, placeOf(at), 0).xyz;\n}\n\nfn hueOf(color: vec3f) -> f32 {\n  let top = max(max(color.x, color.y), color.z);\n  let chroma = (top - min(min(color.x, color.y), color.z));\n  if ((chroma <= 1e-5f)) {\n    return 0;\n  }\n  var sixths = (((color.x - color.y) / chroma) + 4f);\n  if ((color.x == top)) {\n    sixths = ((color.y - color.z) / chroma);\n  }\n  else {\n    if ((color.y == top)) {\n      sixths = (((color.z - color.x) / chroma) + 2f);\n    }\n  }\n  return fract((sixths / 6f));\n}\n\n@group(0) @binding(4) var<uniform> levels: array<vec4f, 97>;\n\nfn item_3(at: f32) -> f32 {\n  let inside = select(saturate(at), fract(at), true);\n  let along = (inside * 96f);\n  let index = i32(min(floor(along), 95f));\n  return mix(levels[index].x, levels[(index + 1i)].x, (along - f32(index)));\n}\n\nfn item_4(at: f32) -> f32 {\n  let inside = select(saturate(at), fract(at), true);\n  let along = (inside * 96f);\n  let index = i32(min(floor(along), 95f));\n  return mix(levels[index].y, levels[(index + 1i)].y, (along - f32(index)));\n}\n\nfn item_5(at: f32) -> f32 {\n  let inside = select(saturate(at), fract(at), true);\n  let along = (inside * 96f);\n  let index = i32(min(floor(along), 95f));\n  return mix(levels[index].z, levels[(index + 1i)].z, (along - f32(index)));\n}\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nfn rotateHue(color: vec3f, turns: f32) -> vec3f {\n  let angle = ((turns * 2f) * 3.141592653589793f);\n  let axis = vec3f(0.5773502588272095);\n  return (((color * cos(angle)) + (cross(axis, color) * sin(angle))) + (axis * (dot(axis, color) * (1f - cos(angle)))));\n}\n\nfn item_2(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let hue = hueOf(color);\n  let top = max(max(color.x, color.y), color.z);\n  let chroma = (top - min(min(color.x, color.y), color.z));\n  let share = smoothstep(0f, 0.1f, chroma);\n  let turn = (item_3(hue) * share);\n  let stronger = (item_4(hue) * share);\n  let lighter = (item_5(hue) * share);\n  let tone = luma(color);\n  let turned = rotateHue(color, (turn / 12f));\n  let even = (turned + (tone - luma(turned)));\n  return (mix(vec3f(tone), even, (1f + stronger)) * (1f + (lighter * 0.5f)));\n}\n\nfn item_1(at: vec2f) -> vec3f {\n  return item_2(read_1(at), (at / drawing.size));\n}\n\n@compute @workgroup_size(8, 8) fn item(@builtin(global_invocation_id) id: vec3u) {\n  let size = textureDimensions(target_1);\n  if (((id.x >= size.x) || (id.y >= size.y))) {\n    return;\n  }\n  begin();\n  let at = ((vec2f(id.xy) + 0.5f) + drawing.origin);\n  let before = textureLoad(source, id.xy, 0);\n  let darkest = min(before.xyz, vec3f());\n  let color = max(item_1(at), darkest);\n  textureStore(target_1, id.xy, vec4f(color, before.w));\n}",
+  "colors": "struct item {\n  slider_redHue: f32,\n  slider_orangeHue: f32,\n  slider_yellowHue: f32,\n  slider_greenHue: f32,\n  slider_aquaHue: f32,\n  slider_blueHue: f32,\n  slider_purpleHue: f32,\n  slider_magentaHue: f32,\n  slider_redSaturation: f32,\n  slider_orangeSaturation: f32,\n  slider_yellowSaturation: f32,\n  slider_greenSaturation: f32,\n  slider_aquaSaturation: f32,\n  slider_blueSaturation: f32,\n  slider_purpleSaturation: f32,\n  slider_magentaSaturation: f32,\n  slider_redBrightness: f32,\n  slider_orangeBrightness: f32,\n  slider_yellowBrightness: f32,\n  slider_greenBrightness: f32,\n  slider_aquaBrightness: f32,\n  slider_blueBrightness: f32,\n  slider_purpleBrightness: f32,\n  slider_magentaBrightness: f32,\n}\n\nvar<private> now: item;\n\nvar<private> levelsNow: array<vec4f, 97>;\n\nfn hueOf(color: vec3f) -> f32 {\n  let top = max(max(color.x, color.y), color.z);\n  let chroma = (top - min(min(color.x, color.y), color.z));\n  if ((chroma <= 1e-5f)) {\n    return 0;\n  }\n  var sixths = (((color.x - color.y) / chroma) + 4f);\n  if ((color.x == top)) {\n    sixths = ((color.y - color.z) / chroma);\n  }\n  else {\n    if ((color.y == top)) {\n      sixths = (((color.z - color.x) / chroma) + 2f);\n    }\n  }\n  return fract((sixths / 6f));\n}\n\nfn item_2(at: f32) -> f32 {\n  let inside = select(saturate(at), fract(at), true);\n  let along = (inside * 96f);\n  let index = i32(min(floor(along), 95f));\n  return mix(levelsNow[index].x, levelsNow[(index + 1i)].x, (along - f32(index)));\n}\n\nfn item_3(at: f32) -> f32 {\n  let inside = select(saturate(at), fract(at), true);\n  let along = (inside * 96f);\n  let index = i32(min(floor(along), 95f));\n  return mix(levelsNow[index].y, levelsNow[(index + 1i)].y, (along - f32(index)));\n}\n\nfn item_4(at: f32) -> f32 {\n  let inside = select(saturate(at), fract(at), true);\n  let along = (inside * 96f);\n  let index = i32(min(floor(along), 95f));\n  return mix(levelsNow[index].z, levelsNow[(index + 1i)].z, (along - f32(index)));\n}\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nfn rotateHue(color: vec3f, turns: f32) -> vec3f {\n  let angle = ((turns * 2f) * 3.141592653589793f);\n  let axis = vec3f(0.5773502588272095);\n  return (((color * cos(angle)) + (cross(axis, color) * sin(angle))) + (axis * (dot(axis, color) * (1f - cos(angle)))));\n}\n\nfn item_1(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let hue = hueOf(color);\n  let top = max(max(color.x, color.y), color.z);\n  let chroma = (top - min(min(color.x, color.y), color.z));\n  let share = smoothstep(0f, 0.1f, chroma);\n  let turn = (item_2(hue) * share);\n  let stronger = (item_3(hue) * share);\n  let lighter = (item_4(hue) * share);\n  let tone = luma(color);\n  let turned = rotateHue(color, (turn / 12f));\n  let even = (turned + (tone - luma(turned)));\n  return (mix(vec3f(tone), even, (1f + stronger)) * (1f + (lighter * 0.5f)));\n}\n\nfn inner(before: vec3f, place: vec2f) -> vec3f {\n  return item_1(before, place);\n}\nfn colors_main(color: vec3f, place: vec2f, slider0: f32, slider1: f32, slider2: f32, slider3: f32, slider4: f32, slider5: f32, slider6: f32, slider7: f32, slider8: f32, slider9: f32, slider10: f32, slider11: f32, slider12: f32, slider13: f32, slider14: f32, slider15: f32, slider16: f32, slider17: f32, slider18: f32, slider19: f32, slider20: f32, slider21: f32, slider22: f32, slider23: f32, levels: array<vec4f, 97>) -> vec3f {\n  now = item(slider0, slider1, slider2, slider3, slider4, slider5, slider6, slider7, slider8, slider9, slider10, slider11, slider12, slider13, slider14, slider15, slider16, slider17, slider18, slider19, slider20, slider21, slider22, slider23);\n  levelsNow = levels;\n  return inner(color, place);\n}"
+}

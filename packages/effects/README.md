@@ -117,6 +117,44 @@ A slider can have a `track`, which is the colors that it leads to. `controls`
 can name a wheel that sets a hue and its strength at once, and with `apart` each
 slider can be an edit of its own.
 
+### Curves
+
+An effect of colors can have up to 4 curves, which a person bends:
+
+```ts
+export default PhotoEffect.makeColor({
+  // …
+  curves: {
+    strength: {
+      label: "Strength by hue",
+      group: "Hue",
+      axis: "hue",
+      points: [
+        { slider: "reds", at: 0 },
+        { slider: "greens", at: 1 / 3 },
+        { slider: "blues", at: 2 / 3 },
+      ],
+    },
+  },
+  color:
+    ({ curves, brightness }) =>
+    (color) => {
+      "use gpu";
+      const by = curves.strength(Color.hue(color));
+      return std.mix(d.vec3f(brightness(color)), color, 1 + by);
+    },
+});
+```
+
+- A curve is from -1 to 1 high, at places from 0 to 1. It is level at 0 until
+  someone bends it.
+- Each of its own points has a slider that holds it. People can place 8 more on
+  it, which Fade keeps without a slider.
+- `axis` says what goes from left to right: `tone`, `saturation` or `hue`. Hues
+  begin again where they end.
+- `ground` is what is shown behind it: rows of colors, from what the lowest
+  place leads to up to the highest.
+
 ## Pictures
 
 An effect can draw with up to 4 pictures, such as paper or a light leak:

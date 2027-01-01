@@ -1,6 +1,6 @@
 import type { d } from "typegpu";
 import type { Picture } from "./picture";
-import type { Slider } from "./slider";
+import type { Slider, Track } from "./slider";
 
 /** What a pixel can be made from. */
 export interface Tools<
@@ -90,6 +90,26 @@ export interface Wheel<Name extends string> {
   readonly level?: Name;
 }
 
+/**
+ * A line that a person bends, for the shader to ask how high it is at a place
+ * from 0 to 1: from -1 to 1, and 0 all along by default. Besides its own points
+ * there is room for others, which are placed on it.
+ */
+export interface Curve<Name extends string> {
+  readonly label: string;
+  /** It is for the sliders of this group. */
+  readonly group: string;
+  /** What goes from left to right. Hues begin again where they end. */
+  readonly axis: "tone" | "saturation" | "hue";
+  /** Its own points, from left to right, each with the slider that holds it. */
+  readonly points: ReadonlyArray<{
+    readonly slider: Name;
+    readonly at: number;
+  }>;
+  /** The colors that it leads to, as rows from the lowest to the highest. */
+  readonly ground?: readonly Track[];
+}
+
 /** What any effect says of itself. */
 interface Said<Name extends string> {
   /** Names the effect in saved edits: letters and digits, and only yours. */
@@ -140,23 +160,40 @@ export interface PhotoEffect<
   ) => (at: d.v2f) => d.v3f;
 }
 
+/** What a color can be made from. */
+export interface ColorTools<
+  Name extends string,
+  Curves extends string = never,
+> extends Pick<Tools<Name>, "sliders" | "brightness"> {
+  /** How high each curve is at a place from 0 to 1, by its name. */
+  readonly curves: { readonly [Key in Curves]: (at: number) => number };
+}
+
 /**
  * An effect that makes each color from that color alone, and where it is. Many
  * of them cost little more than one, as they can be drawn in one go.
  */
-export interface ColorEffect<Name extends string> extends Said<Name> {
+export interface ColorEffect<
+  Name extends string,
+  Curves extends string = never,
+> extends Said<Name> {
+  /** Up to 4, by name. */
+  readonly curves?: { readonly [Key in Curves]: Curve<NoInfer<Name>> };
   /**
    * Gives the function that makes a color from the one before, and its place
    * in the crop from 0 to 1. It must start with "use gpu" too.
    */
   readonly color: (
-    tools: Pick<Tools<NoInfer<Name>>, "sliders" | "brightness">,
+    tools: ColorTools<NoInfer<Name>, NoInfer<Curves>>,
   ) => (color: d.v3f, place: d.v2f) => d.v3f;
 }
 
-export const makeColor = <const Name extends string>(
-  effect: ColorEffect<Name>,
-): ColorEffect<Name> => effect;
+export const makeColor = <
+  const Name extends string,
+  const Curves extends string = never,
+>(
+  effect: ColorEffect<Name, Curves>,
+): ColorEffect<Name, Curves> => effect;
 
 export const make = <
   const Name extends string,
