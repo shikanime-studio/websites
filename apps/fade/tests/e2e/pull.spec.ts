@@ -115,6 +115,40 @@ test("a drag bends the tones, and turns the wheels its own way", async ({
   await expect(choice(page, "Hue")).toBeHidden();
 });
 
+test("the cursor of a drag shows the color before and now", async ({
+  page,
+}) => {
+  const band = await generated("band", fc.integer({ min: 0, max: 2 }));
+  const up = await generated("up", fc.integer({ min: 40, max: 70 }));
+  await openFolder(page, [bands]);
+  await tool(page).click();
+  await choice(page, "Brightness").click();
+  const { x, y } = await middleOf(page, band);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - up, { steps: 5 });
+
+  const cursor = page.locator("[data-drop]");
+  await expect
+    .poll(async () => light((await seen(page))[band]!))
+    .toBeGreaterThan(light(Bands[band]!) + 20);
+  const now = (await seen(page))[band]!;
+  await expect(cursor.locator("span").first()).toHaveCSS(
+    "background-color",
+    `rgb(${Bands[band]!.join(", ")})`,
+  );
+  await expect(cursor.locator("span").last()).toHaveCSS(
+    "background-color",
+    `rgb(${now.join(", ")})`,
+  );
+  const box = (await cursor.boundingBox())!;
+  expect(Math.abs(box.x + box.width / 2 - x)).toBeLessThan(2);
+  expect(Math.abs(box.y + box.height / 2 - (y - up))).toBeLessThan(2);
+
+  await page.mouse.up();
+  await expect(cursor).toBeHidden();
+});
+
 test("a gray has no hue to change, and the photo says so", async ({ page }) => {
   await openFolder(page, [bands]);
   await tool(page).click();
@@ -161,7 +195,6 @@ test.describe("on a phone", () => {
     await tool(page).click();
     await page.getByRole("combobox", { name: "What a drag changes" }).click();
     await page.getByRole("option", { name: "Saturation" }).click();
-    await page.screenshot({ path: "/tmp/phone.png" });
     const from = await middleOf(page, 0);
     const client = await page.context().newCDPSession(page);
     const touch = (

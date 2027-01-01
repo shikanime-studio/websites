@@ -110,6 +110,10 @@ bar over the photo, or `T`. Then press the color in the photo, hold, and drag:
 - up or to the right for more
 - down or to the left for less
 
+The cursor shows the color before on its left half and the color now on its
+right half, with how far you went beside it. With **Wheels**, a ring around it
+shows which hue you go to.
+
 Over the photo, choose what a drag changes. On a phone this is a list in the
 corner, and the target is beside the photo while **Color** is open.
 

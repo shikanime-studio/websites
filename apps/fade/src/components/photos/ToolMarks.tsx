@@ -26,7 +26,7 @@ export function ToolMarks({ bitmap }: { bitmap: ImageBitmap }) {
     <>
       <ColorPointer bitmap={bitmap} />
       <ShapeMarks />
-      {tool === "pull" && <PullMark />}
+      {tool === "pull" && <PullMark bitmap={bitmap} />}
       {tool === "paint" && (
         <BrushRing size={brush.size} softness={brush.softness} />
       )}

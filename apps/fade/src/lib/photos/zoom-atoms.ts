@@ -26,7 +26,7 @@ export const viewportAtom = make<(Size & { readonly ratio: number }) | null>(
   null,
 );
 
-const stageAtom = make((get): Stage | null => {
+export const stageAtom = make((get): Stage | null => {
   const size = get(editedSizeAtom);
   const viewport = get(viewportAtom);
   if (!size || !viewport?.width || !viewport.height) return null;

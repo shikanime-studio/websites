@@ -1,80 +1,45 @@
-import type { ReactNode } from "react";
-import type { Reading } from "../../lib/pull/pull";
-import { Text } from "@astryxdesign/core/Text";
+import type { Point } from "../../lib/photos/zoom";
 import { useAtomValue } from "@effect/atom-react";
-import { useAmount } from "../../i18n/amounts";
-import { useWords } from "../../i18n/messages";
-import { directionOf, Hues } from "../../lib/edits/wheel";
-import { shownPlaceAtom } from "../../lib/photos/zoom-atoms";
-import { readingOf } from "../../lib/pull/hold";
+import { PAGE_POLICY } from "../../lib/config";
+import { shownPlaceAtom, stageAtom } from "../../lib/photos/zoom-atoms";
 import { holdAtom } from "../../lib/pull/pull-atoms";
+import { PullCursor } from "./PullCursor";
 
-/** Where a drag on the photo began, and what it came to. */
-export function PullMark() {
-  const t = useWords();
+/** What the cursor takes to the right, in pixels, with a number or words. */
+const NumberRoom = 130;
+const WordsRoom = 260;
+
+/** Where a drag on the photo began, and the cursor that it is done with. */
+export function PullMark({ bitmap }: { bitmap: ImageBitmap }) {
   const hold = useAtomValue(holdAtom);
   const shown = useAtomValue(shownPlaceAtom);
-  const reading = readingOf(hold);
-  const isEmpty = hold._tag === "Empty";
-  if (!shown || hold._tag === "Free" || (!reading && !isEmpty)) return null;
+  const stage = useAtomValue(stageAtom);
+  if (!shown || !stage || hold._tag === "Free") return null;
   const { place, ratio } = shown;
+  const { at, went } = hold;
+  const from: Point = {
+    x: (place.left + at.x * place.width) / ratio,
+    y: (place.top + at.y * place.height) / ratio,
+  };
+  const room = hold._tag === "Empty" ? WordsRoom : NumberRoom;
+  const { reach } = PAGE_POLICY.pull;
+  const to: Point = {
+    x: from.x + went.across * reach,
+    y: from.y - went.up * reach,
+  };
   return (
-    <div
-      className="pointer-events-none absolute"
-      style={{
-        left: (place.left + hold.at.x * place.width) / ratio,
-        top: (place.top + hold.at.y * place.height) / ratio,
-      }}
-    >
-      <span className="absolute h-3 w-3 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_2px_black]" />
-      {isEmpty && (
-        <Label>
-          <span role="status">{t("pull.gray")}</span>
-        </Label>
-      )}
-      {reading?.kind === "level" && <Level {...reading} />}
-      {reading?.kind === "hue" && <Ring {...reading} />}
-    </div>
-  );
-}
-
-/** Over the finger, which would cover it. */
-function Label({ children }: { children: ReactNode }) {
-  return (
-    <div className="bg-surface border-border absolute bottom-10 -translate-x-1/2 border px-2 py-1 whitespace-nowrap">
-      <Text type="label" hasTabularNumbers>
-        {children}
-      </Text>
-    </div>
-  );
-}
-
-function Level({ level }: Extract<Reading, { kind: "level" }>) {
-  const amount = useAmount();
-  return <Label>{`${level > 0 ? "+" : ""}${amount(level)}`}</Label>;
-}
-
-/** The colors around the place, to see which way each is. */
-function Ring({ hue, amount }: Extract<Reading, { kind: "hue" }>) {
-  const { x, y } = directionOf(hue);
-  return (
-    <div className="absolute h-36 w-36 -translate-1/2">
-      <div
-        className="absolute inset-0 rounded-full"
-        style={{
-          background: Hues,
-          // Only its edge, so that the photo can be seen.
-          mask: "radial-gradient(closest-side, transparent 88%, black 89%)",
-        }}
-      />
+    <>
       <span
-        data-puck
-        className="absolute h-3 w-3 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_2px_black]"
-        style={{
-          left: `${50 + x * amount * 46}%`,
-          top: `${50 + y * amount * 46}%`,
-        }}
+        className="pointer-events-none absolute h-3 w-3 -translate-1/2 rounded-full border-2 border-white shadow-[0_0_2px_black]"
+        style={{ left: from.x, top: from.y }}
       />
-    </div>
+      <PullCursor
+        key={`${at.x} ${at.y}`}
+        bitmap={bitmap}
+        hold={hold}
+        place={to}
+        side={to.x + room > stage.viewport.width / ratio ? "left" : "right"}
+      />
+    </>
   );
 }

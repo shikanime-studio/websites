@@ -185,10 +185,10 @@ test("a color that is dragged on the photo", async ({ page }) => {
   const box = (await page
     .locator('canvas[aria-label="_DSC0385.JPG"]')
     .boundingBox())!;
-  const [x, y] = [box.x + box.width * 0.84, box.y + box.height * 0.7];
+  const [x, y] = [box.x + box.width * 0.66, box.y + box.height * 0.74];
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x, y - 110, { steps: 5 });
+  await page.mouse.move(x, y - 150, { steps: 5 });
   // The photo is drawn once more with what it came to.
   await page.waitForTimeout(3000);
   await shoot(FadeNews, page, "grade-on-photo");

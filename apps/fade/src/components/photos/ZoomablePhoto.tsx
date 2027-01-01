@@ -39,7 +39,8 @@ const cursors: Readonly<Record<PhotoTool, string>> = {
   reshape: "cursor-none",
   paint: "cursor-none",
   pick: "cursor-crosshair",
-  pull: "cursor-crosshair",
+  // It draws a cursor of its own while it is held.
+  pull: "cursor-crosshair active:cursor-none",
 };
 
 /** Where there is something to select, the pointer is an arrow. */

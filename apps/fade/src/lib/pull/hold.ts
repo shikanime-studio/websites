@@ -23,7 +23,7 @@ export type Hold = Data.TaggedEnum<{
   };
   Holding: { readonly at: Point; readonly went: Went; readonly held: Held };
   /** There is nothing to change for this color: a gray has no hue. */
-  Empty: { readonly at: Point };
+  Empty: { readonly at: Point; readonly went: Went };
 }>;
 // eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
 export const Hold = Data.taggedEnum<Hold>();
@@ -43,7 +43,9 @@ export const HoldEvent = Data.taggedEnum<HoldEvent>();
 const Nowhere: Went = { across: 0, up: 0 };
 
 const moved = (hold: Hold, went: Went): Hold => {
-  if (hold._tag === "Holding") return { ...hold, went };
+  if (hold._tag === "Holding" || hold._tag === "Empty") {
+    return { ...hold, went };
+  }
   return hold._tag === "Waiting" && !hold.isLetGo ? { ...hold, went } : hold;
 };
 
@@ -51,7 +53,7 @@ const grasped = (hold: Hold, held: Held | null): Hold => {
   if (hold._tag !== "Waiting") return hold;
   const { at, went, isLetGo } = hold;
   if (isLetGo) return Hold.Free();
-  return held ? Hold.Holding({ at, went, held }) : Hold.Empty({ at });
+  return held ? Hold.Holding({ at, went, held }) : Hold.Empty({ at, went });
 };
 
 const released = (hold: Hold): Hold =>
