@@ -240,6 +240,23 @@ test("Gradual edits, for the chosen photos", async ({ page }) => {
   await shoot(FadeNews, page, "gradual-edits");
 });
 
+test("edits on the small pictures", async ({ page }) => {
+  const names = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"] as const;
+  await page.setViewportSize(Wide);
+  await openFolder(page, names.map(fixture));
+  await enter(page, "Library");
+  await tick(page, names[1]);
+  await tick(page, names[2]);
+  await enter(page, "Color");
+  await press(page, "Saturation", "Home");
+  await enter(page, "Library");
+  for (const name of [names[1], names[2]]) {
+    await expect(listedPhoto(page, name).locator("canvas")).toBeVisible();
+  }
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "small-pictures");
+});
+
 /** Duotone, as a model could change it when asked to spare the light. */
 const shadowInk = readFileSync(
   new URL(
@@ -330,6 +347,41 @@ test("a skill that the assistant uses", async ({ page, context }) => {
   await settled(page, photo.name);
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "ask-skills");
+});
+
+test("an effect that the assistant makes", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1200, height: 750 });
+  await takeModel(context);
+  const code = readFileSync(
+    new URL(
+      "../../../../packages/effects/examples/halftone.ts",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  const input = {
+    ...{ code, said: "Prints the photo in dots, like a comic." },
+    shown: { strength: 1, size: 12 },
+  };
+  const said = "Fade has no tool for that, so I made one.";
+  await playSignIn(context, "OpenRouter", {
+    ...{ key: `sk-or-v1-${"0".repeat(64)}`, code: "a".repeat(32) },
+    answers: [
+      { calls: [{ tool: "make_effect", input }], say: "" },
+      { calls: [], say: said },
+    ],
+  });
+  await page.goto("/settings?section=ai");
+  await signedIn(page, "OpenRouter");
+  const photo = fixture("_DSC0385.JPG");
+  await openFolder(page, [photo]);
+  await settled(page, photo.name);
+  await openAsk(page);
+  await ask(page, "Print it like a comic");
+  await expect(answer(page)).toContainText(said);
+  await expect(answer(page).locator("[aria-busy=false]")).toBeVisible();
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "ask-makes");
 });
 
 test("an effect that is changed by asking", async ({ page }) => {

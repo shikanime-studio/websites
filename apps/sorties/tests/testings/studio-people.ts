@@ -1,4 +1,4 @@
-import type { Browser, Page } from "@playwright/test";
+import type { Browser, Locator, Page } from "@playwright/test";
 import type { Person } from "./people";
 import { randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
@@ -56,6 +56,16 @@ export async function allow(page: Page) {
   ).toBeVisible({ timeout: 30_000 });
   await whenAlive(page);
   await page.getByRole("button", { name: "Allow", exact: true }).click();
+}
+
+/** Presses what opens a window of Sorties, and says yes there. It closes. */
+export async function allowInWindow(button: Locator) {
+  const asking = button.page().waitForEvent("popup");
+  await button.click();
+  const asked = await asking;
+  const closed = asked.waitForEvent("close", { timeout: 60_000 });
+  await allow(asked);
+  await closed;
 }
 
 /** Turns on being found by their name, in Accounts. */

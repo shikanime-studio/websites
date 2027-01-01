@@ -97,12 +97,20 @@ test("a failure tells nobody, and trying again goes on", async ({
   await expect(alert).toContainText("Sorties needs your permission", {
     timeout: 30_000,
   });
-  await expect(
-    dialog(page).getByRole("link", { name: "Open the sortie" }),
-  ).toBeVisible();
+  await context.route("**/transfert", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: "<script>window.close()</script>",
+    }),
+  );
   sorties.isConnected = true;
   sorties.uploads.losing = 1;
-  await send(page).click();
+  // It goes again by itself once the window of Sorties is closed.
+  const asking = page.waitForEvent("popup");
+  await dialog(page)
+    .getByRole("button", { name: "Allow sending with Transfert" })
+    .click();
+  await asking;
   await expect(alert).toContainText("did not get through");
   expect([...sorties.sent.values()].some(({ isShown }) => isShown)).toBe(false);
   await send(page).click();

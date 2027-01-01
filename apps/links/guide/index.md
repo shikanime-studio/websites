@@ -29,6 +29,7 @@ same menu. The pencil changes the words about you.
 
 Paste the link of a sortie, as you would any other. Or open your sortie in
 [Sorties](https://sorties.shikanime.studio), and press **Show on my Links page**.
+The first time, allow it in the window that opens.
 
 The title and the date come from Sorties, and change with it. Once the sortie is
 over, others no longer see it on your page.

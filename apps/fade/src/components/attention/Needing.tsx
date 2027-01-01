@@ -1,6 +1,7 @@
 import type { OffReason } from "@shikanime-studio/design";
 import type { Lack } from "@shikanime-studio/foundation/attention/lack";
 import type { MessageKey } from "../../i18n/messages";
+import type { Answerer } from "../../lib/ask/ask-model";
 import type { Need } from "../../lib/compatibility/compatibility-atoms";
 import { useAtomValue } from "@effect/atom-react";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
@@ -10,6 +11,7 @@ import { useWorkspaceSearch } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { accountAtom } from "../../lib/ask/accounts";
 import { answererAtom } from "../../lib/ask/ask-model";
+import { assistants } from "../../lib/ask/makers";
 import { lackAtom } from "../../lib/compatibility/compatibility-atoms";
 
 /** Why this browser can't do it, with what helps. */
@@ -22,20 +24,42 @@ const useFeature = (need: Need, what: MessageKey): OffReason | undefined => {
     : { label: words.unsupported, what: t(what), help: t(advice) };
 };
 
-/** Until there is a model, and then the settings are where to get one. */
-const useNoModel = (isMissing: boolean, help: MessageKey): Lack => {
+/** The settings are where to get a model, or another one. */
+const useToSetUp = (why: Omit<OffReason, "link"> | null): Lack => {
   const t = useWords();
   const search = useWorkspaceSearch();
   const href = sectionAddress("/settings", search, "ai");
-  return isMissing
-    ? {
-        kind: "toSetUp",
-        label: t("ask.notSetUp"),
-        what: t("ask.noModel"),
-        help: t(help),
-        link: { href, label: t("ask.setUp") },
-      }
-    : undefined;
+  const link = { href, label: t("ask.setUp") };
+  return why ? { kind: "toSetUp", ...why, link } : undefined;
+};
+
+const useNoModel = (isMissing: boolean, help: MessageKey): Lack => {
+  const t = useWords();
+  return useToSetUp(
+    isMissing
+      ? { label: t("ask.notSetUp"), what: t("ask.noModel"), help: t(help) }
+      : null,
+  );
+};
+
+/** The assistant of the computer that was chosen, while it isn't there. */
+const useNotRunning = (answerer: Answerer): Lack => {
+  const t = useWords();
+  const whyNot = () => {
+    if (answerer._tag !== "Assistant" || answerer.state === "ready")
+      return null;
+    const assistant = assistants[answerer.assistant].name;
+    const [label, help] =
+      answerer.state === "missing"
+        ? (["ask.companion.missing", "ask.companion.toInstall"] as const)
+        : (["ask.companion.notConnected", "ask.companion.toStart"] as const);
+    return {
+      label: t(label),
+      what: t("ask.companion.cantAnswer", { assistant }),
+      help: t(help, { assistant }),
+    };
+  };
+  return useToSetUp(whyNot());
 };
 
 /**
@@ -57,7 +81,8 @@ export const Needing = needing({
       answerer._tag === "None",
       canGet ? "ask.toSetUp" : "ask.toSignIn",
     );
-    return answerer._tag === "Waiting" ? "unknown" : lack;
+    const away = useNotRunning(answerer);
+    return answerer._tag === "Waiting" ? "unknown" : (lack ?? away);
   },
   /** What makes pictures, which only this provider does. */
   painter: function usePainter() {

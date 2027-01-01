@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { EffectWriting } from "@shikanime-studio/effects";
 import { describe, expect, it } from "vitest";
 import { registryWithTools } from "../../testings/assistant";
 import { PAGE_POLICY } from "../config";
@@ -11,7 +12,12 @@ const Setting =
 const ToolName = /`([a-z]+_[a-z]+)`/g;
 
 describe("the skills of Fade", () => {
-  it.each(ownSkills.map(({ skill }) => [skill.name, skill] as const))(
+  // What it says of effects are their own names, which their tests draw with.
+  const ofPhotos = ownSkills
+    .map(({ skill }) => skill)
+    .filter(({ instructions }) => instructions !== EffectWriting);
+
+  it.each(ofPhotos.map((skill) => [skill.name, skill] as const))(
     "%s names only settings and tools that there are",
     (_, { instructions }) => {
       const settings = [...instructions.matchAll(Setting)];

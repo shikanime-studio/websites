@@ -39,6 +39,7 @@ All paths are in
 | `src/lib/edits/together-atoms.ts` | changing the chosen photos, and undoing that as one |
 | `src/lib/photos/chosen-atoms.ts`  | choosing several photos                             |
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
+| `src/lib/photos/edited-thumbnail-atoms.ts` | small pictures of photos with their edits  |
 | `src/lib/photos/file-trouble.ts`  | what is wrong with a photo, and the words for it    |
 | `src/lib/photos/drawing.ts`       | whether a photo is still being drawn, for its ring. Pure |
 | `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
@@ -172,7 +173,17 @@ All paths are in
 | `src/lib/ask/looking.ts` | asking whether a provider may see the photos |
 | `src/lib/ask/own-skills.ts` | the skills that Fade comes with, from `src/skills` |
 | `src/lib/ask/skills.ts` | the skills that people add: reading, naming and keeping them |
+| `src/lib/ask/make-tools.ts` | the tools that make an effect or a skill, and offer it |
+| `src/lib/ask/offers.ts` | what the assistant made, until the person decides |
+| `src/lib/ask/offer-atoms.ts` | keeping that, or not. Only the page calls it |
 | `src/lib/ask/skill-atoms.ts` | what the settings change of skills |
+| `src/lib/ask/companion.ts` | finding the program with Codex and Claude, and starting one |
+| `src/lib/camera/camera-atoms.ts` | listening to the camera of this computer, and keeping its photos |
+| `src/lib/camera/arrival.ts` | putting one photo in the open project, and on screen |
+| `src/lib/camera/camera.ts` | how it can be with the camera |
+| `src/lib/ask/can-reach.ts` | whether the browser keeps Fade away from this computer |
+| `src/lib/ask/companion-words.ts` | what to say of that program, by how it is |
+| `src/lib/ask/makers.ts` | the providers and assistants, and who gets what they are told |
 | `src/lib/ask/added-pictures.ts` | making small copies of the images that people add |
 | `src/lib/ask/adding-atoms.ts` | the images that go with the next ask |
 | `src/lib/ask/tool-words.ts` | what a model at a provider is told of Fade's tools |
@@ -185,7 +196,7 @@ All paths are in
 | `src/lib/making/drafts.ts` | the versions that nobody kept yet. Pure |
 | `src/lib/making/credit.ts` | which effect another one was made from, as a line of its code. Pure |
 | `src/lib/ask/ask-tools.ts` | the tools that the model gets, and what it may learn of the photos |
-| `src/lib/ask/ask-words.ts` | what the model is told, and which modules it may use |
+| `src/lib/ask/ask-words.ts` | what the model is told of the photo, and which modules it may use |
 | `src/lib/ask/accounts.ts` | the providers that one is signed in at, and the model chosen |
 | `src/lib/ask/access-store.ts` | what a sign-in gave, encrypted on the device |
 | `src/lib/ask/sign-in.ts` | signing in at a provider, in a window of its own |

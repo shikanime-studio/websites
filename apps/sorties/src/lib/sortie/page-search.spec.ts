@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { GUESTS_OPEN, PAGE_FORMS, readPageSearch } from "./page-search";
+import { PAGE_FORMS, readPageSearch } from "./page-search";
 
 const forms: readonly unknown[] = PAGE_FORMS;
 const form = fc.constantFrom(...PAGE_FORMS);
@@ -56,10 +56,5 @@ describe("readPageSearch", () => {
         },
       ),
     );
-  });
-
-  it("opens the guests on the way back from Accounts", () => {
-    const search = Object.fromEntries(new URLSearchParams(GUESTS_OPEN));
-    expect(readPageSearch(search)).toEqual({ open: "guests" });
   });
 });

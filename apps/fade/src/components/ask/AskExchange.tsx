@@ -1,4 +1,4 @@
-import type { Ended, Exchange, Part } from "../../lib/ask/chat";
+import type { Ended, Ending, Exchange, Part } from "../../lib/ask/chat";
 import {
   ChatMessage,
   ChatMessageBubble,
@@ -11,6 +11,8 @@ import { useAtomValue } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
 import { addressOf } from "../../lib/ask/added-pictures";
 import { wantsToLookAtom } from "../../lib/ask/looking";
+import { offersAtom } from "../../lib/ask/offers";
+import { AskOffer } from "./AskOffer";
 import { AskStep } from "./AskStep";
 import { AskUndo } from "./AskUndo";
 
@@ -33,6 +35,9 @@ interface AskExchangeProps {
 /** What the person said, and what the assistant said and did then. */
 export function AskExchange({ exchange, isForgotten }: AskExchangeProps) {
   const t = useWords();
+  const offers = useAtomValue(offersAtom).filter(
+    (offer) => offer.exchange === exchange.id,
+  );
   return (
     <>
       {isForgotten && exchange.talk !== "" && (
@@ -47,10 +52,13 @@ export function AskExchange({ exchange, isForgotten }: AskExchangeProps) {
             {exchange.parts.map((part) => (
               <PartOf key={keyOf(part)} exchange={exchange} part={part} />
             ))}
+            {offers.map((offer) => (
+              <AskOffer key={offer.id} offer={offer} />
+            ))}
             {exchange._tag === "Working" ? (
               <WorkingOnIt />
             ) : (
-              <HowItEnded ended={exchange} />
+              <HowItEnded ended={exchange} hasMade={offers.length > 0} />
             )}
           </div>
         </ChatMessageBubble>
@@ -101,7 +109,17 @@ function WorkingOnIt() {
   );
 }
 
-function HowItEnded({ ended }: { ended: Ended }) {
+const wordsOf = (ending: Exclude<Ending, "done">) =>
+  // The chat itself may be what is too long.
+  ending === "tooLong" ? "ask.outgrown" : (`ask.ended.${ending}` as const);
+
+interface HowItEndedProps {
+  ended: Ended;
+  /** Whether it made something instead of an edit. */
+  hasMade: boolean;
+}
+
+function HowItEnded({ ended, hasMade }: HowItEndedProps) {
   const t = useWords();
   const { ending, touched } = ended;
   const isSame = touched.length === 0;
@@ -111,8 +129,8 @@ function HowItEnded({ ended }: { ended: Ended }) {
         <Text type="supporting">
           {/* What it says of itself may be wrong, so Fade says what it did. */}
           {ending === "done"
-            ? isSame && t("ask.nothing")
-            : t(`ask.ended.${ending}`)}
+            ? isSame && !hasMade && t("ask.nothing")
+            : t(wordsOf(ending))}
         </Text>
       </div>
       {!isSame && <AskUndo ended={ended} />}

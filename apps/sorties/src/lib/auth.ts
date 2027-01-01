@@ -10,6 +10,7 @@ import * as schema from "../schema";
 import {
   ACCOUNTS_SITE,
   GOOGLE_CLIENT_ID,
+  LINKS_SITE,
   SITE,
   TRANSFERT_SITE,
 } from "./config";
@@ -29,7 +30,11 @@ export function createAuth() {
       site: SITE,
       accounts: {
         ...accountsClient,
-        uses: { transfert: TRANSFERT_SITE, people: ACCOUNTS_SITE },
+        uses: {
+          transfert: TRANSFERT_SITE,
+          people: ACCOUNTS_SITE,
+          "links-sorties": LINKS_SITE,
+        },
       },
     }),
     account: {

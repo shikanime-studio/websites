@@ -1,7 +1,7 @@
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { PhotoEdits } from "../edits/edits";
 import type { Touched } from "./chat";
-import { Effect, Option, Record, Schema } from "effect";
+import { Effect, Equal, Option, Record, Schema } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { editsOf, photoOf } from "../assistant/assistant-photos";
 import { shownVersion } from "../edits/edits";
@@ -53,6 +53,13 @@ const idOf = (edits: PhotoEdits | null | undefined) =>
 const original = ({ versions }: PhotoEdits) =>
   versions.find(({ parent }) => parent === null)?.id;
 
+/** Whether a photo looks as it did in this version, whatever was in between. */
+const looksAs = (edits: PhotoEdits, version: string): boolean =>
+  edits.versions.some(
+    ({ id, stack }) =>
+      id === version && Equal.equals(stack, shownVersion(edits).stack),
+  );
+
 /** The work after a tool ran, with how the photos were before and are now. */
 export function worked(
   work: Work,
@@ -66,9 +73,11 @@ export function worked(
     if (!edits || now === undefined) continue;
     const was = idOf(before.get(photo)) ?? original(edits);
     known.set(photo, now);
-    if (was !== undefined && was !== now && !first.has(photo)) {
-      first.set(photo, was);
-    }
+    const began = first.get(photo) ?? was;
+    if (began === undefined) continue;
+    // What was changed and then changed back leaves nothing to undo.
+    if (looksAs(edits, began)) first.delete(photo);
+    else first.set(photo, began);
   }
   return { ...work, known, before: first };
 }

@@ -25,6 +25,7 @@ import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
 import watermark from "../../guide/images/watermark.webp";
 import askChat from "../../whats-new/images/ask-chat.webp";
+import askMakes from "../../whats-new/images/ask-makes.webp";
 import askSkills from "../../whats-new/images/ask-skills.webp";
 import boites from "../../whats-new/images/boites.webp";
 import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
@@ -39,6 +40,7 @@ import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
+import smallPictures from "../../whats-new/images/small-pictures.webp";
 import sortie from "../../whats-new/images/sortie.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
@@ -66,6 +68,56 @@ export const changes: readonly Change[] = [
         en: "A leaning photo of someone at its side, and the same photo upright and cropped to them",
         fr: "Une photo penchée avec une personne sur le côté, et la même photo redressée et recadrée sur elle",
         ja: "端に人がいる傾いた写真と、傾きを直してその人に合わせて切り抜いた同じ写真",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "The small pictures show your edits",
+        text: "In the Library and in the row of photos, each photo now looks the way you edited it. So when you change several at once, you see it on all of them.",
+      },
+      fr: {
+        title: "Les vignettes montrent vos retouches",
+        text: "Dans la bibliothèque et dans la rangée de photos, chaque photo apparaît maintenant avec ses retouches. Quand vous en modifiez plusieurs à la fois, vous le voyez donc sur toutes.",
+      },
+      ja: {
+        title: "小さな写真にも編集を表示",
+        text: "ライブラリと写真の列で、どの写真も編集後の見た目で表示されます。何枚かをまとめて編集すると、すべての写真で変化がわかります。",
+      },
+    },
+    picture: {
+      src: smallPictures,
+      alt: {
+        en: "Three photos in the Library, two of them in black and white after an edit",
+        fr: "Trois photos dans la bibliothèque, dont deux en noir et blanc après une retouche",
+        ja: "ライブラリの 3 枚の写真。2 枚は編集で白黒になっている",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "The assistant makes what is missing",
+        text: "When no tool of Fade does what you ask, the assistant writes an effect for it and shows it on your photo. It is only added once you press Keep. It can also write a skill, so that it knows next time. This needs an account at OpenRouter or Hugging Face.",
+      },
+      fr: {
+        title: "L'assistant crée ce qui manque",
+        text: "Quand aucun outil de Fade ne fait ce que vous demandez, l'assistant écrit un effet et le montre sur votre photo. Il n'est ajouté que si vous le gardez. L'assistant peut aussi écrire une compétence, pour la prochaine fois. Il faut un compte chez OpenRouter ou Hugging Face.",
+      },
+      ja: {
+        title: "足りないものをアシスタントが作成",
+        text: "頼んだことができるツールが Fade にないとき、アシスタントがエフェクトを書き、写真の上で見せます。「残す」を押すまで追加されません。次回のためにスキルを書くこともできます。OpenRouter または Hugging Face のアカウントが必要です。",
+      },
+    },
+    picture: {
+      src: askMakes,
+      alt: {
+        en: "An effect that the assistant made, shown on half of the photo in the chat, with the buttons Keep and Undo",
+        fr: "Un effet créé par l'assistant, montré sur la moitié de la photo dans la discussion, avec les boutons pour le garder ou non",
+        ja: "アシスタントが作ったエフェクトを写真の半分に表示したチャットと、残すか取り消すかのボタン",
       },
     },
   },

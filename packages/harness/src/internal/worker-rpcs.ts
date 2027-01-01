@@ -1,18 +1,16 @@
-import type { AnyMessage } from "@agentclientprotocol/sdk/unstable";
 import { cloned } from "@shikanime-studio/std/cloned";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { OwnKey } from "../own-key";
+import { isMessage } from "./acp/messages";
 
 /**
  * What the worker that thinks can be asked. It has one conversation, and both
  * ways of it carry the messages of ACP as they are.
  */
 
-const isMessage = Schema.is(Schema.Struct({ jsonrpc: Schema.Literal("2.0") }));
-
 /** The SDK of ACP reads all of it at either end. This only tells it apart. */
-export const Message = cloned((value): value is AnyMessage => isMessage(value));
+export const Message = cloned(isMessage);
 
 export class ThinkingRpcs extends RpcGroup.make(
   /** Begins the conversation, and answers with all that the harness says. */

@@ -34,6 +34,7 @@ While several photos are chosen, each edit goes to all of them:
 
 1. Edit the photo on screen. Sliders, presets and steps with their masks go to
    all chosen photos. A slider sets the same value on each, in the same step.
+   The small pictures show it on all of them after a moment.
 2. When you want to go on with one photo, press the cross beside the count, or
    `Escape`. The edits are there already.
 

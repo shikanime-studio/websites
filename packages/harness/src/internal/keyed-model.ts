@@ -107,7 +107,9 @@ export const keyed = Effect.fnUntraced(function* (
         Effect.tap((response) =>
           response.ok
             ? failed(Option.none())
-            : failed(Option.some(failureOf(response))),
+            : Effect.flatMap(failureOf(response), (why) =>
+                failed(Option.some(why)),
+              ),
         ),
       ),
     );

@@ -4,9 +4,10 @@ import type { PhotoPart } from "./photo-parts";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { anyGraph } from "../../testings/graph";
-import { layersIn } from "./edit-graph";
+import { isSplit, layersIn, mapSteps } from "./edit-graph";
 import { createEdits, globalLayer, GlobalLayerId, systemStamp } from "./edits";
 import {
+  changesNothing,
   holderOf,
   isPhotoPart,
   partIn,
@@ -120,6 +121,25 @@ describe("stepOfPart", () => {
         expect(partIn([step], part)).toEqual(value);
         expect(isPhotoPart(step)).toBe(true);
         expect(withoutPart([step], part)).toEqual([]);
+      }),
+    );
+  });
+});
+
+describe("changesNothing", () => {
+  const visibly = (graph: Graph, visible: boolean) =>
+    mapSteps(graph, (step) => ({ ...step, visible }));
+
+  it("is so without settings or with all steps hidden only", async () => {
+    await fc.assert(
+      fc.property(anyGraph, (graph) => {
+        const unset = mapSteps(graph, (step) =>
+          isSplit(step) ? step : { ...step, modules: {} },
+        );
+        expect(changesNothing(unset)).toBe(true);
+        expect(changesNothing(visibly(graph, false))).toBe(true);
+        const hasLayers = layersIn(graph).length > 0;
+        expect(changesNothing(visibly(graph, true))).toBe(!hasLayers);
       }),
     );
   });

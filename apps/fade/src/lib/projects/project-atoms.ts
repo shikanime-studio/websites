@@ -101,6 +101,8 @@ export interface Picked {
     readonly Addition[],
     ReadError | WriteError
   >;
+  /** A camera brings its photos later, once the project is there. */
+  readonly from?: "camera";
 }
 
 const isWanted = ({ name }: FileEntry): boolean =>
@@ -340,6 +342,9 @@ const additionsOf = (picked: readonly Picked[]) =>
     (all) => all.flat(),
   );
 
+/** Whether its photos are still to be taken. */
+export const isCamera = ({ from }: Picked): boolean => from === "camera";
+
 export interface ProjectToMake {
   readonly name: string;
   readonly picked: readonly Picked[];
@@ -357,7 +362,9 @@ export const createProjectAtom = projectRuntime.fn(
     { registry }: FnContext,
   ) {
     const additions = yield* additionsOf(picked);
-    if (additions.length === 0) return yield* new NothingPicked();
+    if (additions.length === 0 && !picked.some(isCamera)) {
+      return yield* new NothingPicked();
+    }
     const project = yield* withAdditions(
       createProject(name, systemStamp, registry.get(exportOptionsAtom)),
       additions,

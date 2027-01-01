@@ -3,14 +3,14 @@ import type { Moment } from "../../lib/sortie/moment";
 import type { Plan, SharedSortie } from "../../lib/types";
 import { StudioContentLoading } from "@shikanime-studio/design";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
-import { addSortiePage } from "@shikanime-studio/links-sdk/adding";
 import { useMoment } from "../../hooks/useMoment";
-import { LINKS_SITE, SITE } from "../../lib/config";
+import { SITE } from "../../lib/config";
 import { pageOrder, sharedParts } from "../../lib/sortie/page-parts";
 import { FilesPanel } from "../delivery/FilesPanel";
 import { CopyLink } from "../sortie/CopyLink";
 import { LiveLocations } from "../sortie/LiveLocations";
 import { PageParts } from "../sortie/PageParts";
+import { ShowOnLinks } from "../sortie/ShowOnLinks";
 import { SubjectPanel } from "../subject/SubjectPanel";
 import { WhenWhere } from "../when-where/WhenWhere";
 import { Invitation } from "./Invitation";
@@ -44,13 +44,10 @@ const partsOf = (
       <CopyLink
         title={sortie.title}
         isNext={isUnsent}
-        linksPage={
-          standing === "owner" && !isOver
-            ? addSortiePage(LINKS_SITE, token)
-            : undefined
-        }
         url={`${SITE}/s/${token}`}
-      />
+      >
+        {standing === "owner" && !isOver ? <ShowOnLinks token={token} /> : null}
+      </CopyLink>
     ),
     answer: (
       <Invitation isSignedIn={isSignedIn} sortie={sortie} standing={standing} />

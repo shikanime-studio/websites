@@ -48,6 +48,7 @@ behind the name **Fade**.
 
 - [Finish a shoot](./finish-a-shoot.md), from the first look to the
   photos you send
+- [Connect a camera](./connect-a-camera.md), and see each photo as you take it
 - [Sort a shoot](./sort-a-shoot.md): find the best photos, and those that
   are spoiled
 - [Rate and filter photos](./choose-photos.md): give stars, and show only

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { button, listedPhoto } from "../testings/controls";
 import {
@@ -26,6 +26,16 @@ const result = (page: Page) =>
   page.getByRole("status", { name: "What was changed" });
 const undo = (page: Page) =>
   button(page, "Undo the last change to several photos");
+
+/** How light a drawing is, from 0 to 255; nothing while there is none. */
+const lightOf = (drawing: Locator) =>
+  drawing.evaluateAll(([canvas]) => {
+    if (!(canvas instanceof HTMLCanvasElement) || canvas.width === 0) return 0;
+    const { data } = canvas
+      .getContext("2d")!
+      .getImageData(0, 0, canvas.width, canvas.height);
+    return data.reduce((sum, value) => sum + value, 0) / data.length;
+  });
 
 test.describe("with a mouse and keys", () => {
   test("one drag changes all chosen photos, and one press undoes it", async ({
@@ -62,6 +72,27 @@ test.describe("with a mouse and keys", () => {
         "0",
       );
     }
+  });
+
+  test("the small pictures of changed photos have their edits", async ({
+    page,
+  }) => {
+    await openFolder(page, names.map(fixture));
+    await enter(page, "Library");
+    const edited = (name: string) => listedPhoto(page, name).locator("canvas");
+    await expect(listedPhoto(page, names[1]).getByRole("img")).toBeVisible();
+    await expect(edited(names[1])).toHaveCount(0);
+    await tick(page, names[1]).click();
+    await tick(page, names[2]).click();
+
+    await enter(page, "Color");
+    await press(page, "Exposure", "End");
+    await expect(result(page)).toHaveText("2 of 2 photos changed");
+    await enter(page, "Library");
+    for (const name of [names[1], names[2]]) {
+      await expect.poll(() => lightOf(edited(name))).toBeGreaterThan(200);
+    }
+    await expect(edited(names[0])).toHaveCount(0);
   });
 
   test("photos are chosen by their ticks, and no others are", async ({

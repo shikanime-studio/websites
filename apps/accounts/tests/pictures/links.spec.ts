@@ -1,15 +1,10 @@
 import type { Page } from "@playwright/test";
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import { Option } from "effect";
 import { pathOf, qrCodeOf } from "../../../links/src/lib/qr-code/qr-code";
-import {
-  addLink,
-  chooseHandle,
-  planSortie,
-  showOnLinks,
-} from "../testings/links";
+import { addLink, planSortie, showOnLinks } from "../testings/links";
 import { enterApp, person } from "../testings/people";
 
 /** The pictures of the news of Links, and of Sorties where both meet. */
@@ -34,6 +29,8 @@ async function asPublished(page: Page, handle: string) {
         const text = currentNode.textContent ?? "";
         if (text === here) currentNode.textContent = shown;
       }
+      const field = document.querySelector("dialog input");
+      if (field instanceof HTMLInputElement) field.value = "mika";
       document
         .querySelector('dialog svg[role="img"] path')
         ?.setAttribute("d", path);
@@ -53,15 +50,21 @@ test("a page of links, its QR code, and a sortie on it", async ({
   });
   const { page } = mika;
   const handle = `mika-${crypto.randomUUID().slice(0, 4)}`;
-  await chooseHandle(page, handle);
   await enterApp(mika, "links");
+  await page.getByRole("button", { name: "Choose your handle" }).click();
+  const choosing = page.getByRole("dialog", { name: "Choose your handle" });
+  await choosing.getByRole("textbox", { name: "Handle" }).fill(handle);
+  await asPublished(page, handle);
+  await shoot(LinksNews, page, "handle");
+  await choosing.getByRole("button", { name: "Use this handle" }).click();
+  await expect(choosing).toHaveCount(0);
   await addLink(page, "instagram.com/example", "");
   await addLink(page, "example.com", "My photos");
 
   await enterApp(mika, "sorties");
   await planSortie(page, "Picnic by the river");
   await page
-    .getByRole("link", { name: "Show on my Links page" })
+    .getByRole("button", { name: "Show on my Links page" })
     .scrollIntoViewIfNeeded();
   await page.getByRole("textbox", { name: "The link" }).evaluate((field) => {
     const { pathname } = window.location;
@@ -70,6 +73,7 @@ test("a page of links, its QR code, and a sortie on it", async ({
   });
   await shoot(SortiesNews, page, "links-page");
   await showOnLinks(page);
+  await page.goto(links);
   await page.waitForLoadState("networkidle");
   await asPublished(page, handle);
   await shoot(LinksNews, page, "own-page");
