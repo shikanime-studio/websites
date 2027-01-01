@@ -12,10 +12,15 @@ const isReadError = Schema.is(Schema.Union(ReadErrors));
 /** What is not an answer of a server is a server that did not answer. */
 export const unavailable = (cause: unknown) =>
   new Unavailable({ message: String(cause) });
+/** What broke down there is not the browser of who asks. */
+const fromThere = <E extends WriteError>(error: E): E | Unavailable =>
+  error._tag === "Unavailable" && error.where
+    ? new Unavailable({ message: error.message })
+    : error;
 export const asWriteError = (cause: unknown): WriteError =>
-  isWriteError(cause) ? cause : unavailable(cause);
+  isWriteError(cause) ? fromThere(cause) : unavailable(cause);
 export const asReadError = (cause: unknown): ReadError =>
-  isReadError(cause) ? cause : unavailable(cause);
+  isReadError(cause) ? fromThere(cause) : unavailable(cause);
 
 /** What the browser knows for sure. No other place says anything. */
 const isOffline = () => globalThis.navigator?.onLine === false;

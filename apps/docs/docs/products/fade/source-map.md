@@ -194,6 +194,9 @@ All paths are in
 | `src/lib/ask/adding-atoms.ts` | the images that go with the next ask |
 | `src/lib/ask/tool-words.ts` | what a model at a provider is told of Fade's tools |
 | `src/lib/ask/step-input.ts` | what a tool was given, as far as the chat tells of it |
+| `src/lib/ask/answerer.ts` | who answers, as data |
+| `src/lib/ask/answering.ts` | what a module that can answer is, and the list that plugins add them to |
+| `src/lib/ask/own-answering.ts` | those that Fade comes with: the browser, each provider, and the computer |
 | `src/lib/ask/ask-model.ts` | who answers: the chosen model, of the browser or a provider |
 | `src/lib/ask/open-model.ts` | what a conversation needs of who answers, and how it ended |
 | `src/lib/live/live-modules.ts` | modules with a panel: kept in this browser, with what each is allowed |
@@ -300,7 +303,7 @@ All paths are in
 | `fade-rating:<photo>`    | `localStorage` | a rating on its way to IndexedDB   |
 | `fade-shoot`             | IndexedDB      | what sorting found in each photo                   |
 | `fade-folder`            | IndexedDB      | what was open last                                 |
-| `photos`                 | private file storage | copies of photos that were chosen one by one |
+| `photos`                 | private file storage | copies of photos that were chosen one by one. In IndexedDB in a private window of Firefox |
 | `drive`                  | private file storage | downloaded photos of the drive |
 | `models`                 | Cache storage  | the models that find people        |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
@@ -316,6 +319,5 @@ All paths are in
 | `fade-export`            | `localStorage` | the last export options            |
 | `fade-export-name`       | `localStorage` | how exported files are named       |
 | `fade-watermark`         | `localStorage` | the watermark that exports get     |
-| `fade-assistant-code`    | `localStorage` | the code of the assistant's program |
-| `fade-assistant`         | `sessionStorage` | whether it may connect, in this tab |
-| `fade-assistant-edits`   | `sessionStorage` | whether it may edit, in this tab |
+| `studio-assistant-reach` | `localStorage` | whether assistants are waited for, and programs on this computer too |
+| `studio-assistant-edits` | `sessionStorage` | whether an assistant may edit, in this tab |

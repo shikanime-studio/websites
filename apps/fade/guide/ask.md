@@ -82,9 +82,6 @@ nowhere else.
 
 ## Use Codex or Claude on your computer
 
-This is not ready yet: it comes with the new sign-in of all apps. Until then,
-**Connect** is gray.
-
 If you have [Codex](https://openai.com/codex/) or
 [Claude Code](https://claude.com/claude-code) on your computer, they can edit
 your photos from this chat. This doesn't work on a phone or a tablet.
@@ -93,7 +90,8 @@ your photos from this chat. This doesn't work on a phone or a tablet.
 2. Open **Ask**, and copy the command under **Use Codex or Claude**. If you have
    a model already, press that name first.
 3. Run the command in a terminal. It needs [Nix](https://nixos.org/download/).
-   Leave the terminal open.
+   Leave the terminal open. The first time, a page opens: sign in, and press
+   **Allow**.
 4. Press **Connect**. The browser may ask whether Fade can reach other apps on
    this computer: allow it.
 
@@ -122,6 +120,10 @@ Press **Use another model** at the top of the chat, or open **Settings** and go
 to **Assistant**. The list under **Model** has the model of your browser, those
 of each provider that you are signed in at, and Codex and Claude. The one that
 you choose answers from then on.
+
+To be sure that one never answers, turn it off in
+[Modules](./modules.md#turn-modules-off), under the tag **Assistant**. When all
+of them are off, the field is gray.
 
 Fade gets the list from the provider, so a new model is there as soon as the
 provider has it. Models that can't move sliders are left out. The small ones

@@ -36,12 +36,15 @@ interface Page {
 
 type Told = SubscriptionRef.SubscriptionRef<readonly ToldTool[]>;
 
-/** The code that a tab has to know, and how long one is waited for. */
+/** The key that a tab has to know, and how long one is waited for. */
 export interface BridgeOptions extends Pick<
   BridgePolicy,
   "greeting" | "answer"
 > {
-  readonly code: string;
+  /** That of who is signed in to this program, or null for nobody. */
+  readonly key: Effect.Effect<string | null>;
+  /** Asks an app that is not open on this computer, where there is a way. */
+  readonly elsewhere?: (app: ToolApp) => AppBridge["ask"];
 }
 
 /** The one tab of an app that answers, which is the last that connected. */
@@ -56,6 +59,8 @@ export interface AppBridge {
    * goes, so that they do not come and go with every refresh.
    */
   readonly told: Told;
+  /** Whether the last tab that came belongs to another person, or did. */
+  readonly isOther: Effect.Effect<boolean>;
 }
 
 type WithPage = Talk<ToBridge, ToPage>;
@@ -63,9 +68,10 @@ type WithPage = Talk<ToBridge, ToPage>;
 /** What was asked of a tab and not answered yet, by the number of the call. */
 type Waiting = Map<number, Deferred.Deferred<Answer, PageAway>>;
 
-/** Whether the other side knows the code. It hears that this one does too. */
+/** Whether the other side knows the key. It hears that this one does too. */
 const greet = Effect.fnUntraced(function* (
-  { code, greeting }: Omit<BridgeOptions, "answer">,
+  key: string,
+  greeting: Duration.Duration,
   { receive, send }: WithPage,
 ) {
   const bridge = yield* makeNonce;
@@ -73,11 +79,11 @@ const greet = Effect.fnUntraced(function* (
   const first = yield* Effect.timeout(receive, greeting);
   if (first._tag !== "prove") return false;
   const nonces = { bridge, page: first.nonce };
-  if (!(yield* isProven(code, "page", nonces, first.proof))) {
+  if (!(yield* isProven(key, "page", nonces, first.proof))) {
     yield* send({ _tag: "refused" });
     return false;
   }
-  const proof = yield* prove(code, "bridge", nonces);
+  const proof = yield* prove(key, "bridge", nonces);
   yield* send({ _tag: "welcome", proof });
   return true;
 });
@@ -161,16 +167,31 @@ export const askPage = Effect.fnUntraced(function* (
   return answer;
 });
 
+const nowhere = () => () => Effect.fail(new PageAway());
+
 const makeAppBridge = Effect.fnUntraced(function* (
-  { answer, ...greeting }: BridgeOptions,
-  title: string,
+  { answer, greeting, key, elsewhere = nowhere }: BridgeOptions,
+  app: ToolApp,
 ): Effect.fn.Return<AppBridge> {
+  const { title } = apps[app];
+  const askElsewhere = elsewhere(app);
   const told: Told = yield* SubscriptionRef.make<readonly ToldTool[]>([]);
   const seat = createSeat();
+  /** The key that the last tab did not know. */
+  let refused: string | null = null;
+
+  /** Without a key there is nothing to say yet, and the tab comes again. */
+  const isMet = Effect.fnUntraced(function* (connection: WithPage) {
+    const own = yield* key;
+    if (own === null) return false;
+    const isKnown = yield* greet(own, greeting, connection);
+    refused = isKnown ? null : own;
+    return isKnown;
+  });
 
   const attach = Effect.fnUntraced(function* (socket: Socket) {
     const connection = yield* talk(socket, ToBridgeSchema, ToPageSchema);
-    if (!(yield* greet(greeting, connection))) return;
+    if (!(yield* isMet(connection))) return;
     const waiting: Waiting = new Map();
     const replaced = yield* Deferred.make<void>();
     const page: Page = {
@@ -194,11 +215,13 @@ const makeAppBridge = Effect.fnUntraced(function* (
 
   return {
     told,
+    isOther: Effect.map(key, (own) => own !== null && own === refused),
     // A tab that closes is no error, and there is nobody else to tell.
     attach: (socket) => Effect.ignore(Effect.scoped(attach(socket))),
     ask: Effect.fnUntraced(function* (request) {
       const page = yield* seat.taken;
-      if (!page) return yield* new PageAway();
+      // One that closes while it is asked may have done it, and is the last.
+      if (!page) return yield* askElsewhere(request);
       return yield* askPage(page, request, { title, wait: answer });
     }),
   };
@@ -212,8 +235,6 @@ export class Bridge extends Context.Service<
   static readonly layer = (options: BridgeOptions) =>
     Layer.effect(
       Bridge,
-      Effect.all(
-        Record.map(apps, ({ title }) => makeAppBridge(options, title)),
-      ),
+      Effect.all(Record.map(apps, (_, app) => makeAppBridge(options, app))),
     );
 }

@@ -131,8 +131,12 @@ const wordsOf = Match.typeTags<Failure, MessageKey>()({
   StudioFull: () => "sync.StudioFull",
   TooMany: () => "sharing.tooMany",
   TooManyPixels: () => "export.TooManyPixels",
-  Unavailable: (error) =>
-    capacityIn(error, Date.now()) ? "failed.outOfCapacity" : "failed.away",
+  Unavailable: (error) => {
+    if (error.where === "browser") return "failed.browser";
+    return capacityIn(error, Date.now())
+      ? "failed.outOfCapacity"
+      : "failed.away";
+  },
   UnreadablePhoto: () => "failed.unreadable",
   WatchEnded: () => "watch.ended",
   WorkerError: () => "failed.engine",

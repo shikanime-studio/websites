@@ -14,33 +14,24 @@ import { toStream } from "effect/reactivity/AtomRegistry";
 
 /** What is known of the assistants that use the app, and what they may do. */
 
-/** The code of the assistant's program, kept so that it is entered once. */
-export const assistantCodeAtom = keepAlive(
+/**
+ * Where this browser looks for assistants: nowhere, online, or on this computer
+ * first. Nobody chooses it. Who an assistant is and what it may use is asked in
+ * Accounts, and this only spares everyone else the looking.
+ */
+export const AssistantReachSchema = Schema.Literals([
+  "nowhere",
+  "online",
+  "computer",
+]);
+export type AssistantReach = typeof AssistantReachSchema.Type;
+
+export const assistantReachAtom = keepAlive(
   kvs({
     runtime: runtime(BrowserKeyValueStore.layerLocalStorage),
-    key: "studio-assistant-code",
-    schema: Schema.String,
-    defaultValue: () => "",
-  }),
-);
-
-/** Whether it may connect: until the user stops it, or this tab closes. */
-export const isAssistantAllowedAtom = keepAlive(
-  kvs({
-    runtime: runtime(BrowserKeyValueStore.layerSessionStorage),
-    key: "studio-assistant",
-    schema: Schema.Boolean,
-    defaultValue: () => false,
-  }),
-);
-
-/** Whether assistants elsewhere may ask, in every tab of this browser. */
-export const isAssistantReachingAtom = keepAlive(
-  kvs({
-    runtime: runtime(BrowserKeyValueStore.layerLocalStorage),
-    key: "studio-assistant-reaching",
-    schema: Schema.Boolean,
-    defaultValue: () => false,
+    key: "studio-assistant-reach",
+    schema: AssistantReachSchema,
+    defaultValue: (): AssistantReach => "nowhere",
   }),
 );
 
@@ -57,12 +48,18 @@ export const isAssistantEditingAtom = keepAlive(
 /** A program on this computer by its port, or the room for those elsewhere. */
 export type AssistantWay = number | "room";
 
+/** What an assistant asked, and the way it came. */
+export interface LastAsked extends Request {
+  readonly way: AssistantWay;
+}
+
 export interface AssistantState {
   /** Each assistant app has a program of its own, on a port of its own. */
   readonly connected: ReadonlySet<AssistantWay>;
   /** What it asked last. */
-  readonly last: Request | null;
-  readonly problem: TurnedAway["reason"] | null;
+  readonly last: LastAsked | null;
+  /** Another tab that took over is none: the one used last answers. */
+  readonly problem: Exclude<TurnedAway["reason"], "replaced"> | null;
 }
 
 export const NoAssistant: AssistantState = {
@@ -83,6 +80,7 @@ export const isAssistantHereAtom = make((get) => {
 });
 
 export interface AssistantOptions<R> {
+  readonly accountsSite: string;
   readonly answer: (
     request: Request,
     canEdit: boolean,
@@ -118,11 +116,12 @@ export const setConnected = (
 export const answeringWith =
   <R>(
     registry: AtomRegistry,
+    way: AssistantWay,
     { answer }: Pick<AssistantOptions<R>, "answer">,
   ) =>
   (request: Request) =>
     Effect.andThen(
-      changeState(registry, () => ({ last: request })),
+      changeState(registry, () => ({ last: { ...request, way } })),
       answer(request, registry.get(isAssistantEditingAtom), registry),
     );
 

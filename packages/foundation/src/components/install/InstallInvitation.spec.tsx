@@ -62,13 +62,13 @@ describe("the invitation to install the app", () => {
     await expect.element(card).not.toBeInTheDocument();
   });
 
-  it("invites nobody where the browser has said nothing, and says where to look", async () => {
+  it("says nothing where the browser offers nothing", async () => {
     remember(cameBefore);
     const { asked } = offerInstall("dismissed");
     await open();
     await choice.click();
     expect(asked.times).toBe(1);
-    await expect.element(page.getByText(/Look in the menu/)).toBeVisible();
+    await expect.element(choice).not.toBeInTheDocument();
     await expect.element(card).not.toBeInTheDocument();
   });
 

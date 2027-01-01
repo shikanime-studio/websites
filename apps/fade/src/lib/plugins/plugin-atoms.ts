@@ -1,4 +1,5 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
+import type { Answering } from "../ask/answering";
 import type { AssistantTool } from "../assistant/assistant-tools";
 import type { Drive } from "../drive/drives";
 import type { Exporter } from "../export/exporters";
@@ -14,6 +15,13 @@ import { OpenList, Plugin, Runner } from "@shikanime-studio/plugins";
 import { Context, Effect, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { keepAlive, make, withEquality } from "effect/reactivity/Atom";
+import {
+  AnsweringList,
+  answeringPlugin,
+  answeringSwitch,
+  compareAnswering,
+} from "../ask/answering";
+import { ownAnswering } from "../ask/own-answering";
 import {
   assistantSwitch,
   AssistantToolList,
@@ -79,8 +87,8 @@ import { plugins } from "./plugins";
  * The plugins of Fade that are switched on. The runner starts and stops them,
  * and each adds to the lists of Fade what it brings. So far those are the
  * rendering modules, the places, the panels around the photo, the tools, what shows the
- * files, what they are exported as, the drives, what an assistant can ask for
- * and the sections of the settings, one plugin each, and what finds people for
+ * files, what they are exported as, the drives, what an assistant can ask for,
+ * what answers in Ask and the sections of the settings, one plugin each, and what finds people for
  * masks.
  */
 
@@ -224,6 +232,19 @@ const assistantToolPluginsAtom = keepAlive(
   make((get) => get(assistantToolsOnAtom).map(assistantToolPlugin)),
 );
 
+const answeringPlugins = ownAnswering.map((answering) => ({
+  answering,
+  plugin: answeringPlugin(answering),
+}));
+
+/** What can answer in Ask, before the plugins of those run. */
+const answeringOnAtom = make((get) => {
+  const off = get(pluginsOffAtom);
+  return answeringPlugins.filter(
+    ({ answering: { id } }) => !off.includes(answeringSwitch(id)),
+  );
+}).pipe(withEquality(sameItems));
+
 /** None can be switched off, or nothing would lead back to the switches. */
 const settingsSectionPluginsAtom = keepAlive(
   make((get) => get(ownSettingsSectionsAtom).map(settingsSectionPlugin)),
@@ -248,6 +269,7 @@ const wantedAtom = make((get): readonly Plugin.Plugin[] => [
   ...get(exportersOnAtom).map(({ plugin }) => plugin),
   ...drivePlugins,
   ...get(assistantToolPluginsAtom),
+  ...get(answeringOnAtom).map(({ plugin }) => plugin),
   ...get(settingsSectionPluginsAtom),
 ]).pipe(withEquality(sameItems));
 
@@ -262,6 +284,7 @@ const makeLists = Effect.all({
   drives: OpenList.make<Drive>(compareDrives),
   exporters: OpenList.make<Exporter>(compareExporters),
   assistantTools: OpenList.make<AssistantTool>(compareAssistantTools),
+  answering: OpenList.make<Answering>(compareAnswering),
   settingsSections: OpenList.make<SettingsSection>(compareSettingsSections),
 });
 type Lists = Effect.Success<typeof makeLists>;
@@ -277,6 +300,7 @@ const contextOf = (lists: Lists) =>
     Context.add(DriveList, lists.drives),
     Context.add(ExporterList, lists.exporters),
     Context.add(AssistantToolList, lists.assistantTools),
+    Context.add(AnsweringList, lists.answering),
     Context.add(SettingsSectionList, lists.settingsSections),
   );
 
@@ -291,6 +315,7 @@ const entriesOf = (lists: Lists) =>
     drives: lists.drives.entries,
     exporters: lists.exporters.entries,
     assistantTools: lists.assistantTools.entries,
+    answering: lists.answering.entries,
     settingsSections: lists.settingsSections.entries,
   });
 
@@ -383,6 +408,15 @@ export const assistantToolsAtom = make(
   (get): readonly AssistantTool[] =>
     get(settledAtom)?.assistantTools ??
     [...get(assistantToolsOnAtom)].sort(compareAssistantTools),
+).pipe(withEquality(sameItems));
+
+/** What can answer in Ask, in the order to ask them. Also there at once. */
+export const answeringAtom = make(
+  (get): readonly Answering[] =>
+    get(settledAtom)?.answering ??
+    get(answeringOnAtom)
+      .map(({ answering }) => answering)
+      .sort(compareAnswering),
 ).pipe(withEquality(sameItems));
 
 /** The sections of the settings page, also there at once. */

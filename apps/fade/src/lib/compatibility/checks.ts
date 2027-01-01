@@ -3,6 +3,7 @@ import type { Feature } from "./features";
 import { BuiltInModel } from "@shikanime-studio/harness";
 import { NoGpu } from "@shikanime-studio/images";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
+import { contentsOf, layerBrowser, Vfs } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
 import { readKept } from "../ask/accounts";
 import { canChooseDestination } from "../export/export";
@@ -53,30 +54,21 @@ const checkEdits = Effect.gen(function* () {
   ),
 );
 
-/** Writes a file as a copy of a photo is written, and takes it away. */
-const checkCopies = Effect.acquireUseRelease(
-  Effect.tryPromise(async () => {
-    const root = await navigator.storage.getDirectory();
-    const name = `check-${crypto.randomUUID()}`;
-    return {
-      root,
-      name,
-      file: await root.getFileHandle(name, { create: true }),
-    };
-  }),
-  ({ file }) =>
-    Effect.tryPromise(async () => {
-      const writable = await file.createWritable();
-      await writable.write(Uint8Array.of(1));
-      await writable.close();
-      return (await file.getFile()).size === 1;
+/** Writes a file where copies of photos go, and takes it away. */
+const checkCopies = Effect.gen(function* () {
+  const vfs = yield* Vfs;
+  const { id } = yield* Effect.acquireRelease(
+    vfs.create({
+      ...{ folder: vfs.root, name: `check-${crypto.randomUUID()}` },
+      ...contentsOf(new Blob([Uint8Array.of(1)])),
     }),
-  ({ root, name }) =>
-    Effect.ignore(
-      Effect.tryPromise(() => root.removeEntry(name)),
-      { log: true },
-    ),
-).pipe(
+    (file) => Effect.ignore(vfs.remove(file.id), { log: true }),
+  );
+  return (yield* vfs.file(id)).size === 1;
+}).pipe(
+  Effect.scoped,
+  Effect.provide(layerBrowser("checks")),
+  Effect.tapError((error) => Effect.logWarning("No copies here", error)),
   Effect.orElseSucceed(() => false),
   Effect.map((isKept) => (isKept ? works : lacks("compat.copies.lacking"))),
 );

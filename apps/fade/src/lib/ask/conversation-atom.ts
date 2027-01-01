@@ -3,15 +3,20 @@ import type { Tool } from "@shikanime-studio/harness";
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { Ability, AssistantTool } from "../assistant/assistant-tools";
 import type { Asker } from "./ask-tools";
-import { localKeyAtom } from "@shikanime-studio/foundation/assistant/local-key";
 import { Skill } from "@shikanime-studio/harness";
 import { instructionsFor } from "@shikanime-studio/mcp/fade";
 import { Effect } from "effect";
 import { family, keepAlive, make } from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../config";
 import { editsRuntime } from "../edits/edit-session";
-import { assistantToolsAtom, pluginsAtom } from "../plugins/plugin-atoms";
-import { answererAtom, makerOf, seesPicturesAtom } from "./ask-model";
+import {
+  answeringAtom,
+  assistantToolsAtom,
+  pluginsAtom,
+} from "../plugins/plugin-atoms";
+import { programKeyAtom } from "../program-key";
+import { makerOf } from "./answerer";
+import { answererAtom, seesPicturesAtom } from "./ask-model";
 import { ownTool, sliderTool } from "./ask-tools";
 import { askable } from "./ask-words";
 import { OnScreen } from "./ask-work";
@@ -99,15 +104,17 @@ export const conversationAtom = family((language: Language) =>
       );
       const Conversation = yield* Effect.promise(loadConversation);
       const { ask } = yield* Conversation.make({
-        model: yield* openModel(answerer, language, {
-          ...{ seesPictures, secret: get(localKeyAtom) },
+        model: yield* openModel(get.once(answeringAtom), answerer, {
+          ...{ language, seesPictures },
+          // A key that comes later ends no chat with anyone else.
+          secret: answerer._tag === "Assistant" ? get(programKeyAtom) : null,
         }),
         // The same as any other assistant is told, and nothing of our own.
         instructions: instructionsFor(tools.map(({ name }) => name)),
         tools: [...tools, ...(skills.length > 0 ? [Skill.tool(skills)] : [])],
         ...(provider && { spawn, mostRounds }),
       });
-      return { ask, modules, id: crypto.randomUUID() };
+      return { ask, modules, answerer, id: crypto.randomUUID() };
     }),
   ),
 );

@@ -5,7 +5,10 @@ import { useAtomValue } from "@effect/atom-react";
 import { StudioPageLoading } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { pageHead } from "@shikanime-studio/foundation/head";
-import { assistantNamed } from "@shikanime-studio/sdk/assistants";
+import {
+  assistantNamed,
+  programsClient,
+} from "@shikanime-studio/sdk/assistants";
 import { createFileRoute } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
 import { ConsentBack } from "../components/consent/ConsentBack";
@@ -49,7 +52,9 @@ function ConsentPage() {
     redirect_uri: back,
     scope = "",
   } = Route.useSearch();
-  const assistant = assistantNamed(app);
+  // What is not one of our sites, by the name that people know it by.
+  const visitor =
+    app === programsClient ? t("consent.programs") : assistantNamed(app);
   const asked = useAtomValue(studio.sessionAtom);
   const session = getOrElse(asked, () => null);
 
@@ -65,11 +70,11 @@ function ConsentPage() {
           {t("consent.title")}
         </Heading>
         <Text color="secondary" textWrap="balance">
-          {t("consent.body", { app: assistant ?? app })}
+          {t("consent.body", { app: visitor ?? app })}
         </Text>
       </div>
       <Permissions scope={scope} />
-      {assistant && back ? <ConsentBack address={back} /> : null}
+      {visitor && back ? <ConsentBack address={back} /> : null}
       <Divider />
       <ConsentChoice />
     </ConsentShell>

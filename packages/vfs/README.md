@@ -25,6 +25,7 @@ program.pipe(Effect.provide(layerDirectory(handle))); // or any other place
 | --- | --- | --- | --- | --- |
 | `layerDirectory(handle)` | a folder that the user picked | no | yes | no |
 | `layerPrivate(name)` | the browser's own storage for the site | no | yes | no |
+| `layerBrowser(name)` | the same, or a database where the browser refuses it, as Firefox does in a private window | no | yes | no |
 | `layerMemory` | the page, for tests | no | yes | yes |
 | `Files.layer({ site, token })` | a box in Boites, for an app that someone allowed | yes | no | yes |
 | `layerGoogle({ token })` | someone's Google Drive | yes | no | no |

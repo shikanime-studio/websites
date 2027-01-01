@@ -2,10 +2,7 @@ import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
 import { expect, test } from "@playwright/test";
 import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
 import { generated } from "@shikanime-studio/config/generated";
-import {
-  codeIn,
-  startAssistant,
-} from "@shikanime-studio/mcp/testings/assistant";
+import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { sendAsSomeoneNew, smallFiles } from "../testings/sending";
@@ -50,8 +47,7 @@ test("an assistant sees the links someone sent, and says more of one", async ({
   const files = await generated("what is sent", smallFiles(1, 3));
   await sendAsSomeoneNew(page, files, { title: before!, password });
 
-  const away = await assistant.call("list_transfers");
-  await connectAssistant(page, codeIn(away), { may: "Look and edit" });
+  await connectAssistant(page, assistant, { may: "Look and edit" });
   const answer = await assistant.call("list_transfers");
   const [link] = readList(answer.structuredContent).transfers;
   expect(link).toMatchObject({

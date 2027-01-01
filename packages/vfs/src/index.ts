@@ -1,5 +1,10 @@
 export { makeCached, within } from "./cached";
-export { layerDirectory, layerPrivate, makeDirectory } from "./directory";
+export {
+  layerBrowser,
+  layerDirectory,
+  layerPrivate,
+  makeDirectory,
+} from "./directory";
 export * from "./entry";
 export * from "./errors";
 export { freeName } from "./free-name";

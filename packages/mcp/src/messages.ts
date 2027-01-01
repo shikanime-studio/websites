@@ -3,15 +3,18 @@ import { Schema } from "effect";
 /**
  * What the bridge and the page say to each other, as JSON over a WebSocket on
  * this computer. Neither listens to the other before both have proven that
- * they know the pairing code, which itself is never sent. A page and the room
+ * they know the key of the same person, which itself is never sent. A page and the room
  * of its app say the same, without that, as the app knows who is signed in.
  */
 
 /** Goes up when an older page or bridge would not understand. */
-export const WireVersion = 2;
+export const WireVersion = 3;
 
-/** From this one on, the bridge hears of the tools that the page adds. */
-export const ToldVersion = 2;
+/**
+ * Ends the address of a page that a program sends the user to. The page then
+ * looks for programs on this computer, which it does on no other device.
+ */
+export const programHash = "#computer";
 
 /** What an assistant is told of a tool that only the page knows. */
 export const ToldToolSchema = Schema.Struct({

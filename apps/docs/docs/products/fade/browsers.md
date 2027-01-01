@@ -40,6 +40,8 @@ learned something.
 | Export as WebP              | `convertToBlob` and `toBlob`              | JPEG and PNG are left                       |
 | Ask for an edit in words    | `LanguageModel`, the model of the browser | it takes an account at a provider           |
 
+- A private window of Firefox refuses the private file system. Fade then keeps
+  the photos in IndexedDB, until the window is closed.
 - In Firefox, WebGPU is only there on Windows and on Macs with Apple silicon.
 - Any browser can have WebGPU and refuse a graphics card that it doesn't know.
 - The model of the browser is not in Edge. Chrome has it only on computers with
