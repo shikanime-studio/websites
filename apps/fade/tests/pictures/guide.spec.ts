@@ -26,6 +26,7 @@ import {
 } from "../testings/folder";
 import { playSignIn } from "../testings/provider";
 import { FakeStudio } from "../testings/studio";
+import { takenAt } from "../testings/taken-at";
 import { drawn, Guide, saveBeside } from "./picture";
 
 /** Every picture of the guide, each taken from Fade itself. */
@@ -167,6 +168,39 @@ test("the library", async ({ page }) => {
     page.getByRole("group", { name: "All photos" }),
     page.getByRole("group", { name: "Chosen photos" }),
   ]);
+});
+
+test("the scenes of a shoot", async ({ page }) => {
+  const times = [
+    ...[dancer, dancer, dancer, dancer].map((photo, i) => ({
+      ...{ photo, time: `14:0${i}:10` },
+    })),
+    ...[vampire, vampire, vampire].map((photo, i) => ({
+      ...{ photo, time: `15:2${i}:30` },
+    })),
+    ...[singer, singer].map((photo, i) => ({ photo, time: `16:1${i}:00` })),
+  ];
+  await openFolder(
+    page,
+    times.map(({ photo, time }, i) =>
+      takenAt(photo, `DSC0${400 + i}.JPG`, time),
+    ),
+  );
+  await enter(page, "Library");
+  await button(page, "Order").click();
+  await page.getByRole("menuitemcheckbox", { name: "Group by scene" }).click();
+  await page.keyboard.press("Escape");
+  await button(page, "More for Scene 1").click();
+  await page.getByRole("menuitem", { name: "Rename" }).click();
+  const field = page.getByRole("textbox", { name: "Name of the scene" });
+  await field.fill("By the river");
+  await field.press("Enter");
+  await page
+    .getByRole("checkbox", { name: "Choose the photos of Scene 2" })
+    .click();
+  await rest(page);
+  await page.waitForTimeout(1500);
+  await shoot(Guide, page, "scenes");
 });
 
 test("a phone", async ({ page }) => {

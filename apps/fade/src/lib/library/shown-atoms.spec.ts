@@ -1,9 +1,8 @@
-import type { Place } from "../projects/place";
 import type { StarsWanted } from "./filter";
-import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { listedPlace } from "../../testings/listed-place";
 import {
   chooseAtom,
   chooseFilesAtom,
@@ -29,28 +28,8 @@ import {
 } from "./shown-atoms";
 
 const Count = 6;
-let places = 0;
-
-/** A place of photos that nothing ever reads, and that nobody rated yet. */
-const newPlace = (): Place => {
-  const id = `${places++}`;
-  return {
-    ...{ name: "shoot", kept: "browser", isOwn: true },
-    keyOf: (photo: string) => `${id}/${photo}`,
-    vfs: {
-      root: "",
-      abilities: { isOffline: false },
-      file: () => Effect.never,
-      list: () =>
-        Effect.succeed(
-          Array.from({ length: Count }, (_, i) => ({
-            ...{ kind: "file", id: `${i}`, name: `${i}.jpg` },
-            ...{ size: 1, modifiedAt: Count - i },
-          })),
-        ),
-    },
-  } as unknown as Place;
-};
+const newPlace = () =>
+  listedPlace(Array.from({ length: Count }, (_, i) => Count - i));
 
 async function open() {
   const registry = AtomRegistry.make();

@@ -4,6 +4,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { CheckCheck, FolderPlus, Replace, Trash2, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { useActionMenu } from "../../hooks/actions/useActionMenu";
+import { useStartScene } from "../../hooks/scenes/useStartScene";
 import { useWords } from "../../i18n/messages";
 import { planActionAtom } from "../../lib/actions/run-action";
 import {
@@ -89,6 +90,7 @@ export function MoreForChosen() {
     setStarted(action);
   });
   const choosing = useChoosing();
+  const startScene = useStartScene();
   const doing = useDoing(files.length, () => setAsking("project"));
   const removing = useRemoving(files.length, () => setAsking("remove"));
   return (
@@ -99,7 +101,7 @@ export function MoreForChosen() {
         placement="above"
         alignment="end"
         items={[
-          ...menuOf(choosing),
+          ...menuOf([...choosing, startScene]),
           Divider,
           ...menuOf(doing),
           Divider,
