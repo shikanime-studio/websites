@@ -21,6 +21,8 @@ interface ZoomButtonsProps {
 export function ZoomButtons({ isOff, steps }: ZoomButtonsProps) {
   const isClose = useAtomValue(closeUpAtom) !== null;
   const isPhone = useIsPhone();
+  // A whole photo is as large as the phone, which has little room to say so.
+  const hasScale = !isPhone || isClose;
   return (
     <>
       {!isPhone && (
@@ -30,11 +32,11 @@ export function ZoomButtons({ isOff, steps }: ZoomButtonsProps) {
           onClick={steps.further}
         />
       )}
-      <ShownScale />
+      {hasScale && <ShownScale />}
       {!isPhone && (
         <StepButton way="in" isDisabled={isOff} onClick={steps.closer} />
       )}
-      <BarLine />
+      {hasScale && <BarLine />}
       <WholeOrFull isDisabled={isOff} onClick={steps.toggle} />
     </>
   );
