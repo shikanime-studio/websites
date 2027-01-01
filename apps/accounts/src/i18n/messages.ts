@@ -3,8 +3,10 @@ import { defineCatalogs } from "@shikanime-studio/design/i18n";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
-    "newsEmail.unavailable":
-      "No email could be sent just now, so this stays off. Try again later.",
+    "deviceNews.title": "Notifications on this device",
+    "deviceNews.body":
+      "Show the notifications of every app here, also while no app is open.",
+    "deviceNews.turnOn": "Show them here",
     "newsEmail.onTitle": "Notifications by email are on",
     "newsEmail.onBody":
       "From now on you also get the news of your apps at this address.",
@@ -197,6 +199,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "consent.anApp": "An application",
     "consent.allow": "Allow",
     "consent.deny": "Not now",
+    "consent.back": "Your answer goes to {place}.",
+    "consent.backHere":
+      "Your answer goes to a program on this device. Allow it only if you just started it yourself.",
     "consent.footnote": "You can remove access anytime.",
     "consent.failed":
       "The answer could not be sent. Go back to the application and try again.",
@@ -215,6 +220,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.sorties.plan": "Plan sorties in your name",
     "scope.links.sorties.show": "Show your sorties on your Links page",
     "scope.boites.files": "Keep your files, and open them",
+    "scope.accounts.assistant": "Use Accounts as you, while you have it open",
+    "scope.boites.assistant": "Use Boites as you, while you have it open",
+    "scope.fade.assistant": "Use Fade as you, while you have it open",
+    "scope.reiya.assistant": "Use Reiya as you, while you have it open",
+    "scope.sorties.assistant": "Use Sorties as you, while you have it open",
+    "scope.transfert.assistant": "Use Transfert as you, while you have it open",
     "preferences.pushFailed":
       "This browser refused to sign up for notifications. They may be switched off in its settings.",
     "assistant.why":
@@ -223,8 +234,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "assistant.tool.list_connected_apps": "List connected apps",
   },
   fr: {
-    "newsEmail.unavailable":
-      "Aucun e-mail n'a pu être envoyé pour l'instant, donc ceci reste désactivé. Réessayez plus tard.",
+    "deviceNews.title": "Notifications sur cet appareil",
+    "deviceNews.body":
+      "Affichez ici les notifications de toutes les apps, même sans app ouverte.",
+    "deviceNews.turnOn": "Les afficher ici",
     "newsEmail.onTitle": "Les notifications par e-mail sont activées",
     "newsEmail.onBody":
       "Vous recevez désormais aussi les nouvelles de vos apps à cette adresse.",
@@ -422,6 +435,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "consent.anApp": "Une application",
     "consent.allow": "Autoriser",
     "consent.deny": "Pas maintenant",
+    "consent.back": "Votre réponse va à {place}.",
+    "consent.backHere":
+      "Votre réponse va à un programme sur cet appareil. N'autorisez que si vous venez de le lancer vous-même.",
     "consent.footnote": "Vous pouvez retirer l'accès à tout moment.",
     "consent.failed":
       "La réponse n'a pas pu être envoyée. Retournez à l'application et réessayez.",
@@ -440,6 +456,18 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.sorties.plan": "Organiser des sorties en votre nom",
     "scope.links.sorties.show": "Montrer vos sorties sur votre page Links",
     "scope.boites.files": "Conserver vos fichiers et les ouvrir",
+    "scope.accounts.assistant":
+      "Utiliser Accounts en votre nom, tant que vous l'avez ouvert",
+    "scope.boites.assistant":
+      "Utiliser Boites en votre nom, tant que vous l'avez ouvert",
+    "scope.fade.assistant":
+      "Utiliser Fade en votre nom, tant que vous l'avez ouvert",
+    "scope.reiya.assistant":
+      "Utiliser Reiya en votre nom, tant que vous l'avez ouvert",
+    "scope.sorties.assistant":
+      "Utiliser Sorties en votre nom, tant que vous l'avez ouvert",
+    "scope.transfert.assistant":
+      "Utiliser Transfert en votre nom, tant que vous l'avez ouvert",
     "preferences.pushFailed":
       "Ce navigateur a refusé de s'abonner aux notifications. Elles sont peut-être désactivées dans ses réglages.",
     "assistant.why":
@@ -448,8 +476,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "assistant.tool.list_connected_apps": "Lister les apps connectées",
   },
   ja: {
-    "newsEmail.unavailable":
-      "今はメールを送信できないため、オフのままです。しばらくしてからもう一度お試しください。",
+    "deviceNews.title": "この端末の通知",
+    "deviceNews.body":
+      "すべてのアプリの通知を、アプリを閉じていてもこの端末に表示します。",
+    "deviceNews.turnOn": "ここに表示する",
     "newsEmail.onTitle": "メール通知をオンにしました",
     "newsEmail.onBody": "これからは、アプリの通知がこのアドレスにも届きます。",
     "newsEmail.onOpen": "設定を開く",
@@ -642,6 +672,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "consent.anApp": "アプリ",
     "consent.allow": "許可する",
     "consent.deny": "今はしない",
+    "consent.back": "回答は {place} に送られます。",
+    "consent.backHere":
+      "回答はこのデバイス上のプログラムに送られます。ご自身で起動した場合だけ許可してください。",
     "consent.footnote": "アクセスはいつでも取り消せます。",
     "consent.failed":
       "回答を送信できませんでした。アプリに戻って、もう一度お試しください。",
@@ -659,6 +692,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "scope.sorties.plan": "あなたの名前で予定を立てる",
     "scope.links.sorties.show": "あなたの予定を Links のページに載せる",
     "scope.boites.files": "あなたのファイルを保管し、開く",
+    "scope.accounts.assistant": "Accounts を開いているあいだ、あなたとして使う",
+    "scope.boites.assistant": "Boites を開いているあいだ、あなたとして使う",
+    "scope.fade.assistant": "Fade を開いているあいだ、あなたとして使う",
+    "scope.reiya.assistant": "Reiya を開いているあいだ、あなたとして使う",
+    "scope.sorties.assistant": "Sorties を開いているあいだ、あなたとして使う",
+    "scope.transfert.assistant":
+      "Transfert を開いているあいだ、あなたとして使う",
     "preferences.pushFailed":
       "このブラウザーは通知の登録を拒否しました。ブラウザーの設定で無効になっている可能性があります。",
     "assistant.why":

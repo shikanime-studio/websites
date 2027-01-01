@@ -15,10 +15,29 @@ import { NewsSettings } from "../news/NewsSettings";
 export interface AssistantOfApp {
   /** What one gets to know, and can't do, before anybody connects it. */
   readonly why: string;
+  /** Where the app is, which is where assistants find it. */
+  readonly site: string;
   readonly nameOfTool: NameOfTool;
   /** Whether there is nothing that an assistant could change. */
   readonly isLookOnly?: boolean;
 }
+
+const assistantEntry = (
+  title: string,
+  { isLookOnly = false, nameOfTool, site, why }: AssistantOfApp,
+): StudioSettingsEntry => ({
+  id: AssistantSection,
+  title,
+  icon: <AssistantIcon />,
+  lede: why,
+  content: (
+    <AssistantSettings
+      isLookOnly={isLookOnly}
+      nameOfTool={nameOfTool}
+      site={site}
+    />
+  ),
+});
 
 /**
  * The settings page of an app that people sign in to: what every app shares,
@@ -30,7 +49,7 @@ export function AppSettings({
   accountsSite,
   app,
   assistant,
-  ownNews,
+  ownDevice,
   sections = [],
 }: {
   /** The way back. Fade leaves it out, and draws a longer one. */
@@ -40,27 +59,14 @@ export function AppSettings({
   app: SiteName;
   /** Fade leaves it out, where it is a part that can be switched off. */
   assistant?: AssistantOfApp;
-  /** Accounts' own switches for where news comes. Other apps lead there. */
-  ownNews?: ReactNode;
+  /** Accounts' own switch for this device. Other apps open a window of it. */
+  ownDevice?: ReactNode;
   /** What only this app has. */
   sections?: readonly StudioSettingsEntry[];
 }) {
   const words = useStudioWords();
   const assistants = assistant
-    ? [
-        {
-          id: AssistantSection,
-          title: words.assistant,
-          icon: <AssistantIcon />,
-          lede: assistant.why,
-          content: (
-            <AssistantSettings
-              isLookOnly={assistant.isLookOnly ?? false}
-              nameOfTool={assistant.nameOfTool}
-            />
-          ),
-        },
-      ]
+    ? [assistantEntry(words.assistant, assistant)]
     : [];
   return (
     <StudioSettings
@@ -70,7 +76,9 @@ export function AppSettings({
           id: "notifications",
           title: words.news,
           icon: <BellIcon />,
-          content: <NewsSettings accountsSite={accountsSite} own={ownNews} />,
+          content: (
+            <NewsSettings accountsSite={accountsSite} ownDevice={ownDevice} />
+          ),
         },
       ]}
       lists={[

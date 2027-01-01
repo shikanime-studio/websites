@@ -1,6 +1,8 @@
+import type { AssistantApp } from "./assistants";
 import type { Access, OwnAccess } from "./scopes";
 import type { TokenKeys } from "./signed-token";
 import { Effect, Option, Schema } from "effect";
+import { assistantAddress, assistantScopes } from "./assistants";
 import { accessScopes, ownScopes } from "./scopes";
 import { readSigned } from "./signed-token";
 
@@ -87,6 +89,25 @@ export const callersOf = ({
   access: Access;
 }) => {
   const read = signedFor(tokens, accessScopes[access]);
+  return (headers: Headers) =>
+    Effect.map(read(headers), (caller) =>
+      caller && !isOwn(caller) ? caller : null,
+    );
+};
+
+/**
+ * Finds the assistant that asks for what it is allowed in an app, and for whom.
+ * Its token names the address for assistants, and not the app itself.
+ */
+export const assistantsOf = ({
+  app,
+  site,
+  ...tokens
+}: Tokens & { app: AssistantApp }) => {
+  const read = signedFor(
+    { ...tokens, site: assistantAddress(site) },
+    assistantScopes[app],
+  );
   return (headers: Headers) =>
     Effect.map(read(headers), (caller) =>
       caller && !isOwn(caller) ? caller : null,

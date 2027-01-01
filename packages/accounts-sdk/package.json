@@ -11,6 +11,7 @@
     "./handle": "./src/handle.ts",
     "./handles": "./src/handles.ts",
     "./news": "./src/news.ts",
+    "./news-places": "./src/news-places.ts",
     "./newsroom": "./src/newsroom.ts",
     "./one-tap": "./src/one-tap.ts",
     "./own-credit": "./src/own-credit.ts",

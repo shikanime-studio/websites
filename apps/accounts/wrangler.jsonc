@@ -60,5 +60,11 @@
       "allowed_sender_addresses": ["news@shikanime.studio"],
     },
   ],
+  // Where assistants and the open tab of a person meet. It keeps only what the
+  // tab adds to the tools.
+  "durable_objects": {
+    "bindings": [{ "name": "ASSISTANT_ROOMS", "class_name": "AssistantRoom" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AssistantRoom"] }],
   "placement": { "mode": "smart" },
 }

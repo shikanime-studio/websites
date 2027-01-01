@@ -9,7 +9,14 @@ import { describe, expect, it } from "vitest";
 import { pushDevices, sessions } from "../../schema";
 import { openDatabase } from "../../testings/database";
 import { addPeople, dates, start } from "../../testings/people";
-import { forgetDevice, isKept, keepDevice, showOnDevices } from "./devices";
+import {
+  forgetDevice,
+  forgetDevicesOf,
+  isKept,
+  keepDevice,
+  showOnDevices,
+  showsNews,
+} from "./devices";
 import { pushSender } from "./vapid";
 
 const people = ["ann", "ben"] as const;
@@ -55,6 +62,7 @@ const place = fc.nat({ max: 3 });
 const step = fc.oneof(
   fc.record({ do: fc.constant("keep" as const), signIn, place }),
   fc.record({ do: fc.constant("forget" as const), signIn, place }),
+  fc.record({ do: fc.constant("turn off elsewhere" as const), signIn }),
   fc.record({ do: fc.constant("sign out" as const), signIn }),
   fc.record({
     do: fc.constant("leave the browser" as const),
@@ -78,12 +86,16 @@ const newModel = (): Model => ({
   gone: new Map(),
 });
 
-async function signOut(db: Accounts, { kept, signedOut }: Model, id: string) {
-  signedOut.add(id);
-  await db.delete(sessions).where(eq(sessions.id, id));
+function dropSignIn({ kept }: Model, id: string) {
   for (const [endpoint, { sessionId }] of kept) {
     if (sessionId === id) kept.delete(endpoint);
   }
+}
+
+async function signOut(db: Accounts, model: Model, id: string) {
+  model.signedOut.add(id);
+  await db.delete(sessions).where(eq(sessions.id, id));
+  dropSignIn(model, id);
 }
 
 /** Does it, and says in the model what should come of it. */
@@ -95,6 +107,11 @@ async function take(db: Accounts, model: Model, each: Step) {
   const { userId, sessionId } = each.signIn;
   if (model.signedOut.has(sessionId)) return;
   if (each.do === "sign out") return signOut(db, model, sessionId);
+  if (each.do === "turn off elsewhere") {
+    await forgetDevicesOf(db, each.signIn);
+    dropSignIn(model, sessionId);
+    return;
+  }
   const device = deviceAt(each.place);
   const { endpoint } = device;
   if (each.do === "keep") {
@@ -107,6 +124,12 @@ async function take(db: Accounts, model: Model, each: Step) {
 }
 
 async function expectKept(db: Accounts, { kept }: Model) {
+  const showing = new Set(
+    Array.from(kept.values(), ({ sessionId }) => sessionId),
+  );
+  for (const owner of signIns) {
+    expect(await showsNews(db, owner)).toBe(showing.has(owner.sessionId));
+  }
   for (const at of [0, 1, 2, 3]) {
     const { endpoint } = deviceAt(at);
     for (const owner of signIns) {

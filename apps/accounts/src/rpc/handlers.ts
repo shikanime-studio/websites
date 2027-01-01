@@ -8,19 +8,17 @@ import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { and, eq, isNull } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
 import { createAuth } from "../lib/auth";
-import { SITE, TRANSFERT_SITE } from "../lib/config";
+import { TRANSFERT_SITE } from "../lib/config";
 import { addCredit, ownCredit } from "../lib/credit/own-credit";
 import { decided } from "../lib/decided";
-import { readEmailNews } from "../lib/email/choice";
-import { chooseEmailNews } from "../lib/email/news-email";
-import { unsubscribing } from "../lib/email/unsubscribing";
 import { readFindableSince, setFindable } from "../lib/people/people";
-import { creditPolicy, emailPolicy, tokenPolicy } from "../lib/policy";
+import { creditPolicy, tokenPolicy } from "../lib/policy";
 import { forgetDevice, isKept, keepDevice } from "../lib/push/devices";
 import { sender } from "../lib/push/sender";
 import { may, roleOf } from "../lib/roles";
+import { signIn } from "../lib/sign-in";
 import { usageOf } from "../lib/usage/usage";
-import { mailer, openDatabase } from "../platform";
+import { openDatabase } from "../platform";
 import {
   oauthAccessTokens,
   oauthClients,
@@ -28,23 +26,6 @@ import {
   oauthRefreshTokens,
   users,
 } from "../schema";
-
-/** The sign-in a call comes from. `SignedIn` has let it through already. */
-const signIn = (headers: Readonly<Record<string, string>>) =>
-  Effect.promise(() =>
-    createAuth().api.getSession({
-      headers: new Headers(Object.entries(headers)),
-    }),
-  ).pipe(
-    Effect.flatMap((found) =>
-      found
-        ? Effect.succeed({
-            userId: found.user.id,
-            sessionId: found.session.id,
-          })
-        : Effect.die("Nobody is signed in"),
-    ),
-  );
 
 /** D1 may hand JSON columns back as strings; never trust the shape. */
 export const textsOf = readEach(Schema.String);
@@ -293,17 +274,4 @@ export const handlersLayer = AccountsRpcs.toLayer({
     Effect.flatMap(signIn(headers), (owner) =>
       Effect.promise(() => forgetDevice(openDatabase(), owner, endpoint)),
     ),
-  getEmailNews: () =>
-    Effect.flatMap(CurrentUser, ({ id }) =>
-      Effect.promise(() => readEmailNews(openDatabase(), id)),
-    ),
-  setEmailNews: (choice) =>
-    Effect.gen(function* () {
-      const { id } = yield* CurrentUser;
-      yield* chooseEmailNews(openDatabase(), id, choice, {
-        ...(yield* decided(emailPolicy)),
-        site: SITE,
-        unsubscribing: unsubscribing(),
-      });
-    }).pipe(Effect.provide(mailer())),
 });

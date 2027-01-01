@@ -12,6 +12,7 @@ import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
 import { buildArw } from "@shikanime-studio/images/testings/arw";
+import { assistantAddress } from "@shikanime-studio/sdk/assistants";
 import { answer, ask, bar } from "../testings/ask";
 import { giveModel, takeModel } from "../testings/browser-model";
 import { button, listedPhoto } from "../testings/controls";
@@ -70,6 +71,18 @@ test("the invitation to install the app", async ({ page }) => {
   await offerInstall(page);
   await expect(invitation(page)).toBeVisible();
   await shoot(News, page, "to-install");
+});
+
+test("the address of an app for an assistant", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await page.goto("/settings?section=assistant");
+  await page.waitForLoadState("networkidle");
+  await expect(button(page, "Copy address")).toBeVisible();
+  // This runs on a development server. People get the address of the real app.
+  await page.getByText(/^http:.*\/mcp$/).evaluate((address, real) => {
+    address.textContent = real;
+  }, assistantAddress("https://fade.shikanime.studio"));
+  await shoot(News, page, "assistant");
 });
 
 test("the theme and the language, behind the settings", async ({ page }) => {
@@ -131,18 +144,6 @@ test("the settings", async ({ page }) => {
   ).toBeVisible();
   await page.waitForLoadState("networkidle");
   await shoot(News, page, "settings");
-});
-
-test("the arrow of what leaves the app", async ({ page }) => {
-  await page.setViewportSize(Small);
-  await page.goto("/settings?section=notifications");
-  const leaving = page.getByRole("link", { name: "Choose in Accounts" });
-  await expect(leaving.first()).toBeVisible();
-  await page.waitForLoadState("networkidle");
-  await leaving.last().scrollIntoViewIfNeeded();
-  await leaving.first().hover();
-  await expect(page.getByText("Opens Accounts").first()).toBeVisible();
-  await shoot(News, page, "leaving");
 });
 
 test("a TIFF with layers in Export", async ({ page }) => {

@@ -23,3 +23,7 @@ export const paces = {
 /** Where the devices of one person find each other. */
 export const deviceRoomOf = (userId: string) =>
   env.DEVICE_ROOMS.getByName(userId);
+
+/** Where assistants and the tab of a person meet, by their id in Accounts. */
+export const assistantRoomOf = (person: string) =>
+  env.ASSISTANT_ROOMS.getByName(person);

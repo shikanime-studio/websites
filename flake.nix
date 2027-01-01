@@ -105,11 +105,16 @@
             };
             treefmt.config = {
               programs = {
+                rustfmt = {
+                  edition = "2024";
+                  enable = true;
+                };
                 sqlfluff = {
                   dialect = "sqlite";
                   enable = true;
                 };
                 sqlfluff-lint.enable = true;
+                taplo.enable = true;
                 wgslfmt.enable = true;
               };
               settings.formatter.autocorrect.options =

@@ -27,7 +27,7 @@ test("an address that gets no email yet leaves the switch grey, and says why", a
   await signedIn(context);
   await visit(page, "/preferences?section=notifications");
   // As Cloudflare answers for an address that is not confirmed there.
-  await context.route("**/rpc/", async (route) => {
+  await context.route("**/rpc/news-places/", async (route) => {
     const asked = route.request().postData() ?? "";
     if (!asked.includes("setEmailNews")) return route.fallback();
     const answer = await route.fetch();
