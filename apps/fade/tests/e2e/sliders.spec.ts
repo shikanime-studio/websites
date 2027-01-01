@@ -184,9 +184,7 @@ for (const workspace of Workspaces) {
             ? await (plugin.of === "faces" ? drawnPeople : drawnBodies)(page)
             : colorChart;
       await openFolder(page, [file]);
-      if (workspace !== "color") {
-        await enter(page, title(workspace) as Workspace);
-      }
+      await enter(page, title(workspace) as Workspace);
       await moves(page, file.name, plugin);
     });
   }
