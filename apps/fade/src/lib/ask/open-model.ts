@@ -1,12 +1,10 @@
-import type { Language } from "@shikanime-studio/design/i18n";
-import type { Answerer } from "./ask-model";
+import type { Answerer } from "./answerer";
+import type { Answering, OpenOptions } from "./answering";
 import type { Ending } from "./chat";
-import { BuiltInModel, Model } from "@shikanime-studio/harness";
+import { Model } from "@shikanime-studio/harness";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Cause, Effect, Exit, Option } from "effect";
-import { openAccess } from "./access-store";
-import { optionsFor } from "./ask-model";
-import { openAssistant } from "./companion";
+import { answeringOf } from "./own-answering";
 
 /** Talking with whoever answers, whatever they are asked. */
 
@@ -21,30 +19,21 @@ export const spawn = () =>
     type: "module",
   });
 
-interface OpenOptions {
-  readonly seesPictures?: boolean;
-  /** What the program with the assistants of this computer knows too. */
-  readonly secret: string | null;
-}
-
-/** What a conversation needs to know of who answers. */
-export const openModel = Effect.fnUntraced(function* (
-  answerer: Answerer,
-  language: Language,
-  { seesPictures = false, secret }: OpenOptions,
-) {
-  switch (answerer._tag) {
-    case "Assistant":
-      return { start: openAssistant(answerer.assistant, secret) };
-    case "Provider":
-      return {
-        ...(yield* openAccess(answerer.account.access)),
-        ...{ model: answerer.model, seesPictures },
-      };
-    default:
-      return BuiltInModel.make({ ...optionsFor(language), seesPictures });
-  }
+/** How an ask ends when nothing that is on has who was to answer. */
+export const nobody = new Model.ModelFailed({
+  ...{ reason: "missing", message: "Nothing that is on can answer" },
 });
+
+/** What a conversation needs to know of who answers, from the module it is of. */
+export const openModel = (
+  modules: readonly Answering[],
+  answerer: Answerer,
+  options: OpenOptions,
+) => {
+  const id = answeringOf(answerer);
+  const module = modules.find((one) => one.id === id);
+  return module ? module.open(answerer, options) : Effect.fail(nobody);
+};
 
 /** How an ask ended, unless it was cut short. */
 export const endingOf = (exit: Exit.Exit<unknown, unknown>): Ending => {

@@ -1,3 +1,4 @@
+import type { Language } from "@shikanime-studio/design/i18n";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -9,6 +10,7 @@ import { useWords } from "../../i18n/messages";
 import { chooseModelAtom } from "../../lib/ask/accounts";
 import {
   answererAtom,
+  answeringIdsAtom,
   modelProgressAtom,
   modelStateAtom,
 } from "../../lib/ask/ask-model";
@@ -20,32 +22,35 @@ import {
   nameOf,
   optionsOf,
 } from "../../lib/ask/model-options";
+import { BrowserId } from "../../lib/ask/own-answering";
 import { GetModel } from "./GetModel";
 
 /** Beyond so many, one looks for a model by its name. */
 const Few = 8;
+
+/** What this device has, and what of all that may answer. */
+const useHere = (language: Language) => ({
+  state: AsyncResult.getOrElse(
+    useAtomValue(modelStateAtom(language)),
+    () => null,
+  ),
+  companion: useAtomValue(companionAtom),
+  on: useAtomValue(answeringIdsAtom),
+});
 
 /** Which model answers: that of the browser, or any at a provider. */
 export function ModelChoice() {
   const t = useWords();
   const language = useLanguage();
   const lists = useAtomValue(listsAtom);
-  const state = AsyncResult.getOrElse(
-    useAtomValue(modelStateAtom(language)),
-    () => null,
-  );
-  const companion = useAtomValue(companionAtom);
+  const here = useHere(language);
   const isGetting = useAtomValue(modelProgressAtom) !== null;
   const chosen = chosenOf(useAtomValue(answererAtom(language)));
   const choose = useAtomSet(chooseModelAtom);
-  const { choices, options } = optionsOf(
-    lists,
-    { state, companion },
-    chosen,
-    t,
-  );
+  const { choices, options } = optionsOf(lists, here, chosen, t);
   const failed = lists.filter(({ hasFailed }) => hasFailed);
-  const isToGet = canGet(state) || isGetting;
+  const isToGet =
+    (here.on.includes(BrowserId) && canGet(here.state)) || isGetting;
 
   return (
     <StudioSetting

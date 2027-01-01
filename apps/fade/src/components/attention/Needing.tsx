@@ -1,7 +1,7 @@
 import type { OffReason } from "@shikanime-studio/design";
 import type { Lack } from "@shikanime-studio/foundation/attention/lack";
 import type { MessageKey } from "../../i18n/messages";
-import type { Answerer } from "../../lib/ask/ask-model";
+import type { Answerer } from "../../lib/ask/answerer";
 import type { Need } from "../../lib/compatibility/compatibility-atoms";
 import { useAtomValue } from "@effect/atom-react";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
@@ -10,7 +10,7 @@ import { needing } from "@shikanime-studio/foundation/attention/needing";
 import { useWorkspaceSearch } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { accountAtom } from "../../lib/ask/accounts";
-import { answererAtom } from "../../lib/ask/ask-model";
+import { answererAtom, answeringIdsAtom } from "../../lib/ask/ask-model";
 import { assistants } from "../../lib/ask/makers";
 import { lackAtom } from "../../lib/compatibility/compatibility-atoms";
 
@@ -76,10 +76,11 @@ export const Needing = needing({
   /** What answers, in this browser or at a provider. */
   model: function useModel() {
     const answerer = useAtomValue(answererAtom(useLanguage()));
+    const isAllOff = useAtomValue(answeringIdsAtom).length === 0;
     const canGet = answerer._tag === "None" && answerer.canGet;
     const lack = useNoModel(
       answerer._tag === "None",
-      canGet ? "ask.toSetUp" : "ask.toSignIn",
+      isAllOff ? "ask.allOff" : canGet ? "ask.toSetUp" : "ask.toSignIn",
     );
     const away = useNotRunning(answerer);
     return answerer._tag === "Waiting" ? "unknown" : (lack ?? away);
