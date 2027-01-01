@@ -10,11 +10,13 @@ const word = fc.stringMatching(/^[a-z]{4,9}$/);
 const lack: fc.Arbitrary<Lack> = fc.oneof(
   fc.constant(undefined),
   fc.constant("unknown" as const),
-  fc.record({
-    kind: fc.constantFrom("wrong" as const, "toSetUp" as const),
-    label: word,
-    what: word,
-  }),
+  fc
+    .record({
+      kind: fc.constantFrom("wrong" as const, "toSetUp" as const),
+      label: word,
+      what: word,
+    })
+    .filter(({ label, what }) => label !== what),
 );
 
 /** What the warning sign of the header has to tell. */
@@ -51,7 +53,10 @@ it("greys a tool by the first need that is missing, with why", async () => {
         return;
       }
       await expect.element(tool).toHaveAccessibleDescription(first.what);
-      await expect.element(page.getByText(first.label)).toBeVisible();
+      // What is missing may hold the word of the key that mends it.
+      await expect
+        .element(page.getByText(first.label, { exact: true }))
+        .toBeVisible();
       // What only waits to be set up is not wrong.
       await expect
         .element(told)
