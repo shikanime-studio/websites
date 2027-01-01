@@ -140,8 +140,14 @@ jobs:
           packages/companion/release.sh "$version" "$files" made \
             > made/latest.json
           rm made/*.sig
+          # A draft of before makes room for this one. What is published stays.
+          gh release list --json isDraft,tagName |
+            jq -e --arg tag "$tag" \
+              'any(.[]; .isDraft and .tagName == $tag)' > /dev/null &&
+            gh release delete "$tag" --yes
           gh release create "$tag" made/* --draft --target "$GITHUB_SHA" \
-            --title "Studio Companion $version" --generate-notes
+            --notes-file packages/companion/release-notes.md \
+            --title "Studio Companion $version"
 name: Companion
 "on":
   pull_request:

@@ -82,8 +82,10 @@ Without the key, the apps that people have take no new version.
 
 For each release:
 
-1. Raise `version` in `Cargo.toml`, and merge that.
-1. Start **Companion** on `main`, under Actions.
+1. Raise `version` in `Cargo.toml`, say in `release-notes.md` what people get,
+   and merge that.
+1. Start **Companion** on `main`, under Actions. A draft of the same version is
+   replaced.
 1. Try the files of the draft, and then publish it as the latest release. The
    apps look there, so no other release of this repository may be the latest.
 
