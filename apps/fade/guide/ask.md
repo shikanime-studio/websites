@@ -18,7 +18,8 @@ two ways to have one:
   copy.
 
 You can have both, and choose which model answers from one list. Without any,
-the field is gray and says why.
+the field is gray and says **Not set up**. Press that to see why, or **Set up in
+the settings** to get a model.
 
 ## Get the model of the browser
 
@@ -26,9 +27,8 @@ The first time, Chrome has to download the model. It takes several gigabytes,
 and Chrome wants 22 GB of free space for it. All websites share it, so other
 sites may have had it downloaded already.
 
-1. Open a photo and open the tab **Ask** beside
-   **Versions**. On a phone, **Ask for an edit** is in the bar at the top.
-2. Press **Download the model**, and wait until the field appears.
+1. Open **Settings**, and go to **Assistant**.
+2. Press **Download the model**, and wait until it is there.
 
 ## Sign in at a provider
 
@@ -39,14 +39,14 @@ own, not a part of us:
 - [Hugging Face](https://huggingface.co) has open models. You pay for them, and only its
   paid plan comes with a small credit each month.
 
-1. Open a photo and open the tab **Ask** beside
-   **Versions**. On a phone, **Ask for an edit** is in the bar at the top.
-2. Press **Sign in with OpenRouter** or **Sign in with Hugging Face**. A small
-   window opens, or a new tab on a phone. Your photos stay open.
+1. Open **Settings**, and go to **Assistant**.
+2. Press **Sign in** beside **OpenRouter** or **Hugging Face**. A small window
+   opens, or a new tab on a phone.
 3. Sign in there, or make an account, and allow the access. At OpenRouter you
    can set a limit to what may be spent.
-4. The window closes by itself, and you can ask right away. If it stays open, it
-   says what to do.
+4. The window closes by itself. If it stays open, it says what to do.
+5. Go back to your photo, and open the tab **Ask** beside **Versions**. On a
+   phone, **Ask for an edit** is in the bar at the top.
 
 With OpenRouter, Fade starts with the **Free Models Router**, which uses models
 that cost nothing. OpenRouter lets you ask it 50 times a day without credit, and

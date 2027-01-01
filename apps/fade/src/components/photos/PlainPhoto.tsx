@@ -1,13 +1,15 @@
 import type { FileItem } from "../../lib/photos/fs";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
-import { StudioPicture } from "@shikanime-studio/design";
+import { StudioPicture, WarningIcon } from "@shikanime-studio/design";
 import { sectionAddress } from "@shikanime-studio/design/settings";
 import { NoPreview } from "@shikanime-studio/preview";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWorkspaceSearch } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
+import { fileTroubleAtom, troubleKeys } from "../../lib/photos/file-trouble";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
 import { plainPhotoAtom } from "../../lib/photos/photo-atoms";
 import { workspaceAtom } from "../../lib/workspace/workspace-atoms";
@@ -29,7 +31,7 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
   // On a phone with a tool open, the photo needs the room more.
   const hasTool = useAtomValue(workspaceAtom) !== undefined;
   const hasZoom = !(useIsPhone() && hasTool) && hasNoGpu;
-  if (!url) return <NoPreview type={fileItem.mimeType} />;
+  if (!url) return <UnseenPhoto fileItem={fileItem} />;
 
   return (
     <figure className="m-0 flex h-full flex-col items-center justify-center gap-4">
@@ -55,5 +57,20 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
         </figcaption>
       )}
     </figure>
+  );
+}
+
+/** Nothing of it can be shown, so the reason stands in its place. */
+function UnseenPhoto({ fileItem }: { fileItem: FileItem }) {
+  const t = useWords();
+  const trouble = useAtomValue(fileTroubleAtom(fileItem));
+  if (!trouble) return <NoPreview type={fileItem.mimeType} />;
+  const { what, help } = troubleKeys[trouble];
+  return (
+    <EmptyState
+      description={t(help)}
+      icon={<WarningIcon />}
+      title={t(what, { name: fileItem.name })}
+    />
   );
 }

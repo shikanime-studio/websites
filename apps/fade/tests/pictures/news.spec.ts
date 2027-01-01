@@ -10,6 +10,7 @@ import {
 import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
+import { buildArw } from "@shikanime-studio/images/testings/arw";
 import { giveModel } from "../testings/browser-model";
 import { button, listedPhoto } from "../testings/controls";
 import { FakeDrive } from "../testings/drive";
@@ -386,6 +387,24 @@ test("how Fade is doing, in graphs", async ({ page }) => {
   ).toBeVisible();
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "graphs");
+});
+
+test("a warning sign on the photos that have a problem", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  const [fine, other] = ["_DSC0385.JPG", "_DSC0455.JPG"].map(fixture);
+  const [width, height] = [128, 96];
+  const raw = buildArw({
+    ...{ width, height, storage: "uncompressed", jpegs: [other!.bytes] },
+    data: new Uint16Array(width * height).fill(2000),
+  });
+  const cut = { name: "_DSC0456.ARW", bytes: raw.slice(0, -500) };
+  const unread = { name: "_DSC0457.NEF", bytes: new Uint8Array(64) };
+  await openFolder(page, [fine!, other!, cut, unread]);
+  await enter(page, "Library");
+  const marked = page.getByRole("button", { name: `Select ${unread.name}` });
+  await expect(marked).toHaveAccessibleDescription(/of this camera yet/);
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "file-warnings");
 });
 
 test("what is wrong in Fade, and what helps", async ({ page }) => {

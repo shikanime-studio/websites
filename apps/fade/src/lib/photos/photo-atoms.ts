@@ -217,16 +217,26 @@ const smallPhoto = Effect.fnUntraced(function* (
   );
 });
 
-/** What a photo looks like in a list. The nearest to the screen come first. */
-export const thumbnailAtom = family((item: FileItem) =>
+/**
+ * What a photo looks like in a list, or why that can't be told. The nearest to
+ * the screen come first.
+ */
+export const madeThumbnailAtom = family((item: FileItem) =>
   engineRuntime
     .atom((get) =>
       smallPhoto(item, PAGE_POLICY.edge.thumbnail).pipe(
         inTurn(item, get.registry),
-        Effect.orElseSucceed(() => null),
       ),
     )
     .pipe(setIdleTTL(PAGE_POLICY.kept.thumbnails)),
+);
+
+/** The same, and nothing for a photo that can't be read. */
+export const thumbnailAtom = family((item: FileItem) =>
+  make((get) => {
+    const made = get(madeThumbnailAtom(item));
+    return AsyncResult.isFailure(made) ? AsyncResult.success(null) : made;
+  }),
 );
 
 /** The photo on screen where it can't be drawn. It waits for no other. */

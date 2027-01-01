@@ -91,7 +91,7 @@ for (const [at, [device, viewport]] of (
   test.describe(`on a ${device}`, () => {
     test.use({ viewport, hasTouch: device === "phone" });
 
-    test(`signing in with ${provider} from the photo is all it takes`, async ({
+    test(`signing in with ${provider} in the settings is all it takes`, async ({
       page,
       context,
     }) => {
@@ -110,7 +110,11 @@ for (const [at, [device, viewport]] of (
       await openFolder(page, [camera]);
       const before = await settled(page, camera.name);
       await openAsk(page);
+      await bar(page)
+        .getByRole("link", { name: "Set up in the settings" })
+        .click();
       await signedIn(page, provider);
+      await page.goBack();
 
       await expect(
         bar(page).getByText(new RegExp(`is sent to ${provider}`)),

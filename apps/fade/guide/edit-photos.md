@@ -204,8 +204,9 @@ account: often one to ten cents each time. Your account needs more than $1 of
 credit.
 
 1. Press **Add step**, then **Fill**.
-2. Under **Fill**, press **Sign in with OpenRouter**, if you haven't
-   [signed in](./ask.md#sign-in-at-a-provider) there yet.
+2. If **Fill** is gray and says **Not set up**, press **Set up in the
+   settings**, [sign in](./ask.md#sign-in-at-a-provider) at OpenRouter, and go
+   back to your photo.
 3. Paint over what is to change, and a little over its edge.
 4. Say **What should be there**, such as "a paper lantern". Leave it empty to
    remove what you painted over.

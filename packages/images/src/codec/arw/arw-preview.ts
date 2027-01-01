@@ -5,7 +5,7 @@ import { readDirectory } from "../tiff-directory";
 import { ArwTag, isLittle } from "./arw";
 
 /** Has the first directories of most files, so that one read finds them. */
-const HeadLength = 1 << 16;
+export const HeadLength = 1 << 16;
 /** More than a directory takes, without its longer values. */
 const DirectoryLength = 1 << 12;
 /** There are three or four; damaged ones can go in circles. */
@@ -28,7 +28,8 @@ function directoryIn(
   }
 }
 
-const directoryAt = <E>(
+/** The directory at this place, without its longer lists. */
+export const directoryAt = <E>(
   read: ReadBytes<E>,
   head: DataView,
   start: number,

@@ -48,6 +48,20 @@ describe("what is off", () => {
     );
   });
 
+  it("leads to where it is put right, if there is such a place", async () => {
+    await fc.assert(
+      fc.property(reasons, words, fc.webPath(), (reason, label, path) => {
+        const link = { href: `/settings${path}`, label };
+        const linksIn = (one: Parameters<typeof StudioOff>[0]["reason"]) =>
+          renderToStaticMarkup(<StudioOff reason={one}>{key}</StudioOff>).match(
+            /<a /g,
+          )?.length ?? 0;
+        expect(linksIn(reason)).toBe(0);
+        expect(linksIn({ ...reason, link })).toBe(1);
+      }),
+    );
+  });
+
   it("changes nothing without a reason", async () => {
     await fc.assert(
       fc.property(words, (text) => {
