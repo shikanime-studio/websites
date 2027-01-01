@@ -1,6 +1,13 @@
-import type { Recipient } from "@shikanime-studio/transfert-sdk/recipients";
+import type {
+  EmailOutcome,
+  Recipient,
+} from "@shikanime-studio/transfert-sdk/recipients";
+import type { SendingWordKey } from "../../sending/words";
 import { Button } from "@astryxdesign/core/Button";
-import { missedOf } from "@shikanime-studio/transfert-sdk/recipients";
+import {
+  isAtHandle,
+  missedOf,
+} from "@shikanime-studio/transfert-sdk/recipients";
 import { useSendingWords } from "../../sending/words";
 
 interface EmailOutcomesProps {
@@ -9,7 +16,26 @@ interface EmailOutcomesProps {
   onAgain: (addresses: readonly string[]) => Promise<void>;
 }
 
-/** Who a link was emailed to, and for each why it did not go, if so. */
+const byEmail = {
+  waiting: "emails.outcome.waiting",
+  sent: "emails.outcome.sent",
+  refused: "emails.outcome.refused",
+  nobody: "emails.outcome.refused",
+  tooMany: "emails.outcome.tooMany",
+  unreachable: "emails.outcome.unreachable",
+  unavailable: "emails.outcome.unavailable",
+} as const satisfies Record<EmailOutcome, SendingWordKey>;
+
+/** The same for who has a handle, and is told in their notifications. */
+const byHandle = {
+  ...byEmail,
+  sent: "handles.outcome.sent",
+  refused: "handles.outcome.refused",
+  nobody: "handles.outcome.nobody",
+  unavailable: "handles.outcome.unavailable",
+} as const satisfies Record<EmailOutcome, SendingWordKey>;
+
+/** Who a link was sent to, and for each why it did not go, if so. */
 export function EmailOutcomes({ recipients, onAgain }: EmailOutcomesProps) {
   const t = useSendingWords();
   const missed = missedOf(recipients);
@@ -20,16 +46,16 @@ export function EmailOutcomes({ recipients, onAgain }: EmailOutcomesProps) {
         aria-label={t("emails.list")}
         className="border-border m-0 flex list-none flex-col border-t p-0"
       >
-        {recipients.map(({ email, outcome }) => (
+        {recipients.map(({ address, outcome }) => (
           <li
             className="border-border flex flex-col border-b py-2 text-sm"
-            key={email}
+            key={address}
           >
-            <span className="break-all">{email}</span>
+            <span className="break-all">{address}</span>
             <span
               className={`text-xs ${outcome === "sent" ? "text-secondary" : "text-[color:var(--color-error)]"}`}
             >
-              {t(`emails.outcome.${outcome}`)}
+              {t((isAtHandle(address) ? byHandle : byEmail)[outcome])}
             </span>
           </li>
         ))}
@@ -38,7 +64,7 @@ export function EmailOutcomes({ recipients, onAgain }: EmailOutcomesProps) {
         <>
           <p className="text-secondary m-0 text-sm">{t("emails.otherWay")}</p>
           <Button
-            clickAction={() => onAgain(missed.map(({ email }) => email))}
+            clickAction={() => onAgain(missed.map(({ address }) => address))}
             label={t("emails.again")}
             variant="secondary"
             width="100%"

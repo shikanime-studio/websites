@@ -37,6 +37,10 @@ l'heure. Vous les voyez dans Accounts, où vous pouvez déconnecter les autres.
 Si vous choisissez un identifiant, Accounts le garde, et il est public&nbsp;: il
 figure dans l'adresse de vos pages. Les apps du studio peuvent voir à qui il
 appartient.
+Toute personne qui le connaît peut vous envoyer des fichiers avec
+[Transfert](#transfert). Vous les trouvez dans vos notifications, sauf si vous y
+avez désactivé Transfert. Elle n'obtient pas votre adresse e-mail, mais voit que
+quelqu'un a cet identifiant.
 
 Accounts garde aussi vos notifications : quelle app vous a annoncé quoi, quand,
 et si vous l'avez lu, ainsi que les apps que vous avez désactivées. Des noms de
@@ -104,6 +108,9 @@ jusqu'à la suppression de votre compte.
 - Les adresses e-mail auxquelles vous faites envoyer un lien, jusqu'à ce que le
   lien disparaisse. Chacune reçoit votre nom, votre adresse, le nom et le message
   du lien, et rien sur les autres. Vous seul voyez la liste.
+- Les identifiants auxquels vous faites envoyer un lien, jusqu'à ce que le lien
+  disparaisse. Accounts met votre nom et le nom du lien dans les notifications de
+  la personne, mais pas votre adresse. Vous seul voyez la liste.
 - Le mot de passe d'un lien, brouillé pour que personne ne puisse le lire, nous
   compris.
 - Ce que vous demandez à d'autres avec un lien, et le message, jusqu'à la fin de

@@ -1,12 +1,10 @@
-import type { Written } from "@shikanime-studio/transfert-sdk/recipients";
+import type { Address } from "@shikanime-studio/transfert-sdk/recipients";
 import {
   addressesIn,
   MaxRecipients,
 } from "@shikanime-studio/transfert-sdk/recipients";
 
-type Address = Written["addresses"][number];
-
-/** Who is about to get a link by email, one address at a time. */
+/** Who is about to get a link: email addresses and handles, one at a time. */
 export interface Recipients {
   readonly added: readonly Address[];
   /** What is in the field, which counts too: nobody has to add the last one. */
@@ -31,9 +29,16 @@ export const add = (recipients: Recipients): Recipients => ({
 
 const Between = /[\s,;]/;
 
+/**
+ * Keyboards of phones write a space after a word. One without an `@` may be the
+ * start of more, so it waits to be added by who writes it.
+ */
+const isOneWord = (typing: string) =>
+  !typing.includes("@") && !Between.test(typing.trim());
+
 /** Several at once, as from a list that is pasted, are added right away. */
 export const type = (recipients: Recipients, typing: string): Recipients =>
-  Between.test(typing)
+  Between.test(typing) && !isOneWord(typing)
     ? add({ ...recipients, typing })
     : { ...recipients, typing };
 
@@ -49,6 +54,6 @@ export const wrongIn = ({ typing }: Recipients): string | undefined =>
 export const areTooMany = (recipients: Recipients): boolean =>
   everyoneIn(recipients).length > MaxRecipients;
 
-/** Someone is written who can't be emailed as it is. */
+/** Someone is written who can't get it as it is. */
 export const areWrong = (recipients: Recipients): boolean =>
   wrongIn(recipients) !== undefined || areTooMany(recipients);

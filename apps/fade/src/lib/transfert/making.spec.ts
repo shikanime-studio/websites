@@ -8,10 +8,10 @@ import { Making, MakingEvent, next } from "./making";
 const cause = Cause.die("No");
 const recipients = fc.uniqueArray(
   fc.record({
-    email: fc.emailAddress(),
+    address: fc.emailAddress(),
     outcome: fc.constantFrom(...EmailOutcome.literals),
   }),
-  { selector: ({ email }) => email, maxLength: 5 },
+  { selector: ({ address }) => address, maxLength: 5 },
 );
 const link = fc.record({
   id: fc.string(),
@@ -73,9 +73,9 @@ describe("next", () => {
       fc.property(link, recipients, (link, strangers) => {
         const again = link.recipients
           .slice(1)
-          .map(({ email }) => ({ email, outcome: "sent" as const }));
-        const known = new Set(link.recipients.map(({ email }) => email));
-        const others = strangers.filter(({ email }) => !known.has(email));
+          .map(({ address }) => ({ address, outcome: "sent" as const }));
+        const known = new Set(link.recipients.map(({ address }) => address));
+        const others = strangers.filter(({ address }) => !known.has(address));
         const event = MakingEvent.Email({ recipients: [...others, ...again] });
         expect(next(Making.Ready({ link }), event)).toEqual(
           Making.Ready({

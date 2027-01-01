@@ -162,7 +162,8 @@ fails is counted, and the others go on.
 2. Press **Export**, then **A Transfert link**. The first time, press **Connect
    Transfert**, and allow Fade to send for you.
 3. Change the name, or add a message, a password or an end if you want to.
-4. Write addresses to email it to and press **Send**, or press **Get a link**.
+4. Write handles or email addresses to send it to and press **Send**, or press
+   **Get a link**.
 5. Copy the link, or share it from your phone. Press **Done** to go on where you
    were.
 

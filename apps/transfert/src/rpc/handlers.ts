@@ -12,7 +12,7 @@ import {
 } from "@shikanime-studio/transfert-sdk/contract";
 import { LinkGone } from "@shikanime-studio/transfert-sdk/sending";
 import { and, eq } from "drizzle-orm";
-import { Context, Effect, Option, Predicate, Schema } from "effect";
+import { Context, Effect, Layer, Option, Predicate, Schema } from "effect";
 import { Cookies } from "effect/http";
 import { identity } from "../lib/auth";
 import { boitesOfCaller } from "../lib/boites/boites-server";
@@ -21,6 +21,7 @@ import { SITE } from "../lib/config";
 import { decided } from "../lib/decided";
 import { emailLink } from "../lib/emails/link-email";
 import { mayOpen, passFor } from "../lib/links/link-pass";
+import { newsroom } from "../lib/newsroom";
 import { isGuessing, sendingRules } from "../lib/plan-limits";
 import { emailPolicy } from "../lib/policy";
 import { removeTransfers } from "../lib/remove-transfers";
@@ -191,7 +192,7 @@ export const handlersLayer = TransfertRpcs.toLayer({
         { site: SITE, sender, link, language },
         addresses,
         yield* decided(emailPolicy),
-      ).pipe(Effect.provide(mailer()));
+      ).pipe(Effect.provide(Layer.merge(mailer(), newsroom)));
     }),
   listMyTransfers: () =>
     Effect.gen(function* () {
@@ -218,8 +219,8 @@ export const handlersLayer = TransfertRpcs.toLayer({
           downloads: transfer.downloadCount,
           unseen: transfer.downloadCount - transfer.downloadSeenCount,
           expiresAt: transfer.expiresAt.toISOString(),
-          recipients: recipients.map(({ email, outcome }) => ({
-            email,
+          recipients: recipients.map(({ address, outcome }) => ({
+            address,
             outcome,
           })),
         }),

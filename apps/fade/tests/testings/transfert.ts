@@ -58,7 +58,7 @@ export class FakeTransfert {
     email: ({ addresses }) =>
       Effect.sync(() => {
         this.emailed.push(...addresses);
-        return addresses.map((email) => ({ email, outcome: this.outcome }));
+        return addresses.map((address) => ({ address, outcome: this.outcome }));
       }),
     revoke: ({ id }) =>
       Effect.sync(() => {

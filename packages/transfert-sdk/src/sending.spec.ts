@@ -34,7 +34,7 @@ const opened: fc.Arbitrary<(typeof OpenedTransfer)["Type"]> = fc.record({
 });
 const recipients: fc.Arbitrary<Recipient[]> = fc.array(
   fc.record({
-    email: fc.emailAddress(),
+    address: fc.emailAddress(),
     outcome: fc.constantFrom(...EmailOutcome.literals),
   }),
 );

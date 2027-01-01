@@ -68,7 +68,7 @@ function useMistake(value: Recipients, wrong: string | undefined) {
     : null;
 }
 
-/** Asks who gets a link by email, one address after another. */
+/** Asks who gets a link, one email address or handle after another. */
 export function RecipientsField({ value, onChange }: RecipientsFieldProps) {
   const t = useSendingWords();
   const { inputRef, wrong, leave, write, addTyped, pasteLines, drop } =
@@ -87,7 +87,9 @@ export function RecipientsField({ value, onChange }: RecipientsFieldProps) {
           onBlur={leave}
           onChange={write}
           onEnter={addTyped}
+          placeholder={t("emails.address")}
           ref={inputRef}
+          // For its keyboard. A handle is none, which nothing here checks.
           type="email"
           value={value.typing}
           width="100%"

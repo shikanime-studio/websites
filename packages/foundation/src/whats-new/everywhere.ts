@@ -13,6 +13,23 @@ import toInstall from "./images/to-install.webp";
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
   {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Sign out of every app at once",
+        text: "Press Sign out in any app, and you are signed out of all of them in this browser. Your other devices stay signed in. To begin with, every app needs you to sign in once more.",
+      },
+      fr: {
+        title: "Déconnectez-vous de toutes les apps à la fois",
+        text: "Choisissez Se déconnecter dans une app, et vous l'êtes de toutes dans ce navigateur. Vos autres appareils restent connectés. Pour commencer, chaque app vous demande de vous connecter une fois de plus.",
+      },
+      ja: {
+        title: "すべてのアプリから一度にログアウト",
+        text: "どのアプリでも「ログアウト」を押すと、このブラウザーのすべてのアプリからログアウトします。ほかの端末はログインしたままです。最初に一度だけ、各アプリでログインし直してください。",
+      },
+    },
+  },
+  {
     doneOn: "2026-12-31",
     words: {
       en: {
