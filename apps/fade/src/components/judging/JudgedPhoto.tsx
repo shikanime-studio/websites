@@ -51,8 +51,7 @@ export function JudgedPhoto({
         <RateButtons
           rating={rating}
           label={t("rating.of", { name })}
-          onStars={(stars) => onRate({ stars })}
-          onFlag={(flag) => onRate({ flag })}
+          onRate={onRate}
         />
       </div>
     </div>
