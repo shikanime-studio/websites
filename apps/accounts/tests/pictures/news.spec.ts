@@ -3,15 +3,19 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { FakeBoites } from "../../../transfert/tests/testings/boites";
-import { enterApp, person } from "../testings/people";
+import { planSortie } from "../testings/links";
+import { answer, enterApp, person } from "../testings/people";
 
-/** The pictures of the news of Transfert, taken from there. */
+/** The pictures of the news of Transfert, and of Sorties where both meet. */
 
 const News = new URL("../../../transfert/whats-new/", import.meta.url);
+const SortiesNews = new URL("../../../sorties/whats-new/", import.meta.url);
 
-const photo = fileURLToPath(
-  new URL("../../../fade/tests/e2e/fixtures/_DSC0385.JPG", import.meta.url),
+const fixturesFolder = new URL(
+  "../../../fade/tests/e2e/fixtures/",
+  import.meta.url,
 );
+const photo = fileURLToPath(new URL("_DSC0385.JPG", fixturesFolder));
 
 test("who gets a link", async ({ browser }) => {
   const mika = await person(browser, {
@@ -54,4 +58,39 @@ test("files chosen from Boites", async ({ browser }) => {
   await dialog.getByRole("checkbox", { name: "Harbour.jpg" }).check();
   await dialog.getByRole("checkbox", { name: "Pier.jpg" }).check();
   await shoot(News, page, "boites");
+});
+
+test("the files of a sortie, on its page", async ({ browser }) => {
+  const mika = await person(browser, {
+    name: "Mika",
+    viewport: { width: 900, height: 680 },
+    deviceScaleFactor: 2,
+  });
+  const { page } = mika;
+  await enterApp(mika, "sorties");
+  await planSortie(page, "A day in Yokohama");
+  await page
+    .getByRole("button", { name: "Allow sending with Transfert" })
+    .click();
+  await answer(page, "Allow");
+  const files = page.getByRole("region", { name: "Files" });
+  const names = ["Harbour.jpg", "Lighthouse.jpg", "Pier.jpg"];
+  const fixtures = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"];
+  await files.locator("input[type=file]").setInputFiles(
+    await Promise.all(
+      names.map(async (name, at) => ({
+        name,
+        mimeType: "image/jpeg",
+        buffer: await readFile(new URL(fixtures[at] ?? "", fixturesFolder)),
+      })),
+    ),
+  );
+  await files.getByRole("button", { name: "See files" }).click();
+  await expect(files.locator("img")).toHaveCount(names.length);
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText("Files sent")).toHaveCount(0);
+  await files.evaluate((part) => {
+    part.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  await shoot(SortiesNews, page, "files");
 });

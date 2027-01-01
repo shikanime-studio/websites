@@ -24,6 +24,8 @@ export class LinkPrivate extends Schema.TaggedError<LinkPrivate>()(
 export const LinkContentsSchema = Schema.Struct({
   /** What the sender called it, or null. */
   title: Schema.NullOr(Schema.String),
+  /** Whether `linkedZipUrl` has them all. Large ones go one by one. */
+  isZipped: Schema.Boolean,
   /** In their order: the first is at position 0. */
   files: Schema.Array(
     Schema.Struct({
@@ -46,9 +48,13 @@ export class LinkRpcs extends RpcGroup.make(
   }),
 ) {}
 
+/** Where all the files of a link are, in one zip. */
+export const linkedZipUrl = (site: string, transfer: string): string =>
+  `${site}/api/t/${transfer}`;
+
 /** Where one file of a link is. */
 export const linkedFileUrl = (
   site: string,
   transfer: string,
   position: number,
-): string => `${site}/api/t/${transfer}/${String(position)}`;
+): string => `${linkedZipUrl(site, transfer)}/${String(position)}`;

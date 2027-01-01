@@ -4,10 +4,36 @@ import chooseDate from "../../guide/images/choose-date.webp";
 import dateSet from "../../guide/images/date-set.webp";
 import join from "../../guide/images/join.webp";
 import plan from "../../guide/images/plan.webp";
+import files from "../../whats-new/images/files.webp";
 import linksPage from "../../whats-new/images/links-page.webp";
 
 /** What changed in Sorties, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "See and save files on the sortie",
+        text: "Press See files beside what someone sent. Photos, videos and documents open right there, and you can save one or all of them without going to Transfert.",
+      },
+      fr: {
+        title: "Voyez et enregistrez les fichiers sur la sortie",
+        text: "Appuyez sur Voir les fichiers à côté de ce que quelqu'un a envoyé. Photos, vidéos et documents s'ouvrent sur place, et vous pouvez en enregistrer un ou tous sans passer par Transfert.",
+      },
+      ja: {
+        title: "届いたファイルを予定のページで見て保存",
+        text: "送られたファイルの横の「ファイルを見る」を押すと、写真や動画、書類をその場で見られます。Transfert を開かずに、1 つずつでも、まとめてでも保存できます。",
+      },
+    },
+    picture: {
+      src: files,
+      alt: {
+        en: "Three photos that someone sent, on the page of a sortie, with Save all under them",
+        fr: "Trois photos envoyées, sur la page d'une sortie, avec Tout enregistrer en dessous",
+        ja: "予定のページに並んだ 3 枚の写真と、その下の「すべて保存」",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

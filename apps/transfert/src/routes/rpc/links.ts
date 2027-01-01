@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { identity } from "../../lib/auth";
-import { FADE_SITE } from "../../lib/config";
+import { READING_SITES } from "../../lib/config";
 import { decided } from "../../lib/decided";
 import { mayOpen } from "../../lib/links/link-pass";
 import { allowReading, answerLinks } from "../../lib/links/linked-files";
@@ -10,9 +10,9 @@ import { authSecret } from "../../lib/secrets";
 import { findTransfer } from "../../lib/transfer-store";
 import { openDatabase } from "../../platform";
 
-const origins = [FADE_SITE];
+const origins = READING_SITES;
 
-/** What is behind a link, for Fade, which takes photos in from it. */
+/** What is behind a link, for the pages of the other apps. */
 export const Route = createFileRoute("/rpc/links")({
   server: {
     handlers: {

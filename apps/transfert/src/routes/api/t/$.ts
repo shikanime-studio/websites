@@ -9,7 +9,7 @@ import { Effect, ErrorReporter } from "effect";
 import { identity } from "../../../lib/auth";
 import { ownBoites } from "../../../lib/boites/boites-server";
 import { addressesIn, isInBoites } from "../../../lib/boites/keeping";
-import { BOITES_SITE, FADE_SITE } from "../../../lib/config";
+import { BOITES_SITE, READING_SITES } from "../../../lib/config";
 import { mayOpen } from "../../../lib/links/link-pass";
 import { readableFrom } from "../../../lib/links/linked-files";
 import { downloadedNews } from "../../../lib/news";
@@ -188,9 +188,11 @@ export const Route = createFileRoute("/api/t/$")({
         return new Response("stored", { status: 200 });
       },
       GET: async ({ params, request }) =>
-        readableFrom(request, await readFiles(params._splat, request), [
-          FADE_SITE,
-        ]),
+        readableFrom(
+          request,
+          await readFiles(params._splat, request),
+          READING_SITES,
+        ),
     },
   },
 });
