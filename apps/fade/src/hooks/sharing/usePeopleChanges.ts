@@ -13,7 +13,6 @@ export function usePeopleChanges(project: string) {
   const cancel = useAtomSet(Client.mutation("cancelInvitation"), mode);
   const { change, isChanging } = useChange();
   const [asked, setAsked] = useState<string | null>(null);
-  const reactivityKeys = Projects;
   /** One at a time, so that the row that it is about can show it. */
   const changeOf = (id: string, ask: Parameters<typeof change>[0]) => {
     setAsked(id);
@@ -25,15 +24,18 @@ export function usePeopleChanges(project: string) {
     changing: isChanging ? asked : null,
     changeRole: (person: string, role: GivenRole) =>
       changeOf(person, () =>
-        setRole({ payload: { project, person, role }, reactivityKeys }),
+        setRole({
+          payload: { project, person, role },
+          reactivityKeys: Projects,
+        }),
       ),
     removePerson: (person: string) =>
       changeOf(person, () =>
-        remove({ payload: { project, person }, reactivityKeys }),
+        remove({ payload: { project, person }, reactivityKeys: Projects }),
       ),
     cancelInvitation: (invitation: string) =>
       changeOf(invitation, () =>
-        cancel({ payload: { invitation }, reactivityKeys }),
+        cancel({ payload: { invitation }, reactivityKeys: Projects }),
       ),
   };
 }

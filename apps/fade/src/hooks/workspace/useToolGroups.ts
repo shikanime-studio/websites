@@ -3,7 +3,7 @@ import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { spaceOf } from "@shikanime-studio/design/tiles/grid";
 import { settingActionAtom, settingsAtom } from "../../lib/settings";
 import { toolGroupsAtom } from "../../lib/workspace/group-atoms";
-import { groupWith, isOwnGroup } from "../../lib/workspace/tool-groups";
+import { groupWith } from "../../lib/workspace/tool-groups";
 import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { isEditGroup } from "../../lib/workspace/workspaces";
 import { usePanels } from "./usePanels";
@@ -49,7 +49,7 @@ export function useToolGroups() {
   /** Give a tool a panel of its own, or move the one that it has alone. */
   const standAlone = (tool: string, spot: Spot) => {
     const now = groupWith(groups, tool);
-    const isAlone = now && !isOwnGroup(now.id) && now.tools.length === 1;
+    const isAlone = now && !isEditGroup(now.id) && now.tools.length === 1;
     const id = isAlone ? now.id : crypto.randomUUID();
     if (!isAlone) changeGroup({ _tag: "set", id, tools: [tool] });
     unfold(tool);

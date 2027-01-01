@@ -297,8 +297,13 @@ describe("run", () => {
       fc.property(setting, ({ module, param, value }) => {
         const stamp = stamps();
         const edits = createEdits(stamp);
-        const layer = GlobalLayerId;
-        const next = { _tag: "adjust", layer, module, param, value } as const;
+        const next = {
+          _tag: "adjust",
+          layer: GlobalLayerId,
+          module,
+          param,
+          value,
+        } as const;
         const { min, max } = plugins.find((p) => p.id === module)!.params[
           param
         ]!;

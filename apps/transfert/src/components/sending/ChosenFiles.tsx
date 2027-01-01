@@ -14,10 +14,13 @@ import { RecipientsField } from "@shikanime-studio/foundation/sending/recipients
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { FileSize } from "@shikanime-studio/std";
 import { MIN_PASSWORD_LENGTH } from "@shikanime-studio/transfert-sdk/details";
-import { MaxFiles } from "@shikanime-studio/transfert-sdk/transfer";
+import {
+  MaxFileBytes,
+  MaxFiles,
+} from "@shikanime-studio/transfert-sdk/transfer";
 import { useWords } from "../../i18n/messages";
 import { canSend } from "../../lib/phase";
-import { bytesToSend, MAX_UPLOAD_SIZE } from "../../lib/transfert";
+import { bytesToSend } from "../../lib/transfert";
 import { FromBoites } from "../boites/FromBoites";
 import { PickedFiles } from "./PickedFiles";
 
@@ -92,7 +95,7 @@ function ProblemNote({
       <Text color="secondary">
         {t(`send.${problem.reason}`, {
           count: MaxFiles,
-          limit: FileSize.format(MAX_UPLOAD_SIZE, language),
+          limit: FileSize.format(MaxFileBytes, language),
           name: problem.name ?? "",
         })}
       </Text>
@@ -119,7 +122,7 @@ export function ChosenFiles({
   const t = useWords();
   const onlineOnly = useOnlineOnly();
   // Smaller ones wait on the device until they can go.
-  const isLarge = bytesToSend(files) > MAX_UPLOAD_SIZE;
+  const isLarge = bytesToSend(files) > MaxFileBytes;
   return (
     <div className="flex w-full flex-col gap-4">
       <Total files={files} />
