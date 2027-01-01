@@ -11,7 +11,6 @@ import { GuideAddress } from "../../guide/address";
 import { pressedLink } from "../../guide/press";
 
 interface GuideTextProps {
-  /** The language that it is in. */
   language: string;
   /** Null when there is no such page. */
   html: string | null;

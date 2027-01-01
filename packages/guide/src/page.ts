@@ -15,7 +15,6 @@ export interface Told {
 export interface Page extends Told {
   /** Where it stands: `guides/export`, or nothing for the first one. */
   readonly path: string;
-  /** The language that it is in. */
   readonly language: string;
 }
 
