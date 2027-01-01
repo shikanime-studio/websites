@@ -1,0 +1,19 @@
+{
+  "name": "DaVinci Resolve",
+  "sources": [
+    "https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-15-Keyboard-Shortcuts.pdf",
+    "https://pixflow.net/blog/wp-content/uploads/2026/05/DaVinci-Resolve-Keyboard-ShortcutsvCheat-Sheet.pdf"
+  ],
+  "keys": {
+    "navigateNext": "ArrowDown",
+    "navigatePrevious": "ArrowUp",
+    "zoomIn": "Mod+=",
+    "zoomOut": "Mod+-",
+    "toggleZoom": "Shift+Z",
+    "takeTool": "A",
+    "toggleMask": "Shift+H",
+    "search": "Mod+F",
+    "copyEdits": "Mod+C",
+    "pasteEdits": "Mod+V"
+  }
+}

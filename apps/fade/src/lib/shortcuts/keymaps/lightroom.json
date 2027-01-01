@@ -1,0 +1,13 @@
+{
+  "name": "Lightroom",
+  "sources": [
+    "https://helpx.adobe.com/lightroom-cc/using/keyboard-shortcuts.html"
+  ],
+  "keys": {
+    "zoomIn": "Mod+=",
+    "zoomOut": "Mod+-",
+    "toggleZoom": "Space",
+    "pick": "Z",
+    "search": "Mod+F"
+  }
+}
