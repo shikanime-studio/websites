@@ -175,6 +175,18 @@ test("the hand beside the arrow", async ({ page }) => {
   await shoot(FadeNews, page, "hand");
 });
 
+test("what is drawn over the photo, put away", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await addStep(page, "Radial gradient");
+  await press(page, "Exposure", "ArrowRight", 10);
+  const overlays = page.getByRole("button", { name: "Show overlays" });
+  await page.keyboard.press("Shift+o");
+  await overlays.hover();
+  await expect(page.getByRole("tooltip")).toBeVisible();
+  await shoot(FadeNews, page, "overlays");
+});
+
 test("the sizes in Export", async ({ page }) => {
   await page.setViewportSize(Wide);
   await openFolder(page, [fixture("_DSC0385.JPG")]);

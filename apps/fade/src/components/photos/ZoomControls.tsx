@@ -2,7 +2,8 @@ import { useAtomValue } from "@effect/atom-react";
 import { useZoomSteps } from "../../hooks/photos/useZoomSteps";
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
-import { hasMaskAtom } from "../../lib/edits/edits-atoms";
+import { areMarksShownAtom, hasMaskAtom } from "../../lib/edits/edits-atoms";
+import { hasMarksAtom } from "../../lib/masks/shape-atoms";
 import { isHandTakenAtom } from "../../lib/photos/tool-atom";
 import { closeUpAtom, shownScaleAtom } from "../../lib/photos/zoom-atoms";
 import { isWatermarkBelowAtom } from "../../lib/watermark/watermark-atoms";
@@ -10,10 +11,22 @@ import {
   isEditingAtom,
   workspaceAtom,
 } from "../../lib/workspace/workspace-atoms";
+import { MarksToggle } from "../masks/MarksToggle";
 import { MaskToggle } from "../masks/MaskToggle";
 import { BarLine } from "./BarLine";
 import { PhotoTools } from "./PhotoTools";
 import { ZoomButtons } from "./ZoomButtons";
+
+/**
+ * Whether there is something to put away. Shapes lie over a phone's photo beside
+ * a tool only. Once they are put away, there has to be a way back.
+ */
+function useHasMarksToggle(isPhone: boolean) {
+  const isBesideTool = useAtomValue(workspaceAtom) !== undefined;
+  const hasMarks = useAtomValue(hasMarksAtom);
+  const areShown = useAtomValue(areMarksShownAtom);
+  return !isPhone || (isBesideTool && (hasMarks || !areShown));
+}
 
 /** Which parts of the bar have room, and something to do. */
 function useParts() {
@@ -23,13 +36,18 @@ function useParts() {
   const hasMask = useAtomValue(hasMaskAtom);
   const isEditing = useAtomValue(isEditingAtom);
   const isHandTaken = useAtomValue(isHandTakenAtom);
+  const hasMarksToggle = useHasMarksToggle(isPhone) && isEditing;
   // Beside a tool, a phone has room for little, but the hand can be put away.
   const hasZoom = !isPhone || workspace === undefined || isClose || isHandTaken;
+  // Nor has it any for what can't be done now.
+  const hasMaskToggle = isEditing && (hasMask || !isPhone);
   return {
     hasZoom,
     hasTools: hasZoom && isEditing,
-    // Nor has it any for what can't be done now.
-    hasMaskToggle: isEditing && (hasMask || !isPhone),
+    hasMaskToggle,
+    hasMarksToggle,
+    hasToggles: hasMaskToggle || hasMarksToggle,
+    isNarrow: isPhone && hasMarksToggle,
   };
 }
 
@@ -43,6 +61,22 @@ const placeClass = (hasZoom: boolean, isWatermarkBelow: boolean) => {
   return `absolute bottom-2 ${hasZoom ? "inset-x-0 mx-auto w-fit" : "right-2"}`;
 };
 
+interface TogglesProps {
+  hasMaskToggle: boolean;
+  hasMarksToggle: boolean;
+  isOff: boolean;
+}
+
+/** What is drawn over the photo, and of it what the chosen step covers. */
+function Toggles({ hasMaskToggle, hasMarksToggle, isOff }: TogglesProps) {
+  return (
+    <>
+      {hasMarksToggle && <MarksToggle isDisabled={isOff} />}
+      {hasMaskToggle && <MaskToggle isDisabled={isOff} />}
+    </>
+  );
+}
+
 interface ZoomControlsProps {
   /** The id of the words that say why it can't zoom, where it can't. */
   offBecause?: string | undefined;
@@ -50,18 +84,18 @@ interface ZoomControlsProps {
 
 /**
  * How large the photo is shown, and buttons to change that. While a photo is
- * edited, the hand is there too, and what the chosen step covers can be kept in
- * sight.
+ * edited, the hand is there too, what is drawn over the photo can be put away,
+ * and what the chosen step covers can be kept in sight.
  */
 export function ZoomControls({ offBecause }: ZoomControlsProps) {
   const t = useWords();
   const steps = useZoomSteps();
   const hasScale = useAtomValue(shownScaleAtom) !== null;
-  const { hasZoom, hasTools, hasMaskToggle } = useParts();
+  const { hasZoom, hasTools, hasToggles, isNarrow, ...toggles } = useParts();
   const isWatermarkBelow = useAtomValue(isWatermarkBelowAtom);
   const isOff = offBecause !== undefined;
   if (!hasScale && !isOff) return null;
-  if (!hasZoom && !hasMaskToggle) return null;
+  if (!hasZoom && !hasToggles) return null;
 
   return (
     <div
@@ -76,9 +110,11 @@ export function ZoomControls({ offBecause }: ZoomControlsProps) {
           <BarLine />
         </>
       )}
-      {hasZoom && <ZoomButtons isOff={isOff} steps={steps} />}
-      {hasZoom && hasMaskToggle && <BarLine />}
-      {hasMaskToggle && <MaskToggle isDisabled={isOff} />}
+      {hasZoom && (
+        <ZoomButtons isOff={isOff} isNarrow={isNarrow} steps={steps} />
+      )}
+      {hasZoom && hasToggles && <BarLine />}
+      <Toggles {...toggles} isOff={isOff} />
     </div>
   );
 }

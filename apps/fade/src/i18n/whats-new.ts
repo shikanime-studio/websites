@@ -43,6 +43,7 @@ import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import onePage from "../../whats-new/images/one-page.webp";
+import overlays from "../../whats-new/images/overlays.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import smallPictures from "../../whats-new/images/small-pictures.webp";
@@ -52,6 +53,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Hide all that is drawn over your photo",
+        text: "Press Show overlays in the bar over the photo, or Shift+O, and gradients, healed spots and masks are out of the way. Press again to have them back. Your edits stay.",
+      },
+      fr: {
+        title: "Masquez tout ce qui est dessiné sur la photo",
+        text: "Appuyez sur Afficher les repères dans la barre sur la photo, ou sur Maj+O, et les dégradés, les retouches et les masques ne gênent plus. Appuyez encore pour les retrouver. Vos modifications restent.",
+      },
+      ja: {
+        title: "写真の上の線や印をまとめて隠す",
+        text: "写真の上のバーで「オーバーレイを表示」を押すか、Shift+O を押すと、グラデーションや修復の印、マスクが隠れます。もう一度押すと戻ります。編集はそのままです。",
+      },
+    },
+    picture: {
+      src: overlays,
+      alt: {
+        en: "A photo with a radial gradient and nothing drawn over it, and the button that hides it",
+        fr: "Une photo avec un dégradé radial sans rien de dessiné dessus, et le bouton qui le masque",
+        ja: "円形グラデーションを使った写真。上には何も描かれておらず、隠すボタンが見える",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {
