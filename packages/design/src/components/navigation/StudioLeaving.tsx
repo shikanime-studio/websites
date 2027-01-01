@@ -10,7 +10,6 @@ export function StudioLeaving({
   to,
   target,
 }: {
-  /** The address of the link. */
   to: string;
   /** The `target` of the link, as another tab is said too. */
   target?: string | undefined;

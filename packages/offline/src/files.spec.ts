@@ -4,7 +4,8 @@ import { addressOf } from "./files";
 
 const word = fc.stringMatching(/^[a-z][a-z0-9]{0,7}$/);
 const folder = fc.array(word, { maxLength: 3 });
-const small = fc.nat(200_000);
+const largestPicture = 200_000;
+const small = fc.nat(largestPicture);
 const any = fc.nat();
 
 describe("the files that an app needs without a connection", () => {
@@ -14,7 +15,7 @@ describe("the files that an app needs without a connection", () => {
       fc.property(folder, word, ending, any, (folders, name, end, size) => {
         const path = [...folders, `${name}.${end}`].join("/");
         fc.pre(path !== "sw.js");
-        expect(addressOf({ path, size })).toBe(`/${path}`);
+        expect(addressOf({ path, size }, { largestPicture })).toBe(`/${path}`);
       }),
     );
   });
@@ -24,7 +25,7 @@ describe("the files that an app needs without a connection", () => {
     await fc.assert(
       fc.property(inFolder, any, (folders, size) => {
         const path = [...folders, "sw.js"].join("/");
-        expect(addressOf({ path, size })).toBe(`/${path}`);
+        expect(addressOf({ path, size }, { largestPicture })).toBe(`/${path}`);
       }),
     );
   });
@@ -34,7 +35,9 @@ describe("the files that an app needs without a connection", () => {
       fc.property(folder, any, (folders, size) => {
         const path = [...folders, "index.html"].join("/");
         const address = folders.map((name) => `${name}/`).join("");
-        expect(addressOf({ path, size })).toBe(`/${address}`);
+        expect(addressOf({ path, size }, { largestPicture })).toBe(
+          `/${address}`,
+        );
       }),
     );
   });
@@ -44,8 +47,8 @@ describe("the files that an app needs without a connection", () => {
     await fc.assert(
       fc.property(word, ending, fc.oneof(small, any), (name, end, size) => {
         const path = `${name}.${end}`;
-        expect(addressOf({ path, size })).toBe(
-          size <= 200_000 ? `/${path}` : undefined,
+        expect(addressOf({ path, size }, { largestPicture })).toBe(
+          size <= largestPicture ? `/${path}` : undefined,
         );
       }),
     );
@@ -55,7 +58,7 @@ describe("the files that an app needs without a connection", () => {
     await fc.assert(
       fc.property(word, fc.nat(200), any, (name, slice, size) => {
         const path = `assets/${name}-${String(slice)}-400-normal-Bx_1.woff2`;
-        expect(addressOf({ path, size })).toBeUndefined();
+        expect(addressOf({ path, size }, { largestPicture })).toBeUndefined();
       }),
     );
   });
@@ -75,7 +78,7 @@ describe("the files that an app needs without a connection", () => {
     );
     await fc.assert(
       fc.property(other, any, (path, size) => {
-        expect(addressOf({ path, size })).toBeUndefined();
+        expect(addressOf({ path, size }, { largestPicture })).toBeUndefined();
       }),
     );
   });

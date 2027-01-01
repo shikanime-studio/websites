@@ -5,7 +5,6 @@ import { SearchWindow } from "./SearchWindow";
 import { WhileSearching } from "./WhileSearching";
 
 export interface AppSearchProps {
-  /** The name of the app. */
   app: string;
   home: StudioHome;
   /** The pages in its header, after the first. */

@@ -82,7 +82,6 @@ export function areaOfFace(places: readonly Place[]): FaceArea {
   return { x, y, turn, side: Math.max(across.length, down.length) * Room };
 }
 
-/** The area around a region of a map. */
 function areaOfRegion(region: Region, { height }: Size): FaceArea {
   const { left, right, top, bottom } = region;
   return {
