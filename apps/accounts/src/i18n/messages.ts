@@ -200,7 +200,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "consent.allow": "Allow",
     "consent.deny": "Not now",
     "consent.back": "Your answer goes to {place}.",
-    "consent.programs": "Studio on your computer",
+    "consent.programs": "Fade Companion",
     "consent.backHere":
       "Your answer goes to a program on this device. Allow it only if you just started it yourself.",
     "consent.footnote": "You can remove access anytime.",
@@ -439,7 +439,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "consent.allow": "Autoriser",
     "consent.deny": "Pas maintenant",
     "consent.back": "Votre réponse va à {place}.",
-    "consent.programs": "Studio sur votre ordinateur",
+    "consent.programs": "Fade Companion",
     "consent.backHere":
       "Votre réponse va à un programme sur cet appareil. N'autorisez que si vous venez de le lancer vous-même.",
     "consent.footnote": "Vous pouvez retirer l'accès à tout moment.",
@@ -679,7 +679,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "consent.allow": "許可する",
     "consent.deny": "今はしない",
     "consent.back": "回答は {place} に送られます。",
-    "consent.programs": "パソコンの Studio",
+    "consent.programs": "Fade Companion",
     "consent.backHere":
       "回答はこのデバイス上のプログラムに送られます。ご自身で起動した場合だけ許可してください。",
     "consent.footnote": "アクセスはいつでも取り消せます。",

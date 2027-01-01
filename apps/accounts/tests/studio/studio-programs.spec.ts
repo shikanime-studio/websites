@@ -40,7 +40,7 @@ test("a program signs in once, and sees what is open in Fade", async ({
     const away = await assistant.call("list_photos");
     expect(away.isError).toBe(true);
     await page.goto(linkIn(away.content[0]?.text));
-    await expect(page.getByText("Studio on your computer")).toBeVisible();
+    await expect(page.getByText("Fade Companion")).toBeVisible();
     await answer(page, "Allow");
   });
 

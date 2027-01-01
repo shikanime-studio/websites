@@ -28,12 +28,12 @@ answers. Once the assistant has asked for something, the header says so.
 
 ## Connect it through your computer
 
-An assistant on your computer can also use a program of ours. You sign in once,
-for every app of the studio.
+An assistant on your computer can also come through Fade Companion. You sign in
+once, for every app of the studio, whichever you use.
 
-1. Install the program that connects the two, as [its
+1. Install Fade Companion, and add it to the assistant, as [its
    README](https://github.com/shikanime-studio/websites/tree/main/packages/companion#use-the-apps-from-an-assistants-own-app)
-   describes. It is one program for every app of the studio.
+   describes.
 2. Ask the assistant about the next convention. A page opens: sign in, and press
    **Allow**.
 3. Reiya opens next, and connects by itself. If your browser asks whether Reiya
@@ -53,5 +53,5 @@ Close the tab, and no assistant reaches Reiya there.
 
 To take back what you allowed, open **Settings**, go to **Assistant**, and press
 **Manage access**. In Accounts, press **Remove access** beside the assistant, or
-beside **Studio on your computer** for the program. An assistant that is at work
+beside **Fade Companion**. An assistant that is at work
 may go on for ten minutes.

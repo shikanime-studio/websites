@@ -62,7 +62,7 @@ fn name_in(client: &Value) -> Option<String> {
 fn about() -> Value {
     json!({
         "name": "shikanime-studio",
-        "title": "Shikanime Studio",
+        "title": "Fade Companion",
         "version": env!("CARGO_PKG_VERSION"),
         "websiteUrl": "https://shikanime.studio",
     })

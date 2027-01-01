@@ -127,7 +127,7 @@ studio there shares it, so it is read anew each time, and written only when
 nobody else did meanwhile. Name no `scope` and no `resource` when renewing:
 Accounts would keep only those.
 
-To end both, the user removes **Studio on your computer** in Accounts.
+To end both, the user removes **Fade Companion** in Accounts.
 
 ## The app
 
