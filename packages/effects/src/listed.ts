@@ -1,5 +1,6 @@
 import type { ModuleSettings } from "@shikanime-studio/images";
 import { ModuleSettingsSchema } from "@shikanime-studio/images";
+import { Paragraphs } from "@shikanime-studio/images/names";
 import { Option, Schema } from "effect";
 import { LookTags } from "./tags";
 
@@ -32,6 +33,14 @@ export const AboutSchema = Schema.Struct({
     fr: Schema.optionalKey(Line),
     ja: Schema.optionalKey(Line),
   }),
+  /** How to go about it, as plain text: a paragraph a line. */
+  guide: Schema.optionalKey(
+    Schema.Struct({
+      en: Paragraphs,
+      fr: Schema.optionalKey(Paragraphs),
+      ja: Schema.optionalKey(Paragraphs),
+    }),
+  ),
   /** Where the sliders of an effect are in its picture. */
   shown: Schema.optionalKey(Schema.Record(Schema.String, Schema.Finite)),
 });

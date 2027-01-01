@@ -62,7 +62,7 @@ export function applyColor(
   [red, green, blue]: Numbers,
   place = d.vec2f(0.5),
 ): [number, number, number] {
-  const specs = { ...sliders, ...curvesAsParams(curves) };
+  const specs = { ...sliders, ...curvesAsParams(curves, sliders) };
   const values = Record.map(
     specs,
     ({ default: initial }, name) => set[name] ?? initial,

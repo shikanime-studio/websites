@@ -21,6 +21,7 @@ import {
   history,
   joinSplit,
   moveStep,
+  namePoint,
   NewLayerKinds,
   patchLayer,
   patchSplit,
@@ -664,5 +665,46 @@ describe("describeChange", () => {
     for (const [before, after, label] of cases) {
       expect(describeChange(before, after)).toBe(label);
     }
+  });
+});
+
+describe("namePoint", () => {
+  const stamp = stamps();
+  const Blacks = { module: "saturation", param: "byLightBlacks" };
+  const name = fc.string({ minLength: 1, maxLength: 40 });
+  const named = (edits: PhotoEdits) =>
+    layersIn(edits.draft).find(({ id }) => id === GlobalLayerId)?.names ?? {};
+
+  it("keeps a name until it is taken back, and nothing of it then", async () => {
+    await fc.assert(
+      fc.property(name, (own) => {
+        const start = createEdits(stamp);
+        const after = namePoint(start, GlobalLayerId, { ...Blacks, name: own });
+        expect(named(after)).toEqual({ saturation: { byLightBlacks: own } });
+        expect(formatOf(after)).toBe(12);
+        const back = namePoint(after, GlobalLayerId, { ...Blacks, name: "" });
+        expect(back.draft).toEqual(start.draft);
+      }),
+    );
+  });
+
+  it("is forgotten with its point, and not when that is moved", async () => {
+    const place = fc.integer({ min: 0, max: 100 }).map((value) => value / 100);
+    await fc.assert(
+      fc.property(name, place, (own, at) => {
+        const start = createEdits(stamp);
+        const after = namePoint(start, GlobalLayerId, { ...Blacks, name: own });
+        const put = (value: number) =>
+          setParam(
+            after,
+            GlobalLayerId,
+            "saturation",
+            `${Blacks.param}At`,
+            value,
+          );
+        expect(named(put(at))).toEqual(named(after));
+        expect(named(put(-1))).toEqual({});
+      }),
+    );
   });
 });

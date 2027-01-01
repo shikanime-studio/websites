@@ -11,13 +11,14 @@ import {
   MousePointer2,
   Pipette,
   Spline,
+  Target,
 } from "lucide-react";
 import { useKeyTip } from "../../hooks/shortcuts/useKeyTip";
 import { useWords } from "../../i18n/messages";
 import {
   editToolAtom,
-  isHandTakenAtom,
   photoToolAtom,
+  takenToolAtom,
 } from "../../lib/photos/tool-atom";
 
 interface Look {
@@ -29,6 +30,7 @@ interface Look {
 const looks: Readonly<Record<"select" | PhotoTool, Look>> = {
   select: { icon: MousePointer2, label: "tool.select" },
   hand: { icon: Hand, label: "tool.hand" },
+  pull: { icon: Target, label: "pull" },
   heal: { icon: Bandage, label: "retouch.heal" },
   reshape: { icon: Spline, label: "tool.shape" },
   pick: { icon: Pipette, label: "tool.pick" },
@@ -64,10 +66,25 @@ function ToolButton({
   );
 }
 
+/** Grades by a drag on the photo. A phone has it beside the color tools. */
+export function PullToggle({ isDisabled }: { isDisabled: boolean }) {
+  const take = useAtomSet(takenToolAtom);
+  const isPulling = useAtomValue(photoToolAtom) === "pull";
+  return (
+    <ToolButton
+      {...looks.pull}
+      shortcut="takePull"
+      isDisabled={isDisabled}
+      isPressed={isPulling}
+      onPress={() => take(isPulling ? null : "pull")}
+    />
+  );
+}
+
 /** Selects on the photo or works on it, or else only moves it. */
 export function PhotoTools({ isDisabled }: { isDisabled: boolean }) {
-  const take = useAtomSet(isHandTakenAtom);
-  const hasHand = useAtomValue(photoToolAtom) === "hand";
+  const take = useAtomSet(takenToolAtom);
+  const now = useAtomValue(photoToolAtom);
   const tool = useAtomValue(editToolAtom);
   return (
     <>
@@ -75,16 +92,17 @@ export function PhotoTools({ isDisabled }: { isDisabled: boolean }) {
         {...looks[tool ?? "select"]}
         shortcut="takeTool"
         isDisabled={isDisabled}
-        isPressed={!hasHand}
-        onPress={() => take(false)}
+        isPressed={now === tool}
+        onPress={() => take(null)}
       />
       <ToolButton
         {...looks.hand}
         shortcut="takeHand"
         isDisabled={isDisabled}
-        isPressed={hasHand}
-        onPress={() => take(true)}
+        isPressed={now === "hand"}
+        onPress={() => take("hand")}
       />
+      <PullToggle isDisabled={isDisabled} />
     </>
   );
 }

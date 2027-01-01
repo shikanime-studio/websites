@@ -58,6 +58,8 @@ export interface Written {
   readonly id: string;
   readonly label: string;
   readonly hint?: string;
+  /** How to go about it, for its page in the guide: a paragraph a line. */
+  readonly guide?: string;
   /** Such as "look", or "network:api.example.com". */
   readonly needs?: ReadonlyArray<string>;
   /** What it starts with. One that only has tools can go without. */
@@ -70,12 +72,14 @@ export const declarationOf = ({
   id,
   label,
   hint,
+  guide,
   needs = [],
   tools = [],
 }: Written): Declaration => ({
   id,
   label,
   ...(hint !== undefined && { hint }),
+  ...(guide !== undefined && { guide }),
   needs: needs.map((key) =>
     Option.getOrThrowWith(
       fromKey(key),

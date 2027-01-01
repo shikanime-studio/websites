@@ -416,6 +416,19 @@ build.
 It is at the address `/guide`, a tab in the header. On a phone, that is in the
 list behind the name of the app. Going back to Photos shows the same photo.
 
+A page can be there in other languages too, as `<page>.fr.md` and
+`<page>.ja.md`. Those of the tools are.
+
+The **?** beside a tool, a panel or a module leads to its page. For what Fade
+comes with, that is a page or a heading in `guide/tools`, and `guide-pages.ts`
+says which. Tests make sure that none is missing, and that every slider is named
+there in each language.
+
+What other people made has a page too, at `/guide/modules/<module>`. Fade makes
+it of what the module says of itself: its `guide`, its sliders, and how one of its
+kind is used. Nobody at the studio wrote that text, so it is only shown as plain
+text, never as HTML.
+
 ## A preset is a step
 
 The preset of a photo is a step for all of it, right after the global one, which
@@ -925,8 +938,29 @@ middle, and the wheel and the keys take it no further out.
   tool in use, whose icon it has. Taking another tool or leaving Edit puts the
   hand away as well.
 - Selecting still moves the photo by a drag that starts on no shape.
+- The target of the bar, or `T`, lies over the other tools in the same way
+  (`takenToolAtom`): a drag then changes the color under it.
 - Space presses the control that the keyboard is on. It only moves the photo
   once the pointer goes over it, or while no control has the focus.
+
+## Grading on the photo
+
+A press on the photo takes hold of its color, and a drag changes what is chosen
+over the photo. `apps/fade/src/lib/pull` has all of it:
+
+- `pull.ts` computes. A `Grip` says what to set once the pointer went some way.
+  It reads the curves as they are (`PlotCurve`), and no names of their points.
+- On a curve over hues or strengths, the two points beside the color move, each
+  by how near it is, so that the curve follows the pointer. On a tone curve, a
+  point within 0.06 moves, or a new one is added.
+- A wheel is chosen by how bright the color is: Lift, Gamma or Gain.
+- `hold.ts` has the states of a press. The color is read by drawing the photo
+  up to the module, which takes a moment. A drag that is over before that still
+  counts.
+- The color is the one that the module is given (`colorGiven`), not the one on
+  screen, so dragging the same place twice moves the same points.
+- `VITE_PULL_REACH` is how many pixels take a value from nothing to all.
+- A second finger takes the drag back, and pinches the photo.
 
 ## Sorting a shoot
 

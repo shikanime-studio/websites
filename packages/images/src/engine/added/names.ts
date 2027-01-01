@@ -5,6 +5,9 @@ import { ParamName } from "../plugin";
 export const Words = (most: number) =>
   Schema.String.check(Schema.isTrimmed(), Schema.isBetweenLength(1, most));
 
+/** What an author tells at length, as plain text: a paragraph a line. */
+export const Paragraphs = Words(2000);
+
 /** What an author calls something in its code. */
 export const Name = Schema.String.check(
   Schema.isPattern(ParamName),

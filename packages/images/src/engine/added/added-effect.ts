@@ -45,7 +45,7 @@ import {
   stepsOf,
 } from "./effect-passes";
 import { limitLoops, MostRounds, RoundsName } from "./limit-loops";
-import { Name, Words } from "./names";
+import { Name, Paragraphs, Words } from "./names";
 import { sliderOf, trackFrom, trackSchema } from "./slider-looks";
 
 /**
@@ -119,6 +119,8 @@ const WheelSchema = Schema.Struct({
   amount: Name,
   /** Shown under the wheel. */
   level: Schema.optionalKey(Name),
+  /** Of which tone it is about, for one that can be moved. */
+  place: Schema.optionalKey(Name),
 });
 
 /** All sliders that are named, apart from their own names. */
@@ -142,8 +144,8 @@ const slidersNamed = ({
     (far) => typeof far === "string",
   ),
   ...Object.values(sliders).flatMap(({ track }) => sliderOf(track) ?? []),
-  ...controls.flatMap(({ hue, amount, level }) =>
-    level === undefined ? [hue, amount] : [hue, amount, level],
+  ...controls.flatMap(({ hue, amount, level, place }) =>
+    [hue, amount, level, place].filter((name) => name !== undefined),
   ),
 ];
 
@@ -154,6 +156,8 @@ export const EffectDeclarationSchema = Schema.Struct({
   /** The name of a Lucide icon. */
   icon: Schema.optionalKey(Words(40)),
   hint: Schema.optionalKey(Words(300)),
+  /** How to go about it, for its page in the guide. */
+  guide: Schema.optionalKey(Paragraphs),
   workspace: Schema.optionalKey(Schema.Literals(["color", "effects"])),
   stage: Schema.optionalKey(Schema.Literals(Stages)),
   sliders: SlidersSchema,
@@ -177,7 +181,7 @@ export const EffectDeclarationSchema = Schema.Struct({
   ),
   Schema.makeFilter(
     ({ sliders, curves = {} }) =>
-      !Object.keys(curvesAsParams(curves)).some((name) =>
+      !Object.keys(curvesAsParams(curves, sliders)).some((name) =>
         Object.hasOwn(sliders, name),
       ) || "a slider can't be called like a point that is placed on a curve",
   ),
@@ -508,7 +512,7 @@ export function saidBy({ sliders, curves = {}, ...rest }: EffectDeclaration) {
   return {
     ...said,
     controls: [...(said.controls ?? []), ...curvesAsControls(curves)],
-    params: { ...slidersAsParams(sliders), ...curvesAsParams(curves) },
+    params: { ...slidersAsParams(sliders), ...curvesAsParams(curves, sliders) },
   };
 }
 

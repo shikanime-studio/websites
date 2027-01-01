@@ -87,6 +87,11 @@ export interface Wheel<Name extends string> {
   readonly amount: Name;
   /** Shown under the wheel. */
   readonly level?: Name;
+  /**
+   * Of which tone it is about, from black at 0 to white at 1, for one that
+   * people can move. Below 0 it is not there, so that they can add it.
+   */
+  readonly place?: Name;
 }
 
 /**
@@ -118,6 +123,8 @@ interface Said<Name extends string> {
   readonly icon?: string;
   /** What to know about it that its sliders do not say. */
   readonly hint?: string;
+  /** How to go about it, for its page in the guide: a paragraph a line. */
+  readonly guide?: string;
   /** Which tools it is among. */
   readonly workspace?: "color" | "effects";
   /** When it is drawn, from first to last. */

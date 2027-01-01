@@ -21,6 +21,15 @@ import {
 /** The step whose name is being typed. */
 export const renamedStepAtom = keepAlive(make<string | null>(null));
 
+/** A point or a wheel of a module, by the parameter that it is named by. */
+interface PointId {
+  readonly module: string;
+  readonly param: string;
+}
+
+/** The point whose name is being typed. */
+export const renamedPointAtom = keepAlive(make<PointId | null>(null));
+
 export type StepAction =
   /** Give the chosen overlay a branch beside it, or start two after it. */
   | { readonly _tag: "split" }

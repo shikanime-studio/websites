@@ -21,10 +21,15 @@ label: Export
 # Export photos
 ```
 
+A page can be there in other languages too: `export.fr.md` and `export.ja.md` are
+translations of `export.md`. One that isn't there is shown in English, and says
+so. The headings of a translation have the ids of the English page, so a link to
+one works in every language.
+
 | Part                                | Gives                                             |
 | ----------------------------------- | ------------------------------------------------- |
 | `Spot`, from `@shikanime-studio/guide` | where someone is: a page, and a heading in it. `Spot.toAddress` and `Spot.fromAddress` turn it into an address and back |
-| `Pages`, from `…/guide/pages`       | the pages: `all`, `find` one by its path, and `read` its text |
+| `Pages`, from `…/guide/pages`       | the pages in a language: `allIn`, `groupsIn`, `find` one by its path, and `read` its text |
 | `…/guide/order`                     | the order that files are read in, by their folders and `position`, and the pages before and after one. Docs uses it too |
 | `guide`, from `…/guide/vite`        | the plugin for Vite                               |
 
@@ -39,7 +44,8 @@ An app shows it with the `GuidePage` of
   app. A whole address opens in a new tab.
 - **Checked while building.** The build stops at a page without a title or a
   place in the list, a picture that is not there, and a link to a page or a
-  heading that is not there.
+  heading that is not there. It also stops at a translation whose headings are
+  not those of the English page.
 - **The pages have to be ours.** Their HTML is put in the app as it is.
 
 ## Run it

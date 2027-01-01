@@ -1,7 +1,7 @@
-import type { CurveControl, Params } from "../plugin";
+import type { CurveControl, Params, ParamSpec } from "../plugin";
 import type { Ground, Track } from "../tracks";
 import { Schema } from "effect";
-import { freePoints, MostCurves } from "../plugins/level-curve";
+import { freePoints, MostCurves, movablePoints } from "../plugins/level-curve";
 import { mixRgb } from "../tracks";
 import { Name, Words } from "./names";
 import { ColorsSchema } from "./slider-looks";
@@ -67,21 +67,38 @@ export const groundFrom =
       mixRgb(colorAt(low, x), colorAt(high, x), by),
     );
 
-/** The curves as the engine knows things to drag. */
-export const curvesAsControls = (curves: CurvesData): CurveControl[] =>
-  Object.entries(curves).map(
-    ([name, { label, group, axis, points, ground }]) => ({
-      ...{ kind: "curve", label, group, axis },
-      ...(ground && { ground: groundFrom(ground) }),
-      points: points.map(({ slider, at }) => ({ param: slider, at })),
-      added: freePoints(name, label, group).added,
+/** Its points that have sliders, each called like its slider. */
+const slidOf = (
+  { points }: CurvesData[string],
+  sliders: Readonly<Record<string, Pick<ParamSpec, "label" | "group">>> = {},
+) =>
+  movablePoints(
+    points.map(({ slider, at }) => {
+      const { label = slider, group } = sliders[slider] ?? {};
+      return { param: slider, at, label, ...(group && { group }) };
     }),
   );
 
-/** What holds the points that are placed on the curves. */
-export const curvesAsParams = (curves: CurvesData): Params =>
-  Object.fromEntries(
-    Object.entries(curves).flatMap(
+/** The curves as the engine knows things to drag. */
+export const curvesAsControls = (curves: CurvesData): CurveControl[] =>
+  Object.entries(curves).map(([name, curve]) => {
+    const { label, group, axis, ground } = curve;
+    return {
+      ...{ kind: "curve", label, group, axis },
+      ...(ground && { ground: groundFrom(ground) }),
+      points: slidOf(curve).points,
+      added: freePoints(name, label, group).added,
+    };
+  });
+
+/** What says where the points of the curves are, also those placed on them. */
+export const curvesAsParams = (
+  curves: CurvesData,
+  sliders?: Parameters<typeof slidOf>[1],
+): Params =>
+  Object.fromEntries([
+    ...Object.values(curves).flatMap((curve) => slidOf(curve, sliders).params),
+    ...Object.entries(curves).flatMap(
       ([name, { label, group }]) => freePoints(name, label, group).params,
     ),
-  );
+  ]);

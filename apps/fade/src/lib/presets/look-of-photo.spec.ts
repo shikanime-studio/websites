@@ -3,7 +3,7 @@ import { Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { runAll } from "../edits/edit-commands";
-import { createEdits, GlobalLayerId } from "../edits/edits";
+import { createEdits, globalLayer, GlobalLayerId } from "../edits/edits";
 import { presetLookOf } from "../edits/preset-step";
 import { pieceOf } from "../edits/transactions";
 import { plugins } from "../plugins/plugins";
@@ -126,6 +126,20 @@ describe("the look of a photo", () => {
             expect(value).toBeLessThanOrEqual(max);
           }
         }
+      }),
+    );
+  });
+
+  it("has points where they were put, however much its step shows", async () => {
+    const share = fc.integer({ min: 1, max: 100 }).map((value) => value / 100);
+    await fc.assert(
+      fc.property(share, share, (opacity, place) => {
+        fc.pre(place !== 0.25);
+        const settings = { byLightShadowsAt: place };
+        const layer = { ...globalLayer, modules: { saturation: settings } };
+        expect(lookOfPhoto([{ ...layer, opacity }])).toEqual({
+          saturation: settings,
+        });
       }),
     );
   });

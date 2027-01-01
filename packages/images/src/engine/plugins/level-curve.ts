@@ -1,4 +1,4 @@
-import type { CurveControl } from "../plugin";
+import type { CurveControl, ParamSpec, SlidPoints } from "../plugin";
 import { d, std } from "typegpu";
 import { heightAt, inOrder, withSlopes } from "./curve-points";
 
@@ -10,7 +10,7 @@ import { heightAt, inOrder, withSlopes } from "./curve-points";
 type Values = Readonly<Record<string, number>>;
 
 /**
- * Fixed points are at twelfths and at quarters, and so at one of these. The
+ * Points start at twelfths and at quarters, and so at one of these. The
  * shader has a copy of the table for each pixel, which is why it is short.
  */
 export const LevelSteps = 96;
@@ -24,11 +24,11 @@ export function levelCurveOf(
   values: Values,
 ): (x: number) => number {
   const placed = [
-    ...points.map(({ param, at }) => ({ x: at, y: values[param]! })),
-    ...added
-      .map(({ x, y }) => ({ x: values[x]!, y: values[y]! }))
-      .filter(({ x }) => x >= 0),
-  ];
+    ...points.map(({ param, place }) => ({
+      ...{ x: values[place]!, y: values[param]! },
+    })),
+    ...added.map(({ x, y }) => ({ x: values[x]!, y: values[y]! })),
+  ].filter(({ x }) => x >= 0);
   // Hues go on where they end, so a curve over them bends evenly there too. The
   // outermost points bend otherwise, which three turns away is no longer felt.
   const turns = axis === "hue" ? [-3, -2, -1, 0, 1, 2, 3] : [0];
@@ -78,6 +78,35 @@ export function levelTable(
   });
 }
 
+/** What a parameter of where a point is can be: below 0 it is not there. */
+export const PlaceRange = { min: -1, max: 1, step: 0.01 } as const;
+
+interface Slid {
+  readonly param: string;
+  readonly at: number;
+  /** What the point is called, with its slider. */
+  readonly label: string;
+  readonly group?: string;
+}
+
+/** Points that have sliders, and the parameters of where each of them is. */
+export function movablePoints(slid: readonly Slid[]) {
+  const points: SlidPoints = slid.map(({ param, at }) => ({
+    ...{ param, at, place: `${param}At` },
+  }));
+  const params = slid.map(
+    ({ param, at, label, group }): readonly [string, ParamSpec] => [
+      `${param}At`,
+      {
+        ...{ label: `${label}, at, or -1 without it`, default: at },
+        ...PlaceRange,
+        ...(group !== undefined && { group }),
+      },
+    ],
+  );
+  return { points, params };
+}
+
 const FreeCount = 8;
 
 /** Points for a curve that are not there until they are placed. */
@@ -96,7 +125,7 @@ export function freePoints(id: string, name: string, group: string) {
             x,
             { ...spec, label: `${label}, at, or -1 without it`, default: -1 },
           ],
-          [y, { ...spec, label: `${label}, by`, default: 0 }],
+          [y, { ...spec, label, default: 0 }],
         ] as const,
     ),
   };

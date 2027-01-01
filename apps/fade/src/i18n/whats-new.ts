@@ -36,6 +36,7 @@ import boites from "../../whats-new/images/boites.webp";
 import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
 import drawing from "../../whats-new/images/drawing.webp";
 import fileWarnings from "../../whats-new/images/file-warnings.webp";
+import gradeOnPhoto from "../../whats-new/images/grade-on-photo.webp";
 import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
@@ -44,8 +45,10 @@ import keptModules from "../../whats-new/images/kept-modules.webp";
 import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
+import moduleGuide from "../../whats-new/images/module-guide.webp";
 import onePage from "../../whats-new/images/one-page.webp";
 import overlays from "../../whats-new/images/overlays.webp";
+import ownTones from "../../whats-new/images/own-tones.webp";
 import panelWarning from "../../whats-new/images/panel-warning.webp";
 import photoDetails from "../../whats-new/images/photo-details.webp";
 import sameEverywhere from "../../whats-new/images/same-everywhere.webp";
@@ -60,6 +63,81 @@ import versionChanges from "../../whats-new/images/version-changes.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    picture: {
+      src: ownTones,
+      alt: {
+        en: "Four color wheels, one of them called Dusk, over a strip from black to white with a dot for each.",
+        fr: "Quatre roues de couleur, dont une nommée Dusk, au-dessus d'une bande du noir au blanc avec un point pour chacune.",
+        ja: "4 つのカラーホイール。1 つは Dusk という名前で、下には黒から白への帯とそれぞれの点があります。",
+      },
+    },
+    words: {
+      en: {
+        title: "Color points of your own",
+        text: "Drag the points of any curve where you want them, and add or remove some. Double-click a name, such as Blacks saturation, to change it. In Color tone, press the strip under the wheels to add one for the tones you choose.",
+      },
+      fr: {
+        title: "Vos propres points de couleur",
+        text: "Glissez les points de chaque courbe où vous voulez, ajoutez-en ou supprimez-en. Double-cliquez sur un nom, comme celui d'un curseur, pour le changer. Dans Virage partiel, appuyez sur la bande sous les roues pour en ajouter une aux tons de votre choix.",
+      },
+      ja: {
+        title: "自分だけのカラーポイント",
+        text: "カーブのポイントを好きな位置に動かし、追加や削除ができます。名前をダブルクリックすると変更できます。カラートーンでは、ホイールの下の帯を押すと、選んだ明るさのホイールを追加できます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    picture: {
+      src: gradeOnPhoto,
+      alt: {
+        en: "A photo whose color is being dragged, with the choice of what that changes over it.",
+        fr: "Une photo dont on fait glisser une couleur, avec au-dessus le choix de ce que cela modifie.",
+        ja: "写真の色をドラッグしているところ。上に、何を変えるかの選択肢があります。",
+      },
+    },
+    words: {
+      en: {
+        title: "Drag a color on the photo to change it",
+        text: "Press the target over the photo, then press a color and drag: up for more, down for less. Choose whether that changes the tone, the hue, the saturation, the brightness or the color wheels. The cursor shows the color before and now.",
+      },
+      fr: {
+        title: "Faites glisser une couleur de la photo pour la modifier",
+        text: "Appuyez sur la cible au-dessus de la photo, puis sur une couleur, et faites glisser : vers le haut pour plus, vers le bas pour moins. Choisissez si cela modifie les tons, la teinte, la saturation, la lumière ou les roues de couleur. Le pointeur montre la couleur avant et maintenant.",
+      },
+      ja: {
+        title: "写真の色をドラッグして調整",
+        text: "写真の上の的のアイコンを押し、変えたい色を押したままドラッグします。上で強く、下で弱くなります。トーン、色相、彩度、明るさ、カラーホイールのどれを変えるかを選べます。カーソルに変更前と現在の色が表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    picture: {
+      src: moduleGuide,
+      alt: {
+        en: "The guide open at the page of the curve, with the list of all tools beside it.",
+        fr: "Le guide ouvert à la page de la courbe, avec la liste de tous les outils à côté.",
+        ja: "ガイドのカーブのページ。横にすべてのツールの一覧があります。",
+      },
+    },
+    words: {
+      en: {
+        title: "A guide for every tool and module",
+        text: "Press the ? beside a tool, a panel or a module, and its page opens. It says what each setting does. Modules that other people made have one too, in the words of who made them.",
+      },
+      fr: {
+        title: "Un guide pour chaque outil et chaque module",
+        text: "Appuyez sur le ? à côté d'un outil, d'un panneau ou d'un module, et sa page s'ouvre. Elle dit ce que fait chaque réglage. Les modules faits par d'autres ont aussi la leur, avec les mots de leur auteur.",
+      },
+      ja: {
+        title: "すべてのツールとモジュールにガイド",
+        text: "ツール、パネル、モジュールの横の「？」を押すと、説明のページが開きます。設定ごとの働きが分かります。ほかの人が作ったモジュールにも、作者の説明が付いたページがあります。",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     picture: {

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Slider as AstryxSlider } from "@astryxdesign/core/Slider";
 import { Text } from "@astryxdesign/core/Text";
 import { useRef } from "react";
@@ -14,6 +14,8 @@ const tint = (
 
 interface SliderProps {
   label: string;
+  /** What stands for the label, such as one that can be changed. */
+  named?: ReactNode;
   value: number;
   min: number;
   max: number;
@@ -31,7 +33,13 @@ interface SliderProps {
   usual?: number;
 }
 
-export function Slider({ tool, param, onDoubleClick, ...slider }: SliderProps) {
+export function Slider({
+  tool,
+  param,
+  named,
+  onDoubleClick,
+  ...slider
+}: SliderProps) {
   const { label, value, min, max, onChange, whyNot } = slider;
   const ref = useRef<HTMLDivElement>(null);
   useSought(ref, tool, param);
@@ -44,10 +52,14 @@ export function Slider({ tool, param, onDoubleClick, ...slider }: SliderProps) {
       className="flex touch-pan-y flex-col gap-1"
       onDoubleClick={() => onDoubleClick?.()}
     >
-      <div className="flex justify-between">
-        <Text type="label" color="secondary">
-          {label}
-        </Text>
+      <div className="flex justify-between gap-2">
+        {named === undefined ? (
+          <Text type="label" color="secondary">
+            {label}
+          </Text>
+        ) : (
+          <div className="flex min-w-0 flex-1">{named}</div>
+        )}
         <SliderValue
           {...{ label, value, min, max, onChange }}
           isDisabled={whyNot !== undefined}
@@ -63,7 +75,7 @@ function Track({
   usual,
   whyNot,
   ...slider
-}: Omit<SliderProps, "onDoubleClick" | "param" | "tool">) {
+}: Omit<SliderProps, "named" | "onDoubleClick" | "param" | "tool">) {
   return (
     <AstryxSlider
       {...slider}

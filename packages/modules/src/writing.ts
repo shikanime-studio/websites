@@ -7,6 +7,7 @@ export const Example = `define({
   id: "warmcool",
   label: "Warm and cool",
   hint: "Two buttons for the color of the light",
+  guide: "Set how much with the slider, then press a button.",
   needs: ["edit"],
   async start(fade) {
     const { amount = 0.3 } = await fade.kept();
@@ -58,6 +59,8 @@ ${Example}
 - \`id\`: letters and digits only. Send a module of yours again under the same id
   to change it.
 - \`label\`: at most 40 signs. \`hint\`: what it is for, if the label doesn't say.
+- \`guide\`: how to use it, in a few short paragraphs of plain text, one a line. The
+  person reads it behind the question mark of the module. Always write one.
 - \`needs\`: each thing that it may ask for. The person is asked the first time
   that it is used, so use it when they press a button, and not at the start.
 

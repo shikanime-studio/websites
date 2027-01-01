@@ -6,7 +6,9 @@ import { isPickingAtom } from "../masks/range-atoms";
 import { isEditingAtom } from "../workspace/workspace-atoms";
 
 /** What a drag on the photo does, where it does not only move it. */
-export type PhotoTool = "hand" | EditTool;
+export type PhotoTool = TakenTool | EditTool;
+/** What lies over the others: moving the photo, and pulling at its colors. */
+export type TakenTool = "hand" | "pull";
 type EditTool = "heal" | "reshape" | "pick" | "paint";
 
 /** What works on the photo. Each of them puts the others away. */
@@ -18,20 +20,20 @@ export const editToolAtom = make((get): EditTool | null => {
 });
 
 /**
- * Whether the hand was taken, to move the photo whatever else is in use. Who
- * takes another tool, puts one away or leaves Edit is done with moving.
+ * What was taken in the bar over the photo, whatever else is in use. Who takes
+ * another tool, puts one away or leaves Edit is done with it.
  */
-export const isHandTakenAtom: Writable<boolean> = keepAlive(
+export const takenToolAtom: Writable<TakenTool | null> = keepAlive(
   writable(
-    (get) => {
+    (get): TakenTool | null => {
       get(editToolAtom);
       get(isEditingAtom);
-      return false;
+      return null;
     },
-    (ctx, isTaken: boolean) => {
+    (ctx, tool: TakenTool | null) => {
       // Only what has been read hears of the other tools.
-      ctx.get(isHandTakenAtom);
-      ctx.setSelf(isTaken && ctx.get(isEditingAtom));
+      ctx.get(takenToolAtom);
+      ctx.setSelf(ctx.get(isEditingAtom) ? tool : null);
     },
   ),
 );
@@ -39,7 +41,7 @@ export const isHandTakenAtom: Writable<boolean> = keepAlive(
 /** Whether a key is held down that lends the hand until it is let go. */
 export const isHandLentAtom = make(false);
 
-/** The tool in use. Under the hand, the other one waits. */
+/** The tool in use. Under what was taken, the other one waits. */
 export const photoToolAtom = make((get): PhotoTool | null =>
-  get(isHandTakenAtom) || get(isHandLentAtom) ? "hand" : get(editToolAtom),
+  get(isHandLentAtom) ? "hand" : (get(takenToolAtom) ?? get(editToolAtom)),
 );

@@ -37,6 +37,8 @@ for each thing, with a `make`. There are whole effects in
 [`examples`](examples).
 
 - At the defaults of its sliders, an effect leaves the photo as it is.
+- `guide` says how to use it, in plain text with a paragraph a line. Fade shows
+  it on the page behind the **?** of the effect. An action can have one too.
 - `reach` says how far from its own place a pixel reads, as a number or as the
   name of a slider. Distances are in `drawing.unit`, a thousandth of the longest
   side of the photo, so that a screen and an export look alike. An effect that
@@ -255,7 +257,9 @@ People share presets and effects from Fade itself, which keeps those on its
 server. The studio's own come with Fade: the folders in [`listed`](listed), each
 named after the id of its plugin. In each is `about.json`: its `name`, its
 `author`, one or more `tags` to find it by (`LookTags` in `src/tags.ts`), and
-what it does in one line. English is needed, French and Japanese are welcome.
+what it does in one line. Its `guide` says how to go about it, in a few short
+paragraphs of plain text, one a line, and names each slider. Both are in every
+language.
 Next to it is one of these:
 
 - `effect.ts`: an effect, as above. Its `about.json` also has `shown`: where its
