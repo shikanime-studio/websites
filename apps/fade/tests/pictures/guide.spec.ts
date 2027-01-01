@@ -171,7 +171,7 @@ test("new photos that come in by themselves", async ({ page }) => {
   await openFolder(page, [fixture("_DSC0385.JPG")]);
   await enter(page, "Color");
   await press(page, "Temperature", "ArrowRight", 20);
-  await enterLibrary(page, "Project");
+  await enterLibrary(page, "Info");
   await page.getByRole("switch", { name: "Watch for new photos" }).click();
   const came = page.getByRole("status", { name: "New photos" });
   await expect(came).toContainText("by themselves");

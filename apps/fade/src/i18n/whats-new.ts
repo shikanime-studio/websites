@@ -141,15 +141,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "New photos come in while you shoot",
-        text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Project. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
+        text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Info. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
       },
       fr: {
         title: "Les nouvelles photos arrivent pendant la séance",
-        text: "Laissez le logiciel de votre appareil enregistrer dans le dossier d'un projet, puis activez Guetter les nouvelles photos dans Projet. Chaque photo arrive toute seule, avec les retouches de la précédente. Il faut Chrome ou Edge sur un ordinateur.",
+        text: "Laissez le logiciel de votre appareil enregistrer dans le dossier d'un projet, puis activez Guetter les nouvelles photos dans Infos. Chaque photo arrive toute seule, avec les retouches de la précédente. Il faut Chrome ou Edge sur un ordinateur.",
       },
       ja: {
         title: "撮影中に新しい写真が自動で追加",
-        text: "カメラのソフトでプロジェクトのフォルダーに保存し、「プロジェクト」で「新しい写真を自動で取り込む」をオンにします。写真は、直前の写真と同じ編集で自動で追加されます。パソコンの Chrome か Edge が必要です。",
+        text: "カメラのソフトでプロジェクトのフォルダーに保存し、「情報」で「新しい写真を自動で取り込む」をオンにします。写真は、直前の写真と同じ編集で自動で追加されます。パソコンの Chrome か Edge が必要です。",
       },
     },
     picture: {

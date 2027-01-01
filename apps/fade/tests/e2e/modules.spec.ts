@@ -59,6 +59,7 @@ let original: Color[];
 
 test.beforeEach(async ({ page }) => {
   await openFolder(page, [{ name, bytes }]);
+  await enter(page, "Color");
   original = await colors(page);
   expect(strongest(original)).toBeGreaterThan(20);
 });
