@@ -1,6 +1,5 @@
 import { useIsPhone } from "../../hooks/useIsPhone";
 import { AskBar } from "../ask/AskBar";
-import { AskMemory } from "../ask/AskMemory";
 import { ChosenBar } from "../photos/ChosenBar";
 import { MainViewer } from "../photos/MainViewer";
 
@@ -15,7 +14,6 @@ export function OnePhoto() {
         <ChosenBar />
       </div>
       {isPhone && <AskBar />}
-      <AskMemory />
     </>
   );
 }

@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { Equal } from "effect";
-import { make } from "effect/reactivity/AtomRegistry";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { registryWithTools } from "../../testings/assistant";
 import { memoryPlace } from "../../testings/place";
 import { moduleToolId } from "../assistant/module-tools";
 import { layersIn } from "../edits/edit-graph";
@@ -12,14 +13,11 @@ import { activeEditsAtom, editActionAtom } from "../edits/edits-atoms";
 import { findPlugin, plugins } from "../plugins/plugins";
 import { lookOfPhoto } from "../presets/look-of-photo";
 import { openPlaceAtom } from "../ui-atoms";
-import {
-  askAtom,
-  askedAtom,
-  canUndoAskAtom,
-  conversationAtom,
-  undoAskAtom,
-} from "./ask-atoms";
+import { askAtom, chatAtom, newChatAtom } from "./ask-atoms";
 import { askable } from "./ask-words";
+import { conversationAtom } from "./conversation-atom";
+import { inputOf } from "./step-input";
+import { canUndoAtom, undoAtom } from "./undo-atoms";
 
 /** Enough of a JPEG to be told by its first bytes. */
 const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0]);
@@ -81,7 +79,7 @@ const Patience = 20_000;
 async function openPhoto() {
   // A photo that is left is saved, and node has no page to leave.
   vi.stubGlobal("window", new EventTarget());
-  const registry = make();
+  const registry = registryWithTools();
   registry.set(openPlaceAtom, await memoryPlace([["a.jpg", jpeg]]));
   registry.mount(editSessionAtom);
   registry.mount(conversationAtom("en"));
@@ -92,14 +90,18 @@ async function openPhoto() {
   );
   const edits = () => registry.get(activeEditsAtom)!.edits;
   const ask = async (text: string) => {
-    registry.set(askAtom, { text, language: "en" });
-    await vi.waitFor(
-      () => expect(registry.get(askedAtom)._tag).toBe("Ended"),
-      Patience,
-    );
-    return registry.get(askedAtom);
+    registry.set(askAtom, { text, added: [], language: "en" });
+    return await vi.waitFor(() => {
+      const last = registry.get(chatAtom).at(-1);
+      if (last?._tag !== "Ended") throw new Error("It did not end");
+      return last;
+    }, Patience);
   };
-  return { registry, edits, ask };
+  const canUndo = (id: string) => {
+    registry.mount(canUndoAtom(id));
+    return AsyncResult.getOrThrow(registry.get(canUndoAtom(id)));
+  };
+  return { registry, edits, ask, canUndo };
 }
 
 const specOf = ({ module, param }: Move) => findPlugin(module)!.params[param]!;
@@ -133,12 +135,17 @@ describe("an ask", { timeout: 60_000 }, () => {
             expect(value).toBeLessThanOrEqual(params[param]!.max);
           }
         }
-        if (asked._tag !== "Ended") throw new Error("It did not end");
-        expect(asked).toMatchObject({ ending: "done", said: "There." });
-        expect(asked.steps.map(({ tool }) => tool)).toEqual(
+        expect(asked).toMatchObject({ text: "Nicer", ending: "done" });
+        expect(asked.parts.at(-1)).toMatchObject({
+          ...{ _tag: "Words", text: "There." },
+        });
+        const steps = asked.parts
+          .filter((part) => part._tag === "Step")
+          .map((step) => ({ ...step, ...inputOf(step.input) }));
+        expect(steps.map(({ tool }) => tool)).toEqual(
           script.map(({ tool }) => tool),
         );
-        for (const [at, { state, sliders }] of asked.steps.entries()) {
+        for (const [at, { state, sliders }] of steps.entries()) {
           const one = script[at]!;
           // Between the ends of a switch it may take one of them, or refuse.
           if (isBetween(one)) {
@@ -152,7 +159,7 @@ describe("an ask", { timeout: 60_000 }, () => {
         }
         // What the steps say is where the sliders are now.
         const last = new Map(
-          asked.steps
+          steps
             .filter(({ state }) => state === "done")
             .flatMap(({ tool, sliders }) =>
               Object.entries(sliders).map(
@@ -176,7 +183,7 @@ describe("an ask", { timeout: 60_000 }, () => {
   it("is undone as a whole, back to just what was there", () =>
     fc.assert(
       fc.asyncProperty(moves, move, async (script, own) => {
-        const { registry, edits, ask } = await openPhoto();
+        const { registry, edits, ask, canUndo } = await openPhoto();
         if (isWithin(own) && !isBetween(own)) {
           const { module, param, value } = own;
           registry.set(editActionAtom, {
@@ -186,11 +193,13 @@ describe("an ask", { timeout: 60_000 }, () => {
         }
         const before = edits().draft;
         browser(script);
-        await ask("Nicer");
+        const { id } = await ask("Nicer");
         const isSame = Equal.equals(edits().draft, before);
-        expect(isSame || registry.get(canUndoAskAtom)).toBe(true);
-        registry.set(undoAskAtom, undefined);
-        expect(edits().draft).toEqual(before);
+        expect(canUndo(id)).toBe(!isSame);
+        registry.mount(undoAtom(id));
+        registry.set(undoAtom(id), undefined);
+        await vi.waitFor(() => expect(edits().draft).toEqual(before), Patience);
+        expect(canUndo(id)).toBe(false);
       }),
       { numRuns: 25 },
     ));
@@ -201,7 +210,7 @@ describe("an ask", { timeout: 60_000 }, () => {
         fc.integer({ min: 0, max: 3 }),
         fc.integer({ min: 10, max: 400 }).map((cents) => cents / 100),
         async (at, value) => {
-          const { registry, edits, ask } = await openPhoto();
+          const { registry, edits, ask, canUndo } = await openPhoto();
           const others = ["temperature", "tint", "vibrance", "hue"];
           browser(
             others.map((param) => ({
@@ -225,10 +234,23 @@ describe("an ask", { timeout: 60_000 }, () => {
           const { light, color = {} } = lookOfPhoto(edits().draft);
           expect(light).toEqual({ exposure: value });
           expect(Object.keys(color)).toHaveLength(at);
-          expect(registry.get(canUndoAskAtom)).toBe(false);
+          expect(canUndo(asked.id)).toBe(false);
           expect(shownVersion(edits()).author).toBeUndefined();
         },
       ),
       { numRuns: 12 },
     ));
+
+  it("goes on with what was said, until a new chat", async () => {
+    browser([]);
+    const { registry, ask } = await openPhoto();
+    const first = await ask("Nicer");
+    const second = await ask("Warmer");
+    expect(second.talk).toBe(first.talk);
+    expect(registry.get(chatAtom)).toEqual([first, second]);
+    registry.set(newChatAtom, undefined);
+    expect(registry.get(chatAtom)).toEqual([]);
+    const third = await ask("Colder");
+    expect(third.talk).not.toBe(first.talk);
+  });
 });

@@ -12,13 +12,15 @@ import { NotSetUp } from "./NotSetUp";
 export interface Answering {
   /** Who answers, and what they are sent. */
   about?: string;
+  /** The way to the list of models, and to more of them. */
+  otherModel?: ReactNode;
   /** Why nothing can be asked here, if that is so. */
   whyNot?: string;
 }
 
 interface WithModelProps {
   /** What is sent to a provider, in words. */
-  sent: "ask.aboutKey" | "making.aboutKey";
+  sent: "ask.aboutKey" | "ask.aboutLooking" | "making.aboutKey";
   /** The end of a link to a page that leads back here. */
   search: string;
   children: (answering: Answering) => ReactNode;
@@ -33,21 +35,17 @@ export function WithModel({ sent, search, children }: WithModelProps) {
     case "Waiting":
       return children({ whyNot: "" });
     case "BuiltIn":
-      return (
-        <>
-          {children({ about: t("ask.about") })}
-          <OtherModel search={search} />
-        </>
-      );
+      return children({
+        about: t("ask.about"),
+        otherModel: <OtherModel search={search} />,
+      });
     case "Provider": {
       const { company } = OwnKey.providers[answerer.account.provider];
       const { name: model } = answerer;
-      return (
-        <>
-          {children({ about: t(sent, { model, company }) })}
-          <OtherModel search={search} />
-        </>
-      );
+      return children({
+        about: t(sent, { model, company }),
+        otherModel: <OtherModel search={search} />,
+      });
     }
     case "None":
       return isGetting ? (
@@ -64,7 +62,6 @@ export function WithModel({ sent, search, children }: WithModelProps) {
   }
 }
 
-/** The way to the list of models, and to more of them. */
 function OtherModel({ search }: { search: string }) {
   const t = useWords();
   return (

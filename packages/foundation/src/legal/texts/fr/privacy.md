@@ -144,7 +144,10 @@ n'identifie personne.
 Si vous vous connectez chez OpenRouter ou Hugging Face pour y utiliser un modèle
 d'IA, ce dont il a besoin va directement de votre navigateur à cette entreprise,
 avec votre propre compte et selon ses conditions, et jamais à nous. Quand vous
-demandez une retouche, ce sont vos mots et la position des curseurs. Quand vous
+demandez une retouche, ce sont vos mots, les images que vous y ajoutez et vos
+retouches. Les aperçus et les noms de vos photos y vont aussi, mais seulement si
+vous l'autorisez dans la discussion, et vous pouvez revenir là-dessus dans les
+réglages. Quand vous
 changez un effet, ce sont vos mots et l'effet. Quand vous remplissez une partie
 d'une photo avec l'IA, ce sont vos mots, cette partie et un peu de la photo autour,
 envoyés à OpenRouter quand vous appuyez sur le bouton. Nous demandons qu'ils ne

@@ -1,10 +1,16 @@
 import type { Language } from "@shikanime-studio/design/i18n";
 import type { Account, Kept } from "./accounts";
 import { BuiltInModel, OwnKey } from "@shikanime-studio/harness";
-import { Data, Effect, Stream } from "effect";
+import { Data, Effect, Equal, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { family, fn, keepAlive, make } from "effect/reactivity/Atom";
-import { keptAtom } from "./accounts";
+import {
+  family,
+  fn,
+  keepAlive,
+  make,
+  withEquality,
+} from "effect/reactivity/Atom";
+import { keptAtom, modelsAtom } from "./accounts";
 
 /**
  * The model that answers: the one that the person chose. Until then it is the one
@@ -31,6 +37,8 @@ export type Answerer = Data.TaggedEnum<{
     readonly account: Account;
     readonly model: string;
     readonly name: string;
+    /** Nothing when the provider didn't say. */
+    readonly seesPictures?: boolean | undefined;
   };
   /** The browser can get a model, or not even that. */
   None: { readonly canGet: boolean };
@@ -43,11 +51,14 @@ const providedBy = ({ accounts, chosen }: Kept): Answerer | null => {
   if (!chosen || chosen.provider === "browser") return null;
   const account = accounts.find(({ provider }) => provider === chosen.provider);
   if (!account) return null;
-  const { model, name } = chosen;
-  return Answerer.Provider({ account, model, name });
+  const { model, name, seesPictures } = chosen;
+  return Answerer.Provider({ account, model, name, seesPictures });
 };
 
-/** Who answers: the choice of the person, or else the device first. */
+/**
+ * Who answers: the choice of the person, or else the device first. The same one
+ * as before must not count as new, since that would end the conversation.
+ */
 export const answererAtom = family((language: Language) =>
   make((get): Answerer => {
     const kept = get(keptAtom);
@@ -61,10 +72,57 @@ export const answererAtom = family((language: Language) =>
     if (state === "available") return Answerer.BuiltIn();
     const [account] = kept.accounts;
     if (account) {
-      const [{ id: model, name }] = OwnKey.providers[account.provider].models;
-      return Answerer.Provider({ account, model, name });
+      const [{ id: model, name, seesPictures }] =
+        OwnKey.providers[account.provider].models;
+      return Answerer.Provider({ account, model, name, seesPictures });
     }
     return Answerer.None({ canGet: state !== "unavailable" });
+  }).pipe(withEquality<Answerer>(Equal.equals)),
+);
+
+/** The browser's model may be there, and not know how to look at a picture. */
+const canBrowserSeeAtom = family((language: Language) =>
+  keepAlive(
+    make(
+      Effect.map(
+        BuiltInModel.availability({
+          ...optionsFor(language),
+          seesPictures: true,
+        }),
+        (state) => state === "available",
+      ),
+    ),
+  ),
+);
+
+/** One that was chosen before this was known is looked up in the list. */
+const canListedSee = (
+  { account: { provider }, model }: AtProvider,
+  listed: ReadonlyArray<OwnKey.ModelChoice>,
+): boolean =>
+  [...listed, ...OwnKey.providers[provider].models].find(
+    ({ id }) => id === model,
+  )?.seesPictures ?? false;
+
+type AtProvider = Data.TaggedEnum.Value<Answerer, "Provider">;
+
+/** Whether who answers can be shown a picture. */
+export const seesPicturesAtom = family((language: Language) =>
+  make((get): boolean => {
+    const answerer = get(answererAtom(language));
+    if (answerer._tag === "BuiltIn") {
+      return AsyncResult.getOrElse(
+        get(canBrowserSeeAtom(language)),
+        () => false,
+      );
+    }
+    if (answerer._tag !== "Provider") return false;
+    if (answerer.seesPictures !== undefined) return answerer.seesPictures;
+    const listed = get(modelsAtom(answerer.account.provider));
+    return canListedSee(
+      answerer,
+      AsyncResult.getOrElse(listed, () => []),
+    );
   }),
 );
 
