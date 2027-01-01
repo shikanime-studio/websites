@@ -49,7 +49,6 @@ describe("brokenLinks", () => {
     paths: fc.uniqueArray(word, { minLength: 2, maxLength: 5 }),
     heading: word,
   });
-  /** Pages that each link to all, and to a heading of theirs. */
   const linked = (paths: readonly string[], heading: string) =>
     new Map(
       paths.map((from) => [

@@ -3,6 +3,7 @@ import { MaxFileBytes } from "@shikanime-studio/transfert-sdk/transfer";
 import { Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { usualZips } from "../testings/policy";
 import { canZip, expiryDate, UploadIntentSchema } from "./transfert";
 
 describe("expiryDate", () => {
@@ -77,8 +78,21 @@ describe("canZip", () => {
       fc.property(fc.array(file, { maxLength: 50 }), (files) => {
         const total = files.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0);
         const own = files.filter(({ storedIn }) => storedIn === "bucket");
-        if (total > MaxFileBytes) expect(canZip(files)).toBe(false);
-        else expect(canZip(own)).toBe(true);
+        if (total > MaxFileBytes) {
+          expect(canZip(files, usualZips)).toBe(false);
+        } else expect(canZip(own, usualZips)).toBe(true);
+      }),
+    );
+  });
+
+  it("takes as many files of Boites as it is told", async () => {
+    const few = fc.nat({ max: 20 });
+    await fc.assert(
+      fc.property(few, few, (count, mostFromBoites) => {
+        const files = Array.from({ length: count }, () => ({
+          ...{ sizeBytes: 1, storedIn: "boites" },
+        }));
+        expect(canZip(files, { mostFromBoites })).toBe(count <= mostFromBoites);
       }),
     );
   });

@@ -91,7 +91,6 @@ const copiesOf = Effect.fnUntraced(function* ({ place, room }: Tier) {
 
 type Copies = Effect.Success<ReturnType<typeof copiesOf>>;
 
-/** Takes a copy out for reading. */
 const takeFrom = ({ place, isLending }: Tier, { copies, held, drop }: Copies) =>
   /** Nothing when there is no copy, or none that can be read. */
   Effect.fnUntraced(function* (name: string, size?: number) {

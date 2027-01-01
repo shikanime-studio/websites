@@ -125,7 +125,6 @@ export class WebPDataView<T extends ArrayBufferLike>
       const chunkId = this.getUint32(offset);
       const chunkLength = this.getUint32(offset + 4, true); // WebP chunks are little-endian size
 
-      // Check for 'EXIF' chunk
       if (chunkId === WebPMarker.Exif) {
         return exifAt(this, offset + 8, chunkLength);
       }

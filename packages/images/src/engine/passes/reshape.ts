@@ -322,7 +322,6 @@ export interface Bends {
   readonly settled: number;
 }
 
-/** A field, and what it was made with. */
 interface Made {
   readonly moves: readonly Move[];
   readonly field: MoveField;

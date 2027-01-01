@@ -15,7 +15,6 @@ export function StudioSettingsPanel({
   language,
   page,
 }: {
-  /** The language of the page. */
   language: Language;
   /**
    * The address of the page, in any language. Left out by a site that is

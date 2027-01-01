@@ -4,7 +4,6 @@ import { Upload } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { addingAtom } from "../../lib/files/files-atoms";
 
-/** Picks files to add to the open folder. */
 export function AddFiles({
   onPick,
 }: {
