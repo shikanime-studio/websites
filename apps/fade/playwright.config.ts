@@ -8,19 +8,26 @@ const { CI } = process.env;
 const isCI = CI === "true";
 const url = developmentSite("fade");
 
+// Draw in software, so rendering is tested without a GPU.
+const inSoftware = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"];
+
 const chromium: PlaywrightTestConfig["use"] = {
   browserName: "chromium",
   launchOptions: {
-    // Draw with WebGPU in software, so rendering is tested without a GPU.
     args: [
+      ...inSoftware,
       "--enable-unsafe-webgpu",
-      "--enable-unsafe-swiftshader",
       "--enable-features=Vulkan",
       "--use-webgpu-adapter=swiftshader",
       "--use-vulkan=swiftshader",
-      "--use-angle=swiftshader",
     ],
   },
+};
+
+/** One that finds no WebGPU, and draws with WebGL instead. */
+const withoutWebGpu: PlaywrightTestConfig["use"] = {
+  browserName: "chromium",
+  launchOptions: { args: inSoftware },
 };
 
 export default defineConfig({
@@ -52,6 +59,12 @@ export default defineConfig({
       testMatch: "any-browser.spec.ts",
       use: { browserName },
     })),
+    {
+      name: "webgl",
+      dependencies: ["warm-up"],
+      testMatch: ["lost-gpu.spec.ts", "rendering.spec.ts", "webgl.spec.ts"],
+      use: withoutWebGpu,
+    },
   ],
   webServer: {
     command: "pnpm db:migrate:local && pnpm dev",

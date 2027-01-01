@@ -5,7 +5,7 @@ import tgpu, { common, d, std } from "typegpu";
 
 /** The last step of a drawing for the screen. */
 
-const outputLayout = tgpu.bindGroupLayout({
+export const outputLayout = tgpu.bindGroupLayout({
   /** The first pixel of the image that is shown. */
   start: { uniform: d.vec2u },
   image: { texture: d.texture2d(d.f32) },

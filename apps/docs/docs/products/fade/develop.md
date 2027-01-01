@@ -27,13 +27,14 @@ settings except for signing in. That also takes a local database, which
 pnpm dev        # http://localhost:3000
 pnpm lint
 pnpm test       # unit and property tests, Vitest
-pnpm test:e2e   # Playwright, drawing with WebGPU in software
+pnpm test:e2e   # Playwright, drawing in software
 pnpm build
 ```
 
-The Playwright tests run in Chromium. What Fade does without WebGPU and without
-folders, `tests/e2e/any-browser.spec.ts`, also runs in Firefox and WebKit, the
-engine of Safari. Playwright's builds of those have no WebGPU on Linux. Install
+The Playwright tests run in Chromium with WebGPU. The project `webgl` runs those
+of drawing once more in a Chromium without it. What Fade does where it can't draw
+and can't open folders, `tests/e2e/any-browser.spec.ts`, also runs in Firefox and
+WebKit, the engine of Safari. Install
 all three once with `pnpm exec playwright install`, or run
 `pnpm test:e2e --project=chromium`. `nix build -L .#tests.browser.fade` brings
 them along, and runs the tests as GitHub does.
@@ -124,9 +125,27 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
 | --------- | --------------------------------------------------------- |
 | Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind |
 | State     | Effect atoms (`@effect/atom-react`)                       |
-| Drawing   | WebGPU through TypeGPU, in a web worker                   |
+| Drawing   | TypeGPU on WebGPU, or else WebGL 2, in a web worker       |
 | Storage   | IndexedDB for projects and edits, `localStorage` for settings          |
 | Server    | Cloudflare Workers with D1, for the page and the optional sign-in |
+
+## Drawing without WebGPU
+
+Where a browser has no WebGPU, such as Firefox on Android, the worker draws with
+WebGL 2. Every stage and every plugin stays as it is:
+[`@typegpu/gl`](https://docs.swmansion.com/TypeGPU/) writes their shaders in GLSL,
+and `packages/images/src/engine/gl` gives them what that package has no answer for
+yet: groups of bindings, lists, layers and reading pixels back. When it learns one
+of those, take ours away.
+
+WebGL has no compute shaders. The demosaic of RAW files, the scopes and healing
+have a second version that draws. **Pixel sort** and the effects that people add
+have none: a plugin with a compute shader says `computes: true`, and is then left
+out of what is drawn. Fade greys it with the reason, and names it where a photo
+has it.
+
+In such a browser the report under **Settings**, **Troubleshooting** says
+`edits: yes` and `effects: no`.
 
 ## Common changes
 

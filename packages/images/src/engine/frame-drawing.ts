@@ -3,6 +3,9 @@ import type { Stages, Subject } from "./painting";
 import type { Plan } from "./planner";
 import type { WorkingTexture } from "./plugin";
 import type { Frame, RenderOptions } from "./render-engine";
+import { createGlCounting } from "./gl/counting";
+import { createGlPresentStage } from "./gl/present";
+import { glOf } from "./gl/root";
 import { inputOf, overlaysOf } from "./graph/graph";
 import { lazily } from "./lazily";
 import { draw } from "./painting";
@@ -14,8 +17,15 @@ import { createScopesStage } from "./scopes/scopes";
 
 type Seen = Pick<Frame, "histogram" | "scopes">;
 
+type Counting = (
+  image: WorkingTexture,
+  area: Subject["placement"]["area"],
+  options: RenderOptions,
+) => Promise<Seen>;
+
 /** Counts what is asked of a picture. The answers come after the drawing. */
-function createCounting(root: TgpuRoot) {
+function createCounting(root: TgpuRoot): Counting {
+  if (glOf(root)) return createGlCounting(root);
   const countHistogram = createHistogramStage(root);
   const countScopes = lazily(() => createScopesStage(root));
   return (
@@ -63,7 +73,9 @@ function revealWith(
 /** Draws a frame. All that the GPU has to do is asked of it at once. */
 export function createFrameDrawing(root: TgpuRoot, stages: Stages) {
   const count = createCounting(root);
-  const present = createPresentStage(root);
+  const present = glOf(root)
+    ? createGlPresentStage(root)
+    : createPresentStage(root);
   const { pool, memory } = stages;
   return async (
     { subject, area }: Plan,

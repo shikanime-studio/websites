@@ -1,4 +1,5 @@
 import type {
+  TgpuBindGroup,
   TgpuBuffer,
   TgpuRoot,
   TgpuTextureView,
@@ -10,8 +11,10 @@ import type { Framing, Size } from "./framing";
 import type { LensCorrection } from "./lens";
 import type { ReshapeStage } from "./reshape";
 import { Equal } from "effect";
-import tgpu, { d, std } from "typegpu";
+import tgpu, { common, d, std } from "typegpu";
 import { gridOf } from "../fill/cells";
+import { readFloats } from "../gl/reading";
+import { glOf } from "../gl/root";
 import { WorkingFormat } from "../plugin";
 import { coverOf, PieceSchema, piecesOf } from "./brush";
 import { frameUvOf, FramingSchema, placeIn, toShaderFraming } from "./framing";
@@ -325,7 +328,18 @@ const readSource = createLensReader((uv) => {
 
 const CompareGroup = 64;
 
-/** What each edge place differs by from its counterpart. */
+/** What an edge place differs by from its counterpart. */
+const differenceAt = (at: d.v2f, index: number): d.v3f => {
+  "use gpu";
+  const spot = photoLayout.$.spots[index]!;
+  const uv = at.div(d.vec2f(photoLayout.$.stored.aspect, 1));
+  copyLevel.$ = spot.level;
+  const lens = photoLayout.$.lens;
+  const blemish = readCopy(lens, storedAt(uv));
+  const clean = readCopy(lens, storedAt(uv.add(spot.shift)));
+  return blemish.xyz.sub(clean.xyz);
+};
+
 export const compareEdges = tgpu.computeFn({
   workgroupSize: [CompareGroup],
   in: { id: d.builtin.globalInvocationId },
@@ -333,14 +347,29 @@ export const compareEdges = tgpu.computeFn({
   "use gpu";
   if (id.x < std.arrayLength(compareLayout.$.edges)) {
     const edge = compareLayout.$.edges[id.x]!;
-    const spot = photoLayout.$.spots[edge.spot]!;
-    const uv = edge.at.div(d.vec2f(photoLayout.$.stored.aspect, 1));
-    copyLevel.$ = spot.level;
-    const lens = photoLayout.$.lens;
-    const blemish = readCopy(lens, storedAt(uv));
-    const clean = readCopy(lens, storedAt(uv.add(spot.shift)));
-    compareLayout.$.edges[id.x]!.change = blemish.xyz.sub(clean.xyz);
+    const change = differenceAt(edge.at, edge.spot);
+    compareLayout.$.edges[id.x]!.change = d.vec3f(change);
   }
+});
+
+const givenLayout = tgpu.bindGroupLayout({
+  edges: { storage: d.arrayOf(EdgeSchema) },
+});
+
+/** Edge places in a row of the texture that `drawDifferences` draws in. */
+const EdgesAcross = 1024;
+
+/** The same as `compareEdges`, a pixel for each place. */
+const drawDifferences = tgpu.fragmentFn({
+  in: { position: d.builtin.position },
+  out: d.vec4f,
+})(({ position }) => {
+  "use gpu";
+  const pixel = d.vec2u(position.xy);
+  const index = pixel.y * EdgesAcross + pixel.x;
+  const at = givenLayout.$.edges[index]!.at;
+  const spot = givenLayout.$.edges[index]!.spot;
+  return d.vec4f(differenceAt(at, spot), 1);
 });
 
 const corners = tgpu.const(d.arrayOf(d.vec2f, 6), [
@@ -526,14 +555,54 @@ function sendSpots(root: TgpuRoot, { spots, photo }: Retouched) {
     .$usage("storage");
   return {
     ...{ shapes, places, pieces, edges, cells },
-    edgeCount: lists.edges.length,
+    given: lists.edges,
     destroy: () => [places, pieces, edges, cells].forEach((it) => it.destroy()),
+  };
+}
+
+type PhotoGroup = TgpuBindGroup<(typeof photoLayout)["entries"]>;
+type Sent = Pick<ReturnType<typeof sendSpots>, "edges" | "given">;
+/** Fills in the change at each place of the edges that were sent. */
+type Compare = (photo: PhotoGroup, sent: Sent) => void;
+
+function createCompare(root: TgpuRoot): Compare {
+  const pipeline = root.createComputePipeline({ compute: compareEdges });
+  return (photo, { edges, given }) =>
+    pipeline
+      .with(photo)
+      .with(root.createBindGroup(compareLayout, { edges }))
+      .dispatchWorkgroups(Math.ceil(given.length / CompareGroup));
+}
+
+/** With WebGL, where a shader can't write in a list: they come back first. */
+function createGlCompare(root: TgpuRoot): Compare {
+  const pipeline = root.createRenderPipeline({
+    vertex: common.fullScreenTriangle,
+    fragment: drawDifferences,
+    targets: { format: "rgba32float" },
+  });
+  return (photo, { edges, given }) => {
+    const width = Math.min(given.length, EdgesAcross);
+    const height = Math.ceil(given.length / EdgesAcross);
+    const texture = root
+      .createTexture({ size: [width, height], format: "rgba32float" })
+      .$usage("render");
+    pipeline
+      .with(photo)
+      .with(root.createBindGroup(givenLayout, { edges }))
+      .withColorAttachment({ view: texture })
+      .draw(3);
+    const read = readFloats(root, { texture, width, height });
+    texture.destroy();
+    const changeOf = (i: number) =>
+      d.vec3f(read[i * 4]!, read[i * 4 + 1]!, read[i * 4 + 2]!);
+    edges.write(given.map((edge, i) => ({ ...edge, change: changeOf(i) })));
   };
 }
 
 /** Compares the edges, which only changes with the spots or the photo. */
 function createComparing(root: TgpuRoot) {
-  const compare = root.createComputePipeline({ compute: compareEdges });
+  const compare = glOf(root) ? createGlCompare(root) : createCompare(root);
   const stored = root.createBuffer(PhotoSchema).$usage("uniform");
   const linear = root.createSampler({
     magFilter: "linear",
@@ -541,16 +610,11 @@ function createComparing(root: TgpuRoot) {
     mipmapFilter: "linear",
   });
   const prepare = (wanted: Retouched, lens: Lens) => {
-    const { places, edgeCount, ...sent } = sendSpots(root, wanted);
+    const { places, ...sent } = sendSpots(root, wanted);
     const photoGroup = root.createBindGroup(photoLayout, {
       ...{ spots: places, stored, photo: wanted.view, linear, lens },
     });
-    if (edgeCount > 0) {
-      compare
-        .with(photoGroup)
-        .with(root.createBindGroup(compareLayout, { edges: sent.edges }))
-        .dispatchWorkgroups(Math.ceil(edgeCount / CompareGroup));
-    }
+    if (sent.given.length > 0) compare(photoGroup, sent);
     return { ...sent, photoGroup };
   };
   let last: { of: Retouched; prepared: ReturnType<typeof prepare> } | undefined;

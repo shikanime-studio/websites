@@ -64,8 +64,14 @@ your edits stay as they are.
 
 ## A photo opens, but can't be edited
 
-Your browser has no WebGPU, or it's switched off. Use a
-[browser that supports it](./index.md#supported-browsers).
+Your browser can't use the graphics card. Update it, or use a
+[browser that can](./index.md#supported-browsers).
+
+## One effect is greyed
+
+**Pixel sort** and the effects that people add don't work in every browser. The
+photo is shown and exported without them, and they stay in your edits: they are
+back in a [browser that can draw them](./index.md#supported-browsers).
 
 ## Photos aren't found
 

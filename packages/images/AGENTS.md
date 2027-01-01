@@ -1,7 +1,7 @@
 # Images
 
-Reads, changes and draws photos: JPEG, RAW and TIFF, on WebGPU. Fade draws with
-it.
+Reads, changes and draws photos: JPEG, RAW and TIFF, on WebGPU, or
+on WebGL 2 where there is none. Fade draws with it.
 
 Read the `AGENTS.md` of the root, `packages/AGENTS.md` and the `README.md` here
 first.
@@ -17,5 +17,8 @@ first.
   edits. Never change them.
 - Functions with `"use gpu"` become shaders. Inside, use only what the plugins
   beside it use: `d` and `std` of TypeGPU.
+- Every shader that draws also has to run with WebGL. `glsl.spec.ts` tells when
+  one can't. A plugin with a compute shader says `computes: true`, and is left
+  out there.
 - A field of a struct can't have a name that WGSL reserves, such as `from`.
 - Numbers of a file format are named constants, not options.

@@ -14,10 +14,11 @@ import {
   startProject,
   toAllPhotos,
 } from "../testings/folder";
+import { withoutGpu } from "../testings/without-gpu";
 
 /**
- * What Fade does in every browser, also one that opens no folder and has no
- * WebGPU. This runs in Chromium, Firefox and WebKit, the engine of Safari. Those
+ * What Fade does in every browser, also one that opens no folder and can't draw
+ * with the graphics card. This runs in Chromium, Firefox and WebKit, the engine of Safari. Those
  * with the tag `@phone` also run at the size of a phone.
  */
 
@@ -43,14 +44,7 @@ const test = base.extend<{ context: BrowserContext }>({
         addEventListener("cancel", (e) => e.stopImmediatePropagation(), true),
       );
     }
-    // Without WebGPU, also where there is some.
-    await context.route(/images\.worker/, async (route) => {
-      const response = await route.fetch();
-      await route.fulfill({
-        response,
-        body: `Object.defineProperty(navigator, "gpu", { value: undefined });\n${await response.text()}`,
-      });
-    });
+    await withoutGpu(context);
     await run(context);
     await context.close();
     await rm(folder, { recursive: true, force: true });
@@ -193,7 +187,7 @@ test("what won't work is said by one sign, with what to do", async ({
   await expect(async () => {
     await page.getByRole("button", { name: "Copy report" }).click();
     await expect(page.getByRole("textbox", { name: "The report" })).toHaveValue(
-      /edits: no .*\nfolders: no .*\ncopies: yes\nprojects: yes\n/,
+      /edits: no .*\neffects: no .*\nfolders: no .*\ncopies: yes\nprojects: yes\n/,
       { timeout: 1000 },
     );
   }).toPass();

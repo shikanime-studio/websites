@@ -115,7 +115,7 @@ export const selectedDrawingAtom = make((get): Drawing | null => {
   return getOrElse(get(drawingAtom(item)), () => null);
 });
 
-/** Whether it can't be drawn because this browser has no WebGPU. */
+/** Whether it can't be drawn because this browser has no WebGPU and no WebGL. */
 export const hasNoGpuAtom = make((get): boolean => {
   const item = get(selectedItemAtom);
   if (!item?.mimeType?.startsWith("image/")) return false;

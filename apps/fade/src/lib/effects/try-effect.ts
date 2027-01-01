@@ -32,7 +32,7 @@ export const tryDrawing = Effect.fnUntraced(function* (effect: AddedEffect) {
     Effect.catchTags({
       EffectRefused: ({ message }) =>
         Effect.fail<Trouble>({ kind: "refused", message }),
-      // Photos show without their edits here. The effect is as good as any.
+      // It can't be drawn here, which says nothing of the effect.
       NoGpu: () => Effect.void,
       // The browser stops a GPU that does not answer.
       DrawFailed: () => Effect.fail(slow),

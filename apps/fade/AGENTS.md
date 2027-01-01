@@ -1,7 +1,7 @@
 # Fade
 
-The photo editor. It draws photos with WebGPU in a web worker, and keeps edits
-on the device. It is the largest app: search before you write.
+The photo editor. It draws photos with WebGPU, or else WebGL, in a web worker,
+and keeps edits on the device. It is the largest app: search before you write.
 
 Read the `AGENTS.md` of the root and `apps/AGENTS.md` first.
 
@@ -55,7 +55,8 @@ The whole list is "Files" in
   translates them on the screen.
 - The `id` of a plugin, a slider, a drive or a preset is saved in people's
   edits. Never change one.
-- No WebGL: WebGPU only. What a browser can't do is greyed.
+- Draw with TypeGPU only. WebGPU comes first, and WebGL stands in for it in
+  `packages/images/src/engine/gl`. What a browser can't do is greyed.
 - Wrap the `kvs` atoms of Effect in `keepAlive`.
 - All browser tests take very long. Run the file for your change:
   `pnpm -C apps/fade test:e2e tests/e2e/crop.spec.ts --project=chromium`.

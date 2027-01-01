@@ -137,11 +137,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.edits.broken":
       "Photos open, but their edits can't be shown or exported.",
     "compat.edits.missing":
-      "This browser has no WebGPU, or it is switched off. On Android and on a computer, use Chrome. On an iPhone, iPad or Mac, use Safari 26 or later.",
+      "This browser has no WebGPU and no WebGL, or they are switched off. On Android and on a computer, use Chrome. On an iPhone, iPad or Mac, use Safari 17 or later.",
     "compat.edits.refused":
-      "This browser has WebGPU, but not for this graphics card. Update the browser and the graphics driver, or try another browser.",
+      "This browser can't use this graphics card. Update the browser and the graphics driver, or try another browser.",
     "compat.edits.failed":
-      "WebGPU is there, but did not start. Close other tabs and reload, or try another browser.",
+      "The graphics card did not start. Close other tabs and reload, or try another browser.",
+    "compat.effects.broken": "This effect can't be shown or exported.",
+    "compat.effects.here": "Not shown or exported: {names}.",
+    "compat.effects.lacking":
+      "It needs WebGPU, which this browser does not have here. On Android and on a computer, use Chrome. On an iPhone, iPad or Mac, use Safari 26 or later.",
     "compat.folders.lacking":
       "Only Chrome and Edge on a computer can. Here, use “Choose photos”. Fade then keeps copies in this browser.",
     "compat.copies.broken": "Single photos can't be added.",
@@ -1633,11 +1637,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.edits.broken":
       "Les photos s'ouvrent, mais leurs retouches ne peuvent être ni affichées ni exportées.",
     "compat.edits.missing":
-      "Ce navigateur n'a pas WebGPU, ou il est désactivé. Sur Android et sur ordinateur, utilisez Chrome. Sur iPhone, iPad ou Mac, utilisez Safari 26 ou plus récent.",
+      "Ce navigateur n'a ni WebGPU ni WebGL, ou ils sont désactivés. Sur Android et sur ordinateur, utilisez Chrome. Sur iPhone, iPad ou Mac, utilisez Safari 17 ou plus récent.",
     "compat.edits.refused":
-      "Ce navigateur a WebGPU, mais pas pour cette carte graphique. Mettez à jour le navigateur et le pilote graphique, ou essayez un autre navigateur.",
+      "Ce navigateur ne peut pas utiliser cette carte graphique. Mettez à jour le navigateur et le pilote graphique, ou essayez un autre navigateur.",
     "compat.edits.failed":
-      "WebGPU est là, mais n'a pas démarré. Fermez d'autres onglets et rechargez la page, ou essayez un autre navigateur.",
+      "La carte graphique n'a pas démarré. Fermez d'autres onglets et rechargez la page, ou essayez un autre navigateur.",
+    "compat.effects.broken": "Cet effet ne peut être ni affiché ni exporté.",
+    "compat.effects.here": "Ni affiché ni exporté : {names}.",
+    "compat.effects.lacking":
+      "Il lui faut WebGPU, que ce navigateur n'a pas ici. Sur Android et sur ordinateur, utilisez Chrome. Sur iPhone, iPad ou Mac, utilisez Safari 26 ou plus récent.",
     "compat.folders.lacking":
       "Seuls Chrome et Edge le peuvent, sur un ordinateur. Ici, utilisez « Choisir des photos ». Fade en garde alors des copies dans ce navigateur.",
     "compat.copies.broken":
@@ -3167,11 +3175,15 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.edits.broken":
       "写真は開けますが、編集の表示と書き出しはできません。",
     "compat.edits.missing":
-      "このブラウザーに WebGPU がないか、オフになっています。Android とパソコンでは Chrome を、iPhone、iPad、Mac では Safari 26 以降を使ってください。",
+      "このブラウザーに WebGPU も WebGL もないか、オフになっています。Android とパソコンでは Chrome を、iPhone、iPad、Mac では Safari 17 以降を使ってください。",
     "compat.edits.refused":
-      "WebGPU はありますが、このグラフィックカードでは使えません。ブラウザーとグラフィックドライバーを更新するか、別のブラウザーを試してください。",
+      "このブラウザーは、このグラフィックカードを使えません。ブラウザーとグラフィックドライバーを更新するか、別のブラウザーを試してください。",
     "compat.edits.failed":
-      "WebGPU はありますが、起動しませんでした。ほかのタブを閉じて再読み込みするか、別のブラウザーを試してください。",
+      "グラフィックカードが起動しませんでした。ほかのタブを閉じて再読み込みするか、別のブラウザーを試してください。",
+    "compat.effects.broken": "このエフェクトは表示も書き出しもできません。",
+    "compat.effects.here": "表示と書き出しに含まれません：{names}",
+    "compat.effects.lacking":
+      "WebGPU が必要ですが、このブラウザーにはありません。Android とパソコンでは Chrome を、iPhone、iPad、Mac では Safari 26 以降を使ってください。",
     "compat.folders.lacking":
       "フォルダーを開けるのは、パソコンの Chrome と Edge だけです。ここでは「写真を選択」を使ってください。コピーがこのブラウザーに保存されます。",
     "compat.copies.broken": "写真を個別に追加できません。",

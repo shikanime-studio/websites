@@ -94,9 +94,9 @@ pnpm test:e2e   # Playwright
 pnpm pictures   # takes the pictures of the guide and of the news again
 ```
 
-It needs a browser with WebGPU. Where folders can't be opened, as in Safari and
-Firefox, it keeps copies of the photos you choose.
-Nothing has to be set up, except for signing in.
+It needs a browser with WebGPU or WebGL 2. Where folders can't be opened, as in
+Safari and Firefox, it keeps copies of the photos you choose. Nothing has to be
+set up, except for signing in.
 
 ## Documentation
 

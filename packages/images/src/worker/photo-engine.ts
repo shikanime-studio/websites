@@ -194,7 +194,7 @@ export class PhotoEngine extends Context.Service<
   {
     /** Whether photos can be drawn here. Fails as `open` does. */
     readonly gpu: Effect.Effect<GpuInfo, DrawError | WorkerGone>;
-    /** Decode a photo to draw it. Fails with `NoGpu` without WebGPU. */
+    /** Decode a photo to draw it. Fails with `NoGpu` without one to draw with. */
     readonly open: (
       source: Picked,
     ) => Effect.Effect<OpenPhoto, DrawError | WorkerGone, Scope.Scope>;

@@ -94,7 +94,7 @@ again changes the same step. The arrow in the bar takes it back on all of them.
 It compares whole photos, so it works best on those that show much the same. A
 portrait before a white wall and one in a forest are not to look alike.
 
-It needs WebGPU, as all edits do.
+It works wherever [edits do](./index.md#supported-browsers).
 
 ## Go from one look to another
 

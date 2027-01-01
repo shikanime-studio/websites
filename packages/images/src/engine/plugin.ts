@@ -324,6 +324,11 @@ export interface PassPlugin<P extends Params = Params> extends PluginBase<P> {
   readonly looksAtMask?: true;
   /** Whether it asks for the people. Someone then has to find them. */
   readonly looksAtPeople?: true;
+  /**
+   * Whether it has a compute shader. Where there is no WebGPU, it is left out of
+   * what is drawn.
+   */
+  readonly computes?: true;
   /** Ids of the pictures that it always draws with. Who draws has them. */
   readonly pictures?: readonly string[];
   /** Called once per device, the first time the effect is used. */

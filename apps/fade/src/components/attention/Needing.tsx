@@ -70,6 +70,11 @@ export const Needing = needing({
   edits: function useEdits() {
     return useFeature("edits", "compat.edits.broken");
   },
+  /** Those that compute. A photo that has one is told by `LeftOutEffects`. */
+  effects: function useEffects(): Lack {
+    const lack = useFeature("effects", "compat.effects.broken");
+    return lack && { kind: "toSetUp", ...lack };
+  },
   folders: function useFolders() {
     return useFeature("folders", "add.noFolders");
   },

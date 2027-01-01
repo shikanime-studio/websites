@@ -6,10 +6,12 @@ import { useModuleWords } from "../../i18n/module-words";
 import { AloneContext } from "../../lib/alone-context";
 import { moduleLayerAtom } from "../../lib/edits/edits-atoms";
 import { effectByIdAtom } from "../../lib/effects/picture-effects";
+import { computes } from "../../lib/effects/undrawn-atoms";
 import { toolIcon } from "../../lib/icons";
 import { plugins } from "../../lib/plugins/plugins";
 import { settingActionAtom, settingsAtom } from "../../lib/settings";
 import { workspaceOf } from "../../lib/workspace/workspaces";
+import { Needing } from "../attention/Needing";
 import { Section } from "../controls/CollapsibleSection";
 import { EffectPicture } from "../effects/EffectPicture";
 import { FillControls } from "../fill/FillControls";
@@ -32,13 +34,18 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
   const isAlone = use(AloneContext);
   if (!layer) return null;
 
-  const controls = madeControlOf(plugin) ? (
+  const settings = madeControlOf(plugin) ? (
     <FillControls picture={layer.picture} />
   ) : (
     <div className="flex flex-col gap-2 max-md:portrait:gap-4">
       {own && <EffectPicture effect={own} />}
       <ModuleControls plugin={plugin} {...layer} />
     </div>
+  );
+  const controls = computes(plugin) ? (
+    <Needing of="effects">{settings}</Needing>
+  ) : (
+    settings
   );
   if (isAlone) return controls;
   return (

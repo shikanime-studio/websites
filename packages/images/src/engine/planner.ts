@@ -1,6 +1,7 @@
 import type { AddedEffect } from "./added/added-effect";
 import type { Chosen } from "./chosen-plugins";
 import type { Graph } from "./graph/graph";
+import type { GraphicsKind } from "./graphics-kind";
 import type { Subject } from "./painting";
 import type { Area } from "./part";
 import type { Framing, Size } from "./passes/framing";
@@ -9,6 +10,7 @@ import type { DrawnWith, LoadedPhoto, RenderOptions } from "./render-engine";
 import { toRenderPlugin } from "./added/added-effect";
 import { choosePlugins } from "./chosen-plugins";
 import { fitSize } from "./graph/plan";
+import { canCompute } from "./graphics-kind";
 import { clampArea, growArea, inSteps, reachOf, scaleSize } from "./part";
 import { framingOf } from "./passes/framing";
 import { compareStages } from "./plugin";
@@ -35,14 +37,24 @@ function createAddedPlugins() {
   };
 }
 
-export function createChooser(installed: readonly RenderPlugin[]) {
+const computes = (plugin: RenderPlugin) =>
+  plugin.kind === "pass" && plugin.computes === true;
+
+export function createChooser(
+  installed: readonly RenderPlugin[],
+  graphics: GraphicsKind,
+) {
   const pluginOf = createAddedPlugins();
   const isInstalled = ({ declaration }: AddedEffect) =>
     installed.some(({ id }) => id === declaration.id);
   return (asked: Graph, { added = [], plugins }: DrawnWith): Chosen => {
     const others = added.filter((effect) => !isInstalled(effect));
     const all = [...installed, ...others.map(pluginOf)].sort(compareStages);
-    return choosePlugins(asked, all, plugins);
+    if (canCompute(graphics)) return choosePlugins(asked, all, plugins);
+    const drawing = all.filter((plugin) => !computes(plugin));
+    const ids = drawing.map(({ id }) => id);
+    const wanted = plugins ? ids.filter((id) => plugins.includes(id)) : ids;
+    return choosePlugins(asked, all, wanted);
   };
 }
 

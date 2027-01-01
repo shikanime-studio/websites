@@ -5,6 +5,7 @@ import type { AddedEffect } from "./added/added-effect";
 import type { KeptDrawing } from "./file-drawing";
 import type { Graph } from "./graph/graph";
 import type { DrawnLayer } from "./graph/layers";
+import type { Graphics } from "./graphics";
 import type { RenderPlugin } from "./plugin";
 import type {
   DeliverOptions,
@@ -14,22 +15,16 @@ import type {
   RenderOptions,
 } from "./render-engine";
 import { Effect } from "effect";
-import tgpu from "typegpu";
 import { EffectRefused, NoGpu } from "../errors";
 import { usualPictures } from "../usual";
 import { addedIn } from "./added/added-effect";
 import { tryEffect } from "./added/trial";
 import { createFileDrawing } from "./file-drawing";
 import { createFrameDrawing } from "./frame-drawing";
-import {
-  createChecked,
-  createHeld,
-  drawFailed,
-  drawingOf,
-  withErrors,
-} from "./gpu-work";
+import { createChecked, createHeld, drawFailed, drawingOf } from "./gpu-work";
 import { overlaysOf } from "./graph/graph";
 import { layersOf } from "./graph/layers";
+import { canCompute } from "./graphics-kind";
 import { createStages } from "./painting";
 import { framingOf } from "./passes/framing";
 import { patchesOf } from "./passes/patch";
@@ -37,27 +32,13 @@ import { createChooser, planOf } from "./planner";
 import { checkPlugins } from "./plugin";
 import { createUpload } from "./upload";
 
-/** Waits for all that was asked of the GPU. An effect can be the end of it. */
-function createFinished(device: GPUDevice) {
-  let isLost = false;
-  void device.lost.then(() => {
-    isLost = true;
-  });
-  return async () => {
-    await device.queue.onSubmittedWorkDone();
-    // A GPU that is lost has nothing left to do either.
-    await new Promise((resolve) => setTimeout(resolve));
-    if (isLost) throw new Error("The GPU was lost");
-  };
-}
-
 /** What draws photos, as one engine keeps it on the GPU. */
 function buildEngine(
-  device: GPUDevice,
+  graphics: Graphics,
   installed: readonly RenderPlugin[],
   pictures: PictureLimits,
 ) {
-  const root = tgpu.initFromDevice({ device });
+  const { root, largestSide, finished } = graphics;
   const stages = createStages(root, installed, pictures);
   const { pool, memory } = stages;
   /** Gives back what is only kept to be faster, if there is any. */
@@ -66,19 +47,14 @@ function buildEngine(
     return memory.forget();
   };
   return {
-    ...{ device, makeRoom },
-    largestSide: device.limits.maxTextureDimension2D,
-    choose: createChooser(installed),
-    finished: createFinished(device),
+    ...{ graphics, makeRoom, largestSide, finished },
+    choose: createChooser(installed, graphics.kind),
     // With the photo goes all that was drawn of it.
-    upload: createUpload(root, memory.forget),
+    upload: createUpload(graphics, memory.forget),
     drawFrame: createFrameDrawing(root, stages),
     drawForFile: createFileDrawing(root, stages),
     tryEffect: (effect: AddedEffect) => tryEffect(root, effect),
-    destroy: () => {
-      makeRoom();
-      root.destroy();
-    },
+    destroy: makeRoom,
   };
 }
 
@@ -136,12 +112,13 @@ const layers =
 
 /** Fails with what the GPU has against an effect. */
 const trying =
-  ({ device, tryEffect, finished }: Engine): RenderEngine["tryEffect"] =>
-  (effect) =>
-    Effect.tryPromise({
+  ({ graphics, tryEffect, finished }: Engine): RenderEngine["tryEffect"] =>
+  (effect) => {
+    if (!canCompute(graphics.kind)) return Effect.fail(new NoGpu());
+    return Effect.tryPromise({
       try: async () => {
         const run = () => tryEffect(effect);
-        const { error } = await withErrors(device, "validation", run);
+        const { error } = await graphics.withErrors("validation", run);
         if (!error) await finished();
         return error;
       },
@@ -153,6 +130,7 @@ const trying =
           : Effect.void,
       ),
     );
+  };
 
 /** Drawing for files, held on the GPU while it is read. */
 function delivering(
@@ -182,22 +160,23 @@ function delivering(
 
 /** Runs until the scope closes; everything it holds on the GPU goes with it. */
 export const makeRenderEngine = Effect.fnUntraced(function* (
-  device: GPUDevice,
+  graphics: Graphics,
   plugins: readonly RenderPlugin[],
   pictures: PictureLimits = usualPictures,
 ): Effect.fn.Return<RenderEngine, DrawFailed, Scope.Scope> {
   checkPlugins(plugins);
   const engine = yield* Effect.acquireRelease(
     Effect.try({
-      try: () => buildEngine(device, plugins, pictures),
+      try: () => buildEngine(graphics, plugins, pictures),
       catch: drawFailed,
     }),
     ({ destroy }) => Effect.sync(destroy),
   );
-  const checked = createChecked(device, engine.makeRoom);
+  const checked = createChecked(graphics, engine.makeRoom);
   const held = createHeld(checked);
   const drawFrame = render(engine);
   return {
+    graphics: graphics.kind,
     largestSide: engine.largestSide,
     layers: layers(engine),
     load: (source) => held(() => engine.upload(source)),
@@ -210,36 +189,3 @@ export const makeRenderEngine = Effect.fnUntraced(function* (
     tryEffect: trying(engine),
   };
 });
-
-/** The best GPU this browser offers, until the scope closes. */
-export const requestRenderDevice: Effect.Effect<GPUDevice, NoGpu, Scope.Scope> =
-  Effect.acquireRelease(
-    Effect.gen(function* () {
-      if (typeof navigator === "undefined" || !navigator.gpu) {
-        return yield* new NoGpu();
-      }
-      const adapter = yield* Effect.tryPromise({
-        try: () => navigator.gpu.requestAdapter(),
-        catch: () => new NoGpu({ isRefused: true }),
-      });
-      if (!adapter) return yield* new NoGpu({ isRefused: true });
-      // The defaults are lower than what medium format photos need.
-      const {
-        maxTextureDimension2D,
-        maxBufferSize,
-        maxStorageBufferBindingSize,
-      } = adapter.limits;
-      return yield* Effect.tryPromise({
-        try: () =>
-          adapter.requestDevice({
-            requiredLimits: {
-              maxTextureDimension2D,
-              maxBufferSize,
-              maxStorageBufferBindingSize,
-            },
-          }),
-        catch: () => new NoGpu({ isRefused: true }),
-      });
-    }),
-    (device) => Effect.sync(() => device.destroy()),
-  );

@@ -46,7 +46,7 @@ Look up the names and the words that these pages use.
 | **D1**, **R2**     | Cloudflare's database and file storage                                             |
 | **OpenID Connect** | the standard with which an app asks Accounts or Authelia who someone is            |
 | **Effect**         | the TypeScript library that the apps use for server calls and state                |
-| **WebGPU**         | lets a web page use the graphics card; Fade needs it                               |
+| **WebGPU**         | lets a web page use the graphics card; Fade falls back to WebGL without it         |
 | **RAW**            | what the camera's sensor saw, before it is made into a picture                     |
 
 ## AI and agents

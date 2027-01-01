@@ -254,7 +254,7 @@ const answers: Answers = {
       Effect.mapError(({ _tag }) =>
         cannot(
           _tag === "NoGpu"
-            ? "This browser has no WebGPU, which Fade needs to draw a photo."
+            ? "This browser has no WebGPU and no WebGL. Fade needs one to draw a photo."
             : `${photo} could not be drawn.`,
         ),
       ),

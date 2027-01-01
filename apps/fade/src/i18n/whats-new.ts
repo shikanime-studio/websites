@@ -54,6 +54,31 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Edit photos in more browsers",
+        text: "Edits now also show and export in browsers that could only open photos before, such as Firefox and Safari 17. Pixel sort and the effects that people add still need Chrome, Edge or Safari 26.",
+      },
+      fr: {
+        title: "Retouchez vos photos dans plus de navigateurs",
+        text: "Les retouches s'affichent et s'exportent maintenant aussi dans des navigateurs qui ne faisaient qu'ouvrir les photos, comme Firefox et Safari 17. Le tri de pixels et les effets ajoutés nécessitent encore Chrome, Edge ou Safari 26.",
+      },
+      ja: {
+        title: "より多くのブラウザーで写真を編集",
+        text: "これまで写真を開くだけだった Firefox や Safari 17 などのブラウザーでも、編集の表示と書き出しができます。ピクセルソートと追加したエフェクトには、引き続き Chrome、Edge、Safari 26 のいずれかが必要です。",
+      },
+    },
+    picture: {
+      src: editing,
+      alt: {
+        en: "Fade with a photo open, its steps under it and the tools beside it.",
+        fr: "Fade avec une photo ouverte, ses étapes dessous et les outils à côté.",
+        ja: "写真を開いた Fade。下にステップ、横にツールがあります。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Let Codex or Claude on your computer edit photos",
         text: "Open Ask, run the command that it shows, and press Connect. You sign in once. The assistant can use nothing on your computer but Fade's tools.",
       },

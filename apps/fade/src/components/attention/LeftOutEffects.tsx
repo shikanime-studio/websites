@@ -5,6 +5,7 @@ import { useAttention } from "@shikanime-studio/foundation/attention";
 import { useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { slowEffectsAtom } from "../../lib/effects/slow-effects";
+import { undrawnAtom } from "../../lib/effects/undrawn-atoms";
 import { PeoplePluginId } from "../../lib/people/people";
 import { stoppedHereAtom } from "../../lib/plugins/off-atoms";
 import { leftOutAtom, switchPluginAtom } from "../../lib/plugins/switch-atoms";
@@ -20,6 +21,7 @@ export function LeftOutEffects() {
   );
   useStopped(off.filter(isStopped));
   useUnknown(unknown);
+  useUndrawn(useAtomValue(undrawnAtom));
   return null;
 }
 
@@ -82,6 +84,24 @@ function useStopped(stopped: readonly LeftOut[]) {
           what: t("market.photoStopped", {
             names: namesOf(stopped.map(words.label)),
           }),
+        },
+  );
+}
+
+/** They stay in the edits, and show in a browser that can draw them. */
+function useUndrawn(undrawn: readonly LeftOut[]) {
+  const t = useWords();
+  const words = useModuleWords();
+  const namesOf = useNames();
+  useAttention(
+    undrawn.length === 0
+      ? undefined
+      : {
+          id: "effects-undrawn",
+          what: t("compat.effects.here", {
+            names: namesOf(undrawn.map(words.label)),
+          }),
+          help: t("compat.effects.lacking"),
         },
   );
 }

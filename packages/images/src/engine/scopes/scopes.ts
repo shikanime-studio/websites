@@ -65,7 +65,7 @@ export function hueTowards(x: number, y: number): number {
 const last = ScopeSize - 1;
 
 /** The row or column of a value from 0 to 1. */
-const cellOf = (value: number): number => {
+export const cellOf = (value: number): number => {
   "use gpu";
   return d.u32(std.round(std.saturate(value) * last));
 };
@@ -99,7 +99,8 @@ export const countLevels = tgpu.computeFn({
 /** The row or column of gray on the vectorscope, so that it has one of its own. */
 export const GrayCell = ScopeSize / 2 - 1;
 
-const chromaCellOf = (side: number): number => {
+/** The row or column of a side of `chromaOf` on the vectorscope. */
+export const chromaCellOf = (side: number): number => {
   "use gpu";
   return d.u32(std.clamp(std.round(side * 2 * GrayCell) + GrayCell, 0, last));
 };
@@ -132,7 +133,7 @@ export const countColors = tgpu.computeFn({
  * sight, and one that occurs at all is never black.
  */
 export function brightnessOf(
-  counts: readonly number[],
+  counts: readonly number[] | Uint32Array,
   pixels: number,
   full: number,
 ): Uint8Array {
@@ -143,8 +144,8 @@ export function brightnessOf(
 }
 
 /** Shares at which a cell is full: of a column, and of the whole frame. */
-const FullOfColumn = 24;
-const FullOfFrame = 1500;
+export const FullOfColumn = 24;
+export const FullOfFrame = 1500;
 
 /** Counts are read once the GPU is done, and then let go. */
 const newCounts = (root: TgpuRoot, length: number) =>

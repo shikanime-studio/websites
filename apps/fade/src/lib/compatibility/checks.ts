@@ -1,7 +1,7 @@
 import type { MessageKey } from "../../i18n/messages";
 import type { Feature } from "./features";
 import { BuiltInModel } from "@shikanime-studio/harness";
-import { NoGpu } from "@shikanime-studio/images";
+import { canCompute, NoGpu } from "@shikanime-studio/images";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { contentsOf, layerBrowser, Vfs } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
@@ -51,6 +51,16 @@ const checkEdits = Effect.gen(function* () {
       ),
     ),
   ),
+);
+
+/** Effects that compute are not drawn with WebGL, which the rest is. */
+const checkEffects = Effect.gen(function* () {
+  const engine = yield* PhotoEngine;
+  const { graphics } = yield* engine.gpu;
+  return canCompute(graphics);
+}).pipe(
+  Effect.orElseSucceed(() => false),
+  Effect.map((canDraw) => (canDraw ? works : lacks("compat.effects.lacking"))),
 );
 
 /** Writes a file where copies of photos go, and takes it away. */
@@ -105,6 +115,7 @@ export const checks: Readonly<
   Record<Feature, Effect.Effect<Finding, never, PhotoEngine>>
 > = {
   edits: checkEdits,
+  effects: checkEffects,
   folders: whether(canOpenFolders, "compat.folders.lacking"),
   copies: checkCopies,
   projects: checkProjects,

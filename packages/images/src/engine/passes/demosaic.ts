@@ -1,4 +1,4 @@
-import type { TgpuRoot, TgpuTextureView } from "typegpu";
+import type { RenderFlag, StorageFlag, TgpuRoot, TgpuTexture } from "typegpu";
 import type { SensorImage } from "../../codec/sensor/sensor";
 import tgpu, { d, std } from "typegpu";
 import { Cfa } from "../../codec/sensor/sensor";
@@ -211,7 +211,7 @@ const Uniforms = d.struct({
   crop: d.vec2u,
 });
 
-const sensorLayout = tgpu.bindGroupLayout({
+export const sensorLayout = tgpu.bindGroupLayout({
   uniforms: { uniform: Uniforms },
   pattern: { storage: d.arrayOf(d.u32, 36) },
   sensor: { texture: d.texture2d(d.u32) },
@@ -219,13 +219,17 @@ const sensorLayout = tgpu.bindGroupLayout({
 const greenLayout = tgpu.bindGroupLayout({
   green: { storageTexture: d.textureStorage2d("r32float", "write-only") },
 });
-const colorLayout = tgpu.bindGroupLayout({
+export const colorLayout = tgpu.bindGroupLayout({
   green: { texture: d.texture2d(d.f32), sampleType: "unfilterable-float" },
+});
+const cameraLayout = tgpu.bindGroupLayout({
   camera: { storageTexture: d.textureStorage2d(WorkingFormat, "write-only") },
 });
 
-const finishLayout = tgpu.bindGroupLayout({
+export const finishLayout = tgpu.bindGroupLayout({
   camera: { texture: d.texture2d(d.f32) },
+});
+const imageLayout = tgpu.bindGroupLayout({
   image: { storageTexture: d.textureStorage2d(WorkingFormat, "write-only") },
 });
 
@@ -249,8 +253,10 @@ const sensorReader: SensorReader = {
   },
 };
 
-const { green } = createDemosaicKernels(sensorReader);
-const chroma = createChromaKernel(sensorReader, (x, y) => {
+/** Green at a pixel of the sensor. */
+export const { green: greenAt } = createDemosaicKernels(sensorReader);
+/** All colors at a pixel of the sensor, once green is known. */
+export const chromaAt = createChromaKernel(sensorReader, (x, y) => {
   "use gpu";
   return std.textureLoad(colorLayout.$.green, d.vec2i(x, y), 0).x;
 });
@@ -264,7 +270,7 @@ export const greenPass = tgpu.computeFn({
   "use gpu";
   const size = std.textureDimensions(sensorLayout.$.sensor);
   if (id.x < size.x && id.y < size.y) {
-    const value = green(d.i32(id.x), d.i32(id.y));
+    const value = greenAt(d.i32(id.x), d.i32(id.y));
     std.textureStore(greenLayout.$.green, id.xy, d.vec4f(value, 0, 0, 1));
   }
 });
@@ -274,11 +280,11 @@ export const colorPass = tgpu.computeFn({
   in: { id: d.builtin.globalInvocationId },
 })(({ id }) => {
   "use gpu";
-  const size = std.textureDimensions(colorLayout.$.camera);
+  const size = std.textureDimensions(cameraLayout.$.camera);
   if (id.x < size.x && id.y < size.y) {
     const at = d.vec2i(id.xy.add(sensorLayout.$.uniforms.crop));
-    const color = d.vec4f(chroma(at.x, at.y), 1);
-    std.textureStore(colorLayout.$.camera, id.xy, color);
+    const color = d.vec4f(chromaAt(at.x, at.y), 1);
+    std.textureStore(cameraLayout.$.camera, id.xy, color);
   }
 });
 
@@ -289,23 +295,29 @@ const speckle = createSpeckleKernel((x, y) => {
   return std.textureLoad(finishLayout.$.camera, at, 0).xyz;
 });
 
+/** A pixel of the photo, in the colors that are edited. */
+export const finishedAt = (x: number, y: number): d.v4f => {
+  "use gpu";
+  const uniforms = sensorLayout.$.uniforms;
+  // A channel that is full stays full: past 1 the others would tint it.
+  const camera = std.saturate(speckle(x, y));
+  const linear = d.vec3f(
+    std.dot(uniforms.toRed, camera),
+    std.dot(uniforms.toGreen, camera),
+    std.dot(uniforms.toBlue, camera),
+  );
+  return d.vec4f(encodeSrgb(linear), 1);
+};
+
 export const finishPass = tgpu.computeFn({
   workgroupSize: [Group, Group],
   in: { id: d.builtin.globalInvocationId },
 })(({ id }) => {
   "use gpu";
-  const size = std.textureDimensions(finishLayout.$.image);
+  const size = std.textureDimensions(imageLayout.$.image);
   if (id.x < size.x && id.y < size.y) {
-    const uniforms = sensorLayout.$.uniforms;
-    // A channel that is full stays full: past 1 the others would tint it.
-    const camera = std.saturate(speckle(d.i32(id.x), d.i32(id.y)));
-    const linear = d.vec3f(
-      std.dot(uniforms.toRed, camera),
-      std.dot(uniforms.toGreen, camera),
-      std.dot(uniforms.toBlue, camera),
-    );
-    const encoded = d.vec4f(encodeSrgb(linear), 1);
-    std.textureStore(finishLayout.$.image, id.xy, encoded);
+    const color = finishedAt(d.i32(id.x), d.i32(id.y));
+    std.textureStore(imageLayout.$.image, id.xy, color);
   }
 });
 
@@ -328,7 +340,7 @@ function uniformsOf(sensor: SensorImage): d.Infer<typeof Uniforms> {
 }
 
 /** A sensor image on the GPU, for as long as it is drawn. */
-function sendSensor(root: TgpuRoot, sensor: SensorImage) {
+export function sendSensor(root: TgpuRoot, sensor: SensorImage) {
   const raw = root
     .createTexture({
       size: [sensor.width, sensor.height],
@@ -381,10 +393,15 @@ export function createDemosaicStage(root: TgpuRoot) {
   /** Draw the photo into `output`, which has the size of its crop. */
   return (
     sensor: SensorImage,
-    output: TgpuTextureView<
-      d.WgslStorageTexture2d<typeof WorkingFormat, "write-only">
-    >,
+    output: TgpuTexture<{
+      size: readonly [number, number];
+      format: typeof WorkingFormat;
+    }> &
+      RenderFlag &
+      StorageFlag,
   ) => {
+    const finest = d.textureStorage2d(WorkingFormat, "write-only");
+    const image = output.createView(finest, { mipLevelCount: 1 });
     const sent = sendSensor(root, sensor);
     const { greens, camera, destroy } = createSteps(root, sensor);
     greenPipeline
@@ -393,11 +410,13 @@ export function createDemosaicStage(root: TgpuRoot) {
       .dispatchWorkgroups(...groupsOf(sensor));
     colorPipeline
       .with(sent.group)
-      .with(root.createBindGroup(colorLayout, { green: greens, camera }))
+      .with(root.createBindGroup(colorLayout, { green: greens }))
+      .with(root.createBindGroup(cameraLayout, { camera }))
       .dispatchWorkgroups(...groupsOf(sensor.crop));
     finishPipeline
       .with(sent.group)
-      .with(root.createBindGroup(finishLayout, { camera, image: output }))
+      .with(root.createBindGroup(finishLayout, { camera }))
+      .with(root.createBindGroup(imageLayout, { image }))
       .dispatchWorkgroups(...groupsOf(sensor.crop));
     sent.destroy();
     destroy();

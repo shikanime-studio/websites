@@ -60,7 +60,7 @@ function fakeWorker(
       return answer;
     });
   const handlers = ImageRpcs.toLayer({
-    gpu: () => Effect.succeed({ largestSide: 8192 }),
+    gpu: () => Effect.succeed({ graphics: "webgpu", largestSide: 8192 }),
     load: () => Effect.succeed({ photo: "7", width: 30, height: 20 }),
     render: ({ options }) =>
       note("render", options.longEdge, frameOf(options.longEdge)).pipe(

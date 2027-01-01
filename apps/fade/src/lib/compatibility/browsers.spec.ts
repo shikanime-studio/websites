@@ -30,7 +30,8 @@ type Support =
 
 /** What Fade calls for each feature. All of it has to be there. */
 const Calls: Readonly<Record<Feature, readonly string[]>> = {
-  edits: ["GPU.requestAdapter", "OffscreenCanvas.getContext.webgpu_context"],
+  edits: ["OffscreenCanvas.getContext.webgl2_context"],
+  effects: ["GPU.requestAdapter", "OffscreenCanvas.getContext.webgpu_context"],
   folders: ["Window.showDirectoryPicker"],
   copies: [
     "StorageManager.getDirectory",
@@ -109,6 +110,7 @@ function worstOf(all: readonly Support[]): Support {
 /** What each is called in the docs. */
 const Names: Readonly<Record<Feature, string>> = {
   edits: "See and export edits",
+  effects: "Effects that compute",
   folders: "Open a folder",
   copies: "Add single photos",
   projects: "Keep projects and edits",

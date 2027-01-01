@@ -1,7 +1,10 @@
 import type { TgpuRoot } from "typegpu";
+import type { Graphics } from "./graphics";
 import type { PhotoSource } from "./photo-source";
 import type { LoadedPhoto, PhotoView } from "./render-engine";
 import { d } from "typegpu";
+import { createGlDemosaicStage } from "./gl/demosaic";
+import { glOf } from "./gl/root";
 import { fitSize } from "./graph/plan";
 import { lazily } from "./lazily";
 import { createDemosaicStage } from "./passes/demosaic";
@@ -21,10 +24,12 @@ const mipLevels = (size: readonly [number, number]) =>
   Math.floor(Math.log2(Math.max(...size))) + 1;
 
 /** Larger than the device can hold, it is scaled on the way in. */
-function uploadBitmap(root: TgpuRoot, { bitmap }: SourceOf<"bitmap">) {
+function uploadBitmap(
+  { root, largestSide }: Graphics,
+  { bitmap }: SourceOf<"bitmap">,
+) {
   const { width, height } = bitmap;
-  const most = root.device.limits.maxTextureDimension2D;
-  const fitted = fitSize(width, height, most);
+  const fitted = fitSize(width, height, largestSide);
   const size = [fitted.width, fitted.height] as const;
   const texture = root
     .createTexture({
@@ -39,7 +44,7 @@ function uploadBitmap(root: TgpuRoot, { bitmap }: SourceOf<"bitmap">) {
   return { texture, view, width, height, quarterTurns: 0 };
 }
 
-type Demosaic = ReturnType<typeof createDemosaicStage>;
+type Demosaic = ReturnType<typeof createGlDemosaicStage>;
 
 function uploadSensor(
   root: TgpuRoot,
@@ -54,8 +59,7 @@ function uploadSensor(
       mipLevelCount: mipLevels(size),
     })
     .$usage("sampled", "render", "storage");
-  const finest = d.textureStorage2d(WorkingFormat, "write-only");
-  demosaic(sensor, texture.createView(finest, { mipLevelCount: 1 }));
+  demosaic(sensor, texture);
   texture.generateMipmaps();
   const view = texture.createView(d.texture2d(d.f32));
   const isSideways = quarterTurns % 2 === 1;
@@ -67,14 +71,17 @@ function uploadSensor(
 
 /** Puts photos on the GPU. `onGone` is told of each that is destroyed. */
 export function createUpload(
-  root: TgpuRoot,
+  graphics: Graphics,
   onGone: (view: PhotoView) => void,
 ) {
-  const demosaic = lazily(() => createDemosaicStage(root));
+  const { root } = graphics;
+  const demosaic = lazily<Demosaic>(() =>
+    glOf(root) ? createGlDemosaicStage(root) : createDemosaicStage(root),
+  );
   return (source: PhotoSource): HeldPhoto => {
     const { texture, ...photo } =
       source.kind === "bitmap"
-        ? uploadBitmap(root, source)
+        ? uploadBitmap(graphics, source)
         : uploadSensor(root, demosaic(), source);
     return {
       ...{ ...photo, shortfall: source.shortfall },

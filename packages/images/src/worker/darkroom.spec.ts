@@ -82,6 +82,7 @@ function fakeGpu() {
         }),
     );
     const engine: RenderEngine = {
+      graphics: "webgpu",
       largestSide: 8192,
       tryEffect: () => Effect.void,
       load: ({ kind }) =>
@@ -369,7 +370,10 @@ describe("darkroom", () => {
         const gpu = fakeGpu();
         await Effect.gen(function* () {
           const darkroom = yield* Darkroom;
-          expect(yield* darkroom.gpu).toEqual({ largestSide: 8192 });
+          expect(yield* darkroom.gpu).toEqual({
+            graphics: "webgpu",
+            largestSide: 8192,
+          });
           for (let i = 0; i < photos; i++) yield* darkroom.load(source);
           expect(gpu.started).toHaveLength(1);
         }).pipe(Effect.provide(gpu.layer), Effect.runPromise);

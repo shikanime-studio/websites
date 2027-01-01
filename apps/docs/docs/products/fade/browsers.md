@@ -14,7 +14,8 @@ computers.
 
 | Feature                     | Chrome, Edge | Chrome on Android | Firefox  | Firefox on Android | Safari on Mac | iPhone, iPad |
 | --------------------------- | ------------ | ----------------- | -------- | ------------------ | ------------- | ------------ |
-| See and export edits        | 113          | 121               | some 141 | no                 | 26            | 26           |
+| See and export edits        | 79           | 69                | 105      | 105                | 17            | 17           |
+| Effects that compute        | 113          | 121               | some 141 | no                 | 26            | 26           |
 | Open a folder               | 86           | 132               | no       | no                 | no            | no           |
 | Add single photos           | 86           | 109               | 111      | 111                | 26            | 26           |
 | Keep projects and edits     | 79           | 48                | 44       | 48                 | 10.1          | 10.3         |
@@ -30,7 +31,8 @@ learned something.
 
 | Feature                     | What Fade calls                           | Without it                                  |
 | --------------------------- | ----------------------------------------- | ------------------------------------------- |
-| See and export edits        | WebGPU, in a worker                       | photos open, but without their edits        |
+| See and export edits        | WebGPU in a worker, or else WebGL 2       | photos open, but without their edits        |
+| Effects that compute        | WebGPU, in a worker                       | Pixel sort and added effects are left out   |
 | Open a folder               | `showDirectoryPicker`                     | people choose photos, and Fade keeps copies |
 | Add single photos           | the private file system of the site       | only folders can be opened                  |
 | Keep projects and edits     | IndexedDB                                 | nothing is there on the next visit          |
@@ -40,6 +42,10 @@ learned something.
 
 - A private window of Firefox refuses the private file system. Fade then keeps
   the photos in IndexedDB, until the window is closed.
+- Fade draws with WebGPU where it can. Without it,
+  [WebGL draws the same](./develop.md#drawing-without-webgpu), except for the
+  effects that compute. WebGL also needs `EXT_color_buffer_float`, which nearly
+  every graphics card has.
 - In Firefox, WebGPU is only there on Windows and on Macs with Apple silicon.
 - Any browser can have WebGPU and refuse a graphics card that it doesn't know.
 - The model of the browser is not in Edge. Chrome has it only on computers with

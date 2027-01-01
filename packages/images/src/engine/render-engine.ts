@@ -2,13 +2,19 @@ import type { Effect, Scope } from "effect";
 import type { TgpuTextureView } from "typegpu";
 import type * as d from "typegpu/data";
 import type { LensProfile } from "../codec/sensor/lens-profile";
-import type { DrawFailed, EffectRefused, OutOfGpuMemory } from "../errors";
+import type {
+  DrawFailed,
+  EffectRefused,
+  NoGpu,
+  OutOfGpuMemory,
+} from "../errors";
 import type { Drawing } from "../output/drawing";
 import type { DrawWatermark } from "../output/watermark-drawing";
 import type { AddedEffect } from "./added/added-effect";
 import type { Graph } from "./graph/graph";
 import type { DrawnLayer } from "./graph/layers";
 import type { FoundPeople } from "./graph/people";
+import type { GraphicsKind } from "./graphics-kind";
 import type { Area, View } from "./part";
 import type { Size } from "./passes/framing";
 import type { PhotoSource, Shortfall } from "./photo-source";
@@ -24,6 +30,8 @@ import type { ScopeKind, Scopes } from "./scopes/scopes";
  *           -> bitmap
  */
 export interface RenderEngine {
+  /** What it draws with. */
+  readonly graphics: GraphicsKind;
   /** Pixels a sensor may have along its longest side. */
   readonly largestSide: number;
   /** Put a photo on the GPU, until the scope closes. */
@@ -59,11 +67,12 @@ export interface RenderEngine {
   ) => Effect.Effect<LayerDrawing, DrawFailed | OutOfGpuMemory, Scope.Scope>;
   /**
    * Draw a small picture with an effect, at both ends of its sliders. It takes
-   * for ever when the effect does: the caller decides how long to wait.
+   * for ever when the effect does: the caller decides how long to wait. Effects
+   * are written for WebGPU, and draw with nothing else.
    */
   tryEffect: (
     effect: AddedEffect,
-  ) => Effect.Effect<void, DrawFailed | EffectRefused>;
+  ) => Effect.Effect<void, DrawFailed | EffectRefused | NoGpu>;
 }
 
 export interface LoadedPhoto {

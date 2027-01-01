@@ -8,6 +8,7 @@ import type {
   RenderOptions,
   Shortfall,
 } from "../engine";
+import type { GraphicsKind } from "../engine/graphics-kind";
 import type {
   DrawFailed,
   EffectRefused,
@@ -32,6 +33,8 @@ export interface LoadedInfo {
 }
 
 export interface GpuInfo {
+  /** Some effects draw with WebGPU only. */
+  readonly graphics: GraphicsKind;
   /** The most pixels along a side of a photo. A larger one is made smaller. */
   readonly largestSide: number;
 }
@@ -115,8 +118,8 @@ export class Darkroom extends Context.Service<
       };
 
       return Darkroom.of({
-        gpu: Effect.map(bench, ({ engine: { largestSide } }) => ({
-          largestSide,
+        gpu: Effect.map(bench, ({ engine: { graphics, largestSide } }) => ({
+          ...{ graphics, largestSide },
         })),
         unload: (photo) => Effect.suspend(() => unload(photo)),
         load: Effect.fnUntraced(function* (source) {

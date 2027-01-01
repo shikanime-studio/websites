@@ -427,6 +427,7 @@ export function toRenderPlugin(effect: AddedEffect): PassPlugin {
     params: sliders,
     kind: "pass",
     pictures: picturesOf(effect),
+    computes: true,
     // Without it, all of the photo.
     ...(isKnown !== undefined && {
       reach: ({ params, photo }) => {

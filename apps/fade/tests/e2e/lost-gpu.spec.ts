@@ -6,15 +6,29 @@ import { colorsAt, fixture, openFolder, press } from "../testings/folder";
 
 const name = "_DSC0385.JPG";
 
-/** The worker lets go of its device when the page says so. */
+/**
+ * The worker lets go of its graphics card when the page says so, whether it
+ * draws with WebGPU or with WebGL.
+ */
 const fragile = `{
-  const request = GPUAdapter.prototype.requestDevice;
   const lose = new BroadcastChannel("lose-the-gpu");
-  GPUAdapter.prototype.requestDevice = async function (...options) {
-    const device = await request.apply(this, options);
-    lose.addEventListener("message", () => device.destroy());
-    void device.lost.then(() => lose.postMessage("lost"));
-    return device;
+  const request = globalThis.GPUAdapter?.prototype.requestDevice;
+  if (request) {
+    GPUAdapter.prototype.requestDevice = async function (...options) {
+      const device = await request.apply(this, options);
+      lose.addEventListener("message", () => device.destroy());
+      void device.lost.then(() => lose.postMessage("lost"));
+      return device;
+    };
+  }
+  const getContext = OffscreenCanvas.prototype.getContext;
+  OffscreenCanvas.prototype.getContext = function (kind, ...options) {
+    const context = getContext.call(this, kind, ...options);
+    if (kind !== "webgl2" || !context) return context;
+    const loss = context.getExtension("WEBGL_lose_context");
+    lose.addEventListener("message", () => loss.loseContext());
+    this.addEventListener("webglcontextlost", () => lose.postMessage("lost"));
+    return context;
   };
 }\n`;
 

@@ -29,6 +29,7 @@
     "@effect/platform-browser": "catalog:runtime",
     "@shikanime-studio/encoders": "workspace:*",
     "@shikanime-studio/std": "workspace:*",
+    "@typegpu/gl": "catalog:runtime",
     "effect": "catalog:runtime",
     "typegpu": "catalog:runtime"
   },

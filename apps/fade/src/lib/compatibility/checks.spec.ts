@@ -1,3 +1,4 @@
+import type { GraphicsKind } from "@shikanime-studio/images";
 import type { Feature } from "./features";
 import { DrawFailed, NoGpu, OutOfGpuMemory } from "@shikanime-studio/images";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
@@ -9,6 +10,9 @@ import { checks } from "./checks";
 afterEach(() => void vi.unstubAllGlobals());
 
 const unasked = () => Effect.die("not asked");
+
+const anyKind = fc.constantFrom<GraphicsKind>("webgpu", "webgl");
+const anySide = fc.integer({ min: 1 });
 
 const find = (
   feature: Feature,
@@ -27,11 +31,15 @@ const find = (
 describe("edits", () => {
   it("work where the engine starts, with the size that it says", async () => {
     await fc.assert(
-      fc.property(fc.integer({ min: 1 }), async (largestSide) => {
-        expect(await find("edits", Effect.succeed({ largestSide }))).toEqual({
+      fc.asyncProperty(anyKind, anySide, async (graphics, largestSide) => {
+        const gpu = Effect.succeed({ graphics, largestSide });
+        expect(await find("edits", gpu)).toEqual({
           isWorking: true,
           largestSide,
         });
+        expect((await find("effects", gpu)).isWorking).toBe(
+          graphics === "webgpu",
+        );
       }),
     );
   });
@@ -48,6 +56,7 @@ describe("edits", () => {
         isWorking: false,
         advice,
       });
+      expect((await find("effects", Effect.fail(error))).isWorking).toBe(false);
     }
   });
 });

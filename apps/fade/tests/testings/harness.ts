@@ -21,7 +21,7 @@ const pixelsOf = (bitmap: ImageBitmap) => {
   return { width, height, data: [...data] };
 };
 
-/** The pixels of a photo through each graph, or `null` without WebGPU. */
+/** The pixels of a photo through each graph, or `null` without a GPU. */
 export const draw = (
   file: File,
   mimeType: string,

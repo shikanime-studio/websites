@@ -44,7 +44,8 @@ const decode = (
   shortfall?: Shortfall,
 ): Effect.Effect<PhotoSource, UnreadablePhoto> =>
   Effect.tryPromise({
-    try: () => createImageBitmap(file),
+    // What can be seen through keeps its colors: WebGL takes them as they are.
+    try: () => createImageBitmap(file, { premultiplyAlpha: "none" }),
     catch: (cause) => new UnreadablePhoto({ message: messageOf(cause) }),
   }).pipe(Effect.map((bitmap) => ({ kind: "bitmap", bitmap, shortfall })));
 

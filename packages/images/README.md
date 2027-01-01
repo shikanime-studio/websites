@@ -65,6 +65,13 @@ Shaders are TypeScript functions marked `'use gpu'`, compiled to WGSL by
 any other function, and unit tests call them directly. Bundlers and Vitest need
 `unplugin-typegpu`, for workers too (`worker.plugins` in Vite).
 
+`requestGraphics` gets a GPU for `makeRenderEngine`: WebGPU, or WebGL 2 where a
+browser has none. `src/engine/gl` is a root of TypeGPU for the second, with
+shaders written by `@typegpu/gl`. Lists travel in textures with their bytes as
+they are, and textures have their rows where WebGPU has them, so a stage doesn't
+know which one it draws with. What computes is drawn in another way there
+(demosaic, scopes, healing) or left out (plugins with `computes: true`).
+
 An overlay names the modules it uses, with their settings, and where it shows:
 
 ```ts

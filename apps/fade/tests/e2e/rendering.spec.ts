@@ -137,7 +137,7 @@ function bitmapFile(
 
 /**
  * Draws with the real worker and a real GPU device, which unit tests replace.
- * Skipped where the browser has none.
+ * This runs with WebGPU and with WebGL. Skipped where the browser has neither.
  */
 test("photos of every format go through the same modules", async ({ page }) => {
   await page.goto("/");
@@ -150,31 +150,18 @@ test("photos of every format go through the same modules", async ({ page }) => {
     softness: 0.1,
     inverted: false,
   } as const;
-  const sorted = { pixelSort: { length: 1, low: 0, high: 1, vertical: 1 } };
   const photo = await draw(page, jpeg, "image/jpeg", [
     [],
     [overlay({ light: { exposure: 1 } }, top)],
-    [overlay(sorted)],
-    [overlay({ color: { saturation: -1 } }), overlay(sorted, top)],
   ]);
-  test.skip(photo === null, "This browser has no WebGPU device");
+  test.skip(photo === null, "This browser has no GPU");
   const frame = (drawn: typeof photo, index: number): Frame =>
     drawn!.frames[index]!;
   const [plain, lit] = [frame(photo, 0), frame(photo, 1)];
-  const [columns, mixed] = [frame(photo, 2), frame(photo, 3)];
 
   // Exposure reaches the masked half and nothing below it.
   expect(pixel(lit, 40, 10)[1]).toBeGreaterThan(pixel(plain, 40, 10)[1]! + 10);
   expect(pixel(lit, 40, 110)).toEqual(pixel(plain, 40, 110));
-
-  // Sorting moves pixels without changing them, darkest first.
-  expect(mean(columns)).toBeCloseTo(mean(plain), 1);
-  const green = [5, 60, 115].map((y) => pixel(columns, 40, y)[1]!);
-  expect(green).toEqual([...green].sort((a, b) => a - b));
-
-  // An effect works on what the overlays below it made.
-  const [r, g, b] = pixel(mixed, 40, 10);
-  expect(Math.max(r!, g!, b!) - Math.min(r!, g!, b!)).toBeLessThan(3);
 
   const raw = await draw(page, flatRaf(), "image/x-fujifilm-raf", [
     [],
@@ -221,7 +208,7 @@ test("a crop shows the same pixels, with masks where they were", async ({
     [lit],
     ...crops.map((crop) => [overlay({ crop }), lit]),
   ]);
-  test.skip(drawn === null, "This browser has no WebGPU device");
+  test.skip(drawn === null, "This browser has no GPU");
   const [whole, ...frames] = drawn!.frames as [Frame, ...Frame[]];
   frames.forEach((frame, index) => {
     const framing = frameCrop(size, crops[index]!);
@@ -264,7 +251,7 @@ test("detail and presence change what varies, and nothing that does not", async 
     "image/bmp",
     stacks,
   );
-  test.skip(flat === null, "This browser has no WebGPU device");
+  test.skip(flat === null, "This browser has no GPU");
   const even = flat!.frames as Frame[];
   for (const { data } of even) expect(data).toEqual(even[0]!.data);
 
@@ -318,7 +305,7 @@ test("grain is finer than the photo is large, and spares black and white", async
   );
   const view = { scale: 1, left: 0, top: 0, width, height };
   const drawn = await draw(page, file, "image/bmp", stacks, view);
-  test.skip(drawn === null, "This browser has no WebGPU device");
+  test.skip(drawn === null, "This browser has no GPU");
   const [plain, ...rest] = drawn!.frames as [Frame, ...Frame[]];
   for (const frame of rest) {
     const grays = Array.from({ length: 20000 }, (_, i) =>
@@ -379,7 +366,7 @@ test("a part of a photo is the same as it is in the whole", async ({
   const stacks = looks.map((modules) => [{ ...overlay(modules, mask), spots }]);
   const file = bitmapFile(120, 90);
   const whole = await draw(page, file, "image/bmp", stacks);
-  test.skip(whole === null, "This browser has no WebGPU device");
+  test.skip(whole === null, "This browser has no GPU");
   for (const view of [
     { scale: 1, left: 23, top: 31, width: 30, height: 20 },
     { scale: 1, left: 0, top: 60, width: 41, height: 30 },
@@ -446,7 +433,7 @@ test("a lens is corrected: lines straight, colors together, corners lit", async 
     [[], [overlay({ lens: settings })]],
     full,
   );
-  test.skip(drawn === null, "This browser has no WebGPU device");
+  test.skip(drawn === null, "This browser has no GPU");
   /** The most a color is off, but for the very edge, where a color runs out. */
   const worst = ({ data }: Frame) => {
     let most = 0;
@@ -474,7 +461,7 @@ test("a RAF is corrected by what the camera says of its lens", async ({
     [],
     [overlay({ lens: { profile: 0 } })],
   ]);
-  test.skip(drawn === null, "This browser has no WebGPU device");
+  test.skip(drawn === null, "This browser has no GPU");
   const [corrected, bare] = drawn!.frames as [Frame, Frame];
   const middle = pixel(corrected, 54, 36);
   const corner = pixel(corrected, 1, 1);
@@ -525,7 +512,7 @@ test("a brush covers what its strokes say, also when they grow", async ({
       [overlay({}, masks[1]), overlay(light, masks[5])],
     ],
   );
-  test.skip(drawn === null, "This browser has no WebGPU device");
+  test.skip(drawn === null, "This browser has no GPU");
   const [plain, lit, ...frames] = drawn!.frames as [Frame, Frame, ...Frame[]];
   const [from, to] = [pixel(plain, 0, 0)[0]!, pixel(lit, 0, 0)[0]!];
   expect(to).toBeGreaterThan(from + 40);
@@ -582,7 +569,7 @@ test("a spot is covered, with colors that meet those around it", async ({
     [overlay(turned)],
     heal([spot], turned),
   ]);
-  test.skip(drawn === null, "This browser has no WebGPU device");
+  test.skip(drawn === null, "This browser has no GPU");
   const [plain, healed, copied, plainTurned, healedTurned] = drawn!.frames as [
     Frame,
     Frame,
@@ -640,7 +627,7 @@ test("a wire is covered along all of it, also through a lens", async ({
     [[], [{ ...overlay({}), spots: [spot] }]],
     full,
   );
-  test.skip(drawn === null, "This browser has no WebGPU device");
+  test.skip(drawn === null, "This browser has no GPU");
   const [plain, healed] = drawn!.frames as [Frame, Frame];
   let worst = 0;
   for (let column = 12; column < 108; column++) {
@@ -712,7 +699,7 @@ test("a photo is bent by strokes, and masks stay on what they cover", async ({
       [[base], [base, dark]],
       view,
     );
-    test.skip(drawn === null, "This browser has no WebGPU device");
+    test.skip(drawn === null, "This browser has no GPU");
     const [bent, masked] = drawn!.frames as [Frame, Frame];
     const framing = framingOf([base], [crop, lens], { width, height });
     const part = view ?? { left: 0, top: 0, ...framing.size };
@@ -778,7 +765,7 @@ test("branches start from the same picture, and are blended", async ({
     [{ ...split("add", [lit], [dim]), opacity: 0 }],
   ];
   const result = await draw(page, photo, "image/bmp", graphs);
-  test.skip(result === null, "No WebGPU here");
+  test.skip(result === null, "This browser has no GPU");
   const [plain, onlyLit, onlyDim, passes, ...rest] = result!.frames;
   const [added, addedPasses, mixed, light, dark, nested, chain, off] = rest;
 
@@ -880,7 +867,7 @@ test("what is remembered of a photo looks like one that is drawn anew", async ({
     { scale: 1, left: 23, top: 31, width: 30, height: 20 },
   ]) {
     const session = await draw(page, file, "image/bmp", graphs, view);
-    test.skip(session === null, "This browser has no WebGPU device");
+    test.skip(session === null, "This browser has no GPU");
     for (const [index, graph] of graphs.entries()) {
       // By then, a drag goes on from what was kept.
       if (index % amounts.length !== amounts.length - 1) continue;

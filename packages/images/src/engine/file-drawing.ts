@@ -5,6 +5,8 @@ import type { Stages, Subject } from "./painting";
 import type { LaidWatermark, Look, Reader } from "./passes/deliver";
 import type { Size } from "./passes/framing";
 import type { WorkingTexture } from "./plugin";
+import { createGlDeliverStage, uploadGlWatermark } from "./gl/deliver";
+import { glOf } from "./gl/root";
 import { lazily } from "./lazily";
 import { draw, drawLayer } from "./painting";
 import { createDeliverStage, uploadWatermark } from "./passes/deliver";
@@ -32,13 +34,16 @@ export interface Kept {
 
 /** A watermark, and one pixel that one sees through to show it by itself. */
 function layWatermark(root: TgpuRoot, watermark: DrawWatermark, photo: Size) {
-  const laid = uploadWatermark(root.device, watermark(photo), photo);
+  const drawn = watermark(photo);
+  const laid = glOf(root)
+    ? uploadGlWatermark(root, drawn, photo)
+    : uploadWatermark(root.device, drawn, photo);
   const nothing = createWorkingTexture(root, [1, 1]);
   return {
     ...{ laid, nothing },
     destroy: () => {
       nothing.destroy();
-      laid.texture.destroy();
+      laid.destroy();
     },
   };
 }
@@ -59,7 +64,9 @@ function drawOnce(stages: Stages, subject: Subject, layer?: DrawnLayer) {
 }
 
 export function createFileDrawing(root: TgpuRoot, stages: Stages) {
-  const readRows = lazily(() => createDeliverStage(root));
+  const readRows = lazily(() =>
+    glOf(root) ? createGlDeliverStage(root) : createDeliverStage(root),
+  );
   const readerOf =
     (image: WorkingTexture, over?: LaidWatermark): Read =>
     (look, size) =>

@@ -194,7 +194,7 @@ const drawnAtom = family((item: FileItem) =>
 
 /**
  * A photo drawn with its edits, again after each of them. Fails while it
- * cannot be drawn, such as without WebGPU, or in a format the browser cannot
+ * cannot be drawn, such as without a GPU, or in a format the browser cannot
  * decode.
  */
 export const drawingAtom = family((item: FileItem) =>

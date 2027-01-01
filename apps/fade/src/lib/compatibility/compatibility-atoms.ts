@@ -42,13 +42,14 @@ export const adviceAtom = family((feature: Feature) =>
 /** What a tool can need, and how the page knows at once that it is missing. */
 const missing = {
   edits: hasNoGpuAtom,
+  effects: make((get) => get(adviceAtom("effects")) !== null),
   folders: make(() => !canOpenFolders()),
 } as const;
 export type Need = keyof typeof missing;
 
 /**
- * What helps where a tool lacks what it needs. Null where it does not, and then
- * nothing is tried, as that would start the graphics card once more.
+ * What helps where a tool lacks what it needs. Null where it does not. Edits are
+ * then not tried, as that would start the graphics card once more.
  */
 export const lackAtom = family((need: Need) =>
   make((get): MessageKey | null =>

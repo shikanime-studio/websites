@@ -10,6 +10,8 @@ export * from "./graph/overlay";
 export * from "./graph/people";
 export * from "./graph/picture-id";
 export * from "./graph/plan";
+export * from "./graphics";
+export * from "./graphics-kind";
 export * from "./kernel-plugin";
 export * from "./module-settings";
 export * from "./part";

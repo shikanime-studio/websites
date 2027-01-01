@@ -12,6 +12,7 @@ import {
   Shortfalls,
   ViewSchema,
 } from "../engine";
+import { GraphicsKindSchema } from "../engine/graphics-kind";
 import {
   AlreadyOpen,
   CopyDamaged,
@@ -73,7 +74,10 @@ const DrawError = Schema.Union([
 export class ImageRpcs extends RpcGroup.make(
   /** Whether there is a GPU to draw with. */
   Rpc.make("gpu", {
-    success: Schema.Struct({ largestSide: Schema.Finite }),
+    success: Schema.Struct({
+      graphics: GraphicsKindSchema,
+      largestSide: Schema.Finite,
+    }),
     error: DrawError,
   }),
   /** Decode a photo onto the GPU. */

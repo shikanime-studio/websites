@@ -2,7 +2,8 @@ import type { TgpuRoot } from "typegpu";
 import type { WorkingTexture } from "../plugin";
 import tgpu, { d, std } from "typegpu";
 
-const Bins = 256;
+/** Levels of a channel. */
+export const Bins = 256;
 const Group = 16;
 
 const layout = tgpu.bindGroupLayout({

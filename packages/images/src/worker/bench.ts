@@ -10,7 +10,7 @@ import type { DrawFailed, NoGpu } from "../errors";
 import type { PictureLimits } from "../usual";
 import type { DrawError, WithPictures } from "./darkroom";
 import { Context, Duration, Effect, Exit, Layer, ScopedCache } from "effect";
-import { makeRenderEngine, readPhoto, requestRenderDevice } from "../engine";
+import { makeRenderEngine, readPhoto, requestGraphics } from "../engine";
 import { NotOpen } from "../errors";
 
 /** A way to start an engine, with a signal for when its GPU is gone. */
@@ -30,9 +30,9 @@ export class Gpu extends Context.Service<
   ) =>
     Layer.succeed(Gpu, {
       start: Effect.gen(function* () {
-        const device = yield* requestRenderDevice;
-        const engine = yield* makeRenderEngine(device, plugins, pictures);
-        return { engine, lost: Effect.promise(() => device.lost) };
+        const graphics = yield* requestGraphics;
+        const engine = yield* makeRenderEngine(graphics, plugins, pictures);
+        return { engine, lost: Effect.promise(() => graphics.lost) };
       }),
     });
 }

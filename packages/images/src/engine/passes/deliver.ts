@@ -2,6 +2,7 @@ import type { TgpuRoot } from "typegpu";
 import type { ColorSpaceId, Matrix } from "../../output/color-space";
 import type { DrawnWatermark } from "../../output/watermark-drawing";
 import type { WorkingTexture } from "../plugin";
+import type { PhotoView } from "../render-engine";
 import type { Size } from "./framing";
 import tgpu, { common, d, std } from "typegpu";
 import { colorSpaces, fromSrgb } from "../../output/color-space";
@@ -147,7 +148,7 @@ const Part = d.struct({ size: d.vec2f, top: d.f32, sharpness: d.f32 });
 /** Where the watermark is, in shares of the photo. */
 const Cover = d.struct({ start: d.vec2f, size: d.vec2f });
 
-const layout = tgpu.bindGroupLayout({
+export const deliverLayout = tgpu.bindGroupLayout({
   cover: { uniform: Cover },
   watermark: { texture: d.texture2d(d.f32) },
   look: { uniform: LookSchema },
@@ -158,22 +159,32 @@ const layout = tgpu.bindGroupLayout({
 
 const sampleAt = (at: d.v2f): d.v4f => {
   "use gpu";
-  return std.textureSampleLevel(layout.$.image, layout.$.linear, at, 0);
+  return std.textureSampleLevel(
+    deliverLayout.$.image,
+    deliverLayout.$.linear,
+    at,
+    0,
+  );
 };
 
 const watermarkAt = (at: d.v2f): d.v4f => {
   "use gpu";
-  const cover = layout.$.cover;
+  const cover = deliverLayout.$.cover;
   const uv = at.sub(cover.start).div(cover.size);
   if (std.any(std.lt(uv, d.vec2f(0))) || std.any(std.gt(uv, d.vec2f(1)))) {
     return d.vec4f(0);
   }
-  return std.textureSampleLevel(layout.$.watermark, layout.$.linear, uv, 0);
+  return std.textureSampleLevel(
+    deliverLayout.$.watermark,
+    deliverLayout.$.linear,
+    uv,
+    0,
+  );
 };
 
 const colorAt = (position: d.v2f): d.v4f => {
   "use gpu";
-  const part = layout.$.part;
+  const part = deliverLayout.$.part;
   const at = position.add(d.vec2f(0, part.top)).div(part.size);
   const color = sampleAt(at);
   const x = d.vec2f(1 / part.size.x, 0);
@@ -185,7 +196,7 @@ const colorAt = (position: d.v2f): d.v4f => {
     .div(4);
   const sharp = sharpen(color.xyz, around.xyz, part.sharpness);
   const laid = lay(d.vec4f(sharp, std.saturate(color.w)), watermarkAt(at));
-  return d.vec4f(lookOf(layout.$.look, laid.xyz), laid.w);
+  return d.vec4f(lookOf(deliverLayout.$.look, laid.xyz), laid.w);
 };
 
 export const deliverWhole = tgpu.fragmentFn({
@@ -221,18 +232,32 @@ export interface Reader {
 
 /** A watermark on the GPU, for a photo of one size. */
 export interface LaidWatermark {
-  readonly texture: GPUTexture;
+  readonly view: GPUTextureView | PhotoView;
   readonly cover: d.InferInput<typeof Cover>;
+  readonly destroy: () => void;
 }
 
 /** Nothing to see, all over the photo. */
-const createEmpty = (device: GPUDevice): LaidWatermark => ({
-  texture: device.createTexture({
+function createEmpty(device: GPUDevice): LaidWatermark {
+  const texture = device.createTexture({
     size: [1, 1],
     format: "rgba8unorm",
     usage: GPUTextureUsage.TEXTURE_BINDING,
-  }),
-  cover: { start: d.vec2f(0), size: d.vec2f(1) },
+  });
+  return {
+    view: texture.createView(),
+    cover: { start: d.vec2f(0), size: d.vec2f(1) },
+    destroy: () => texture.destroy(),
+  };
+}
+
+/** Where a part of a photo is, in shares of it. */
+export const coverFor = (
+  { left, top, width, height }: DrawnWatermark["area"],
+  photo: Size,
+): LaidWatermark["cover"] => ({
+  start: d.vec2f(left / photo.width, top / photo.height),
+  size: d.vec2f(width / photo.width, height / photo.height),
 });
 
 /** Puts a watermark on the GPU, until its texture is destroyed. */
@@ -241,7 +266,7 @@ export function uploadWatermark(
   { canvas, area }: DrawnWatermark,
   photo: Size,
 ): LaidWatermark {
-  const { left, top, width, height } = area;
+  const { width, height } = area;
   const texture = device.createTexture({
     size: [width, height],
     format: "rgba8unorm",
@@ -256,11 +281,9 @@ export function uploadWatermark(
     [width, height],
   );
   return {
-    texture,
-    cover: {
-      start: d.vec2f(left / photo.width, top / photo.height),
-      size: d.vec2f(width / photo.width, height / photo.height),
-    },
+    view: texture.createView(),
+    cover: coverFor(area, photo),
+    destroy: () => texture.destroy(),
   };
 }
 
@@ -350,7 +373,7 @@ async function takeRows(
 }
 
 /** What the shader is told: the look, where the watermark is, and the rows. */
-const createTold = (
+export const createTold = (
   root: TgpuRoot,
   look: Look,
   cover: LaidWatermark["cover"],
@@ -360,7 +383,7 @@ const createTold = (
   part: root.createBuffer(Part).$usage("uniform"),
 });
 
-const Linear = { magFilter: "linear", minFilter: "linear" } as const;
+export const Linear = { magFilter: "linear", minFilter: "linear" } as const;
 
 /** What reads a finished drawing from the GPU, a few rows at a time. */
 export function createDeliverStage(root: TgpuRoot) {
@@ -377,7 +400,7 @@ export function createDeliverStage(root: TgpuRoot) {
     image: WorkingTexture,
     look: Look,
     size: Size,
-    { texture, cover }: LaidWatermark = empty,
+    { view, cover }: LaidWatermark = empty,
   ): Reader => {
     const isFraction = look.encoding === "linear";
     const rows = rowsOf(size, isFraction ? 16 : 8);
@@ -385,8 +408,8 @@ export function createDeliverStage(root: TgpuRoot) {
     const targets = createTargets(device, rows, format);
     const { target, buffer } = targets;
     const told = createTold(root, look, cover);
-    const group = root.createBindGroup(layout, {
-      ...{ ...told, linear, watermark: texture.createView() },
+    const group = root.createBindGroup(deliverLayout, {
+      ...{ ...told, linear, watermark: view },
       image: image.createView(d.texture2d(d.f32)),
     });
     const pipeline = pipelines[isFraction ? "fraction" : "whole"].with(group);

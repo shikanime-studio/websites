@@ -76,9 +76,12 @@ behind the name **Fade**.
 
 ## Supported browsers
 
-Editing works in Chrome and Edge, and in Safari from version 26. In Firefox it
-works on some computers, and not on Android. Where it doesn't, you can still
-look at your photos, and Fade says what helps.
+Editing works in Chrome, Edge and Firefox, and in Safari from version 17. Where
+it doesn't, you can still look at your photos, and Fade says what helps.
+
+**Pixel sort** and the effects that people add need more. They work in Chrome and
+Edge, in Safari from version 26, and in Firefox on some computers. Elsewhere the
+photo is shown and exported without them, and Fade says so.
 
 Only Chrome and Edge open folders. Elsewhere, you
 [choose photos](./projects.md#work-without-folders) one by one or several at
