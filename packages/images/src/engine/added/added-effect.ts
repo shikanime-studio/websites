@@ -1,9 +1,15 @@
 import type { TgpuRoot } from "typegpu";
 import type { Graph } from "../graph/graph";
 import type { Size } from "../passes/framing";
-import type { PassInput, PassPlugin, Picture, WorkingTexture } from "../plugin";
+import type {
+  Params,
+  PassInput,
+  PassPlugin,
+  Picture,
+  WorkingTexture,
+} from "../plugin";
 import type { PassesPlan, PassStep } from "./effect-passes";
-import { Schema } from "effect";
+import { Record, Schema } from "effect";
 import { d } from "typegpu";
 import { overlaysOf } from "../graph/graph";
 import { MostPictures, PictureIdSchema } from "../graph/picture-id";
@@ -19,7 +25,7 @@ import {
   EffectFormat,
   effectLayoutOf,
   EffectTile,
-  paramInShader,
+  paramsInShader,
   paramsSchemaOf,
   passesLayoutOf,
   passInShader,
@@ -38,6 +44,7 @@ import {
   stepsOf,
 } from "./effect-passes";
 import { limitLoops, MostRounds, RoundsName } from "./limit-loops";
+import { trackFrom, trackSchema } from "./slider-looks";
 
 /**
  * An effect that someone added, as data: its sliders, and a shader as text. It
@@ -64,6 +71,7 @@ export const SliderSchema = Schema.Struct({
   max: Schema.Finite,
   step: Schema.Finite.check(Schema.isGreaterThan(0)),
   group: Schema.optionalKey(Words(40)),
+  track: Schema.optionalKey(trackSchema(Name)),
 }).check(
   Schema.makeFilter(
     ({ min, max, default: initial }) =>
@@ -79,14 +87,19 @@ const SlidersSchema = Schema.Record(Name, SliderSchema).check(
   Schema.isMaxProperties(MostSliders),
 );
 
+const NoLess = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0));
+
 /**
  * How far from a pixel the effect looks, in thousandths of the longest side of
- * the photo: a number, or the slider that says it.
+ * the photo: a number, or the slider that says it. Or as many pixels of the
+ * drawing, whatever the size of the photo.
  */
 const ReachSchema = Schema.Union([
-  Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
+  NoLess,
   Name,
+  Schema.Struct({ pixels: NoLess }),
 ]);
+export type Reach = typeof ReachSchema.Type;
 
 /** What is drawn before the effect itself, for it to read. */
 const PassesSchema = Schema.Record(
@@ -105,6 +118,42 @@ const PicturesSchema = Schema.Record(
   Schema.Struct({ id: PictureIdSchema }),
 ).check(Schema.isMaxProperties(MostPictures));
 
+const MostWheels = 8;
+
+/** A hue by its direction, and how much of it by the distance. */
+const WheelSchema = Schema.Struct({
+  kind: Schema.Literal("wheel"),
+  label: Words(40),
+  group: Schema.optionalKey(Words(40)),
+  hue: Name,
+  amount: Name,
+  /** Shown under the wheel. */
+  level: Schema.optionalKey(Name),
+});
+
+/** All sliders that are named, apart from their own names. */
+const slidersNamed = ({
+  sliders,
+  reach,
+  passes = {},
+  controls = [],
+}: {
+  readonly sliders: typeof SlidersSchema.Type;
+  readonly reach?: Reach;
+  readonly passes?: typeof PassesSchema.Type;
+  readonly controls?: ReadonlyArray<typeof WheelSchema.Type>;
+}) => [
+  ...[reach, ...Object.values(passes).map((pass) => pass.reach)].filter(
+    (far) => typeof far === "string",
+  ),
+  ...Object.values(sliders).flatMap(({ track }) =>
+    track !== undefined && "hueOf" in track ? [track.hueOf] : [],
+  ),
+  ...controls.flatMap(({ hue, amount, level }) =>
+    level === undefined ? [hue, amount] : [hue, amount, level],
+  ),
+];
+
 /** What an effect says of itself. */
 export const EffectDeclarationSchema = Schema.Struct({
   id: Name,
@@ -115,15 +164,20 @@ export const EffectDeclarationSchema = Schema.Struct({
   workspace: Schema.optionalKey(Schema.Literals(["color", "effects"])),
   stage: Schema.optionalKey(Schema.Literals(Stages)),
   sliders: SlidersSchema,
+  controls: Schema.optionalKey(
+    Schema.Array(WheelSchema).check(Schema.isMaxLength(MostWheels)),
+  ),
+  /** Whether each slider and control can be an edit of its own. */
+  apart: Schema.optionalKey(Schema.Literal(true)),
   reach: Schema.optionalKey(ReachSchema),
   passes: Schema.optionalKey(PassesSchema),
   pictures: Schema.optionalKey(PicturesSchema),
 }).check(
   Schema.makeFilter(
-    ({ sliders, reach, passes = {} }) =>
-      [reach, ...Object.values(passes).map((pass) => pass.reach)].every(
-        (far) => typeof far !== "string" || Object.hasOwn(sliders, far),
-      ) || "reach must be a number, or the name of a slider",
+    (declaration) =>
+      slidersNamed(declaration).every((name) =>
+        Object.hasOwn(declaration.sliders, name),
+      ) || "reach, controls and tracks can only name sliders of the effect",
   ),
 );
 export type EffectDeclaration = typeof EffectDeclarationSchema.Type;
@@ -148,6 +202,11 @@ export const AddedEffectSchema = Schema.Struct({
   /** Of the last pass, which draws the photo. */
   code: CodeSchema,
   reads: Schema.optionalKey(ReadsSchema),
+  /**
+   * For one that makes each color from that color alone: the same as a function,
+   * to be drawn together with others like it.
+   */
+  colors: Schema.optionalKey(CodeSchema),
   /** Of those before it, in the order in which the effect names them. */
   passes: Schema.optionalKey(
     Schema.Array(
@@ -189,6 +248,16 @@ function planOf({
 /** A thousandth of the longest side, in pixels of a drawing of the photo. */
 export const unitOf = (photo: PassInput<never>["photo"]): number =>
   Math.max(photo.width, photo.height) / 1000;
+
+/** How far that is, in pixels of a drawing of the photo. */
+export function pixelsOf(
+  reach: Reach,
+  { params, photo }: Pick<PassInput<PassPlugin["params"]>, "params" | "photo">,
+): number {
+  if (typeof reach === "object") return reach.pixels;
+  const units = typeof reach === "string" ? (params[reach] ?? 0) : reach;
+  return Math.abs(units) * unitOf(photo);
+}
 
 /** Drawings of one size that are used again, until all are let go. */
 function createDrawings(root: TgpuRoot, { width, height }: Size) {
@@ -282,14 +351,6 @@ function dispatch(
   device.queue.submit([encoder.finish()]);
 }
 
-const paramsInShader = (
-  names: readonly string[],
-  values: EffectPass["params"],
-) =>
-  Object.fromEntries(
-    names.map((name) => [paramInShader(name), values[name] ?? 0]),
-  );
-
 type PictureOf = (id: string) => Picture | null;
 
 /** The pictures of an effect, which are all there when it draws. */
@@ -344,7 +405,7 @@ function createRunner(root: TgpuRoot, shaders: Shaders) {
     });
 
   const run = (
-    { input, frame, origin, photo, pictureOf, ...size }: EffectPass,
+    { input, frame, origin, photo, scale, pictureOf, ...size }: EffectPass,
     kept: Kept,
     pipeline: GPUComputePipeline,
     target: WorkingTexture,
@@ -353,7 +414,7 @@ function createRunner(root: TgpuRoot, shaders: Shaders) {
     drawing.write({
       size: d.vec2f(frame.width, frame.height),
       origin: d.vec2f(origin.x, origin.y),
-      ...{ unit: unitOf(photo), round },
+      ...{ unit: unitOf(photo), round, scale },
     });
     // Only as many as the shader has.
     const others = [
@@ -413,10 +474,21 @@ export const picturesOf = ({
   ...new Set(Object.values(pictures).map(({ id }) => id)),
 ];
 
+/** The sliders of an effect as the engine knows parameters. */
+export const slidersAsParams = (
+  sliders: EffectDeclaration["sliders"],
+): Params =>
+  Record.map(sliders, ({ track, ...slider }) => ({
+    ...slider,
+    ...(track !== undefined && { track: trackFrom(track) }),
+  }));
+
 /** An added effect as the engine knows all others. */
 export function toRenderPlugin(effect: AddedEffect): PassPlugin {
   const { declaration } = effect;
-  const { reach, sliders, passes = {}, ...said } = declaration;
+  // One that makes each color from that color alone looks at nothing else.
+  const own = effect.colors === undefined ? undefined : 0;
+  const { reach = own, sliders, passes = {}, ...said } = declaration;
   const plan = planOf(effect);
   const isKnown = furthest(plan, (name) => {
     const far = name === null ? reach : passes[name]?.reach;
@@ -424,17 +496,15 @@ export function toRenderPlugin(effect: AddedEffect): PassPlugin {
   });
   return {
     ...said,
-    params: sliders,
+    params: slidersAsParams(sliders),
     kind: "pass",
     pictures: picturesOf(effect),
     // Without it, all of the photo.
     ...(isKnown !== undefined && {
       reach: ({ params, photo }) => {
         const far = furthest(plan, (name) => {
-          const reach_ = name === null ? reach : passes[name]?.reach;
-          const units =
-            typeof reach_ === "string" ? (params[reach_] ?? 0) : (reach_ ?? 0);
-          return Math.ceil(Math.abs(units) * unitOf(photo));
+          const own = name === null ? reach : passes[name]?.reach;
+          return Math.ceil(pixelsOf(own ?? 0, { params, photo }));
         });
         const pixels = far ?? Infinity;
         return { width: pixels, height: pixels };

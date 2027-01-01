@@ -16,7 +16,12 @@ async function addFollowed(db: Tables) {
   const events = await db.select().from(schema.events);
   const series = await db.select().from(schema.series);
   const characters = await db.select().from(schema.characters);
+  const items = await db.select().from(schema.items);
 
+  for (const [item, one] of pairs(items, series))
+    await db
+      .insert(schema.itemSeries)
+      .values({ itemId: item.id, seriesId: one.id });
   for (const [user, maker] of pairs(users, makers))
     await db
       .insert(schema.userMakers)

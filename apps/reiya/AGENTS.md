@@ -20,8 +20,9 @@ pnpm -C apps/reiya db:seed    # made-up content for the local database
 | To make | Copy |
 | --- | --- |
 | a page that is found by search engines | `src/routes/explore.tsx` |
-| a card or a row of cards | `src/components/explore/CardRow.tsx` |
-| a component test | `src/components/explore/FilterBar.spec.tsx` |
+| a list of cards with filters | `src/components/explore/MerchShelf.tsx` |
+| a page of one thing | `src/routes/items/$id.tsx` |
+| a component test | `src/components/explore/FilterChoice.spec.tsx` |
 | a source of data | `src/lib/sources/wikidata.ts` |
 
 ## Where things are
@@ -29,7 +30,7 @@ pnpm -C apps/reiya db:seed    # made-up content for the local database
 | Path | What |
 | --- | --- |
 | `src/rpc/handlers.ts` | turns rows into cards |
-| `src/lib/items.ts` | reads from the database |
+| `src/lib/items.ts`, `src/lib/merch.ts` | read from the database |
 | `src/lib/sources` | what is read from others every hour |
 | `src/lib/price.ts` | prices, in every currency and language |
 | `packages/reiya-sdk` | the calls, and what other apps may ask |

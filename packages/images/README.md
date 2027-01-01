@@ -108,6 +108,7 @@ const overlay = {
 | `presence` | clarity and dehaze |
 | `sharpen` | sharpening, everywhere or on edges only |
 | `pixelSort` | sorts runs of pixels by brightness |
+| `grain` | the grain of film |
 
 ### What is remembered
 
@@ -153,8 +154,8 @@ export const sepia = defineColorPlugin({
 A pass plugin (`definePassPlugin`) sees the whole image and records any GPU work
 it needs. `src/engine/plugins/pixel-sort.ts` is one. Passes run after the color
 plugins of their overlay. One that only looks at the few pixels around each is
-shorter as a kernel (`defineKernelPlugin`), such as `sharpen.ts`: a function
-from those pixels to a color, which unit tests can call.
+shorter as an effect, such as `packages/effects/own/noise.ts`: a function from
+those pixels to a color, which unit tests can call.
 
 Distances in a pass are in pixels of the drawing, which is smaller on screen
 than in an export. `scale` and `photo` say by how much, so that both look alike.
@@ -227,6 +228,9 @@ An effect can also come as data (`AddedEffect`): its sliders, and a shader as
 text. [`packages/effects`](../effects/README.md) makes those. Pass them as `added`
 beside `plugins`, with a frame or an export. Nothing in them is trusted:
 
+- Light, color, the wheels, color tone, channels, vignette, whiten, noise
+  reduction, sharpening and grain are such effects too, and come with Fade
+  (`plugins/made.ts`).
 - `AddedEffectSchema` checks them wherever they come in.
 - The shader is given what `effect-layout.ts` lists, in one bind group: the photo
   to read, the drawing to write, the sliders and the size.

@@ -71,11 +71,9 @@ export async function goToPlace(page: Page, workspace: string) {
 
 const anyPhoto = /^Select /;
 
-/** All photos in the middle. A tall panel beside an open one has them too. */
+/** All photos in the middle. */
 export const allPhotos = (page: Page) =>
-  page
-    .getByRole("group", { name: "All photos" })
-    .and(page.locator(':not([data-panel="photos"] *)'));
+  page.getByRole("group", { name: "All photos" });
 
 /** Open the project that was just made, which shows all its photos. */
 export async function openMade(page: Page) {

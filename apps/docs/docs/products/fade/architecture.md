@@ -278,9 +278,10 @@ A press opens a photo in place, a tick chooses it. What comes up for the photos
 lies over the grid and takes no room from it, so no photo moves from under a
 finger.
 
-They are in the panel of the preview, which is called Photos then
-(`nameAmongAll`). Panels that are about one photo, such as its versions, are
-away meanwhile (`isForOne`), and the grid keeps their spots. Each tool for all
+They are in the same panel as the open photo, which has the others in a row under
+it. Nothing around that panel moves when a photo opens, closes or changes: a
+panel that has no use for the photo (`isFor`) says so, and keeps its place. Only
+what people ask for comes and goes (`isNeeded`). Each tool for all
 photos is a panel too (`library-panels.ts`), and so is Export. They
 `startsIn: "asked"`, which is folded in any window until someone opens one. An
 open panel takes its room from the photos, and the first one in sight stays
@@ -503,8 +504,11 @@ the photo again.
 
 ## Effects that people write
 
-An effect of Fade is part of its code. One that somebody else wrote is not to be
-trusted, so it never runs in the page or beside the photos.
+Most effects of Fade are part of its code. Sharpening and grain are written the
+way anyone writes one, in `packages/effects/own`, and are drawn by the same code
+as those of others. They are made into shaders beforehand, so nobody waits for
+that. An effect that somebody else wrote is not to be trusted, so it never runs
+in the page or beside the photos.
 
 ```mermaid
 sequenceDiagram

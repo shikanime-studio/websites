@@ -4,25 +4,23 @@ import {
   DropdownMenuRadioItem,
 } from "@astryxdesign/core/DropdownMenu";
 import { useWay } from "../../hooks/judging/useWay";
-import { useIsWide } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { WayIcons, Ways } from "../../lib/judging/ways";
 
 /** How the photos are looked at: all of them, or some against each other. */
-export function WayMenu() {
+export function WayMenu({ hasName }: { hasName: boolean }) {
   const t = useWords();
-  const isWide = useIsWide();
   const [way, setWay] = useWay();
   const Icon = WayIcons[way];
   return (
     <DropdownMenu
       button={{
-        label: isWide ? t(`way.${way}`) : t("way"),
+        label: hasName ? t(`way.${way}`) : t("way"),
         icon: <Icon aria-hidden className="h-4 w-4" />,
         ...{ size: "sm", variant: "ghost" },
-        ...{ isIconOnly: !isWide, tooltip: t("way") },
+        ...{ isIconOnly: !hasName, tooltip: t("way") },
       }}
-      hasChevron={isWide}
+      hasChevron={hasName}
       menuWidth={220}
     >
       <DropdownMenuRadioGroup

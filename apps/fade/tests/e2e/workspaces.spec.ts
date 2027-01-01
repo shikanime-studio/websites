@@ -1,6 +1,8 @@
 import type { Locator, Page } from "@playwright/test";
+import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { Record } from "effect";
 import * as fc from "fast-check";
 import { button } from "../testings/controls";
 import {
@@ -15,6 +17,7 @@ import {
   groupTab,
   openFolder,
   openPanel,
+  openPhoto,
   photo,
   press,
   search,
@@ -136,8 +139,6 @@ test("all photos are there to choose from, and one opens in place", async ({
   await expect(photos.getByRole("button")).toHaveCount(2);
   await openPanel(page, "Info");
   await expect(page.getByText("584 × 876")).toBeVisible();
-  // One photo has versions, and not all of them.
-  await expect(tab(page, "Versions")).toHaveCount(0);
 
   // The panels stay, whichever it is.
   await button(page, `Select ${other.name}`).click();
@@ -150,6 +151,41 @@ test("all photos are there to choose from, and one opens in place", async ({
     "aria-current",
     "true",
   );
+});
+
+test("no panel moves, whatever the middle shows", async ({ page }) => {
+  const more = ["b.JPG", "c.JPG"].map((name) => ({ name, bytes }));
+  const notes = { name: "notes.txt", bytes: Buffer.from("Some notes") };
+  await openFolder(page, [{ name, bytes }, ...more, notes]);
+  const places = () =>
+    page
+      .locator("[data-panel], [data-folded-panel]")
+      .evaluateAll((all) =>
+        all.map((one) => [
+          one.getAttribute("data-panel") ??
+            one.getAttribute("data-folded-panel"),
+          ...Object.values(one.getBoundingClientRect().toJSON()),
+        ]),
+      );
+  const goes = {
+    next: () => page.keyboard.press("ArrowRight"),
+    previous: () => page.keyboard.press("ArrowLeft"),
+    last: () => page.keyboard.press("End"),
+    all: () => enter(page, "Library"),
+    one: () => openPhoto(page),
+  };
+  const before = await places();
+  const way = await generated(
+    "a way through the photos",
+    fc.array(fc.constantFrom(...Record.keys(goes)), {
+      minLength: 8,
+      maxLength: 12,
+    }),
+  );
+  for (const go of ["last", "all", "one", ...way] as const) {
+    await goes[go]();
+    await expect.poll(places, go).toEqual(before);
+  }
 });
 
 test("addresses of the five workspaces lead to the same tools", async ({
@@ -264,7 +300,7 @@ test("leaving Frame ends the crop", async ({ page }) => {
 test("an edge makes panels larger, folds them, and brings them back", async ({
   page,
 }) => {
-  const left = edge(page, "Width of Photos");
+  const left = edge(page, "Width of Versions");
   const widthOf = async () => (await boxOf(page, "Versions")).width;
   const photoHeight = async () =>
     (await photo(page, name).boundingBox())!.height;
@@ -294,15 +330,13 @@ test("an edge makes panels larger, folds them, and brings them back", async ({
   await page.keyboard.press("Enter");
   await expect(panel(page, "Steps")).toBeVisible();
 
-  // All photos have no versions, and the header has no key for them.
+  // What is left of the panel stays beside all photos, and brings it back.
   const clock = page
     .getByRole("banner")
     .getByRole("button", { name: "Versions" });
   await enter(page, "Library");
   await expect(clock).toHaveCount(0);
-  await expect(button(page, "Show Versions")).toHaveCount(0);
-
-  // Beside one, what is left of the panel brings it back as it was.
+  await expect(button(page, "Show Versions")).toBeVisible();
   await enter(page, "Color");
   await expect(clock).toHaveCount(0);
   await button(page, "Show Versions").click();
@@ -362,7 +396,7 @@ test("a panel is dragged by its tab to anywhere around the photo", async ({
   await expect.poll(where).toEqual(before);
 });
 
-test("the preview is a panel that is dragged like the others", async ({
+test("the photos are a panel that is dragged like the others", async ({
   page,
 }) => {
   const { width, height } = page.viewportSize()!;
@@ -372,35 +406,35 @@ test("the preview is a panel that is dragged like the others", async ({
 
   // To the left of the steps, and along the whole right side.
   const versionsBox = await boxOf(page, "Versions");
-  await dragPanel(page, "Preview", {
+  await dragPanel(page, "Photos", {
     x: versionsBox.x + 10,
     y: versionsBox.y + versionsBox.height / 2,
   });
-  await expect.poll(() => xOf("Preview")).toBe(0);
+  await expect.poll(() => xOf("Photos")).toBe(0);
   expect(await xOf("Versions")).toBeGreaterThan(0);
-  await dragPanel(page, "Preview", { x: width - 3, y: height / 2 });
-  await expect.poll(() => xOf("Preview")).toBeGreaterThan(await xOf("Edit"));
+  await dragPanel(page, "Photos", { x: width - 3, y: height / 2 });
+  await expect.poll(() => xOf("Photos")).toBeGreaterThan(await xOf("Edit"));
   // It still shows the photo, which was never taken away and put back.
   await expect(photo(page, name)).toBeVisible();
   await expect(stage).toHaveAttribute("data-kept", "yes");
   // It can't be put away: there would be nothing to see of an edit.
-  await expect(button(page, "Hide Preview")).toHaveCount(0);
+  await expect(button(page, "Hide Photos")).toHaveCount(0);
 
   // Others share its space, and it is a tab like them.
-  const bar = (await tab(page, "Preview").boundingBox())!;
+  const bar = (await tab(page, "Photos").boundingBox())!;
   await dragPanel(page, "Versions", { x: bar.x + 5, y: bar.y + 10 });
   await expect(tab(page, "Versions")).toHaveAttribute("aria-selected", "true");
-  await expect(panel(page, "Preview")).toHaveCount(0);
-  await tab(page, "Preview").click();
+  await expect(panel(page, "Photos")).toHaveCount(0);
+  await tab(page, "Photos").click();
   await expect(photo(page, name)).toBeVisible();
 
-  const before = await boxOf(page, "Preview");
+  const before = await boxOf(page, "Photos");
   await openFolder(page, [{ name, bytes }]);
-  await expect.poll(() => boxOf(page, "Preview")).toEqual(before);
+  await expect.poll(() => boxOf(page, "Photos")).toEqual(before);
 
   // The search does the same without a mouse.
-  await search(page, "Move Preview to the left");
-  await expect.poll(() => xOf("Preview")).toBe(0);
+  await search(page, "Move Photos to the left");
+  await expect.poll(() => xOf("Photos")).toBe(0);
 });
 
 test("panels share a space as tabs, and fold to a title or icons", async ({
@@ -503,15 +537,12 @@ test("panels that this Fade does not have keep their spot", async ({
       panel(page, "Levels").getByRole("tab", { name: of }),
     ).toBeVisible();
   await expect(button(page, "Show Versions")).toBeVisible();
-  const [photos, steps] = [
-    await boxOf(page, "Photos"),
-    await boxOf(page, "Steps"),
-  ];
-  expect(photos.y).toBeLessThan(steps.y);
+  // The row of photos was a panel, and is under the open one now.
+  await expect(panel(page, "Photos")).toHaveCount(1);
 
   // One that this Fade does not have keeps its spot through a change.
-  await button(page, "Hide Photos").click();
-  await expect(panel(page, "Photos")).toHaveCount(0);
+  await button(page, "Hide Steps").click();
+  await expect(panel(page, "Steps")).toHaveCount(0);
   const stored = await page.evaluate(() =>
     localStorage.getItem("fade-settings"),
   );
@@ -655,7 +686,7 @@ async function swipe(page: Page, from: { x: number; y: number }, by: number) {
 }
 
 const AllTabs = [
-  ...["versions", "ask", "steps", "photos", "presets", "histogram", "waveform"],
+  ...["versions", "ask", "steps", "presets", "histogram", "waveform"],
   ...["parade", "vectorscope", "color", "effects", "frame"],
 ];
 /** One space with these tabs beside the photo, or folded under the tools. */
@@ -743,7 +774,7 @@ test("panels give way in a small window, and are as before after it", async ({
     ];
     const parts = [
       { _tag: "line", axis: "row", parts: around },
-      space(["color", "effects", "tools", "export", "photos"], 320),
+      space(["color", "effects", "tools", "export"], 320),
     ];
     const grids = { edit: { _tag: "line", axis: "column", parts } };
     localStorage.setItem("fade-settings", JSON.stringify({ grids }));

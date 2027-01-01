@@ -20,6 +20,11 @@ export interface Tools<
     readonly unit: number;
     /** How many times the pass was drawn before, for one with `times`. */
     readonly round: number;
+    /**
+     * How many pixels of the drawing one of the photo takes, along a side. What
+     * is measured in it belongs to the pixels of the photo, like its noise.
+     */
+    readonly scale: number;
   };
   /** The color at a place, in pixels. Past an edge it is that of the edge. */
   readonly read: (at: d.v2f) => d.v3f;
@@ -38,6 +43,16 @@ export interface Tools<
 }
 
 /**
+ * How far from its own place a pixel reads, in the unit of the drawing: a
+ * number, or the name of the slider that says it. What reads the same number of
+ * pixels at any size says how many: `{ pixels: 5 }`.
+ */
+export type Reach<Name extends string> =
+  | number
+  | Name
+  | { readonly pixels: number };
+
+/**
  * A drawing that is made before the effect itself, for it to read. It sees the
  * photo, and what the passes before it drew.
  */
@@ -47,7 +62,7 @@ export interface Pass<
   Pictures extends string = never,
 > {
   /** How far from its own place it reads, like that of the effect. */
-  readonly reach?: number | Name;
+  readonly reach?: Reach<Name>;
   /**
    * How many times it is drawn. Each time it can read what it drew the time
    * before, by its own name. The first time, that is the photo.
@@ -62,12 +77,21 @@ export interface Pass<
   ) => (at: d.v2f) => d.v4f;
 }
 
-/** An effect that changes the colors of a photo. */
-export interface PhotoEffect<
-  Name extends string,
-  Others extends string = never,
-  Pictures extends string = never,
-> {
+/** A hue by its direction, and how much of it by the distance. */
+export interface Wheel<Name extends string> {
+  readonly kind: "wheel";
+  readonly label: string;
+  /** It is for the sliders of this group. */
+  readonly group?: string;
+  /** The sliders that it sets. */
+  readonly hue: Name;
+  readonly amount: Name;
+  /** Shown under the wheel. */
+  readonly level?: Name;
+}
+
+/** What any effect says of itself. */
+interface Said<Name extends string> {
   /** Names the effect in saved edits: letters and digits, and only yours. */
   readonly id: string;
   readonly label: string;
@@ -80,12 +104,20 @@ export interface PhotoEffect<
   /** When it is drawn, from first to last. */
   readonly stage?: "tone" | "color" | "detail" | "effect" | "finish";
   readonly sliders: { readonly [Key in Name]: Slider };
-  /**
-   * How far from its own place a pixel reads, in the unit of the drawing: a
-   * number, or the name of the slider that says it. Without it, Fade has to
-   * draw all of the photo even when only a part is on screen.
-   */
-  readonly reach?: number | NoInfer<Name>;
+  /** What sets several sliders at once. They are still there. */
+  readonly controls?: ReadonlyArray<Wheel<NoInfer<Name>>>;
+  /** With it, each slider and control can be an edit of its own. */
+  readonly apart?: true;
+}
+
+/** An effect that changes the colors of a photo. */
+export interface PhotoEffect<
+  Name extends string,
+  Others extends string = never,
+  Pictures extends string = never,
+> extends Said<Name> {
+  /** Without it, Fade draws all of the photo even if only a part is seen. */
+  readonly reach?: Reach<NoInfer<Name>>;
   /**
    * What to draw first, in this order: up to 8 passes, by name. With all the
    * times that they are drawn, an effect draws up to 64 times.
@@ -107,6 +139,24 @@ export interface PhotoEffect<
     tools: Tools<NoInfer<Name>, NoInfer<Others>, NoInfer<Pictures>>,
   ) => (at: d.v2f) => d.v3f;
 }
+
+/**
+ * An effect that makes each color from that color alone, and where it is. Many
+ * of them cost little more than one, as they can be drawn in one go.
+ */
+export interface ColorEffect<Name extends string> extends Said<Name> {
+  /**
+   * Gives the function that makes a color from the one before, and its place
+   * in the crop from 0 to 1. It must start with "use gpu" too.
+   */
+  readonly color: (
+    tools: Pick<Tools<NoInfer<Name>>, "sliders" | "brightness">,
+  ) => (color: d.v3f, place: d.v2f) => d.v3f;
+}
+
+export const makeColor = <const Name extends string>(
+  effect: ColorEffect<Name>,
+): ColorEffect<Name> => effect;
 
 export const make = <
   const Name extends string,

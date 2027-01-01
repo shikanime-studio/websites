@@ -4,7 +4,7 @@ import { shownCards } from "../testings/cards";
 /** The first visit to a new dev server, which is slow. No test is about this. */
 setup("the dev server compiles the app", async ({ page }) => {
   setup.setTimeout(180_000);
-  for (const path of ["/", "/explore", "/settings"]) {
+  for (const path of ["/", "/explore", "/items/1", "/artists/1", "/settings"]) {
     await page.goto(path, { waitUntil: "networkidle" });
   }
   await page.goto("/following", { waitUntil: "networkidle" });
