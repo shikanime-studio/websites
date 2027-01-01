@@ -39,6 +39,7 @@
     "@shikanime-studio/harness": "workspace:*",
     "@shikanime-studio/images": "workspace:*",
     "@shikanime-studio/mcp": "workspace:*",
+    "@shikanime-studio/modules": "workspace:*",
     "@shikanime-studio/people": "workspace:*",
     "@shikanime-studio/platform": "workspace:*",
     "@shikanime-studio/plugins": "workspace:*",

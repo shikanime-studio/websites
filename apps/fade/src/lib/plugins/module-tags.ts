@@ -11,6 +11,7 @@ export const ModuleTags = [
   ...LookTags,
   "preset",
   "action",
+  "panel",
   ...StateTags,
   ...(["preview", "export", "assistant", "keymap"] as const),
 ] as const;

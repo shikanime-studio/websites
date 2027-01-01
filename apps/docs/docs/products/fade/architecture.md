@@ -560,6 +560,30 @@ one that Fade draws.
 The sealed worker is in
 [`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects).
 
+## Modules with a panel
+
+An effect only draws. A module in JavaScript can have a panel, and ask for more.
+[`packages/modules`](../../../../../packages/modules/README.md) runs it in a
+worker in the sealed frame, and `src/lib/live` is what Fade adds to that.
+
+- **Capabilities.** A module names those that it needs: `look`, `know`, `edit`,
+  or one address. It gets each only once the person said yes, in its own panel
+  and with the buttons of Fade. Those take no answer for the first moment, as the
+  question may come up under a finger. An "always" is kept by the id of the
+  module, until its code changes.
+- **Its panel is data.** The module says which texts, buttons and sliders there
+  are, and `LiveBlock` draws them. So it can't look like a question of Fade.
+- **Before it is added** it starts once in `live-trial.ts`, which gives it
+  nothing of the person. What goes wrong there goes back to who wrote it: the
+  person for a file, or the model that called `make_module`.
+- **From the assistant.** It is an offer like an effect. One that wants an
+  address is refused, so that it never gets at more than the assistant does.
+- **One photo.** All capabilities are about the photo on screen. An edit is one
+  more version, to undo.
+
+It runs from when its panel is first on screen until Fade is closed, or it is
+switched off. One that no longer answers is stopped, and can be started again.
+
 ## Finding people
 
 A mask of people says who and what, such as the hair of the second person, and
@@ -1041,8 +1065,8 @@ flowchart LR
   and tools that there are. Those of the person are in `localStorage`. The model
   knows their names and when to use them, and reads one with `use_skill`. The
   model of the browser has no room for them.
-- **What it makes.** With `make_effect` and `make_skill` a model at a provider
-  makes what Fade lacks. An effect is compiled in the seal and drawn once, as one
+- **What it makes.** With `make_effect`, `make_module` and `make_skill` a model at
+  a provider makes what Fade lacks. An effect is compiled in the seal and drawn once, as one
   that a person writes, and its mistakes go back to the model. What works is only
   an offer (`offers.ts`) with a picture in the chat. No tool can keep it: that is
   `keepOfferAtom`, which only the button calls. It then adds the effect, marked

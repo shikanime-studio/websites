@@ -154,6 +154,12 @@ Nothing is added before you press **Keep**. The effect runs sealed off, so it
 can't reach your files, your accounts or the internet. In **Modules** it says
 that the assistant made it, and there you can switch it off or delete it.
 
+For something that you do often, ask for a panel: "make me two buttons that turn
+the light warmer and cooler". The chat says what the panel may want to do. Once
+you press **Keep**, it stands beside your photo. It
+[waits for your yes](./modules.md#add-a-panel-of-your-own) before it sees or
+changes one.
+
 The assistant can write a skill for you as well. Ask for it once a photo looks
 right: "remember how we did this as a skill". You see what it wrote, and keep it
 or not.

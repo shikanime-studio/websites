@@ -9,7 +9,7 @@ import type {
   Settings,
 } from "./primitives";
 import { Option } from "effect";
-import { fromKey } from "./permission";
+import { fromKey } from "./capability";
 
 /** How a module is written. All of it is plain JavaScript. */
 
@@ -20,7 +20,7 @@ export type Part =
   | { readonly text: string }
   | {
       readonly button: string;
-      /** A permission that it is of no use without, such as "look". */
+      /** A capability that it is of no use without, such as "look". */
       readonly needs?: string;
       readonly press: () => Maybe<unknown>;
     }

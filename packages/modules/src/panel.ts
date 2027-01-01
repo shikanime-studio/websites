@@ -15,7 +15,7 @@ export const Block = Schema.Union([
   Schema.TaggedStruct("text", { words: Words(1000) }),
   Schema.TaggedStruct("button", {
     ...control,
-    /** The key of a permission that it is of no use without. */
+    /** The key of a capability that it is of no use without. */
     needs: Schema.optionalKey(Schema.String),
   }),
   Schema.TaggedStruct("slider", {

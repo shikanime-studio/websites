@@ -242,6 +242,24 @@ const askPolicy = Config.all({
   largestSkillFile: Settings.size("VITE_ASK_SKILL_FILE_LARGEST", 88_000),
 });
 
+/** Modules that run as JavaScript, sealed off. */
+const livePolicy = Config.all({
+  /** How often one says that it is still there. */
+  beat: Settings.span("VITE_LIVE_BEAT", "2 seconds"),
+  /** How long one may be silent. A slow phone takes a while to start it. */
+  patience: Settings.span("VITE_LIVE_PATIENCE", "20 seconds"),
+  /** How long one has to start and show something before it is added. */
+  trial: Settings.span("VITE_LIVE_TRIAL", "30 seconds"),
+  /** Before a question takes an answer: it may come up under a finger. */
+  calm: Settings.span("VITE_LIVE_CALM", "700 millis"),
+  /** Longest side of the photo that one sees, in pixels. */
+  edge: Settings.size("VITE_LIVE_EDGE", 1024),
+  /** What one may keep of its own, and get from an address, in signs. */
+  longestText: Settings.size("VITE_LIVE_LONGEST", 1_000_000),
+  /** How long an address has to answer. */
+  within: Settings.span("VITE_LIVE_WITHIN", "30 seconds"),
+});
+
 /** What the pages follow. It is read when the app is built. */
 export const pagePolicy = Config.all({
   rest: restPolicy,
@@ -254,6 +272,7 @@ export const pagePolicy = Config.all({
   scenes: scenesPolicy,
   fill: fillPolicy,
   ask: askPolicy,
+  live: livePolicy,
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;
 

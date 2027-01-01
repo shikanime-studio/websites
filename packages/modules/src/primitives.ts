@@ -1,7 +1,7 @@
 import type { Effect } from "effect";
 import { cloned } from "@shikanime-studio/std/cloned";
 import { Schema } from "effect";
-import { Address } from "./permission";
+import { Address } from "./capability";
 
 /** What the app does for a module, once that is allowed. */
 

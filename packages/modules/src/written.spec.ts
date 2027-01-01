@@ -3,10 +3,10 @@ import type { Part } from "./written";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { keyOf } from "./capability";
 import { Declaration } from "./declaration";
 import { Panel } from "./panel";
-import { keyOf } from "./permission";
-import { anyPermission } from "./testings/permission";
+import { anyCapability } from "./testings/capability";
 import { declarationOf, shownFrom } from "./written";
 
 const words = fc
@@ -57,7 +57,7 @@ describe("what a module is written with", () => {
   it("names what it needs by key, and only what there is", async () => {
     const base = { id: "mean", label: "Mean", start: () => undefined };
     await fc.assert(
-      fc.property(fc.array(anyPermission, { maxLength: 20 }), (needs) => {
+      fc.property(fc.array(anyCapability, { maxLength: 20 }), (needs) => {
         const declared = declarationOf({ ...base, needs: needs.map(keyOf) });
         expect(declared.needs).toEqual(needs);
         expect(Schema.is(Declaration)(declared)).toBe(true);

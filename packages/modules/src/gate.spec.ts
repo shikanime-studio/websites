@@ -1,10 +1,10 @@
-import type { Permission } from "./permission";
+import type { Capability } from "./capability";
 import { Deferred, Effect, Fiber } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { keyOf } from "./capability";
 import * as Gate from "./gate";
-import { keyOf } from "./permission";
-import { anyPermission } from "./testings/permission";
+import { anyCapability } from "./testings/capability";
 
 const anyAnswer = fc.constantFrom<Gate.Answer>("once", "always", "no");
 
@@ -14,7 +14,7 @@ const anyStep = fc.oneof(
   fc.record({ does: fc.constant("say" as const), at: fc.nat(), anyAnswer }),
 );
 
-const anyNeeds = fc.uniqueArray(anyPermission, {
+const anyNeeds = fc.uniqueArray(anyCapability, {
   selector: keyOf,
   minLength: 1,
 });
@@ -30,7 +30,7 @@ describe("gate", () => {
         fc.func(anyAnswer),
         fc.array(fc.nat()),
         async (needs, steps, replies, keptAt) => {
-          const at = (index: number): Permission =>
+          const at = (index: number): Capability =>
             needs[index % needs.length]!;
           const kept = keptAt.map(at);
           // The model: what was last said of each.
@@ -38,29 +38,29 @@ describe("gate", () => {
             kept.map((one) => [keyOf(one), "always" as Gate.Answer]),
           );
           let questions = 0;
-          const ask = ({ permission }: Gate.Question) =>
+          const ask = ({ capability }: Gate.Question) =>
             Effect.sync(() => {
               questions++;
-              expect(said.has(keyOf(permission))).toBe(false);
+              expect(said.has(keyOf(capability))).toBe(false);
               const answer = replies(questions);
-              said.set(keyOf(permission), answer);
+              said.set(keyOf(capability), answer);
               return answer;
             });
           await run(
             Effect.gen(function* () {
               const gate = yield* Gate.make({ needs, kept, ask });
               for (const step of steps) {
-                const permission = at(step.at);
+                const capability = at(step.at);
                 if (step.does === "say") {
-                  said.set(keyOf(permission), step.anyAnswer);
-                  yield* gate.answer(permission, step.anyAnswer);
+                  said.set(keyOf(capability), step.anyAnswer);
+                  yield* gate.answer(capability, step.anyAnswer);
                   continue;
                 }
                 const got = yield* gate
-                  .use(permission, Effect.succeed("in"))
+                  .use(capability, Effect.succeed("in"))
                   .pipe(Effect.orElseSucceed(() => "out"));
                 expect(got).toBe(
-                  said.get(keyOf(permission)) === "no" ? "out" : "in",
+                  said.get(keyOf(capability)) === "no" ? "out" : "in",
                 );
               }
             }),
@@ -83,7 +83,7 @@ describe("gate", () => {
         );
         expect(error).toMatchObject({
           reason: "undeclared",
-          permission: keyOf(one!),
+          capability: keyOf(one!),
         });
       }),
     );
@@ -92,9 +92,9 @@ describe("gate", () => {
   it("asks once for several that wait for the same", async () => {
     await fc.assert(
       fc.asyncProperty(
-        anyPermission,
+        anyCapability,
         fc.integer({ min: 2, max: 9 }),
-        async (permission, count) => {
+        async (capability, count) => {
           let questions = 0;
           const ask = () =>
             Effect.sync((): Gate.Answer => {
@@ -102,11 +102,11 @@ describe("gate", () => {
               return "once";
             }).pipe(Effect.tap(() => Effect.yieldNow));
           const all = await run(
-            Gate.make({ needs: [permission], kept: [], ask }).pipe(
+            Gate.make({ needs: [capability], kept: [], ask }).pipe(
               Effect.flatMap((gate) =>
                 Effect.all(
                   Array.from({ length: count }, (_, index) =>
-                    gate.use(permission, Effect.succeed(index)),
+                    gate.use(capability, Effect.succeed(index)),
                   ),
                   { concurrency: "unbounded" },
                 ),
@@ -120,15 +120,15 @@ describe("gate", () => {
     );
   });
 
-  it("stops what runs once its permission is taken back", async () => {
+  it("stops what runs once its capability is taken back", async () => {
     await fc.assert(
-      fc.asyncProperty(anyPermission, async (permission) => {
+      fc.asyncProperty(anyCapability, async (capability) => {
         let isStopped = false;
         const error = await run(
           Effect.gen(function* () {
             const gate = yield* Gate.make({
-              needs: [permission],
-              kept: [permission],
+              needs: [capability],
+              kept: [capability],
               ask: () => Effect.die("asked"),
             });
             const started = yield* Deferred.make<void>();
@@ -141,10 +141,10 @@ describe("gate", () => {
               ),
             );
             const running = yield* Effect.forkChild(
-              Effect.flip(gate.use(permission, endless)),
+              Effect.flip(gate.use(capability, endless)),
             );
             yield* Deferred.await(started);
-            yield* gate.answer(permission, "no");
+            yield* gate.answer(capability, "no");
             return yield* Fiber.join(running);
           }),
         );

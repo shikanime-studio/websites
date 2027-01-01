@@ -1,15 +1,15 @@
 import { Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { Address, fromKey, keyOf, leaksWith } from "./permission";
-import { anyPermission } from "./testings/permission";
+import { Address, fromKey, keyOf, leaksWith } from "./capability";
+import { anyCapability } from "./testings/capability";
 
 const isPrivate = (tag: string) => tag === "look" || tag === "know";
 
-describe("permissions", () => {
+describe("capabilities", () => {
   it("tells what can leave only with the new one", async () => {
     await fc.assert(
-      fc.property(anyPermission, fc.array(anyPermission), (asked, allowed) => {
+      fc.property(anyCapability, fc.array(anyCapability), (asked, allowed) => {
         const leaks = leaksWith(asked, allowed);
         for (const { what, where } of leaks) {
           expect(isPrivate(what._tag)).toBe(true);
@@ -28,7 +28,7 @@ describe("permissions", () => {
 
   it("has one key for each", async () => {
     await fc.assert(
-      fc.property(anyPermission, anyPermission, (a, b) => {
+      fc.property(anyCapability, anyCapability, (a, b) => {
         const isSame = JSON.stringify(a) === JSON.stringify(b);
         expect(keyOf(a) === keyOf(b)).toBe(isSame);
       }),
@@ -37,8 +37,8 @@ describe("permissions", () => {
 
   it("is found by its key", async () => {
     await fc.assert(
-      fc.property(anyPermission, (permission) => {
-        expect(fromKey(keyOf(permission))).toEqual(Option.some(permission));
+      fc.property(anyCapability, (capability) => {
+        expect(fromKey(keyOf(capability))).toEqual(Option.some(capability));
       }),
     );
     expect(fromKey("camera")).toEqual(Option.none());

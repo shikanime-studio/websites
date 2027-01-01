@@ -176,6 +176,14 @@ All paths are in
 | `src/lib/ask/step-input.ts` | what a tool was given, as far as the chat tells of it |
 | `src/lib/ask/ask-model.ts` | who answers: the chosen model, of the browser or a provider |
 | `src/lib/ask/open-model.ts` | what a conversation needs of who answers, and how it ended |
+| `src/lib/live/live-modules.ts` | modules with a panel: kept in this browser, with what each is allowed |
+| `src/lib/live/live-run.ts` | runs one while it is on, and puts its questions in its panel |
+| `src/lib/live/live-shown.ts` | what there is to see of one: its panel, and why it stopped |
+| `src/lib/live/live-acts.ts` | what the person does with one: its controls, and what it may do |
+| `src/lib/live/live-primitives.ts` | what Fade does for one, once that is allowed |
+| `src/lib/live/live-trial.ts` | starts one once before it is added, with nothing of the person |
+| `src/lib/live/live-panels.ts` | gives each a panel among those of Fade |
+| `src/lib/live/capability-words.ts` | the words for what one may do |
 | `src/lib/making/making-atoms.ts` | changing an effect by asking, and stopping that |
 | `src/lib/making/change-tool.ts` | the tool that takes the new code of an effect, and tries it |
 | `src/lib/making/making-words.ts` | what the model is told of the effect, and of its mistakes |

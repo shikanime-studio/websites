@@ -10,6 +10,7 @@ import { useFoundModules } from "../../hooks/plugins/useFoundModules";
 import { useModules } from "../../hooks/plugins/useModules";
 import { useWords } from "../../i18n/messages";
 import { FromPicture } from "../effects/FromPicture";
+import { OpenModule } from "../live/OpenModule";
 import { ReviewLink } from "../market/ReviewLink";
 import { DrivePlugins } from "./DrivePlugins";
 import { ModuleCard } from "./ModuleCard";
@@ -51,7 +52,12 @@ export function ModulesPage({ asked }: ModulesPageProps) {
   return (
     <ModuleFrame asked={asked}>
       <StudioPageHeader
-        actions={<FromPicture />}
+        actions={
+          <>
+            <OpenModule />
+            <FromPicture />
+          </>
+        }
         lede={t("plugins.why")}
         title={t("plugins")}
       />

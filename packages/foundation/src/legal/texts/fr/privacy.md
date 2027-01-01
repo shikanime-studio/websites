@@ -162,6 +162,11 @@ autour, envoyés à OpenRouter quand vous appuyez sur le bouton. Nous demandons
 qu'ils ne soient transmis qu'à des entreprises qui disent ne rien en garder.
 L'accès à votre compte reste dans votre navigateur, chiffré.
 
+Un module avec un panneau que vous ajoutez à Fade est gardé dans votre
+navigateur, avec ce qu'il retient et ce que vous lui avez permis. Il ne voit ou
+ne modifie vos photos, et n'envoie quelque chose à une adresse, que si vous
+l'autorisez, et vous pouvez revenir là-dessus sur sa page.
+
 Pour les photos d'un dossier de votre ordinateur, Fade enregistre aussi la photo
 finie et vos retouches dans un fichier à côté de chaque photo, si vous
 l'autorisez à modifier le dossier. La personne à qui vous donnez ce fichier peut

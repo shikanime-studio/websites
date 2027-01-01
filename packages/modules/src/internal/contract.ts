@@ -18,6 +18,9 @@ import {
  * What comes out of the seal is checked against this, and nothing else is heard.
  */
 
+/** What is called after the code of a module, to see whether it is one. */
+export const CheckName = "isModule";
+
 const error = Schema.Union([Refused, NotDone]);
 
 export class ModuleRpcs extends RpcGroup.make(

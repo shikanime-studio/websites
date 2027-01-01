@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./vite": "./src/vite.ts"
+    "./testings/*": "./src/testings/*.ts",
+    "./vite": "./src/vite.ts",
+    "./writing": "./src/writing.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",

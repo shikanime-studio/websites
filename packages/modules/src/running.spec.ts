@@ -5,6 +5,7 @@ import { Effect, Fiber, Ref, Stream } from "effect";
 import { describe, expect, it } from "vitest";
 import { NotDone } from "./primitives";
 import { make } from "./running";
+import { Example } from "./writing";
 
 /** One pixel of each brightness, so that their mean is known. */
 const pixels = {
@@ -67,14 +68,41 @@ const Brightness = moduleOf(
 const pressed = { _tag: "pressed", id: "c1" } as const;
 
 describe("a module in the seal", () => {
+  it("says at once that code is no module", () =>
+    run(
+      Effect.gen(function* () {
+        const stopped = yield* Effect.flip(
+          make("const a = 1; // end", options),
+        );
+        expect(stopped.reason).toBe("broken");
+        expect(stopped.message).toContain("never calls define");
+      }),
+    ));
+
+  it("runs the example that models get", () =>
+    run(
+      Effect.gen(function* () {
+        const running = yield* make(Example, options);
+        yield* running.start;
+        const panel = yield* running.panel.pipe(
+          Stream.filter((blocks) => blocks.length > 0),
+          Stream.runHead,
+          Effect.flatMap(Effect.fromOption),
+        );
+        expect(panel.map(({ _tag }) => _tag)).toEqual([
+          ...["text", "slider", "button", "button"],
+        ]);
+      }),
+    ));
+
   it("does nothing before it is started, then shows what it found", () =>
     run(
       Effect.gen(function* () {
         const asked = yield* Ref.make(0);
         const running = yield* make(Brightness, {
           ...options,
-          ask: ({ permission }) => {
-            expect(permission).toEqual({ _tag: "look" });
+          ask: ({ capability }) => {
+            expect(capability).toEqual({ _tag: "look" });
             return Effect.as(
               Ref.update(asked, (count) => count + 1),
               "once",
@@ -152,7 +180,7 @@ describe("a module in the seal", () => {
     ["code that is none", "define({", "broken"],
     ["one that needs what there is not", moduleOf("", ["camera"]), "broken"],
     ["a name that is none", 'define({ id: "a b", label: "" })', "broken"],
-    ["one that never says what it is", "let x = 1;", "silent"],
+    ["one that is stuck at once", "for (;;);", "silent"],
   ])("gives up on %s", (_, code, reason) =>
     run(
       Effect.gen(function* () {

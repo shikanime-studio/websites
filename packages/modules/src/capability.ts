@@ -15,7 +15,7 @@ export const Address = Schema.String.check(
 );
 
 /** One thing to allow. Each address is one of its own. */
-export const Permission = Schema.Union([
+export const Capability = Schema.Union([
   /** See the photo. */
   Schema.TaggedStruct("look", {}),
   /** Read its name, its dates, where it was taken and its stars. */
@@ -25,35 +25,35 @@ export const Permission = Schema.Union([
   /** Send to, and read from, one address. */
   Schema.TaggedStruct("network", { address: Address }),
 ]);
-export type Permission = typeof Permission.Type;
+export type Capability = typeof Capability.Type;
 
 const network = "network:";
 
 /** Tells one from another, also once it is stored. */
-export const keyOf = (permission: Permission): string =>
-  permission._tag === "network"
-    ? `${network}${permission.address}`
-    : permission._tag;
+export const keyOf = (capability: Capability): string =>
+  capability._tag === "network"
+    ? `${network}${capability.address}`
+    : capability._tag;
 
 /** The one with this key, if there can be one. */
-export const fromKey = (key: string): Option.Option<Permission> =>
-  Schema.decodeUnknownOption(Permission)(
+export const fromKey = (key: string): Option.Option<Capability> =>
+  Schema.decodeUnknownOption(Capability)(
     key.startsWith(network)
       ? { _tag: "network", address: key.slice(network.length) }
       : { _tag: key },
   );
 
 /** What tells something of a photo. */
-const isPrivate = ({ _tag }: Permission): boolean =>
+const isPrivate = ({ _tag }: Capability): boolean =>
   _tag === "look" || _tag === "know";
 
 /** What leads out of the app. */
-const isWayOut = ({ _tag }: Permission): boolean => _tag === "network";
+const isWayOut = ({ _tag }: Capability): boolean => _tag === "network";
 
 /** What a module can send, and where to, once it has both. */
 export interface Leak {
-  readonly what: Permission;
-  readonly where: Permission;
+  readonly what: Capability;
+  readonly where: Capability;
 }
 
 /**
@@ -61,8 +61,8 @@ export interface Leak {
  * and reaching an address are harmless alone, and together send the photo away.
  */
 export const leaksWith = (
-  asked: Permission,
-  allowed: ReadonlyArray<Permission>,
+  asked: Capability,
+  allowed: ReadonlyArray<Capability>,
 ): ReadonlyArray<Leak> => {
   if (isPrivate(asked)) {
     return allowed.filter(isWayOut).map((where) => ({ what: asked, where }));

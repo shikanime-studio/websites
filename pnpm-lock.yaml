@@ -660,6 +660,9 @@ importers:
       '@shikanime-studio/mcp':
         specifier: workspace:*
         version: link:../../packages/mcp
+      '@shikanime-studio/modules':
+        specifier: workspace:*
+        version: link:../../packages/modules
       '@shikanime-studio/people':
         specifier: workspace:*
         version: link:../../packages/people

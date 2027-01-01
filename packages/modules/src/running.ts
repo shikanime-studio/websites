@@ -1,8 +1,8 @@
 /// <reference path="./virtual.d.ts" />
+import type { Capability } from "./capability";
 import type { Declaration } from "./declaration";
 import type { Answer, Gate, Question } from "./gate";
 import type { Panel, Used } from "./panel";
-import type { Permission } from "./permission";
 import type { Kept, Outgoing, Primitives, Settings } from "./primitives";
 import { BrowserWorkerRunner } from "@effect/platform-browser";
 import { sealedPort } from "@shikanime-studio/effects/seal";
@@ -20,7 +20,7 @@ import {
 import { RpcServer } from "effect/rpc";
 import { make as makeGate } from "./gate";
 import { appPort } from "./internal/app-port";
-import { ModuleRpcs } from "./internal/contract";
+import { CheckName, ModuleRpcs } from "./internal/contract";
 
 /** Why a module does not run any more, or never did. */
 export class Stopped extends Schema.TaggedError<Stopped>()("Stopped", {
@@ -37,7 +37,7 @@ export interface Options {
   /** What it can do once that is allowed. */
   readonly primitives: Primitives;
   /** What a person allowed for good, by what the module says of itself. */
-  readonly kept: (declaration: Declaration) => ReadonlyArray<Permission>;
+  readonly kept: (declaration: Declaration) => ReadonlyArray<Capability>;
   /** Asks a person, and waits for as long as they take. */
   readonly ask: (question: Question) => Effect.Effect<Answer>;
   /** How often it says that it is still there. */
@@ -103,9 +103,9 @@ const ownHandlers = (state: State, { kept, ask, beat }: Options) => ({
 
 /** What it can get at. All but its own settings goes through the gate. */
 const guardedHandlers = (state: State, primitives: Primitives) => {
-  const use = <A, E>(permission: Permission, effect: Effect.Effect<A, E>) =>
+  const use = <A, E>(capability: Capability, effect: Effect.Effect<A, E>) =>
     Effect.flatMap(Deferred.await(state.declared), ({ gate }) =>
-      gate.use(permission, effect),
+      gate.use(capability, effect),
     );
   return {
     kept: () => primitives.kept,
@@ -134,6 +134,9 @@ const serve = (port: MessagePort, state: State, options: Options) =>
     Layer.provide(RpcServer.layerProtocolWorkerRunner),
     Layer.provide(BrowserWorkerRunner.layerMessagePort(port)),
     Layer.build,
+    Effect.mapError(
+      ({ message }) => new Stopped({ reason: "unavailable", message }),
+    ),
   );
 
 const loadRuntime = Effect.tryPromise({
@@ -174,7 +177,7 @@ export const make = Effect.fn("Running.make")(function* (
 ) {
   const runtime = yield* loadRuntime;
   const state = yield* makeState;
-  const sealed = yield* sealedPort(`${runtime}\n${source}`);
+  const sealed = yield* sealedPort(`${runtime}\n${source}\n${CheckName}();`);
   const { port, broken } = yield* appPort(sealed);
   yield* serve(port, state, options);
   const breaks = Effect.flatMap(broken, (message) =>

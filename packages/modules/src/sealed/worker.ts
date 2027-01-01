@@ -4,7 +4,7 @@ import type { Part, Shown, Uses, Written } from "../written";
 import { BrowserWorker } from "@effect/platform-browser";
 import { Cause, Effect, Layer, Stream } from "effect";
 import { RpcClient } from "effect/rpc";
-import { ModuleRpcs } from "../internal/contract";
+import { CheckName, ModuleRpcs } from "../internal/contract";
 import { declarationOf, shownFrom } from "../written";
 
 /**
@@ -84,8 +84,11 @@ const breakWith = (error: unknown) =>
     });
   });
 
+let isDefined = false;
+
 /** The one name that a module finds here. */
 Reflect.set(globalThis, "define", (written: Written) => {
+  isDefined = true;
   const declaration = declarationOf(written);
   Effect.runFork(
     runs(written, declaration).pipe(
@@ -94,4 +97,9 @@ Reflect.set(globalThis, "define", (written: Written) => {
       Effect.catchCause((cause) => breakWith(Cause.squash(cause))),
     ),
   );
+});
+
+/** Called after the code of the module, which else would only be silent. */
+Reflect.set(globalThis, CheckName, () => {
+  if (!isDefined) throw new Error("It never calls define");
 });

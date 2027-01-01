@@ -54,7 +54,7 @@ const program = Effect.gen(function* () {
   and no page, and all that it can do is ask the app.
 - It gets only what it named in `needs`, and only after a person said yes. It is
   asked once, when it is needed, and the module waits.
-- Taking a permission back stops what runs with it.
+- Taking a capability back stops what runs with it.
 - It has no page of its own, as that could send data away by going to another
   address. It says what its panel has, and the app draws that. So it can't look
   like a question of the app.
@@ -70,7 +70,7 @@ const program = Effect.gen(function* () {
 | `edit`                    | change how the photo is edited                   |
 | `network:api.example.com` | send to this address, and read what comes back   |
 
-Showing a panel and keeping its own settings need no permission. When a module
+Showing a panel and keeping its own settings need no capability. When a module
 that can see the photo asks for an address, or the other way around, the
 question has that in `leaks`, for the app to say both in one sentence.
 
