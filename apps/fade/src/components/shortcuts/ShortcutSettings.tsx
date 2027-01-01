@@ -8,6 +8,7 @@ import {
 import { useCustomHotkeys } from "@tanstack/react-hotkeys";
 import { useWords } from "../../i18n/messages";
 import { ShortcutKinds, shortcutsOf } from "../../lib/shortcuts/shortcuts";
+import { KeymapChoice } from "./KeymapChoice";
 import { ShortcutRow } from "./ShortcutRow";
 
 const titles: Readonly<Record<ShortcutKind, MessageKey>> = {
@@ -22,6 +23,9 @@ export function ShortcutSettings() {
   const { customHotkeys, resetCustomHotkeys } = useCustomHotkeys();
   return (
     <>
+      <StudioSettingsRows>
+        <KeymapChoice />
+      </StudioSettingsRows>
       {ShortcutKinds.map((kind) => (
         <StudioSettingsGroup key={kind} level={3} title={t(titles[kind])}>
           <StudioSettingsRows>

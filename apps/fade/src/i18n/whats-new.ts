@@ -32,6 +32,7 @@ import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
 import hand from "../../whats-new/images/hand.webp";
+import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
@@ -41,6 +42,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Use the keys you know from another app",
+        text: "In Settings, under Keyboard shortcuts, choose Lightroom, Capture One, DaVinci Resolve or another app. Keys that you changed yourself stay.",
+      },
+      fr: {
+        title: "Retrouvez les touches d'une autre application",
+        text: "Dans Réglages, sous Raccourcis clavier, choisissez Lightroom, Capture One, DaVinci Resolve ou une autre application. Les touches que vous avez changées restent.",
+      },
+      ja: {
+        title: "使い慣れたアプリと同じキーで操作",
+        text: "設定の「キーボードショートカット」で、Lightroom、Capture One、DaVinci Resolve などを選べます。自分で変えたキーはそのままです。",
+      },
+    },
+    picture: {
+      src: keymaps,
+      alt: {
+        en: "The keyboard shortcuts in the settings, with the keys of Lightroom chosen.",
+        fr: "Les raccourcis clavier dans les réglages, avec les touches de Lightroom.",
+        ja: "設定のキーボードショートカット。Lightroom のキーが選ばれています。",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

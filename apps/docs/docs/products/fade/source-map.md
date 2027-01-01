@@ -220,6 +220,9 @@ All paths are in
 | `src/lib/workspace/tools.ts` | what a tool is, the list that plugins add them to, and which are shown now |
 | `src/lib/shortcuts/shortcuts.ts` | every shortcut and its own keys, for TanStack Hotkeys |
 | `src/lib/shortcuts/saved-shortcuts.ts` | the shortcuts that were changed, read and saved |
+| `src/lib/shortcuts/keymaps/` | the keys of other apps, a file for each |
+| `src/lib/shortcuts/keymaps.ts` | reads those files, and settles who gets keys that two want. Pure |
+| `src/lib/shortcuts/keymap-atoms.ts` | the keymap that is on, and the shortcuts as they are with it |
 | `src/hooks/shortcuts/useShortcut.ts` | changing one shortcut, and what happens to keys that are taken |
 | `src/hooks/shortcuts/useKeyTip.ts` | the keys of a shortcut, for the bubble of its button |
 | `src/lib/settings-sections.ts` | what a section of the settings is, and the list that plugins add them to |
@@ -272,8 +275,8 @@ All paths are in
 | `fade-drawing-effects` | `sessionStorage` | the added effects that are being drawn, to know which one ended a tab |
 | `fade-troubles` | `sessionStorage` | the last errors, for troubleshooting |
 | `fade-running` | `sessionStorage` | what the workers are doing, to know that a tab ended in the middle of it |
-| `fade-settings`        | `localStorage`       | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, and the order of the photos |
-| `fade-keymaps`           | `localStorage` | shortcuts that differ from Fade's own |
+| `fade-settings`        | `localStorage`       | where the panels are, the layouts saved under a name, which sections are open, which plugins are off, which of them were too slow, which keymap is on, and the order of the photos |
+| `fade-keymaps`           | `localStorage` | shortcuts that someone changed by hand |
 | `fade-presets`           | `localStorage` | your presets                       |
 | `fade-export`            | `localStorage` | the last export options            |
 | `fade-export-name`       | `localStorage` | how exported files are named       |

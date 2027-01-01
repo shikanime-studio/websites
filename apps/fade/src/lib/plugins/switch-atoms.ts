@@ -7,6 +7,8 @@ import { addedPluginsAtom } from "../effects/own-effect-atoms";
 import { slowEffectsAtom } from "../effects/slow-effects";
 import { usesPeople } from "../people/people";
 import { settingActionAtom } from "../settings";
+import { keymapAtom } from "../shortcuts/keymap-atoms";
+import { findKeymap } from "../shortcuts/keymaps";
 import { pluginsOffAtom, switchedOffAtom } from "./off-atoms";
 import { hasPeopleAtom, pluginIdsAtom } from "./plugin-atoms";
 import { plugins } from "./plugins";
@@ -17,6 +19,13 @@ import { plugins } from "./plugins";
 export const switchPluginAtom = writable(
   (get) => get(pluginsOffAtom),
   (ctx, { id, isOn }: { readonly id: string; readonly isOn: boolean }) => {
+    if (findKeymap(id)) {
+      // One takes the place of another.
+      if (isOn || ctx.get(keymapAtom)?.id === id) {
+        ctx.set(keymapAtom, isOn ? id : undefined);
+      }
+      return;
+    }
     const others = ctx.get(switchedOffAtom).filter((one) => one !== id);
     ctx.set(settingActionAtom, {
       _tag: "set",

@@ -12,6 +12,6 @@ export const ModuleTags = [
   "preset",
   "action",
   ...StateTags,
-  ...(["preview", "export", "assistant"] as const),
+  ...(["preview", "export", "assistant", "keymap"] as const),
 ] as const;
 export type ModuleTag = (typeof ModuleTags)[number];
