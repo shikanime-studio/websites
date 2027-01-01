@@ -5,6 +5,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { Pin, Undo2 } from "lucide-react";
 import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
@@ -13,6 +14,7 @@ import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { exportOf } from "../../lib/edits/exports";
 import { isPinned, noteOn, pinnedVersions } from "../../lib/edits/marks";
 import { shownVersionsAtom } from "../../lib/edits/versions-atoms";
+import { VersionAttribute } from "../../lib/pointing/marks";
 import { VersionRow } from "./VersionRow";
 
 const Title = ({ text }: { text: string }) => (
@@ -118,13 +120,17 @@ function Rows({ name, versions, edits }: RowsProps) {
       : label;
   };
   return (
-    <ol
+    <StudioLongList
       aria-label={name}
+      as="ol"
       className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-x-0.5 gap-y-2 p-0"
+      items={versions}
+      keyOf={({ id }) => id}
+      mark={{ by: VersionAttribute, as: ({ id }) => id }}
     >
-      {versions.map((version) => (
+      {(version, place) => (
         <VersionRow
-          key={version.id}
+          place={place}
           version={version}
           label={labelOf(version)}
           note={noteOn(edits, version.id)}
@@ -132,7 +138,7 @@ function Rows({ name, versions, edits }: RowsProps) {
           isPinned={isPinned(edits, version.id)}
           isShown={version.id === shown.id}
         />
-      ))}
-    </ol>
+      )}
+    </StudioLongList>
   );
 }

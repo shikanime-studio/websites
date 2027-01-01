@@ -62,7 +62,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.looking": "Looking through your files",
     "search.found": "Found",
     "search.count": "{count} found",
-    "search.more": "These are the first {count}. Add a word to find fewer.",
     "search.nothingTitle": "Nothing is called “{query}”",
     "search.nothingBody": "It looks at names only, in all your folders.",
     "apps.title": "Apps",
@@ -186,8 +185,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.looking": "Recherche dans vos fichiers",
     "search.found": "Trouvés",
     "search.count": "{count, plural, one {# trouvé} other {# trouvés}}",
-    "search.more":
-      "Voici les {count} premiers. Ajoutez un mot pour en trouver moins.",
     "search.nothingTitle": "Rien ne s'appelle « {query} »",
     "search.nothingBody":
       "Seuls les noms sont regardés, dans tous vos dossiers.",
@@ -316,7 +313,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "search.looking": "ファイルを検索しています",
     "search.found": "検索結果",
     "search.count": "{count}件見つかりました",
-    "search.more": "最初の {count}件です。言葉を足すと絞り込めます。",
     "search.nothingTitle": "「{query}」という名前のものはありません",
     "search.nothingBody": "すべてのフォルダの名前だけを検索します。",
     "apps.title": "アプリ",

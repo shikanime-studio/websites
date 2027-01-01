@@ -1,12 +1,14 @@
 import { Banner } from "@astryxdesign/core/Banner";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { StudioNotYet, StudioStillComing } from "@shikanime-studio/design";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { GuideOffer } from "@shikanime-studio/foundation/guide/offer";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useProjectEntries } from "../../hooks/projects/useProjectEntries";
 import { useWhy } from "../../hooks/useWhy";
 import { useWords } from "../../i18n/messages";
 import { toolIcon } from "../../lib/icons";
+import { ProjectAttribute } from "../../lib/pointing/marks";
 import { projectsGrid } from "../../lib/projects/projects-grid";
 import { ProjectCard } from "./ProjectCard";
 
@@ -42,19 +44,22 @@ export function ProjectList({ focused }: { focused: string | undefined }) {
   return (
     <>
       {isAsking && <StudioStillComing />}
-      <ul
+      <StudioLongList
         aria-label={t("fade.projects")}
         className={`m-0 list-none p-0 ${projectsGrid}`}
+        items={result.value}
+        keyOf={({ id }) => id}
+        mark={{ by: ProjectAttribute, as: ({ id }) => id }}
       >
-        {result.value.map((project) => (
-          <li key={project.id} className="min-w-0">
+        {(project, place) => (
+          <li {...place} className="min-w-0">
             <ProjectCard
               project={project}
               takesFocus={project.id === focused}
             />
           </li>
-        ))}
-      </ul>
+        )}
+      </StudioLongList>
     </>
   );
 }

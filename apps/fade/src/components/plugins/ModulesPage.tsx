@@ -3,6 +3,7 @@ import type { ModuleTag } from "../../lib/plugins/module-tags";
 import type { ModulesAsked } from "./ModuleFrame";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { StudioPageHeader } from "@shikanime-studio/design";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useState } from "react";
@@ -97,14 +98,16 @@ function ModuleCards({
 }: ModulesPageProps & { found: readonly ShownModule[] }) {
   const t = useWords();
   return (
-    <ul
+    <StudioLongList
       aria-label={t("plugins")}
       className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] items-start gap-3 p-0 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]"
+      items={found}
+      keyOf={({ module }) => module.id}
     >
-      {found.map((shown) => (
-        <ModuleCard key={shown.module.id} asked={asked} shown={shown} />
-      ))}
-    </ul>
+      {(shown, place) => (
+        <ModuleCard asked={asked} place={place} shown={shown} />
+      )}
+    </StudioLongList>
   );
 }
 

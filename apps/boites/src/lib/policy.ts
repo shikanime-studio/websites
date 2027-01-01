@@ -12,8 +12,6 @@ const GiB = 1024 ** 3;
 export const pagePolicy = Config.all({
   /** How long something deleted can still be had back. */
   binKeptFor: Settings.span("VITE_BIN_KEPT_FOR", "30 days"),
-  /** What a search shows. Another word finds the rest. */
-  mostFound: Settings.size("VITE_FOUND_MOST", 100),
   /** Bytes that the copies of files take in one browser. */
   copiesRoom: Settings.amount("VITE_COPIES_ROOM_BYTES", 4 * GiB),
   /** How often it is looked at what has arrived, while there is more to send. */

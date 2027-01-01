@@ -1,6 +1,7 @@
 import type { PreviewFile } from "../../file-source";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { IconButton } from "@astryxdesign/core/IconButton";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { FileSize } from "@shikanime-studio/std";
 import * as stylex from "@stylexjs/stylex";
 import { X } from "lucide-react";
@@ -35,17 +36,18 @@ export function PreviewGallery({
   const words = usePreviewWords();
   const locale = useLocale();
   return (
-    <ul
+    <StudioLongList
       aria-label={words.files}
       className="m-0 grid w-full list-none gap-2 p-0"
+      items={files}
+      // The same file may be there twice, so its place tells them apart.
+      keyOf={(_, index) => `${index}`}
       style={{
         gridTemplateColumns: `repeat(${String(columns)}, minmax(0, 1fr))`,
       }}
     >
-      {files.map((file, index) => (
-        // The same file may be there twice, so its place tells them apart.
-        // eslint-disable-next-line react/index-key
-        <li className="relative" key={index}>
+      {(file, place, index) => (
+        <li {...place} className="relative">
           <button
             aria-label={words.previewOf(captionOf(file, locale))}
             className="bg-surface relative block aspect-square w-full cursor-pointer overflow-hidden"
@@ -71,7 +73,7 @@ export function PreviewGallery({
             </div>
           ) : null}
         </li>
-      ))}
-    </ul>
+      )}
+    </StudioLongList>
   );
 }

@@ -1,3 +1,4 @@
+import type { StudioListPlace } from "@shikanime-studio/design/list";
 import type { Version } from "../../lib/edits/edits";
 import type { VersionExport } from "../../lib/edits/exports";
 import { Button } from "@astryxdesign/core/Button";
@@ -31,6 +32,7 @@ const styles = stylex.create({
 });
 
 interface VersionRowProps {
+  readonly place: StudioListPlace;
   readonly version: Version;
   /** What it is called, to the reader. */
   readonly label: string;
@@ -48,6 +50,7 @@ export function VersionRow({
   exported,
   isShown,
   isPinned,
+  place,
 }: VersionRowProps) {
   const { id } = version;
   const t = useWords();
@@ -63,7 +66,7 @@ export function VersionRow({
     run: show,
   };
   return (
-    <li aria-current={isShown} {...{ [VersionAttribute]: id }}>
+    <li {...place} aria-current={isShown} {...{ [VersionAttribute]: id }}>
       <StudioContextMenu
         label={t("version.more", { version: label })}
         items={menuOf([toShow, ...actions])}

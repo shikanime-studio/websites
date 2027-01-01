@@ -1,3 +1,4 @@
+import type { StudioListPlace } from "@shikanime-studio/design/list";
 import type { BinItem } from "../../lib/bin/bin-atoms";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
@@ -43,10 +44,12 @@ export function BinRow({
   item,
   now,
   onErase,
+  place,
 }: {
   item: BinItem;
   now: number;
   onErase: () => void;
+  place: StudioListPlace;
 }) {
   const t = useWords();
   const toast = useToast();
@@ -57,7 +60,10 @@ export function BinRow({
   const { id, name } = entry;
   const Icon = entry.kind === "folder" ? FolderClosed : FileIcon;
   return (
-    <li className="border-border bg-body flex min-w-0 items-center gap-2 border p-2">
+    <li
+      {...place}
+      className="border-border bg-body flex min-w-0 items-center gap-2 border p-2"
+    >
       <Icon aria-hidden className="size-4 shrink-0" />
       <Deleted item={item} now={now} />
       <StudioIconButton

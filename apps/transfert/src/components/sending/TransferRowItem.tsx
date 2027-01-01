@@ -1,3 +1,4 @@
+import type { StudioListPlace } from "@shikanime-studio/design/list";
 import type { TransferRow } from "@shikanime-studio/transfert-sdk/contract";
 import { Badge } from "@astryxdesign/core/Badge";
 import { StudioIconButton } from "@shikanime-studio/design";
@@ -7,8 +8,6 @@ import { missedOf } from "@shikanime-studio/transfert-sdk/recipients";
 import { Mail, Pencil, Trash2 } from "lucide-react";
 import { useDay } from "../../hooks/useDay";
 import { useWords } from "../../i18n/messages";
-import { EmailLink } from "../emailing/EmailLink";
-import { ChangeLink } from "../links/ChangeLink";
 import { CopyLinkButton } from "../links/CopyLinkButton";
 import { LinkRow } from "../links/LinkRow";
 
@@ -101,19 +100,19 @@ function Actions({
 /** One live link: how often it was used, to change, copy and revoke it. */
 export function TransferRowItem({
   row,
-  onChanged,
   onRevoke,
+  place,
 }: {
   row: TransferRow;
-  /** What is known of the links is out of date. */
-  onChanged: () => void;
   onRevoke: () => void;
+  place: StudioListPlace;
 }) {
-  const [changed, change] = useWindowInAddress("change");
-  const [emailed, email] = useWindowInAddress("email");
+  const [, change] = useWindowInAddress("change");
+  const [, email] = useWindowInAddress("email");
   return (
     <LinkRow
       id={row.id}
+      place={place}
       name={nameOf(row)}
       about={
         <>
@@ -129,18 +128,6 @@ export function TransferRowItem({
           row={row}
         />
       }
-    >
-      <EmailLink
-        isOpen={emailed === row.id}
-        onClose={() => email(null)}
-        row={row}
-      />
-      <ChangeLink
-        isOpen={changed === row.id}
-        onChanged={onChanged}
-        onClose={() => change(null)}
-        row={row}
-      />
-    </LinkRow>
+    />
   );
 }

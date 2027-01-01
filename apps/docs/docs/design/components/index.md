@@ -27,6 +27,7 @@ with its code, its options, and when to use it. Import them from
 | [Status](./status.md) | a light, and the word for it |
 | [Steps](./steps.md) | how far something is |
 | [Loading](./loading.md) | what shows until the rest is there |
+| [Long list](./long-list.md) | a list that draws only what is in sight |
 | [Picture](./picture.md) | a picture or a face, with a ring until it is there |
 | [Not found](./not-found.md) | an address that has no page |
 | [Action button](./action-button.md) | a button that shows how its action went |

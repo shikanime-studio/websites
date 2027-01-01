@@ -28,3 +28,15 @@ export const usualWaits: Waits = { quiet: 200, stays: 300, patience: 1000 };
 export const usualCards = 6;
 /** How many rows an outline has. */
 export const usualRows = 3;
+
+/** How a list that can grow is drawn. */
+export interface LongLists {
+  /** A list of so many things or fewer is drawn whole. */
+  readonly whole: number;
+  /** How much is drawn above and below what is in sight, in windows. */
+  readonly beside: number;
+}
+export const usualLongLists: LongLists = { whole: 60, beside: 1 };
+
+/** How many lists keep their sizes for the way back to them. */
+export const usualListsKept = 20;
