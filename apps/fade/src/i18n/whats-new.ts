@@ -56,6 +56,23 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Work on a photo in two windows",
+        text: "Open Fade in two windows, one on each screen. What you change in one shows in the other, and the edits of both are kept.",
+      },
+      fr: {
+        title: "Travailler sur une photo dans deux fenêtres",
+        text: "Ouvrez Fade dans deux fenêtres, une par écran. Ce que vous changez dans l'une apparaît dans l'autre, et les modifications des deux sont gardées.",
+      },
+      ja: {
+        title: "2 つのウィンドウで 1 枚の写真を編集",
+        text: "Fade を 2 つのウィンドウで開き、画面ごとに並べられます。片方での変更はもう片方にも表示され、両方の編集が残ります。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "New photos come in while you shoot",
         text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Project. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
       },

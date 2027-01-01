@@ -152,6 +152,12 @@ on the version that was drawn. The mark is out of date once the line of that
 version went on after the export and looks another way. That is worked out when
 it is shown, and not saved.
 
+A photo can be open in several windows. Saving **adds to** what is kept
+(`withKept`, the same merge as between devices), and the windows take turns at
+it. Each tells the others which photo it saved, and a window with that photo
+open goes on from there. When both changed it in the same moment, one of the two
+becomes a fork.
+
 Every change is a **command**: plain data that a schema checks, which names the
 overlay it is for. `run` answers with the new edits, or says why it refused.
 `runAll` runs several as one version, or none of them. A version can say that an
@@ -441,7 +447,8 @@ sequenceDiagram
 - The scopes are counted on the graphics card, for each frame, and only those
   that are shown: in front of a space that is open, or switched on on a phone.
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
-  that closes does not wait for a database.
+  that closes does not wait for a database. A note that is still there is added
+  to, and not replaced.
 
 ## Exports
 
