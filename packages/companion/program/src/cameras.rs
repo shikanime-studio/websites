@@ -69,9 +69,23 @@ pub fn state_of(camera: Option<&Camera>) -> CameraState {
 }
 
 /// What keeps a photo after it was sent, and never asks anything.
-pub fn wait_for(camera: &Camera) -> [&str; 4] {
-    // Without `--keep`, gPhoto2 deletes each photo from the card of the camera.
-    ["--port", &camera.port, "--capture-tethered", "--keep"]
+pub fn wait_for(camera: &Camera) -> [&str; 6] {
+    [
+        "--port",
+        &camera.port,
+        "--capture-tethered",
+        // Without it, gPhoto2 deletes each photo from the card of the camera.
+        "--keep",
+        // Only its log says when the camera is open.
+        "--debug",
+        "--debug-loglevel=debug",
+    ]
+}
+
+/// Whether a line of its log says that the camera is open. From then on, no
+/// photo is missed. It comes again each time that it waits for the next one.
+pub fn is_waiting(line: &str) -> bool {
+    line.contains("waiting for events timeout")
 }
 
 /// The file that a line tells of, if it does. With a folder in its name, it

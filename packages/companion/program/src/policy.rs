@@ -22,8 +22,6 @@ pub struct CameraPolicy {
     pub program: String,
     /// Between two looks for one.
     pub round: Duration,
-    /// A camera that another program has is refused sooner than this.
-    pub settled: Duration,
     /// For a file to have its name, once that was said.
     pub named: Duration,
     /// Between two looks for that name.
@@ -122,7 +120,6 @@ impl Policy {
             camera: CameraPolicy {
                 program: look("STUDIO_CAMERA_PROGRAM").unwrap_or_else(|| "gphoto2".to_owned()),
                 round: span("STUDIO_CAMERA_ROUND", millis(2000))?,
-                settled: span("STUDIO_CAMERA_SETTLED", millis(1500))?,
                 named: span("STUDIO_CAMERA_NAMED", millis(5000))?,
                 look: span("STUDIO_CAMERA_LOOK", millis(10))?,
                 part: size("STUDIO_CAMERA_PART", 1024 * 1024)?,

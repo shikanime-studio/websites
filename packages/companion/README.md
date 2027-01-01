@@ -87,6 +87,8 @@ its own (GPL), and comes with the one from Nix. Without Nix, install `gphoto2`.
 
 - Sony and Fujifilm come first. Another camera that gPhoto2 can control is taken
   when none of those is there.
+- "Ready" is told once its log says that it waits for the camera. What is taken
+  before that is only on the card.
 - It never deletes from the card: `--keep` is always there.
 - Each photo waits in `studio-companion/photos` of the person's settings, until
   the page says `kept`. What no page took goes to the next one.
