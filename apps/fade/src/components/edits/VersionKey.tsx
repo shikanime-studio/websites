@@ -10,7 +10,7 @@ import {
 } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { useWords } from "../../i18n/messages";
 import { useMoment } from "../../i18n/moments";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
@@ -78,32 +78,43 @@ function ShowKey({
   onRename,
 }: Omit<VersionKeyProps, "children"> & { readonly onRename: () => void }) {
   const moment = useMoment();
+  const timeId = useId();
   return (
-    <Button
-      width="100%"
-      xstyle={styles.name}
-      label={label}
-      size="sm"
-      variant="ghost"
-      onClick={onShow}
-    >
-      <span className="flex min-w-0 items-center gap-2">
-        <VersionPreview version={version} isPinned={isPinned} />
-        <span className="flex min-w-0 flex-col">
-          <span
-            className={`line-clamp-2 min-w-0 touch-manipulation pe-1 [overflow-wrap:anywhere] ${
-              nameState === "renamed" ? "invisible" : ""
-            }`}
-            onDoubleClick={onRename}
-          >
-            <StudioEditableMark>{label}</StudioEditableMark>
+    <>
+      <Button
+        aria-describedby={timeId}
+        width="100%"
+        xstyle={styles.name}
+        label={label}
+        size="sm"
+        variant="ghost"
+        onClick={onShow}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <VersionPreview version={version} isPinned={isPinned} />
+          {/* The room under the name is for the time. */}
+          <span className="flex min-h-12 min-w-0 flex-col pt-1 pb-6">
+            <span
+              className={`line-clamp-2 min-w-0 touch-manipulation pe-1 [overflow-wrap:anywhere] ${
+                nameState === "renamed" ? "invisible" : ""
+              }`}
+              onDoubleClick={onRename}
+            >
+              <StudioEditableMark>{label}</StudioEditableMark>
+            </span>
           </span>
-          <Text type="supporting" hasTabularNumbers>
-            {moment(version.createdAt)}
-          </Text>
         </span>
+      </Button>
+      {/* Beside the button, whose name is only what its version is called. */}
+      <span
+        id={timeId}
+        className="pointer-events-none absolute start-17 bottom-1 flex"
+      >
+        <Text type="supporting" hasTabularNumbers>
+          {moment(version.createdAt)}
+        </Text>
       </span>
-    </Button>
+    </>
   );
 }
 
