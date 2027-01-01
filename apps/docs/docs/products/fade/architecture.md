@@ -1098,7 +1098,7 @@ flowchart LR
   PI -- account of the person --> PROVIDER[Provider]
   PI -- MCP over ACP --> TOOLS[Fade's tools]
   CHAT -- ACP over localhost --> COMPANION[Companion]
-  COMPANION -- ACP --> OWN[Codex or Claude]
+  COMPANION -- ACP --> OWN[Codex]
   OWN -- MCP over ACP --> TOOLS
   TOOLS --> EDITS[Edit commands]
 ```
@@ -1117,7 +1117,7 @@ flowchart LR
   OpenRouter or Hugging Face from the browser. No server of ours takes part.
   Failures are told apart by their status, and the words of the provider are
   dropped, as they could repeat the key.
-- **An assistant on the computer**, Codex or Claude, takes the place of the
+- **An assistant on the computer**, Codex, takes the place of the
   loop. A small program,
   [`packages/companion`](https://github.com/shikanime-studio/websites/tree/main/packages/companion),
   starts it and leaves it nothing but Fade's tools. `companion.ts` looks for that
@@ -1125,6 +1125,9 @@ flowchart LR
   whether Fade may reach their computer. What such an assistant is told goes to
   its maker, so it has to ask before it sees a photo, like a provider.
 - **Signing in** is the only way to give Fade such access: nobody pastes a key.
+  [Which providers
+  fit](https://github.com/shikanime-studio/websites/tree/main/packages/harness#which-providers-fit)
+  has the rule.
   `SignIn` of the harness does it, with OAuth and PKCE, in a window of its own:
   the page `/signed-in` changes the code in its address for the access, and
   closes the window. The server that sends that page can see the code, which is

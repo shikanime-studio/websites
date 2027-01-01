@@ -178,7 +178,7 @@ All paths are in
 | `src/lib/ask/offers.ts` | what the assistant made, until the person decides |
 | `src/lib/ask/offer-atoms.ts` | keeping that, or not. Only the page calls it |
 | `src/lib/ask/skill-atoms.ts` | what the settings change of skills |
-| `src/lib/ask/companion.ts` | finding the program with Codex and Claude, and starting one |
+| `src/lib/ask/companion.ts` | finding the program with Codex, and starting it |
 | `src/lib/camera/camera-atoms.ts` | listening to the camera of this computer, and keeping its photos |
 | `src/lib/camera/arrival.ts` | putting one photo in the open project, and on screen |
 | `src/lib/camera/camera.ts` | how it can be with the camera |

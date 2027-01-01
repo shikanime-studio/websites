@@ -75,12 +75,6 @@ const fn adapter(id: AssistantId) -> Adapter {
             manifest: include_str!("../../adapters/codex/package.json"),
             lock: include_str!("../../adapters/codex/bun.lock"),
         },
-        AssistantId::Claude => Adapter {
-            name: "claude",
-            start: "node_modules/@agentclientprotocol/claude-agent-acp/dist/index.js",
-            manifest: include_str!("../../adapters/claude/package.json"),
-            lock: include_str!("../../adapters/claude/bun.lock"),
-        },
     }
 }
 

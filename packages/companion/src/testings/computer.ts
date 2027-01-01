@@ -56,7 +56,6 @@ export function makeComputer(
   return {
     PATH: [programs, "/usr/bin", "/bin"].join(delimiter),
     STUDIO_CODEX_ADAPTER: adapter,
-    STUDIO_CLAUDE_ADAPTER: adapter,
     XDG_CONFIG_HOME: join(folder, "config"),
   };
 }

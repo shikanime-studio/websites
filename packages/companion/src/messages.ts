@@ -7,7 +7,7 @@ import { Schema } from "effect";
  */
 
 /** Goes up when an older page or companion would not understand. */
-export const CompanionVersion = 2;
+export const CompanionVersion = 3;
 
 /** This computer, which no other one can reach. Never another address. */
 export const ThisComputer = "127.0.0.1";
@@ -16,7 +16,7 @@ export const ThisComputer = "127.0.0.1";
 export const CompanionPort = 47831;
 
 /** The assistants that it knows how to start. */
-export const AssistantId = Schema.Literals(["codex", "claude"]);
+export const AssistantId = Schema.Literals(["codex"]);
 export type AssistantId = typeof AssistantId.Type;
 
 /** One message of ACP, which only its two ends read. */

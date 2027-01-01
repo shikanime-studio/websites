@@ -3,7 +3,7 @@
 Lets an assistant that is on a person's computer answer in one of our apps, and
 a camera on a cable put its photos there. It is one small
 program, written in Rust, for Mac, Windows and Linux. It starts
-Codex or Claude when the app asks for it, and carries what they say over the
+Codex when the app asks for it, and carries what they say over the
 [Agent Client Protocol](https://agentclientprotocol.com). Fade is the first to
 use it.
 
@@ -31,20 +31,19 @@ cargo run
 The first time, a page opens to sign in with a studio account. Leave the program
 open, and press **Connect** in Fade, under **Ask**.
 
-The assistants have to be installed. What makes each speak ACP is
-JavaScript. It is fetched from npm the first time, with
-[Bun](https://bun.sh) to run it (about 80 MB), so nobody has to install Node.
+Codex has to be installed. What makes it speak ACP is JavaScript. It is fetched
+from npm the first time, with [Bun](https://bun.sh) to run it (about 80 MB), so
+nobody has to install Node.
 `adapters` holds the version and checksum of every part. What came is checked
 against those.
 
-| Assistant | Program  | Who pays                                                 |
-| --------- | -------- | -------------------------------------------------------- |
-| Codex     | `codex`  | the ChatGPT account, which it asks to sign in to         |
-| Claude    | `claude` | an API key, in `ANTHROPIC_API_KEY` of this program       |
+Codex uses the ChatGPT account, which it asks to sign in to. The gate lets a page
+begin no other sign-in, such as one with a key.
 
-Anthropic lets no other app use a plan of claude.ai, so the companion refuses
-one. With a plan, use [Claude's own
-app](#use-the-apps-from-an-assistants-own-app).
+An assistant is added only if it speaks ACP, and signs in by [a standard
+protocol](../harness/README.md#which-providers-fit). Claude is none of them: its
+makers let no other app use a plan of claude.ai, which leaves a key. [Claude's
+own app](#use-the-apps-from-an-assistants-own-app) can use ours.
 
 ## Use the apps from an assistant's own app
 
@@ -258,7 +257,6 @@ With variables, when the program starts:
 | `STUDIO_TOKEN_MARGIN`    | how long before its end a token is renewed | 30 seconds                        |
 | `STUDIO_DEVELOPMENT`     | with `mcp`, whether it takes the apps of the development servers, and not the live ones | false |
 | `STUDIO_CODEX_ADAPTER`   | a program that speaks ACP for Codex       | the one that it fetches            |
-| `STUDIO_CLAUDE_ADAPTER`  | the same for Claude                       | the one that it fetches            |
 | `STUDIO_RUNNER`          | Bun, to run what it fetches               | the one that it fetches            |
 | `STUDIO_REGISTRY`        | where it fetches from                     | <https://registry.npmjs.org>         |
 

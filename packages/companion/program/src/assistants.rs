@@ -11,15 +11,10 @@ pub const TOOL_SERVER: &str = "fade";
 pub struct Assistant {
     /// The program that the person installed.
     pub program: &'static str,
-    pub flags: &'static [&'static str],
     /// Where the adapter is told which program to run.
     pub program_variable: &'static str,
-    /// What it is told with every conversation.
-    pub session: Value,
-    /// Whether instructions stand in place of its own, or after them.
-    pub instructions: &'static str,
-    /// How it opens a page to sign in, when it does that by itself.
-    pub sign_in: Option<&'static str>,
+    /// Which of its ways to sign in is taken: OAuth, and never a key.
+    pub sign_in: &'static str,
 }
 
 /// All of Codex that reaches beyond the conversation.
@@ -53,7 +48,6 @@ pub fn environment(id: AssistantId, home: &Path) -> Vec<(&'static str, String)> 
                 ("INITIAL_AGENT_MODE", "read-only".to_owned()),
             ]
         }
-        AssistantId::Claude => vec![],
     }
 }
 
@@ -61,29 +55,8 @@ pub fn assistant(id: AssistantId) -> Assistant {
     match id {
         AssistantId::Codex => Assistant {
             program: "codex",
-            flags: &[],
             program_variable: "CODEX_PATH",
-            session: json!({}),
-            instructions: "append",
-            sign_in: Some("chat-gpt"),
-        },
-        AssistantId::Claude => Assistant {
-            program: "claude",
-            // Anthropic lets no other app use a plan of claude.ai. An API key is fine.
-            flags: &["--hide-claude-auth"],
-            program_variable: "CLAUDE_CODE_EXECUTABLE",
-            session: json!({
-                "claudeCode": {
-                    "options": {
-                        "tools": [],
-                        "settingSources": [],
-                        "strictMcpConfig": true,
-                        "allowedTools": [format!("mcp__{TOOL_SERVER}")],
-                    },
-                },
-            }),
-            instructions: "override",
-            sign_in: None,
+            sign_in: "chat-gpt",
         },
     }
 }

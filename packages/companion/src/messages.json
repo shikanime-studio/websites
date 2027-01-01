@@ -1,14 +1,11 @@
 {
-  "version": 2,
+  "version": 3,
   "toPage": [
-    { "_tag": "hello", "version": 2, "nonce": "00ff" },
+    { "_tag": "hello", "version": 3, "nonce": "00ff" },
     {
       "_tag": "welcome",
       "proof": "00ff",
-      "assistants": [
-        { "id": "codex", "state": "ready" },
-        { "id": "claude", "state": "missing" }
-      ]
+      "assistants": [{ "id": "codex", "state": "ready" }]
     },
     { "_tag": "refused" },
     {
@@ -26,7 +23,6 @@
   "toCompanion": [
     { "_tag": "prove", "nonce": "00ff", "proof": "00ff" },
     { "_tag": "start", "assistant": "codex" },
-    { "_tag": "start", "assistant": "claude" },
     { "_tag": "acp", "message": { "method": "initialize", "id": "a" } },
     { "_tag": "shoot" },
     { "_tag": "kept", "id": "1" }

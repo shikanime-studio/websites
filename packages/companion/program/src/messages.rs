@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize, Serializer};
 use serde_json::{Map, Value};
 
 /// Goes up when an older page or companion would not understand.
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 
 /// One message of ACP, which only its two ends read.
 pub type AcpMessage = Map<String, Value>;
@@ -18,11 +18,10 @@ pub type AcpMessage = Map<String, Value>;
 #[serde(rename_all = "lowercase")]
 pub enum AssistantId {
     Codex,
-    Claude,
 }
 
 impl AssistantId {
-    pub const ALL: [Self; 2] = [Self::Codex, Self::Claude];
+    pub const ALL: [Self; 1] = [Self::Codex];
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]

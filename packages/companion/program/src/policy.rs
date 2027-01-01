@@ -63,7 +63,6 @@ pub struct Policy {
     pub port: u16,
     /// Programs that speak ACP, in place of those that it fetches.
     pub codex_adapter: Option<PathBuf>,
-    pub claude_adapter: Option<PathBuf>,
     /// What runs the adapters, in place of the one that it fetches.
     pub runner: Option<PathBuf>,
     /// Where packages come from.
@@ -140,7 +139,6 @@ impl Policy {
                 text.parse().ok()
             })?,
             codex_adapter: look("STUDIO_CODEX_ADAPTER").map(PathBuf::from),
-            claude_adapter: look("STUDIO_CLAUDE_ADAPTER").map(PathBuf::from),
             runner: look("STUDIO_RUNNER").map(PathBuf::from),
             registry: look("STUDIO_REGISTRY")
                 .unwrap_or_else(|| "https://registry.npmjs.org".to_owned()),
@@ -164,7 +162,6 @@ impl Policy {
     pub(crate) fn adapter(&self, id: AssistantId) -> Option<&PathBuf> {
         match id {
             AssistantId::Codex => self.codex_adapter.as_ref(),
-            AssistantId::Claude => self.claude_adapter.as_ref(),
         }
     }
 }
