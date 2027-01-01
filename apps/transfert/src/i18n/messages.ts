@@ -28,7 +28,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "pick.empty": "There are no files here.",
     "pick.add": "Add {count, plural, one {# file} other {# files}} · {size}",
     "pick.tooMuch": "A link holds up to {count} files. Choose fewer.",
-    "pick.again": "Try again",
     "pick.notAllowed":
       "Transfert needs your permission to open your files in Boites.",
     "pick.gone": "It is not in Boites any more.",
@@ -192,7 +191,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Ajouter {count, plural, one {# fichier} other {# fichiers}} · {size}",
     "pick.tooMuch":
       "Un lien contient jusqu'à {count} fichiers. Choisissez-en moins.",
-    "pick.again": "Réessayer",
     "pick.notAllowed":
       "Transfert a besoin de votre autorisation pour ouvrir vos fichiers dans Boites.",
     "pick.gone": "Il n'est plus dans Boites.",
@@ -357,7 +355,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "pick.add": "{count}ファイルを追加 · {size}",
     "pick.tooMuch":
       "1 つのリンクに入るのは{count}ファイルまでです。減らしてください。",
-    "pick.again": "もう一度試す",
     "pick.notAllowed": "Boites のファイルを開くには、許可が必要です。",
     "pick.gone": "Boites にはもうありません。",
     "pick.away": "Boites が応答しませんでした。もう一度お試しください。",

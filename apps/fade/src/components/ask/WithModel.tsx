@@ -6,8 +6,8 @@ import { sectionAddress } from "@shikanime-studio/design/settings";
 import { OwnKey } from "@shikanime-studio/harness";
 import { useWords } from "../../i18n/messages";
 import { answererAtom, modelProgressAtom } from "../../lib/ask/ask-model";
+import { Needing } from "../attention/Needing";
 import { GetModel } from "./GetModel";
-import { NotSetUp } from "./NotSetUp";
 
 export interface Answering {
   /** Who answers, and what they are sent. */
@@ -30,6 +30,11 @@ interface WithModelProps {
 export function WithModel({ sent, search, children }: WithModelProps) {
   const t = useWords();
   const answerer = useAtomValue(answererAtom(useLanguage()));
+  // It leads back to where it is asked.
+  const toSettings = {
+    href: sectionAddress("/settings", search, "ai"),
+    label: t("ask.setUp"),
+  };
   const isGetting = useAtomValue(modelProgressAtom) !== null;
   switch (answerer._tag) {
     case "Waiting":
@@ -55,13 +60,9 @@ export function WithModel({ sent, search, children }: WithModelProps) {
       return isGetting ? (
         <GetModel />
       ) : (
-        <NotSetUp
-          help={t(answerer.canGet ? "ask.toSetUp" : "ask.toSignIn")}
-          search={search}
-          what={t("ask.noModel")}
-        >
+        <Needing of="model" say={{ model: { link: toSettings } }}>
           {children({ whyNot: "" })}
-        </NotSetUp>
+        </Needing>
       );
   }
 }

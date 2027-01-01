@@ -13,7 +13,7 @@ First see what kind it is:
 | It is                                         | It goes in                                       |
 | --------------------------------------------- | ------------------------------------------------ |
 | what someone looks at: a tab, a window         | the address, with the skill `add-page`           |
-| an answer that is read                        | its atom, which has an `AsyncResult`. Add nothing |
+| an answer that is read                        | its atom, which has an `AsyncResult`. Show it with `Loaded` |
 | something pressed, then done or failed        | `useChange`, or `useTask` for words on the page  |
 | what is typed, or whether a menu is open      | `useState`                                       |
 | more states than that, or more that moves them | a machine, as below                              |

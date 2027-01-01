@@ -1,8 +1,7 @@
-import { useAtomValue } from "@effect/atom-react";
 import { PageShell, StudioContentLoading } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
 import { createFileRoute } from "@tanstack/react-router";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { BinView } from "../components/bin/BinView";
 import { CannotOpen } from "../components/navigation/CannotOpen";
 import { useWords, wordIn } from "../i18n/messages";
@@ -20,11 +19,13 @@ function BinPage() {
   const t = useWords();
   return (
     <PageShell className="grow">
-      {AsyncResult.match(useAtomValue(binAtom), {
-        onInitial: () => <StudioContentLoading label={t("bin.opening")} />,
-        onFailure: ({ cause }) => <CannotOpen address="/bin" cause={cause} />,
-        onSuccess: ({ value }) => <BinView items={value} />,
-      })}
+      <Loaded
+        atom={binAtom}
+        failed={({ cause }) => <CannotOpen address="/bin" cause={cause} />}
+        waiting={<StudioContentLoading label={t("bin.opening")} />}
+      >
+        {(items) => <BinView items={items} />}
+      </Loaded>
     </PageShell>
   );
 }

@@ -4,12 +4,11 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { useAtomValue } from "@effect/atom-react";
 import { costOf } from "@shikanime-studio/accounts-sdk/prices";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { nothingOwn } from "@shikanime-studio/foundation/failure";
-import { FailureText } from "@shikanime-studio/foundation/failure-text";
-import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
+import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
+import { NotLoaded } from "@shikanime-studio/foundation/loading/not-loaded";
 import { usePaymentArriving } from "../../hooks/usePaymentArriving";
 import { useWords } from "../../i18n/messages";
 import { creditAtom } from "../../lib/atoms";
@@ -33,14 +32,21 @@ type Open = Extract<OwnCredit, { _tag: "Open" }>;
  * `paid` is the payment that they come back from.
  */
 export function Credit({ paid }: { paid: string | undefined }) {
-  const result = useAtomValue(creditAtom);
-  // What was read before stays when it can't be read again.
-  const credit = getOrElse(result, () => null);
-  if (credit === null && isFailure(result))
-    return <FailureText cause={result.cause} own={nothingOwn} />;
-  return credit?._tag === "Open" ? (
-    <OpenCredit credit={credit} paid={paid} />
-  ) : null;
+  return (
+    <Loaded
+      atom={creditAtom}
+      failed={(unread) => <NotLoaded {...unread} own={nothingOwn} />}
+      keepsOlder
+      // Most have none, and would see a ring for nothing.
+      waiting={null}
+    >
+      {(credit) =>
+        credit._tag === "Open" ? (
+          <OpenCredit credit={credit} paid={paid} />
+        ) : null
+      }
+    </Loaded>
+  );
 }
 
 function OpenCredit({

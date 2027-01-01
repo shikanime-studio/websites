@@ -73,7 +73,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sorties.connect": "Show my sorties",
     "sorties.connectFailed": "Accounts did not answer. Try again in a moment.",
     "sorties.away": "Sorties did not answer.",
-    "sorties.retry": "Try again",
     /** What a booth brings, on the card of a convention in another app. */
     "subject.one": "{count} item",
     "subject.other": "{count} items",
@@ -240,7 +239,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sorties.connectFailed":
       "Accounts n'a pas répondu. Réessayez dans un instant.",
     "sorties.away": "Sorties n'a pas répondu.",
-    "sorties.retry": "Réessayer",
     "subject.one": "{count} article",
     "subject.other": "{count} articles",
     "explore.findings": "Trouvailles",
@@ -405,7 +403,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sorties.connectFailed":
       "Accounts から応答がありません。しばらくしてからもう一度お試しください。",
     "sorties.away": "Sorties から応答がありません。",
-    "sorties.retry": "もう一度試す",
     "subject.one": "{count}点",
     "subject.other": "{count}点",
     "explore.findings": "グッズの発見",

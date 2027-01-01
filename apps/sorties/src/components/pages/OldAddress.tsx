@@ -2,9 +2,9 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
 import { PageShell, StudioPageLoading } from "@shikanime-studio/design";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import { Part } from "@shikanime-studio/foundation/loading/part";
 import { Navigate } from "@tanstack/react-router";
 import { isFailure } from "effect/reactivity/AsyncResult";
-import { Suspense } from "react";
 import { useWords } from "../../i18n/messages";
 import { sortiesAtom } from "../../lib/atoms";
 import { BoardFailed } from "../board/BoardFailed";
@@ -28,9 +28,9 @@ export function OldAddress({ id }: { id: string }) {
     );
   }
   return (
-    <Suspense fallback={<StudioPageLoading />}>
+    <Part waiting={<StudioPageLoading />}>
       <Lead id={id} />
-    </Suspense>
+    </Part>
   );
 }
 

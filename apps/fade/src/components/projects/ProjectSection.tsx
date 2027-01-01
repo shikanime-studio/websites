@@ -1,8 +1,8 @@
 import type { Picked } from "../../lib/projects/project-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
-import { Suspense, useState } from "react";
+import { Part } from "@shikanime-studio/foundation/loading/part";
+import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { toolIcon } from "../../lib/icons";
 import { galleryFilesAtom } from "../../lib/photos/gallery-atoms";
@@ -27,9 +27,9 @@ export function ProjectSection() {
     >
       {project ? (
         <div className="flex flex-col gap-4">
-          <Suspense fallback={<StudioLoading />}>
+          <Part>
             <SourceList project={project} />
-          </Suspense>
+          </Part>
         </div>
       ) : (
         <MakeProject />

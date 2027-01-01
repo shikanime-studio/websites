@@ -1,7 +1,7 @@
 import type { PanelProps } from "../../lib/workspace/panel-atoms";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { StudioLoading } from "@shikanime-studio/design";
-import { Suspense, useRef } from "react";
+import { Part } from "@shikanime-studio/foundation/loading/part";
+import { useRef } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useSought } from "../../hooks/workspace/useSought";
 import { useTools } from "../../hooks/workspace/useTools";
@@ -19,9 +19,9 @@ export function LibraryTool({ id }: PanelProps) {
     return <EmptyState title={t("photos.noneSelected")} isCompact />;
   return (
     <div ref={ref} className="p-3">
-      <Suspense fallback={<StudioLoading />}>
+      <Part>
         <AloneContext value>{tool?.render(selectedFile)}</AloneContext>
-      </Suspense>
+      </Part>
     </div>
   );
 }

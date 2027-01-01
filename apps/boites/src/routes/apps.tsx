@@ -1,8 +1,7 @@
-import { useAtomValue } from "@effect/atom-react";
 import { PageShell, StudioContentLoading } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
+import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
 import { createFileRoute } from "@tanstack/react-router";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { AppsView } from "../components/apps/AppsView";
 import { CannotOpen } from "../components/navigation/CannotOpen";
 import { useWords, wordIn } from "../i18n/messages";
@@ -20,11 +19,13 @@ function AppsPage() {
   const t = useWords();
   return (
     <PageShell className="grow">
-      {AsyncResult.match(useAtomValue(appsAtom), {
-        onInitial: () => <StudioContentLoading label={t("apps.opening")} />,
-        onFailure: ({ cause }) => <CannotOpen address="/apps" cause={cause} />,
-        onSuccess: ({ value }) => <AppsView apps={value} />,
-      })}
+      <Loaded
+        atom={appsAtom}
+        failed={({ cause }) => <CannotOpen address="/apps" cause={cause} />}
+        waiting={<StudioContentLoading label={t("apps.opening")} />}
+      >
+        {(apps) => <AppsView apps={apps} />}
+      </Loaded>
     </PageShell>
   );
 }

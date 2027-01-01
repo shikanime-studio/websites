@@ -488,7 +488,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "transfert.get": "Get a link",
     "transfert.send": "Send",
     "transfert.done": "Done",
-    "transfert.again": "Try again",
     "transfert.notAllowed":
       "Fade needs your permission to send with Transfert.",
     "sortie.title":
@@ -501,7 +500,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.noDate": "No date yet",
     "sortie.none": "You are on no sortie yet.",
     "sortie.plan": "Plan a sortie",
-    "sortie.again": "Try again",
     "sortie.notAllowed": "Fade needs your permission to send to your sorties.",
     "sortie.notConnected":
       "Sorties needs your permission to use Transfert. Open the sortie, allow it under its files, then send again.",
@@ -1878,7 +1876,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "transfert.get": "Obtenir un lien",
     "transfert.send": "Envoyer",
     "transfert.done": "Terminé",
-    "transfert.again": "Réessayer",
     "transfert.notAllowed":
       "Fade a besoin de votre autorisation pour envoyer avec Transfert.",
     "sortie.title":
@@ -1891,7 +1888,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.noDate": "Pas encore de date",
     "sortie.none": "Vous n'êtes encore dans aucune sortie.",
     "sortie.plan": "Organiser une sortie",
-    "sortie.again": "Réessayer",
     "sortie.notAllowed":
       "Fade a besoin de votre autorisation pour envoyer à vos sorties.",
     "sortie.notConnected":
@@ -3271,7 +3267,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "transfert.get": "リンクを作る",
     "transfert.send": "送る",
     "transfert.done": "完了",
-    "transfert.again": "もう一度試す",
     "transfert.notAllowed": "Transfert で送るには、Fade への許可が必要です。",
     "sortie.title": "写真{count}枚を予定に送る",
     "sortie.which": "予定",
@@ -3282,7 +3277,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.noDate": "日付は未定",
     "sortie.none": "参加している予定はまだありません。",
     "sortie.plan": "予定を立てる",
-    "sortie.again": "もう一度試す",
     "sortie.notAllowed": "予定に送るには、Fade への許可が必要です。",
     "sortie.notConnected":
       "Sorties が Transfert を使うには許可が必要です。予定を開いてファイル欄で許可してから、もう一度送ってください。",

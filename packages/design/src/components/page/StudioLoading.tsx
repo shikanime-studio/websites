@@ -47,6 +47,22 @@ export function StudioWaiting({
   );
 }
 
+/** The outline of one panel or form, as tall as what takes its place. */
+export function StudioBlockLoading({
+  label,
+  height,
+}: {
+  label?: string | undefined;
+  /** In pixels. */
+  height: number;
+}) {
+  return (
+    <StudioWaiting label={label}>
+      <Skeleton height={height} />
+    </StudioWaiting>
+  );
+}
+
 const PANELS = [0, 1, 2] as const;
 
 /** The outline of panels, under a title that is there already. */
