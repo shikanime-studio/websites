@@ -9,6 +9,7 @@ import group from "../../guide/images/group.webp";
 import headToHead from "../../guide/images/head-to-head.webp";
 import libraryPanels from "../../guide/images/library-panels.webp";
 import library from "../../guide/images/library.webp";
+import modulePanel from "../../guide/images/module-question.webp";
 import modules from "../../guide/images/modules.webp";
 import newProject from "../../guide/images/new-project.webp";
 import phone from "../../guide/images/phone.webp";
@@ -45,6 +46,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Panels of your own",
+        text: "Have the assistant make a panel with buttons and sliders for what you do often, or open the file of one in Modules. It runs sealed off. You decide whether it may see or change your photos, and can take that back on its page.",
+      },
+      fr: {
+        title: "Vos propres panneaux",
+        text: "Faites créer par l'assistant un panneau avec des boutons et des curseurs pour ce que vous faites souvent, ou ouvrez-en un depuis un fichier dans Modules. Il fonctionne isolé. Vous décidez s'il peut voir ou modifier vos photos, et pouvez revenir sur ce choix sur sa page.",
+      },
+      ja: {
+        title: "自分だけのパネル",
+        text: "よくする作業のボタンやスライダーがあるパネルをアシスタントに作ってもらうか、「モジュール」でファイルから開けます。ほかから切り離されて動きます。写真を見たり変えたりしてよいかは自分で決め、モジュールのページでいつでも取り消せます。",
+      },
+    },
+    picture: {
+      src: modulePanel,
+      alt: {
+        en: "A panel beside the photo that wants to change it, with the buttons Always, Only this time and No",
+        fr: "Un panneau à côté de la photo qui veut la modifier, avec les boutons pour l'autoriser ou non",
+        ja: "写真を変えようとするパネルと、常に許可、今回だけ、許可しないのボタン",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {
