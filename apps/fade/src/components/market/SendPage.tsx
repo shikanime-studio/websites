@@ -3,7 +3,11 @@ import type { Sendable } from "../../lib/market/sendable";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Selector } from "@astryxdesign/core/Selector";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioBlockLoading, StudioPageHeader } from "@shikanime-studio/design";
+import {
+  StudioBlockLoading,
+  StudioPageHeader,
+  StudioTogether,
+} from "@shikanime-studio/design";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { useNavigate } from "@tanstack/react-router";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
@@ -26,9 +30,13 @@ export function SendPage({ asked }: { asked: MarketAsked }) {
       module={t("market.share")}
     >
       <StudioPageHeader title={t("market.share")} />
-      {user === undefined && <StudioBlockLoading height={320} />}
-      {user === null && <ChooseAndSend asked={asked} sent={[]} author="" />}
-      {user && <WithSent asked={asked} author={user.name} />}
+      <StudioTogether
+        isRead={user !== undefined}
+        waiting={<StudioBlockLoading height={320} />}
+      >
+        {user === null && <ChooseAndSend asked={asked} sent={[]} author="" />}
+        {user && <WithSent asked={asked} author={user.name} />}
+      </StudioTogether>
     </ModuleFrame>
   );
 }
@@ -36,9 +44,18 @@ export function SendPage({ asked }: { asked: MarketAsked }) {
 /** The form starts with what was sent last, so that is there first. */
 function WithSent({ asked, author }: { asked: MarketAsked; author: string }) {
   const sent = useAtomValue(sentModulesAtom);
-  if (isInitial(sent)) return <StudioBlockLoading height={320} />;
   return (
-    <ChooseAndSend {...{ asked, author }} sent={getOrElse(sent, () => [])} />
+    <StudioTogether
+      isRead={!isInitial(sent)}
+      waiting={<StudioBlockLoading height={320} />}
+    >
+      {!isInitial(sent) && (
+        <ChooseAndSend
+          {...{ asked, author }}
+          sent={getOrElse(sent, () => [])}
+        />
+      )}
+    </StudioTogether>
   );
 }
 

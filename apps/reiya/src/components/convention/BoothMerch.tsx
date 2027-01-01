@@ -1,7 +1,6 @@
 import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useWords } from "../../i18n/messages";
-import { GalleryColumns } from "../gallery/GalleryColumns";
 import { OpenableCards } from "../gallery/OpenableCards";
 
 /** What those booths have to sell. */
@@ -13,9 +12,7 @@ export function BoothMerch({ merch }: Pick<ConventionType, "merch">) {
         {t("convention.merch")}
       </h2>
       {merch.length > 0 ? (
-        <GalleryColumns>
-          <OpenableCards cards={merch} />
-        </GalleryColumns>
+        <OpenableCards cards={merch} />
       ) : (
         <EmptyState
           description={t("convention.noMerchHint")}

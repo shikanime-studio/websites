@@ -1,17 +1,17 @@
-import { useAtomValue } from "@effect/atom-react";
 import {
   PageShell,
   StudioContentLoading,
   StudioPageHeader,
+  StudioTogether,
 } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { orNothing, text } from "@shikanime-studio/foundation/address";
 import { nothingOwn } from "@shikanime-studio/foundation/failure";
-import { FailureText } from "@shikanime-studio/foundation/failure-text";
 import { pageHead } from "@shikanime-studio/foundation/head";
+import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
+import { NotLoaded } from "@shikanime-studio/foundation/loading/not-loaded";
 import { createFileRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
-import { match } from "effect/reactivity/AsyncResult";
 import { Credit } from "../../components/credit/Credit";
 import { AppUsage } from "../../components/usage/AppUsage";
 import { useWords, wordIn } from "../../i18n/messages";
@@ -29,12 +29,17 @@ export const Route = createFileRoute("/settings/usage")({
 });
 
 function Apps() {
-  return match(useAtomValue(usageAtom), {
-    onInitial: () => <StudioContentLoading />,
-    onFailure: ({ cause }) => <FailureText cause={cause} own={nothingOwn} />,
-    onSuccess: ({ value }) =>
-      value.map((usage) => <AppUsage key={usage.app} usage={usage} />),
-  });
+  return (
+    <Loaded
+      atom={usageAtom}
+      failed={(unread) => <NotLoaded {...unread} own={nothingOwn} />}
+      waiting={<StudioContentLoading />}
+    >
+      {(apps) =>
+        apps.map((usage) => <AppUsage key={usage.app} usage={usage} />)
+      }
+    </Loaded>
+  );
 }
 
 function UsagePage() {
@@ -43,8 +48,10 @@ function UsagePage() {
     <PageShell>
       <StudioPageHeader title={t("usage")} />
       <div className="flex max-w-3xl flex-col gap-6">
-        <Apps />
-        <Credit paid={Route.useSearch().paid} />
+        <StudioTogether waiting={<StudioContentLoading />}>
+          <Apps />
+          <Credit paid={Route.useSearch().paid} />
+        </StudioTogether>
       </div>
     </PageShell>
   );

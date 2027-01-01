@@ -25,7 +25,7 @@ export function ProjectCover({
       {first ? (
         <StudioPicture
           alt=""
-          className="animate-fade-in h-full min-w-0 flex-2 object-cover"
+          className="h-full min-w-0 flex-2 object-cover"
           src={first}
         />
       ) : AsyncResult.isInitial(cover) ? (

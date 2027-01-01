@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useFillsPicture } from "../together/filling";
 import { next, Picture, PictureEvent } from "./picture";
 
 /** The picture itself, or the one inside of what holds it. */
@@ -38,12 +39,15 @@ export function usePicture(address: string | null | undefined) {
   }, [src]);
   // Astryx hands on a new ref each time, so it can run often: `next` keeps the
   // state as it is where nothing is new.
+  const holderRef = useRef<HTMLElement>(null);
   const ref = useCallback(
     (holder: HTMLElement | null) => {
+      holderRef.current = holder;
       const image = holder && imageIn(holder);
       if (image) tellKnown(image, { onLoad, onError });
     },
     [onLoad, onError],
   );
+  useFillsPicture(holderRef, picture._tag === "Loading");
   return { picture, onLoad, onError, /** For it, or what holds it. */ ref };
 }

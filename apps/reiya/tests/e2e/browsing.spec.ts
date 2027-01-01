@@ -154,6 +154,7 @@ test("the kinds of merch share all of it between them", async ({ page }) => {
     if (index === 1) {
       await page.reload();
       await expect(cards).toHaveCount(shown.length);
+      await expect(kinds.first()).toBeVisible();
     }
   }
   expect(found.sort()).toEqual(all.map(({ href }) => href).sort());
