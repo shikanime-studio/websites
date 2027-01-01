@@ -30,6 +30,7 @@ export const FaceParts = [
   "lips",
   "teeth",
   "hairline",
+  "neck",
 ] as const;
 export type FacePart = (typeof FaceParts)[number];
 

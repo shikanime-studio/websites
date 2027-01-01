@@ -70,6 +70,8 @@ export const explainMessages = {
       "Takes the yellow out of teeth and the red out of eyes.\nAdd it with Add step, Retouch people, so that it changes nothing else.",
     "explain.makeup":
       "Lays a color over lips, cheeks, eyelids or eyebrows, and keeps their light and shade.\nAdd it with Add step, Retouch people, then choose the color on the wheel.",
+    "explain.fabric":
+      "Softens creases in clothes and backdrops, and keeps the weave. It also takes out moiré, the false colors that fine fabric gets in a photo.\nAdd it with Add step, Retouch people, so that it changes nothing else.",
     "explain.wig":
       "Makes a wig look like hair: it takes off the plastic shine, and loose strands against a calm backdrop.\nAdd it with Retouch people. Paint a mask where hair isn't found.",
     "explain.aifill":
@@ -152,6 +154,8 @@ export const explainMessages = {
       "Enlève le jaune des dents et le rouge des yeux.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes, pour ne rien changer d'autre.",
     "explain.makeup":
       "Pose une couleur sur les lèvres, les joues, les paupières ou les sourcils, en gardant leurs ombres et leurs lumières.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes, puis choisissez la couleur sur la roue.",
+    "explain.fabric":
+      "Adoucit les plis des vêtements et des fonds, et garde la trame. Enlève aussi le moiré, ces fausses couleurs que prend un tissu fin en photo.\nAjoutez-le avec Ajouter une étape, Retoucher les personnes, pour ne rien changer d'autre.",
     "explain.wig":
       "Rend une perruque plus naturelle : enlève le brillant plastique, et les mèches folles devant un fond calme.\nAjoutez-le avec Retoucher les personnes. Peignez un masque là où les cheveux ne sont pas trouvés.",
     "explain.aifill":
@@ -234,6 +238,8 @@ export const explainMessages = {
       "歯の黄ばみや目の赤みを取ります。\n「ステップを追加」の「人物をレタッチ」から追加すると、ほかの部分は変わりません。",
     "explain.makeup":
       "光と影を残したまま、唇、頬、まぶた、眉に色をのせます。\n「ステップを追加」の「人物をレタッチ」から追加し、ホイールで色を選んでください。",
+    "explain.fabric":
+      "織り目を残したまま、服や背景のしわをやわらげます。細かい布に写り込む偽の色、モアレも抑えます。\n「ステップを追加」の「人物をレタッチ」から追加すると、ほかの部分は変わりません。",
     "explain.wig":
       "ウィッグを自然な髪に近づけます。人工的なテカリと、落ち着いた背景にはみ出た毛を抑えます。\n「人物をレタッチ」から追加できます。髪が見つからない所はマスクを塗ってください。",
     "explain.aifill":

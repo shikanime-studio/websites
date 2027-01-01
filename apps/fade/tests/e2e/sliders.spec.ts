@@ -50,6 +50,7 @@ const Needs: Readonly<Record<string, string>> = {
   "New richness": "Recolor",
   Richness: "Makeup",
   Depth: "Makeup",
+  "Crease size": "Softer creases",
   "Strand thickness": "Fewer loose strands",
   "Shine width": "Less wig shine",
   "Color in the shine": "Less wig shine",

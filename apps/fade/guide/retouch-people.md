@@ -24,7 +24,7 @@ your device for this.
 3. Under **What of them**, choose the face, body skin, hair, clothes, belongings
    or the backdrop. **Of the face, more finely** has eyes, irises,
    eyebrows, eyelids, the lash line, the skin under the eyes, cheeks, what is
-   below the cheekbones, lips, teeth, and the hairline.
+   below the cheekbones, lips, teeth, the hairline, and the neck.
 4. Use any tool. It changes that part, and nothing else.
 
 A red veil shows the part until the step changes something. The same step on
@@ -69,6 +69,8 @@ or a dotted pattern from lint. You can undo all spots in one step.
    | Brighten eyes         | whiter whites, and clearer eyes                           |
    | Whiten teeth          | less yellow, and brighter. Lips and gums keep their color |
    | Soften under the eyes | lighter lines, and the color of the skin around           |
+   | Soften neck lines     | the same on the neck, down to the collar                  |
+   | Remove red eyes       | takes the red of a flash out of the pupils                |
    | Add lip color         | a color on the lips, with their light and shade           |
    | Add blush             | the same on the cheeks, softly                            |
    | Add eye shadow        | the same on the eyelids                                   |
@@ -109,6 +111,24 @@ hair, choose the color of the dark hair.
 Wigs, long hair and figurines are the hardest to find, and sometimes only a part
 of the hair changes. Then paint over it instead: press **Add step** at the end
 of the graph, then **Brush**, and use **Recolor** there.
+
+## Soften creases
+
+1. Press **Add step** at the end of the graph, then **Cosplay** and **Soften
+   creases in clothes** or **Soften creases in the backdrop**.
+
+2. Under **Hair and clothes** in **People**, adjust the sliders:
+
+   | Slider              | What it does                                                    |
+   | ------------------- | --------------------------------------------------------------- |
+   | **Softer creases**  | brings creases closer to the fabric around them. The weave stays |
+   | **Crease size**     | how wide creases are. Raise it for a backdrop, or for clothes that fill the photo |
+   | **Less moiré**      | takes out the false colors that fine fabric gets in a photo     |
+
+Seams, prints and deep folds stay, as they're too dark or too colorful to be a
+crease. To take out a deep fold, [remove it as an
+object](./edit-photos.md#remove-an-object). **Less moiré** also fades a fine
+pattern in pale colors, so lower it for those.
 
 ## Fix a wig
 

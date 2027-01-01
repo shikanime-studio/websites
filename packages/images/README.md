@@ -94,7 +94,7 @@ const overlay = {
 | `saturation` | curves by brightness and by saturation |
 | `colorTone` | tints for shadows, midtones and highlights |
 | `vignette` | darker or lighter corners, following the crop |
-| `whiten` | whiter eyes and teeth, for a mask of people |
+| `whiten` | whiter eyes and teeth, and no red eyes, for a mask of people |
 | `recolor` | another color for hair, clothes or irises, also a much lighter one, for a mask of people |
 | `makeup` | a color laid over lips, cheeks, eyelids or eyebrows, for a mask of people |
 | `face` | the shape of faces, for everyone or for the person of a mask |
@@ -102,6 +102,7 @@ const overlay = {
 | `aifill` | a picture that was made for a part of the photo |
 | `backdrop` | a color, a picture or a blur behind people      |
 | `skin` | skin without blotches, uneven tone, shine and lines, for a mask of people |
+| `fabric` | clothes and backdrops with softer creases and no moiré, for a mask of people |
 | `wig` | a wig without plastic shine or loose strands, for a mask of people |
 | `relight` | a lamp in front of people or behind them, and less of the light that was there |
 | `noise` | noise reduction, for brightness and color apart |

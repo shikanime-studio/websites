@@ -54,6 +54,23 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 export const changes: readonly Change[] = [
   {
     doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Creases, moiré, neck lines and red eyes",
+        text: "Press Add step. Under Cosplay, soften creases in clothes and backdrops. It also takes out the false colors of fine fabric. Under Retouch people, soften lines on the neck, and take the red of a flash out of eyes.",
+      },
+      fr: {
+        title: "Plis, moiré, cou et yeux rouges",
+        text: "Appuyez sur Ajouter une étape. Dans Cosplay, adoucissez les plis des vêtements et des fonds, et enlevez les fausses couleurs des tissus fins. Dans Retoucher les personnes, adoucissez les plis du cou et corrigez les yeux rouges dus au flash.",
+      },
+      ja: {
+        title: "しわ、モアレ、首のしわ、赤目",
+        text: "「ステップを追加」を押します。「コスプレ」では、服や背景のしわをやわらげ、細かい布の偽の色も抑えます。「人物をレタッチ」では、首のしわをやわらげ、フラッシュによる赤目を補正します。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
     picture: {
       src: editing,
       alt: {

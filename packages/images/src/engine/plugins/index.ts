@@ -4,6 +4,7 @@ import { backdrop } from "./backdrop";
 import { body } from "./body";
 import { crop } from "./crop";
 import { curve } from "./curve";
+import { fabric } from "./fabric";
 import { face } from "./face";
 import { lens } from "./lens";
 import {
@@ -37,6 +38,7 @@ export {
   colorTone,
   crop,
   curve,
+  fabric,
   face,
   grain,
   lens,
@@ -87,6 +89,7 @@ export const builtinPlugins: readonly RenderPlugin[] = [
   recolor,
   makeup,
   skin,
+  fabric,
   wig,
   noise,
   presence,

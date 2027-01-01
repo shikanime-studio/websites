@@ -3,7 +3,7 @@ import type { PartGrids, Size } from "./part-map";
 import type { Region } from "./regions";
 import { PhotoParts } from "@shikanime-studio/images/people";
 import { Effect } from "effect";
-import { featuresOfFace, outlinesOfFace } from "./outlines";
+import { featuresOfFace, neckOf, outlinesOfFace } from "./outlines";
 import { regionsOf } from "./regions";
 
 /**
@@ -96,6 +96,33 @@ function areaOfRegion(region: Region, { height }: Size): FaceArea {
 /** What is known of the faces in a photo. */
 export type KnownFaces = Pick<FoundPeople, "outlines" | "faces">;
 
+/** Whether skin of a body is at a place, in heights of the photo. */
+const skinIn = ({ width, height, shares }: PartGrids) => {
+  const body = PhotoParts.indexOf("body") * width * height;
+  return ([x, y]: Place): boolean => {
+    const [across, down] = [Math.floor(x * height), Math.floor(y * height)];
+    const isInside =
+      across >= 0 && across < width && down >= 0 && down < height;
+    return isInside && shares[body + down * width + across]! > 0.5;
+  };
+};
+
+/** What the points of a face tell, in heights of the photo. */
+function knownOf(
+  map: PartGrids,
+  places: readonly Place[],
+  person: number,
+): KnownFaces {
+  const aspect = map.width / map.height;
+  return {
+    outlines: [
+      ...outlinesOfFace(places, person, aspect),
+      ...neckOf(places, person, aspect, skinIn(map)),
+    ],
+    faces: [featuresOfFace(places, person, aspect)],
+  };
+}
+
 /** Every face of a map, of which it is known whose it is. */
 export const findFaces = Effect.fnUntraced(function* <E, R>(
   map: PartGrids,
@@ -134,11 +161,7 @@ export const findFaces = Effect.fnUntraced(function* <E, R>(
       const [x, y] = region.middle;
       const person = people[Math.round(y) * width + Math.round(x)]!;
       const places = points.map((point) => placeIn(closer, point));
-      const aspect = width / height;
-      found.push({
-        outlines: outlinesOfFace(places, person, aspect),
-        faces: [featuresOfFace(places, person, aspect)],
-      });
+      found.push(knownOf(map, places, person));
       break;
     }
   }

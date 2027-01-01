@@ -8,7 +8,7 @@ import { facePlaces, lookAt, lookAtFace, scene } from "../../testings/scene";
 import { areaOf } from "./clip";
 import { areaOfFace, findFaces, placeIn } from "./faces";
 import { findPeople } from "./find-people";
-import { featuresOfFace, outlinesOfFace } from "./outlines";
+import { featuresOfFace, neckOf, outlinesOfFace } from "./outlines";
 import { emptyMap, mapSizeOf } from "./part-map";
 
 const number = (min: number, max: number) =>
@@ -53,6 +53,9 @@ describe("areaOfFace", () => {
   });
 });
 
+/** What the points of a face tell. A neck also takes where skin is. */
+const OfFace = FaceParts.filter((part) => part !== "neck");
+
 describe("outlinesOfFace", () => {
   it("has every part, and goes where the face goes", async () => {
     const aspect = number(0.3, 3);
@@ -62,7 +65,7 @@ describe("outlinesOfFace", () => {
         const places = facePlaces(one, turn);
         const outlines = outlinesOfFace(places, person, aspect);
         const parts = outlines.map(({ part }) => part);
-        expect(new Set(parts)).toEqual(new Set(FaceParts));
+        expect(new Set(parts)).toEqual(new Set(OfFace));
         const moved = outlinesOfFace(
           places.map(([x, y]): Place => [x + aspect / 4, y]),
           ...([person, aspect] as const),
@@ -76,6 +79,27 @@ describe("outlinesOfFace", () => {
             expect(toY).toBeCloseTo(y, 9);
           });
         });
+      }),
+    );
+  });
+});
+
+describe("neckOf", () => {
+  it("is below the chin, and ends where the skin does", async () => {
+    await fc.assert(
+      fc.property(figure, turn, number(0.1, 1), (one, turn, collar) => {
+        const { x, y, head } = one;
+        const places = facePlaces(one, turn);
+        const downOf = ([atX, atY]: Place) =>
+          ((atY - y) * Math.cos(turn) - (atX - x) * Math.sin(turn)) / head;
+        const neck = (isSkin: (place: Place) => boolean) =>
+          neckOf(places, 0, 1, isSkin).flatMap(({ loops }) => loops.flat());
+        const ends = neck((place) => downOf(place) < 0.45 + collar).map(downOf);
+        expect(Math.max(...ends)).toBeLessThan(0.45 + collar + 0.05);
+        const long = neck(() => true).map(downOf);
+        expect(Math.max(...long)).toBeGreaterThanOrEqual(Math.max(...ends));
+        expect(Math.max(...long)).toBeLessThan(1.1);
+        expect(neck(() => false)).toEqual([]);
       }),
     );
   });

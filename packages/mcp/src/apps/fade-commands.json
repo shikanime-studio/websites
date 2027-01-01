@@ -445,7 +445,8 @@
                             "hollows",
                             "lips",
                             "teeth",
-                            "hairline"
+                            "hairline",
+                            "neck"
                           ]
                         }
                       },
@@ -556,10 +557,12 @@
             "people",
             "range",
             "skin",
+            "neck",
             "undereyes",
             "blush",
             "contour",
             "eyes",
+            "redeyes",
             "eyecolor",
             "eyeliner",
             "eyeshadow",
@@ -575,6 +578,8 @@
             "wigshine",
             "flyaways",
             "hairline",
+            "creases",
+            "backdropcreases",
             "relight",
             "aifill"
           ]
@@ -728,7 +733,8 @@
                       "hollows",
                       "lips",
                       "teeth",
-                      "hairline"
+                      "hairline",
+                      "neck"
                     ]
                   }
                 },
@@ -981,7 +987,8 @@
                           "hollows",
                           "lips",
                           "teeth",
-                          "hairline"
+                          "hairline",
+                          "neck"
                         ]
                       }
                     },

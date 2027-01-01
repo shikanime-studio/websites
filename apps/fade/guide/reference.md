@@ -22,9 +22,9 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 | Color mixer | Color | curves over the hues: another hue, saturation or brightness for eight of them. **Saturation curves** in it go by brightness and by saturation |
 | Color wheels | Color | lift, gamma, gain and offset: a hue and a brightness for the blacks, what's between, the whites, and everything. **RGB mixer** in it is what red, green and blue are made of, also to swap them |
 | Presets | Color | [presets](./presets.md) for a step with a mask. Those for the whole photo are under it |
-| Skin and eyes | People | [smooths skin](./retouch-people.md#smooth-skin) and keeps its texture, evens out its tone, takes off shine, softens lines, and [whitens eyes and teeth](./retouch-people.md#change-eyes-teeth-and-makeup) |
+| Skin and eyes | People | [smooths skin](./retouch-people.md#smooth-skin) and keeps its texture, evens out its tone, takes off shine, softens lines, [whitens eyes and teeth, and takes red out of eyes](./retouch-people.md#change-eyes-teeth-and-makeup) |
 | Makeup | People | [a color on lips, cheeks, eyelids or eyebrows](./retouch-people.md#change-eyes-teeth-and-makeup) |
-| Hair and clothes | People | [another color](./retouch-people.md#change-the-color-of-hair-and-clothes) for them, and [less shine and fewer loose strands](./retouch-people.md#fix-a-wig) for a wig |
+| Hair and clothes | People | [another color](./retouch-people.md#change-the-color-of-hair-and-clothes) for them, [softer creases and less moiré](./retouch-people.md#soften-creases), and [less shine and fewer loose strands](./retouch-people.md#fix-a-wig) for a wig |
 | Face and body | People | [the width of faces, and how large eyes, nose and mouth are](./retouch-people.md#change-the-shape-of-faces), and [the width of shoulders, waist, hips, arms and legs](./retouch-people.md#change-the-shape-of-bodies) |
 | Heal | Repair | heals spots, finds [blemishes](./retouch-people.md#cover-blemishes-and-lint), copies another place over them, or removes [objects](./edit-photos.md#remove-an-object) and [people in the background](./retouch-people.md#remove-people-in-the-background) |
 | Shape | Repair | [pushes, enlarges or shrinks](./edit-photos.md#change-a-shape-by-hand) what a stroke goes over |

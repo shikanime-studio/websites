@@ -1,4 +1,8 @@
-import type { FoundPeople, PhotoPart } from "@shikanime-studio/images/people";
+import type {
+  FacePart,
+  FoundPeople,
+  PhotoPart,
+} from "@shikanime-studio/images/people";
 import type { Figure } from "../../testings/scene";
 import type { Look, Size } from "./part-map";
 import {
@@ -41,6 +45,13 @@ function* certainCells(
   }
 }
 
+/** How far from its middle a part of a face goes, in sizes of the head. */
+const reachOf = (part: FacePart) => {
+  // The edge of a wig is over that of the face, and a neck is below it.
+  if (part === "hairline") return 0.6;
+  return part === "neck" ? 1.1 : 0.5;
+};
+
 describe("findPeople", () => {
   it("tells apart who is there, from left to right, and their parts", async () => {
     await fc.assert(
@@ -53,8 +64,7 @@ describe("findPeople", () => {
         expect(new Set(outlined)).toEqual(new Set(figures.keys()));
         for (const { person, part, loops } of found.outlines) {
           const { x, y, head } = figures[person]!;
-          // The edge of a wig is over that of the face.
-          const reach = part === "hairline" ? 0.6 * head : head / 2;
+          const reach = reachOf(part) * head;
           for (const [across, down] of loops.flat()) {
             const right = (across * photo.width) / photo.height - x;
             expect(Math.hypot(right, down - y)).toBeLessThan(reach);

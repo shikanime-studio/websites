@@ -215,6 +215,51 @@ const Edge: Line = [
   ...[377, 400, 378, 379, 365, 397, 288, 361, 323, 454],
 ];
 
+/** The jaw above the neck, from one side to the other, chin in the middle. */
+const Jaw: Line = [
+  172, 136, 150, 149, 176, 148, 152, 377, 400, 378, 379, 365, 397,
+];
+/** How far below the jaw a neck starts and ends at most, and steps between. */
+const Neck = { from: 0.1, start: 0.5, to: 1.5, step: 0.05, soft: 0.1 };
+
+/**
+ * The neck of a face: below the jaw, for as long as there is skin. No model
+ * tells where it ends, but a collar, hair or the backdrop do.
+ */
+export function neckOf(
+  places: readonly Place[],
+  person: number,
+  aspect: number,
+  isSkin: (place: Place) => boolean,
+): readonly Outline[] {
+  const unit = unitOf(places);
+  const [top, chin] = [places[10]!, places[152]!];
+  const long = Math.hypot(chin[0] - top[0], chin[1] - top[1]);
+  if (long === 0) return [];
+  const down: Place = [(chin[0] - top[0]) / long, (chin[1] - top[1]) / long];
+  const below = ([x, y]: Place, by: number): Place => [
+    x + down[0] * by * unit,
+    y + down[1] * by * unit,
+  ];
+  const sides = Jaw.flatMap((index) => {
+    const at = (by: number) => below(places[index]!, by);
+    let start = Neck.from;
+    // The underside of a chin is still taken for the face.
+    while (start < Neck.start && !isSkin(at(start))) start += Neck.step;
+    let end = start;
+    while (end < Neck.to && isSkin(at(end))) end += Neck.step;
+    return end === start ? [] : [{ upper: at(start), lower: at(end) }];
+  });
+  if (sides.length < 3) return [];
+  const line = between(
+    sides.map(({ upper }) => upper),
+    sides.map(({ lower }) => lower),
+  );
+  const loop = line.map(([x, y]): Place => [x / aspect, y]);
+  const soft = Math.min(1, Neck.soft * unit);
+  return [{ person, part: "neck", soft, loops: [loop] }];
+}
+
 /** Where the features of a face are. Its places are as for `outlinesOfFace`. */
 export function featuresOfFace(
   places: readonly Place[],
@@ -234,6 +279,18 @@ export function featuresOfFace(
   };
 }
 
+/** The distance between the eyes of a face, or more for one in profile. */
+function unitOf(places: readonly Place[]): number {
+  const middle = (from: number, to: number) =>
+    middleOf(places[from]!, places[to]!);
+  const [left, right] = [middle(33, 133), middle(362, 263)];
+  const apart = Math.hypot(right[0] - left[0], right[1] - left[1]);
+  // Someone in profile has eyes that are close, and a face as large.
+  const [top, chin] = [places[10]!, places[152]!];
+  const long = Math.hypot(chin[0] - top[0], chin[1] - top[1]);
+  return Math.max(apart, long * 0.35);
+}
+
 /**
  * The outlines of a face. Its places are in heights of the photo, those of the
  * outlines are fractions of it.
@@ -243,14 +300,7 @@ export function outlinesOfFace(
   person: number,
   aspect: number,
 ): readonly Outline[] {
-  const middle = (from: number, to: number) =>
-    middleOf(places[from]!, places[to]!);
-  const [left, right] = [middle(33, 133), middle(362, 263)];
-  const apart = Math.hypot(right[0] - left[0], right[1] - left[1]);
-  // Someone in profile has eyes that are close, and a face as large.
-  const [top, chin] = [places[10]!, places[152]!];
-  const long = Math.hypot(chin[0] - top[0], chin[1] - top[1]);
-  const unit = Math.max(apart, long * 0.35);
+  const unit = unitOf(places);
   return Shapes.flatMap(({ part, soft, loops }): Outline[] => {
     const lines = loops({ places, unit });
     if (lines.length === 0) return [];
