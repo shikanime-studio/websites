@@ -1,17 +1,19 @@
+import type { PhotoReader } from "@shikanime-studio/images/reader";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
-import type { EditsStore } from "../edits/edits-store";
 import type { Failure } from "../failures";
 import type { Arrival } from "./camera";
 import { Companion as Page } from "@shikanime-studio/companion";
-import { Effect, Queue, Ref, Schedule, Stream } from "effect";
+import { Effect, Layer, Queue, Ref, Schedule, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { keepAlive, make, writable } from "effect/reactivity/Atom";
+import { keepAlive, make, runtime, writable } from "effect/reactivity/Atom";
 import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
 import { useCompanionAtom } from "../ask/accounts";
 import { companionAtom } from "../ask/companion";
 import { PAGE_POLICY } from "../config";
+import { EditsStore } from "../edits/edits-store";
+import { photoReaderLayer } from "../photos/photo-engine";
 import { programKeyAtom } from "../program-key";
-import { openedProjectAtom, projectRuntime } from "../projects/project-atoms";
+import { openedProjectAtom } from "../projects/project-atoms";
 import { selectedNameAtom } from "../ui-atoms";
 import { addCopy, copyOf, isFollowing, shownName } from "./arrival";
 import { Camera } from "./camera";
@@ -98,10 +100,13 @@ const listen = Effect.fnUntraced(function* (
   );
 });
 
-const heardAtom = projectRuntime.atom((get) => {
+// The store is the one of the edit session, since they must take turns.
+const cameraRuntime = runtime(Layer.merge(EditsStore.layer, photoReaderLayer));
+
+const heardAtom = cameraRuntime.atom((get) => {
   const secret = get(programKeyAtom);
   if (secret === null) return Stream.empty;
-  return Stream.callback<Camera, never, EditsStore>((queue) =>
+  return Stream.callback<Camera, never, EditsStore | PhotoReader>((queue) =>
     listen(secret, get.registry, (camera) => Queue.offer(queue, camera)),
   );
 });

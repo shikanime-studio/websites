@@ -1,6 +1,9 @@
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { Project } from "../projects/projects";
 import type { Arrival } from "./camera";
+import { cameraOf } from "@shikanime-studio/images";
+import { PhotoReader } from "@shikanime-studio/images/reader";
+import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { Effect, Option, Stream } from "effect";
 import { getResult, toStream } from "effect/reactivity/AtomRegistry";
 import { galleryViewAtom } from "../photos/gallery-atoms";
@@ -11,6 +14,7 @@ import {
   refreshOpened,
 } from "../projects/project-atoms";
 import { chosenAtom, selectedNameAtom } from "../ui-atoms";
+import { shotName } from "./shot-name";
 
 /** A photo of the camera goes in the project that is open, and on screen. */
 
@@ -26,9 +30,16 @@ const openedOne = (registry: AtomRegistry) =>
     ),
   );
 
-/** Keeps a copy of the photo in this browser. */
-export const copyOf = ({ name, bytes }: Arrival) =>
-  copiesOf([new File([bytes], name)]);
+/** Keeps a copy of the photo in this browser, under a name of its own. */
+export const copyOf = Effect.fnUntraced(function* ({ name, bytes }: Arrival) {
+  const file = new File([bytes], name);
+  const { exif } = yield* PhotoReader;
+  const tags = yield* Effect.orElseSucceed(
+    exif({ file, mimeType: mediaTypeOf(name) }),
+    () => [],
+  );
+  return yield* copiesOf([new File([file], shotName(name, cameraOf(tags)))]);
+});
 
 /** Puts that copy in the open project, and says what it is called there. */
 export const addCopy = Effect.fnUntraced(function* (

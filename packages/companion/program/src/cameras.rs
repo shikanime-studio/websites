@@ -1,7 +1,8 @@
 //! What gPhoto2 says, and what that means. Nothing in it touches a camera.
 
-use crate::messages::CameraState;
+use crate::messages::{CameraState, Plugged, PluggedState};
 use regex::Regex;
+use std::collections::BTreeMap;
 use std::sync::LazyLock;
 use time::OffsetDateTime;
 
@@ -46,26 +47,99 @@ fn is_ready(camera: &Camera) -> bool {
         .is_some_and(|only| !only.is_match(&camera.model))
 }
 
-/// The camera to wait for: one of Sony or Fujifilm before any other. Without one
-/// that can be controlled, a Sony that could be if its menu said so.
-pub fn choose_camera(cameras: &[Camera]) -> Option<&Camera> {
-    let known = || cameras.iter().filter(|camera| is_known(camera));
-    known()
-        .find(|camera| is_ready(camera))
-        .or_else(|| cameras.iter().find(|camera| is_ready(camera)))
-        .or_else(|| known().next())
+/// The cameras to wait for: all of Sony and Fujifilm. Only without one of those,
+/// any other that can be controlled, as a phone can be there just to charge.
+fn wanted(cameras: &[Camera]) -> Vec<&Camera> {
+    let known: Vec<_> = cameras.iter().filter(|camera| is_known(camera)).collect();
+    if known.is_empty() {
+        cameras.iter().filter(|camera| is_ready(camera)).collect()
+    } else {
+        known
+    }
 }
 
-/// How it is with the camera before anything was asked of it.
-pub fn state_of(camera: Option<&Camera>) -> CameraState {
-    camera.map_or(CameraState::Searching, |camera| {
-        let model = camera.model.clone();
-        if is_ready(camera) {
-            CameraState::Ready { model }
-        } else {
-            CameraState::WrongMode { model }
+/// One camera, as it is known here.
+#[derive(Debug)]
+struct Entry {
+    model: String,
+    /// Nothing until it was tried.
+    state: Option<PluggedState>,
+    /// Whether gPhoto2 is with it. Then only that one tells when it is gone.
+    is_held: bool,
+}
+
+/// The cameras that are plugged in, by their port.
+#[derive(Debug, Default)]
+pub struct Cameras(BTreeMap<String, Entry>);
+
+impl Cameras {
+    /// Takes note of what is plugged in now. Returns those to hold from now on.
+    pub fn see(&mut self, plugged_in: &[Camera]) -> Vec<Camera> {
+        let wanted = wanted(plugged_in);
+        self.0.retain(|port, entry| {
+            entry.is_held
+                || wanted
+                    .iter()
+                    .any(|camera| camera.port == *port && camera.model == entry.model)
+        });
+        wanted
+            .into_iter()
+            .filter(|camera| self.holds(camera))
+            .cloned()
+            .collect()
+    }
+
+    /// Whether this one is to be held from now on, and was not before.
+    fn holds(&mut self, camera: &Camera) -> bool {
+        let entry = self.0.entry(camera.port.clone()).or_insert_with(|| Entry {
+            model: camera.model.clone(),
+            state: None,
+            is_held: false,
+        });
+        if entry.is_held {
+            return false;
         }
-    })
+        entry.is_held = is_ready(camera);
+        if !entry.is_held {
+            entry.state = Some(PluggedState::WrongMode);
+        }
+        entry.is_held
+    }
+
+    /// It is open, so no photo of it is missed.
+    pub fn open(&mut self, camera: &Camera) {
+        if let Some(entry) = self.0.get_mut(&camera.port) {
+            entry.state = Some(PluggedState::Ready);
+        }
+    }
+
+    /// It is held no longer. One that was open is gone. Another program has one
+    /// that never was, so it is tried again.
+    pub fn let_go(&mut self, camera: &Camera) {
+        let Some(entry) = self.0.get_mut(&camera.port) else {
+            return;
+        };
+        if entry.state == Some(PluggedState::Ready) {
+            self.0.remove(&camera.port);
+        } else {
+            entry.state = Some(PluggedState::Busy);
+            entry.is_held = false;
+        }
+    }
+
+    /// How it is with all of them, but for those that are only being opened.
+    /// Nothing yet, while there is none but those.
+    pub fn state(&self) -> Option<CameraState> {
+        if self.0.is_empty() {
+            return Some(CameraState::Searching);
+        }
+        let told = |entry: &Entry| {
+            let model = entry.model.clone();
+            entry.state.map(|state| Plugged { model, state })
+        };
+        let cameras: Vec<_> = self.0.values().filter_map(told).collect();
+        (!cameras.is_empty()).then_some(CameraState::Found { cameras })
+    }
 }
 
 /// What keeps a photo after it was sent, and never asks anything.
@@ -127,7 +201,8 @@ pub fn is_photo(name: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        Camera, CameraState, cameras_in, choose_camera, is_photo, lasting_name, saved_in, state_of,
+        Camera, CameraState, Cameras, Plugged, PluggedState, cameras_in, is_photo, lasting_name,
+        saved_in, wanted,
     };
     use proptest::collection::vec;
     use proptest::prelude::{
@@ -176,21 +251,84 @@ mod tests {
         }
 
         #[test]
-        fn waits_for_sony_or_fujifilm_first(others in vec(other(), 0..4), own in known()) {
-            let all = [others.clone(), vec![own.clone()]].concat();
-            prop_assert_eq!(choose_camera(&all), Some(&own));
-            prop_assert_eq!(choose_camera(&others), others.first());
+        fn waits_for_all_of_sony_and_fujifilm_or_else_for_any(
+            others in vec(other(), 0..4),
+            own in vec(known(), 1..4),
+        ) {
+            let all = [others.clone(), own.clone()].concat();
+            prop_assert_eq!(wanted(&all), own.iter().collect::<Vec<_>>());
+            prop_assert_eq!(wanted(&others), others.iter().collect::<Vec<_>>());
         }
 
         #[test]
         fn is_no_phone_and_a_sony_that_shows_its_card_says_so(phone in other(), own in known()) {
             let phone = Camera { model: format!("{} (MTP)", phone.model), ..phone };
             let card = Camera { model: format!("{} (MTP mode)", own.model), ..own };
-            let only_phone = [phone.clone()];
-            prop_assert_eq!(state_of(choose_camera(&only_phone)), CameraState::Searching);
+            let mut cameras = Cameras::default();
+            prop_assert_eq!(cameras.see(std::slice::from_ref(&phone)), []);
+            prop_assert_eq!(cameras.state(), Some(CameraState::Searching));
             let model = card.model.clone();
-            let both = [phone, card];
-            prop_assert_eq!(state_of(choose_camera(&both)), CameraState::WrongMode { model });
+            prop_assert_eq!(cameras.see(&[phone, card]), []);
+            let only = Plugged { model, state: PluggedState::WrongMode };
+            prop_assert_eq!(cameras.state(), Some(CameraState::Found { cameras: vec![only] }));
+            prop_assert_eq!(cameras.see(&[]), []);
+            prop_assert_eq!(cameras.state(), Some(CameraState::Searching));
+        }
+
+        /// Whatever happens in whatever order, each camera is held once at most,
+        /// and told of exactly when it was tried and is still there.
+        #[test]
+        fn holds_each_camera_once(steps in vec((0..3_usize, 0..4_u8), 0..40)) {
+            let all = ["1", "2", "3"].map(|port| Camera {
+                model: format!("Sony {port}"),
+                port: format!("usb:001,00{port}"),
+            });
+            let mut cameras = Cameras::default();
+            let (mut plugged, mut held, mut told) = ([false; 3], [false; 3], [None; 3]);
+            for (which, step) in steps {
+                let camera = &all[which];
+                match step {
+                    0 => plugged[which] = !plugged[which],
+                    1 => {
+                        let there = (0..3).filter(|&one| plugged[one]);
+                        let there: Vec<_> = there.map(|one| all[one].clone()).collect();
+                        let taken = cameras.see(&there);
+                        for one in 0..3 {
+                            let is_new = plugged[one] && !held[one];
+                            prop_assert_eq!(taken.contains(&all[one]), is_new);
+                            if !held[one] && !plugged[one] {
+                                told[one] = None;
+                            }
+                            held[one] |= is_new;
+                        }
+                    }
+                    2 if held[which] => {
+                        cameras.open(camera);
+                        told[which] = Some(PluggedState::Ready);
+                    }
+                    3 if held[which] => {
+                        cameras.let_go(camera);
+                        held[which] = false;
+                        let was_open = told[which] == Some(PluggedState::Ready);
+                        told[which] = (!was_open).then_some(PluggedState::Busy);
+                    }
+                    _ => {}
+                }
+                let now: Vec<_> = (0..3)
+                    .filter_map(|one| {
+                        let model = all[one].model.clone();
+                        told[one].map(|state| Plugged { model, state })
+                    })
+                    .collect();
+                let expected = if !now.is_empty() {
+                    Some(CameraState::Found { cameras: now })
+                } else if held.contains(&true) {
+                    None
+                } else {
+                    Some(CameraState::Searching)
+                };
+                prop_assert_eq!(cameras.state(), expected);
+            }
         }
 
         #[test]

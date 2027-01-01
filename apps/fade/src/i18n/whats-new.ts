@@ -73,15 +73,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Photos arrive in Fade as your camera takes them",
-        text: "In Photos, press Add photos and Connect a camera, and follow the steps. It works with Sony and Fujifilm cameras, on a computer with macOS or Linux.",
+        text: "In Photos, press Add photos and Connect a camera, and follow the steps. It works with Sony and Fujifilm cameras, several at once too, on a computer with macOS or Linux.",
       },
       fr: {
         title: "Vos photos arrivent dans Fade à la prise de vue",
-        text: "Dans Photos, appuyez sur Ajouter des photos puis Connecter un appareil photo, et suivez les étapes. Cela marche avec les appareils Sony et Fujifilm, sur un ordinateur avec macOS ou Linux.",
+        text: "Dans Photos, appuyez sur Ajouter des photos puis Connecter un appareil photo, et suivez les étapes. Cela marche avec les appareils Sony et Fujifilm, même plusieurs à la fois, sur un ordinateur avec macOS ou Linux.",
       },
       ja: {
         title: "撮影した写真がそのまま Fade に届きます",
-        text: "「写真」ページで「写真を追加」、「カメラを接続」の順に押し、手順に従ってください。Sony と Fujifilm のカメラに対応し、macOS か Linux のパソコンで使えます。",
+        text: "「写真」ページで「写真を追加」、「カメラを接続」の順に押し、手順に従ってください。Sony と Fujifilm のカメラに対応し、複数台を同時につなげます。macOS か Linux のパソコンで使えます。",
       },
     },
   },

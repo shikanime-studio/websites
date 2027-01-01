@@ -109,22 +109,26 @@ commands. Here they have the tools of the app and nothing else:
 
 ## Photos of a camera
 
-A page that sends `shoot` gets the photos of the camera on a cable, as they are
+A page that sends `shoot` gets the photos of all cameras on a cable, as they are
 taken. [gPhoto2](http://gphoto.org) speaks with the camera. It is a program of
 its own (GPL), and comes with the one from Nix. Without Nix, install `gphoto2`.
 
-- Sony and Fujifilm come first. Another camera that gPhoto2 can control is taken
-  when none of those is there.
-- "Ready" is told once its log says that it waits for the camera. What is taken
-  before that is only on the card.
+- Every Sony and Fujifilm is taken, each with a gPhoto2 of its own. Another
+  camera that gPhoto2 can control is taken when none of those is there.
+- It looks for more cameras the whole time. One that comes, goes or is busy
+  changes nothing for the others.
+- "Ready" is told of a camera once the log says that gPhoto2 waits for it. What
+  is taken before that is only on the card.
 - It never deletes from the card: `--keep` is always there.
 - Each photo waits in `studio-companion/photos` of the person's settings, until
   the page says `kept`. What no page took goes to the next one.
-- One page has the camera at a time. Others are told that it is busy.
+- One page has the cameras at a time. Others are told that they are busy.
 - macOS gives each camera to `ptpcamerad`. That is ended before each try.
-- Cameras of Sony tell no names, so their photos are called after the time.
+- Names come from each camera, so two can use the same one. Sony's tell none, so
+  their photos are called after the time. An app that mixes cameras should name
+  them by what is in the file, as Fade does.
 
-It was tried with gPhoto2's own virtual camera, and not yet with a real one.
+It was tried with a Fujifilm X-T4 on Linux, one camera at a time.
 `program/src/policy.rs` has the variables, such as `STUDIO_CAMERA_PROGRAM`.
 
 ## Who can connect
@@ -201,8 +205,8 @@ samples in `src/messages.json`, so add one for each new message.
 | `program/src/gate.rs`       | what may pass between the page and an assistant         |
 | `program/src/adapters.rs`   | fetches what makes an assistant speak ACP               |
 | `program/src/agent.rs`      | starts an assistant, and carries what is said           |
-| `program/src/cameras.rs`    | what gPhoto2 says, and which camera is taken            |
-| `program/src/camera.rs`     | hands the photos of the camera on                       |
+| `program/src/cameras.rs`    | what gPhoto2 says, and which cameras are taken          |
+| `program/src/camera.rs`     | hands the photos of the cameras on                      |
 | `program/src/companion.rs`  | waits for tabs, and goes along with each                |
 | `program/src/greeting.rs`   | proving the secret                                      |
 | `program/src/programs.rs`   | what is installed on the computer                       |

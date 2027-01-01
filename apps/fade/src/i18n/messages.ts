@@ -1422,9 +1422,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "No camera found yet. Connect it with a cable, and turn it on.",
     "camera.busy":
       "Another app or another tab uses the camera. Close it there.",
+    "camera.taken": "Another app or another tab uses {models}. Close it there.",
     "camera.wrongMode":
-      "The camera only shows its card. In its menu, set USB to “PC Remote”.",
-    "camera.ready": "{model} is ready. Each photo you take comes here.",
+      "{models} only {count, plural, one {shows its card. In its menu} other {show their cards. In their menus}}, set USB to “PC Remote”.",
+    "camera.ready":
+      "{count, plural, one {{models} is ready.} other {{models} are ready.}} Each photo you take comes here.",
     "camera.missing": "gPhoto2 is not installed on this computer.",
     "camera.noProject": "A photo is waiting. Open the project it goes in.",
     "camera.notKept":
@@ -2953,10 +2955,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Aucun appareil photo trouvé pour l'instant. Branchez-le avec un câble et allumez-le.",
     "camera.busy":
       "Une autre application ou un autre onglet utilise l'appareil photo. Fermez-le là-bas.",
+    "camera.taken":
+      "Une autre application ou un autre onglet utilise {models}. Fermez-le là-bas.",
     "camera.wrongMode":
-      "L'appareil photo ne montre que sa carte. Dans son menu, réglez l'USB sur « PC Remote » (commande à distance).",
+      "{models} {count, plural, one {ne montre que sa carte. Dans son menu} other {ne montrent que leurs cartes. Dans leurs menus}}, réglez l'USB sur « PC Remote » (commande à distance).",
     "camera.ready":
-      "{model} est prêt. Chaque photo que vous prenez arrive ici.",
+      "{count, plural, one {{models} est prêt.} other {{models} sont prêts.}} Chaque photo que vous prenez arrive ici.",
     "camera.missing": "gPhoto2 n'est pas installé sur cet ordinateur.",
     "camera.noProject":
       "Une photo attend. Ouvrez le projet où elle doit aller.",
@@ -4438,9 +4442,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "カメラがまだ見つかりません。ケーブルでつなぎ、電源を入れてください。",
     "camera.busy":
       "ほかのアプリかタブがカメラを使っています。そちらを閉じてください。",
+    "camera.taken":
+      "ほかのアプリかタブが {models} を使っています。そちらを閉じてください。",
     "camera.wrongMode":
-      "カメラはカードの中身だけを見せています。カメラのメニューで USB を「PC リモート」にしてください。",
-    "camera.ready": "{model} の準備ができました。撮った写真がここに届きます。",
+      "{count, plural, other {{models} はカードの中身だけを見せています。}}カメラのメニューで USB を「PC リモート」にしてください。",
+    "camera.ready":
+      "{count, plural, other {{models} の準備ができました。}}撮った写真がここに届きます。",
     "camera.missing": "このパソコンに gPhoto2 がインストールされていません。",
     "camera.noProject":
       "写真が待っています。入れるプロジェクトを開いてください。",
