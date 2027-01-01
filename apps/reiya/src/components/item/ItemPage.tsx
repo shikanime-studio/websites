@@ -8,9 +8,11 @@ import { useWords } from "../../i18n/messages";
 import { priceText } from "../../lib/price";
 import { ConventionLines } from "../convention/ConventionLines";
 import { MerchSection } from "../gallery/MerchSection";
+import { ReportItem } from "../reports/ReportItem";
 import { ItemMaker } from "./ItemMaker";
 import { ItemPictures } from "./ItemPictures";
 import { ShareLink } from "./ShareLink";
+import { ShopLink } from "./ShopLink";
 
 /** One piece of merch: what it is, who makes it and where it is sold. */
 export function ItemPage({ item }: { item: ItemType }) {
@@ -34,15 +36,21 @@ export function ItemPage({ item }: { item: ItemType }) {
   );
 }
 
-function ItemAbout({ item: { card, description } }: { item: ItemType }) {
+function ItemAbout({
+  item: { card, description, shopUrl },
+}: {
+  item: ItemType;
+}) {
   const t = useWords();
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <ItemTitle card={card} />
       <ItemMaker artist={card.artist} />
       {description && <p className="leading-relaxed">{description}</p>}
-      <div>
+      {shopUrl && <ShopLink url={shopUrl} />}
+      <div className="flex flex-wrap gap-2">
         <ShareLink path={card.href} title={card.title} />
+        <ReportItem id={card.id} />
       </div>
       <ConventionLines
         conventions={card.conventions ?? []}

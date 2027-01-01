@@ -984,6 +984,9 @@ importers:
       '@effect/atom-react':
         specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
+      '@shikanime-studio/accounts-sdk':
+        specifier: workspace:*
+        version: link:../../packages/accounts-sdk
       '@shikanime-studio/design':
         specifier: workspace:*
         version: link:../../packages/design

@@ -199,6 +199,12 @@ site shows your photo in its header, which it asks Accounts for, and keeps a cop
 of your name, address and photo only on your device. Docs keeps nothing about you,
 apart from the reports below.
 
+If you add merch in Reiya, everyone can see what you write there: your name as an
+artist, your links, your conventions, and your items with their pictures. We make
+each picture smaller in your browser first, which leaves out where it was taken.
+It is all kept until you delete it. When you report an item, we keep what you
+wrote and who you are until we have looked at it, and only we read it.
+
 ### Assistants
 
 You can connect an assistant such as Claude to an app. It then asks the tab that
