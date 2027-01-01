@@ -3,7 +3,8 @@ import type { ModelFailed } from "../../model";
 import type { Picture } from "../../tool";
 import type { Thinker } from "../thinker";
 import { Agent } from "@earendil-works/pi-agent-core";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { roomOf, sumUp } from "./sum-up";
 
 /** Pi, for one conversation with one app. */
 
@@ -13,6 +14,8 @@ export interface Options {
   readonly mostRounds: number;
   /** How many asks a model with little room is told, the last one included. */
   readonly remembers: number;
+  /** From how many tokens on a conversation is summed up before the next ask. */
+  readonly sumsUpAt: number;
 }
 
 /** How an ask ended, in the words of ACP. */
@@ -44,12 +47,45 @@ export function lastAsks<M extends { readonly role: string }>(
   return messages.filter(({ role }, at) => at >= from || role === "system");
 }
 
+/** How much of its room a model may fill. The rest is for the next ask. */
+const MostOfRoom = 0.6;
+
+/**
+ * Forgets all that was said once it is too long, and gives the summary that takes
+ * its place. A model with little room forgets by itself.
+ */
+const shorten = Effect.fnUntraced(function* (
+  agent: Agent,
+  { info, streamFn, isForgetful }: Thinker,
+  sumsUpAt: number,
+  signal: AbortSignal,
+) {
+  const { messages } = agent.state;
+  const most = Math.min(sumsUpAt, info.contextWindow * MostOfRoom);
+  if (isForgetful || roomOf(messages) < most) return Option.none<string>();
+  const summary = yield* sumUp({ info, streamFn }, messages, signal);
+  // The instructions and the tools stay.
+  if (Option.isSome(summary)) agent.reset();
+  return summary;
+});
+
+/** How the last ask ended, by what is at the end. */
+const endingOf = ({ state }: Agent): Ending | "failed" => {
+  const last = state.messages.at(-1);
+  // Only when it is not let go on does it end on what a tool answered.
+  if (last?.role !== "assistant") return "max_turn_requests";
+  if (last.stopReason === "error") return "failed";
+  return last.stopReason === "aborted" ? "cancelled" : "end_turn";
+};
+
 export function makeSession(
-  { instructions, mostRounds, remembers }: Options,
-  { info, streamFn, isForgetful, failure }: Thinker,
+  { instructions, mostRounds, remembers, sumsUpAt }: Options,
+  thinker: Thinker,
   tools: Array<AgentTool<object, unknown>>,
 ): Session {
+  const { info, streamFn, isForgetful, failure } = thinker;
   let rounds = 0;
+  let asking = new AbortController();
   const agent = new Agent({
     initialState: { systemPrompt: instructions, model: info, tools },
     streamFn,
@@ -60,24 +96,16 @@ export function makeSession(
       return rounds >= mostRounds ? { action: "end" } : undefined;
     },
   });
-  const ending = (): Ending => {
-    const last = agent.state.messages.at(-1);
-    if (last?.role === "assistant") {
-      return last.stopReason === "aborted" ? "cancelled" : "end_turn";
-    }
-    // Only when it is not let go on does it end on what a tool answered.
-    return "max_turn_requests";
-  };
-  const hasFailed = () => {
-    const last = agent.state.messages.at(-1);
-    return last?.role === "assistant" && last.stopReason === "error";
-  };
   return {
-    cancel: Effect.sync(() => agent.abort()),
+    cancel: Effect.sync(() => {
+      asking.abort();
+      agent.abort();
+    }),
     prompt: Effect.fnUntraced(function* ({ text, pictures }, onEvent) {
       // What was stopped may still be on its way out.
       yield* Effect.promise(() => agent.waitForIdle());
       rounds = 0;
+      const { signal } = (asking = new AbortController());
       yield* Effect.acquireRelease(
         Effect.sync(() => agent.subscribe(onEvent)),
         (unsubscribe) => Effect.sync(unsubscribe),
@@ -85,9 +113,12 @@ export function makeSession(
       const images = pictures.map(({ data, mimeType }) => ({
         ...{ type: "image" as const, data, mimeType },
       }));
-      yield* Effect.promise(() => agent.prompt(text, images));
-      if (hasFailed()) return yield* Effect.fail(failure());
-      return ending();
+      const summary = yield* shorten(agent, thinker, sumsUpAt, signal);
+      if (signal.aborted) return "cancelled";
+      const words = [...Option.toArray(summary), text].join("\n\n");
+      yield* Effect.promise(() => agent.prompt(words, images));
+      const ending = endingOf(agent);
+      return ending === "failed" ? yield* Effect.fail(failure()) : ending;
     }, Effect.scoped),
   };
 }

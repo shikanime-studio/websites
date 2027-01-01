@@ -68,6 +68,11 @@ export interface Options {
   readonly mostRounds?: number;
   /** How many asks a small model remembers, the one at hand included. */
   readonly remembers?: number;
+  /**
+   * From how many tokens on a model at a provider sums up what was said, before
+   * the next ask. It is sooner for one with little room.
+   */
+  readonly sumsUpAt?: number;
 }
 
 const isTextPart = Schema.is(TextPart);
@@ -126,6 +131,7 @@ const loadThink = Effect.tryPromise({
 export const make = Effect.fnUntraced(function* ({
   mostRounds = 6,
   remembers = 3,
+  sumsUpAt = 60_000,
   model,
   instructions,
   tools,
@@ -135,7 +141,7 @@ export const make = Effect.fnUntraced(function* ({
   const toHarness = new TransformStream<AnyMessage, AnyMessage>();
   const toApp = new TransformStream<AnyMessage, AnyMessage>();
   let onUpdate: (update: SessionUpdate) => void = () => undefined;
-  const options = { instructions, mostRounds, remembers };
+  const options = { instructions, mostRounds, remembers, sumsUpAt };
   const harness = { readable: toHarness.readable, writable: toApp.writable };
   if (spawn && "key" in model) {
     yield* thinkInWorker(spawn, model, options, harness);

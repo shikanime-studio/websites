@@ -22,6 +22,7 @@ export class ThinkingRpcs extends RpcGroup.make(
       instructions: Schema.String,
       mostRounds: Schema.Int,
       remembers: Schema.Int,
+      sumsUpAt: Schema.Int,
     },
     success: Message,
     stream: true,
