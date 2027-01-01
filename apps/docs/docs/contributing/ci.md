@@ -41,7 +41,7 @@ request and a release build in the same way.
 
 ## What runs when
 
-This is how it goes in `machines`, `manifests` and `skills`:
+This is how it goes in `machines` and `manifests`:
 
 | Job          | Draft | Pull request | Merge queue | `main`                          | Tag |
 | ------------ | ----- | ------------ | ----------- | ------------------------------- | --- |
@@ -54,6 +54,8 @@ Skaffold is only in `machines` and `manifests`. Elsewhere it differs a little:
 
 - **`manifests`** also validates its files on every pull request, drafts
   included, and again in the queue.
+- **`actions`, `dashboards`, `skills` and `wharf`** build on a tag only if the
+  queue didn't do it.
 - **`devlib` and `dotfiles`** build their packages on pull requests too.
 - **`hakurei`** runs everything on the pull request too.
 - **`websites`** also does, except for the browser tests, which run in the
@@ -145,9 +147,17 @@ merge queue, so they are there when it lands. An image runs nowhere until
 
 1. Someone pushes a tag such as `v1.2.3` on a green `main`. Other names are
    refused in many repositories.
-2. **Release** builds everything again for that tag.
+2. **Release** builds that commit only if the queue didn't do it. `machines`
+   always builds it, for the file that its release carries.
 3. It makes a draft on GitHub, adds the files that the build left, and publishes
    it. Until then nobody sees it.
+
+The release lists the pull requests merged since the tag before it. That list is
+the changelog: no repository keeps a `CHANGELOG.md`.
+
+An older version gets a fix only when someone can't move to the newest one. Then
+a branch such as `release-1.2` is made from its tag, and the fix is copied from
+`main`.
 
 Releases of the same tag or branch run one after another. To run one again,
 start `release.yaml` by hand and choose the tag under **Use workflow from**.
