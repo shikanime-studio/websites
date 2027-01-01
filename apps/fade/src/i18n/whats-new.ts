@@ -40,6 +40,7 @@ import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
 import hand from "../../whats-new/images/hand.webp";
+import keptModules from "../../whats-new/images/kept-modules.webp";
 import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
@@ -80,6 +81,31 @@ export const changes: readonly Change[] = [
       ja: {
         title: "写真の色をドラッグして調整",
         text: "写真の上の的のアイコンを押し、変えたい色を押したままドラッグします。上で強く、下で弱くなります。トーン、色相、彩度、明るさ、カラーホイールのどれを変えるかを選べます。カーソルに変更前と現在の色が表示されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    picture: {
+      src: keptModules,
+      alt: {
+        en: "Modules that someone added, one synced and two on this device.",
+        fr: "Des modules ajoutés, l'un synchronisé et deux sur cet appareil.",
+        ja: "追加したモジュール。1 つは同期済みで、2 つはこの端末にあります。",
+      },
+    },
+    words: {
+      en: {
+        title: "Try a module at once, and sync those you like",
+        text: "Press the key beside the switch of a module to add it to your photo as a step. What you add stays on your device. To have an effect, preset, action or panel on your other devices too, turn on Sync with Boites on its page.",
+      },
+      fr: {
+        title: "Essayez un module, et synchronisez ceux qui vous plaisent",
+        text: "Appuyez sur la touche à côté de l'interrupteur d'un module pour l'ajouter à votre photo comme étape. Vos ajouts restent sur votre appareil. Pour avoir un effet, un préréglage, une action ou un panneau sur vos autres appareils, activez Synchroniser avec Boites sur sa page.",
+      },
+      ja: {
+        title: "モジュールをすぐに試し、気に入ったものを同期",
+        text: "モジュールのスイッチの横のボタンを押すと、写真にステップとして追加されます。追加したものはこの端末に保存されます。効果、プリセット、アクション、パネルをほかの端末でも使うには、そのページで「Boites と同期」をオンにします。",
       },
     },
   },

@@ -599,7 +599,7 @@ gave it, a UUID, and that is how `isSharedModule` knows one.
 The code of an effect names a picture by the start of its SHA-256, as an edit
 names that of a backdrop, and the file is kept in the same place. So the code
 stays all that is read, reviewed and compared. A picture is made to fit in 600 kB
-when it's chosen, and goes along when the effect is sent or kept in the drive.
+when it's chosen, and goes along when the effect is sent or kept in Boites.
 The server checks that it is a picture, that it has that hash and that the code
 names it, and keeps 10 MB for each person. It drops a picture with the last
 version that names it. A device that lacks one asks the server for it by its
@@ -1453,11 +1453,31 @@ other app reaches projects.
   the projects go by that. A project keeps the id of the drive that its photos
   are from. When Fade has no drive with that id, those photos are left out, and
   are back with the drive.
-- **Effects in the drive are only offered.** Those that someone added are files
-  in `Fade/Plugins`, one each. They are code, so a device never adds or changes
-  one by itself. Each remembers the code that both sides had last: with that,
-  `standingOf` tells who changed it, and nothing is written over what this
-  device has not seen.
+- **What someone adds is on their device, and they sync it one by one.** It goes
+  by the rules of a project: nothing is sent until they turn on **Sync with
+  Boites** for a module, and a change, a sign-in or another device never turns it
+  on. Each synced effect, preset, action and module with a panel is a file in
+  `Fade/Plugins`, and arrives on each device where they are signed in and let Fade
+  into Boites. `src/lib/kept` compares them in rounds: after a change, when the
+  network is back, and every five minutes while Fade is on screen. For who syncs
+  no module on a device, Boites is asked only while they are on **Modules**, which
+  is how a new device finds what the others synced. Each device remembers, by
+  person, which modules are synced and what both sides had last, and `verdictOn`
+  tells from that what to do. So nothing is written over what this device has not
+  seen, a module that is only here is left alone whatever is in Boites, and what
+  one person syncs never goes to another in the same browser.
+- **Deleting a synced module deletes it everywhere, and no longer syncing it
+  deletes nothing.** Its file then only says which of the two it was, without the
+  code, so that a device which was away hears of it. After the second, each device
+  keeps its own. A missing file deletes nothing, and a change made elsewhere since
+  wins over the deletion.
+- **A new step that is asked for on the page of a module waits for the editor.**
+  Edits load and are saved there. `askedStepAtom` keeps what was asked for, and
+  the editor adds it once the edits of the photo are there, then shows its
+  sliders.
+- **Code comes along, and consent doesn't.** A module that arrives is one that
+  the same person added elsewhere, and it runs in the seal like there. What it
+  may do, what it keeps and whether it is off stay with each device.
 - **The drive comes last.** A photo is looked for in memory (128 MB), then in
   the browser's storage (4 GB), and only then in the drive, so it is downloaded
   once. A copy is named after its content, so it is never out of date. Folders

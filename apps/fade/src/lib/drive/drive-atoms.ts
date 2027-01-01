@@ -70,18 +70,35 @@ export const prepareBoitesAtom = make((get) => {
 });
 
 /**
- * Connects a drive, or connects it again. Fails for who said no, is
- * signed out or has no drive there. It goes on when its button is gone: they may
- * be in another window for it, or on another page of Fade.
+ * Lets Fade in there, and then does the rest. Fails for who said no, is signed
+ * out or has no drive there. It goes on when its button is gone: they may be in
+ * another window for it, or on another page of Fade.
  */
-export const connectDrive = (drive: Drive, registry: FnContext["registry"]) =>
+export const enterDrive = (
+  drive: Drive,
+  registry: FnContext["registry"],
+  then: Effect.Effect<void> = Effect.void,
+) =>
   Effect.gen(function* () {
     yield* drive.connect;
     registry.update(accessAtom, (count) => count + 1);
-    registry.set(keptDriveAtom, drive.id);
+    yield* then;
   }).pipe(
     Effect.forkDetach({ startImmediately: true }),
     Effect.flatMap(Fiber.join),
+  );
+
+/** Nothing else goes there for it than what they asked for. */
+export const enterDriveAtom = fn((drive: Drive, { registry }) =>
+  enterDrive(drive, registry),
+);
+
+/** Connects a drive, or connects it again, for the exports and the settings. */
+export const connectDrive = (drive: Drive, registry: FnContext["registry"]) =>
+  enterDrive(
+    drive,
+    registry,
+    Effect.sync(() => registry.set(keptDriveAtom, drive.id)),
   );
 
 export const connectDriveAtom = fn((drive: Drive, { registry }) =>

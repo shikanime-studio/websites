@@ -108,8 +108,13 @@ All paths are in
 | `src/lib/box/box-round.ts`       | one round of sync. Pure but for what it is given    |
 | `src/lib/box/box-atoms.ts`       | when to sync, turning it on, and inviting           |
 | `src/lib/box/box-message.ts`     | the words for what sync does and can't do           |
-| `src/lib/drive/drive-effects.ts` | added effects in the drive: what is sent, what is offered. Pure but for the files |
-| `src/lib/drive/drive-effects-atoms.ts` | when to compare them, and what there is to choose |
+| `src/lib/kept/kept-file.ts` | an added module as a file in Boites, and reading it back. Pure |
+| `src/lib/kept/kept-verdict.ts` | who changed or deleted a module, and what to do. Pure |
+| `src/lib/kept/kept-round.ts` | one round between this device and Boites. Pure but for the files |
+| `src/lib/kept/kept-agreed.ts` | which modules are synced, by person, and what both sides had last |
+| `src/lib/kept/kept-here.ts` | the added modules of this device, and doing there what a round says |
+| `src/lib/kept/kept-atoms.ts` | when to compare them, turning sync on, and what there is to choose |
+| `src/lib/plugins/new-step.ts` | a step that was asked for on the page of a module |
 | `src/lib/drive/drive-export.ts`  | saving an export in the drive                       |
 | `src/lib/drive/drive-atoms.ts`   | which drive is connected, and connecting it         |
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
@@ -322,6 +327,7 @@ All paths are in
 | `drive`                  | private file storage | downloaded photos of the drive |
 | `models`                 | Cache storage  | the models that find people        |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
+| `fade-modules-kept` | `localStorage` | which added modules are synced, and what this device and Boites had last, by person |
 | `fade-drive-owner-boites` | `localStorage` | whose files wait for Boites       |
 | `fade-device`            | `localStorage` | an id that this browser gave itself |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |

@@ -7,7 +7,13 @@ import { LookTags } from "@shikanime-studio/effects/tags";
 import * as fc from "fast-check";
 import { answerForAccounts } from "../testings/accounts";
 import { button } from "../testings/controls";
-import { choose, enter, fixture, openFolder } from "../testings/folder";
+import {
+  choose,
+  enter,
+  fixture,
+  moduleSwitch,
+  openFolder,
+} from "../testings/folder";
 
 /** Sharing what one made, looking at it, and adding what others shared. */
 
@@ -133,7 +139,7 @@ test("an effect is shared, looked at, added by others, and stopped", async ({
         .fill(first);
       await module(other, first).getByRole("link", { name: first }).click();
       await expect(other.getByText(`By ${person.name}`)).toBeVisible();
-      const added = other.getByRole("switch");
+      const added = moduleSwitch(other);
       await added.click();
       await expect(added).toBeChecked();
       label = (await other.getByRole("heading", { level: 1 }).textContent())!;
@@ -146,7 +152,7 @@ test("an effect is shared, looked at, added by others, and stopped", async ({
         label,
       );
       await other.goBack();
-      await expect(other.getByRole("switch")).toBeChecked();
+      await expect(moduleSwitch(other)).toBeChecked();
       await other.unroute(calls);
     });
 
@@ -194,8 +200,8 @@ test("an effect is shared, looked at, added by others, and stopped", async ({
       await expect(one).toHaveCount(0);
 
       await other.reload();
-      await expect(other.getByRole("switch")).toBeDisabled();
-      await expect(other.getByRole("switch")).not.toBeChecked();
+      await expect(moduleSwitch(other)).toBeDisabled();
+      await expect(moduleSwitch(other)).not.toBeChecked();
       await expect(other.getByRole("article")).toContainText(reason);
     });
 
@@ -205,8 +211,8 @@ test("an effect is shared, looked at, added by others, and stopped", async ({
       await one.getByRole("button", { name: /^Give/ }).click();
       await expect(one).toHaveCount(0);
       await other.reload();
-      await expect(other.getByRole("switch")).toBeEnabled();
-      await expect(other.getByRole("switch")).toBeChecked();
+      await expect(moduleSwitch(other)).toBeEnabled();
+      await expect(moduleSwitch(other)).toBeChecked();
     });
     await test.step("its author takes it away", async () => {
       await page.goto("/modules/send");
@@ -218,7 +224,7 @@ test("an effect is shared, looked at, added by others, and stopped", async ({
       await expect(sent(page)).toContainText("Nobody can add it now.");
       // Who has it keeps it.
       await other.reload();
-      await expect(other.getByRole("switch")).toBeChecked();
+      await expect(moduleSwitch(other)).toBeChecked();
     });
     await other.context().close();
   } finally {
@@ -270,10 +276,10 @@ test("an effect is given to a friend by its link", async ({
       await expect(opened).toContainText(about);
       await expect(opened).toContainText(`By ${person.name}`);
       await expect(opened.getByRole("slider").first()).toBeVisible();
-      await friend.getByRole("switch").click();
-      await expect(friend.getByRole("switch")).toBeChecked();
+      await moduleSwitch(friend).click();
+      await expect(moduleSwitch(friend)).toBeChecked();
       await friend.reload();
-      await expect(friend.getByRole("switch")).toBeChecked();
+      await expect(moduleSwitch(friend)).toBeChecked();
       await expect(opened).toContainText("Not reviewed");
     });
 
@@ -337,7 +343,7 @@ test("an effect is given to a friend by its link", async ({
       await late.goto(link);
       await expect(late.getByText("There is no module here")).toBeVisible();
       await friend.reload();
-      await expect(friend.getByRole("switch")).toBeChecked();
+      await expect(moduleSwitch(friend)).toBeChecked();
       await late.context().close();
     });
     await friend.context().close();
@@ -404,7 +410,7 @@ test.describe("on a phone", () => {
       await page.goto(`/modules/${presets[1]!.id}`);
       const opened = page.getByRole("article", { name: second });
       await expect(opened).toContainText("Not reviewed");
-      await expect(opened.getByRole("switch")).not.toBeChecked();
+      await expect(moduleSwitch(opened)).not.toBeChecked();
       await expectFitForPhone(page);
 
       // They are no admin, so what others sent is not for them.

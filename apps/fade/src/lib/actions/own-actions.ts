@@ -14,6 +14,7 @@ import {
   runtime,
   writable,
 } from "effect/reactivity/Atom";
+import { agreedAtom } from "../kept/kept-agreed";
 import { pluginsOffAtom } from "../plugins/off-atoms";
 import { switchPluginAtom } from "../plugins/switch-atoms";
 
@@ -43,11 +44,30 @@ const storedActionsAtom = keepAlive(
 /** Setting it to an id forgets that one. */
 export const ownActionsAtom = writable(
   (get) => get(storedActionsAtom),
-  (ctx, forgotten: string) =>
+  (ctx, forgotten: string) => {
+    const key = actionSwitch({ id: forgotten });
+    ctx.set(agreedAtom, { _tag: "deleted", key });
     ctx.set(
       storedActionsAtom,
       ctx.get(storedActionsAtom).filter(({ id }) => id !== forgotten),
-    ),
+    );
+  },
+);
+
+/** One with others, or its next version in its place. */
+const withAction = (
+  all: readonly OwnAction[],
+  own: OwnAction,
+): readonly OwnAction[] =>
+  all.some(({ id }) => id === own.id)
+    ? all.map((one) => (one.id === own.id ? own : one))
+    : [...all, own];
+
+/** Takes one of another device, where they were asked about it. */
+export const takeActionAtom = writable(
+  () => null,
+  (ctx, own: OwnAction) =>
+    ctx.set(storedActionsAtom, withAction(ctx.get(storedActionsAtom), own)),
 );
 
 /** Those to start, in the order in which they were added. */
@@ -70,12 +90,7 @@ export const installActionAtom = keepAlive(
       const own = { id, source, declaration };
       const others = registry.get(storedActionsAtom);
       const isThere = others.some((one) => one.id === id);
-      registry.set(
-        storedActionsAtom,
-        isThere
-          ? others.map((one) => (one.id === id ? own : one))
-          : [...others, own],
-      );
+      registry.set(storedActionsAtom, withAction(others, own));
       // One that was off when it was deleted would stay off for no reason.
       if (!isThere) {
         registry.set(switchPluginAtom, { id: actionSwitch(own), isOn: true });
