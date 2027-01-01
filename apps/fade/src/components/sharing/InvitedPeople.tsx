@@ -1,6 +1,7 @@
 import type { ProjectPage } from "@shikanime-studio/fade-sdk/contract";
 import { Text } from "@astryxdesign/core/Text";
 import { StudioIconButton } from "@shikanime-studio/design";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { X } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 
@@ -20,6 +21,7 @@ export function InvitedPeople({
   onCancel,
 }: InvitedPeopleProps) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   return (
     <ul
       aria-label={t("sharing.invited")}
@@ -44,6 +46,7 @@ export function InvitedPeople({
             size="sm"
             variant="ghost"
             isDisabled={isDisabled}
+            {...onlineOnly}
             isLoading={changing === id}
             onClick={() => onCancel(id)}
           />

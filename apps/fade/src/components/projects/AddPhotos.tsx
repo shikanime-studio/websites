@@ -51,7 +51,17 @@ export function AddPhotos({ onPick, isDisabled = false }: AddPhotosProps) {
       </Needing>
       {keyOf(t("add.photos"), ImagePlus, () => void pickPhotos())}
       {isConnected && keyOf(t("add.drive"), Cloud, () => setOpen("drive"))}
-      {keyOf(t("add.device"), MonitorSmartphone, () => setOpen("devices"))}
+      <Needing of="connection">
+        {(off) => (
+          <AddKey
+            {...off}
+            icon={MonitorSmartphone}
+            isDisabled={isDisabled || off.isDisabled === true}
+            label={t("add.device")}
+            onClick={() => setOpen("devices")}
+          />
+        )}
+      </Needing>
       <DeviceBrowser {...browserOf("devices")} />
       <DriveBrowser
         {...browserOf("drive")}

@@ -1,5 +1,6 @@
 import type { PlaceType } from "../../lib/place/place";
 import { useAtomSet } from "@effect/atom-react";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
 import { useFormDraft } from "../../hooks/useFormDraft";
@@ -43,6 +44,7 @@ export function PlaceEditor({
   onDone: () => void;
 }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const { isSaving, save } = useSavePlace(token);
   const {
     value: place,
@@ -71,6 +73,7 @@ export function PlaceEditor({
         isSaving={isSaving}
         label={t("place.save")}
         onCancel={close}
+        {...onlineOnly}
       />
     </form>
   );

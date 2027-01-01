@@ -3,6 +3,7 @@ import type { GivenRole } from "@shikanime-studio/fade-sdk/roles";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Text } from "@astryxdesign/core/Text";
 import { StudioAvatar, StudioIconButton } from "@shikanime-studio/design";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { X } from "lucide-react";
 import { useState } from "react";
 import { usePeopleChanges } from "../../hooks/sharing/usePeopleChanges";
@@ -99,13 +100,14 @@ function PersonKeys({
   onRemove,
 }: Omit<PersonRowProps, "isYou"> & { role: GivenRole }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   return (
     <div className="flex items-center gap-2">
       <RoleSelector
         label={t("sharing.roleOf", { name })}
         isLabelHidden
         role={role}
-        isDisabled={isDisabled}
+        isDisabled={isDisabled || onlineOnly.isDisabled === true}
         isLoading={isChanging}
         onChange={onRole}
       />
@@ -115,6 +117,7 @@ function PersonKeys({
         size="sm"
         variant="ghost"
         isDisabled={isDisabled}
+        {...onlineOnly}
         onClick={onRemove}
       />
     </div>

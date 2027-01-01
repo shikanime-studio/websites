@@ -466,3 +466,17 @@ test("a button that says that it worked", async ({ page }) => {
   await expect(page.getByText("Done", { exact: true })).toBeVisible();
   await shoot(News, page, "pressed");
 });
+
+test("what is greyed without a connection", async ({ page, context }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await enter(page, "Export");
+  await expect(button(page, "A sortie")).toBeEnabled();
+  await context.setOffline(true);
+  await expect(button(page, "A sortie")).toBeDisabled();
+  await page.getByRole("button", { name: /^Needs attention/ }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Needs attention" }),
+  ).toContainText("What is greyed needs a connection.");
+  await shoot(News, page, "offline");
+});

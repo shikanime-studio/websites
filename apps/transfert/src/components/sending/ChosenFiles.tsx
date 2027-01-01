@@ -11,12 +11,13 @@ import { intoView } from "@shikanime-studio/foundation/into-view";
 import { isReady } from "@shikanime-studio/foundation/sending/draft";
 import { LinkFields } from "@shikanime-studio/foundation/sending/link-fields";
 import { RecipientsField } from "@shikanime-studio/foundation/sending/recipients-field";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { FileSize } from "@shikanime-studio/std";
 import { MIN_PASSWORD_LENGTH } from "@shikanime-studio/transfert-sdk/details";
 import { MaxFiles } from "@shikanime-studio/transfert-sdk/transfer";
 import { useWords } from "../../i18n/messages";
 import { canSend } from "../../lib/phase";
-import { MAX_UPLOAD_SIZE } from "../../lib/transfert";
+import { bytesToSend, MAX_UPLOAD_SIZE } from "../../lib/transfert";
 import { FromBoites } from "../boites/FromBoites";
 import { PickedFiles } from "./PickedFiles";
 
@@ -116,6 +117,9 @@ export function ChosenFiles({
   onSend,
 }: ChosenFilesProps) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
+  // Smaller ones wait on the device until they can go.
+  const isLarge = bytesToSend(files) > MAX_UPLOAD_SIZE;
   return (
     <div className="flex w-full flex-col gap-4">
       <Total files={files} />
@@ -130,6 +134,7 @@ export function ChosenFiles({
       <DraftFields draft={draft} onDraft={onDraft} />
       <Button
         isDisabled={!canSend(phase) || !isReady(draft)}
+        {...(isLarge && onlineOnly)}
         label={t(isEmailed(draft) ? "send.email" : "send.send")}
         onClick={onSend}
         variant="primary"
