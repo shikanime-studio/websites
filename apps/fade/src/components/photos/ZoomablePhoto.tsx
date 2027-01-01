@@ -17,6 +17,7 @@ import {
   zoomActionAtom,
 } from "../../lib/photos/zoom-atoms";
 import { isEditingAtom } from "../../lib/workspace/workspace-atoms";
+import { PullStrip } from "../pull/PullStrip";
 import { WatermarkOnPhoto } from "../watermark/WatermarkOnPhoto";
 import { CloseUp } from "./CloseUp";
 import { PartialEditsNotice } from "./PartialEditsNotice";
@@ -38,6 +39,7 @@ const cursors: Readonly<Record<PhotoTool, string>> = {
   reshape: "cursor-none",
   paint: "cursor-none",
   pick: "cursor-crosshair",
+  pull: "cursor-crosshair",
 };
 
 /** Where there is something to select, the pointer is an arrow. */
@@ -95,6 +97,7 @@ export function ZoomablePhoto({
         <WatermarkOnPhoto />
       </div>
       <PartialEditsNotice />
+      <PullStrip />
       <ZoomControls />
     </div>
   );

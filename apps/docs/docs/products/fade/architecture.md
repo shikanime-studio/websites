@@ -845,8 +845,29 @@ middle, and the wheel and the keys take it no further out.
   tool in use, whose icon it has. Taking another tool or leaving Edit puts the
   hand away as well.
 - Selecting still moves the photo by a drag that starts on no shape.
+- The target of the bar, or `T`, lies over the other tools in the same way
+  (`takenToolAtom`): a drag then changes the color under it.
 - Space presses the control that the keyboard is on. It only moves the photo
   once the pointer goes over it, or while no control has the focus.
+
+## Grading on the photo
+
+A press on the photo takes hold of its color, and a drag changes what is chosen
+over the photo. `apps/fade/src/lib/pull` has all of it:
+
+- `pull.ts` computes. A `Grip` says what to set once the pointer went some way.
+  It reads the curves as they are (`PlotCurve`), and no names of their points.
+- On a curve over hues or strengths, the two points beside the color move, each
+  by how near it is, so that the curve follows the pointer. On a tone curve, a
+  point within 0.06 moves, or a new one is added.
+- A wheel is chosen by how bright the color is: Lift, Gamma or Gain.
+- `hold.ts` has the states of a press. The color is read by drawing the photo
+  up to the module, which takes a moment. A drag that is over before that still
+  counts.
+- The color is the one that the module is given (`colorGiven`), not the one on
+  screen, so dragging the same place twice moves the same points.
+- `VITE_PULL_REACH` is how many pixels take a value from nothing to all.
+- A second finger takes the drag back, and pinches the photo.
 
 ## Sorting a shoot
 

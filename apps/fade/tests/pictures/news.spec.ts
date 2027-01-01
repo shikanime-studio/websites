@@ -174,6 +174,27 @@ test("the hand beside the arrow", async ({ page }) => {
   await shoot(FadeNews, page, "hand");
 });
 
+test("a color that is dragged on the photo", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await page.keyboard.press("t");
+  await page
+    .getByRole("radiogroup", { name: "What a drag changes" })
+    .getByRole("radio", { name: "Saturation" })
+    .click();
+  const box = (await page
+    .locator('canvas[aria-label="_DSC0385.JPG"]')
+    .boundingBox())!;
+  const [x, y] = [box.x + box.width * 0.84, box.y + box.height * 0.7];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 110, { steps: 5 });
+  // The photo is drawn once more with what it came to.
+  await page.waitForTimeout(3000);
+  await shoot(FadeNews, page, "grade-on-photo");
+  await page.mouse.up();
+});
+
 test("the sizes in Export", async ({ page }) => {
   await page.setViewportSize(Wide);
   await openFolder(page, [fixture("_DSC0385.JPG")]);

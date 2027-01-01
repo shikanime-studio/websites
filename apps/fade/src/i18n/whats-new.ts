@@ -35,6 +35,7 @@ import boites from "../../whats-new/images/boites.webp";
 import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
 import drawing from "../../whats-new/images/drawing.webp";
 import fileWarnings from "../../whats-new/images/file-warnings.webp";
+import gradeOnPhoto from "../../whats-new/images/grade-on-photo.webp";
 import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
@@ -52,6 +53,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    picture: {
+      src: gradeOnPhoto,
+      alt: {
+        en: "A photo whose color is being dragged, with the choice of what that changes over it.",
+        fr: "Une photo dont on fait glisser une couleur, avec au-dessus le choix de ce que cela modifie.",
+        ja: "写真の色をドラッグしているところ。上に、何を変えるかの選択肢があります。",
+      },
+    },
+    words: {
+      en: {
+        title: "Drag a color on the photo to change it",
+        text: "Press the target over the photo, then press a color and drag: up for more, down for less. Choose whether that changes the tone, the hue, the saturation, the brightness or the color wheels. The sliders move along.",
+      },
+      fr: {
+        title: "Faites glisser une couleur de la photo pour la modifier",
+        text: "Appuyez sur la cible au-dessus de la photo, puis sur une couleur, et faites glisser : vers le haut pour plus, vers le bas pour moins. Choisissez si cela modifie les tons, la teinte, la saturation, la lumière ou les roues de couleur. Les curseurs suivent.",
+      },
+      ja: {
+        title: "写真の色をドラッグして調整",
+        text: "写真の上の的のアイコンを押し、変えたい色を押したままドラッグします。上で強く、下で弱くなります。トーン、色相、彩度、明るさ、カラーホイールのどれを変えるかを選べます。スライダーも一緒に動きます。",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     picture: {

@@ -42,6 +42,8 @@ All paths are in
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
 | `src/lib/photos/edited-thumbnail-atoms.ts` | small pictures of photos with their edits  |
 | `src/lib/photos/file-trouble.ts`  | what is wrong with a photo, and the words for it    |
+| `src/lib/pull/pull.ts`           | what a drag on the photo does to curves and wheels. Pure |
+| `src/lib/pull/pull-atoms.ts`     | the press on the photo that changes a color now     |
 | `src/lib/photos/drawing.ts`       | whether a photo is still being drawn, for its ring. Pure |
 | `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |

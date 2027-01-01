@@ -154,11 +154,8 @@ export const isFramingAtom = make(
   (get) => get(isCroppingAtom) || get(isRetouchingAtom) || get(isReshapingAtom),
 );
 
-/**
- * What picking a color from the photo does, while it is on: it is for the range
- * of the step, or a point for this curve.
- */
-export type PickMode = "replace" | "add" | CurveId;
+/** What picking a color from the photo does to the range of the step. */
+export type PickMode = "replace" | "add";
 export const pickModeAtom = keepAlive(make<PickMode | null>(null));
 
 /** A step of the graph on screen, or a graph of its own, such as a version's. */

@@ -2,7 +2,7 @@ import type { RefObject } from "react";
 import { useAtomSet } from "@effect/atom-react";
 import { useAppHotkeys, useHeldKeys, useHotkey } from "@tanstack/react-hotkeys";
 import { useEffect, useRef } from "react";
-import { isHandLentAtom, isHandTakenAtom } from "../../lib/photos/tool-atom";
+import { isHandLentAtom, takenToolAtom } from "../../lib/photos/tool-atom";
 import { zoomActionAtom } from "../../lib/photos/zoom-atoms";
 import { isAmongPhotos } from "../../lib/shortcuts/among-photos";
 import { shortcuts } from "../../lib/shortcuts/shortcuts";
@@ -40,12 +40,13 @@ function useIsFree(stageRef: RefObject<Element | null>) {
   };
 }
 
-/** One key takes the hand, and another goes back to the tool under it. */
+/** Keys take what lies over the other tools, and go back to those under it. */
 function useTakingKeys() {
-  const take = useAtomSet(isHandTakenAtom);
+  const take = useAtomSet(takenToolAtom);
   const options = { enabled: isAmongPhotos, requireReset: true };
-  useHotkey(shortcuts.takeHand, () => take(true), options);
-  useHotkey(shortcuts.takeTool, () => take(false), options);
+  useHotkey(shortcuts.takeHand, () => take("hand"), options);
+  useHotkey(shortcuts.takeTool, () => take(null), options);
+  useHotkey(shortcuts.takePull, () => take("pull"), options);
 }
 
 /** While a key is held, a drag moves the photo whatever tool is in use. */

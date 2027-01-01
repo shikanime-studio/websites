@@ -89,10 +89,8 @@ all before it.
   one place stays between the points beside it. While you point at the photo, a
   dashed line shows where its color is on the curve, and so which point changes
   it.
-- **Pick from the photo:** press the pipette under a curve, then a color in the
-  photo, and the curve gets a point there. Drag that point to change the color.
-  On a curve over hues it gets a point on each side too, which keeps other
-  colors as they are.
+- **Drag on the photo:** see [the next part](#grade-on-the-photo). The pipette
+  under a curve does the same for that curve.
 - **Sliders in color:** the track shows the color or the brightness that the
   slider leads to, such as blue to yellow for the temperature.
 - **To type a value**, double-click the number of a slider.
@@ -103,6 +101,32 @@ The crop, the lens, healed spots and shaping each have one step for the photo,
 whichever step you chose. Hide or remove it like any other. While you have one
 of them chosen, or the preset, the sliders are those of your last step for the
 whole photo.
+
+## Grade on the photo
+
+You don't have to know which slider a color belongs to. Press the target in the
+bar over the photo, or `T`. Then press the color in the photo, hold, and drag:
+
+- up or to the right for more
+- down or to the left for less
+
+Over the photo, choose what a drag changes. On a phone this is a list in the
+corner, and the target is beside the photo while **Color** is open.
+
+| Choice         | What a drag does                                            |
+| -------------- | ----------------------------------------------------------- |
+| **Tone**       | makes all that is as bright as this place lighter or darker |
+| **Hue**        | turns this color towards the ones beside it                 |
+| **Saturation** | makes this color stronger or paler                          |
+| **Brightness** | makes this color lighter or darker                          |
+| **Wheels**     | tints the shadows, the middle or the highlights, whichever the place is in, towards the color that you drag to |
+
+The sliders, curves and wheels in the panel move along, so you can go on there.
+A click without a drag puts a point for that color on the curve. On a curve over
+hues it gets a point on each side too, which keeps other colors as they are.
+
+Press the target again, or `V`, when you are done. The sliders of **Light** and
+**Color** are for the whole photo, and have no color to drag.
 
 ## Edit a part of the photo
 

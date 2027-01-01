@@ -69,6 +69,7 @@ looks closer.
 | `z`                        | whole photo or 100%                 |
 | `v`                        | select, or use the tool in hand     |
 | `h`                        | the hand, which only moves the photo |
+| `t`                        | drag on the photo to grade          |
 | `Space`, held              | the hand, until you let go          |
 | `o`                        | show what the chosen step covers    |
 | `F2`                       | rename the chosen step              |
