@@ -1,10 +1,10 @@
 # @shikanime-studio/companion
 
-Lets an assistant that is on a person's computer answer in one of our apps. It
-is one small program. It starts Codex or Claude when the app asks for it, and
-carries what they say over the [Agent Client
-Protocol](https://agentclientprotocol.com). Fade is the first to use it, for
-**Ask**.
+Lets an assistant that is on a person's computer answer in one of our apps, and
+a camera on a cable put its photos there. It is one small program. It starts
+Codex or Claude when the app asks for it, and carries what they say over the
+[Agent Client Protocol](https://agentclientprotocol.com). Fade is the first to
+use it.
 
 ```text
 Fade's tab <- WebSocket, 127.0.0.1 -> studio-companion <- ACP, stdio -> Codex
@@ -54,6 +54,24 @@ commands. Here they have the tools of the app and nothing else:
   nowhere.
 - Codex still lists a tool that changes files. It is refused.
 
+## Photos of a camera
+
+A page that sends `shoot` gets the photos of the camera on a cable, as they are
+taken. [gPhoto2](http://gphoto.org) speaks with the camera. It is a program of
+its own (GPL), and comes with the one from Nix. Without Nix, install `gphoto2`.
+
+- Sony and Fujifilm come first. Another camera that gPhoto2 can control is taken
+  when none of those is there.
+- It never deletes from the card: `--keep` is always there.
+- Each photo waits in `studio-companion/photos` of the person's settings, until
+  the page says `kept`. What no page took goes to the next one.
+- One page has the camera at a time. Others are told that it is busy.
+- macOS gives each camera to `ptpcamerad`. That is ended before each try.
+- Cameras of Sony tell no names, so their photos are called after the time.
+
+It was tried with gPhoto2's own virtual camera, and not yet with a real one.
+`src/lib/policy.ts` has the variables, such as `STUDIO_CAMERA_PROGRAM`.
+
 ## Who can connect
 
 - The program listens on `127.0.0.1` only. That can't be changed.
@@ -89,7 +107,11 @@ const { assistants, closed } = yield* Companion.open({ port, secret });
 const streams = yield* Companion.start("codex", { port, secret });
 ```
 
-The streams go in `Conversation.make` of
+```ts
+const fromCamera = Companion.shoot({ port, secret, largest });
+```
+
+The streams of `start` go in `Conversation.make` of
 [harness](../harness/README.md#an-assistant-of-its-own), as `model`.
 
 ## Where things are
@@ -103,8 +125,10 @@ The streams go in `Conversation.make` of
 | `src/page.ts`        | the side that runs in an app                           |
 | `src/programs.ts`    | what is installed on the computer                      |
 | `src/agent.ts`       | starts an assistant, and carries what is said          |
+| `src/cameras.ts`     | what gPhoto2 says, and which camera is taken           |
+| `src/camera.ts`      | hands the photos of the camera on                      |
 | `src/main.ts`        | starts the program                                     |
-| `src/testings/`      | a stand-in for the assistants, and a computer with it  |
+| `src/testings/`      | stand-ins for the assistants and the camera            |
 
 ## Add an assistant
 

@@ -57,7 +57,7 @@ flowchart LR
 | `packages/std`           | general helpers that Effect does not have: prints of files, sizes, names in order            | Accounts, Fade, Sorties, Transfert                                |
 | `packages/harness`       | lets an AI model use the tools of an app, over ACP                                           | Fade                                                              |
 | `packages/mcp`           | lets an assistant use the apps that are open                                                 | Accounts, Boites, Fade, Reiya, Sorties, Transfert                         |
-| `packages/companion`     | lets Codex or Claude on a computer answer in an app                                          | Fade                                                              |
+| `packages/companion`     | lets Codex, Claude or a camera on a computer work with an app                                     | Fade                                                              |
 
 Each has a page in [Libraries](./libraries/index.md), and the
 [design system](../design/index.md) shows every component.

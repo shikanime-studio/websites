@@ -3,20 +3,12 @@ import type { Assistant } from "./assistants";
 import type { Passed } from "./gate";
 import type { CompanionPolicy } from "./lib/policy";
 import type { AssistantId, ToCompanion, ToPage } from "./messages";
-import { homedir, platform } from "node:os";
-import {
-  Config,
-  Effect,
-  FileSystem,
-  Option,
-  Path,
-  Queue,
-  Schema,
-  Stream,
-} from "effect";
+import { platform } from "node:os";
+import { Effect, FileSystem, Option, Queue, Schema, Stream } from "effect";
 import { ChildProcess } from "effect/process";
 import { assistants } from "./assistants";
 import { makeGate } from "./gate";
+import { homeOf } from "./home";
 import { AcpMessage } from "./messages";
 import { findProgram, searched } from "./programs";
 
@@ -25,19 +17,6 @@ import { findProgram, searched } from "./programs";
 const AcpLine = Schema.fromJsonString(AcpMessage);
 const readLine = Schema.decodeUnknownOption(AcpLine);
 const writeLine = Schema.encodeSync(AcpLine);
-
-/** Where an assistant keeps its own sign-in, away from what is for code. */
-const homeOf = Effect.fnUntraced(function* (id: AssistantId) {
-  const files = yield* FileSystem.FileSystem;
-  const { join } = yield* Path.Path;
-  const base = yield* Config.String("XDG_CONFIG_HOME").pipe(
-    Config.orElse(() => Config.String("APPDATA")),
-    Config.withDefault(join(homedir(), ".config")),
-  );
-  const home = join(base, "studio-companion", id);
-  yield* files.makeDirectory(home, { recursive: true, mode: 0o700 });
-  return home;
-});
 
 interface Place {
   /** What speaks ACP for it, as npm names it. */

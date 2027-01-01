@@ -8,18 +8,21 @@ import { fileURLToPath } from "node:url";
 /** A computer for tests, on which only the named assistants are installed. */
 
 const standIn = fileURLToPath(new URL("agent.ts", import.meta.url));
+const cameraProgram = fileURLToPath(new URL("gphoto2.ts", import.meta.url));
 
 export interface ComputerOptions {
   /** Whether the assistants there first want a sign-in. */
   readonly isSignedOut?: boolean;
   /** What they do whatever they are asked, as `agent.ts` has it. */
   readonly does?: string;
+  /** The folder of a `TestCamera`. Without it, nothing speaks with cameras. */
+  readonly camera?: string;
 }
 
 /** The variables with which a program finds itself on that computer. */
 export function makeComputer(
   installed: ReadonlyArray<AssistantId>,
-  { isSignedOut = false, does = "" }: ComputerOptions = {},
+  { isSignedOut = false, does = "", camera }: ComputerOptions = {},
 ): Readonly<Record<string, string>> {
   const folder = mkdtempSync(join(tmpdir(), "studio-companion-"));
   const programs = join(folder, "programs");
@@ -30,6 +33,10 @@ export function makeComputer(
     chmodSync(file, 0o755);
   };
   for (const name of installed) put(name, "exit 0");
+  if (camera !== undefined) {
+    const run = `"${process.execPath}" --no-warnings "${cameraProgram}"`;
+    put("gphoto2", `exec ${run} "${camera}" "$@"`);
+  }
   // In place of the one that fetches what speaks ACP.
   const script = join(folder, "does");
   writeFileSync(script, does);
