@@ -21,9 +21,10 @@ get their sliders among those of the other effects.
 3. Move its sliders. Masks, presets, copying, versions and exports work with it
    as with the effects of Fade.
 
-An effect is kept in this browser, and is not synced. A photo that uses an effect
-which is not here is shown without it. Its settings stay, for when you add the
-effect.
+An effect is on this device, until you
+[sync it](./modules.md#have-a-module-on-your-other-devices). A photo that uses an
+effect which is not here is shown without it. Its settings stay, for when you add
+the effect.
 
 ## Make an effect from a picture
 
@@ -50,8 +51,8 @@ another** puts another picture in the same effect, also in photos that use it.
 You can also start without a photo: open **Modules**, and press **Effect from a
 picture**.
 
-Fade keeps a smaller copy of the picture in this browser. It's sent nowhere,
-unless you share the effect or keep your effects in your drive.
+Fade keeps a smaller copy of the picture in this browser, and with the effect in
+your Boites if you sync it. Nobody else gets it, unless you share the effect.
 
 ## Change an effect by asking
 
@@ -95,7 +96,8 @@ What the code can use is in the README of
 
 Press **Save as a file**, and send the file. To let everyone add it,
 [share it](./modules.md#share-a-module-of-your-own). To take an effect away from here,
-press its **Delete** button. Your photos keep its settings.
+press its **Delete** button. If it's synced, it goes from your other devices too.
+Your photos keep its settings.
 
 ## What an effect can do
 

@@ -19,8 +19,6 @@ const OwnEffectSchema = Schema.Struct({
   source: Schema.String,
   /** Not there for one that someone wrote or opened from a file. */
   origin: Schema.optionalKey(OriginSchema),
-  /** Its source when the drive last had the same. */
-  inDrive: Schema.optionalKey(Schema.String),
   /** Where its sliders show what it does, for one that was asked for. */
   shown: Schema.optionalKey(Schema.Record(Schema.String, Schema.Finite)),
   /** Not there for one that a person wrote, opened or added. */

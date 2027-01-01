@@ -8,6 +8,7 @@ import {
   enter,
   fixture,
   leavePlugins,
+  moduleSwitch,
   openFolder,
   openPlugins,
   photo,
@@ -31,7 +32,8 @@ const tag = (page: Page, label: string) =>
     .getByRole("button", { name: label, exact: true });
 const rows = (page: Page) =>
   page.getByRole("list", { name: "Modules" }).getByRole("listitem");
-const added = (page: Page) => rows(page).filter({ hasText: "Added by you" });
+const added = (page: Page) =>
+  rows(page).filter({ hasText: /On this device|Sync/ });
 const listed = (page: Page, label: string) =>
   page
     .getByRole("list", { name: "Modules" })
@@ -135,15 +137,15 @@ test("a module is found, added, used, switched off and deleted", async ({
   await openPlugins(page);
   const opened = await openModule(page, "Pixelate");
   await expect(opened).toContainText("By Shikanime Studio");
-  await expect(opened.getByRole("switch")).not.toBeChecked();
+  await expect(moduleSwitch(opened)).not.toBeChecked();
   await opened.getByRole("button", { name: "Delete Pixelate" }).click();
   await page
     .getByRole("alertdialog")
     .getByRole("button", { name: "Delete Pixelate" })
     .click();
   // Added again right there, it is on, and the photo has it as before.
-  await opened.getByRole("switch").click();
-  await expect(opened.getByRole("switch")).toBeChecked({ timeout: 40000 });
+  await moduleSwitch(opened).click();
+  await expect(moduleSwitch(opened)).toBeChecked({ timeout: 40000 });
   await backToPhotos(page).click();
   await expect.poll(() => picture(page, name)).toBe(large);
 });
@@ -202,7 +204,7 @@ test("what Fade comes with is switched off in the list or on its page", async ({
   await expect(grain).toBeChecked();
   await expect(rows(page)).toHaveCount(1);
   const opened = await openModule(page, "Grain");
-  await opened.getByRole("switch").click();
+  await moduleSwitch(opened).click();
   await page.reload();
   await expect(grain).not.toBeChecked();
 });
@@ -349,8 +351,8 @@ for (const { label, id, slider: moved, isNew } of [
       .poll(async () => Number(await line.inputValue()))
       .toBeGreaterThan(0.7);
     if (isNew) {
-      await opened.getByRole("switch").click();
-      await expect(opened.getByRole("switch")).toBeChecked({ timeout: 40000 });
+      await moduleSwitch(opened).click();
+      await expect(moduleSwitch(opened)).toBeChecked({ timeout: 40000 });
     }
     await backToPhotos(page).click();
     expect(await settled(page, name)).toBe(original);
@@ -394,7 +396,7 @@ test("a preset is added to the presets, used, and deleted", async ({
     .getByRole("alertdialog")
     .getByRole("button", { name: `Delete ${label}` })
     .click();
-  await expect(page.getByRole("switch")).not.toBeChecked();
+  await expect(moduleSwitch(page)).not.toBeChecked();
   await backToPhotos(page).click();
   // The photo keeps it.
   expect(await settled(page, name)).toBe(given);

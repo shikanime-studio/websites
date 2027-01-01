@@ -667,3 +667,9 @@ export function wav() {
   bytes.writeUInt32LE(samples, 40);
   return bytes;
 }
+
+const NotSync = /^(?!Sync with Boites$)/;
+
+/** What turns a module on, as one that someone added has a switch for its sync. */
+export const moduleSwitch = (of: Page | Locator) =>
+  of.getByRole("switch", { name: NotSync });

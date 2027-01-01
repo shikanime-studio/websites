@@ -286,6 +286,17 @@ export function triedOf(module: Module): Tried | undefined {
   }
 }
 
+/** Whether a step can have it. A photo has one lens, whatever its steps. */
+export const isStep = (module: Module): boolean =>
+  module._tag !== "tool" || module.plugin.kind !== "lens";
+
+/** What goes by this key in Boites, for one that someone added. */
+export function keyOf(module: Module): string | undefined {
+  if (module._tag === "effect") return module.effect.key;
+  const isAdded = module.tags.includes("added") && module._tag !== "new";
+  return isAdded ? module.switchId : undefined;
+}
+
 /** The place in the list: what a photo can show first, then other looks. */
 export const placeOf = (module: Module): number =>
   triedOf(module) ? 0 : isLook(module) ? 1 : 2;

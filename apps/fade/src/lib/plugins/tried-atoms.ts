@@ -33,6 +33,12 @@ export const triedOnAtom = make((get): FileItem | null => {
   return file?.mimeType?.startsWith("image/") ? file : samplePhoto;
 });
 
+/** Whether that is a photo of one's own. */
+export const hasPhotoAtom = make((get) => {
+  const item = get(triedOnAtom);
+  return item !== null && item !== samplePhoto;
+});
+
 /** Each is made in a page of its own, which takes memory. */
 const making = Semaphore.makeUnsafe(2);
 
