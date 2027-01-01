@@ -246,13 +246,14 @@ itself to a list, and says in which workspaces it is and in which order. A wide
 window shows all tools of a workspace beside the photo, and a phone shows one of
 them at a time under the photo.
 
-There are three places: the Library, Edit and Export. Edit holds Frame, Color and
-Effects. A wide window shows those as tabs in one panel, and a phone as a row of
-buttons over its pages. Which is which is in `workspaces.ts`.
+There is one place, Photos. Its middle has all photos or the one that is open
+(`middle-address.ts`), and the tools around them stay. Frame, Color and Effects
+are tabs in one panel of a wide window, and with Export a row of buttons under
+the photo on a phone. Which is which is in `workspaces.ts`.
 
-The workspace is in the address, so a refresh and the back button keep to it. A
-wide window reads the same addresses: `?workspace=effects` is Edit, with that
-group open.
+Both are in the address, so a refresh and the back button keep to them.
+`?photos=all` shows all photos, and `?workspace=effects` one, with that group
+open. A wide window and a phone read the same addresses.
 
 ### Groups of tools
 
@@ -271,19 +272,21 @@ and the ids of its tools in order. The settings keep only that.
 - What is dragged by a pointer shares `usePointerDrag`. A finger on a tool
   scrolls, so there the window behind the plus does the same.
 
-## The Library starts as photos only
+## All photos come first
 
-A press opens a photo in Edit, a tick chooses it. What comes up for the photos
+A press opens a photo in place, a tick chooses it. What comes up for the photos
 lies over the grid and takes no room from it, so no photo moves from under a
 finger.
 
-The photos are the panel that Edit has its preview in, under a tab of their own.
-Each tool of the Library is a panel beside it (`library-panels.ts`), in the same
-grid as those of Edit. They `startsIn: "asked"`, which is folded in any window until
-someone opens one. An open panel takes its room from the photos, and the first
-one in sight stays there. The filter is `within` the photos, as a menu, until it
-is made a panel. A phone has no panels: there the tools are the details, in the
-address as `details=open`, so back closes them.
+They are in the panel of the preview, which is called Photos then
+(`nameAmongAll`). Panels that are about one photo, such as its versions, are
+away meanwhile (`isForOne`), and the grid keeps their spots. Each tool for all
+photos is a panel too (`library-panels.ts`), and so is Export. They
+`startsIn: "asked"`, which is folded in any window until someone opens one. An
+open panel takes its room from the photos, and the first one in sight stays
+there. The filter is `within` the photos, as a menu, until it is made a panel. A
+phone has no panels: there the tools are the details, in the address as
+`details=open`, so back closes them.
 
 There, as nowhere else, one ticked photo is already a choice: `tickedFilesAtom`
 is what the bar is about. The first that was ticked is the one on screen, which
@@ -299,8 +302,8 @@ load the next ones ahead.
 ## What is open is in the address
 
 `/` is always the projects. An open one is at `/project/<id>`, with the
-workspace, the photo on screen and the filter of the Library behind it. So a
-refresh, the back button and a second tab each keep to their own.
+workspace, what the middle shows, the photo on screen and the filter behind it.
+So a refresh, the back button and a second tab each keep to their own.
 
 ```mermaid
 flowchart LR
@@ -308,8 +311,9 @@ flowchart LR
   S -- "another photo or filter" --> A
 ```
 
-- Opening a project or a place is a step to go back. Another photo or filter
-  replaces the address, as nobody wants to go back through each photo.
+- Opening a project, a place or a photo among all is a step to go back. Another
+  photo or filter replaces the address, as nobody wants to go back through each
+  photo.
 - `src/lib/following.ts` decides which of the two changed last. It is pure, and
   tested with changes on both sides in any order.
 - A photo is its id, and a name that is looked for stays out. A refresh sends
@@ -320,16 +324,19 @@ flowchart LR
 
 ## Places are an open list too
 
-The Library, Edit and Export are plugins. A place has a name, an icon and what
-its preview shows, which is the chosen photo unless it says something else. It
-gets a link in the header, an entry in the search, panels where people put them
-and saved layouts of its own. A panel says in which places it is, by their ids.
+Photos is a plugin, and others can be added beside it. A place has a name, an
+icon and what its preview shows, which is the photos unless it says something
+else. It gets a link in the header, an entry in the search, panels where people
+put them and saved layouts of its own. A panel says in which places it is, by
+their ids.
 
-- The id of a place is also its address, as in `?workspace=library`. One that is
-  not there now opens Edit.
+- The id of a place is also its address, as in `?workspace=map`. One that is not
+  there now opens Photos.
 - Links to the places are on every page, so what draws a place is only loaded
-  with the editor: `places.ts` has the names, and `own-places.tsx` the rest.
-- Fade's own can't be switched off. Phones show only those, as the others are
+  with the editor: `places.ts` has only the names.
+- The id of Photos is `edit`, from when it was one of three, so that the panels
+  stay where people put them.
+- Fade's own can't be switched off. Phones show only that one, as the others are
   made of panels.
 
 ## Panels are an open list, in a grid
@@ -341,16 +348,21 @@ is, and what it shows. The title, the edges and all that people do with them are
 ask for a panel by its name to lay it out. The ones that Fade has are in
 `own-panels.tsx`, and `PanelArea.tsx` hands them to the tiles.
 
-The places have one grid each. A grid of an earlier Fade says `photo` where the
+Each place has one grid. A grid of an earlier Fade says `photo` where the
 preview is, which `stored-grid.ts` reads. Frame, Color and Effects say that they
 are `within` the tools, so that they can be pulled out of them. The four scopes
 say that they `was` one panel, `scopes`.
 
-All places start from one plan, so that nothing changes sides between them: what
-is worked on is at the left, what changes it at the right, and the photo in the
-middle, over its steps. Each side is as wide everywhere (`SideWidth`), which
-keeps the photo where it is from Edit to Export. The layouts in
-`ready-layouts.ts` only say what of that plan is open. A new one keeps to it.
+All layouts start from one plan, so that nothing changes sides between them:
+what is worked on is at the left, what changes it at the right, and the photo in
+the middle, over its steps. Each side is as wide in all (`SideWidth`), which
+keeps the photo where it is. The layouts in `ready-layouts.ts` only say what of
+that plan is open. A new one keeps to it.
+
+A held key steps through them, like windows with Alt and Tab. `layout-switch.ts`
+has the order, the last used first, and `useLayoutSwitch` takes one once the key
+is let go. Panels that were moved and not saved are one of them, so nobody loses
+them by looking at another layout.
 
 Every change goes through `layoutAtom`. It also puts the crop, the healing
 brush and shaping away when the panel with their buttons goes out of sight.
@@ -368,7 +380,7 @@ Fade that it's in, and needs no connection. A link that leads nowhere stops the
 build.
 
 It is at the address `/guide`, a tab in the header. On a phone, that is in the
-list behind the name of the app. Going back to Edit shows the same photo.
+list behind the name of the app. Going back to Photos shows the same photo.
 
 ## A preset is a step
 
@@ -988,7 +1000,7 @@ and the order apply. The grid, the row of photos, the arrow keys and choosing al
 use the files it shows, so nothing goes to a photo that nobody sees. When a
 rating or a new filter hides the photo on screen, the next one takes its place.
 
-Which photos have edits is read when the filter changes or the Library opens. If
+Which photos have edits is read when the filter changes or all photos show. If
 it followed each edit, a photo would leave the filter during its first one.
 
 Matching colors draws a photo at 128 pixels with its sliders in other places,

@@ -5,6 +5,7 @@ import {
   choose,
   enter,
   fixture,
+  groupTab,
   leavePlugins,
   openFolder,
   openOnPhone,
@@ -45,7 +46,8 @@ test("chosen photos are straightened and cropped, each in its own way", async ({
   ]);
   await enter(page, "Library");
   await page.keyboard.press("Control+a");
-  await enter(page, "Frame");
+  // The tools are beside all photos too.
+  await groupTab(page, "Frame").click();
   await choose(page, "Shape", "4:5");
   await button(page, "Crop 3 photos").focus();
   await page.keyboard.press("Enter");
@@ -55,6 +57,7 @@ test("chosen photos are straightened and cropped, each in its own way", async ({
     timeout: 120_000,
   });
   await expect(button(page, "Crop 3 photos")).toBeFocused();
+  await enter(page, "Frame");
   // The row of photos shows what is left of each.
   const small = page.getByRole("img", { name: "left.jpg" });
   const ratio = () =>

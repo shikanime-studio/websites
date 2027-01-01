@@ -1,7 +1,12 @@
 import type { PanelSpot } from "@shikanime-studio/design/tiles/panels";
 
-/** The filter of the Library, which is a menu until it is made a panel. */
+/** The filter of all photos, which is a menu until it is made a panel. */
 export const FilterId = "filter";
+
+/** The panel that those share a space with that wait folded at the right. */
+export const AsideId = "export";
+/** Where they stand: under the tools. */
+export const AsideOrder = 200;
 
 /** In pixels. The same in every place, so that the photo stays where it is. */
 export const SideWidth = { left: 280, right: 300 } as const;

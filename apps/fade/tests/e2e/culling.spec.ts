@@ -5,6 +5,7 @@ import { tiffWith } from "@shikanime-studio/images/testings/tiff-with-notes";
 import * as fc from "fast-check";
 import { button, listedPhoto } from "../testings/controls";
 import {
+  allPhotos,
   enter,
   fixture,
   openDetails,
@@ -14,6 +15,7 @@ import {
   photo,
   press,
   tick,
+  toAllPhotos,
   withChosen,
 } from "../testings/folder";
 import { lensRaf } from "../testings/raf";
@@ -22,8 +24,7 @@ import { lensRaf } from "../testings/raf";
 
 const names = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"] as const;
 
-const listed = (page: Page) =>
-  page.getByRole("group", { name: "All photos" }).getByRole("button");
+const listed = (page: Page) => allPhotos(page).getByRole("button");
 const bar = (page: Page) => page.getByRole("group", { name: "Filter and add" });
 /** All photos, or only some of them, with how many there are. */
 const view = (page: Page, name: string) =>
@@ -183,7 +184,7 @@ for (const viewport of [
 
     test("no photo moves, whatever opens over them", async ({ page }) => {
       await openFolder(page, names.map(fixture));
-      await page.getByRole("link", { name: "Library", exact: true }).click();
+      await toAllPhotos(page);
       await expect(listed(page)).toHaveCount(3);
       const before = await places(page);
       const stay = async () => {
@@ -234,7 +235,7 @@ for (const viewport of [
   });
 }
 
-test("the Library starts as photos only, and gets them back", async ({
+test("a panel that opens leaves the photos in sight where they are", async ({
   page,
 }) => {
   const { bytes } = fixture(names[0]);
@@ -244,9 +245,8 @@ test("the Library starts as photos only, and gets them back", async ({
   );
   await enter(page, "Library");
   const shown = page.locator("[data-panel]");
-  await expect(shown).toHaveCount(1);
 
-  const photos = page.getByRole("group", { name: "All photos" });
+  const photos = allPhotos(page);
   await photos.hover();
   await page.mouse.wheel(0, 900);
   /** The photos whose middle is in sight. */
@@ -319,8 +319,8 @@ test.describe("on a phone", () => {
 
   test("details open when asked, and back closes them", async ({ page }) => {
     await openFolder(page, names.map(fixture));
-    await page.getByRole("link", { name: "Library", exact: true }).tap();
-    const tools = page.getByRole("group", { name: "Library tools" });
+    await pageTab(page, "Photos").tap();
+    const tools = page.getByRole("group", { name: "Photos tools" });
     await expect(listed(page)).toHaveCount(3);
     await expect(tools).toHaveCount(0);
     await openDetails(page);
@@ -335,7 +335,7 @@ test.describe("on a phone", () => {
 
   test("a tap gives stars and marks, and chooses by them", async ({ page }) => {
     await openFolder(page, names.map(fixture));
-    await pageTab(page, "Library").tap();
+    await pageTab(page, "Photos").tap();
     await tick(page, names[0]);
     await button(page, "4 stars").tap();
     await expect(listedPhoto(page, names[0])).toHaveAccessibleDescription(

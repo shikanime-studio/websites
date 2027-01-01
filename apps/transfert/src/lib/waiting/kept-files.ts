@@ -1,4 +1,4 @@
-import type { NotKept } from "@shikanime-studio/transfert-sdk/handover";
+import type { NotKept } from "../device-store";
 import * as Outbox from "@shikanime-studio/foundation/outbox";
 import { Effect, Schema } from "effect";
 import { deviceStore } from "../device-store";
@@ -38,16 +38,6 @@ export const keptFiles = (id: string): Effect.Effect<readonly Blob[] | null> =>
     Effect.catch((cause) =>
       Effect.as(Effect.logWarning("Kept files could not be read", cause), null),
     ),
-  );
-
-/** Whether some of a transfer still has to go. */
-export const areFilesKept = (id: string): Effect.Effect<boolean, NotKept> =>
-  Effect.map(
-    inStore<unknown>("readonly", (store, found) => {
-      const request = store.getKey(id);
-      request.onsuccess = () => found(request.result);
-    }),
-    (key) => key !== undefined,
   );
 
 export const eraseFiles = (id: string): Effect.Effect<void> =>

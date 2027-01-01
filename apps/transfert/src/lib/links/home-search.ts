@@ -1,5 +1,4 @@
 import * as Address from "@shikanime-studio/foundation/address";
-import { HandoverId } from "@shikanime-studio/transfert-sdk/handover";
 import { Schema } from "effect";
 
 /**
@@ -8,8 +7,6 @@ import { Schema } from "effect";
  */
 export const homeSearch = Schema.toStandardSchemaV1(
   Schema.Struct({
-    /** What another app of the studio left on this device to be sent. */
-    handover: Address.orNothing(HandoverId),
     /** What is about to be made. */
     new: Address.orNothing(Schema.Literal("request")),
     /** The link whose name, message or end is about to change. */

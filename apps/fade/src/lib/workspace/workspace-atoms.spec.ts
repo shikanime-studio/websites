@@ -12,11 +12,11 @@ import {
   FrameToolSchema,
   workspaceAtom,
 } from "./workspace-atoms";
-import { OwnPlaces, Workspaces } from "./workspaces";
+import { Workspaces } from "./workspaces";
 
 const tool = fc.constantFrom(...FrameToolSchema.literals, null);
 const from = fc.constantFrom("frame", "edit");
-const workspace = fc.constantFrom(undefined, ...Workspaces, ...OwnPlaces);
+const workspace = fc.constantFrom(undefined, "edit", ...Workspaces);
 
 describe("frameToolAtom", () => {
   it("holds one tool, and does what that one is for only while that is the one", async () => {

@@ -29,13 +29,6 @@ export const pagePolicy = Config.all({
   sentWithin: Settings.span("VITE_SENT_WITHIN", "1 day"),
   /** Larger pictures of Boites are not read just to show them small. */
   largestShown: Settings.size("VITE_LARGEST_SHOWN", 10 * 1024 * 1024),
-  /** How long files of another app wait for who does not send them. */
-  handedFor: Settings.span("VITE_HANDED_FOR", "1 day"),
-  /**
-   * How long that app can hear what became of them: the longest that a link
-   * lasts, with some room.
-   */
-  outcomeFor: Settings.span("VITE_OUTCOME_FOR", "40 days"),
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;
 

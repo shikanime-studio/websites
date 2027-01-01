@@ -11,27 +11,25 @@ the theme. To switch off the tools you don't need, see
 
 ## Arrange the panels
 
-**Edit** is made of panels: **Preview** with the photo, **Versions**, **Ask**,
+**Photos** is made of panels: **Preview** with the photo, **Versions**, **Ask**,
 **Steps**, **Photos**, the scopes and the tools. Each has a tab with its name,
 and panels that share a space are tabs beside each other. Fade remembers how you
-arrange them, in the Library, in Edit and in Export each by itself.
+arrange them, and they stay there whether you see all photos or one.
 
-They start in the same order everywhere:
+At first they are here:
 
-- **Left:** the photos, and under them the versions of the one you see.
-- **Middle:** the photo. In Edit its steps are under it, and the presets are a
-  tab beside those.
-- **Right:** what changes the photo. In Edit the scopes are over the tools, and
-  in Export the kind of file is over **Export to**.
+- **Left:** the row of photos, and under it the versions of the one you see.
+  Both are only there while a photo is open.
+- **Middle:** all photos, or the one that is open. Its steps are under it, and
+  the presets are a tab beside those.
+- **Right:** what changes the photo: the scopes, and under them the tools.
 
-**Export** has the kind of file and **Export to**, each as a panel.
+Some wait folded at the right: **Export**, **Watermark**, **Info**, **Camera**,
+**Project**, **Sort**, **Match colors** and **Copy edits**. Press one to open
+it. The filter is a menu over the photos, and **Open Filter as a panel** keeps
+it open.
 
-The **Library** starts with one panel, **Photos**. The others wait as icons at
-the right: **Info**, **Camera**, **Project**, **Sort**, **Match colors** and
-**Copy edits**. Press one to open it beside the photos. The filter is a menu
-over the photos, and **Open Filter as a panel** keeps it open.
-
-![The Library, with the filter on the left, and Sort and Info on the right.](./images/library-panels.webp)
+![All photos, with the filter on the left, and Info and Sort on the right.](./images/library-panels.webp)
 
 - **Move:** drag a panel by its tab. A dashed box shows where it goes: next to
   another panel, or along a whole side. The preview moves like the others.
@@ -49,15 +47,18 @@ over the photos, and **Open Filter as a panel** keeps it open.
   becomes a panel of its own. To undo this, drag it back onto the middle of the
   tools.
 - **Choose a layout:** press **Layouts** in the header, and press the drawing of
-  one. In Edit, **Simple** leaves only the photo and the tools open, and
-  **Color** has two large scopes beside the tools. The Library has **Details**
-  and **Sorting**. None of them puts a panel on another side. Only those your
-  window has room for are there. **Fade's own** puts the panels back where they
-  started.
+  one. **Simple** leaves only the photo and the tools open. **Choosing** is for
+  going through a shoot, with the filter, **Info** and **Sort**. **Color** has
+  two large scopes beside the tools, and **Export** has only what an export
+  needs. None of them puts a panel on another side. Only those your window has
+  room for are there. **Fade's own** puts the panels back where they started.
+- **Go from layout to layout:** hold `Alt` and press `L`, as you would go
+  through open windows with `Alt`+`Tab`. Each press steps to the next one, and
+  letting go of `Alt` takes it. One press goes back to the layout you used
+  before. `Escape` leaves everything as it is.
 - **Save your own:** in the same window, give the panels as they are now a name.
   The same name again saves over it. The buttons beside it rename or delete it,
-  and a double click on its name renames it too. Each place has layouts of
-  its own.
+  and a double click on its name renames it too.
 
 Without a mouse, use the [search](./reference.md#keyboard-shortcuts), which has
 all the moves: "move levels to the left". Go to an edge with Tab: the arrows

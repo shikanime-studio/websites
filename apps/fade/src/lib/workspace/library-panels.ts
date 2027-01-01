@@ -5,7 +5,7 @@ import { FilterPanel } from "../../components/library/FilterPanel";
 import { LibraryTool } from "../../components/library/LibraryTool";
 import { toolIcon } from "../icons";
 import { ownTools } from "./own-tools";
-import { FilterId, SideWidth } from "./panels";
+import { AsideId, AsideOrder, FilterId, SideWidth } from "./panels";
 import { allToolsOf } from "./tools";
 
 /** What was released before is seen with the project, and goes from Fade. */
@@ -15,15 +15,9 @@ const ReleasesId = "releases";
 export const panelOf = (tool: string): string =>
   tool === ReleasesId ? "project" : tool;
 
-/** What is known of one photo stands over what is done with all of them. */
-const tabOf = (id: string): string | undefined => {
-  if (id === "info" || id === "project") return undefined;
-  return id === "camera" || id === "files" ? "info" : "project";
-};
-
 /**
- * Each tool of the Library, as a panel. They wait folded beside the photos,
- * which have the room until someone asks for more.
+ * Each tool for all photos, as a panel. They wait folded with the export, so
+ * that the photos have the room until someone asks for more.
  */
 const toolPanels = allToolsOf(
   "library",
@@ -31,13 +25,12 @@ const toolPanels = allToolsOf(
 ).flatMap(({ id, label, order, isFor }): readonly Panel[] => {
   // Only the modules are called by themselves, and none is in the Library.
   if (typeof label !== "string") return [];
-  const host = tabOf(id);
   return [
     {
-      ...{ id, title: label, icon: toolIcon(id), order },
-      ...{ side: "right", places: ["library"], stretch: 10 },
+      ...{ id, title: label, icon: toolIcon(id), tabOf: AsideId },
+      order: AsideOrder + order,
+      ...{ side: "right", places: ["edit"], stretch: 10 },
       ...{ width: SideWidth.right, height: 260, startsIn: "asked" },
-      ...(host !== undefined && { tabOf: host }),
       ...(isFor && {
         isFor: (photo) => photo !== null && isFor(photo),
       }),
@@ -52,7 +45,7 @@ export const libraryPanels: readonly Panel[] = [
     ...{ id: FilterId, title: "filter", icon: ListFilter },
     // A key over the photos opens it, until it is given a place of its own.
     within: PreviewId,
-    ...{ side: "left", places: ["library"], order: 5, stretch: 10 },
+    ...{ side: "left", places: ["edit"], order: 5, stretch: 10 },
     ...{ width: SideWidth.left, height: 260, startsIn: "any" },
     Show: FilterPanel,
   },

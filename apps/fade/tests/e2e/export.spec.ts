@@ -224,8 +224,8 @@ test("a photo is exported in another format and size, which are remembered", asy
   expect([width, height]).toEqual([584, 876]);
   expect(String.fromCharCode(...start.slice(8))).toBe("WEBP");
 
-  await enter(page, "Color");
-  await expect(tools).toHaveCount(0);
+  // In another project too, where the panel is new.
+  await openFolder(page, [{ name, bytes }]);
   await openExport(page);
   await expect(list(page, "Format")).toHaveText(/^WebP/);
 });

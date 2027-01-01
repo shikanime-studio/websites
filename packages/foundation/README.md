@@ -621,34 +621,31 @@ tell(userIds, {
 
 ## Sending files with a link
 
-An app doesn't send files itself. It hands them over to Transfert, in the same
-browser, and the person goes there with everything in place:
+An app makes the link in a window of its own, and nobody goes to Transfert. Its
+server asks Transfert for the link, in the name of who allowed it. The page puts
+the files behind it:
 
 ```ts
-const { id, url } = yield* handOver(
-  { site: TRANSFERT_SITE, app: "fade", files, title, message, back: "/" },
-  ({ done, total }) => show(done, total),
-);
-yield* remember(id);
-window.location.assign(url);
+const link = yield * putFiles({ store }, open, files, read, report);
 ```
 
-- An app that may do so is in `handingApps` of `packages/transfert-sdk/src/handover.ts`.
 - A file is a name and an Effect that gives its contents. They are asked for one
-  at a time, once Transfert has answered.
-- It takes no sign-in and no permission. The person signs in at Transfert if they
-  have to, and the files wait.
-- `back` is the path that **Back to Fade** leads to.
-- `askOutcomes` says what became of an id: not sent yet, sent with which link, or
-  gone. Ask when the app opens. Transfert also opens `/handed-over` of the app out
-  of sight once a link is made: that page asks too.
+  at a time, and nothing is asked of Transfert when a link can't hold them.
+- `read` keeps the contents between two tries, so that trying again is short.
+  What arrived already doesn't go again.
 - What goes wrong keeps its type up to the page. `failureWords` has words for
   each error in `./sending/failures`, and one without words does not compile.
 
-| Entry               | Gives                                                 |
-| ------------------- | ----------------------------------------------------- |
-| `./handover`        | `handOver`, `askOutcomes`: for the app with the files |
-| `./handover/answer` | `answerApp`: for the page of Transfert that takes them |
+Fade does all of it in `apps/fade/src/lib/transfert`.
+
+| Entry                        | Gives                                         |
+| ---------------------------- | --------------------------------------------- |
+| `./sending/files`            | `putFiles`, and the steps to show             |
+| `./sending/store-file`       | how one file gets to Transfert                |
+| `./sending/link-fields`      | the name, end, password and message of a link |
+| `./sending/link-ready`       | the link that was made, to copy or show       |
+| `./sending/recipients-field` | whom it is sent to                            |
+| `./sending/failures`         | the errors, and `failureWords`                |
 
 ## Planning a sortie
 

@@ -21,9 +21,11 @@ import {
   openDetails,
   openFolder,
   openOnPhone,
+  openPhoto,
   pageTab,
   photo,
   slider,
+  toAllPhotos,
 } from "../testings/folder";
 
 /** Editing on a phone held upright, with fingers only. */
@@ -105,7 +107,7 @@ test("a workspace opens under the photo, and a second tap closes it", async ({
   ];
   expect(above.y + above.height).toBeLessThanOrEqual(tools.y);
   expect(tools.width).toBe(width);
-  const pages = (await pageTab(page, "Edit").boundingBox())!;
+  const pages = (await pageTab(page, "Photos").boundingBox())!;
   // A line of one pixel is between them.
   expect(tabs.y + tabs.height).toBeCloseTo(pages.y - 1, 0);
   expect(pages.y + pages.height).toBeCloseTo(bottom, 0);
@@ -242,17 +244,17 @@ test("the library is all photos, and tells of one when asked", async ({
   page,
 }) => {
   await openFolder(page, [camera, other]);
-  await pageTab(page, "Library").tap();
-  await expect(page.getByRole("group", { name: "Library tools" })).toHaveCount(
+  await pageTab(page, "Photos").tap();
+  await expect(page.getByRole("group", { name: "Photos tools" })).toHaveCount(
     0,
   );
   await page
     .getByRole("checkbox", { name: `Choose ${other.name}`, exact: true })
     .tap();
   await openDetails(page);
-  await expect(
-    page.getByRole("group", { name: "Library tools" }),
-  ).toContainText(other.name);
+  await expect(page.getByRole("group", { name: "Photos tools" })).toContainText(
+    other.name,
+  );
   await openOnPhone(page, "Color");
   await expect(photo(page, other.name)).toBeVisible();
 });
@@ -265,7 +267,7 @@ test("a phone that can't open folders is only told where one is asked for", asyn
     Reflect.deleteProperty(window, "showDirectoryPicker");
     Reflect.deleteProperty(Window.prototype, "showDirectoryPicker");
   });
-  await pageTab(page, "Library").tap();
+  await pageTab(page, "Photos").tap();
   const add = button(page, "Add photos");
   await expect(add).toBeVisible();
   const warning = page.locator("button[aria-label^='Needs attention']");
@@ -279,13 +281,13 @@ test("a phone that can't open folders is only told where one is asked for", asyn
   await expect(warning).toHaveCount(1);
 });
 
-test("a project opens in the library, and a tap on a photo edits it", async ({
+test("a project opens with all photos, and a tap on one opens it", async ({
   page,
 }) => {
   await openFolder(page, [camera, other]);
   await page.locator(".studio-brand__home").tap();
   await button(page, "Open shoot").tap();
-  await expectPlace(page, "library");
+  await expectPlace(page, "all");
   await expect(button(page, `Select ${camera.name}`)).toHaveAttribute(
     "aria-current",
     "true",
@@ -393,12 +395,13 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
   for (const [workspace, tools] of Object.entries(Tools)) {
     await openOnPhone(page, workspace);
     if (workspace === "Library") await openDetails(page);
-    const sheet = page.getByRole("region", { name: workspace, exact: true });
+    const called = workspace === "Library" ? "Photos" : workspace;
+    const sheet = page.getByRole("region", { name: called, exact: true });
     const names = Object.keys(tools).filter(Boolean);
     await expect(sheet.getByRole("tab")).toHaveCount(names.length);
     for (const [name, inside] of Object.entries(tools)) {
       if (name) await tool(page, name).tap();
-      const group = page.getByRole("group", { name: `${workspace} tools` });
+      const group = page.getByRole("group", { name: `${called} tools` });
       await expect(
         group.getByText(inside, { exact: true }).first(),
       ).toBeVisible();
@@ -570,13 +573,11 @@ test("the tools fit the narrowest phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await openFolder(page, [camera]);
   await expectFitForPhone(page);
-  for (const place of ["Library", "Export"]) {
-    await pageTab(page, place).tap();
-    await expect(pageTab(page, place)).toHaveAttribute("aria-current", "page");
-    await expectFitForPhone(page);
-  }
-  await pageTab(page, "Edit").tap();
-  for (const workspace of ["Frame", "Color", "Effects"]) {
+  await toAllPhotos(page);
+  await expect(pageTab(page, "Photos")).toHaveAttribute("aria-current", "page");
+  await expectFitForPhone(page);
+  await openPhoto(page);
+  for (const workspace of ["Frame", "Color", "Effects", "Export"]) {
     await tab(page, workspace).tap();
     await expect(tab(page, workspace)).toHaveAttribute("aria-expanded", "true");
     await expectFitForPhone(page);
@@ -595,26 +596,25 @@ test("the pages under the thumb stay the same, in the editor and out of it", asy
 }) => {
   await openFolder(page, [camera]);
   const own = await tabsOf(page);
-  expect(own).toHaveLength(4);
-  await expect(pageTab(page, "Edit")).toHaveAttribute("aria-current", "page");
-  for (const workspace of ["Frame", "Color", "Effects"]) {
+  expect(own).toHaveLength(2);
+  await expect(pageTab(page, "Photos")).toHaveAttribute("aria-current", "page");
+  for (const workspace of ["Frame", "Color", "Effects", "Export"]) {
     await tab(page, workspace).tap();
     await expect(tab(page, workspace)).toHaveAttribute("aria-expanded", "true");
     expect(await tabsOf(page)).toEqual(own);
   }
-  // Edit again leaves only the photo.
-  await pageTab(page, "Edit").tap();
-  await expect(tab(page, "Effects")).toHaveAttribute("aria-expanded", "false");
-  for (const place of ["Library", "Export"]) {
-    await pageTab(page, place).tap();
-    await expect(tab(page, "Color")).toHaveCount(0);
-    expect(await tabsOf(page)).toEqual(own);
-  }
+  // A second tap leaves only the photo.
+  await tab(page, "Export").tap();
+  await expect(tab(page, "Export")).toHaveAttribute("aria-expanded", "false");
+  await pageTab(page, "Photos").tap();
+  await expect(tab(page, "Color")).toHaveCount(0);
+  expect(await tabsOf(page)).toEqual(own);
+  await openPhoto(page);
   await openSettings(page);
   await expect(page).toHaveURL(/\/settings/);
   expect(await tabsOf(page)).toEqual(own);
   // From there it leads right back to the photo.
-  await pageTab(page, "Edit").tap();
+  await pageTab(page, "Photos").tap();
   await expect(photo(page, camera.name)).toBeVisible();
 });
 
@@ -632,8 +632,8 @@ for (const [language, projects] of [
     const bar = page.locator("nav.studio-tabs");
     const first = bar.locator(":scope > *").first();
     await expect(first).toHaveText(projects);
-    // The projects, the library, the editor and the export.
-    await expect(bar.locator(":scope > *")).toHaveCount(4);
+    // The projects and the photos.
+    await expect(bar.locator(":scope > *")).toHaveCount(2);
     const names = bar.locator(".studio-tab span");
     // The bar may still give way to that of the next page, and be nowhere.
     const gaps = () =>
@@ -659,15 +659,11 @@ test("the tabs of a project wait until one is open", async ({ page }) => {
   await page.goto("/");
   const bar = page.getByRole("navigation", { name: "Fade on a phone" });
   await expect(bar.getByRole("link", { name: "Projects" })).toBeVisible();
-  await expect(bar.getByRole("link", { name: "Library" })).toBeDisabled();
-  await expect(bar.getByRole("link", { name: "Edit" })).toBeDisabled();
+  await expect(bar.getByRole("link", { name: "Photos" })).toBeDisabled();
 
   await openFolder(page, [camera]);
   await bar.getByRole("link", { name: "Projects" }).tap();
-  await bar.getByRole("link", { name: "Library" }).tap();
-  await expect(page.getByRole("group", { name: "All photos" })).toBeVisible();
-  await expect(pageTab(page, "Library")).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await bar.getByRole("link", { name: "Photos" }).tap();
+  await expect(photo(page, camera.name)).toBeVisible();
+  await expect(pageTab(page, "Photos")).toHaveAttribute("aria-current", "page");
 });

@@ -39,10 +39,12 @@ import hand from "../../whats-new/images/hand.webp";
 import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
+import onePage from "../../whats-new/images/one-page.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import smallPictures from "../../whats-new/images/small-pictures.webp";
 import sortie from "../../whats-new/images/sortie.webp";
+import stepLayouts from "../../whats-new/images/step-layouts.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
@@ -52,15 +54,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Crop a whole shoot at once",
-        text: "Choose photos, and in Edit look under Crop for Automatic crop. Fade straightens each one and crops it to the people in it: the whole person, down to the waist, or the face.",
+        text: "Choose photos, and look under Crop for Automatic crop. Fade straightens each one and crops it to the people in it: the whole person, down to the waist, or the face.",
       },
       fr: {
         title: "Recadrez toute une séance d'un coup",
-        text: "Choisissez des photos, puis, dans la retouche, cherchez Recadrage automatique sous Recadrer. Fade redresse chacune d'elles et la recadre sur les personnes : en entier, jusqu'à la taille ou le visage.",
+        text: "Choisissez des photos, et cherchez Recadrage automatique sous Recadrer. Fade redresse chacune d'elles et la recadre sur les personnes : en entier, jusqu'à la taille ou le visage.",
       },
       ja: {
         title: "撮影した写真をまとめてトリミング",
-        text: "写真を選び、編集画面の切り抜きにある「自動トリミング」を使います。一枚ずつ傾きを直し、人物に合わせて切り抜きます。全身、腰から上、顔から選べます。",
+        text: "写真を選び、切り抜きにある「自動トリミング」を使います。一枚ずつ傾きを直し、人物に合わせて切り抜きます。全身、腰から上、顔から選べます。",
       },
     },
     picture: {
@@ -69,6 +71,56 @@ export const changes: readonly Change[] = [
         en: "A leaning photo of someone at its side, and the same photo upright and cropped to them",
         fr: "Une photo penchée avec une personne sur le côté, et la même photo redressée et recadrée sur elle",
         ja: "端に人がいる傾いた写真と、傾きを直してその人に合わせて切り抜いた同じ写真",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Library, Edit and Export are one page",
+        text: "It is called Photos. Press a photo and it opens in place, with the same tools around it, and “All photos” leads back. Export is a panel beside the tools, folded until you need it.",
+      },
+      fr: {
+        title: "Galerie, retouche et export sur une seule page",
+        text: "Elle s'appelle Photos. Touchez une photo : elle s'ouvre sur place, avec les mêmes outils autour, et « Toutes les photos » ramène à l'ensemble. L'export est un panneau à côté des outils, replié tant que vous n'en avez pas besoin.",
+      },
+      ja: {
+        title: "ライブラリ、編集、書き出しが 1 ページに",
+        text: "名前は「写真」です。写真を押すとその場で開き、まわりのツールはそのまま。「すべての写真」で一覧に戻ります。書き出しはツールの横のパネルで、使うまでたたまれています。",
+      },
+    },
+    picture: {
+      src: onePage,
+      alt: {
+        en: "One photo open between the row of photos and the tools, with the export open under them",
+        fr: "Une photo ouverte entre la rangée de photos et les outils, avec l'export ouvert en dessous",
+        ja: "写真の列とツールの間に開いた 1 枚の写真と、その下に開いた書き出し",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Step through your layouts with Alt and L",
+        text: "Hold Alt and press L to go from layout to layout, and let go to take one. One press goes back to the layout you used before. You can change the keys in the settings.",
+      },
+      fr: {
+        title: "Passez d'une disposition à l'autre avec Alt et L",
+        text: "Maintenez Alt et appuyez sur L pour parcourir les dispositions, puis relâchez pour en prendre une. Un seul appui ramène à la précédente. Les touches se changent dans les réglages.",
+      },
+      ja: {
+        title: "Alt と L でレイアウトを切り替え",
+        text: "Alt を押したまま L を押すとレイアウトが順に選ばれ、離すと決定します。1 回だけ押すと、直前のレイアウトに戻ります。キーは設定で変えられます。",
+      },
+    },
+    picture: {
+      src: stepLayouts,
+      alt: {
+        en: "The layouts as small drawings over the photo, with one of them marked",
+        fr: "Les dispositions en petits dessins par-dessus la photo, dont une marquée",
+        ja: "写真の上に並ぶレイアウトの小さな図。1 つに印が付いている",
       },
     },
   },

@@ -1,7 +1,13 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { button, listedPhoto } from "../testings/controls";
-import { enter, fixture, openFolder, openOnPhone } from "../testings/folder";
+import {
+  allPhotos,
+  enter,
+  fixture,
+  openFolder,
+  openOnPhone,
+} from "../testings/folder";
 import { takenAt } from "../testings/taken-at";
 
 /** A shoot that is put together by scene, by when its photos were taken. */
@@ -21,8 +27,7 @@ const scene = (page: Page, name: string) =>
   page.getByRole("group", { name, exact: true });
 
 const order = (page: Page) =>
-  page
-    .getByRole("group", { name: "All photos" })
+  allPhotos(page)
     .locator("[data-photo]")
     .evaluateAll((photos) =>
       photos

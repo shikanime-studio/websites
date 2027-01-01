@@ -1,12 +1,8 @@
-import { useAtomValue } from "@effect/atom-react";
 import { StudioTabBar } from "@shikanime-studio/design";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useProjectsHome } from "../../hooks/projects/useProjectsHome";
-import { useIsPhone } from "../../hooks/useIsPhone";
-import { usePlaceLinks } from "../../hooks/workspace/usePlaceLinks";
+import { usePhotosLink } from "../../hooks/workspace/usePhotosLink";
 import { useWords } from "../../i18n/messages";
-import { placesAtom } from "../../lib/plugins/plugin-atoms";
-import { isOwnPlace } from "../../lib/workspace/workspaces";
 
 /**
  * The pages of Fade under the thumb, the same on every page and in the editor,
@@ -21,18 +17,13 @@ export function TabBar({
   place?: string;
 }) {
   const t = useWords();
-  const isPhone = useIsPhone();
-  const places = useAtomValue(placesAtom);
-  // The place of a plugin is made of panels, which take a wider window.
-  const links = usePlaceLinks(place).filter(
-    (_, index) => !isPhone || isOwnPlace(places[index]?.id),
-  );
+  const photos = usePhotosLink(place);
   return (
     <StudioTabBar
       home={useProjectsHome(isHome)}
       label={t("nav.phone")}
       renderLink={RouterLink}
-      tabs={links}
+      tabs={[photos]}
     />
   );
 }

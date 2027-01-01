@@ -9,15 +9,14 @@ device of yours, or let an assistant see them.
 
 - Projects: photos from one or several folders, the browser or a drive, with
   edits of their own in each.
-- Two places: a Library that starts as photos only, where a press opens one and
-  a tick chooses it, and Edit with every tool in groups that
-  fold. On a phone the groups are a row over the pages under the
-  thumb.
+- One page for all photos and for one: a press opens a photo in place, a tick
+  chooses it, and the tools around them stay, in groups that fold. Export is one
+  of them. On a phone the groups are a row under the photo.
 - Ways to choose between photos: one at a time, two head to head, or several at
   once, up close at the same spot.
-- Panels in every place, as tabs that are dragged anywhere, and layouts to
-  choose by their picture: for color, retouching or sorting, and those saved
-  under a name.
+- Panels as tabs that are dragged anywhere, and layouts to choose by their
+  picture or to step through with a held key: for choosing, color or export, and
+  those saved under a name.
 - Scopes: levels, waveform, RGB parade and vectorscope, with the color under the
   pointer marked on them.
 - Edits as a graph of steps, for the whole photo, behind a mask or for a range
