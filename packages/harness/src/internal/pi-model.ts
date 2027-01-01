@@ -2,11 +2,14 @@ import type { StreamFn } from "@earendil-works/pi-agent-core";
 import type {
   Api,
   AssistantMessage,
+  ImageContent,
   Message,
   Model as PiModel,
+  TextContent,
   TranscriptContext,
 } from "@earendil-works/pi-ai";
 import type { Model, Reply, Message as Said, Turn } from "../model";
+import type { Picture } from "../tool";
 import type { Run } from "./run";
 import type { Thinker } from "./thinker";
 import { createAssistantMessageEventStream } from "@earendil-works/pi-ai";
@@ -26,10 +29,27 @@ const textOf = (
         )
         .join("");
 
+const picturesOf = (
+  content: string | ReadonlyArray<TextContent | ImageContent>,
+): { readonly pictures?: ReadonlyArray<Picture> } => {
+  const pictures = (typeof content === "string" ? [] : content).flatMap(
+    (part) =>
+      part.type === "image"
+        ? [{ data: part.data, mimeType: part.mimeType }]
+        : [],
+  );
+  return pictures.length === 0 ? {} : { pictures };
+};
+
 const saidIn = (message: Message): ReadonlyArray<Said> => {
   switch (message.role) {
     case "user":
-      return [{ _tag: "Asked", text: textOf(message.content) }];
+      return [
+        {
+          ...{ _tag: "Asked", text: textOf(message.content) },
+          ...picturesOf(message.content),
+        },
+      ];
     case "assistant":
       return [
         {
@@ -48,6 +68,7 @@ const saidIn = (message: Message): ReadonlyArray<Said> => {
           _tag: "Answered",
           tool: message.toolName,
           text: textOf(message.content),
+          ...picturesOf(message.content),
           outcome: message.isError ? "refused" : "done",
         },
       ];
@@ -82,9 +103,10 @@ const NoUsage: AssistantMessage["usage"] = {
 };
 
 /** What Pi keeps of a model. It costs nothing, and has no address. */
-const piModel = ({ id }: Model): PiModel<Api> => ({
+const piModel = ({ id, seesPictures = false }: Model): PiModel<Api> => ({
   ...{ id, name: id, api: "shikanime-harness", provider: "shikanime-studio" },
-  ...{ baseUrl: "", reasoning: false, input: ["text"] },
+  ...{ baseUrl: "", reasoning: false },
+  input: seesPictures ? ["text", "image"] : ["text"],
   cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
   // Only used by what sums up long conversations, which is not here.
   ...{ contextWindow: 8192, maxTokens: 2048 },
@@ -111,7 +133,14 @@ const streamOf =
     const succeeded = (reply: Reply) => {
       const reason = reply.calls.length > 0 ? "toolUse" : "stop";
       const content = contentOf(reply);
+      const partial = { ...message, content };
       stream.push({ type: "start", partial: message });
+      if (reply.text !== "") {
+        const said = { contentIndex: 0, partial };
+        stream.push({ ...{ type: "text_start", ...said } });
+        stream.push({ ...{ type: "text_delta", ...said, delta: reply.text } });
+        stream.push({ ...{ type: "text_end", ...said, content: reply.text } });
+      }
       stream.push({
         ...{ type: "done", reason },
         message: { ...message, content, stopReason: reason },
@@ -144,7 +173,7 @@ const streamOf =
 export function written(model: Model, run: Run): Thinker {
   let failure = new ModelFailed({ reason: "broken", message: "No reply" });
   const watched: Model = {
-    id: model.id,
+    ...model,
     reply: (turn) =>
       Effect.tapError(model.reply(turn), (failed) =>
         Effect.sync(() => {

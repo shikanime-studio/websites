@@ -54,13 +54,19 @@ const chatAt = {
  * ones, which are then taken for one like this.
  */
 const infoOf = (
-  { provider, model: id }: OwnKey,
+  { provider, model: id, seesPictures }: OwnKey,
   known: ReadonlyMap<string, PiModel<Api>>,
 ): PiModel<Api> => {
   const info = known.get(id);
   // Pi would ask some of them in the way of the company that made them.
-  if (info?.api === "openai-completions") return info;
-  return { ...chat(chatAt[provider]), id, name: id };
+  const own: PiModel<Api> =
+    info?.api === "openai-completions"
+      ? info
+      : { ...chat(chatAt[provider]), id, name: id };
+  // The provider knows better than Pi, which would leave the pictures out.
+  return seesPictures === undefined
+    ? own
+    : { ...own, input: seesPictures ? ["text", "image"] : ["text"] };
 };
 
 /** Some sliders and a sentence are far less. It is what one reply can cost. */

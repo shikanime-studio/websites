@@ -1,6 +1,6 @@
 import type { Event } from "./conversation";
 import type { Call, Reply } from "./model";
-import type { Tool } from "./tool";
+import type { Picture, Tool } from "./tool";
 import { Deferred, Effect, Exit, Fiber, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -19,6 +19,10 @@ const calls = fc.array(
   { minLength: 1, maxLength: 3 },
 );
 const text = fc.string({ minLength: 1 });
+const picture = fc.record<Picture>({
+  data: fc.base64String({ minLength: 4 }),
+  mimeType: fc.constantFrom("image/jpeg", "image/png"),
+});
 /** Some rounds of work, and then an answer. */
 const work = fc.record({
   rounds: fc.array(fc.record<Reply>({ text: fc.constant(""), calls }), {
@@ -48,6 +52,17 @@ function recorded() {
   }));
   return { ran, tools };
 }
+
+/** All that was said in the last message, put together again. */
+const saidAtLast = (events: ReadonlyArray<Event>) => {
+  const said = events.flatMap((event) =>
+    event._tag === "Said" ? [event] : [],
+  );
+  return said
+    .filter(({ message }) => message === said.at(-1)?.message)
+    .map((one) => one.text)
+    .join("");
+};
 
 const about = { instructions: "Edit photos.", situation: "light 0" };
 
@@ -90,7 +105,7 @@ describe("a conversation", () => {
             JSON.stringify(input).includes("-") ? "refused" : "done",
           ),
         );
-        expect(events.at(-1)).toEqual({ _tag: "Said", text: said });
+        expect(saidAtLast(events)).toBe(said);
       }),
     ));
 
@@ -117,6 +132,45 @@ describe("a conversation", () => {
           );
         }
       }),
+    ));
+
+  it("shows the model what the person and the tools show", () =>
+    fc.assert(
+      fc.asyncProperty(
+        fc.array(picture, { maxLength: 3 }),
+        fc.array(picture, { minLength: 1, maxLength: 2 }),
+        async (added, seen) => {
+          const look: Tool = {
+            ...{ name: "look", description: "Looks", inputSchema: {} },
+            run: () => Effect.succeed({ text: "Here", pictures: seen }),
+          };
+          const { model, turns } = scripted([
+            { text: "", calls: [{ tool: "look", input: {} }] },
+            { text: "I see", calls: [] },
+          ]);
+          const events = await Effect.runPromise(
+            Effect.gen(function* () {
+              const { instructions, situation } = about;
+              const { ask } = yield* Conversation.make({
+                ...{ model, instructions, tools: [look] },
+              });
+              return yield* Stream.runCollect(
+                ask({ text: "Like this", situation, pictures: added }),
+              );
+            }).pipe(Effect.scoped),
+          );
+          const [asked, , answered] = turns.at(-1)?.messages ?? [];
+          expect(asked).toMatchObject({
+            _tag: "Asked",
+            ...(added.length > 0 && { pictures: added }),
+          });
+          expect(answered).toMatchObject({
+            ...{ _tag: "Answered", text: "Here", pictures: seen },
+          });
+          // The app has them already.
+          expect(JSON.stringify([...events])).not.toContain("image/");
+        },
+      ),
     ));
 
   it("never asks the model more often than it may", () =>
@@ -219,6 +273,6 @@ describe("a conversation", () => {
     );
     expect(Exit.isSuccess(stopped)).toBe(true);
     expect(ran).toEqual([{ tool: "light", input: { amount: 1 } }]);
-    expect(events.at(-1)).toEqual({ _tag: "Said", text: "Brighter." });
+    expect(saidAtLast(events)).toBe("Brighter.");
   });
 });
