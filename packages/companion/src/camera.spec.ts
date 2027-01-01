@@ -100,6 +100,18 @@ describe("the photos of a camera", () => {
       }).pipe(Effect.scoped),
     ));
 
+  it("come from a camera that opens slowly, once it is ready", () =>
+    withCamera((port, camera) =>
+      Effect.gen(function* () {
+        camera.openSlowly();
+        camera.plugIn(model);
+        const { photo, ready } = yield* listen(port);
+        yield* ready;
+        camera.press("DSCF0001.RAF", new Uint8Array(3));
+        expect((yield* photo).name).toBe("DSCF0001.RAF");
+      }).pipe(Effect.scoped),
+    ));
+
   it("come again to the next page, until one has them for good", () =>
     withCamera((port, camera) =>
       Effect.gen(function* () {

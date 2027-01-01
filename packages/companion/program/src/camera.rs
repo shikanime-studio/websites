@@ -3,7 +3,8 @@
 //! none is lost when a tab closes, and the next one gets those that are left.
 
 use crate::cameras::{
-    Camera, cameras_in, choose_camera, is_photo, lasting_name, saved_in, state_of, wait_for,
+    Camera, cameras_in, choose_camera, is_photo, is_waiting, lasting_name, saved_in, state_of,
+    wait_for,
 };
 use crate::children;
 use crate::connection::{Connection, Gone, Incoming, Outgoing};
@@ -14,11 +15,11 @@ use crate::programs::find_program;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 use time::OffsetDateTime;
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, BufReader};
 use tokio::process::Command;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::sync::{Mutex, Semaphore};
-use tokio::time::{Instant, sleep, timeout};
+use tokio::time::{sleep, timeout};
 
 /// What ends a page's turn: it is gone, or this computer fails at something.
 #[derive(Debug, thiserror::Error)]
@@ -106,37 +107,38 @@ impl Session<'_> {
         command
             .args(wait_for(camera))
             .current_dir(&folder)
-            .stderr(std::process::Stdio::null());
-        let settled = Instant::now() + self.policy.settled;
+            .stderr(std::process::Stdio::piped());
         let mut child = children::start(command)?;
-        let mut is_settled = false;
-        if let Some(stdout) = child.stdout() {
-            let mut lines = BufReader::new(stdout).lines();
-            loop {
-                let line = tokio::select! {
-                    line = lines.next_line() => line,
-                    () = tokio::time::sleep_until(settled), if !is_settled => {
-                        is_settled = true;
-                        self.page.tell(ready.clone()).await?;
-                        continue;
-                    }
-                };
-                let Ok(Some(line)) = line else { break };
-                if let Some(name) = saved_in(&line) {
-                    self.page.tell(ready.clone()).await?;
-                    self.collect(folder.join(name), waiting).await;
-                }
-            }
-        }
+        let (say, said) = unbounded_channel();
+        let reading = read_both(child.stdout(), child.stderr(), say);
+        let hearing = self.hear(said, &folder, ready, waiting);
+        let ((), after) = tokio::try_join!(reading, hearing)?;
         drop(child);
         photos_in(&folder).await;
-        // One that is pulled out is looked for, and one that refuses at once is taken.
-        let after = if is_settled {
-            CameraState::Searching
-        } else {
-            CameraState::Busy
-        };
         Ok(self.page.tell(after).await?)
+    }
+
+    /// Follows what gPhoto2 says until it ends, and returns how it is then: a
+    /// camera that never opened is taken, and one that was pulled out is looked for.
+    async fn hear(
+        &self,
+        mut said: UnboundedReceiver<String>,
+        folder: &Path,
+        ready: CameraState,
+        waiting: &UnboundedSender<PathBuf>,
+    ) -> Result<CameraState, Ended> {
+        let mut after = CameraState::Busy;
+        while let Some(line) = said.recv().await {
+            let name = saved_in(&line);
+            if name.is_some() || is_waiting(&line) {
+                after = CameraState::Searching;
+                self.page.tell(ready.clone()).await?;
+            }
+            if let Some(name) = name {
+                self.collect(folder.join(name), waiting).await;
+            }
+        }
+        Ok(after)
     }
 
     /// Puts a file in line. It gets its name a moment after the program said so.
@@ -194,6 +196,26 @@ impl Session<'_> {
         }
         Ok(())
     }
+}
+
+/// Passes on each line, whatever bytes are in it, until there are no more.
+async fn read(output: Option<impl AsyncRead + Unpin>, say: &UnboundedSender<String>) {
+    let Some(output) = output else { return };
+    let mut lines = BufReader::new(output).split(b'\n');
+    while let Ok(Some(line)) = lines.next_segment().await {
+        let line = String::from_utf8_lossy(&line);
+        let _ = say.send(line.trim_end_matches('\r').to_owned());
+    }
+}
+
+/// Reads both at once, as a program stands still when nobody reads one.
+async fn read_both(
+    stdout: Option<impl AsyncRead + Unpin>,
+    stderr: Option<impl AsyncRead + Unpin>,
+    say: UnboundedSender<String>,
+) -> Result<(), Ended> {
+    tokio::join!(read(stdout, &say), read(stderr, &say));
+    Ok(())
 }
 
 fn new_id() -> std::io::Result<String> {

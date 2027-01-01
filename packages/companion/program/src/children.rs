@@ -7,7 +7,7 @@ use std::io;
 use std::process::Stdio;
 #[cfg(unix)]
 use std::time::Duration;
-use tokio::process::{ChildStdin, ChildStdout, Command};
+use tokio::process::{ChildStderr, ChildStdin, ChildStdout, Command};
 
 /// For a program to end by itself, once it was told to.
 #[cfg(unix)]
@@ -40,6 +40,10 @@ impl Running {
 
     pub fn stdout(&mut self) -> Option<ChildStdout> {
         self.0.as_mut()?.stdout().take()
+    }
+
+    pub fn stderr(&mut self) -> Option<ChildStderr> {
+        self.0.as_mut()?.stderr().take()
     }
 }
 
