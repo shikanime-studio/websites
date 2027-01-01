@@ -4,16 +4,25 @@ jobs:
   test:
     environment:
       deployment: false
-      name: ${{ (github.event_name == 'push' || github.ref ==
-        'refs/heads/main') && 'trusted' || 'untrusted' }}
+      name: ${{ (github.event_name == 'merge_group' ||
+        github.event_name == 'push' || github.ref == 'refs/heads/main') && 'trusted' || 'untrusted' }}
     name: Test
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/nix-test
+      - uses: shikanime-labs/actions/nix/setup@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
+        with:
+          # The tests in a browser run in NixOS containers, with user IDs of their own.
+          extra-config: |
+            auto-allocate-uids = true
+            experimental-features = nix-command flakes auto-allocate-uids cgroups
+            extra-system-features = uid-range
+      - uses: shikanime-labs/actions/nix/test@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          cachix-name: shikanime-studio
+          dependencies: .#tests.dependencies
           installable: .#checks.x86_64-linux.unit-tests
           name: unit-tests
 name: Unit
