@@ -35,6 +35,8 @@ export type Answer =
       readonly declaration: unknown;
       readonly code: string;
       readonly reads?: readonly string[];
+      /** Of an effect of colors, to be drawn together with others. */
+      readonly colors?: string;
       readonly passes?: ReadonlyArray<{
         readonly name: string;
         readonly code: string;

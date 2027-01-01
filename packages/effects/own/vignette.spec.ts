@@ -1,32 +1,21 @@
-import type { ColorPlugin } from "../plugin";
+import { anyColor, anyLevel } from "@shikanime-studio/images/testings/plugin";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { anyColor, anyLevel } from "../../testings/plugin";
-import { paramValues } from "../plugin";
-import { vignette } from "./vignette";
+import { applyColor } from "../src/testings/drawing";
+import vignette from "./vignette";
 
 type Color = readonly [number, number, number];
 
 const amount = fc.double({ min: -1, max: 1, noNaN: true });
 const shape = { size: anyLevel, softness: anyLevel };
 
-function at(
+const at = (
   params: Record<string, number>,
   color: Color,
   x: number,
   y: number,
-): Color {
-  const point = {
-    // Where it is in the photo makes no difference.
-    uv: d.vec2f(0.1, 0.9),
-    inFrame: d.vec2f(x, y),
-    size: d.vec2f(300, 200),
-  };
-  const values = paramValues(vignette, { vignette: params });
-  const { apply } = vignette as ColorPlugin;
-  return [...apply(d.vec3f(...color), values, point)] as unknown as Color;
-}
+): Color => applyColor(vignette, params, color, d.vec2f(x, y));
 
 describe("vignette", () => {
   it("is the same in every corner, and stronger further out", async () => {

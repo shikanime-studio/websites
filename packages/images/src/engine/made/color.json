@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "declaration": {
+    "id": "color",
+    "label": "Color",
+    "icon": "droplet",
+    "workspace": "color",
+    "sliders": {
+      "temperature": {
+        "label": "Temperature",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "track": [
+          [0.16, 0.42, 0.9],
+          [0.5, 0.5, 0.5],
+          [1, 0.72, 0.1]
+        ]
+      },
+      "tint": {
+        "label": "Tint",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "track": [
+          [0.2, 0.7, 0.25],
+          [0.5, 0.5, 0.5],
+          [0.85, 0.25, 0.75]
+        ]
+      },
+      "vibrance": {
+        "label": "Vibrance",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0.525, 0.5, 0.475],
+          [0.55, 0.55, 0.45],
+          [0.5, 0.575, 0.425],
+          [0.4, 0.6, 0.4],
+          [0.375, 0.625, 0.5],
+          [0.35, 0.65, 0.65],
+          [0.325, 0.5, 0.675],
+          [0.3, 0.3, 0.7],
+          [0.5, 0.275, 0.725],
+          [0.75, 0.25, 0.75],
+          [0.775, 0.225, 0.5],
+          [0.8, 0.2, 0.2]
+        ]
+      },
+      "saturation": {
+        "label": "Saturation",
+        "default": 0,
+        "min": -1,
+        "max": 1,
+        "step": 0.01,
+        "track": [
+          [0.5, 0.5, 0.5],
+          [0.542, 0.5, 0.458],
+          [0.583, 0.583, 0.417],
+          [0.5, 0.625, 0.375],
+          [0.333, 0.667, 0.333],
+          [0.292, 0.708, 0.5],
+          [0.25, 0.75, 0.75],
+          [0.208, 0.5, 0.792],
+          [0.167, 0.167, 0.833],
+          [0.5, 0.125, 0.875],
+          [0.917, 0.083, 0.917],
+          [0.958, 0.042, 0.5],
+          [1, 0, 0]
+        ]
+      },
+      "hue": {
+        "label": "Hue",
+        "default": 0,
+        "min": -0.5,
+        "max": 0.5,
+        "step": 0.01,
+        "track": [
+          [0, 1, 1],
+          [0, 0.5, 1],
+          [0, 0, 1],
+          [0.5, 0, 1],
+          [1, 0, 1],
+          [1, 0, 0.5],
+          [1, 0, 0],
+          [1, 0.5, 0],
+          [1, 1, 0],
+          [0.5, 1, 0],
+          [0, 1, 0],
+          [0, 1, 0.5],
+          [0, 1, 1]
+        ]
+      }
+    },
+    "apart": true
+  },
+  "code": "@group(0) @binding(3) var target_1: texture_storage_2d<rgba16float, write>;\n\n@group(0) @binding(2) var source: texture_2d<f32>;\n\nvar<private> last: vec2i;\n\nfn begin() {\n  last = (vec2i(textureDimensions(source)) - 1i);\n}\n\nstruct DrawingSchema {\n  size: vec2f,\n  origin: vec2f,\n  unit: f32,\n  round: f32,\n  scale: f32,\n}\n\n@group(0) @binding(0) var<uniform> drawing: DrawingSchema;\n\nfn placeOf(at: vec2f) -> vec2i {\n  let place = vec2i((at - drawing.origin));\n  return clamp(place, vec2i(), last);\n}\n\nfn read_1(at: vec2f) -> vec3f {\n  return textureLoad(source, placeOf(at), 0).xyz;\n}\n\nstruct item_3 {\n  slider_temperature: f32,\n  slider_tint: f32,\n  slider_vibrance: f32,\n  slider_saturation: f32,\n  slider_hue: f32,\n}\n\n@group(0) @binding(1) var<uniform> params: item_3;\n\nfn rotateHue(color: vec3f, turns: f32) -> vec3f {\n  let angle = ((turns * 2f) * 3.141592653589793f);\n  let axis = vec3f(0.5773502588272095);\n  return (((color * cos(angle)) + (cross(axis, color) * sin(angle))) + (axis * (dot(axis, color) * (1f - cos(angle)))));\n}\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nfn item_2(before: vec3f, _arg_1: vec2f) -> vec3f {\n  let warmth = (params.slider_temperature * 0.2f);\n  let magenta = (params.slider_tint * 0.2f);\n  let balanced = (before * vec3f((1f + warmth), (1f - magenta), (1f - warmth)));\n  let turned = rotateHue(balanced, params.slider_hue);\n  let top = max(max(turned.x, turned.y), turned.z);\n  let bottom = min(min(turned.x, turned.y), turned.z);\n  let muted = (1f - saturate((top - bottom)));\n  let strength = ((1f + params.slider_saturation) * (1f + (params.slider_vibrance * muted)));\n  return mix(vec3f(luma(turned)), turned, strength);\n}\n\nfn item_1(at: vec2f) -> vec3f {\n  return item_2(read_1(at), (at / drawing.size));\n}\n\n@compute @workgroup_size(8, 8) fn item(@builtin(global_invocation_id) id: vec3u) {\n  let size = textureDimensions(target_1);\n  if (((id.x >= size.x) || (id.y >= size.y))) {\n    return;\n  }\n  begin();\n  let at = ((vec2f(id.xy) + 0.5f) + drawing.origin);\n  let before = textureLoad(source, id.xy, 0);\n  let darkest = min(before.xyz, vec3f());\n  let color = max(item_1(at), darkest);\n  textureStore(target_1, id.xy, vec4f(color, before.w));\n}",
+  "colors": "struct item {\n  slider_temperature: f32,\n  slider_tint: f32,\n  slider_vibrance: f32,\n  slider_saturation: f32,\n  slider_hue: f32,\n}\n\nvar<private> now: item;\n\nfn rotateHue(color: vec3f, turns: f32) -> vec3f {\n  let angle = ((turns * 2f) * 3.141592653589793f);\n  let axis = vec3f(0.5773502588272095);\n  return (((color * cos(angle)) + (cross(axis, color) * sin(angle))) + (axis * (dot(axis, color) * (1f - cos(angle)))));\n}\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nfn item_1(before: vec3f, _arg_1: vec2f) -> vec3f {\n  let warmth = (now.slider_temperature * 0.2f);\n  let magenta = (now.slider_tint * 0.2f);\n  let balanced = (before * vec3f((1f + warmth), (1f - magenta), (1f - warmth)));\n  let turned = rotateHue(balanced, now.slider_hue);\n  let top = max(max(turned.x, turned.y), turned.z);\n  let bottom = min(min(turned.x, turned.y), turned.z);\n  let muted = (1f - saturate((top - bottom)));\n  let strength = ((1f + now.slider_saturation) * (1f + (now.slider_vibrance * muted)));\n  return mix(vec3f(luma(turned)), turned, strength);\n}\n\nfn inner(before: vec3f, place: vec2f) -> vec3f {\n  return item_1(before, place);\n}\nfn colors_main(color: vec3f, place: vec2f, slider0: f32, slider1: f32, slider2: f32, slider3: f32, slider4: f32) -> vec3f {\n  now = item(slider0, slider1, slider2, slider3, slider4);\n  return inner(color, place);\n}"
+}

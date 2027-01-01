@@ -3,6 +3,7 @@
  * to know to write one. What is behind it can change; this stays.
  */
 
+export * as Color from "./color";
 export * as EditAction from "./edit-action";
 export * as PhotoEffect from "./photo-effect";
 export * as Picture from "./picture";

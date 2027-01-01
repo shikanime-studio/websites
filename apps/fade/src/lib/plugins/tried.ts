@@ -2,7 +2,8 @@ import type {
   ListedEffect,
   ListedPreset,
 } from "@shikanime-studio/effects/listed";
-import type { AddedEffect, Graph } from "@shikanime-studio/images";
+import type { AddedEffect, Graph, Params } from "@shikanime-studio/images";
+import { slidersAsParams } from "@shikanime-studio/images";
 import { Record } from "effect";
 import { globalLayer } from "../edits/edits";
 
@@ -11,7 +12,7 @@ import { globalLayer } from "../edits/edits";
 /** Where its sliders are, by their names. */
 export type Values = Readonly<Record<string, number>>;
 
-type Sliders = AddedEffect["declaration"]["sliders"];
+type Sliders = Params;
 
 /** What there is to draw. */
 export type Tried =
@@ -47,7 +48,7 @@ export function slidersOf(tried: Tried, effect: AddedEffect | null): Sliders {
       return Record.filter(tried.sliders, (_, name) => name in tried.shown);
     case "effect":
     case "own":
-      return effect?.declaration.sliders ?? {};
+      return effect ? slidersAsParams(effect.declaration.sliders) : {};
   }
 }
 

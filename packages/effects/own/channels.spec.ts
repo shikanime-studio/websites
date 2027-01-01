@@ -1,7 +1,8 @@
+import { anyColor, anyLevel } from "@shikanime-studio/images/testings/plugin";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { anyColor, anyLevel, applyPlugin } from "../../testings/plugin";
-import { channels } from "./channels";
+import { applyColor } from "../src/testings/drawing";
+import channels from "./channels";
 
 const names = ["red", "green", "blue"] as const;
 const title = (name: string) => name[0]!.toUpperCase() + name.slice(1);
@@ -28,7 +29,7 @@ describe("channels", () => {
             ]),
           ),
         );
-        applyPlugin(channels, params, color).forEach((value, i) => {
+        applyColor(channels, params, color).forEach((value, i) => {
           expect(value).toBeCloseTo(color[from[i]!]!, 5);
         });
       }),
@@ -39,7 +40,7 @@ describe("channels", () => {
     await fc.assert(
       fc.property(anyLevel, share, share, (gray, a, b) => {
         const params = same([a, b, 1 - a - b].map((v) => Math.max(-2, v)));
-        for (const value of applyPlugin(channels, params, [gray, gray, gray])) {
+        for (const value of applyColor(channels, params, [gray, gray, gray])) {
           expect(value).toBeCloseTo(gray, 4);
         }
       }),
@@ -49,7 +50,7 @@ describe("channels", () => {
   it("makes black and white of the same mix in each channel", async () => {
     await fc.assert(
       fc.property(anyColor, fc.tuple(share, share, share), (color, shares) => {
-        const [r, g, b] = applyPlugin(channels, same(shares), color);
+        const [r, g, b] = applyColor(channels, same(shares), color);
         expect(g).toBeCloseTo(r, 5);
         expect(b).toBeCloseTo(r, 5);
       }),
