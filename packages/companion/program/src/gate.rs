@@ -90,7 +90,6 @@ struct ToolUse {
 #[serde(rename_all = "camelCase")]
 struct Update {
     tool_call_id: String,
-    name: Option<String>,
     raw_input: Option<Value>,
     #[serde(rename = "_meta")]
     meta: Option<Value>,
@@ -201,16 +200,11 @@ fn decision_of(permission: &Permission, own: &HashSet<String>) -> Value {
         )
 }
 
-/// Codex names the server of a tool, and Claude has it in the name.
+/// Codex names the server of a tool.
 fn is_own(update: &Update) -> bool {
-    let named = update
-        .name
-        .as_ref()
-        .is_some_and(|name| name.starts_with(&format!("mcp__{TOOL_SERVER}__")));
     let at = |value: &Option<Value>, key: &str| value.as_ref()?.get(key).cloned();
-    named
-        || (at(&update.raw_input, "server") == Some(json!(TOOL_SERVER))
-            && at(&update.meta, "is_mcp_tool_call") == Some(json!(true)))
+    at(&update.raw_input, "server") == Some(json!(TOOL_SERVER))
+        && at(&update.meta, "is_mcp_tool_call") == Some(json!(true))
 }
 
 /// One for each conversation.
@@ -248,24 +242,23 @@ impl Gate {
         let mut session = json!({
             "cwd": self.folder,
             "mcpServers": servers,
-            "_meta": self.assistant.session,
         });
         if let Some(SystemPrompt { content }) = asked.system_prompt {
-            session["systemPrompt"] =
-                json!({ "mode": self.assistant.instructions, "content": content });
+            // After its own, which it can't do without.
+            session["systemPrompt"] = json!({ "mode": "append", "content": content });
         }
         session
     }
 
     /// What the page asks for, as the assistant may hear it.
     fn params_for(&self, method: &str, given: Option<&Value>) -> Result<Value, i32> {
-        match (method, self.assistant.sign_in) {
-            ("initialize", _) => Ok(json!({ "protocolVersion": 1, "clientCapabilities": {} })),
-            ("authenticate", Some(sign_in)) => Ok(json!({ "methodId": sign_in })),
-            ("session/new", _) => read(given)
+        match method {
+            "initialize" => Ok(json!({ "protocolVersion": 1, "clientCapabilities": {} })),
+            "authenticate" => Ok(json!({ "methodId": self.assistant.sign_in })),
+            "session/new" => read(given)
                 .map(|asked| self.session_of(asked))
                 .ok_or(INVALID),
-            ("session/prompt", _) => read(given).map(prompt_of).ok_or(INVALID),
+            "session/prompt" => read(given).map(prompt_of).ok_or(INVALID),
             _ => Err(NOT_FOUND),
         }
     }

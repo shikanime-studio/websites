@@ -8,6 +8,7 @@ import { Camera } from "lucide-react";
 import { useCameraOff } from "../../hooks/camera/useCameraOff";
 import { useCameraWords } from "../../hooks/camera/useCameraWords";
 import { useWords } from "../../i18n/messages";
+import { isReady } from "../../lib/camera/camera";
 import { cameraAtom, useCameraAtom } from "../../lib/camera/camera-atoms";
 import { StartCommand } from "../ask/StartCommand";
 
@@ -42,10 +43,9 @@ export function CameraConnection() {
 const needsProgram = (camera: State) =>
   camera._tag === "NoProgram" && camera.companion._tag === "Away";
 
-/** While there is no camera, its menu may have to be set first. */
+/** While one is not ready, its menu may have to be set first. */
 const needsHelp = (camera: State) =>
-  needsProgram(camera) ||
-  (camera._tag === "Told" && camera.state._tag !== "ready");
+  needsProgram(camera) || (camera._tag === "Told" && !isReady(camera));
 
 function HowItIs({ camera }: { camera: State }) {
   const t = useWords();

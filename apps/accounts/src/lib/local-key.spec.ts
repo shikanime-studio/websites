@@ -147,7 +147,11 @@ describe("the studio's programs", () => {
     const next = Schema.decodeUnknownSync(Tokens)(await again.json());
     // Another program may have read the same renewal a moment ago.
     const late = await visited.renew(renewal);
-    expect(await late.json()).toMatchObject(next);
+    // A second later, `expires_in` is one less.
+    expect(await late.json()).toMatchObject({
+      access_token: next.access_token,
+      refresh_token: next.refresh_token,
+    });
 
     const keys = () => visited.auth.api.getJwks();
     for (const shown of [token, next.access_token]) {

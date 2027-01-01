@@ -10,17 +10,19 @@ import { authSecret } from "../../lib/secrets";
 import { findTransfer } from "../../lib/transfer-store";
 import { openDatabase } from "../../platform";
 
-const origins = READING_SITES;
-
 /** What is behind a link, for the pages of the other apps. */
 export const Route = createFileRoute("/rpc/links")({
   server: {
     handlers: {
       OPTIONS: ({ request }) =>
-        allowReading(request, origins, Effect.runSync(decided(allowedPolicy))),
+        allowReading(
+          request,
+          READING_SITES,
+          Effect.runSync(decided(allowedPolicy)),
+        ),
       POST: ({ request }) =>
         answerLinks(request, {
-          origins,
+          origins: READING_SITES,
           find: async (id) => {
             const found = await findTransfer(openDatabase(), id);
             if (!found) return null;

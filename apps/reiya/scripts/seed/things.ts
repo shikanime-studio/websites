@@ -103,6 +103,9 @@ const picturesOfItem = (id: string, index: number) =>
 const priceOf = (index: number) =>
   `${pick(["JPY", "EUR", "USD"], index)} ${String(5 + index * 9)}-${String(9 + index * 11)}`;
 
+/** What each of the `things` is, in their order. */
+const kinds = ["keychains", "prints", "mugs", "plushies", "stickers"];
+
 const addItems = (db: Tables) =>
   db.insert(schema.items).values(
     some((id, index) => ({
@@ -110,6 +113,9 @@ const addItems = (db: Tables) =>
       description: textOf(index, 2),
       images: picturesOfItem(id, index),
       price: priceOf(index),
+      categoryId: pick(kinds, index),
+      availability:
+        index % 5 === 3 ? ("unavailable" as const) : ("available" as const),
       // One for each maker, so every convention has something to show.
       ...{ makerId: id, ...madeOn(index) },
     })),
@@ -117,7 +123,15 @@ const addItems = (db: Tables) =>
 
 /** Everything that stands by itself. */
 export async function addThings(db: Tables) {
-  await db.insert(schema.categories).values(categories);
+  await db
+    .insert(schema.categories)
+    .values(
+      categories.map((category) => ({
+        id: category.name.toLowerCase(),
+        ...category,
+      })),
+    )
+    .onConflictDoNothing();
   await addUsers(db);
   await addMakers(db);
   await addSeries(db);

@@ -50,7 +50,6 @@ export {
   type StudioPathLevel,
 } from "./components/navigation/StudioPath";
 export { StudioSearchKey } from "./components/navigation/StudioSearchKey";
-export { StudioSearchLine } from "./components/navigation/StudioSearchLine";
 export { StudioSkip } from "./components/navigation/StudioSkip";
 export { StudioTabBar } from "./components/navigation/StudioTabBar";
 export {
@@ -103,10 +102,6 @@ export {
   type StudioReadingProps,
 } from "./components/reading/StudioReading";
 export {
-  StudioAttention,
-  type Trouble,
-} from "./components/state/StudioAttention";
-export {
   StudioLight,
   type StudioLightState,
 } from "./components/state/StudioLight";
@@ -117,6 +112,7 @@ export {
 } from "./components/state/StudioOff";
 export { StudioStatus } from "./components/state/StudioStatus";
 export { type StudioStep, StudioSteps } from "./components/state/StudioSteps";
+export { TroubleKey } from "./components/state/TroubleKey";
 export { TroubleText, type TroubleWords } from "./components/state/TroubleText";
 export { markOf, Picture } from "./picture/picture";
 export { usePicture } from "./picture/usePicture";

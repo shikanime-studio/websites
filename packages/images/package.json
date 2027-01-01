@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./added-effect": "./src/engine/added/added-effect.ts",
+    "./color-math": "./src/engine/color-math.ts",
     "./effect-layout": "./src/engine/added/effect-layout.ts",
     "./encoder": "./src/encoder/index.ts",
     "./filler": "./src/filler/index.ts",
@@ -16,6 +17,7 @@
     "./preview": "./src/codec/preview.ts",
     "./reader": "./src/reader/index.ts",
     "./testings/*": "./src/testings/*.ts",
+    "./tracks": "./src/engine/tracks.ts",
     "./worker": "./src/worker/index.ts"
   },
   "scripts": {

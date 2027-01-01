@@ -14,7 +14,7 @@ import { Effect, FiberSet, Option, Queue, Schema, Stream } from "effect";
 import { connect } from "./internal/acp/app-side";
 import { TextPart, Why } from "./internal/acp/messages";
 import { thinkInWorker } from "./internal/in-worker";
-import { isPlanRefused, isSignedOut, open, watched } from "./internal/outside";
+import { isSignedOut, open, watched } from "./internal/outside";
 import { ModelFailed } from "./model";
 import { usualRemembered, usualRounds } from "./usual";
 
@@ -114,7 +114,6 @@ const eventOf = (update: SessionUpdate): Option.Option<Event> => {
 const reasonOf = (cause: unknown): ModelFailed["reason"] => {
   if (isSignedOut(cause)) return "signedOut";
   const data = cause instanceof Error && "data" in cause ? cause.data : null;
-  if (isPlanRefused(data)) return "signedOut";
   return isWhy(data) ? data.reason : "broken";
 };
 

@@ -1,16 +1,24 @@
 import {
+  Artist,
   CardData,
   Category,
   Convention,
+  Item,
   LONGEST_WORDS,
   ReiyaRpcs,
 } from "@shikanime-studio/reiya-sdk/contract";
+import { OwnMerch } from "@shikanime-studio/reiya-sdk/own-merch";
 import * as Copies from "@shikanime-studio/sdk/copies";
 import { studioRpc } from "@shikanime-studio/sdk/rpc-client";
 import { SortieLineSchema } from "@shikanime-studio/sorties-sdk/about";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { flow, Layer, Schema } from "effect";
-import { family, setIdleTTL, swr } from "effect/reactivity/Atom";
+import {
+  family,
+  setIdleTTL,
+  swr,
+  withReactivity,
+} from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../lib/config";
 
 /** Written in the app, so that its server stays out of what browsers load. */
@@ -66,9 +74,6 @@ export const foundCharactersAtom = family((query: string) =>
     Client.query("findCharacters", { words: query.slice(0, LONGEST_WORDS) }),
   ),
 );
-export const showcasesAtom = revalidated(
-  kept(cards("getShowcases"), (client) => client("getShowcases", undefined)),
-);
 export const categoriesAtom = kept(categories, (client) =>
   client("getCategories", undefined),
 );
@@ -84,6 +89,30 @@ export const mySortiesAtom = family((slug: string) =>
   ),
 );
 
+/** What to read again once someone changed their merch. */
+export const OwnMerchKeys = ["own-merch"];
+
+/** The merch of who is signed in: what the device has, then the server. */
+export const ownMerchAtom = kept(
+  Copies.device.of(["getOwnMerch"], OwnMerch),
+  (client) => client("getOwnMerch", undefined),
+).pipe(withReactivity(OwnMerchKeys));
+
+export const saveArtistAtom = Client.mutation("saveArtist");
+export const addPictureAtom = Client.mutation("addPicture");
+export const saveItemAtom = Client.mutation("saveItem");
+export const removeItemAtom = Client.mutation("removeItem");
+export const reportItemAtom = Client.mutation("reportItem");
+
+/** What to read again once an admin settled something. */
+export const ReportKeys = ["reports"];
+
+/** Fails for who is no admin. */
+export const reportedAtom = Client.query("getReported", undefined, {
+  reactivityKeys: ReportKeys,
+});
+export const settleReportsAtom = Client.mutation("settleReports");
+
 /** For loaders. */
 export const getCategories = () =>
   runKept(categories, (client) => client("getCategories", undefined));
@@ -92,3 +121,13 @@ export const conventionCopy = (slug: string) =>
   Copies.device.of(["getConvention", slug], Schema.NullOr(Convention));
 export const getConvention = (slug: string) =>
   runKept(conventionCopy(slug), (client) => client("getConvention", { slug }));
+
+export const itemCopy = (id: string) =>
+  Copies.device.of(["getItem", id], Schema.NullOr(Item));
+export const getItem = (id: string) =>
+  runKept(itemCopy(id), (client) => client("getItem", { id }));
+
+export const artistCopy = (id: string) =>
+  Copies.device.of(["getArtist", id], Schema.NullOr(Artist));
+export const getArtist = (id: string) =>
+  runKept(artistCopy(id), (client) => client("getArtist", { id }));

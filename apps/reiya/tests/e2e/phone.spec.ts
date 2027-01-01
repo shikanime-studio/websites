@@ -9,7 +9,10 @@ test.use(phone());
 testOnPhones([
   "/",
   "/explore",
+  "/items/1",
+  "/artists/1",
   "/following",
+  "/your-merch",
   "/settings",
   "/legal/privacy",
   "/whats-new",
@@ -57,10 +60,8 @@ test("the tabs stay under the thumb, and lead to the pages", async ({
   await expect(way).toHaveCount(0);
 });
 
-test("an item fills the screen, with its action at the foot", async ({
-  page,
-}) => {
-  await page.goto("/explore");
+test("a character fills the screen", async ({ page }) => {
+  await page.goto("/explore?type=characters");
   const item = page
     .getByRole("tabpanel")
     .getByRole("heading")
@@ -69,8 +70,7 @@ test("an item fills the screen, with its action at the foot", async ({
   await item.tap();
 
   const window = page.getByRole("dialog");
-  const action = window.getByRole("button", { name: "Request this style" });
-  await expect(action).toBeInViewport({ ratio: 1 });
+  await expect(window.getByRole("heading")).toBeInViewport();
   const box = (await window.boundingBox())!;
   expect([box.width, box.height]).toEqual([390, 760]);
 

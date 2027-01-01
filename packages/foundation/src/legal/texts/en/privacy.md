@@ -142,10 +142,9 @@ words, that part and some of the photo around it, sent to OpenRouter when you
 press the button. We have it passed on only to companies that say they keep
 nothing of it. The access to your account stays in your browser, encrypted.
 
-If you connect Codex or Claude on your computer, they get the same from Fade, and
-send it to OpenAI or Anthropic, on your own account and under their terms, and
-never to us. The sign-in to them stays with their program on your computer. Fade
-doesn't see it.
+If you connect Codex on your computer, it gets the same from Fade, and sends it
+to OpenAI, on your own account and under its terms, and never to us. The sign-in
+to it stays with its program on your computer. Fade doesn't see it.
 
 A module with a panel that you add to Fade is kept in your browser, with what it
 remembers and what you allowed it. It sees or changes your photos, and sends
@@ -198,6 +197,12 @@ Sorties that go to a convention, and keeps a copy only on your device. The
 site shows your photo in its header, which it asks Accounts for, and keeps a copy
 of your name, address and photo only on your device. Docs keeps nothing about you,
 apart from the reports below.
+
+If you add merch in Reiya, everyone can see what you write there: your name as an
+artist, your links, your conventions, and your items with their pictures. We make
+each picture smaller in your browser first, which leaves out where it was taken.
+It is all kept until you delete it. When you report an item, we keep what you
+wrote and who you are until we have looked at it, and only we read it.
 
 ### Assistants
 

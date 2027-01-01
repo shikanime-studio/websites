@@ -162,10 +162,10 @@ autour, envoyés à OpenRouter quand vous appuyez sur le bouton. Nous demandons
 qu'ils ne soient transmis qu'à des entreprises qui disent ne rien en garder.
 L'accès à votre compte reste dans votre navigateur, chiffré.
 
-Si vous connectez Codex ou Claude sur votre ordinateur, ils reçoivent la même
-chose de Fade et l'envoient à OpenAI ou à Anthropic, avec votre propre compte et
-selon leurs conditions, et jamais à nous. La connexion à ces services reste dans
-leur programme, sur votre ordinateur. Fade ne la voit pas.
+Si vous connectez Codex sur votre ordinateur, il reçoit la même chose de Fade et
+l'envoie à OpenAI, avec votre propre compte et selon ses conditions, et jamais à
+nous. La connexion à ce service reste dans son programme, sur votre ordinateur.
+Fade ne la voit pas.
 
 Un module avec un panneau que vous ajoutez à Fade est gardé dans votre
 navigateur, avec ce qu'il retient et ce que vous lui avez permis. Il ne voit ou
@@ -221,6 +221,13 @@ appareil. Le site montre votre photo dans son en-tête : il la demande à Accou
 et ne garde une copie de votre nom, de votre adresse et de votre photo que sur
 votre appareil. Docs ne garde rien sur vous, à part les signalements
 ci-dessous.
+
+Si vous ajoutez des goodies dans Reiya, tout le monde voit ce que vous y
+écrivez : votre nom d'artiste, vos liens, vos conventions, et vos articles avec
+leurs images. Votre navigateur réduit d'abord chaque image, ce qui enlève le lieu
+où elle a été prise. Tout est gardé jusqu'à ce que vous le supprimiez. Quand vous
+signalez un article, nous gardons votre message et qui vous êtes jusqu'à ce que
+nous l'ayons examiné, et nous seuls le lisons.
 
 ### Assistants
 

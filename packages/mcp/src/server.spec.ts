@@ -1,133 +1,92 @@
 import type { ToolApp } from "./apps";
-import type { AppBridge } from "./bridge";
+import type { AskApp } from "./asking";
 import type { ToldTool } from "./messages";
 import type { Request } from "./page";
-import { Effect, Layer, Record, SubscriptionRef } from "effect";
+import { Effect } from "effect";
 import { McpTest } from "effect/ai";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { appNames, apps } from "./apps";
-import { Bridge, PageAway, PageFailed } from "./bridge";
+import { PageAway, PageFailed } from "./asking";
 import { nameOf } from "./names";
-import { protocols, registrations } from "./server";
+import { protocols, registrationsOf } from "./server";
 import { toldTools } from "./testings/told-tools";
 
-const howToConnect = (app: ToolApp) => Effect.succeed(`Open ${app}.`);
+const away: AskApp = () => Effect.fail(new PageAway());
 
-/** Every tool that the program knows, by the name that an assistant uses. */
-const known = appNames.flatMap((app) =>
-  Object.entries(apps[app].tools).map(
-    ([tool, definition]) => [nameOf(app, tool), app, definition] as const,
-  ),
-);
-const knownNames = known.map(([name]) => name);
-
-const nothing = Effect.runSync(SubscriptionRef.make<readonly ToldTool[]>([]));
-
-/** `told` is what the tab of Fade adds. */
-const connect = (
-  ask: AppBridge["ask"],
-  told = Effect.runSync(SubscriptionRef.make<readonly ToldTool[]>([])),
-) =>
+/** `told` is what the tab adds. */
+const connect = (app: ToolApp, ask = away, told: readonly ToldTool[] = []) =>
   McpTest.makeClient(
-    registrations(howToConnect).pipe(
-      Layer.provide(
-        Layer.succeed(
-          Bridge,
-          Record.map(apps, (_, app) => ({
-            ...{
-              ask,
-              attach: () => Effect.void,
-              isOther: Effect.succeed(false),
-            },
-            told: app === "fade" ? told : nothing,
-          })),
-        ),
-      ),
+    registrationsOf(
+      { app, ask, whenAway: Effect.succeed(`Open ${app}.`) },
+      told,
     ),
     { protocols, clientInfo: { name: "test", title: "Tester", version: "1" } },
   );
 
-const callWith = (
-  ask: AppBridge["ask"],
-  name: string,
-  args: Record<string, unknown>,
-) =>
-  connect(ask).pipe(
-    Effect.flatMap((client) => client.callTool({ name, arguments: args })),
+const toolsOf = (app: ToolApp, told?: readonly ToldTool[]) =>
+  connect(app, away, told).pipe(
+    Effect.flatMap((client) => client.listTools()),
+    Effect.map(({ tools }) => tools),
     Effect.scoped,
     Effect.runPromise,
   );
 
-describe("the MCP server", () => {
+const callWith = (
+  ask: AskApp,
+  app: ToolApp,
+  tool: string,
+  args: Record<string, unknown>,
+) =>
+  connect(app, ask).pipe(
+    Effect.flatMap((client) =>
+      client.callTool({ name: nameOf(app, tool), arguments: args }),
+    ),
+    Effect.scoped,
+    Effect.runPromise,
+  );
+
+describe("the MCP server of an app", () => {
   it("offers every tool, and says which of them edit", async () => {
-    const { tools } = await connect(() => Effect.fail(new PageAway())).pipe(
-      Effect.flatMap((client) => client.listTools()),
-      Effect.scoped,
-      Effect.runPromise,
-    );
-    expect(tools.map(({ name }) => name)).toEqual(knownNames);
-    for (const { name, annotations, inputSchema } of tools) {
-      const edits = known.find(([one]) => one === name)?.[2].edits;
-      expect(annotations).toMatchObject({
-        readOnlyHint: !edits,
-        destructiveHint: false,
-      });
-      expect(inputSchema).toMatchObject({ type: "object" });
+    for (const app of appNames) {
+      const tools = await toolsOf(app);
+      const known = Object.entries(apps[app].tools);
+      expect(tools.map(({ name }) => name)).toEqual(
+        known.map(([name]) => nameOf(app, name)),
+      );
+      for (const [index, [, { edits }]] of known.entries()) {
+        expect(tools[index]).toMatchObject({
+          annotations: { readOnlyHint: !edits, destructiveHint: false },
+          inputSchema: { type: "object" },
+        });
+      }
     }
   });
 
   it("tells an assistant what an edit command looks like", async () => {
-    const { tools } = await connect(() => Effect.fail(new PageAway())).pipe(
-      Effect.flatMap((client) => client.listTools()),
-      Effect.scoped,
-      Effect.runPromise,
-    );
+    const tools = await toolsOf("fade");
     const edit = tools.find(({ name }) => name === "fade_edit_photo");
     expect(JSON.stringify(edit?.inputSchema)).toContain('"adjust"');
   });
 
-  it("offers what the tab adds, and only that, after each change", async () => {
+  it("offers what the tab adds, and nothing in the place of its own", async () => {
     await fc.assert(
-      fc.asyncProperty(
-        fc.array(toldTools, { minLength: 1, maxLength: 3 }),
-        (lists) =>
-          Effect.gen(function* () {
-            const told = yield* SubscriptionRef.make<readonly ToldTool[]>([]);
-            const asked: string[] = [];
-            const client = yield* connect(({ tool }) => {
-              asked.push(tool);
-              return Effect.succeed({ _tag: "answer", id: 1, value: {} });
-            }, told);
-            for (const list of lists) {
-              // One that takes the name of a tool of the program is left out.
-              const taken = { ...list[0], name: "edit_photo", title: "Mine" };
-              yield* SubscriptionRef.set(told, [
-                ...list,
-                ...(list[0] ? [{ ...list[0], ...taken }] : []),
-              ]);
-              yield* Effect.sleep("5 millis");
-              const { tools } = yield* client.listTools();
-              const names = [
-                ...knownNames,
-                ...list.map(({ name }) => nameOf("fade", name)),
-              ];
-              expect(tools.map(({ name }) => name).sort()).toEqual(
-                names.sort(),
-              );
-              const edit = tools.find(({ name }) => name === "fade_edit_photo");
-              expect(edit?.title).toBe(apps.fade.tools.edit_photo?.title);
-              for (const { name, inputSchema, edits } of list) {
-                const full = nameOf("fade", name);
-                const tool = tools.find((one) => one.name === full);
-                expect(tool?.inputSchema).toMatchObject(inputSchema);
-                expect(tool?.annotations?.readOnlyHint).toBe(!edits);
-                yield* client.callTool({ name: full, arguments: {} });
-              }
-              expect(asked.splice(0)).toEqual(list.map(({ name }) => name));
-            }
-          }).pipe(Effect.scoped, Effect.runPromise),
-      ),
+      fc.asyncProperty(toldTools, async (told) => {
+        const taken = told.slice(0, 1).map((tool) => ({
+          ...{ ...tool, name: "edit_photo", title: "Mine" },
+        }));
+        const tools = await toolsOf("fade", [...told, ...taken]);
+        expect(tools.length).toBe(
+          Object.keys(apps.fade.tools).length + told.length,
+        );
+        const edit = tools.find(({ name }) => name === "fade_edit_photo");
+        expect(edit?.title).toBe(apps.fade.tools.edit_photo?.title);
+        for (const { name, inputSchema, edits } of told) {
+          const tool = tools.find((one) => one.name === nameOf("fade", name));
+          expect(tool?.inputSchema).toMatchObject(inputSchema);
+          expect(tool?.annotations?.readOnlyHint).toBe(!edits);
+        }
+      }),
       { numRuns: 25 },
     );
   });
@@ -144,7 +103,8 @@ describe("the MCP server", () => {
           image: { data: "AAEC", mimeType: "image/jpeg" },
         });
       },
-      "fade_view_photo",
+      "fade",
+      "view_photo",
       { photo: "a.jpg" },
     );
     expect(asked).toEqual([
@@ -162,21 +122,22 @@ describe("the MCP server", () => {
   });
 
   it("says how to connect, what went wrong, and what it did not expect", async () => {
-    const away = () => Effect.fail(new PageAway());
-    for (const [name, app, { input }] of known) {
-      const lost = await callWith(away, name, {});
-      expect(lost.isError).toBe(true);
-      // Unless the input was wrong already.
-      if (Object.keys(input.fields).length > 0) continue;
-      expect(JSON.stringify(lost.content)).toContain(`Open ${app}.`);
+    for (const app of appNames) {
+      for (const [tool, { input }] of Object.entries(apps[app].tools)) {
+        const lost = await callWith(away, app, tool, {});
+        expect(lost.isError).toBe(true);
+        // Unless the input was wrong already.
+        if (Object.keys(input.fields).length > 0) continue;
+        expect(JSON.stringify(lost.content)).toContain(`Open ${app}.`);
+      }
     }
 
     const failing = () =>
       Effect.fail(new PageFailed({ message: "No folder." }));
-    const failed = await callWith(failing, "fade_list_photos", {});
+    const failed = await callWith(failing, "fade", "list_photos", {});
     expect(JSON.stringify(failed.content)).toContain("No folder.");
 
-    const wrong = await callWith(away, "fade_view_photo", {
+    const wrong = await callWith(away, "fade", "view_photo", {
       photo: "a.jpg",
       longEdge: 9000,
     });

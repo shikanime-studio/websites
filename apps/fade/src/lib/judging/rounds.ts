@@ -15,9 +15,11 @@ export type Marks = ReadonlyMap<string, Flag>;
 interface Table<A> {
   /** Those that are looked at now. With none, there is nothing left to do. */
   readonly front: readonly A[];
+  /** Which of those the keys are for. */
+  readonly at: number;
+  /** Those in front that were picked or rejected at this table. */
+  readonly answered: ReadonlySet<string>;
   readonly waiting: readonly A[];
-  /** Which of two came last, and so stays if both are good. */
-  readonly newest: 0 | 1;
 }
 
 export interface Round<A> extends Table<A> {
@@ -28,65 +30,62 @@ export interface Round<A> extends Table<A> {
   }>;
 }
 
-/** Which of two photos is the better one. */
-export type Verdict = "first" | "second" | "both" | "neither";
-
 interface Outcome<A> {
   readonly table: Table<A>;
   readonly marks: Marks;
 }
 
-/** Two photos, or none when there are not two left. */
-const twoOf = <A>(waiting: readonly A[]): Table<A> => {
-  const isEnough = waiting.length > 1;
-  return {
-    front: isEnough ? waiting.slice(0, 2) : [],
-    waiting: isEnough ? waiting.slice(2) : [],
-    newest: 1,
-  };
-};
+type MarkOf = (key: string) => Flag;
+
+const nobody: ReadonlySet<string> = new Set();
 
 export const dealTwo = <A>(pool: readonly A[]): Round<A> => ({
-  ...twoOf(pool),
-  past: [],
+  ...{ front: pool.slice(0, 2), waiting: pool.slice(2) },
+  ...{ at: 0, answered: nobody, past: [] },
 });
 
-/**
- * The better one stays and meets the next, and the other one is rejected. Of two
- * good ones the later stays, as the next photo is more like it. The last one to
- * stay is picked.
- */
-export function judge<A extends Judged>(
-  { front, waiting, newest }: Table<A>,
-  verdict: Verdict,
-): Outcome<A> {
-  const [first, second] = front;
-  if (!first || !second)
-    return { table: { front, waiting, newest }, marks: new Map() };
-  if (verdict === "neither") {
-    const marks = new Map(front.map(({ key }) => [key, "rejected"] as const));
-    return { table: twoOf(waiting), marks };
-  }
-  const staysAt = verdict === "both" ? newest : verdict === "first" ? 0 : 1;
-  const stays = staysAt === 0 ? first : second;
-  const goes = staysAt === 0 ? second : first;
-  const marks = new Map<string, Flag>([
-    [goes.key, verdict === "both" ? "picked" : "rejected"],
-  ]);
-  const [next, ...rest] = waiting;
-  if (!next) {
-    marks.set(stays.key, "picked");
-    return { table: { front: [], waiting: [], newest }, marks };
-  }
-  return {
-    table: {
-      front: staysAt === 0 ? [stays, next] : [next, stays],
-      waiting: rest,
-      newest: staysAt === 0 ? 1 : 0,
-    },
-    marks,
-  };
+interface TurnedOf<A> {
+  readonly front: readonly A[];
+  readonly at: number;
 }
+
+/** The keys are for another photo from now on. */
+export const turnTo = <T extends TurnedOf<unknown>>(
+  table: T,
+  to: number,
+): T => ({
+  ...table,
+  at: Math.max(0, Math.min(table.front.length - 1, to)),
+});
+
+/** The same photos, with the keys for the one that something was said of. */
+export const turnToKey = <T extends TurnedOf<Judged>>(
+  table: T,
+  key: string,
+): T =>
+  turnTo(
+    table,
+    table.front.findIndex((one) => one.key === key),
+  );
+
+/**
+ * A photo that is picked or rejected gives its place to the next. The other one
+ * stays where it is, until something is said of it as well.
+ */
+export const answerOfTwo = <A extends Judged>(
+  table: Table<A>,
+  key: string,
+  flag: Flag,
+): Outcome<A> => {
+  const marks: Marks = new Map([[key, flag]]);
+  const turned = turnToKey(table, key);
+  if (flag === "unmarked") return { table: turned, marks };
+  const [next, ...waiting] = table.waiting;
+  const front = table.front.flatMap((one) =>
+    one.key !== key ? [one] : next ? [next] : [],
+  );
+  return { table: turnTo({ ...turned, front, waiting }, turned.at), marks };
+};
 
 /** How many photos are looked at together, and how many that are alike. */
 const Together = 4;
@@ -107,7 +106,7 @@ const groupOf = <A extends Judged>(
   return {
     front,
     waiting: pool.filter(({ key }) => !taken.has(key)),
-    newest: 1,
+    ...{ at: 0, answered: nobody },
   };
 };
 
@@ -118,15 +117,48 @@ export const dealGroup = <A extends Judged>(
   setOf: SetOf,
 ): Round<A> => ({ ...groupOf(pool, setOf), past: [] });
 
-/** Rejects those that were dropped, and picks the others of the group. */
-export const sift = <A extends Judged>(
+/** The next photo that nothing was said of, after the one at a place. */
+const nextUnanswered = <A extends Judged>(
+  { front, at }: Table<A>,
+  answered: ReadonlySet<string>,
+): number => {
+  const isOpen = ({ key }: A) => !answered.has(key);
+  const after = front.findIndex((one, place) => place > at && isOpen(one));
+  return after === -1 ? front.findIndex(isOpen) : after;
+};
+
+/** Marked photos stay, until each of the group is picked or rejected. */
+export const answerOfGroup = <A extends Judged>(
+  table: Table<A>,
+  key: string,
+  flag: Flag,
+  setOf: SetOf,
+): Outcome<A> => {
+  const marks: Marks = new Map([[key, flag]]);
+  const turned = turnToKey(table, key);
+  const answered = new Set(table.answered);
+  if (flag === "unmarked") {
+    answered.delete(key);
+    return { table: { ...turned, answered }, marks };
+  }
+  answered.add(key);
+  if (answered.size === table.front.length)
+    return { table: groupOf(table.waiting, setOf), marks };
+  const at = nextUnanswered(turned, answered);
+  return { table: { ...turned, at, answered }, marks };
+};
+
+/** Picks those of the group that are not rejected. */
+export const keepRest = <A extends Judged>(
   { front, waiting }: Table<A>,
-  dropped: ReadonlySet<string>,
+  markOf: MarkOf,
   setOf: SetOf,
 ): Outcome<A> => ({
   table: groupOf(waiting, setOf),
   marks: new Map(
-    front.map(({ key }) => [key, dropped.has(key) ? "rejected" : "picked"]),
+    front
+      .filter(({ key }) => markOf(key) !== "rejected")
+      .map(({ key }) => [key, "picked"]),
   ),
 });
 
@@ -134,7 +166,7 @@ export const sift = <A extends Judged>(
 export const goOn = <A>(
   { past, ...table }: Round<A>,
   outcome: Outcome<A>,
-  markOf: (key: string) => Flag,
+  markOf: MarkOf,
 ): Round<A> => ({
   ...outcome.table,
   past: [

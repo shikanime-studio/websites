@@ -16,17 +16,47 @@ Open Reiya at [reiya.shikanime.studio](https://reiya.shikanime.studio).
 | ------------ | ---------------------------------------------------------------------------- |
 | Home         | what Reiya is, and the categories                                            |
 | Explore      | merch, artists, characters and conventions, in tabs                          |
+| An item      | its pictures, price, who makes it, and the conventions where it is sold       |
+| An artist    | who they are, where to meet them, their own links, and their merch           |
 | A convention | its days, place, booths and merch, **Plan a sortie**, and your sorties there |
 | Following    | the same content, once you're signed in                                      |
 
-On a phone, the pages are tabs at the foot of the screen, and an item fills the
-screen.
+On a phone, the pages are tabs at the foot of the screen.
+
+## Find merch
+
+On **Explore**, choose a kind of merch at the top, such as prints or stickers.
+Below it, choose a convention or a series, or press **Available** to leave out
+what is sold out. What you chose is in the address of the page, so you can share
+it or keep it.
+
+Press an item to open its page. From there, press the name of its artist to see
+all that they make.
+
+To buy an item, press **Buy on**, which opens the page of its artist's own shop.
+Reiya takes no orders and no money.
+
+If something is wrong with an item, press **Report** on its page, and write what.
+Only the studio reads it.
+
+## Add your merch
+
+1. On **Explore**, press **Add your merch**, and sign in.
+2. Write your name as an artist or a circle, add your links, and choose the
+   conventions where you have a booth.
+3. Press **Add an item**. Add up to six pictures, a name, a kind, a price and the
+   page where you sell it, and press **Publish**.
+
+Everyone sees it at once. Change or delete it on the same page. When something is
+sold out, edit it and switch off **Available**.
+
+The studio can take down an item, for example a copy of someone else's work. It
+is then marked on your page, and nobody else sees it.
+
+## Meet the characters
 
 Characters come from open data. Open one to see what it is from, and who says so.
 A character without a picture shows its name instead.
-
-**View all** on Explore shows everything of that kind. That list has an address
-of its own, so you can share it.
 
 ## Plan a sortie to a convention
 
@@ -79,10 +109,9 @@ the theme. The other apps follow.
 Some of what the pages show does not work yet:
 
 - Nobody can follow anything. **Following** shows everything to everyone.
-- The filters and the categories do not change the list.
 - Nobody can rate or review anything, and no artist is verified.
-- Items, artists and characters have no page of their own.
-- Nobody can add content from the site. It comes from the database.
+- Characters have no page of their own. They open in a window.
+- Artists add their merch, but nobody can add characters or conventions.
 
 ## Learn more
 

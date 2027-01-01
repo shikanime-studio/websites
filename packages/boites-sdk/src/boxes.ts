@@ -40,10 +40,10 @@ export const MostKept = 5000;
 const Count = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
 
 export const BoxId = Schema.String.check(Schema.isPattern(/^[\w-]{1,64}$/));
-/** An id in Accounts. */
-const Person = Schema.String.check(Schema.isPattern(/^[\w-]{1,64}$/));
-/** An app, as Accounts knows it. */
-export const App = Person;
+/** What Accounts knows a person or an app by. */
+export const AccountsId = Schema.String.check(
+  Schema.isPattern(/^[\w-]{1,64}$/),
+);
 const NewId = Schema.String.check(Schema.isUUID());
 
 /** Where contents can be: the storage of the studio, or someone's own. */
@@ -190,7 +190,7 @@ export class BoxRpcs extends RpcGroup.make(
    * name. In its own name it says whose room the files take.
    */
   QuietRpc.make("makeBox", {
-    payload: { box: NewId, owner: Schema.optional(Person) },
+    payload: { box: NewId, owner: Schema.optional(AccountsId) },
     success: BoxSchema,
     error: ReadError,
   }),
@@ -287,7 +287,7 @@ export class BoxRpcs extends RpcGroup.make(
         Schema.isMinLength(1),
         Schema.isMaxLength(MostKept),
       ),
-      reader: Schema.optional(App),
+      reader: Schema.optional(AccountsId),
     },
     success: Schema.Array(KeptSchema),
     error: Schema.Union([...ReadErrors, Changed]),

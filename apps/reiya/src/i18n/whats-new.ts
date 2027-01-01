@@ -1,11 +1,63 @@
 import type { Change } from "@shikanime-studio/foundation/whats-new/change";
 import { everywhere } from "@shikanime-studio/foundation/whats-new/everywhere";
+import addMerch from "../../whats-new/images/add-merch.webp";
 import convention from "../../whats-new/images/convention.webp";
+import merch from "../../whats-new/images/merch.webp";
 import planSortie from "../../whats-new/images/plan-sortie.webp";
 import yourSorties from "../../whats-new/images/your-sorties.webp";
 
 /** What changed in Reiya, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Artists, add your own merch",
+        text: "Press Add your merch on Explore. Show what you make, with pictures, a price, your conventions and a link to your shop. Everyone can report an item.",
+      },
+      fr: {
+        title: "Artistes, ajoutez vos goodies",
+        text: "Appuyez sur Ajouter vos goodies dans Explorer. Montrez ce que vous créez, avec des images, un prix, vos conventions et un lien vers votre boutique. Tout le monde peut signaler un article.",
+      },
+      ja: {
+        title: "アーティストが自分のグッズを追加できます",
+        text: "「探す」で「グッズを追加」を押すと、画像、価格、出展するイベント、ショップへのリンクを付けて紹介できます。アイテムはだれでも報告できます。",
+      },
+    },
+    picture: {
+      src: addMerch,
+      alt: {
+        en: "A window to add an item, with two pictures, its name and its kind",
+        fr: "Une fenêtre pour ajouter un article, avec deux images, son nom et son type",
+        ja: "2 枚の画像、名前、種類があるアイテム追加のウィンドウ",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Find merch by kind, convention and series",
+        text: "On Explore, choose what you are looking for and leave out what is sold out. Each item and each artist now has a page that you can share.",
+      },
+      fr: {
+        title: "Trouvez des goodies par type, convention et série",
+        text: "Dans Explorer, choisissez ce que vous cherchez et masquez ce qui est épuisé. Chaque article et chaque artiste a maintenant une page à partager.",
+      },
+      ja: {
+        title: "種類、イベント、作品からグッズを探せます",
+        text: "「探す」で条件を選び、売り切れを除くことができます。グッズとアーティストには、共有できるページができました。",
+      },
+    },
+    picture: {
+      src: merch,
+      alt: {
+        en: "Explore, with kinds of merch and filters above the cards",
+        fr: "La page Explorer, avec les types de goodies et les filtres au-dessus des cartes",
+        ja: "グッズの種類と絞り込みがカードの上に並ぶ「探す」のページ",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

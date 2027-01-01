@@ -10,6 +10,7 @@ import group from "../../guide/images/group.webp";
 import headToHead from "../../guide/images/head-to-head.webp";
 import libraryPanels from "../../guide/images/library-panels.webp";
 import library from "../../guide/images/library.webp";
+import matchBackdrop from "../../guide/images/match-backdrop.webp";
 import modulePanel from "../../guide/images/module-question.webp";
 import modules from "../../guide/images/modules.webp";
 import newProject from "../../guide/images/new-project.webp";
@@ -25,6 +26,7 @@ import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
 import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
+import watch from "../../guide/images/watch.webp";
 import watermark from "../../guide/images/watermark.webp";
 import askChat from "../../whats-new/images/ask-chat.webp";
 import askMakes from "../../whats-new/images/ask-makes.webp";
@@ -41,6 +43,7 @@ import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import onePage from "../../whats-new/images/one-page.webp";
+import panelWarning from "../../whats-new/images/panel-warning.webp";
 import photoDetails from "../../whats-new/images/photo-details.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
@@ -81,6 +84,31 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "New photos come in while you shoot",
+        text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Project. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
+      },
+      fr: {
+        title: "Les nouvelles photos arrivent pendant la séance",
+        text: "Laissez le logiciel de votre appareil enregistrer dans le dossier d'un projet, puis activez Guetter les nouvelles photos dans Projet. Chaque photo arrive toute seule, avec les retouches de la précédente. Il faut Chrome ou Edge sur un ordinateur.",
+      },
+      ja: {
+        title: "撮影中に新しい写真が自動で追加",
+        text: "カメラのソフトでプロジェクトのフォルダーに保存し、「プロジェクト」で「新しい写真を自動で取り込む」をオンにします。写真は、直前の写真と同じ編集で自動で追加されます。パソコンの Chrome か Edge が必要です。",
+      },
+    },
+    picture: {
+      src: watch,
+      alt: {
+        en: "Three photos, and the switch that takes in new ones",
+        fr: "Trois photos, et l'interrupteur qui fait venir les nouvelles",
+        ja: "3 枚の写真と、新しい写真を取り込むスイッチ",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "See what changed in each version, and name it",
         text: "Under Versions, each version now lists what you changed in it. Double-click its name, or tap it twice, to call it something else. Dots under a text mean that you can change it, everywhere in Fade.",
       },
@@ -106,16 +134,65 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
-        title: "Let Codex or Claude on your computer edit photos",
+        title: "One backdrop color in all photos",
+        text: "Choose the photo with the right backdrop, then the others. Behind the three dots, press Match backdrops. Only what is behind the people changes. Copy edits and Match colors are there too. While photos are grouped by scene, each scene is matched by itself.",
+      },
+      fr: {
+        title: "Le même arrière-plan sur toutes les photos",
+        text: "Choisissez la photo dont l'arrière-plan convient, puis les autres. Derrière les trois points, appuyez sur Harmoniser les arrière-plans. Seul ce qui est derrière les personnes change. La copie des retouches et l'harmonisation des couleurs s'y trouvent aussi. Quand les photos sont groupées par scène, chaque scène est harmonisée à part.",
+      },
+      ja: {
+        title: "すべての写真の背景を同じ色に",
+        text: "背景がよい写真を選び、ほかの写真も選びます。3 つの点のメニューから「背景を合わせる」を押すと、人物の後ろだけが変わります。編集のコピーと色合わせも同じメニューにあります。シーンごとにまとめているときは、シーンごとに合わせます。",
+      },
+    },
+    picture: {
+      src: matchBackdrop,
+      alt: {
+        en: "Three photos of the same people side by side, all before the same grey wall",
+        fr: "Trois photos des mêmes personnes côte à côte, toutes devant le même mur gris",
+        ja: "並んだ 3 枚の写真。同じ人物が同じ灰色の壁の前にいる",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Give stars and flags while you compare photos",
+        text: "Each photo now has its stars, a flag to pick and a sign to reject under it, also head to head and several at once. Pick or reject one of two, and the next takes its place. The keys are the same as everywhere: 1 to 5, P and X.",
+      },
+      fr: {
+        title: "Donnez étoiles et drapeaux en comparant vos photos",
+        text: "Chaque photo a maintenant sous elle ses étoiles, un drapeau pour la retenir et un signe pour la rejeter, même face à face ou à plusieurs. Retenez ou rejetez l'une des deux, et la suivante prend sa place. Les touches sont les mêmes que partout : 1 à 5, P et X.",
+      },
+      ja: {
+        title: "比べながら星とフラグを付ける",
+        text: "対決や複数表示でも、それぞれの写真の下に星、採用のフラグ、不採用のマークが付きました。2 枚のどちらかを採用か不採用にすると、次の写真がその場所に入ります。キーはどこでも同じで、1〜5、P、X です。",
+      },
+    },
+    picture: {
+      src: headToHead,
+      alt: {
+        en: "Two photos side by side, each with stars, a flag and a sign to reject under it",
+        fr: "Deux photos côte à côte, chacune avec des étoiles, un drapeau et un signe pour rejeter en dessous",
+        ja: "2 枚の写真が並び、それぞれの下に星、フラグ、不採用のマークがある",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Let Codex on your computer edit photos",
         text: "Open Ask, run the command that it shows, and press Connect. You sign in once. The assistant can use nothing on your computer but Fade's tools.",
       },
       fr: {
-        title:
-          "Laissez Codex ou Claude sur votre ordinateur retoucher vos photos",
+        title: "Laissez Codex sur votre ordinateur retoucher vos photos",
         text: "Ouvrez Demander, lancez la commande affichée et appuyez sur Connecter. Vous vous connectez une seule fois. Sur votre ordinateur, l'assistant n'a accès qu'aux outils de Fade.",
       },
       ja: {
-        title: "パソコンの Codex や Claude で写真を編集",
+        title: "パソコンの Codex で写真を編集",
         text: "「頼む」を開き、表示されるコマンドを実行して「接続」を押します。ログインは一度だけです。アシスタントがパソコンの中で使えるのは Fade のツールだけです。",
       },
     },
@@ -125,15 +202,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Photos arrive in Fade as your camera takes them",
-        text: "In Photos, press Add photos and Connect a camera, and follow the steps. It works with Sony and Fujifilm cameras, on a computer with macOS or Linux.",
+        text: "In Photos, press Add photos and Connect a camera, and follow the steps. It works with Sony and Fujifilm cameras, several at once too, on a computer with macOS or Linux.",
       },
       fr: {
         title: "Vos photos arrivent dans Fade à la prise de vue",
-        text: "Dans Photos, appuyez sur Ajouter des photos puis Connecter un appareil photo, et suivez les étapes. Cela marche avec les appareils Sony et Fujifilm, sur un ordinateur avec macOS ou Linux.",
+        text: "Dans Photos, appuyez sur Ajouter des photos puis Connecter un appareil photo, et suivez les étapes. Cela marche avec les appareils Sony et Fujifilm, même plusieurs à la fois, sur un ordinateur avec macOS ou Linux.",
       },
       ja: {
         title: "撮影した写真がそのまま Fade に届きます",
-        text: "「写真」ページで「写真を追加」、「カメラを接続」の順に押し、手順に従ってください。Sony と Fujifilm のカメラに対応し、macOS か Linux のパソコンで使えます。",
+        text: "「写真」ページで「写真を追加」、「カメラを接続」の順に押し、手順に従ってください。Sony と Fujifilm のカメラに対応し、複数台を同時につなげます。macOS か Linux のパソコンで使えます。",
       },
     },
   },
@@ -159,6 +236,31 @@ export const changes: readonly Change[] = [
         en: "The window to save a preset, with the color of hair and clothes in its list",
         fr: "La fenêtre pour enregistrer un préréglage, avec la couleur des cheveux et des vêtements dans la liste",
         ja: "プリセットを保存する画面。髪と服の色が一覧にある",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "See which panel has a problem",
+        text: "A panel with a problem has a yellow triangle beside its name, also while it is folded. In it, a short label says what is wrong. Press it for more, and for what helps. On a phone, the assistant now has its tab, Ask, beside Export.",
+      },
+      fr: {
+        title: "Voyez quel panneau a un problème",
+        text: "Un panneau qui a un problème porte un triangle jaune à côté de son nom, même replié. Dedans, une courte étiquette dit ce qui ne va pas. Touchez-la pour en savoir plus et voir ce qui aide. Sur téléphone, l'assistant a maintenant son onglet, Demander, à côté d'Exporter.",
+      },
+      ja: {
+        title: "問題のあるパネルがひと目でわかります",
+        text: "問題があるパネルは、たたんでいても名前の横に黄色い三角が出ます。パネルの中では短いラベルが内容を伝え、押すと詳しい説明と対処方法が読めます。スマートフォンでは、アシスタントのタブ「頼む」が「書き出し」の横にあります。",
+      },
+    },
+    picture: {
+      src: panelWarning,
+      alt: {
+        en: "Fade with a yellow triangle beside the name of the photo's panel, and a short label above the photo that says what is wrong",
+        fr: "Fade avec un triangle jaune à côté du nom du panneau de la photo, et une courte étiquette au-dessus de la photo qui dit ce qui ne va pas",
+        ja: "写真のパネル名の横に黄色い三角があり、写真の上のバーに問題を知らせる短いラベルが出ている Fade の画面",
       },
     },
   },
@@ -226,23 +328,23 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Library, Edit and Export are one page",
-        text: "It is called Photos. Press a photo and it opens in place, with the same tools around it, and “All photos” leads back. Export is a panel beside the tools, folded until you need it.",
+        text: "It is called Photos. Press a photo and it opens in place, with the others in a row under it, and “All photos” leads back. Nothing around it moves. Export is a panel beside the tools, folded until you need it.",
       },
       fr: {
         title: "Galerie, retouche et export sur une seule page",
-        text: "Elle s'appelle Photos. Touchez une photo : elle s'ouvre sur place, avec les mêmes outils autour, et « Toutes les photos » ramène à l'ensemble. L'export est un panneau à côté des outils, replié tant que vous n'en avez pas besoin.",
+        text: "Elle s'appelle Photos. Touchez une photo : elle s'ouvre sur place, avec les autres en rangée dessous, et « Toutes les photos » ramène à l'ensemble. Rien ne bouge autour. L'export est un panneau à côté des outils, replié tant que vous n'en avez pas besoin.",
       },
       ja: {
         title: "ライブラリ、編集、書き出しが 1 ページに",
-        text: "名前は「写真」です。写真を押すとその場で開き、まわりのツールはそのまま。「すべての写真」で一覧に戻ります。書き出しはツールの横のパネルで、使うまでたたまれています。",
+        text: "名前は「写真」です。写真を押すとその場で開き、ほかの写真はその下に並びます。「すべての写真」で一覧に戻り、まわりは何も動きません。書き出しはツールの横のパネルで、使うまでたたまれています。",
       },
     },
     picture: {
       src: onePage,
       alt: {
-        en: "One photo open between the row of photos and the tools, with the export open under them",
-        fr: "Une photo ouverte entre la rangée de photos et les outils, avec l'export ouvert en dessous",
-        ja: "写真の列とツールの間に開いた 1 枚の写真と、その下に開いた書き出し",
+        en: "One photo open over the row of the others, beside the tools, with the export open under them",
+        fr: "Une photo ouverte au-dessus de la rangée des autres, à côté des outils, avec l'export ouvert en dessous",
+        ja: "ほかの写真の列の上に開いた 1 枚の写真と、その横のツール、その下に開いた書き出し",
       },
     },
   },
@@ -816,9 +918,9 @@ export const changes: readonly Change[] = [
     picture: {
       src: headToHead,
       alt: {
-        en: "Two photos side by side in the Library, with Neither and Both under them",
-        fr: "Deux photos côte à côte dans la Galerie, avec Aucune et Les deux en dessous",
-        ja: "ライブラリで 2 枚の写真が並び、その下に「どちらも不採用」と「どちらも採用」がある",
+        en: "Two photos side by side in the Library",
+        fr: "Deux photos côte à côte dans la Galerie",
+        ja: "ライブラリで 2 枚の写真が並んでいる",
       },
     },
   },

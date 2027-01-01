@@ -5,7 +5,8 @@ label: Architecture
 
 # Reiya architecture
 
-One Worker serves the pages and an API that only reads.
+One Worker serves the pages and an API. Artists write their own merch with it,
+and everything else is only read.
 
 ```mermaid
 flowchart LR
@@ -18,12 +19,18 @@ flowchart LR
 ## A card for everything
 
 Merch, artists, characters and events are all shown as a card. The server turns
-each kind of row into the same `CardData`, so one grid, one search and one
-window serve them all.
+each kind of row into the same `CardData`, so one grid and one search serve them
+all. An item, an artist and a convention open a page of their own. A character
+opens in a window over the page.
 
-The window shows a price only when the row has one that names its currency. It
-keeps that currency, written the way of the reader's language. Nothing is
-converted.
+A card of merch also names its category, its series and the conventions ahead
+where its maker has a booth. Explore narrows the merch by these in the browser,
+and keeps the choice in the address as ids. An id that is gone is ignored.
+
+There is no filter by price, as prices are in several currencies.
+
+A price is shown only when the row has one that names its currency. It keeps
+that currency, written the way of the reader's language. Nothing is converted.
 
 ```mermaid
 sequenceDiagram
@@ -41,6 +48,24 @@ sequenceDiagram
 The categories are read before the page is sent. The cards are loaded by the
 browser, with a loading state in their place. They are kept for five minutes
 after their page is left, so coming back shows them at once.
+
+## Merch of artists
+
+Who is signed in can be one artist, `maker.user_id`, and adds their own items.
+An item is public at once. Reiya takes no money: an item has the address of the
+page where it is sold.
+
+- **Pictures.** The browser draws a picture anew as a small JPEG, which also
+  leaves out where it was taken. It is kept in `item_picture` of the same
+  database, in Base64, so Reiya needs no bucket and nothing can bill. All of them
+  together have a limit, and so has each person: see `merchPolicy` in
+  `src/lib/policy.ts`. One that no item took is erased after a day.
+- **Conventions.** An artist chooses where they have a booth, and all that they
+  make is shown there. An item has no conventions of its own.
+- **Reports.** Who is signed in can report an item once, and change what they
+  said. An admin reads it at `/reports`, and keeps the item or takes it down,
+  which sets `item.hidden_since`. Nobody but its artist then sees it, and its
+  pictures are no longer answered. A copy in a browser lasts a day at most.
 
 ## Sources
 
@@ -95,6 +120,9 @@ erDiagram
   source_entry }o--o| series : "is kept as"
   source_entry }o--o| character : "is kept as"
   event }o--o{ maker : "has booths of"
+  user |o--o| maker : "is, as an artist"
+  item ||--o{ item_picture : shows
+  item ||--o{ item_report : "is reported in"
   user }o--o{ maker : follows
   user }o--o{ series : follows
   user }o--o{ character : follows
@@ -113,10 +141,10 @@ A drawing of the model is in
 
 ## Found by search engines
 
-The front page, Explore and the page of each convention may be shown by search
-engines, and `/sitemap.xml` lists them. A convention also says its days and its
-place in a form that they read as an event. It never
-claims a rating, as Reiya has none. All other pages are hidden, the results
+The front page, Explore and the pages of conventions, items and artists may be
+shown by search engines, and `/sitemap.xml` lists them. A
+convention also says its days and its place in a form that they read as an event.
+It never claims a rating, as Reiya has none. All other pages are hidden, the results
 of a search too.
 
 ## Sign-in

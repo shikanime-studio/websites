@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 
-/** Cards of any height, in one column on a phone and up to four. */
+/** Cards of any height, in two columns on a phone and up to five. */
 export function GalleryColumns({ children }: { children?: ReactNode }) {
   return (
-    <div className="columns-1 gap-3 sm:columns-2 lg:columns-4">{children}</div>
+    <div className="columns-2 gap-3 md:columns-3 lg:columns-4 xl:columns-5">
+      {children}
+    </div>
   );
 }
 

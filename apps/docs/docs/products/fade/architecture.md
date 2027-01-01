@@ -232,9 +232,9 @@ sequenceDiagram
 - **What is shared** is the folders of the projects, those that the browser lets
   Fade read without a question. Whoever is signed in has it, without a switch.
   Only a browser with such a folder waits in the room, and only one of its tabs.
-- **When it does not work** the warning sign of the header says so, after a few
-  tries. Being offline is no reason for it. Fade tries again by itself, less
-  often the longer it takes, up to five minutes apart.
+- **When it does not work** the list of devices says so, after a few tries.
+  Being offline is no reason for it. Fade tries again by itself, less often the
+  longer it takes, up to five minutes apart.
 - **For the rest of Fade** a device is a drive that can't be written to, so its
   photos are kept in memory and in the browser as those of a drive.
 
@@ -278,9 +278,10 @@ A press opens a photo in place, a tick chooses it. What comes up for the photos
 lies over the grid and takes no room from it, so no photo moves from under a
 finger.
 
-They are in the panel of the preview, which is called Photos then
-(`nameAmongAll`). Panels that are about one photo, such as its versions, are
-away meanwhile (`isForOne`), and the grid keeps their spots. Each tool for all
+They are in the same panel as the open photo, which has the others in a row under
+it. Nothing around that panel moves when a photo opens, closes or changes: a
+panel that has no use for the photo (`isFor`) says so, and keeps its place. Only
+what people ask for comes and goes (`isNeeded`). Each tool for all
 photos is a panel too (`library-panels.ts`), and so is Export. They
 `startsIn: "asked"`, which is folded in any window until someone opens one. An
 open panel takes its room from the photos, and the first one in sight stays
@@ -295,9 +296,10 @@ copying edits and matching colors start from.
 The other ways to look at the photos are in the same tab (`components/judging`),
 and the address says which, as `way=duel`. What an answer does to the marks and
 who comes next is plain data in `lib/judging/rounds.ts`, and an atom writes it.
-Side by side no single photo is on screen, so `data-judging` keeps the keys for
-one photo away. They show the photo as the camera made it, like the grid, and
-load the next ones ahead.
+Stars and marks are the same buttons everywhere (`RateButtons`) with the same
+keys (`useRateHotkeys`). Side by side the round says which photo has the keys,
+so `data-judging` keeps those for the photo on screen away. They show the photo
+as the camera made it, like the grid, and load the next ones ahead.
 
 ## What is open is in the address
 
@@ -482,13 +484,14 @@ A format only decides how its pixels reach the first texture. JPEG is decoded by
 the browser. A RAF (Fujifilm) or an ARW (Sony) has its sensor data read and
 demosaiced, for X-Trans and Bayer, with the colors and the lens correction of
 its camera. If those data are damaged or stored in an unknown way, the JPEG in
-the file stands in, and the warning sign says so. The small photos say it before
-one is opened: `PhotoReader` tells from a few small reads (`raw-check.ts`) how
-the data are stored and whether they are all there. It never warns of a photo
-that can be read, and what only shows once all is read is added then. Then every
-photo goes through the same plugins, in this order: crop, lens, light, color
-wheels, RGB mixer, curve, color, color mixer, saturation curves, color tone,
-vignette, noise reduction, presence, sharpening, pixel sort, grain.
+the file stands in, and a label in the bar above the photo says so. The small
+photos say it before one is opened: `PhotoReader` tells from a few small reads
+(`raw-check.ts`) how the data are stored and whether they are all there. It
+never warns of a photo that can be read, and what only shows once all is read is
+added then. Then every photo goes through the same plugins, in this order: crop,
+lens, light, color wheels, RGB mixer, curve, color, color mixer, saturation
+curves, color tone, vignette, noise reduction, presence, sharpening, pixel sort,
+grain.
 
 Each of these is a plugin in the page too, which a runner
 ([`packages/plugins`](https://github.com/shikanime-studio/websites/tree/main/packages/plugins))
@@ -503,8 +506,11 @@ the photo again.
 
 ## Effects that people write
 
-An effect of Fade is part of its code. One that somebody else wrote is not to be
-trusted, so it never runs in the page or beside the photos.
+Most effects of Fade are part of its code. Sharpening and grain are written the
+way anyone writes one, in `packages/effects/own`, and are drawn by the same code
+as those of others. They are made into shaders beforehand, so nobody waits for
+that. An effect that somebody else wrote is not to be trusted, so it never runs
+in the page or beside the photos.
 
 ```mermaid
 sequenceDiagram
@@ -874,6 +880,26 @@ one change that is taken back at once. For each photo:
 The result is an ordinary crop. All limits are in `src/lib/policy.ts`, and none
 were set by a real shoot yet.
 
+## Watching a folder
+
+`src/lib/watch/watch-atoms.ts` takes in photos that other programs save in the
+folders of the open project:
+
+1. `FileSystemObserver` tells that something changed in a folder. It doesn't say
+   reliably what, so the folder is listed again.
+2. What was there when the switch went on is not new. Neither are files that Fade
+   exported, nor those that aren't photos by their name.
+3. A file is taken once it stayed the same for `PAGE_POLICY.rest.arrival`, as a
+   program may still write in it.
+4. It goes in the project, and on screen, as a photo of a camera on a cable does.
+   Both tell `arrivedAtom`.
+5. `like-last-atoms.ts` gives it the edits of the photo that came before, as
+   pasting does. The first one gets those of the photo on screen. A photo that
+   has edits already is left alone.
+
+A folder that can't be read is tried again every `PAGE_POLICY.round.waiting`, and
+what came meanwhile is still new.
+
 ## A camera on a cable
 
 A browser can't control a camera everywhere: two of them have no WebUSB, and a
@@ -897,6 +923,11 @@ flowchart LR
   most that it takes as one.
 - **When it can't be kept**, such as on a full disk, Fade says why and tries
   again every `PAGE_POLICY.round.waiting`.
+- **Several cameras at once.** Each has a gPhoto2 of its own, and all photos come
+  over the one connection.
+- **Names come from the photo.** `src/lib/camera/shot-name.ts` calls it after the
+  model and the time in its EXIF. Cameras count files each in their own way, and
+  in Fade one name with two endings is one photo.
 - **The screen follows** as long as it shows the newest photo, and nobody chose
   several.
 
@@ -1031,14 +1062,22 @@ it followed each edit, a photo would leave the filter during its first one.
 Matching colors draws a photo at 128 pixels with its sliders in other places,
 sees what each of them changes, and moves them all until the picture has the
 brightness, contrast and color of the other. What comes out are the sliders'
-values, as one version.
+values, as one version. To match only the backdrop, it leaves people out of both
+pictures, and the step has a mask of what is behind them. Those pictures are
+drawn without the crop, because people are found in the photo as it was taken.
+
+While the photos are shown by scene, `seriesToMatch` gives each scene a photo of
+its own to go by. Only photos that show the same place are matched (`inCommon`),
+as one before a white wall would spoil one before a dark one.
 
 ## Assistants
 
 An assistant reaches Fade in one of two ways, which are the same for every app:
-at the address `/mcp` of Fade, or through a program on the same computer. Both
-are
-[`packages/mcp`](https://github.com/shikanime-studio/websites/tree/main/packages/mcp).
+at the address `/mcp` of Fade, or through a program on the same computer. The
+tools of both are in
+[`packages/mcp`](https://github.com/shikanime-studio/websites/tree/main/packages/mcp),
+and the program is the
+[companion](https://github.com/shikanime-studio/websites/tree/main/packages/companion#use-the-apps-from-an-assistants-own-app).
 A page can't be called from outside, so the page is the one that connects.
 
 ```mermaid
@@ -1064,7 +1103,7 @@ Through the program, there is no server while Fade is open on the same computer:
 ```mermaid
 sequenceDiagram
   participant A as Assistant
-  participant P as studio-mcp
+  participant P as Companion
   participant F as Fade's tab
   F->>P: connect to 127.0.0.1
   Note over P,F: each proves that it has the key from Accounts
@@ -1076,7 +1115,7 @@ sequenceDiagram
 
 When Fade is not open there, the program calls the address itself, as in the
 first picture. See [how it finds the
-app](https://github.com/shikanime-studio/websites/tree/main/packages/mcp#how-the-program-finds-the-app).
+app](https://github.com/shikanime-studio/websites/tree/main/packages/companion#how-it-finds-the-app).
 
 A tool names a photo by an id that only Fade can read. It says nothing of where
 the photo is kept or drawn, so both can move without changing a tool.
@@ -1114,7 +1153,7 @@ flowchart LR
   PI -- account of the person --> PROVIDER[Provider]
   PI -- MCP over ACP --> TOOLS[Fade's tools]
   CHAT -- ACP over localhost --> COMPANION[Companion]
-  COMPANION -- ACP --> OWN[Codex or Claude]
+  COMPANION -- ACP --> OWN[Codex]
   OWN -- MCP over ACP --> TOOLS
   TOOLS --> EDITS[Edit commands]
 ```
@@ -1133,7 +1172,7 @@ flowchart LR
   OpenRouter or Hugging Face from the browser. No server of ours takes part.
   Failures are told apart by their status, and the words of the provider are
   dropped, as they could repeat the key.
-- **An assistant on the computer**, Codex or Claude, takes the place of the
+- **An assistant on the computer**, Codex, takes the place of the
   loop. A small program,
   [`packages/companion`](https://github.com/shikanime-studio/websites/tree/main/packages/companion),
   starts it and leaves it nothing but Fade's tools. `companion.ts` looks for that
@@ -1141,6 +1180,9 @@ flowchart LR
   whether Fade may reach their computer. What such an assistant is told goes to
   its maker, so it has to ask before it sees a photo, like a provider.
 - **Signing in** is the only way to give Fade such access: nobody pastes a key.
+  [Which providers
+  fit](https://github.com/shikanime-studio/websites/tree/main/packages/harness#which-providers-fit)
+  has the rule.
   `SignIn` of the harness does it, with OAuth and PKCE, in a window of its own:
   the page `/signed-in` changes the code in its address for the access, and
   closes the window. The server that sends that page can see the code, which is

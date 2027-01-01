@@ -17,6 +17,7 @@ import {
   changeStep,
   choose,
   enter,
+  enterLibrary,
   fixture,
   groupTab,
   openFolder,
@@ -27,10 +28,13 @@ import {
   photo,
   picture,
   press,
+  saveIn,
   settled,
   slider,
   takeLayout,
+  tick,
   unopened,
+  withChosen,
 } from "../testings/folder";
 import { leaning } from "../testings/leaning";
 import { openModule } from "../testings/live";
@@ -99,7 +103,7 @@ test("the window", async ({ page }) => {
   const marked = [
     page.getByRole("banner").getByRole("link", { name: "Photos" }),
     page.getByRole("group", { name: /^Photo/ }).first(),
-    panel(page, "Photos"),
+    page.getByRole("group", { name: "Filmstrip", exact: true }),
     panel(page, "Steps"),
     panel(page, "Edit"),
     page.getByRole("banner").getByRole("link", { name: "Guide" }),
@@ -134,6 +138,50 @@ test("a preset that is pointed at, on the sliders", async ({ page }) => {
   await shoot(Guide, page, "preset-sliders");
 });
 
+test("one backdrop color in all photos", async ({ page }) => {
+  // It looks for people in each of them.
+  test.setTimeout(240_000);
+  const walls = [
+    ["first.png", "#9aa7b0", "#6d7a84"],
+    ["second.png", "#8a8377", "#5f594f"],
+    ["third.png", "#8f9a86", "#5c6a5a"],
+  ] as const;
+  const files = [];
+  for (const [name, top, bottom] of walls) {
+    const { bytes } = await drawnPeople(page, [top, bottom]);
+    files.push({ name, bytes });
+  }
+  await openFolder(page, files);
+  await enter(page, "Library");
+  for (const { name } of files) await tick(page, name);
+  await withChosen(page, "Match backdrops");
+  await expect(
+    page.getByRole("status", { name: "What was changed" }),
+  ).toHaveText("2 of 2 photos changed", { timeout: 180_000 });
+  // The small pictures are drawn again after that.
+  await page.waitForTimeout(8000);
+  await button(page, "More for the chosen photos").click();
+  await shoot(Guide, page, "match-backdrop");
+});
+
+test("new photos that come in by themselves", async ({ page }) => {
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await enter(page, "Color");
+  await press(page, "Temperature", "ArrowRight", 20);
+  await enterLibrary(page, "Project");
+  await page.getByRole("switch", { name: "Watch for new photos" }).click();
+  const came = page.getByRole("status", { name: "New photos" });
+  await expect(came).toContainText("by themselves");
+  for (const [index, name] of ["_DSC0455.JPG", "_DSC0466.JPG"].entries()) {
+    await saveIn(page, "shoot", fixture(name));
+    await expect(came).toContainText(`${index + 1} new`);
+  }
+  // The small pictures are drawn again with the edits.
+  await page.waitForTimeout(8000);
+  await rest(page);
+  await shoot(Guide, page, "watch");
+});
+
 test("a preset that retouches people", async ({ page }) => {
   // Each step looks for people first.
   test.setTimeout(240_000);
@@ -156,10 +204,10 @@ test("a preset that retouches people", async ({ page }) => {
 test("two photos head to head", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await enter(page, "Library");
-  await button(page, "Grid").click();
+  await button(page, "View").click();
   await page.getByRole("menuitemradio", { name: "Head to head" }).click();
   await expect(
-    page.getByRole("button", { name: /is better$/ }).getByRole("img"),
+    page.getByRole("button", { name: /^Select / }).getByRole("img"),
   ).toHaveCount(2);
   await page.waitForTimeout(3000);
   await rest(page);
@@ -315,7 +363,7 @@ test("a part of the photo", async ({ page }) => {
   await page.locator('[data-part="center"]').hover();
   await page.waitForTimeout(2000);
   await shoot(Guide, page, "gradient", [
-    panel(page, "Preview"),
+    panel(page, "Photos"),
     panel(page, "Steps"),
   ]);
   await page.getByRole("switch", { name: "Invert mask" }).click();
@@ -494,7 +542,7 @@ test("the export", async ({ page }) => {
   await rest(page);
   await page.waitForTimeout(800);
   await shoot(Guide, page, "export", [
-    panel(page, "Preview"),
+    panel(page, "Photos"),
     panel(page, "Export"),
   ]);
 });
@@ -515,7 +563,7 @@ test("the watermark", async ({ page }) => {
   ).toBeVisible();
   await rest(page);
   await shoot(Guide, page, "watermark", [
-    panel(page, "Preview"),
+    panel(page, "Photos"),
     panel(page, "Watermark"),
   ]);
 });

@@ -4,7 +4,6 @@ import { settingsKey } from "./settings-page";
 
 const inNotifications = /section=notifications/;
 const inGuide = /\/guide/;
-const appsName = /: change app$/;
 const searchName = /^(?:Search|Rechercher|検索)$/;
 
 const searchWindow = (page: Page) =>
@@ -98,12 +97,7 @@ export function testStudioSearch(from: string) {
       const field = searchField(page);
       await expect(async () => {
         if (await field.isVisible()) return;
-        // On a phone it is behind the app's name.
-        if (!(await key.first().isVisible()))
-          await banner
-            .getByRole("button", { name: appsName })
-            .click({ timeout: 1000 });
-        await key.filter({ visible: true }).click({ timeout: 1000 });
+        await key.click({ timeout: 1000 });
         await expect(field).toBeVisible({ timeout: 1000 });
       }).toPass();
       await field.fill("guide");

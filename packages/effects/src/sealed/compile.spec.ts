@@ -167,6 +167,29 @@ describe("compile", () => {
     );
   });
 
+  it("makes a function of an effect of colors, which can have no passes", async () => {
+    const color = `({ sliders }) => (color) => {
+      "use gpu";
+      return color.mul(1 + sliders.a);
+    }`;
+    const write = (more: string) =>
+      `import { PhotoEffect } from "fade";
+export default PhotoEffect.makeColor({
+  id: "mine", label: "Mine", sliders: { a: ${JSON.stringify(slider)} },
+  ${more} color: ${color} });`;
+    const answer = compile(write(""));
+    expect(shaderIn(answer)).toContain("@compute");
+    expect(answer).toMatchObject({
+      colors: expect.stringMatching(/^fn colors_main\(/m),
+    });
+    await fc.assert(
+      fc.property(fc.constantFrom("passes", "pictures"), (more) => {
+        const problem = problemIn(compile(write(`${more}: { one: {} },`)));
+        expect(problem?.kind).toBe("shape");
+      }),
+    );
+  });
+
   it("only hands out what is for effects", async () => {
     const name = fc
       .stringMatching(/^[@a-z][a-z/:.-]{0,12}$/)

@@ -1,10 +1,11 @@
 import type { Duration } from "effect";
 import type { ToolApp } from "./apps";
-import type { AppBridge } from "./bridge";
+import type { AskApp } from "./asking";
 import type { Answer, ToldTool, ToPage } from "./messages";
+import type { Request } from "./page";
 import { Deferred, Effect, Option, Schema } from "effect";
 import { apps } from "./apps";
-import { askPage, PageAway } from "./bridge";
+import { askPage, PageAway } from "./asking";
 import { ToBridgeSchema, ToPageSchema } from "./messages";
 
 /**
@@ -31,10 +32,9 @@ export interface RoomOptions<Socket extends RoomSocket> {
   readonly onTold: (tools: readonly ToldTool[]) => Effect.Effect<void>;
 }
 
-export interface Room<Socket extends RoomSocket> extends Pick<
-  AppBridge,
-  "ask"
-> {
+export interface Room<Socket extends RoomSocket> {
+  /** Asks the tab that is there. */
+  readonly ask: AskApp;
   /** Takes a tab in, which has the others leave. */
   readonly join: (tab: Socket) => Effect.Effect<void>;
   /** Takes in what a tab says. */
@@ -85,25 +85,22 @@ export function makeRoom<Socket extends RoomSocket>({
   const waiting = new Map<number, Waiting<Socket>>();
   let last = 0;
 
-  const askTab = (tab: Socket): AppBridge["ask"] =>
-    Effect.fnUntraced(function* (request) {
-      const ask = Effect.fnUntraced(function* () {
-        const id = ++last;
-        const answer = yield* Deferred.make<Answer, PageAway>();
-        waiting.set(id, { tab, answer });
-        return yield* say(tab, { _tag: "call", id, ...request }).pipe(
-          Effect.andThen(Deferred.await(answer)),
-          Effect.ensuring(Effect.sync(() => waiting.delete(id))),
-        );
-      });
-      return yield* askPage({ ask }, request, { title: apps[app].title, wait });
-    });
+  const askTab = Effect.fnUntraced(function* (tab: Socket, request: Request) {
+    const id = ++last;
+    const answer = yield* Deferred.make<Answer, PageAway>();
+    waiting.set(id, { tab, answer });
+    return yield* say(tab, { _tag: "call", id, ...request }).pipe(
+      Effect.andThen(Deferred.await(answer)),
+      Effect.ensuring(Effect.sync(() => waiting.delete(id))),
+    );
+  });
 
   return {
     ask: (request) =>
       Effect.suspend(() => {
         const tab = tabs().at(-1);
-        return tab ? askTab(tab)(request) : Effect.fail(new PageAway());
+        if (!tab) return Effect.fail(new PageAway());
+        return askPage(askTab(tab, request), { title: apps[app].title, wait });
       }),
 
     join: (tab) =>

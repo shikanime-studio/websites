@@ -34,30 +34,40 @@ The names differ a little from model to model.
 Fade names the camera once it is ready. Press the shutter, and the photo goes in
 the project that is open.
 
+You can connect several cameras at once, also while you shoot. There is nothing
+to choose: each one that Fade says is ready sends its photos.
+
 To stop, press **Disconnect the camera** in the same place. Connect it again
 after you refresh the page.
 
 ## Look at the photos as they come
 
-Each new photo opens by itself, so leave one open to see it large. When you go
+Each new photo opens by itself, whichever camera took it, so leave one open to
+see it large. When you go
 to another photo, or choose several, Fade stays there. Go back to the newest
 one, and the next photos open by themselves again.
+
+Each new photo starts with the edits of the one before it. Edit one, and the next
+ones look like it.
 
 ## Where your photos are
 
 - **On the card of the camera.** Fade never deletes anything there.
 - **In this browser**, as with **Choose photos**. They take up room on your
-  computer. If there is none left, the warning sign at the top says so, and the
-  photos wait on your computer until Fade can take them.
+  computer. If there is none left, a label above the photos says so, and they
+  wait on your computer until Fade can take them.
 
-A Sony camera doesn't tell Fade the names of its files. They are called after
-the time instead, such as `20270101093005-0000.ARW`, and a RAW and its JPEG are
-two photos in Fade. To have one of each, set the camera to send only the RAW or
-only the JPEG.
+## What your photos are called
+
+Photos are called after their camera and the time, such as
+`X-T4 2027-01-01 09-30-05.RAF`, and not as on the card. So a RAW and its JPEG
+are one photo in Fade, and two cameras never mix. The time is the one of the
+camera: set all clocks the same to have the photos in order.
 
 ## When no camera is found
 
-- Check that the camera is on, and didn't go to sleep.
+- Check that the camera is on, and didn't go to sleep. If it turns itself off
+  while you shoot, set a longer time for that in its menu.
 - Look at [its USB setting](#set-up-the-camera) again. Turn the camera off and on
   after you change it.
 - Close other apps that use the camera, such as Capture One, Lightroom or the

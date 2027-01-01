@@ -1,19 +1,20 @@
+import type { PhotoReader } from "@shikanime-studio/images/reader";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
-import type { EditsStore } from "../edits/edits-store";
 import type { Failure } from "../failures";
 import type { Arrival } from "./camera";
 import { Companion as Page } from "@shikanime-studio/companion";
-import { Effect, Queue, Ref, Schedule, Stream } from "effect";
+import { Effect, Layer, Queue, Ref, Schedule, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { keepAlive, make, writable } from "effect/reactivity/Atom";
+import { keepAlive, make, runtime, writable } from "effect/reactivity/Atom";
 import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
 import { useCompanionAtom } from "../ask/accounts";
 import { companionAtom } from "../ask/companion";
 import { PAGE_POLICY } from "../config";
+import { EditsStore } from "../edits/edits-store";
+import { photoReaderLayer } from "../photos/photo-engine";
 import { programKeyAtom } from "../program-key";
-import { openedProjectAtom, projectRuntime } from "../projects/project-atoms";
-import { selectedNameAtom } from "../ui-atoms";
-import { addCopy, copyOf, isFollowing, shownName } from "./arrival";
+import { openedProjectAtom } from "../projects/project-atoms";
+import { addCopy, arrive, copyOf } from "./arrival";
 import { Camera } from "./camera";
 
 /**
@@ -52,15 +53,7 @@ const take = Effect.fnUntraced(function* (
 ) {
   const copy = yield* untilDone(copyOf(arrival), tell);
   if (!registry.get(openedProjectAtom)) yield* tell(Camera.NoProject());
-  const follows = isFollowing(yield* Ref.get(last), registry);
-  const name = yield* untilDone(addCopy(copy, registry), tell);
-  if (name === null) return;
-  const shown = yield* Effect.orElseSucceed(
-    shownName(name, registry),
-    () => null,
-  );
-  if (shown !== null && follows) registry.set(selectedNameAtom, shown);
-  yield* Ref.set(last, shown ?? name);
+  yield* arrive(untilDone(addCopy(copy, registry), tell), last, registry);
 });
 
 const shoot = (secret: string) =>
@@ -98,10 +91,13 @@ const listen = Effect.fnUntraced(function* (
   );
 });
 
-const heardAtom = projectRuntime.atom((get) => {
+// The store is the one of the edit session, since they must take turns.
+const cameraRuntime = runtime(Layer.merge(EditsStore.layer, photoReaderLayer));
+
+const heardAtom = cameraRuntime.atom((get) => {
   const secret = get(programKeyAtom);
   if (secret === null) return Stream.empty;
-  return Stream.callback<Camera, never, EditsStore>((queue) =>
+  return Stream.callback<Camera, never, EditsStore | PhotoReader>((queue) =>
     listen(secret, get.registry, (camera) => Queue.offer(queue, camera)),
   );
 });
