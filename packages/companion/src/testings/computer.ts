@@ -8,14 +8,13 @@ import { fileURLToPath } from "node:url";
 /** A computer for tests, on which only the named assistants are installed. */
 
 const standIn = fileURLToPath(new URL("agent.ts", import.meta.url));
-const cameraProgram = fileURLToPath(new URL("gphoto2.ts", import.meta.url));
 
 export interface ComputerOptions {
   /** Whether the assistants there first want a sign-in. */
   readonly isSignedOut?: boolean;
   /** What they do whatever they are asked, as `agent.ts` has it. */
   readonly does?: string;
-  /** Folders of `TestCamera`s. Without any, nothing speaks with cameras. */
+  /** Folders of `TestCamera`s. */
   readonly cameras?: ReadonlyArray<string>;
 }
 
@@ -29,7 +28,7 @@ interface Variables {
 /** The variables with which a program finds itself on that computer. */
 export function makeComputer(
   installed: ReadonlyArray<AssistantId>,
-  { isSignedOut = false, does = "", cameras }: ComputerOptions = {},
+  { isSignedOut = false, does = "", cameras = [] }: ComputerOptions = {},
 ): Variables {
   const folder = mkdtempSync(join(tmpdir(), "studio-companion-"));
   const programs = join(folder, "programs");
@@ -41,10 +40,6 @@ export function makeComputer(
     return file;
   };
   for (const name of installed) put(name, "exit 0");
-  if (cameras !== undefined) {
-    const run = `"${process.execPath}" --no-warnings "${cameraProgram}"`;
-    put("gphoto2", `exec ${run} "${cameras.join(delimiter)}" "$@"`);
-  }
   // In place of what speaks ACP for them, which would be fetched.
   const script = join(folder, "does");
   writeFileSync(script, does);
@@ -55,6 +50,7 @@ export function makeComputer(
   );
   return {
     PATH: [programs, "/usr/bin", "/bin"].join(delimiter),
+    STUDIO_CAMERA_STAND_INS: cameras.join(delimiter),
     STUDIO_CODEX_ADAPTER: adapter,
     XDG_CONFIG_HOME: join(folder, "config"),
   };

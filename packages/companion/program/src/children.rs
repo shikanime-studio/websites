@@ -7,7 +7,7 @@ use std::io;
 use std::process::Stdio;
 #[cfg(unix)]
 use std::time::Duration;
-use tokio::process::{ChildStderr, ChildStdin, ChildStdout, Command};
+use tokio::process::{ChildStdin, ChildStdout, Command};
 
 /// For a program to end by itself, once it was told to.
 #[cfg(unix)]
@@ -41,10 +41,6 @@ impl Running {
     pub fn stdout(&mut self) -> Option<ChildStdout> {
         self.0.as_mut()?.stdout().take()
     }
-
-    pub fn stderr(&mut self) -> Option<ChildStderr> {
-        self.0.as_mut()?.stderr().take()
-    }
 }
 
 impl Drop for Running {
@@ -52,7 +48,7 @@ impl Drop for Running {
         let Some(mut child) = self.0.take() else {
             return;
         };
-        // A camera stays locked when what speaks with it is not let finish.
+        // So that it can end what it started itself.
         #[cfg(unix)]
         if child.signal(15).is_ok() {
             if let Ok(runtime) = tokio::runtime::Handle::try_current() {

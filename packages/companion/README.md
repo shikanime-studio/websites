@@ -208,27 +208,33 @@ commands. Here they have the tools of the app and nothing else:
 
 ## Photos of a camera
 
-A page that sends `shoot` gets the photos of all cameras on a cable, as they are
-taken. [gPhoto2](http://gphoto.org) speaks with the camera. It is a program of
-its own (GPL), and comes with the one from Nix. Without Nix, install `gphoto2`.
+A page that sends `shoot` gets the photos of all Sony and Fujifilm cameras on a
+cable, as they are taken. Nothing else has to be installed.
 
-- Every Sony and Fujifilm is taken, each with a gPhoto2 of its own. Another
-  camera that gPhoto2 can control is taken when none of those is there.
+- [`mtp-rs`](https://github.com/vdavid/mtp-rs) speaks PTP over USB, as all
+  cameras do. How each maker hands over a new photo is in `sony.rs` and
+  `fujifilm.rs`. It was worked out from the sources of
+  [gPhoto2](http://gphoto.org) (LGPL), of which no code is here.
+- **Fujifilm** lists its photos, and says little when there is a new one. So the
+  list is read every `STUDIO_CAMERA_LOOK`, and what is new in it is fetched.
+- **Sony** counts the photos that wait, and holds one at a time in one place.
+  That is only read once the camera says that it is ready, as it crashes before.
 - It looks for more cameras the whole time. One that comes, goes or is busy
   changes nothing for the others.
-- "Ready" is told of a camera once the log says that gPhoto2 waits for it. What
-  is taken before that is only on the card.
-- It never deletes from the card: `--keep` is always there.
+- What was taken before a camera is told to be "ready" is only on the card.
+- It never deletes from the card, and leaves all settings to the dials.
+- A camera whose USB setting is for something else is told as `wrongMode`.
 - Each photo waits in `studio-companion/photos` of the person's settings, until
   the page says `kept`. What no page took goes to the next one.
 - One page has the cameras at a time. Others are told that they are busy.
-- macOS gives each camera to `ptpcamerad`. That is ended before each try.
-- Names come from each camera, so two can use the same one. Sony's tell none, so
-  their photos are called after the time. An app that mixes cameras should name
-  them by what is in the file, as Fade does.
+- macOS gives each camera to `ptpcamerad`. That is ended before each try. Windows
+  keeps cameras for itself, so none is found there.
+- Names come from each camera, so two can use the same one. An app that mixes
+  cameras should name them by what is in the file, as Fade does.
 
-It was tried with a Fujifilm X-T4 on Linux, one camera at a time.
-`program/src/policy.rs` has the variables, such as `STUDIO_CAMERA_PROGRAM`.
+The tests have cameras that speak PTP over a local port (`src/testings/makers.ts`,
+found through `STUDIO_CAMERA_STAND_INS`). `program/src/policy.rs` has all
+variables.
 
 ## Who can connect
 
@@ -314,7 +320,10 @@ app. To try `mcp` with the development servers by hand, set
 | `program/src/gate.rs`       | what may pass between the page and an assistant         |
 | `program/src/adapters.rs`   | fetches what makes an assistant speak ACP               |
 | `program/src/agent.rs`      | starts an assistant, and carries what is said           |
-| `program/src/cameras.rs`    | what gPhoto2 says, and which cameras are taken          |
+| `program/src/usb.rs`        | finds and opens the cameras that are plugged in         |
+| `program/src/tether.rs`     | what each maker does in its own way, with one file each |
+| `program/src/cameras.rs`    | which cameras are there, and how it is with each        |
+| `program/src/shots.rs`      | photos that wait on this computer                       |
 | `program/src/camera.rs`     | hands the photos of the cameras on                      |
 | `program/src/companion.rs`  | waits for tabs, and goes along with each                |
 | `program/src/greeting.rs`   | proving the secret                                      |
@@ -327,7 +336,7 @@ app. To try `mcp` with the development servers by hand, set
 | `src/messages.ts`           | what goes over the WebSocket                            |
 | `src/greeting.ts`           | proving the secret, for the page                        |
 | `src/page.ts`               | the side that runs in an app                            |
-| `src/testings`              | stand-ins for the assistants and the camera             |
+| `src/testings`              | stand-ins for the assistants and the cameras            |
 
 ## Add an assistant
 

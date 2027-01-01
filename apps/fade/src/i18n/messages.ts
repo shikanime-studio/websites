@@ -1488,7 +1488,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{models} only {count, plural, one {shows its card. In its menu} other {show their cards. In their menus}}, set USB to “PC Remote”.",
     "camera.ready":
       "{count, plural, one {{models} is ready.} other {{models} are ready.}} Each photo you take comes here.",
-    "camera.missing": "gPhoto2 is not installed on this computer.",
     "camera.noProject": "A photo is waiting. Open the project it goes in.",
     "camera.notKept":
       "A photo from the camera could not be saved. Fade keeps trying.",
@@ -3083,7 +3082,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{models} {count, plural, one {ne montre que sa carte. Dans son menu} other {ne montrent que leurs cartes. Dans leurs menus}}, réglez l'USB sur « PC Remote » (commande à distance).",
     "camera.ready":
       "{count, plural, one {{models} est prêt.} other {{models} sont prêts.}} Chaque photo que vous prenez arrive ici.",
-    "camera.missing": "gPhoto2 n'est pas installé sur cet ordinateur.",
     "camera.noProject":
       "Une photo attend. Ouvrez le projet où elle doit aller.",
     "camera.notKept":
@@ -4627,7 +4625,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, other {{models} はカードの中身だけを見せています。}}カメラのメニューで USB を「PC リモート」にしてください。",
     "camera.ready":
       "{count, plural, other {{models} の準備ができました。}}撮った写真がここに届きます。",
-    "camera.missing": "このパソコンに gPhoto2 がインストールされていません。",
     "camera.noProject":
       "写真が待っています。入れるプロジェクトを開いてください。",
     "camera.notKept":

@@ -1,9 +1,7 @@
 {
   aws-lc,
   bun,
-  gphoto2,
   lib,
-  libgphoto2,
   makeWrapper,
   runCommand,
   rustPlatform,
@@ -14,23 +12,6 @@
 # icon is built by `.github/workflows/companion.yaml`, as each system wants it.
 
 let
-  # Sony's a7C II is known by name only after 2.5.34. Goes with the next release.
-  cameras = gphoto2.override {
-    libgphoto2 = libgphoto2.overrideAttrs (
-      {
-        postPatch ? "",
-        ...
-      }:
-      {
-        postPatch = postPatch + ''
-          substituteInPlace camlibs/ptp2/library.c --replace-fail \
-            '{"Sony:ILCE-7C (Control)",' \
-            '{"Sony:ILCE-7CM2 (Control)", 0x054c, 0x0e8c, PTP_CAP|PTP_CAP_PREVIEW},
-             {"Sony:ILCE-7C (Control)",'
-        '';
-      }
-    );
-  };
   root = ../packages/companion;
   manifest = (lib.importTOML (root + "/Cargo.toml")).workspace.package;
 
@@ -75,9 +56,8 @@ runCommand "studio-companion-${manifest.version}"
     passthru = { inherit program; };
   }
   ''
-    # It starts `gphoto2`, which speaks with cameras, and Bun, which runs what
-    # speaks for each assistant. Elsewhere it fetches Bun, made for a usual Linux.
+    # It starts Bun, which runs what speaks for each assistant. Elsewhere it
+    # fetches that, made for a usual Linux.
     makeWrapper ${lib.getExe' program "studio-companion"} $out/bin/studio-companion \
-      --set-default STUDIO_RUNNER ${lib.getExe bun} \
-      --suffix PATH : ${lib.makeBinPath [ cameras ]}
+      --set-default STUDIO_RUNNER ${lib.getExe bun}
   ''

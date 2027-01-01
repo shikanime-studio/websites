@@ -10,7 +10,9 @@ export const secret = "5a".repeat(32);
 
 // A stand-in answers at once, so nobody has to wait for it.
 const settings = {
+  STUDIO_CAMERA_LOOK: "20 millis",
   STUDIO_CAMERA_ROUND: "50 millis",
+  STUDIO_CAMERA_TRIES: "100",
   // So that a photo of a test has several.
   STUDIO_CAMERA_PART: "1000",
 };

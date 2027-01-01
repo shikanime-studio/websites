@@ -8,6 +8,7 @@ publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+async-trait = "0.1"
 base64 = "0.22"
 flate2 = "1"
 futures-util = { version = "0.3", default-features = false, features = [
@@ -17,8 +18,10 @@ futures-util = { version = "0.3", default-features = false, features = [
 getrandom = { version = "0.3", features = ["std"] }
 hex = "0.4"
 hmac = "0.12"
+# Exactly this one: its transports, which the tests need, may change each time.
+mtp-rs = { version = "=0.43.1", features = ["unstable-raw"] }
+nusb = { version = "0.2", features = ["tokio"] }
 process-wrap = { version = "9", features = ["tokio1"] }
-regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 sha2 = "0.10"

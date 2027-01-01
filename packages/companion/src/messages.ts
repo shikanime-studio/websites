@@ -7,7 +7,7 @@ import { Schema } from "effect";
  */
 
 /** Goes up when an older page or companion would not understand. */
-export const CompanionVersion = 3;
+export const CompanionVersion = 4;
 
 /** This computer, which no other one can reach. Never another address. */
 export const ThisComputer = "127.0.0.1";
@@ -45,8 +45,6 @@ export type Plugged = typeof Plugged.Type;
 
 /** How it is with the cameras on a cable, as far as this computer can tell. */
 export const CameraState = Schema.Union([
-  /** The program that speaks with cameras is not installed. */
-  Schema.TaggedStruct("missing", {}),
   Schema.TaggedStruct("searching", {}),
   /** Another page has them all. */
   Schema.TaggedStruct("busy", {}),

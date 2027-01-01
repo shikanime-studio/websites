@@ -1,7 +1,7 @@
 {
-  "version": 3,
+  "version": 4,
   "toPage": [
-    { "_tag": "hello", "version": 3, "nonce": "00ff" },
+    { "_tag": "hello", "version": 4, "nonce": "00ff" },
     {
       "_tag": "welcome",
       "proof": "00ff",
@@ -12,7 +12,6 @@
       "_tag": "acp",
       "message": { "id": 1, "result": { "deep": [null, 0.5] } }
     },
-    { "_tag": "camera", "state": { "_tag": "missing" } },
     { "_tag": "camera", "state": { "_tag": "searching" } },
     { "_tag": "camera", "state": { "_tag": "busy" } },
     {

@@ -1,5 +1,6 @@
 import type * as Messages from "./messages";
 import type { FromCamera } from "./page";
+import type { TestCamera } from "./testings/camera";
 import { Effect, Exit, Queue, Scope, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -7,10 +8,11 @@ import { shoot } from "./page";
 import { makeCamera } from "./testings/camera";
 import { layerPage, secret, withCompanion } from "./testings/companion";
 
-/** Both ends over a real WebSocket, with a stand-in for gPhoto2. */
+/** Both ends over a real WebSocket, with cameras that speak PTP. */
 
 const largest = 100_000;
-const model = "Fuji Fujifilm X-T5";
+const model = "Fujifilm X-T5";
+const other = "Sony ILCE-7CM2";
 const names = fc.uniqueArray(fc.stringMatching(/^DSCF\d{4}\.(?:JPG|RAF)$/), {
   minLength: 1,
   maxLength: 4,
@@ -51,19 +53,16 @@ const listen = Effect.fnUntraced(function* (port: number) {
   return { state, photo, ready };
 });
 
-const withCamera = (
-  use: (
-    port: number,
-    camera: ReturnType<typeof makeCamera>,
-  ) => Effect.Effect<void, unknown>,
+const withCamera = async (
+  use: (port: number, camera: TestCamera) => Effect.Effect<void, unknown>,
 ) => {
-  const camera = makeCamera();
+  const camera = await makeCamera();
   return withCompanion([], (port) => use(port, camera), {
     cameras: [camera.folder],
   });
 };
 
-describe("the photos of a camera", () => {
+describe.each([model, other])("the photos of a %s", (model) => {
   it("come whole and in turn, whatever is in them", () =>
     withCamera((port, camera) =>
       Effect.gen(function* () {
@@ -93,6 +92,36 @@ describe("the photos of a camera", () => {
             { numRuns: 10 },
           ),
         );
+      }).pipe(Effect.scoped),
+    ));
+
+  it("come all, also when nothing tells one from the next", () =>
+    withCamera((port, camera) =>
+      Effect.gen(function* () {
+        camera.plugIn(model);
+        const { photo, ready } = yield* listen(port);
+        yield* ready();
+        const shots = [1, 2, 3].map((one) => Uint8Array.of(one));
+        for (const bytes of shots) {
+          camera.press("DSC00001.ARW", bytes);
+        }
+        for (const bytes of shots) {
+          const came = yield* photo;
+          expect(came).toMatchObject({ name: "DSC00001.ARW", bytes });
+          yield* came.kept;
+        }
+      }).pipe(Effect.scoped),
+    ));
+
+  it("are only those taken since it is there", () =>
+    withCamera((port, camera) =>
+      Effect.gen(function* () {
+        camera.press("DSCF0001.JPG", Uint8Array.of(1));
+        camera.plugIn(model);
+        const { photo, ready } = yield* listen(port);
+        yield* ready();
+        camera.press("DSCF0002.JPG", Uint8Array.of(2));
+        expect((yield* photo).name).toBe("DSCF0002.JPG");
       }).pipe(Effect.scoped),
     ));
 
@@ -146,16 +175,14 @@ describe("the photos of a camera", () => {
 });
 
 describe("several cameras at once", () => {
-  const other = "Sony Alpha-A7C II (PC Control)";
-
-  const withTwo = (
+  const withTwo = async (
     use: (
       port: number,
-      first: ReturnType<typeof makeCamera>,
-      second: ReturnType<typeof makeCamera>,
+      first: TestCamera,
+      second: TestCamera,
     ) => Effect.Effect<void, unknown>,
   ) => {
-    const [first, second] = [makeCamera(), makeCamera()];
+    const [first, second] = [await makeCamera(), await makeCamera()];
     return withCompanion([], (port) => use(port, first, second), {
       cameras: [first.folder, second.folder],
     });
@@ -237,16 +264,23 @@ describe("how it is with the camera", () => {
         expect(yield* state).toEqual({ _tag: "searching" });
         camera.take();
         camera.plugIn(model);
-        expect(yield* state).toEqual(found({ model, state: "busy" }));
+        // Until it is open, it only says who made it.
+        expect(yield* state).toEqual(
+          found({ model: "Fujifilm", state: "busy" }),
+        );
         camera.giveBack();
         expect(yield* state).toEqual(found({ model, state: "ready" }));
         camera.pullOut();
         expect(yield* state).toEqual({ _tag: "searching" });
-        const card = "Sony Alpha-A7 IV (MTP mode)";
-        camera.plugIn(card);
-        expect(yield* state).toEqual(
-          found({ model: card, state: "wrongMode" }),
-        );
+        camera.lendCard();
+        for (const one of [model, other]) {
+          camera.plugIn(one);
+          expect(yield* state).toEqual(
+            found({ model: one, state: "wrongMode" }),
+          );
+          camera.pullOut();
+          expect(yield* state).toEqual({ _tag: "searching" });
+        }
       }).pipe(Effect.scoped),
     ));
 
@@ -261,14 +295,6 @@ describe("how it is with the camera", () => {
         expect(yield* second.state).toEqual({ _tag: "busy" });
         yield* Scope.close(first, Exit.void);
         expect(yield* second.state).toMatchObject({ _tag: "found" });
-      }).pipe(Effect.scoped),
-    ));
-
-  it("says when gPhoto2 is not installed", () =>
-    withCompanion([], (port) =>
-      Effect.gen(function* () {
-        const { state } = yield* listen(port);
-        expect(yield* state).toEqual({ _tag: "missing" });
       }).pipe(Effect.scoped),
     ));
 });
