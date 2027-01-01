@@ -96,6 +96,10 @@ temperature, tint and saturation of its own. Their other edits stay as they are.
 You can change the sliders of that step after, or hide or remove it. Matching
 again changes the same step. The arrow in the bar takes it back on all of them.
 
+While [**Group by scene**](./choose-photos.md) is on, each scene is matched by
+itself. The scene of the photo on screen goes by that photo, and any other scene
+by its best one. Photos of another place are left as they are.
+
 It compares whole photos, so it works best on those that show much the same. A
 portrait before a white wall and one in a forest are not to look alike.
 

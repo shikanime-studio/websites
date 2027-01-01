@@ -1,35 +1,4 @@
-import { Schema } from "effect";
-
-/** Taking a shoot from the camera to finished files in one go. Pure. */
-
-/** What someone wants done. It is kept for the next shoot. */
-export const FinishSchema = Schema.Struct({
-  /** Leaves out spoiled photos, and all but the best of a pose. */
-  keepsBest: Schema.Boolean,
-  /** The id of the preset that all of them get, if any. */
-  preset: Schema.NullOr(Schema.String),
-  /** Makes the photos of a scene look alike. */
-  matches: Schema.Boolean,
-  crops: Schema.Boolean,
-  exports: Schema.Boolean,
-});
-export type Finish = typeof FinishSchema.Type;
-
-export const usualFinish: Finish = {
-  ...{ keepsBest: true, preset: null, matches: true },
-  ...{ crops: false, exports: false },
-};
-
-/** The parts of it, in the order they are done. */
-export const FinishParts = ["check", "crop", "match", "export"] as const;
-export type FinishPart = (typeof FinishParts)[number];
-
-export const isIdle = (wanted: Finish): boolean =>
-  !wanted.keepsBest &&
-  wanted.preset === null &&
-  !wanted.matches &&
-  !wanted.crops &&
-  !wanted.exports;
+/** Which photos of several scenes are to look like which. Pure. */
 
 /** Photos that are to look alike, and the one that the others go by. */
 export interface Series<T> {

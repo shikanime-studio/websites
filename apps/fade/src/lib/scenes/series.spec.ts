@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { FinishParts, isIdle, seriesOf, usualFinish } from "./finish";
+import { seriesOf } from "./series";
 
 interface Photo {
   readonly id: number;
@@ -72,23 +72,4 @@ describe("photos that are to look alike", () => {
       }),
     );
   });
-});
-
-it("there is nothing to do only when all of it is switched off", () => {
-  const off = {
-    ...{ keepsBest: false, preset: null, matches: false },
-    ...{ crops: false, exports: false },
-  };
-  expect(isIdle(off)).toBe(true);
-  for (const some of [
-    { keepsBest: true },
-    { preset: "punchy" },
-    { matches: true },
-    { crops: true },
-    { exports: true },
-  ]) {
-    expect(isIdle({ ...off, ...some })).toBe(false);
-  }
-  expect(isIdle(usualFinish)).toBe(false);
-  expect(new Set(FinishParts).size).toBe(FinishParts.length);
 });

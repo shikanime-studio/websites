@@ -7,7 +7,6 @@ import {
   MostNamed,
   nameWith,
 } from "../lib/edits/edits";
-import { FinishLabel } from "../lib/finish/finish-changes";
 import { findPlugin, plugins } from "../lib/plugins/plugins";
 import { builtinPresets } from "../lib/presets/presets";
 import { MatchLabels } from "../lib/shoot/match";
@@ -154,7 +153,6 @@ const changeName = nameWith<[t: Say, amount: Amount]>({
 const NamedOnPurpose: ReadonlyMap<string, MessageKey> = new Map([
   ["Paste edits", "copy.pasteEdits"],
   [MatchLabels.whole, "match"],
-  [FinishLabel, "finish"],
   [MatchLabels.backdrop, "match.step"],
 ]);
 

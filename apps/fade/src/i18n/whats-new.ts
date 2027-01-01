@@ -5,7 +5,6 @@ import cosplay from "../../guide/images/cosplay.webp";
 import editing from "../../guide/images/editing.webp";
 import exporting from "../../guide/images/export.webp";
 import fill from "../../guide/images/fill.webp";
-import finish from "../../guide/images/finish.webp";
 import gradient from "../../guide/images/gradient.webp";
 import group from "../../guide/images/group.webp";
 import headToHead from "../../guide/images/head-to-head.webp";
@@ -82,41 +81,16 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
-        title: "Finish a whole shoot with one press",
-        text: "Finish a shoot is a new tool beside the photos. Switch on what it should do: keep only the best, give a preset, crop, match the colors of each scene, and export. One undo takes back the edits.",
-      },
-      fr: {
-        title: "Terminez toute une séance en un clic",
-        text: "Terminer une séance est un nouvel outil à côté des photos. Activez ce qu'il doit faire : garder les meilleures, appliquer un préréglage, recadrer, harmoniser les couleurs de chaque scène et exporter. Une seule annulation retire les retouches.",
-      },
-      ja: {
-        title: "撮影した写真をワンクリックで仕上げ",
-        text: "写真の横に「撮影をまとめて仕上げる」が加わりました。ベストだけを残す、プリセット、トリミング、シーンごとの色合わせ、書き出しから、行うものをオンにします。編集は一度で元に戻せます。",
-      },
-    },
-    picture: {
-      src: finish,
-      alt: {
-        en: "Finished photos side by side, and beside them what was done to them",
-        fr: "Des photos terminées côte à côte, et à côté ce qui leur a été fait",
-        ja: "並んだ仕上げ済みの写真と、その横にある行った内容",
-      },
-    },
-  },
-  {
-    doneOn: "2027-01-01",
-    words: {
-      en: {
         title: "One backdrop color in all photos",
-        text: "Choose the photo with the right backdrop, then the others. Behind the three dots, press Match backdrops. Only what is behind the people changes. Copy edits and Match colors are there too.",
+        text: "Choose the photo with the right backdrop, then the others. Behind the three dots, press Match backdrops. Only what is behind the people changes. Copy edits and Match colors are there too. While photos are grouped by scene, each scene is matched by itself.",
       },
       fr: {
         title: "Le même arrière-plan sur toutes les photos",
-        text: "Choisissez la photo dont l'arrière-plan convient, puis les autres. Derrière les trois points, appuyez sur Harmoniser les arrière-plans. Seul ce qui est derrière les personnes change. La copie des retouches et l'harmonisation des couleurs s'y trouvent aussi.",
+        text: "Choisissez la photo dont l'arrière-plan convient, puis les autres. Derrière les trois points, appuyez sur Harmoniser les arrière-plans. Seul ce qui est derrière les personnes change. La copie des retouches et l'harmonisation des couleurs s'y trouvent aussi. Quand les photos sont groupées par scène, chaque scène est harmonisée à part.",
       },
       ja: {
         title: "すべての写真の背景を同じ色に",
-        text: "背景がよい写真を選び、ほかの写真も選びます。3 つの点のメニューから「背景を合わせる」を押すと、人物の後ろだけが変わります。編集のコピーと色合わせも同じメニューにあります。",
+        text: "背景がよい写真を選び、ほかの写真も選びます。3 つの点のメニューから「背景を合わせる」を押すと、人物の後ろだけが変わります。編集のコピーと色合わせも同じメニューにあります。シーンごとにまとめているときは、シーンごとに合わせます。",
       },
     },
     picture: {

@@ -2,10 +2,11 @@ import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { FoundFor } from "../crop/autocrop-atoms";
 import type { Graph } from "../edits/edit-graph";
-import type { PhotoEdits } from "../edits/edits";
 import type { ExportProgress } from "../export/export-each";
 import type { FileItem } from "../photos/fs";
+import type { Series } from "../scenes/series";
 import type { MatchPart, Places } from "./match";
+import type { Findings } from "./shoot";
 import { crop } from "@shikanime-studio/images";
 import { Data, Effect } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
@@ -15,11 +16,7 @@ import { withoutPeople } from "../crop/autocrop";
 import { drawnGraph, isSplit, mapSteps } from "../edits/edit-graph";
 import { editsRuntime } from "../edits/edit-session";
 import { createEdits, systemStamp } from "../edits/edits";
-import {
-  changeAll,
-  settleEdits,
-  sharedResultAtom,
-} from "../edits/together-atoms";
+import { changeAll, settleEdits } from "../edits/together-atoms";
 import { editsOfPhoto } from "../export/draw-photo";
 import { foundPeopleAtom } from "../people/people-atoms";
 import { chosenFilesAtom, isPhoto } from "../photos/chosen-atoms";
@@ -28,6 +25,11 @@ import { selectedItemAtom } from "../photos/gallery-atoms";
 import { openPhotoAtom } from "../photos/photo-atoms";
 import { peopleFinderAtom } from "../plugins/plugin-atoms";
 import { pictureOf } from "../retouch/picture";
+import { sceneOfAtom, showsScenesAtom } from "../scenes/scene-atoms";
+import { inCommon } from "../scenes/scenes";
+import { seriesOf } from "../scenes/series";
+import { knownAtom, verdictsAtom } from "./findings-atoms";
+import { layersOf } from "./likeness";
 import { lightOf, matchLight, moveTo, placesOf, withPlaces } from "./match";
 
 /** Of a step that is only drawn, and never kept. */
@@ -62,21 +64,15 @@ const uncropped = (graph: Graph): Graph =>
     return { ...step, modules };
   });
 
-export interface HowToMatch {
-  readonly part: MatchPart;
-  /** What is about to be done to each of them, and isn't saved yet. */
-  readonly before?: (edits: PhotoEdits, key: string) => PhotoEdits;
-}
-
 /** Opens a photo with its edits, to look at it with sliders elsewhere. */
 const openToMatch = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   item: FileItem,
-  { part, before = (edits) => edits }: HowToMatch,
+  part: MatchPart,
 ) {
   const key = yield* editsKeyOf(item);
   const edits = yield* editsOfPhoto(registry, key);
-  const graph = before(edits ?? createEdits(systemStamp), key).draft;
+  const graph = (edits ?? createEdits(systemStamp)).draft;
   const opened = openPhotoAtom(item);
   yield* mount(registry, opened);
   const { photo } = yield* getResult(registry, opened);
@@ -99,14 +95,14 @@ const openToMatch = Effect.fnUntraced(function* (
 });
 
 /** Finds how these photos get the colors of `lead`, and changes none. */
-export const findMatches = Effect.fnUntraced(function* (
+const findMatches = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   lead: FileItem,
   targets: readonly FileItem[],
-  how: HowToMatch,
+  part: MatchPart,
   onProgress: (at: number) => void,
 ) {
-  const wanted = yield* openToMatch(registry, lead, how).pipe(
+  const wanted = yield* openToMatch(registry, lead, part).pipe(
     Effect.flatMap(({ start, drawn }) => drawn(start)),
     Effect.scoped,
   );
@@ -114,7 +110,7 @@ export const findMatches = Effect.fnUntraced(function* (
   const items: FileItem[] = [];
   for (const [index, item] of targets.entries()) {
     onProgress(index + 1);
-    yield* openToMatch(registry, item, how).pipe(
+    yield* openToMatch(registry, item, part).pipe(
       Effect.filterOrFail(
         ({ hasPart }) => hasPart,
         () => new NoBackdrop(),
@@ -134,8 +130,72 @@ export const findMatches = Effect.fnUntraced(function* (
   return { found, items } satisfies FoundFor<Places>;
 });
 
+const countOf = (series: readonly Series<FileItem>[]): number =>
+  series.reduce((sum, { others }) => sum + others.length, 0);
+
+/** The same for several series. One that fails keeps no other from it. */
+const findSeries = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  series: readonly Series<FileItem>[],
+  part: MatchPart,
+  onProgress: (progress: ExportProgress) => void,
+) {
+  const of = countOf(series);
+  const found = new Map<string, Places>();
+  const items: FileItem[] = [];
+  let done = 0;
+  for (const { lead, others } of series) {
+    const start = done;
+    const one = yield* findMatches(registry, lead, others, part, (at) =>
+      onProgress({ at: start + at, of }),
+    ).pipe(
+      Effect.catch((error) =>
+        Effect.as(Effect.logError("Could not match a photo:", error), null),
+      ),
+    );
+    for (const [key, places] of one?.found ?? []) found.set(key, places);
+    items.push(...(one?.items ?? []));
+    done += others.length;
+  }
+  return { found, items } satisfies FoundFor<Places>;
+});
+
 /**
- * Gives the other chosen photos the colors of the one on screen, as one change.
+ * Whether photos show the same place, whoever moves in front of it. Of those that
+ * nobody looked at, only their scene is known.
+ */
+const lookAlike = (known: ReadonlyMap<string, Findings>) => {
+  const { scenes: limits } = PAGE_POLICY;
+  return (a: FileItem, b: FileItem): boolean => {
+    const [one, other] = [known.get(a.key), known.get(b.key)];
+    if (!one || !other) return true;
+    const looks = [layersOf(one.look), layersOf(other.look)] as const;
+    return inCommon(...looks, limits) >= limits.alike;
+  };
+};
+
+/**
+ * The chosen photos all go by the one on screen. While the photos are shown by
+ * scene, each scene has one of its own instead.
+ */
+const seriesToMatch = (
+  registry: AtomRegistry,
+  shown: FileItem,
+  others: readonly FileItem[],
+): readonly Series<FileItem>[] => {
+  if (!registry.get(showsScenesAtom)) return [{ lead: shown, others }];
+  const scenes = registry.get(sceneOfAtom);
+  const verdicts = registry.get(verdictsAtom);
+  return seriesOf([shown, ...others], {
+    sceneOf: ({ key }) => scenes.get(key),
+    areAlike: lookAlike(registry.get(knownAtom)),
+    qualityOf: ({ key }) => verdicts.get(key)?.quality,
+    shown,
+  });
+};
+
+/**
+ * Makes the chosen photos look like the one on screen, as one change.
  * Nothing changes when it is stopped before the last.
  */
 export const matchAtom = keepAlive(
@@ -148,12 +208,14 @@ export const matchAtom = keepAlive(
         if (!shown || targets.length === 0) return { matched: 0, failed: 0 };
         const part = wanted ?? registry.get(matchPartAtom);
         yield* settleEdits(registry);
-        const { found, items } = yield* findMatches(
+        const series = seriesToMatch(registry, shown, targets);
+        // Without a single one, none of them had another to go by.
+        const of = countOf(series) || targets.length;
+        const { found, items } = yield* findSeries(
           registry,
-          shown,
-          targets,
-          { part },
-          (at) => registry.set(matchProgressAtom, { at, of: targets.length }),
+          series,
+          part,
+          (progress) => registry.set(matchProgressAtom, progress),
         );
         const { failed } = yield* changeAll(
           items,
@@ -162,22 +224,15 @@ export const matchAtom = keepAlive(
             return places ? moveTo(edits, places, part, systemStamp) : edits;
           },
           registry,
-          targets.length,
+          of,
         );
         const matched = items.length - failed;
-        return { matched, failed: targets.length - matched };
+        return { matched, failed: of - matched };
       },
       (effect, _, { registry }) =>
-        effect.pipe(
-          Effect.tapError(() =>
-            Effect.sync(() => {
-              const of = registry.get(matchTargetsAtom).length;
-              registry.set(sharedResultAtom, { kind: "changed", count: 0, of });
-            }),
-          ),
-          Effect.ensuring(
-            Effect.sync(() => registry.set(matchProgressAtom, null)),
-          ),
+        Effect.ensuring(
+          effect,
+          Effect.sync(() => registry.set(matchProgressAtom, null)),
         ),
     ),
   ),

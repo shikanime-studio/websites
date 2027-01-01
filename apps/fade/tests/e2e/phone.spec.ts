@@ -347,7 +347,6 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Project: "shoot",
       Sort: "Check 1 photo",
       "Match colors": "Match the others",
-      "Finish a shoot": "Keep only the best",
       "Copy edits": "Paste the crop",
     },
     Frame: {

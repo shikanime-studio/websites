@@ -82,7 +82,7 @@ const checkPhoto = Effect.fnUntraced(function* (
 });
 
 /** What checking takes. */
-export const checkLayer = Layer.merge(photoReaderLayer, shootJudgeLayer);
+const checkLayer = Layer.merge(photoReaderLayer, shootJudgeLayer);
 
 /** Whether a photo was looked at, for all that can be found now. */
 const isUnchecked = (registry: AtomRegistry) => {
@@ -95,7 +95,7 @@ const isUnchecked = (registry: AtomRegistry) => {
  * Looks at those of these photos that were not, one after the other. Those it is
  * done with are kept when it is stopped, and also when another place is opened.
  */
-export const checkPhotos = Effect.fnUntraced(function* (
+const checkPhotos = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   photos: readonly FileItem[],
   onProgress: (progress: ExportProgress) => void,

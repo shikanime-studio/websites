@@ -99,7 +99,7 @@ export const showingProgress = <A, E, R>(
   );
 
 /** Saves photos with their edits in the place that was chosen for each. */
-export const saveInto = (
+const saveInto = (
   registry: AtomRegistry,
   items: readonly FileItem[],
   options: ExportOptions,

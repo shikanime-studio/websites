@@ -8,21 +8,19 @@ export async function filtered(
   { bytes }: FolderFile,
   name: string,
   filter: string,
-  isMirrored = false,
 ): Promise<FolderFile> {
   const base64 = await page.evaluate(
-    async ({ base64, filter, isMirrored }) => {
+    async ({ base64, filter }) => {
       const answer = await fetch(`data:image/jpeg;base64,${base64}`);
       const bitmap = await createImageBitmap(await answer.blob());
       const canvas = document.createElement("canvas");
       [canvas.width, canvas.height] = [bitmap.width, bitmap.height];
       const context = canvas.getContext("2d")!;
       context.filter = filter;
-      if (isMirrored) context.setTransform(-1, 0, 0, 1, canvas.width, 0);
       context.drawImage(bitmap, 0, 0);
       return canvas.toDataURL("image/jpeg", 0.95).split(",")[1]!;
     },
-    { base64: Buffer.from(bytes).toString("base64"), filter, isMirrored },
+    { base64: Buffer.from(bytes).toString("base64"), filter },
   );
   return { name, bytes: Buffer.from(base64, "base64") };
 }

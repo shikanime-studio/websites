@@ -9,7 +9,6 @@ import {
   openDetails,
   openFolder,
   openOnPhone,
-  openPanel,
   openPhoto,
   photo,
   press,
@@ -78,17 +77,24 @@ test("what Fade exports there is no new photo, and nothing comes once it is off"
   page,
 }) => {
   await openFolder(page, [street]);
-  await enterLibrary(page, "Finish a shoot");
-  await page.getByRole("switch", { name: "Export at the end" }).click();
-  await openPanel(page, "Project");
+  await page.evaluate(() => {
+    Object.assign(window, {
+      showSaveFilePicker: async () => {
+        const root = await navigator.storage.getDirectory();
+        const folder = await root.getDirectoryHandle("shoot");
+        return folder.getFileHandle("exported.jpg", { create: true });
+      },
+    });
+  });
+  await enterLibrary(page, "Project");
   await watchSwitch(page).click();
-  await openPanel(page, "Finish a shoot");
-  await button(page, "Finish 1 photo").click();
-  await expect(page.getByRole("status", { name: "Shoot result" })).toHaveText(
-    "Finished 1 of 1 photo",
+  await enter(page, "Export");
+  await button(page, "This device").click();
+  await expect(page.getByRole("status", { name: "Export result" })).toHaveText(
+    "Saved 1 photo.",
     { timeout: 120_000 },
   );
-  await openPanel(page, "Project");
+  await enterLibrary(page, "Project");
   await saveIn(page, "shoot", named("a.jpg"));
   await expect(news(page)).toHaveText("1 new photo came in");
   await watchSwitch(page).click();
