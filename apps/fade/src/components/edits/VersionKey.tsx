@@ -1,5 +1,8 @@
+import type { ReactNode } from "react";
 import type { Version } from "../../lib/edits/edits";
 import { Button } from "@astryxdesign/core/Button";
+import { Text } from "@astryxdesign/core/Text";
+import { typographyVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useAtomSet } from "@effect/atom-react";
 import {
   StudioEditableMark,
@@ -9,6 +12,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRef } from "react";
 import { useWords } from "../../i18n/messages";
+import { useMoment } from "../../i18n/moments";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { shortcuts } from "../../lib/shortcuts/shortcuts";
 import { VersionPreview } from "./VersionPreview";
@@ -19,7 +23,10 @@ const styles = stylex.create({
     justifyContent: "flex-start",
     minWidth: 0,
     paddingBlock: 0,
+    fontFamily: typographyVars["--font-family-body"],
+    letterSpacing: "normal",
     textAlign: "start",
+    textTransform: "none",
     whiteSpace: "normal",
   },
 });
@@ -37,10 +44,16 @@ interface VersionKeyProps {
   readonly nameState: NameState;
   readonly onShow: () => void;
   readonly onNameState: (state: NameState) => void;
+  /** Its buttons, which lie over its lower end. */
+  readonly children: ReactNode;
 }
 
 /** Shows a version. A double click on its name is to change that. */
-export function VersionKey({ nameState, ...version }: VersionKeyProps) {
+export function VersionKey({
+  nameState,
+  children,
+  ...version
+}: VersionKeyProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { onNameState } = version;
   const rename = () => onNameState("renamed");
@@ -50,6 +63,7 @@ export function VersionKey({ nameState, ...version }: VersionKeyProps) {
     // The field lies over the name, so that nothing around it moves.
     <div ref={ref} className="relative flex">
       <ShowKey {...version} nameState={nameState} onRename={rename} />
+      {children}
       {nameState === "renamed" && <TitleField {...version} />}
     </div>
   );
@@ -58,30 +72,35 @@ export function VersionKey({ nameState, ...version }: VersionKeyProps) {
 function ShowKey({
   version,
   label,
-  isShown,
   isPinned,
   nameState,
   onShow,
   onRename,
-}: VersionKeyProps & { readonly onRename: () => void }) {
+}: Omit<VersionKeyProps, "children"> & { readonly onRename: () => void }) {
+  const moment = useMoment();
   return (
     <Button
       width="100%"
       xstyle={styles.name}
       label={label}
       size="sm"
-      variant={isShown ? "secondary" : "ghost"}
+      variant="ghost"
       onClick={onShow}
     >
       <span className="flex min-w-0 items-center gap-2">
         <VersionPreview version={version} isPinned={isPinned} />
-        <span
-          className={`line-clamp-2 min-w-0 touch-manipulation pe-1 [overflow-wrap:anywhere] ${
-            nameState === "renamed" ? "invisible" : ""
-          }`}
-          onDoubleClick={onRename}
-        >
-          <StudioEditableMark>{label}</StudioEditableMark>
+        <span className="flex min-w-0 flex-col">
+          <span
+            className={`line-clamp-2 min-w-0 touch-manipulation pe-1 [overflow-wrap:anywhere] ${
+              nameState === "renamed" ? "invisible" : ""
+            }`}
+            onDoubleClick={onRename}
+          >
+            <StudioEditableMark>{label}</StudioEditableMark>
+          </span>
+          <Text type="supporting" hasTabularNumbers>
+            {moment(version.createdAt)}
+          </Text>
         </span>
       </span>
     </Button>
@@ -94,11 +113,11 @@ function TitleField({
   name,
   label,
   onNameState,
-}: Omit<VersionKeyProps, "nameState">) {
+}: Omit<VersionKeyProps, "children" | "nameState">) {
   const t = useWords();
   const dispatch = useAtomSet(editActionAtom);
   return (
-    <div className="absolute inset-y-0 start-16 end-1 flex items-center text-sm">
+    <div className="absolute top-0 start-16 end-1 flex text-sm">
       <StudioInlineField
         label={t("version.title", { version: label })}
         value={name}

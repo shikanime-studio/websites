@@ -104,7 +104,11 @@ describe("useEditWords", () => {
           expect(all.length > 0).toBe(version.parent !== null);
           // Each name was made of them, unless it only counted them.
           if (listed.length > 0) expect(all).toEqual(listed);
-          else for (const change of all) expect(name).toContain(change);
+          else {
+            for (const { text, value = "" } of all) {
+              expect(name).toContain(`${text} ${value}`.trim());
+            }
+          }
         }
       }),
     );
@@ -124,8 +128,8 @@ describe("useEditWords", () => {
         const version = shownVersion(edits);
         expect(en!.version(edits, version)).toBe("Add Radial 1");
         expect(en!.changes(edits, version)).toEqual([
-          "Add Radial 1",
-          `Radial 1: Exposure ${value.toFixed(2)}`,
+          { text: "Add Radial 1" },
+          { step: "Radial 1", text: "Exposure", value: value.toFixed(2) },
         ]);
       }),
     );

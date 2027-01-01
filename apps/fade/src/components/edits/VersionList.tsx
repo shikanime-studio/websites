@@ -90,7 +90,7 @@ function UndoRun({ run }: { run: AssistantRun }) {
 function Pinned({ versions, edits }: Omit<RowsProps, "name">) {
   const t = useWords();
   return (
-    <div className="border-s-accent-bg bg-muted border-s-4 p-1">
+    <div className="bg-muted p-1">
       <div className="flex items-center gap-1.5 px-1.5 pb-1">
         <Pin aria-hidden className="h-4 w-4 shrink-0 fill-current" />
         <Title text={t("version.pinned")} />
@@ -121,7 +121,7 @@ function Rows({ name, versions, edits }: RowsProps) {
   return (
     <ol
       aria-label={name}
-      className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-x-0.5 gap-y-2 p-0"
+      className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-0.5 p-0"
     >
       {versions.map((version) => (
         <VersionRow

@@ -161,9 +161,9 @@ test("a version is called what someone types over its name, and lists what chang
   await expect(
     newest.getByRole("button", { name: first, exact: true }),
   ).toBeFocused();
-  await expect(changes).toHaveText(["Exposure 0.20"]);
+  await expect(changes).toHaveText([/^Exposure\s*0\.20$/]);
   await page.reload();
-  await expect(changes).toHaveText(["Exposure 0.20"]);
+  await expect(changes).toHaveText([/^Exposure\s*0\.20$/]);
 
   // The key for it names the version, and not the step.
   await newest.getByRole("button", { name: first, exact: true }).focus();

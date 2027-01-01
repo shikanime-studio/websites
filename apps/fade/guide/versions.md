@@ -18,6 +18,10 @@ have.
 its name at the edge. On a phone, the clock at the top shows the versions from
 the foot of the screen.
 
+Each version has its time, and its day if that isn't today. Its pin, note and fork
+are on the version that you chose, and on the one your mouse is on. On a phone,
+hold a finger on any version to have them in a menu.
+
 Choose a version. The small picture on each is the photo as it was in
 that version. Rest your mouse on it to see that version on the large photo. The
 one you choose is highlighted and shown, and nothing is added.

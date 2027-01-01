@@ -1,12 +1,10 @@
+import type { ReactNode } from "react";
+import type { SaidChange } from "../../i18n/edit-words";
 import type { Version } from "../../lib/edits/edits";
 import type { VersionExport } from "../../lib/edits/exports";
 import type { NameState } from "./VersionKey";
-import { Text } from "@astryxdesign/core/Text";
-import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useAtomSet } from "@effect/atom-react";
 import { StudioContextMenu, StudioIconButton } from "@shikanime-studio/design";
-import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
-import * as stylex from "@stylexjs/stylex";
 import { Eye, Pencil } from "lucide-react";
 import { useState } from "react";
 import { useVersionActions } from "../../hooks/edits/useVersionActions";
@@ -19,10 +17,6 @@ import { VersionChanges } from "./VersionChanges";
 import { VersionKey } from "./VersionKey";
 import { VersionNote } from "./VersionNote";
 
-const styles = stylex.create({
-  time: { paddingInline: spacingVars["--spacing-3"] },
-});
-
 interface VersionRowProps {
   readonly version: Version;
   /** What it is called, to the reader. */
@@ -30,7 +24,7 @@ interface VersionRowProps {
   /** The same, with who made it. */
   readonly label: string;
   /** What changed in it, where its name does not say it. */
-  readonly changes: readonly string[];
+  readonly changes: readonly SaidChange[];
   readonly note: string;
   readonly exported: VersionExport | null;
   readonly isShown: boolean;
@@ -69,22 +63,41 @@ export function VersionRow({
         label={t("version.more", { version: label })}
         items={menuOf([...more, ...actions])}
       >
-        <div className="flex flex-col">
+        <Frame isShown={isShown}>
           <VersionKey
             {...{ version, name, label, isShown, isPinned, nameState }}
             onShow={show}
             onNameState={setNameState}
-          />
+          >
+            <ActionKeys {...{ actions, isPinned, isShown }} />
+          </VersionKey>
           <VersionChanges label={label} changes={changes} />
-          <Foot {...{ version, actions, isPinned }} />
           {exported && <ExportMark {...exported} />}
           <VersionNote
             {...{ id, label, note, noteState }}
             onEdit={() => setNoteState("open")}
           />
-        </div>
+        </Frame>
       </StudioContextMenu>
     </li>
+  );
+}
+
+/** Around all of a version, in the color of what is chosen if it shows. */
+function Frame({
+  isShown,
+  children,
+}: Pick<VersionRowProps, "isShown"> & { readonly children: ReactNode }) {
+  return (
+    <div
+      className={`group flex flex-col border py-1 ${
+        isShown
+          ? "border-accent-bg bg-card"
+          : "hover:bg-muted border-transparent"
+      }`}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -104,39 +117,23 @@ function useMore({
   ];
 }
 
-/** When it was made, and its buttons. */
-function Foot({
-  version,
-  ...keys
-}: Pick<VersionRowProps, "version"> & ActionKeysProps) {
-  return (
-    <div className="flex flex-wrap items-center justify-between">
-      <MadeAt version={version} />
-      <ActionKeys {...keys} />
-    </div>
-  );
-}
-
-function MadeAt({ version }: Pick<VersionRowProps, "version">) {
-  const time = new Intl.DateTimeFormat(formattingTag[useLanguage()], {
-    dateStyle: "short",
-    timeStyle: "short",
-  });
-  return (
-    <Text type="label" color="secondary" xstyle={styles.time}>
-      {time.format(version.createdAt)}
-    </Text>
-  );
-}
-
 interface ActionKeysProps {
   readonly actions: ReturnType<typeof useVersionActions>;
   readonly isPinned: boolean;
+  readonly isShown: boolean;
 }
 
-function ActionKeys({ actions, isPinned }: ActionKeysProps) {
+/** On the version that shows, and on the one a mouse or a key is at. */
+function ActionKeys({ actions, isPinned, isShown }: ActionKeysProps) {
   return (
-    <div className="flex shrink-0">
+    <div
+      className={`absolute end-1 bottom-0 flex ${
+        isShown
+          ? ""
+          : // A finger would press what it can't see. It has the menu.
+            "opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:invisible"
+      }`}
+    >
       {actions.map(({ id, label, icon: Icon, run }) => (
         <StudioIconButton
           key={id}

@@ -121,12 +121,17 @@ const alone = (
   t: Say,
 ) => t(`change.${change.kind}`);
 
+function settingName(t: Say, module: string, param: string): string {
+  const plugin = findPlugin(module);
+  return plugin ? moduleWords(t).param(plugin, param) : param;
+}
+
 const changeName = nameWith<[t: Say, amount: Amount]>({
-  param: ({ module, param, value }, t, amount) => {
-    const plugin = findPlugin(module);
-    const setting = plugin ? moduleWords(t).param(plugin, param) : param;
-    return t("change.param", { setting, value: amount(value) });
-  },
+  param: ({ module, param, value }, t, amount) =>
+    t("change.param", {
+      setting: settingName(t, module, param),
+      value: amount(value),
+    }),
   module: ({ module }, t) => {
     const plugin = findPlugin(module);
     return plugin ? moduleWords(t).label(plugin) : module;
@@ -157,6 +162,14 @@ const NamedOnPurpose: ReadonlyMap<string, MessageKey> = new Map([
   [MatchLabel, "match"],
 ]);
 
+/** One thing that changed, and the number that it was set to, if any. */
+export interface SaidChange {
+  /** The step that it is in, unless it is for the whole photo. */
+  readonly step?: string;
+  readonly text: string;
+  readonly value?: string;
+}
+
 type Named = Pick<PhotoEdits, "versions" | "titles">;
 
 /** The steps as they were before a version, unless it is the first. */
@@ -171,6 +184,23 @@ function changeInStep(t: Say, amount: Amount, change: Change): string {
   return "in" in change && change.in !== undefined
     ? t("change.at", { step: stepName(t, change.in), change: name })
     : name;
+}
+
+/** The same, with its step and its number apart, to stand in columns. */
+function saidChange(t: Say, amount: Amount, change: Change): SaidChange {
+  const place =
+    "in" in change && change.in !== undefined
+      ? { step: stepName(t, change.in) }
+      : {};
+  if (change.kind !== "param") {
+    return { ...place, text: changeName(change, t, amount) };
+  }
+  const { module, param, value } = change;
+  return {
+    ...place,
+    text: settingName(t, module, param),
+    value: amount(value),
+  };
 }
 
 /** What Fade calls a version, which follows from what changed in it. */
@@ -229,14 +259,14 @@ function changesIn(
   amount: Amount,
   edits: Named,
   version: Version,
-): readonly string[] {
+): readonly SaidChange[] {
   const before = stackBefore(edits, version);
   if (!before || saysAll(edits, version, before)) return [];
   const changes = everyChange(before, version.stack);
   if (changes.length === 0) {
-    return isMoved(before, version.stack) ? [t("change.moved")] : [];
+    return isMoved(before, version.stack) ? [{ text: t("change.moved") }] : [];
   }
-  return [...new Set(changes.map((change) => changeInStep(t, amount, change)))];
+  return changes.map((change) => saidChange(t, amount, change));
 }
 
 /** How steps, forks and versions are called, to the reader. */
