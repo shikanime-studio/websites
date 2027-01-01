@@ -12,6 +12,7 @@ import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
 import { buildArw } from "@shikanime-studio/images/testings/arw";
+import { assistantAddress } from "@shikanime-studio/sdk/assistants";
 import { answer, ask, bar } from "../testings/ask";
 import { giveModel, takeModel } from "../testings/browser-model";
 import { button, listedPhoto } from "../testings/controls";
@@ -70,6 +71,18 @@ test("the invitation to install the app", async ({ page }) => {
   await offerInstall(page);
   await expect(invitation(page)).toBeVisible();
   await shoot(News, page, "to-install");
+});
+
+test("the address of an app for an assistant", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await page.goto("/settings?section=assistant");
+  await page.waitForLoadState("networkidle");
+  await expect(button(page, "Copy address")).toBeVisible();
+  // This runs on a development server. People get the address of the real app.
+  await page.getByText(/^http:.*\/mcp$/).evaluate((address, real) => {
+    address.textContent = real;
+  }, assistantAddress("https://fade.shikanime.studio"));
+  await shoot(News, page, "assistant");
 });
 
 test("the theme and the language, behind the settings", async ({ page }) => {
@@ -226,6 +239,23 @@ test("Gradual edits, for the chosen photos", async ({ page }) => {
   const row = page.getByRole("dialog", { name: "Gradual edits" });
   await expect(row.locator("canvas")).toHaveCount(3, { timeout: 40000 });
   await shoot(FadeNews, page, "gradual-edits");
+});
+
+test("edits on the small pictures", async ({ page }) => {
+  const names = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"] as const;
+  await page.setViewportSize(Wide);
+  await openFolder(page, names.map(fixture));
+  await enter(page, "Library");
+  await tick(page, names[1]);
+  await tick(page, names[2]);
+  await enter(page, "Color");
+  await press(page, "Saturation", "Home");
+  await enter(page, "Library");
+  for (const name of [names[1], names[2]]) {
+    await expect(listedPhoto(page, name).locator("canvas")).toBeVisible();
+  }
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "small-pictures");
 });
 
 /** Duotone, as a model could change it when asked to spare the light. */

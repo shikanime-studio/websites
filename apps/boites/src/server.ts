@@ -1,8 +1,11 @@
 import { RpcPath } from "@shikanime-studio/boites-sdk/boxes";
 import { limitApi } from "@shikanime-studio/foundation/limits/api-limit";
 import { bySession, byToken } from "@shikanime-studio/foundation/limits/askers";
+import { loggedAnswer } from "@shikanime-studio/foundation/logged-answer";
+import { assistantAddress } from "@shikanime-studio/sdk/assistants";
 import start from "@tanstack/react-start/server-entry";
 import { Effect, ErrorReporter } from "effect";
+import { answerAssistant } from "./lib/assistant/assistant-room";
 import { callerOf } from "./lib/callers";
 import { clean } from "./lib/clean";
 import { ACCOUNTS_SITE, PAGES, SITE } from "./lib/config";
@@ -15,12 +18,15 @@ import { workerStore } from "./lib/worker-store";
 import { paces } from "./platform";
 import { handleRpc } from "./rpc/server";
 
+export { AssistantRoom } from "./lib/assistant/assistant-room";
+
 const limit = {
   site: SITE,
   askers: [
     bySession({ site: SITE, secret: authSecret }),
     byPass(authSecret),
     byToken({ accountsSite: ACCOUNTS_SITE, site: SITE }),
+    byToken({ accountsSite: ACCOUNTS_SITE, site: assistantAddress(SITE) }),
   ],
   people: paces.people,
   addresses: paces.addresses,
@@ -39,6 +45,11 @@ const daily = Effect.gen(function* () {
   yield* Effect.logInfo("Paid for room:", paid);
 });
 
+/** A socket is no page: TanStack Start would lose it on the way back. */
+const answer = async (request: Request): Promise<Response> =>
+  (await loggedAnswer(request, telemetry, () => answerAssistant(request))) ??
+  start.fetch(request);
+
 /** Where every request to this app comes in. */
 export default {
   fetch: (request) =>
@@ -51,7 +62,7 @@ export default {
             pages: PAGES,
             telemetry,
           })
-        : start.fetch(request),
+        : answer(request),
     ),
   scheduled: (_controller, _env, context) => {
     context.waitUntil(

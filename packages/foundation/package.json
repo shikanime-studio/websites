@@ -21,6 +21,8 @@
     "./assistant/local-key": "./src/assistant/local-key.ts",
     "./assistant/link": "./src/components/assistant/AssistantLink.tsx",
     "./assistant/reading": "./src/assistant/reading.ts",
+    "./assistant/room": "./src/assistant/room-host.ts",
+    "./assistant/server": "./src/assistant/server.ts",
     "./assistant/settings": "./src/components/assistant/AssistantSettings.tsx",
     "./attention": "./src/attention/use-attention.ts",
     "./attention/connection": "./src/attention/use-connection.ts",

@@ -39,7 +39,7 @@ const rest = () => new Promise<void>((done) => setTimeout(done));
 describe("inTurn", () => {
   it("loads only what a list has near the screen, wherever it goes", async () => {
     await fc.assert(
-      fc.property(fc.array(view, { maxLength: 4 }), async (views) => {
+      fc.asyncProperty(fc.array(view, { maxLength: 4 }), async (views) => {
         const registry = AtomRegistry.make();
         const files = filesOf(60);
         const loaded = new Set<string>();
@@ -62,6 +62,47 @@ describe("inTurn", () => {
         registry.set(nearbyAtom, { list: "row", nearby: null });
         await rest();
         expect(loaded).toEqual(near);
+      }),
+    );
+  });
+
+  it("reads files while others wait to be drawn, one at a time", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.integer({ min: 2, max: 20 }), async (count) => {
+        const registry = AtomRegistry.make();
+        const files = filesOf(count);
+        const nearby = { files, first: 0, last: count - 1, beside: 0 };
+        registry.set(nearbyAtom, { list: "grid", nearby });
+        const [begun, read] = [new Set<string>(), new Set<string>()];
+        const drawing = files.map((item) =>
+          inTurn(
+            item,
+            registry,
+            "draw",
+          )(
+            Effect.andThen(
+              Effect.sync(() => begun.add(item.id)),
+              Effect.never,
+            ),
+          ),
+        );
+        const stopDrawing = Effect.runCallback(
+          Effect.all(drawing, { concurrency: "unbounded", discard: true }),
+        );
+        const stopReading = Effect.runCallback(
+          Effect.forEach(
+            files,
+            (item) =>
+              inTurn(item, registry)(Effect.sync(() => read.add(item.id))),
+            { concurrency: "unbounded", discard: true },
+          ),
+        );
+        await rest();
+        expect([...begun]).toEqual(["0"]);
+        expect(read.size).toBe(count);
+        stopReading();
+        stopDrawing();
+        await rest();
       }),
     );
   });

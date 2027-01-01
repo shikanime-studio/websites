@@ -15,6 +15,8 @@ import { NewsSettings } from "../news/NewsSettings";
 export interface AssistantOfApp {
   /** What one gets to know, and can't do, before anybody connects it. */
   readonly why: string;
+  /** Where the app is, which is where assistants find it. */
+  readonly site: string;
   readonly nameOfTool: NameOfTool;
   /** Whether there is nothing that an assistant could change. */
   readonly isLookOnly?: boolean;
@@ -22,14 +24,18 @@ export interface AssistantOfApp {
 
 const assistantEntry = (
   title: string,
-  { isLookOnly = false, nameOfTool, why }: AssistantOfApp,
+  { isLookOnly = false, nameOfTool, site, why }: AssistantOfApp,
 ): StudioSettingsEntry => ({
   id: AssistantSection,
   title,
   icon: <AssistantIcon />,
   lede: why,
   content: (
-    <AssistantSettings isLookOnly={isLookOnly} nameOfTool={nameOfTool} />
+    <AssistantSettings
+      isLookOnly={isLookOnly}
+      nameOfTool={nameOfTool}
+      site={site}
+    />
   ),
 });
 

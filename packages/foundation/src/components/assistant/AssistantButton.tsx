@@ -3,10 +3,10 @@ import { useAtomValue } from "@effect/atom-react";
 import { AssistantIcon, StudioIconButton } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { sectionAddress } from "@shikanime-studio/design/settings";
-import { assistantStateAtom } from "../../assistant/assistant-atoms";
+import { isAssistantHereAtom } from "../../assistant/assistant-atoms";
 import { AssistantSection } from "../../assistant/section";
 
-/** Says that an assistant can use the app, for as long as it can. */
+/** Says that an assistant uses the app, for as long as it is connected. */
 export function AssistantButton({
   settings,
 }: {
@@ -14,9 +14,9 @@ export function AssistantButton({
   settings: string;
 }) {
   const words = useStudioWords();
-  const { connected } = useAtomValue(assistantStateAtom);
+  const isHere = useAtomValue(isAssistantHereAtom);
   const isSmall = useMediaQuery("(max-width: 639px)");
-  if (connected.size === 0) return null;
+  if (!isHere) return null;
   const [pathname = "", search = ""] = settings.split("?");
   return (
     <StudioIconButton

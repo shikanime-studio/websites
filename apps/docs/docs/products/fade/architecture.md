@@ -450,6 +450,9 @@ there.
   nearest that waits is next, so photos that were scrolled past are skipped.
 - Three photos are decoded at once. While it is decoded, one of 45 megapixels
   takes 180 MB, and all of a folder at once would crash the tab.
+- A photo with edits is then drawn with them, over its thumbnail, and again each
+  time they are saved. That waits in a line of its own, one photo at a time, as
+  each is on the graphics card for it.
 - Thumbnails stay for five minutes after they leave the screen.
 - The photo in the middle waits for none of them.
 - A file is told by the ending of its name. Only one without a known ending is
@@ -559,6 +562,30 @@ one that Fade draws.
 
 The sealed worker is in
 [`packages/effects`](https://github.com/shikanime-studio/websites/tree/main/packages/effects).
+
+## Modules with a panel
+
+An effect only draws. A module in JavaScript can have a panel, and ask for more.
+[`packages/modules`](../../../../../packages/modules/README.md) runs it in a
+worker in the sealed frame, and `src/lib/live` is what Fade adds to that.
+
+- **Capabilities.** A module names those that it needs: `look`, `know`, `edit`,
+  or one address. It gets each only once the person said yes, in its own panel
+  and with the buttons of Fade. Those take no answer for the first moment, as the
+  question may come up under a finger. An "always" is kept by the id of the
+  module, until its code changes.
+- **Its panel is data.** The module says which texts, buttons and sliders there
+  are, and `LiveBlock` draws them. So it can't look like a question of Fade.
+- **Before it is added** it starts once in `live-trial.ts`, which gives it
+  nothing of the person. What goes wrong there goes back to who wrote it: the
+  person for a file, or the model that called `make_module`.
+- **From the assistant.** It is an offer like an effect. One that wants an
+  address is refused, so that it never gets at more than the assistant does.
+- **One photo.** All capabilities are about the photo on screen. An edit is one
+  more version, to undo.
+
+It runs from when its panel is first on screen until Fade is closed, or it is
+switched off. One that no longer answers is stopped, and can be started again.
 
 ## Finding people
 
@@ -951,10 +978,31 @@ values, as one version.
 
 ## Assistants
 
-An assistant reaches Fade through a program on the same computer, which is the
-same for every app:
+An assistant reaches Fade in one of two ways, which are the same for every app:
+at the address `/mcp` of Fade, or through a program on the same computer. Both
+are
 [`packages/mcp`](https://github.com/shikanime-studio/websites/tree/main/packages/mcp).
 A page can't be called from outside, so the page is the one that connects.
+
+```mermaid
+sequenceDiagram
+  participant A as Assistant
+  participant S as Fade's server
+  participant R as Room of the person
+  participant F as Fade's tab
+  F->>R: connect, signed in
+  A->>S: fade_view_photo, with a token of Accounts
+  S->>S: check who it is for
+  S->>R: the same, without the token
+  R->>F: view_photo
+  F->>R: a preview, drawn by the worker
+  R->>A: the preview, as a picture
+```
+
+The room is a Durable Object. It sleeps while nobody asks, and keeps nothing of
+what is asked or answered. Whole files never go this way.
+
+Through the program, there is no server:
 
 ```mermaid
 sequenceDiagram
@@ -985,8 +1033,8 @@ off.
 
 Each rendering module has a tool too, such as `adjust_light`. `module-tools.ts`
 makes it from the sliders that the module declares, so nobody has to write one.
-The page tells the program which there are, again after each switch, and the
-program offers those and no others. It runs the same commands as `edit_photo`,
+The page tells the program and the room which there are, again after each switch,
+and they offer those and no others. It runs the same commands as `edit_photo`,
 and the page checks the range of each slider before anything changes.
 
 ## Asking for an edit
@@ -1077,12 +1125,13 @@ flowchart LR
   and tools that there are. Those of the person are in `localStorage`. The model
   knows their names and when to use them, and reads one with `use_skill`. The
   model of the browser has no room for them.
-- **What it makes.** With `make_effect` and `make_skill` a model at a provider
-  makes what Fade lacks. An effect is compiled in the seal and drawn once, as one
-  that a person writes, and its mistakes go back to the model. What works is only
-  an offer (`offers.ts`) with a picture in the chat. No tool can keep it: that is
-  `keepOfferAtom`, which only the button calls. It then adds the effect, marked
-  with `madeBy`, and edits the photo with it as one more version.
+- **What it makes.** With `make_effect`, `make_module` and `make_skill` a model
+  at a provider makes what Fade lacks. An effect is compiled in the seal and
+  drawn once, as one that a person writes, and its mistakes go back to the
+  model. What works is only an offer (`offers.ts`) with a picture in the chat.
+  No tool can keep it: that is `keepOfferAtom`, which only the button calls. It
+  then adds the effect, marked with `madeBy`, and edits the photo with it as one
+  more version.
 
 Both sides talk over ACP, in the page or to the worker. The harness can then move
 to a server without a change in Fade.
@@ -1195,7 +1244,8 @@ other app reaches projects.
 - **A synced file says its format.** Fade leaves alone what a newer Fade wrote.
 - **Photos stay on the computer** unless a project is synced or shared, so there
   is little to upload, pay for or leak. The other exception is an assistant that
-  the user connects: it gets previews, and its maker sees them.
+  the user connects: it gets previews, which may pass the server of Fade, and its
+  maker sees them.
 - **Fade does not know where a photo is.** It reads a `Place` through the `Vfs`
   service of `packages/vfs`: a folder that the user picked, the browser's own
   storage, a folder of the drive, or a project made of those. Another place is

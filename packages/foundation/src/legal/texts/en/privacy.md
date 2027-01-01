@@ -147,6 +147,11 @@ send it to OpenAI or Anthropic, on your own account and under their terms, and
 never to us. The sign-in to them stays with their program on your computer. Fade
 doesn't see it.
 
+A module with a panel that you add to Fade is kept in your browser, with what it
+remembers and what you allowed it. It sees or changes your photos, and sends
+something to an address, only once you allow that, and you can take it back on
+its page.
+
 For photos in a folder on your computer, Fade also saves the finished photo and
 your edits in a file beside each photo, if you let it change the folder. Whoever
 you give that file to can read them, with your notes on versions.
@@ -196,13 +201,21 @@ apart from the reports below.
 
 ### Assistants
 
-You can connect an assistant such as Claude to an app, on your own computer. It
-then asks the tab that is open, and nothing of it passes through us. What it
-reads goes to the company that runs it, under that company's terms: photos in
-Fade as described above, your sorties and the names of who takes part, the
-links that you sent with Transfert, your notifications, and which apps use your
-account. It gets no passwords and no email addresses. Nothing is connected until
-you enter its code in the settings of an app, and you can stop it there.
+You can connect an assistant such as Claude to an app. It then asks the tab that
+is open, and what it reads goes to the company that runs it, under that company's
+terms: photos in Fade as described above, your sorties and the names of who takes
+part, the names and sizes of your files and folders in Boites, the links that you
+sent with Transfert, your notifications, and which apps use your account. It gets
+no passwords and no email addresses.
+
+There are two ways to connect one. With the address of an app, you sign in and
+allow the assistant first. What it asks and what the tab answers then pass our
+server, which hands them on and keeps neither. We keep that you allowed it, until
+you take that back in Accounts, and the names of the tools that your tab has.
+With the program on your own computer, nothing passes through us.
+
+Nothing is connected until you copy the address or enter the program's code in
+the settings of an app, and you can stop it there.
 
 ### When something breaks
 

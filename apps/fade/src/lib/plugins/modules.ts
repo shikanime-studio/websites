@@ -9,11 +9,13 @@ import type { LucideIcon } from "lucide-react";
 import type { MessageKey } from "../../i18n/messages";
 import type { OwnAction } from "../actions/own-actions";
 import type { OwnEffect } from "../effects/own-effects";
+import type { LiveModule } from "../live/live-modules";
 import type { Preset } from "../presets/presets";
 import type { ModuleTag } from "./module-tags";
 import type { Tried } from "./tried";
 import { listedPlugins } from "@shikanime-studio/effects/listed";
 import { actionSwitch } from "../actions/own-actions";
+import { idOf as idOfLive, liveSwitch } from "../live/live-modules";
 import { builtinPresets, presetSwitch } from "../presets/presets";
 import { plugins } from "./plugins";
 import { toolLooks } from "./tool-looks";
@@ -72,6 +74,12 @@ export interface ActionModule extends Here {
   readonly listed: ListedAction | undefined;
 }
 
+/** One with a panel, which runs sealed off and asks for what it needs. */
+export interface LiveOne extends Here {
+  readonly _tag: "live";
+  readonly live: LiveModule;
+}
+
 /** One of the marketplace that is not here. */
 export interface NewModule extends Base {
   readonly _tag: "new";
@@ -84,6 +92,7 @@ export type Module =
   | PresetModule
   | EffectModule
   | ActionModule
+  | LiveOne
   | NewModule;
 
 const toolModules = plugins.map((plugin): ToolModule => ({
@@ -106,6 +115,7 @@ const isPreset = (listed: ListedPlugin): listed is ListedPreset =>
 interface Listing {
   readonly actions?: readonly OwnAction[];
   readonly effects?: readonly OwnEffect[];
+  readonly live?: readonly LiveModule[];
   readonly presets?: readonly Preset[];
   readonly parts?: readonly PartModule[];
   readonly market?: readonly ListedPlugin[];
@@ -174,6 +184,12 @@ const actionModule =
     };
   };
 
+/** Its address tells it from an effect of the same name. */
+const liveModule = (live: LiveModule): LiveOne => {
+  const id = liveSwitch(idOfLive(live));
+  return { _tag: "live", id, switchId: id, live, tags: ["added", "panel"] };
+};
+
 const newModule = (listed: ListedPlugin): NewModule => ({
   ...{ _tag: "new", id: listed.id, listed },
   tags: [
@@ -188,6 +204,7 @@ const newModule = (listed: ListedPlugin): NewModule => ({
 export function listModules({
   actions = [],
   effects = [],
+  live = [],
   presets = [],
   parts = [],
   market: listed = listedPlugins,
@@ -203,6 +220,7 @@ export function listModules({
     ...effects.map(effectModule(addresses, market)),
     ...presets.flatMap(presetModule(addresses, market)),
     ...actions.map(actionModule(addresses, market)),
+    ...live.map(liveModule),
   ];
   /** A preset of one's own has no page, so its link shows what others see. */
   const isLinked = (id: string): boolean =>
@@ -244,6 +262,7 @@ export function triedOf(module: Module): Tried | undefined {
       return { _tag: "own", id, effect, ...(shown && { shown }) };
     }
     case "action":
+    case "live":
     case "part":
       return undefined;
   }

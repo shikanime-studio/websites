@@ -97,15 +97,15 @@ The apps reach each other in the name of a person who allowed it. What an app
 does [in its own name](#in-an-apps-own-name) is apart from that. A permission is
 named after the app and what it lets others do.
 
-| Permission             | Lets an app                                                                   | Used by         |
-| ---------------------- | ----------------------------------------------------------------------------- | --------------- |
-| `transfert.send`       | send files, email their link, and revoke those                                | Fade, Sorties   |
-| `boites.files`         | keep files, and open those                                                    | Fade, Transfert |
-| `accounts.people.find` | find people who agreed to it by name, to invite them                          | Sorties         |
-| `sorties.about.read`   | see the sorties of a person that are about a thing of that app                | Reiya           |
-| `sorties.files.send`   | see which sorties a person is on, and send files to everyone on one           | Fade            |
-| `sorties.plan`         | plan a sortie that is theirs                                                  | Fade, Reiya     |
-| `links.sorties.show`   | show sorties on the page of links of a person, and see whether they are there | Sorties         |
+| Permission             | Lets an app                                          | Used by       |
+| ---------------------- | ---------------------------------------------------- | ------------- |
+| `transfert.send`       | send files, email their link, and revoke those       | Fade, Sorties |
+| `boites.files`         | keep files, and open those                           | Fade, Transfert |
+| `accounts.people.find` | find people who agreed to it by name, to invite them | Sorties       |
+| `sorties.about.read` | see the sorties of a person that are about a thing of that app | Reiya |
+| `sorties.files.send` | see which sorties a person is on, and send files to everyone on one | Fade |
+| `sorties.plan` | plan a sortie that is theirs | Fade, Reiya |
+| `links.sorties.show` | show sorties on the page of links of a person, and see whether they are there | Sorties |
 
 - It is asked apart from signing in, when someone first needs it.
 - The token names the one app it is for, and is refused by the others. It lasts
@@ -116,8 +116,28 @@ named after the app and what it lets others do.
 
 The names are in `packages/sdk/src/scopes.ts`, with what both sides need.
 
-Accounts itself does ask whether the permission still stands, so when an app looks
-for people, removing the access counts at once.
+Accounts itself does ask whether the permission still stands, so when an app
+looks for people, removing the access counts at once.
+
+### Assistants
+
+Assistants from elsewhere, such as Claude and ChatGPT, sign in here too, to use
+an app that someone has open. Each app has a permission for that, such as
+`fade.assistant`, and an address that the token is for, such as
+`https://fade.shikanime.studio/mcp`.
+
+- They have no secret and are not registered by hand. Each shows a page on the
+  site of its maker that says who it is, and where it may be sent back to. This
+  is a [Client ID Metadata
+  Document](https://modelcontextprotocol.io/specification/draft/basic/authorization).
+- Only those on the list in `packages/sdk/src/assistants.ts` are let in. No
+  other page is read, and no redirect is followed.
+- They can get signing in and the permissions of assistants, and never what an
+  app may do in another.
+- `/consent` names the assistant, and says where the answer goes. That matters
+  for one that runs on the device, as any program there can show the same page.
+- How the address works is in
+  [mcp](../../../../../packages/mcp/README.md#connect-to-an-app-by-its-address).
 
 ### In an app's own name
 
@@ -125,13 +145,13 @@ Sometimes nobody is there to ask for, such as when a guest opens a link. An app
 then asks with a token of its own, for a permission that the studio gave it when
 it [was registered](./guides/register-an-app.md#register-it-with-the-script).
 
-| Permission              | Lets an app                                | Used by    |
-| ----------------------- | ------------------------------------------ | ---------- |
-| `accounts.notify`       | tell people something                      | every app  |
-| `accounts.handles.read` | ask who has a handle                       | every app  |
-| `accounts.roles.read`   | ask what someone is                        | Fade       |
-| `accounts.credit.take`  | take from the [credit](#credit) of someone | Boites     |
-| `boites.own`            | open the boxes that it made, for anyone    | no app yet |
+| Permission              | Lets an app                             | Used by    |
+| ----------------------- | --------------------------------------- | ---------- |
+| `accounts.notify`       | tell people something                   | every app  |
+| `accounts.handles.read` | ask who has a handle                    | every app  |
+| `accounts.roles.read`   | ask what someone is | Fade |
+| `accounts.credit.take`  | take from the [credit](#credit) of someone | Boites |
+| `boites.own`            | open the boxes that it made, for anyone | no app yet |
 
 `ownToken` in `packages/sdk/src/own-token.ts` gets one with the client
 secret, and `appsOf` in `caller.ts` checks it. A token that a person gave an app
@@ -256,12 +276,13 @@ they turn it on, and goes to an address only once it is verified.
 it.
 
 [Cloudflare Email Service](https://developers.cloudflare.com/email-service/)
-sends them, through the binding `EMAIL`, from `news@shikanime.studio`. Its records
-are at `cf-bounce.shikanime.studio`, apart from those that receive the mail of the
-studio.
+sends them, through the binding `EMAIL`, from `news@shikanime.studio`. Its
+records are at `cf-bounce.shikanime.studio`, apart from those that receive the
+mail of the studio.
 
-- The studio is on the free plan, which only reaches addresses that are [confirmed
-  in Cloudflare](https://developers.cloudflare.com/email-service/configuration/destination-addresses/).
+- The studio is on the free plan, which only reaches addresses that are
+  [confirmed in
+  Cloudflare](https://developers.cloudflare.com/email-service/configuration/destination-addresses/).
   The paid plan of Workers reaches anyone, with no change in the code.
 - Turning it on sends a first email. If Cloudflare refuses the address, it stays
   off, and the page says why.
@@ -315,30 +336,32 @@ sequenceDiagram
   the key that the app gives it. What is told twice counts once.
 - **Refunds** are made in Stripe's dashboard, and Accounts takes them off. What
   is left can then be below zero, when it was used already.
-- **In any order:** Stripe can tell of a refund before its payment. It gets a 409
-  then, and says it again later.
-- **No real money:** a key that isn't one of the test mode is never sent, and what
-  Stripe says of real money is refused. Opening it takes a change in the code.
-- **What Stripe learns:** the id of the person here and the amount. Whatever else
-  it knows, they typed on its page.
+- **In any order:** Stripe can tell of a refund before its payment. It gets a
+  409 then, and says it again later.
+- **No real money:** a key that isn't one of the test mode is never sent, and
+  what Stripe says of real money is refused. Opening it takes a change in the
+  code.
+- **What Stripe learns:** the id of the person here and the amount. Whatever
+  else it knows, they typed on its page.
 - **Not handled yet:** a payment that someone disputes with their bank.
 
 The prices are in `packages/accounts-sdk/src/prices.ts`.
 
 ## The data
 
-| Tables                                       | Hold                                               |
-| -------------------------------------------- | -------------------------------------------------- |
-| `user`, `session`, `account`, `verification` | people, their role, how they sign in               |
-| `oauth_client`                               | the apps, with a hash of their secret              |
-| `oauth_consent`                              | who allowed what to which app                      |
-| `oauth_access_token`, `oauth_refresh_token`  | what apps were given                               |
-| `jwks`                                       | the keys that sign tokens                          |
-| `news`, `muted_app`                          | what the apps told, and who turned which off       |
-| `push_device`                                | the browsers that show news with no app open       |
+| Tables                                       | Hold                                           |
+| -------------------------------------------- | ---------------------------------------------- |
+| `user`, `session`, `account`, `verification` | people, their role, how they sign in           |
+| `oauth_client`                               | the apps, with a hash of their secret, and the assistants that were let in |
+| `oauth_resource`                             | the addresses that tokens are for              |
+| `oauth_consent`                              | who allowed what to which app                  |
+| `oauth_access_token`, `oauth_refresh_token`  | what apps were given                           |
+| `jwks`                                       | the keys that sign tokens                      |
+| `news`, `muted_app`                          | what the apps told, and who turned which off   |
+| `push_device`                                | the browsers that show news with no app open   |
 | `credit_entry`                               | what was paid, used and refunded, and what is left |
-| `sent_email`                                 | which emails went out, so that none goes twice     |
-| `rate_limits`                                | how often `/api/auth` was asked                    |
+| `sent_email`                                 | which emails went out, so that none goes twice |
+| `rate_limits`                                | how often `/api/auth` was asked                |
 
 ## Why it is like this
 

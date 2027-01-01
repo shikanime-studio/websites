@@ -5,6 +5,7 @@ import { getOrElse } from "effect/reactivity/AsyncResult";
 import { family, make, withEquality } from "effect/reactivity/Atom";
 import { ownActionsAtom } from "../actions/own-actions";
 import { ownEffectsAtom } from "../effects/own-effect-atoms";
+import { liveModulesAtom } from "../live/live-modules";
 import { linkedModuleAtom, sharedModulesAtom } from "../market/market-atoms";
 import { presetsAtom } from "../presets/presets";
 import { sameItems } from "../same-items";
@@ -15,6 +16,7 @@ const listing = (get: AtomContext, linked: ListedPlugin | undefined) =>
   listModules({
     actions: get(ownActionsAtom),
     effects: get(ownEffectsAtom),
+    live: get(liveModulesAtom),
     presets: get(presetsAtom),
     parts: ownParts,
     market: [...listedPlugins, ...get(sharedModulesAtom)],

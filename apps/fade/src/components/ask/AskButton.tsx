@@ -1,6 +1,6 @@
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { StudioIconButton } from "@shikanime-studio/design";
-import { assistantStateAtom } from "@shikanime-studio/foundation/assistant";
+import { isAssistantHereAtom } from "@shikanime-studio/foundation/assistant";
 import { WandSparkles } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { isAskOpenAtom } from "../../lib/ask/ask-atoms";
@@ -15,8 +15,8 @@ export function AskButton() {
   const t = useWords();
   const [isOpen, setIsOpen] = useAtom(isAskOpenAtom);
   const hasEdits = !useAtomValue(isLoadingEditsAtom);
-  const { connected } = useAtomValue(assistantStateAtom);
-  if (connected.size > 0) return null;
+  const isAssistantHere = useAtomValue(isAssistantHereAtom);
+  if (isAssistantHere) return null;
   return (
     <StudioIconButton
       {...{ [KeyAttribute]: "ask" }}

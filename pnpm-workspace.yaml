@@ -41,6 +41,7 @@ catalogs:
     "@astryxdesign/core": ^0.5.2
     "@astryxdesign/theme-neutral": ^0.5.2
     "@babel/parser": ^7.29.21
+    "@better-auth/cimd": 1.7.16
     "@better-auth/i18n": 1.7.16
     "@better-auth/oauth-provider": 1.7.16
     "@cloudflare/flagship": ^0.6.0
