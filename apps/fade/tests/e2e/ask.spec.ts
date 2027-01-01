@@ -82,6 +82,36 @@ for (const [device, viewport] of [
       await expect.poll(() => picture(page, camera.name)).toBe(before);
     });
 
+    test("what is off in Modules never answers, until it is on again", async ({
+      page,
+    }) => {
+      const { said, answers } = await makeEdit();
+      await giveModel(page, { state: "available", answers });
+      await page.goto("/modules?find=browser");
+      const module = page.getByRole("switch", {
+        name: "Model of this browser",
+      });
+      await module.click();
+      await expect(module).not.toBeChecked();
+
+      await openFolder(page, [camera]);
+      await openAsk(page);
+      await expect(field(page)).toHaveAttribute("contenteditable", "false");
+      await toSettings(page).click();
+      await page.getByRole("combobox", { name: "Model", exact: true }).click();
+      await expect(
+        page.getByRole("option", { name: "Model of this browser" }),
+      ).toContainText("Off in Modules");
+
+      await page.goto("/modules?find=browser");
+      await module.click();
+      await expect(module).toBeChecked();
+      await openFolder(page, [camera]);
+      await openAsk(page);
+      await ask(page, await generated("Words", words));
+      await expect(answer(page)).toContainText(said);
+    });
+
     test("without a model, the field is greyed and leads to the settings", async ({
       page,
     }) => {

@@ -225,25 +225,28 @@ describe("an ask", { timeout: 60_000 }, () => {
         fc.integer({ min: 0, max: 3 }),
         fc.integer({ min: 10, max: 400 }).map((cents) => cents / 100),
         async (at, value) => {
-          const { registry, edits, ask, canUndo } = await openPhoto();
+          let editByHand = () => {};
           const others = ["temperature", "tint", "vibrance", "hue"];
           browser(
             others.map((param) => ({
               ...{ tool: "adjust_color", module: "color", param, value: 0.1 },
             })),
             (round) => {
-              if (round !== at) return;
-              registry.set(editActionAtom, {
-                ...{ _tag: "adjust", layer: "global" },
-                ...{ module: "light", param: "exposure", value },
-              });
-              // At rest for long enough, it becomes a version.
-              registry.update(activeEditsAtom, (active) => ({
-                ...active!,
-                edits: commit(active!.edits, systemStamp),
-              }));
+              if (round === at) editByHand();
             },
           );
+          const { registry, edits, ask, canUndo } = await openPhoto();
+          editByHand = () => {
+            registry.set(editActionAtom, {
+              ...{ _tag: "adjust", layer: "global" },
+              ...{ module: "light", param: "exposure", value },
+            });
+            // At rest for long enough, it becomes a version.
+            registry.update(activeEditsAtom, (active) => ({
+              ...active!,
+              edits: commit(active!.edits, systemStamp),
+            }));
+          };
           const asked = await ask("Nicer");
           expect(asked).toMatchObject({ ending: "overtaken" });
           const { light, color = {} } = lookOfPhoto(edits().draft);
