@@ -1,6 +1,6 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { PhotoEdits } from "../edits/edits";
-import { Memory, Skill } from "@shikanime-studio/harness";
+import { Skill } from "@shikanime-studio/harness";
 import { crop, lens, makeup, skin, whiten } from "@shikanime-studio/images";
 import { moduleToolId } from "../assistant/module-tools";
 import { partIn } from "../edits/photo-parts";
@@ -36,8 +36,6 @@ export interface Reach {
   /** Whether it has the tools for all photos, or only sliders for one. */
   readonly tools: "all" | "sliders";
   readonly seesPictures: boolean;
-  /** What it noted in earlier chats. */
-  readonly notes: ReadonlyArray<Memory.Note>;
   /** What it can read up on. None for a model with little room. */
   readonly skills: ReadonlyArray<Skill.Skill>;
 }
@@ -45,7 +43,6 @@ export interface Reach {
 export const instructionsFor = ({
   tools,
   seesPictures,
-  notes,
   skills,
 }: Reach): string => {
   const words = [
@@ -53,9 +50,7 @@ export const instructionsFor = ({
     ...(tools === "all" ? Everywhere : []),
     ...(seesPictures ? Seeing : [Blind]),
   ].join(" ");
-  return [words, Skill.told(skills), Memory.told(notes)]
-    .filter((part) => part !== "")
-    .join("\n\n");
+  return [words, Skill.told(skills)].filter((part) => part !== "").join("\n\n");
 };
 
 /** Meant for a part of a face: on a whole photo they would do harm. */

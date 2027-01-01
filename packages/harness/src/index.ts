@@ -1,7 +1,5 @@
 /** The model that some browsers bring with them. */
 export * as BuiltInModel from "./built-in-model";
-/** What a model notes for later conversations. */
-export * as Memory from "./memory";
 /** What answers: a model, wherever it runs. */
 export * as Model from "./model";
 /** A model at a provider where the person signed in. */

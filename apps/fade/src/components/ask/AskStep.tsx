@@ -31,12 +31,10 @@ export function AskStep({ step, photo }: AskStepProps) {
   if (module) return <SliderStep module={module} photo={photo} step={step} />;
   if (step.tool === Skill.toolName) return <SkillStep step={step} />;
   const key = `assistant.tool.${step.tool}`;
-  const { label, note } = inputOf(step.input);
-  const noted =
-    step.tool === "remember" && note && t("ask.noted", { text: note });
+  const { label } = inputOf(step.input);
   return (
     <Text type="supporting">
-      {noted || (label ?? (isMessageKey(key) ? t(key) : step.tool))}
+      {label ?? (isMessageKey(key) ? t(key) : step.tool)}
     </Text>
   );
 }

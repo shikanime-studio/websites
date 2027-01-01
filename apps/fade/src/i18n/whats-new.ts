@@ -45,16 +45,16 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
-        title: "The assistant remembers, and has skills",
-        text: "Write “remember that I like warm skin”, and the assistant knows it in each new chat. With an account at OpenRouter or Hugging Face, it also has skills, such as the look of film or retouching a portrait. Write your own in the settings, under Assistant.",
+        title: "Skills for the assistant",
+        text: "With an account at OpenRouter or Hugging Face, the assistant now has skills, such as the look of film or retouching a portrait. It reads one when it fits what you ask. Write your own in the settings, under Assistant.",
       },
       fr: {
-        title: "L'assistant retient, et a des compétences",
-        text: "Écrivez « retiens que j'aime une peau aux tons chauds », et l'assistant le sait à chaque nouvelle discussion. Avec un compte chez OpenRouter ou Hugging Face, il a aussi des compétences, comme le rendu argentique ou la retouche d'un portrait. Écrivez les vôtres dans les paramètres, sous Assistant.",
+        title: "Des compétences pour l'assistant",
+        text: "Avec un compte chez OpenRouter ou Hugging Face, l'assistant a maintenant des compétences, comme le rendu argentique ou la retouche d'un portrait. Il en lit une quand elle correspond à votre demande. Écrivez les vôtres dans les paramètres, sous Assistant.",
       },
       ja: {
-        title: "アシスタントが覚え、スキルを使えるように",
-        text: "「暖かい肌の色が好きだと覚えておいて」と書くと、新しいチャットでも覚えています。OpenRouter または Hugging Face のアカウントがあれば、フィルム風やポートレートのレタッチなどのスキルも使えます。設定の「アシスタント」で自分のスキルも書けます。",
+        title: "アシスタントがスキルを使えるように",
+        text: "OpenRouter または Hugging Face のアカウントがあれば、アシスタントがフィルム風やポートレートのレタッチなどのスキルを使えます。頼んだことに合うスキルを読みます。設定の「アシスタント」で自分のスキルも書けます。",
       },
     },
     picture: {

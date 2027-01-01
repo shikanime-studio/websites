@@ -3,7 +3,6 @@ import type { AddedSkill, WrittenSkill } from "./skills";
 import { Effect } from "effect";
 import { fn, writable } from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../config";
-import { notesAtom } from "./notes";
 import {
   addedSkillsAtom,
   NotASkill,
@@ -13,16 +12,7 @@ import {
   withSkill,
 } from "./skills";
 
-/** What the settings change of the assistant's notes and skills. */
-
-export const forgetNoteAtom = writable(
-  () => null,
-  (ctx, id: string) =>
-    ctx.set(
-      notesAtom,
-      ctx.get(notesAtom).filter((note) => note.id !== id),
-    ),
-);
+/** What the settings change of the assistant's skills. */
 
 const add = Effect.fnUntraced(function* (
   skill: AddedSkill,

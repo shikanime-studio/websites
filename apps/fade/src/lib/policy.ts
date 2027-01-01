@@ -218,14 +218,6 @@ const askPolicy = Config.all({
    * look at it, edit it and look again, and each time can cost money.
    */
   mostRounds: Settings.size("VITE_ASK_ROUNDS", 12),
-  /** From how many tokens on a chat is summed up, as each one is paid again. */
-  sumsUpAt: Settings.size("VITE_ASK_SUMS_UP_AT", 60_000),
-  /** The same once so much of the room of a model is full. */
-  shareOfRoom: Settings.share("VITE_ASK_SHARE_OF_ROOM", 0.6),
-  /** What it can note. All of it is told in each new chat. */
-  mostNotes: Settings.size("VITE_ASK_NOTES", 30),
-  /** In signs. */
-  longestNote: Settings.size("VITE_ASK_NOTE_LONGEST", 200),
   /** Skills that people add themselves. */
   mostSkills: Settings.size("VITE_ASK_SKILLS", 20),
   /** In signs. */

@@ -44,7 +44,6 @@ some 65 kB: load it with `import()` once it is needed.
 | `OwnKey`       | a model at a provider where the person signed in          |
 | `PictureModel` | a model there that changes a picture                       |
 | `SignIn`       | signing in there, which gives a key with nothing to copy  |
-| `Memory`       | what a model notes for later conversations                |
 | `Skill`        | what a model can read up on when it needs it              |
 | `Conversation` | asks one thing after another, and tells what happens      |
 | `worker`       | runs the loop in a web worker                             |
@@ -69,16 +68,6 @@ with `{ text, pictures }`. `seesPictures` of a `BuiltInModel` and of a model in
 `OwnKey.models` says whether it can look at them. Leave them out for one that
 can't.
 
-## Notes for later
-
-```ts
-const tools = Memory.tools({ notes, add, remove }); // remember, forget
-const instructions = `You edit photos.\n${Memory.told(yield * notes)}`;
-```
-
-The app keeps the notes, where the person can see and delete them. The model is
-told them once, as a conversation begins.
-
 ## Skills
 
 A skill is a file `SKILL.md` of the open standard [Agent
@@ -94,15 +83,6 @@ const instructions = `You edit photos.\n${Skill.told(skills)}`;
 
 Only the head's `name` and `description` are read. Scripts and other files of a
 skill are not.
-
-## Long conversations
-
-A model at a provider is sent all that was said with every request, and each time
-is paid for. From `sumsUpAt` tokens on, or once `shareOfRoom` of the model's room
-is full, it sums up the conversation before the next ask, and goes on from that.
-It costs one more request. When that fails, the conversation goes on as it was.
-A model of the browser has little room, and is told only the last `remembers`
-asks.
 
 ## In a web worker
 
@@ -158,7 +138,7 @@ list. An `Access` is hidden when it is printed or logged, but not when it is
 encoded: encrypt it before it is kept, as `access-store.ts` of Fade does.
 
 These models are told all of a conversation, not the last asks: they check that
-what they said before is unchanged. So it is only summed up between two asks.
+what they said before is unchanged.
 
 ## Changing a picture
 

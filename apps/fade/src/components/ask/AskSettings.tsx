@@ -8,7 +8,6 @@ import { OwnKey } from "@shikanime-studio/harness";
 import { useLocation } from "@tanstack/react-router";
 import { useWords } from "../../i18n/messages";
 import { Account } from "./Account";
-import { AskNotes } from "./AskNotes";
 import { AskSkills } from "./AskSkills";
 import { ModelChoice } from "./ModelChoice";
 
@@ -29,7 +28,6 @@ export function AskSettings() {
           ))}
         </StudioSettingsRows>
       </div>
-      <AskNotes />
       <AskSkills />
       <StudioSettingsRows>
         <StudioSettingWay

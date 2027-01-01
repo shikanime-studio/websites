@@ -12,12 +12,7 @@ import { connect } from "./internal/acp/app-side";
 import { TextPart, Why } from "./internal/acp/messages";
 import { thinkInWorker } from "./internal/in-worker";
 import { ModelFailed } from "./model";
-import {
-  usualRemembered,
-  usualRounds,
-  usualShareOfRoom,
-  usualSumsUpAt,
-} from "./usual";
+import { usualRemembered, usualRounds } from "./usual";
 
 /** What happens while an ask is being done, in order. */
 export type Event =
@@ -74,13 +69,6 @@ export interface Options {
   readonly mostRounds?: number;
   /** How many asks a small model remembers, the one at hand included. */
   readonly remembers?: number;
-  /**
-   * From how many tokens on a model at a provider sums up what was said, before
-   * the next ask.
-   */
-  readonly sumsUpAt?: number;
-  /** The same by how much of its room is full, for one with less of it. */
-  readonly shareOfRoom?: number;
 }
 
 const isTextPart = Schema.is(TextPart);
@@ -132,32 +120,23 @@ const loadThink = Effect.tryPromise({
   catch: failed,
 });
 
-/** With what this package does for what the app leaves open. */
-const withUsual = ({
-  instructions,
-  mostRounds = usualRounds,
-  remembers = usualRemembered,
-  sumsUpAt = usualSumsUpAt,
-  shareOfRoom = usualShareOfRoom,
-}: Omit<Options, "model" | "spawn" | "tools">) => ({
-  ...{ instructions, mostRounds, remembers, sumsUpAt, shareOfRoom },
-});
-
 /**
  * A conversation, whose tools stay in the page. Both sides of it talk over ACP,
  * so that the harness can move to a server, or another one take its place.
  */
 export const make = Effect.fnUntraced(function* ({
+  mostRounds = usualRounds,
+  remembers = usualRemembered,
   model,
+  instructions,
   tools,
   spawn,
-  ...told
 }: Options): Effect.fn.Return<Conversation, ModelFailed, Scope.Scope> {
   const run = yield* FiberSet.makeRuntimePromise();
   const toHarness = new TransformStream<AnyMessage, AnyMessage>();
   const toApp = new TransformStream<AnyMessage, AnyMessage>();
   let onUpdate: (update: SessionUpdate) => void = () => undefined;
-  const options = withUsual(told);
+  const options = { instructions, mostRounds, remembers };
   const harness = { readable: toHarness.readable, writable: toApp.writable };
   if (spawn && "key" in model) {
     yield* thinkInWorker(spawn, model, options, harness);

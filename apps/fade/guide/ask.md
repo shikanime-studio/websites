@@ -98,9 +98,7 @@ cost the least. Choose a larger one if it misunderstands you.
 
 Go on with "a bit less" or "but keep the colors": the assistant remembers the
 chat, also when you open another photo. Press **New chat** to begin without what
-was said. Your edits stay. When a chat gets long, a model at a provider sums it
-up for itself, so that you don't pay for all of it each time. The chat is not
-kept when you close Fade.
+was said. Your edits stay. The chat is not kept when you close Fade.
 
 Press the square to stop it. If you move a slider yourself while it works on that
 photo, it stops too, and your change stays.
@@ -118,16 +116,6 @@ name.
 
 The button is gray when the model can't look at images. [Choose another
 one](#choose-the-model) then.
-
-## Let it remember something
-
-Write what it should know every time, such as "remember that I like warm skin".
-It answers with **Noted**, and knows it in each new chat.
-
-Open **Settings** and go to **Assistant** to read what it remembers, and to delete
-what is wrong. The notes stay in this browser. Whichever model answers is told
-them, so with an account at a provider they go there too. Write nothing that it
-should not know.
 
 ## Give it skills
 
@@ -149,8 +137,8 @@ Other assistants use the [same kind of file](https://agentskills.io). Fade takes
 the text, and no scripts. Only add files from people whom you trust, as the
 assistant does what they say.
 
-The model of the browser has too little room for skills. New notes and skills are
-known from the next chat on.
+The model of the browser has too little room for skills. A new skill is known
+from the next chat on.
 
 ## Let it see your photos
 

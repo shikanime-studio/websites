@@ -5,11 +5,11 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { answer, ask } from "../testings/ask";
-import { giveModel, takeModel } from "../testings/browser-model";
+import { takeModel } from "../testings/browser-model";
 import { fixture, openAsk, openFolder, settled } from "../testings/folder";
 import { playSignIn, signedIn } from "../testings/provider";
 
-/** What the assistant remembers, and what it can read up on. */
+/** What the assistant can read up on. */
 
 const camera = fixture("_DSC0385.JPG");
 const words = fc.stringMatching(/^[A-Z][a-z]{3,9}( [a-z]{3,9}){2,3}$/);
@@ -36,29 +36,6 @@ for (const [device, viewport] of [
   ["computer", { width: 1280, height: 800 }],
   ["phone", { width: 390, height: 780 }],
 ] as const) {
-  test(`what is to be remembered is, until it is deleted, on a ${device}`, async ({
-    page,
-  }) => {
-    await page.setViewportSize(viewport);
-    const [note, said] = await generated("Note", fc.tuple(words, words));
-    await giveModel(page, {
-      state: "available",
-      answers: [use("remember", { text: note }), say(said)],
-    });
-    await startChat(page);
-    await ask(page, `Remember: ${note}`);
-    await expect(answer(page)).toContainText(`Noted: ${note}`);
-    await expect(answer(page)).toContainText(said);
-
-    await page.goto(Settings);
-    const notes = group(page, "What it remembers");
-    await expect(notes).toContainText(note);
-    await notes.getByRole("button", { name: `Forget “${note}”` }).click();
-    await expect(notes).toContainText("Nothing yet");
-    await page.reload();
-    await expect(notes).toContainText("Nothing yet");
-  });
-
   test(`a skill of one's own is read when it is needed, on a ${device}`, async ({
     page,
     context,

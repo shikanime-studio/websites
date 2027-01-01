@@ -1,16 +1,8 @@
-/** The words around what the assistant remembers, and what it knows how to do. */
+/** The words around the assistant's skills. */
 export const askSettingsMessages = {
   en: {
-    "assistant.tool.remember": "Note something",
-    "assistant.tool.forget": "Forget a note",
     "assistant.tool.use_skill": "Read a skill",
-    "ask.noted": "Noted: {text}",
     "ask.usesSkill": "Skill: {name}",
-    notes: "What it remembers",
-    "notes.why":
-      "Write “remember that…” in the chat. The notes stay in this browser, and go to the model with each new chat.",
-    "notes.none": "Nothing yet",
-    "notes.forget": "Forget “{text}”",
     skills: "Skills",
     "skills.why":
       "Instructions that the assistant reads when they fit what you ask. Only models of a provider use them.",
@@ -40,16 +32,8 @@ export const askSettingsMessages = {
     "skills.tooMany": "No more than {count} skills. Delete one first.",
   },
   fr: {
-    "assistant.tool.remember": "Noter quelque chose",
-    "assistant.tool.forget": "Oublier une note",
     "assistant.tool.use_skill": "Lire une compétence",
-    "ask.noted": "Noté : {text}",
     "ask.usesSkill": "Compétence : {name}",
-    notes: "Ce qu'il retient",
-    "notes.why":
-      "Écrivez « retiens que… » dans la discussion. Les notes restent dans ce navigateur, et sont données au modèle à chaque nouvelle discussion.",
-    "notes.none": "Rien pour l'instant",
-    "notes.forget": "Oublier « {text} »",
     skills: "Compétences",
     "skills.why":
       "Des instructions que l'assistant lit quand elles correspondent à votre demande. Seuls les modèles d'un fournisseur s'en servent.",
@@ -81,16 +65,8 @@ export const askSettingsMessages = {
       "Pas plus de {count} compétences. Supprimez-en une d'abord.",
   },
   ja: {
-    "assistant.tool.remember": "メモする",
-    "assistant.tool.forget": "メモを消す",
     "assistant.tool.use_skill": "スキルを読む",
-    "ask.noted": "メモしました：{text}",
     "ask.usesSkill": "スキル：{name}",
-    notes: "覚えていること",
-    "notes.why":
-      "チャットに「…と覚えておいて」と書いてください。メモはこのブラウザに保存され、新しいチャットのたびにモデルに伝えられます。",
-    "notes.none": "まだありません",
-    "notes.forget": "「{text}」を消す",
     skills: "スキル",
     "skills.why":
       "頼んだことに合うときにアシスタントが読む手順です。プロバイダーのモデルだけが使います。",

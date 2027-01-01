@@ -7,8 +7,6 @@ export interface StepInput {
   readonly photo: string | undefined;
   /** What the model calls it. */
   readonly label: string | undefined;
-  /** What it noted for later. */
-  readonly note: string | undefined;
   /** The name of the skill that it read. */
   readonly skill: string | undefined;
   readonly sliders: Readonly<Record<string, number>>;
@@ -27,14 +25,11 @@ export function inputOf(given: unknown): StepInput {
   const {
     photo,
     label,
-    text,
     name,
-  }: { photo?: unknown; label?: unknown; text?: unknown; name?: unknown } =
-    input;
+  }: { photo?: unknown; label?: unknown; name?: unknown } = input;
   return {
     photo: photo === OnScreen ? undefined : wordsIn(photo),
     label: wordsIn(label),
-    note: wordsIn(text),
     skill: wordsIn(name),
     sliders: Record.filter(input, Predicate.isNumber),
   };
