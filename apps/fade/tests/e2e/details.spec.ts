@@ -4,6 +4,7 @@ import { Buffer } from "node:buffer";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { buildArw } from "@shikanime-studio/images/testings/arw";
 import * as fc from "fast-check";
 import {
   choose,
@@ -14,6 +15,7 @@ import {
   openFolder,
   openOnPhone,
   openPanel,
+  photo,
   tick,
 } from "../testings/folder";
 
@@ -54,14 +56,28 @@ const onDisk = async (page: Page, name: string) => {
   return bytes && Buffer.from(bytes);
 };
 
-/** A photo that has no room for words of its own. */
-const drawn = async (page: Page, name: string): Promise<FolderFile> => {
-  const base64 = await page.evaluate(() => {
+/** A RAW, which nothing may write into. */
+const [width, height] = [128, 96];
+const raw: FolderFile = {
+  name: "shot.ARW",
+  bytes: buildArw({
+    ...{ width, height, storage: "uncompressed", jpegs: [other.bytes] },
+    data: new Uint16Array(width * height).fill(2000),
+  }),
+};
+
+/** A picture of the browser, which says nothing of itself. */
+const drawn = async (
+  page: Page,
+  name: string,
+  type: "png" | "webp",
+): Promise<FolderFile> => {
+  const base64 = await page.evaluate((type) => {
     const canvas = document.createElement("canvas");
     Object.assign(canvas, { width: 320, height: 200 });
     canvas.getContext("2d")!.fillRect(0, 0, 200, 100);
-    return canvas.toDataURL("image/png").split(",")[1]!;
-  });
+    return canvas.toDataURL(`image/${type}`).split(",")[1]!;
+  }, type);
   return { name, bytes: Buffer.from(base64, "base64") };
 };
 
@@ -116,17 +132,33 @@ test("what is no place is told, and changes nothing", async ({ page }) => {
   expect(await onDisk(page, shot.name)).toEqual(before);
 });
 
-test("a photo that can't hold it has it in the file beside it", async ({
+for (const type of ["png", "webp"] as const) {
+  test(`a ${type} says it in itself, and still shows`, async ({ page }) => {
+    await page.goto("/");
+    const name = `drawn.${type}`;
+    await openFolder(page, [await drawn(page, name, type)]);
+    await openPanel(page, "Info");
+    const title = await generated("words", word);
+    await say(page, "Title", title);
+    const bytes = await onDisk(page, name);
+    expect(bytes?.includes(Buffer.from(title))).toBe(true);
+    expect(await onDisk(page, "drawn.fade.tif")).toBeNull();
+    await page.reload();
+    await openPanel(page, "Info");
+    await expect(saying(page, "Title", title)).toBeVisible();
+    await expect(photo(page, name)).toBeVisible();
+  });
+}
+
+test("a RAW stays as it is, and has it in the file beside it", async ({
   page,
 }) => {
-  await page.goto("/");
-  const png = await drawn(page, "drawn.png");
-  await openFolder(page, [png]);
+  await openFolder(page, [raw]);
   await openPanel(page, "Info");
   const title = await generated("words", word);
   await say(page, "Title", title);
-  expect(await onDisk(page, png.name)).toEqual(Buffer.from(png.bytes));
-  const beside = await onDisk(page, "drawn.fade.tif");
+  expect(await onDisk(page, raw.name)).toEqual(Buffer.from(raw.bytes));
+  const beside = await onDisk(page, "shot.fade.tif");
   expect(beside?.includes(Buffer.from(title))).toBe(true);
   await page.reload();
   await openPanel(page, "Info");
@@ -165,7 +197,7 @@ for (const inside of [true, false]) {
     page,
   }) => {
     await page.goto("/");
-    await openFolder(page, [inside ? shot : await drawn(page, "drawn.png")]);
+    await openFolder(page, [inside ? shot : raw]);
     // A browser without a picker downloads the file.
     await page.evaluate(() => {
       Reflect.deleteProperty(window, "showSaveFilePicker");

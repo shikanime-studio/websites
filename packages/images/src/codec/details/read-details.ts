@@ -1,16 +1,19 @@
 import type { UnreadablePhoto, XmpDamaged } from "../../errors";
 import type { NotesLimits } from "../../usual";
-import type { JpegNotes } from "../marks/jpeg-notes";
+import type { Container, Held } from "../containers/container";
 import type { Outcome } from "../marks/write-notes";
 import type { ImageSource } from "../source";
 import type { SaidDetails } from "./details";
 import { Effect, Result } from "effect";
 import { usualNotes } from "../../usual";
+import { containerOf, readHeld } from "../containers/containers";
 import { createImageDataView } from "../img";
+import { heldIn } from "../marks/jpeg-notes";
 import { notesIn } from "../marks/read-marks";
 import { xmpOfTiff } from "../marks/tiff-notes";
 import { decodeXmp, parseXmp } from "../marks/xmp";
 import { readPreview } from "../preview";
+import { readBytes } from "../source";
 import { detailsInXmp } from "./details";
 import { detailsInExif } from "./exif-details";
 
@@ -48,21 +51,19 @@ function both(inXmp: SaidDetails, inExif: SaidDetails): SaidDetails {
 }
 
 /** What the notes of a JPEG say. Damaged ones are not for anyone to change. */
-export const detailsOfNotes = ({
-  xmp,
-  exif,
-}: Pick<JpegNotes, "exif" | "xmp">): Outcome<SaidDetails> =>
-  Result.map(xmp ? detailsOfPacket(xmp.body) : Result.succeed({}), (inXmp) =>
-    both(inXmp, exif ? detailsInExif(exif.body) : {}),
+export const detailsOfNotes = ({ xmp, exif }: Held): Outcome<SaidDetails> =>
+  Result.map(xmp ? detailsOfPacket(xmp) : Result.succeed({}), (inXmp) =>
+    both(inXmp, exif ? detailsInExif(exif) : {}),
   );
 
-/** Its XMP, or what is left of it when that is damaged. */
-const inJpeg = (file: Blob, limits: NotesLimits) =>
-  Effect.map(notesIn(file, limits), (notes) =>
-    Result.getOrElse(detailsOfNotes(notes), () =>
-      Result.getOrElse(detailsOfNotes({ ...notes, xmp: null }), () => ({})),
-    ),
+/** What is left of them when their XMP is damaged. */
+const detailsLeftOf = (held: Held): SaidDetails =>
+  Result.getOrElse(detailsOfNotes(held), () =>
+    Result.getOrElse(detailsOfNotes({ ...held, xmp: null }), () => ({})),
   );
+
+const inJpeg = (file: Blob, limits: NotesLimits) =>
+  Effect.map(notesIn(file, limits), (notes) => detailsLeftOf(heldIn(notes)));
 
 const Jpegs: ReadonlySet<string | undefined> = new Set([
   "image/jpeg",
@@ -97,6 +98,26 @@ const inOther = Effect.fnUntraced(function* (source: ImageSource) {
   );
 });
 
+/**
+ * Of a format that keeps its notes behind the picture, which is read whole. One
+ * that is cut short may still have some of them.
+ */
+const inContainer = (container: Container, source: ImageSource) =>
+  Effect.flatMap(readBytes(source.file), (bytes) =>
+    Result.match(readHeld(container, new Uint8Array(bytes)), {
+      onFailure: () => inOther(source),
+      onSuccess: (held) => Effect.succeed(detailsLeftOf(held)),
+    }),
+  );
+
+/** Of a TIFF and a RAW, which can be large, only the start is read. */
+const readOther = (source: ImageSource) => {
+  const container = Tiffs.has(source.mimeType)
+    ? undefined
+    : containerOf(source.mimeType);
+  return container ? inContainer(container, source) : inOther(source);
+};
+
 /** What is said inside of a photo. Nothing where it can't be read. */
 export const readDetails = (
   source: ImageSource,
@@ -106,4 +127,4 @@ export const readDetails = (
     ? Effect.flatMap(readPreview(source), (file) => inJpeg(file, limits)).pipe(
         Effect.catchTag("NotesDamaged", () => Effect.succeed({})),
       )
-    : inOther(source);
+    : readOther(source);

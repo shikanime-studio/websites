@@ -150,6 +150,11 @@ const effortPolicy = Config.all({
   opened: Settings.size("VITE_OPENED_TOGETHER", 16),
   /** Photos looked at once for stars, each with the files beside it. */
   rated: Settings.size("VITE_RATED_TOGETHER", 8),
+  /**
+   * Bytes of a photo that is changed in its place: it is in memory a few times
+   * over then. What is said of a larger one goes beside it.
+   */
+  written: Settings.size("VITE_WRITTEN_BYTES", 192 * 1024 * 1024),
   /** How often a change is made again that another device overtook. */
   overtaken: Settings.amount("VITE_OVERTAKEN_TRIES", 5),
   /** So many tries of the others that fail are not just a bad moment. */

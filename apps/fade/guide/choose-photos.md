@@ -108,11 +108,13 @@ While several photos are chosen, a change goes to all of them. Each keeps the
 keywords that you didn't touch. A new date moves the others by as much, so a
 camera whose clock was wrong is put right in one go.
 
-A JPEG gets all this inside the file, where other apps find it. Any other
-photo, such as a RAW, PNG or HEIC, is never changed: it goes in the TIFF beside
-it, such as `DSC1.fade.tif`. What is in there counts more than what is in the
-photo, which still has what it said before. So to share a RAW without its
-location, don't send the RAW itself.
+Fade writes all this into the photo itself, where other apps find it: in a JPEG,
+PNG, TIFF, WebP, HEIC or AVIF. The picture in it stays as it is.
+
+A RAW file is never changed. What you type goes in the TIFF beside it, such as
+`DSC1.fade.tif`, and so it does for a photo that is damaged or very large. What
+is in there counts more than what is in the photo, which still has what it said
+before. So to share a RAW without its location, don't send the RAW itself.
 
 Photos in a drive or on another device only show what they say.
 

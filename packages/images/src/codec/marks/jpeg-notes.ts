@@ -1,3 +1,4 @@
+import type { Held } from "../containers/container";
 import type { Span } from "./xmp";
 import { Result } from "effect";
 import { NotesDamaged } from "../../errors";
@@ -43,6 +44,15 @@ export interface JpegNotes {
   /** Where the picture starts. */
   readonly end: number;
 }
+
+/** Only what they say. */
+export const heldIn = ({
+  exif,
+  xmp,
+}: Pick<JpegNotes, "exif" | "xmp">): Held => ({
+  exif: exif?.body ?? null,
+  xmp: xmp?.body ?? null,
+});
 
 /**
  * The notes of a JPEG, of which these are the first bytes. Nothing when the
