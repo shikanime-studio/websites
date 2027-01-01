@@ -77,7 +77,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sorties.connectHint":
       "Allow Reiya to see your sorties, and those to this convention show here.",
     "sorties.away": "Sorties did not answer.",
-    "sorties.retry": "Try again",
     /** What a booth brings, on the card of a convention in another app. */
     "subject.one": "{count} item",
     "subject.other": "{count} items",
@@ -244,7 +243,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sorties.connectHint":
       "Autorisez Reiya à voir vos sorties, et celles pour cette convention s'affichent ici.",
     "sorties.away": "Sorties n'a pas répondu.",
-    "sorties.retry": "Réessayer",
     "subject.one": "{count} article",
     "subject.other": "{count} articles",
     "explore.findings": "Trouvailles",
@@ -409,7 +407,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sorties.connectHint":
       "Reiya に Sorties の予定を見ることを許可すると、このイベントに行く予定がここに表示されます。",
     "sorties.away": "Sorties から応答がありません。",
-    "sorties.retry": "もう一度試す",
     "subject.one": "{count}点",
     "subject.other": "{count}点",
     "explore.findings": "グッズの発見",

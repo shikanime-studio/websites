@@ -1,8 +1,7 @@
 import type { ShownModule } from "../../hooks/plugins/useModules";
 import type { ModulesAsked } from "./ModuleFrame";
 import { Badge } from "@astryxdesign/core/Badge";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { StudioPageHeader } from "@shikanime-studio/design";
+import { StudioBlockLoading, StudioPageHeader } from "@shikanime-studio/design";
 import { useDraft } from "../../hooks/making/useMaking";
 import { useModuleAt } from "../../hooks/plugins/useModules";
 import { useTabTitle } from "../../hooks/plugins/useTabTitle";
@@ -35,7 +34,7 @@ export function ModulePage({ id, asked }: ModulePageProps) {
       {shown ? (
         <Shown key={id} {...{ asked, shown, isUnreviewed }} />
       ) : state === "opening" ? (
-        <Skeleton height={320} />
+        <StudioBlockLoading height={320} />
       ) : (
         <p role="status">
           {t(state === "unread" ? "market.notOpened" : "plugins.gone")}

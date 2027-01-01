@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
-import { Suspense } from "react";
+import { Part } from "@shikanime-studio/foundation/loading/part";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useWords } from "../../i18n/messages";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
@@ -21,7 +20,7 @@ export function ExportPanel({ children }: { children: ReactNode }) {
       aria-busy={isLoading}
       className="flex max-w-md flex-col gap-4 p-3"
     >
-      <Suspense fallback={<StudioLoading />}>{children}</Suspense>
+      <Part>{children}</Part>
     </div>
   );
 }

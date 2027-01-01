@@ -27,8 +27,18 @@ with `needing` of [`packages/foundation`](../../../../../packages/foundation/REA
 tool names its need. The greyed look, the label and the line behind [the warning
 sign](./attention.md) all follow from that.
 
-What only waits to be set up is not wrong, so the header says nothing of it: it
-is a `StudioOff` with a `link`, such as `NotSetUp` in Fade.
+Every app has the needs `connection` and `signIn`. What only waits to be set up,
+such as a sign-in, is not wrong: its reason has `kind: "toSetUp"`, and the header
+says nothing of it.
+
+| A tool that needs             | Shows                                            |
+| ----------------------------- | ------------------------------------------------ |
+| a feature of the browser      | "Not in this browser", and what helps            |
+| a connection                  | "No connection"                                  |
+| someone signed in             | "Signed out", with the key for it beside it      |
+| something set up              | "Not set up", with a link to the settings        |
+| what is not known yet         | the key, greyed, without a label                 |
+| nothing that is missing       | the tool                                         |
 
 ## What it says
 
@@ -37,7 +47,8 @@ is a `StudioOff` with a `link`, such as `NotSetUp` in Fade.
 3. **`help`**: why, and what helps. Name a way that works on the same device
    first.
 4. **`link`**, if it is put right elsewhere, such as in the settings. It stands
-   beside the label, one press away. Don't put a button for it in each tool.
+   beside the label, one press away. What one press puts right is a `remedy` in
+   the same place. Don't put a button of your own in each tool.
 
 ## Options
 

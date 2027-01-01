@@ -1,10 +1,10 @@
 import { PageShell, StudioContentLoading } from "@shikanime-studio/design";
 import { currentLanguage } from "@shikanime-studio/design/i18n";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import { Part } from "@shikanime-studio/foundation/loading/part";
 import { publicHome } from "@shikanime-studio/foundation/public-page";
 import { readSubject } from "@shikanime-studio/sdk/subjects";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
-import { Suspense } from "react";
 import { FromSubject } from "../components/board/FromSubject";
 import { YourSorties } from "../components/board/YourSorties";
 import { LandingPage } from "../components/landing/LandingPage";
@@ -49,9 +49,9 @@ function HomePage() {
       <div className="mx-auto w-full max-w-lg">
         {/* The list is read with the cookies of the browser, not here. */}
         <ClientOnly fallback={<StudioContentLoading />}>
-          <Suspense fallback={<StudioContentLoading />}>
+          <Part waiting={<StudioContentLoading />}>
             <YourSorties />
-          </Suspense>
+          </Part>
         </ClientOnly>
       </div>
     </PageShell>

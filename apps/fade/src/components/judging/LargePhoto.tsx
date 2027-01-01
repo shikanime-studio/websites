@@ -1,9 +1,9 @@
 import type { FileItem } from "../../lib/photos/fs";
 import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
-import { StudioLoading, StudioPicture } from "@shikanime-studio/design";
+import { StudioPicture, WarningIcon } from "@shikanime-studio/design";
+import { Part } from "@shikanime-studio/foundation/loading/part";
 import { FileIcon, mediaTypeOf } from "@shikanime-studio/preview";
 import { isSuccess } from "effect/reactivity/AsyncResult";
-import { Suspense } from "react";
 import { Closeness, closeSpotAtom } from "../../lib/judging/close-atoms";
 import { plainPhotoAtom, thumbnailAtom } from "../../lib/photos/photo-atoms";
 
@@ -19,9 +19,9 @@ export function LargePhoto({ fileItem }: { fileItem: FileItem }) {
       {isSuccess(large) ? (
         <Picture fileItem={fileItem} url={large.value} />
       ) : (
-        <Suspense fallback={<StudioLoading />}>
+        <Part failed={<WarningIcon />}>
           <Small fileItem={fileItem} />
-        </Suspense>
+        </Part>
       )}
     </span>
   );

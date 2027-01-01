@@ -43,7 +43,7 @@ runs:
       continue-on-error: true
       run: |
         nix run --accept-flake-config --inputs-from . nixpkgs#cachix -- \
-          push shikanime-studio "$(readlink --canonicalize result)"
+          push shikanime-labs "$(readlink --canonicalize result)"
       shell: bash
     - if: ${{ !cancelled() }}
       name: Bring the report out of the build

@@ -1,16 +1,12 @@
 import type { Review } from "@shikanime-studio/fade-sdk/shared-module";
 import type { MarketAsked } from "../../lib/address";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { useAtomValue } from "@effect/atom-react";
-import { StudioPageHeader } from "@shikanime-studio/design";
+import { StudioBlockLoading, StudioPageHeader } from "@shikanime-studio/design";
 import { NotAnAdmin } from "@shikanime-studio/fade-sdk/shared-module";
-import {
-  SignInButton,
-  useStudioUser,
-} from "@shikanime-studio/foundation/auth/client";
+import { SignedIn } from "@shikanime-studio/foundation/auth/client";
+import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
+import { NotLoaded } from "@shikanime-studio/foundation/loading/not-loaded";
 import { Cause } from "effect";
-import { builder } from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { toReviewAtom } from "../../lib/market/market-atoms";
 import { ModuleFrame } from "../plugins/ModuleFrame";
@@ -21,7 +17,6 @@ import { WaitingModule } from "./WaitingModule";
 /** What people sent and reported, for the admins of the studio. */
 export function ReviewPage({ asked }: { asked: MarketAsked }) {
   const t = useWords();
-  const user = useStudioUser();
   return (
     <ModuleFrame
       asked={{ workspace: asked.workspace }}
@@ -31,29 +26,33 @@ export function ReviewPage({ asked }: { asked: MarketAsked }) {
         title={t("market.review")}
         lede={t("market.adminsOnly")}
       />
-      {user === undefined && <Skeleton height={240} />}
-      {user === null && (
-        <div className="flex flex-col items-start gap-3">
-          <p className="m-0">{t("market.reviewSignIn")}</p>
-          <SignInButton callbackURL="/modules/review" size="md" />
-        </div>
-      )}
-      {user && <ToReview asked={asked} />}
+      <SignedIn
+        callbackURL="/modules/review"
+        waiting={<StudioBlockLoading height={240} />}
+        why={t("market.reviewSignIn")}
+      >
+        {() => <ToReview asked={asked} />}
+      </SignedIn>
     </ModuleFrame>
   );
 }
 
 function ToReview({ asked }: { asked: MarketAsked }) {
   const t = useWords();
-  return builder(useAtomValue(toReviewAtom))
-    .onInitial(() => <Skeleton height={240} />)
-    .onSuccess((review) => <AllToReview asked={asked} review={review} />)
-    .onFailure((cause) => {
+  return (
+    <Loaded
+      atom={toReviewAtom}
       // The page already says that it is for admins.
-      const isRefused = Cause.squash(cause) instanceof NotAnAdmin;
-      return isRefused ? null : <p role="alert">{t("sharing.failed")}</p>;
-    })
-    .render();
+      failed={(unread) =>
+        Cause.squash(unread.cause) instanceof NotAnAdmin ? null : (
+          <NotLoaded {...unread} own={() => t("sharing.failed")} />
+        )
+      }
+      waiting={<StudioBlockLoading height={240} />}
+    >
+      {(review) => <AllToReview asked={asked} review={review} />}
+    </Loaded>
+  );
 }
 
 function AllToReview({

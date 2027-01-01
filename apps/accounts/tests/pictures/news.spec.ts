@@ -39,6 +39,25 @@ test("who gets a link", async ({ browser }) => {
   await shoot(News, page, "emails");
 });
 
+/** And those of the news of every app. */
+const Everywhere = new URL(
+  "../../../../packages/foundation/src/whats-new/",
+  import.meta.url,
+);
+
+test("a part that can't be read", async ({ browser }) => {
+  const { page } = await person(browser, {
+    name: "Mika",
+    viewport: { width: 900, height: 680 },
+    deviceScaleFactor: 2,
+  });
+  await page.route("**/api/auth/list-sessions", (route) => route.abort());
+  await page.goto("/settings/security");
+  const again = page.getByRole("button", { name: "Try again" });
+  await expect(again).toBeVisible();
+  await shoot(Everywhere, page, "again");
+});
+
 test("files chosen from Boites", async ({ browser }) => {
   const mika = await person(browser, {
     name: "Mika",

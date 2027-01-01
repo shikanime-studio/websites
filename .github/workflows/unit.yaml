@@ -2,6 +2,10 @@
 ---
 jobs:
   test:
+    environment:
+      deployment: false
+      name: ${{ (github.event_name == 'push' || github.ref ==
+        'refs/heads/main') && 'trusted' || 'untrusted' }}
     name: Test
     runs-on: ubuntu-latest
     timeout-minutes: 25

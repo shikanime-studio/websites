@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { PageShell, StudioContentLoading } from "@shikanime-studio/design";
+import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { folderAddress, wayOf } from "../../lib/files/addresses";
@@ -12,7 +13,8 @@ import { FolderView } from "./FolderView";
 /** One folder, found by the ids on the way to it. */
 export function FolderPage({ path }: { path: string }) {
   const t = useWords();
-  const result = useAtomValue(folderAtom(path));
+  const folder = folderAtom(path);
+  const result = useAtomValue(folder);
   return (
     <>
       {path ? (
@@ -21,17 +23,19 @@ export function FolderPage({ path }: { path: string }) {
         />
       ) : null}
       <PageShell className="grow">
-        {AsyncResult.match(result, {
-          onInitial: () => <StudioContentLoading label={t("files.opening")} />,
-          onFailure: ({ cause }) => (
+        <Loaded
+          atom={folder}
+          failed={({ cause }) => (
             <CannotOpen address={folderAddress(wayOf(path))} cause={cause} />
-          ),
-          onSuccess: ({ value }) => (
+          )}
+          waiting={<StudioContentLoading label={t("files.opening")} />}
+        >
+          {(opened) => (
             <FolderSearch key={path}>
-              <FolderView address={path} folder={value} />
+              <FolderView address={path} folder={opened} />
             </FolderSearch>
-          ),
-        })}
+          )}
+        </Loaded>
       </PageShell>
     </>
   );
