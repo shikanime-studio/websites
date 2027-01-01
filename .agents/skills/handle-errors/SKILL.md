@@ -32,7 +32,8 @@ description:
    ```
 
 5. Show it. After a press: `useFailure` in a toast. In place of what could not be
-   read: `<FailureText cause={…} own={…} />`.
+   read: `<NotLoaded {...unread} own={…} />` in a `Loaded`,
+   or `FailureText` where trying again would not help.
 
 | Do not write                    | Write                                         |
 | ------------------------------- | --------------------------------------------- |

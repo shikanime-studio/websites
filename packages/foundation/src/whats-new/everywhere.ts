@@ -1,4 +1,5 @@
 import type { Change } from "./change";
+import again from "./images/again.webp";
 import apps from "./images/apps.webp";
 import assistant from "./images/assistant.webp";
 import boites from "./images/boites.webp";
@@ -36,6 +37,31 @@ export const everywhere: readonly Change[] = [
         en: "The settings of Fade, with the address for an assistant",
         fr: "Les réglages de Fade, avec l'adresse pour un assistant",
         ja: "Fade の設定画面。アシスタント用のアドレスが表示されています",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Try again right where something failed",
+        text: "When a part of a page can't be read, it says why and has a key to try again. The rest of the page stays as it is. What needs an account is grey, with the key to sign in beside it.",
+      },
+      fr: {
+        title: "Réessayez là où quelque chose a échoué",
+        text: "Quand une partie d'une page ne peut pas être lue, elle dit pourquoi et un bouton permet de réessayer. Le reste de la page ne change pas. Ce qui demande un compte est gris, avec le bouton de connexion à côté.",
+      },
+      ja: {
+        title: "失敗した場所でそのままやり直せます",
+        text: "ページの一部を読み込めないときは、その場所に理由とやり直しのボタンが出ます。ページのほかの部分はそのままです。アカウントが必要なものはグレーになり、すぐ横にログインのボタンが出ます。",
+      },
+    },
+    picture: {
+      src: again,
+      alt: {
+        en: "The security page of an account says why it can't show the devices, with a key to try again",
+        fr: "La page de sécurité d'un compte dit pourquoi elle ne peut pas montrer les appareils, avec un bouton pour réessayer",
+        ja: "アカウントのセキュリティページに、端末を表示できない理由とやり直しのボタンが出ています",
       },
     },
   },

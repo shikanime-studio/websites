@@ -3,8 +3,10 @@ import {
   StudioContentLoading,
   StudioPageHeader,
 } from "@shikanime-studio/design";
-import { Suspense } from "react";
+import { Part } from "@shikanime-studio/foundation/loading/part";
 import { useWords } from "../../i18n/messages";
+import { findableAtom } from "../../lib/atoms";
+import { session as studio } from "../../lib/auth-client";
 import { FindableCard } from "../people/FindableCard";
 import { EmailCard } from "./EmailCard";
 import { HandleCard } from "./HandleCard";
@@ -18,13 +20,16 @@ export function ProfilePage() {
     <PageShell>
       <StudioPageHeader title={t("details")} />
       <div className="flex max-w-3xl flex-col gap-6">
-        <Suspense fallback={<StudioContentLoading />}>
+        <Part
+          reads={[studio.sessionAtom, findableAtom]}
+          waiting={<StudioContentLoading />}
+        >
           <PictureCard />
           <NameCard />
           <HandleCard />
           <EmailCard />
           <FindableCard />
-        </Suspense>
+        </Part>
       </div>
     </PageShell>
   );

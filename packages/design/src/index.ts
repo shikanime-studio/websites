@@ -66,6 +66,7 @@ export { StudioHead } from "./components/page/StudioHead";
 export { StudioHero } from "./components/page/StudioHero";
 export { StudioKicker } from "./components/page/StudioKicker";
 export {
+  StudioBlockLoading,
   StudioContentLoading,
   StudioLoading,
   StudioPageLoading,

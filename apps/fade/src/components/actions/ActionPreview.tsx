@@ -7,9 +7,9 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@astryxdesign/core/SegmentedControl";
-import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioLoading } from "@shikanime-studio/design";
 import { isFailure, isSuccess } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useCarryOut } from "../../hooks/actions/useCarryOut";
@@ -86,7 +86,7 @@ interface RowProps {
 
 function Row({ planned, name, isAfter }: RowProps) {
   const t = useWords();
-  if (planned === null) return <Spinner aria-label={t("actions.asking")} />;
+  if (planned === null) return <StudioLoading label={t("actions.asking")} />;
   if (planned === "failed") {
     return <Text role="alert">{t("actions.failed", { name })}</Text>;
   }

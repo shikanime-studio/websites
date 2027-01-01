@@ -142,6 +142,8 @@ function Editor() {
   const registry = use(RegistryContext);
   useEffect(() => watchEffects(registry), [registry]);
   return (
+    // It is the whole page, so the page that failed takes its place.
+    // eslint-disable-next-line studio/one-wait
     <Suspense fallback={<Opening />}>
       <ProjectInAddress />
     </Suspense>

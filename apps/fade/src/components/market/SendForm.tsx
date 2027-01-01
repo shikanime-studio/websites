@@ -27,7 +27,6 @@ interface SendFormProps {
   /** What was sent of it last. */
   before: SentModule | undefined;
   author: string;
-  isSignedIn: boolean;
 }
 
 /** For whether the words alone are right. */
@@ -40,7 +39,7 @@ function useSendForm({
   sendable: { id, name = "", content },
   before,
   author,
-}: Omit<SendFormProps, "isSignedIn">) {
+}: SendFormProps) {
   const t = useWords();
   const [words, setWords] = useState(
     before?.words ?? { name, author, about: "", tags: [] },
@@ -86,7 +85,7 @@ function useSendForm({
 }
 
 /** What everyone reads about a module, on what it does to the open photo. */
-export function SendForm({ isSignedIn, ...sent }: SendFormProps) {
+export function SendForm(sent: SendFormProps) {
   const { sendable, before } = sent;
   const { id, content } = sendable;
   const { words, setWords, audience, setAudience, tried, checks, ...ready } =
@@ -109,11 +108,7 @@ export function SendForm({ isSignedIn, ...sent }: SendFormProps) {
         {ready.hasPictures && (
           <p className="m-0">{t("pictureEffect.goesAlong")}</p>
         )}
-        <SendButton
-          {...{ isSignedIn, id }}
-          audience={audience}
-          version={ready.version}
-        >
+        <SendButton audience={audience} version={ready.version}>
           {before && hasLink(before) && (
             <PassModuleOn module={id} name={words.name} />
           )}

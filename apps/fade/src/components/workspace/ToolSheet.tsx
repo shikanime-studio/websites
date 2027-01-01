@@ -3,9 +3,9 @@ import type { Tool } from "../../lib/workspace/tools";
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { StudioIconButton, StudioLoading } from "@shikanime-studio/design";
+import { StudioIconButton } from "@shikanime-studio/design";
+import { Part } from "@shikanime-studio/foundation/loading/part";
 import { X } from "lucide-react";
-import { Suspense } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useTools } from "../../hooks/workspace/useTools";
 import { useWords } from "../../i18n/messages";
@@ -77,7 +77,7 @@ export function ToolSheet({ workspace, onClose }: ToolSheetProps) {
         aria-busy={isLoading}
         className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain p-4"
       >
-        <Suspense fallback={<StudioLoading />}>
+        <Part>
           <AloneContext value>
             {isEditGroup(workspace) ? (
               <Needing of="edits">{tool.render(file)}</Needing>
@@ -85,7 +85,7 @@ export function ToolSheet({ workspace, onClose }: ToolSheetProps) {
               tool.render(file)
             )}
           </AloneContext>
-        </Suspense>
+        </Part>
       </div>
     </section>
   );

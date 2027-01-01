@@ -1,6 +1,6 @@
 import { StudioIconButton, StudioLoading } from "@shikanime-studio/design";
+import { Part } from "@shikanime-studio/foundation/loading/part";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Suspense } from "react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useWords } from "../../i18n/messages";
 import { EmptyViewer } from "./EmptyViewer";
@@ -32,9 +32,9 @@ export function MainViewer() {
       </div>
 
       <div className="flex h-full min-w-0 flex-1 items-center justify-center p-2">
-        <Suspense fallback={<StudioLoading size="lg" />}>
+        <Part waiting={<StudioLoading size="lg" />}>
           {selectedFile ? <FileViewer fileItem={selectedFile} /> : null}
-        </Suspense>
+        </Part>
       </div>
 
       <div className="absolute right-2 z-10 max-md:portrait:hidden">
