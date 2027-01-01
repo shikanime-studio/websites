@@ -82,6 +82,9 @@ export const ticketPolicy = Config.all({
 const policy = yield* Settings.decided(env)(ticketPolicy);
 ```
 
+`amount` may be none, `size` is at least one, `span` is a time, and `share` a
+part of a whole, from 0 to 1.
+
 A variable of that name, in `vars` of `wrangler.jsonc`, changes it. One that
 makes no sense is a defect with its name, and not the usual value.
 

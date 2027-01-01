@@ -8,7 +8,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { capacityIn } from "@shikanime-studio/std/out-of-capacity";
-import { Clock, Effect, Exit, Option, Ref } from "effect";
+import { Clock, Duration, Effect, Exit, Option, Ref } from "effect";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";
@@ -17,6 +17,7 @@ import { useStudioUser } from "./auth/use-session";
 import { capacityWords } from "./capacity-words";
 import * as Outbox from "./outbox";
 import { CONNECTION_TOAST } from "./toast-ids";
+import { usualSending } from "./usual";
 
 /** What reads the changes that wait. */
 const waitingKey = "studio-changes";
@@ -196,13 +197,12 @@ export function usePerform<C, R, E>({
   };
 }
 
-/** How often it is tried while something waits, in milliseconds. */
-const pause = 60_000;
-
 /** Sends what waits: when the app opens, when it can again, and now and then. */
 export function useSending<C, R, E>(
   outbox: Pick<StudioOutbox<C, R, E>, "sendAtom" | "waitingAtom">,
+  { every = usualSending }: { readonly every?: Duration.Input } = {},
 ): void {
+  const pause = Duration.toMillis(every);
   const owner = useOwner();
   const sendFor = useAtomSet(outbox.sendAtom);
   const isWaiting = useWaiting(outbox).some(({ refusal }) => refusal === null);
@@ -220,5 +220,5 @@ export function useSending<C, R, E>(
       window.removeEventListener("online", send);
       document.removeEventListener("visibilitychange", send);
     };
-  }, [owner, isWaiting]);
+  }, [owner, isWaiting, pause]);
 }

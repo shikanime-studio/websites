@@ -13,13 +13,13 @@ import { createAuth } from "./auth";
 
 const open = vi.hoisted(() => ({ db: undefined as unknown }));
 
-vi.mock("cloudflare:workers", () => ({
-  env: {
+vi.mock("../platform", () => ({
+  openDatabase: () => open.db,
+  told: {
     BETTER_AUTH_SECRET: "only-for-the-tests-0123456789-0123456789",
     GOOGLE_CLIENT_SECRET: "only-for-the-tests",
   },
 }));
-vi.mock("./db", () => ({ createD1Database: () => open.db }));
 
 const person = { email: "ann@example.com", password: "a-long-password" };
 

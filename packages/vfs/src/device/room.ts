@@ -1,10 +1,11 @@
-import type { Scope } from "effect";
+import type { Duration, Scope } from "effect";
 import type { WebSocketLike } from "effect/socket/Socket";
 import type { Device, DeviceId } from "./contract";
 import { Effect, Layer, Option, Schedule } from "effect";
 import { RpcClient, RpcSerialization } from "effect/rpc";
 import { RequestId } from "effect/rpc/RpcMessage";
 import { fromWebSocket, Socket } from "effect/socket/Socket";
+import { usualRing } from "../usual";
 import { DeviceAway, doorCalls, roomCalls } from "./contract";
 
 /**
@@ -26,18 +27,18 @@ export interface Doors {
   readonly socketOf: (
     device: DeviceId,
   ) => Effect.Effect<Option.Option<WebSocketLike>, never, Scope.Scope>;
+  /** How long a page has to answer who rings. */
+  readonly patience?: Duration.Input;
 }
-
-/** For a page that is there and does not answer, as its tab sleeps. */
-const Patience = "20 seconds";
 
 const askDoor = Effect.fnUntraced(function* (
   socket: WebSocketLike,
   offer: string,
+  patience: Duration.Input,
 ) {
   const protocol = RpcClient.layerProtocolSocket({
     // The time to answer is counted here already.
-    pingInterval: Patience,
+    pingInterval: patience,
     retryPolicy: Schedule.recurs(0),
   }).pipe(
     Layer.provide(Layer.effect(Socket, fromWebSocket(Effect.succeed(socket)))),
@@ -53,14 +54,14 @@ const askDoor = Effect.fnUntraced(function* (
 });
 
 /** Answers what the pages of this person ask their room. */
-export const layerRoom = ({ devices, socketOf }: Doors) =>
+export const layerRoom = ({ devices, socketOf, patience = usualRing }: Doors) =>
   roomCalls.toLayer({
     devices: () => Effect.sync(devices),
     ring: Effect.fnUntraced(function* ({ device, offer }) {
       const socket = yield* socketOf(device);
       if (Option.isNone(socket)) return yield* new DeviceAway();
-      return yield* askDoor(socket.value, offer).pipe(
-        Effect.timeout(Patience),
+      return yield* askDoor(socket.value, offer, patience).pipe(
+        Effect.timeout(patience),
         Effect.catchCause((cause) =>
           Effect.andThen(
             Effect.logWarning("A device did not answer", cause),

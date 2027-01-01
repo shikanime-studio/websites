@@ -1,8 +1,8 @@
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyTiles, drawPicture } from "../../testings/picture";
 import { lightOf, LightSchema } from "./light";
-import { anyTiles, drawPicture } from "./picture-fixture";
 
 const Side = 40;
 

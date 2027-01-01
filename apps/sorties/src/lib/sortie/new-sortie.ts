@@ -1,17 +1,17 @@
 import type { CreateSortieInputType } from "@shikanime-studio/sorties-sdk/contract";
+import { Database } from "@shikanime-studio/platform";
 import { and, eq } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import * as schema from "../../schema";
 import { NewSortie, take } from "../inputs";
 import { addSubjects } from "../subject/sortie-subjects";
-import { query } from "./find";
 import { createShareToken } from "./sharing";
 import { shownTo } from "./shown";
 
 /** The sortie that was sent before, as the answer to it got lost. */
 const sentBefore = (userId: string, shareToken: string) => {
   const { sorties } = schema;
-  return query((db) =>
+  return Database.query((db) =>
     db
       .select()
       .from(sorties)
@@ -41,7 +41,7 @@ export const createSortie = Effect.fnUntraced(function* (
   } = yield* take(NewSortie, asked);
   const time = yield* Clock.currentTimeMillis;
   const now = new Date(time);
-  const [sortie] = yield* query((db) =>
+  const [sortie] = yield* Database.query((db) =>
     db
       .insert(schema.sorties)
       .values({

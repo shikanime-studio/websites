@@ -4,10 +4,36 @@ import chooseDate from "../../guide/images/choose-date.webp";
 import dateSet from "../../guide/images/date-set.webp";
 import join from "../../guide/images/join.webp";
 import plan from "../../guide/images/plan.webp";
+import files from "../../whats-new/images/files.webp";
 import linksPage from "../../whats-new/images/links-page.webp";
 
 /** What changed in Sorties, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "See and save files on the sortie",
+        text: "Press See files beside what someone sent. Photos, videos and documents open right there, and you can save one or all of them without going to Transfert.",
+      },
+      fr: {
+        title: "Voyez et enregistrez les fichiers sur la sortie",
+        text: "Appuyez sur Voir les fichiers à côté de ce que quelqu'un a envoyé. Photos, vidéos et documents s'ouvrent sur place, et vous pouvez en enregistrer un ou tous sans passer par Transfert.",
+      },
+      ja: {
+        title: "届いたファイルを予定のページで見て保存",
+        text: "送られたファイルの横の「ファイルを見る」を押すと、写真や動画、書類をその場で見られます。Transfert を開かずに、1 つずつでも、まとめてでも保存できます。",
+      },
+    },
+    picture: {
+      src: files,
+      alt: {
+        en: "Three photos that someone sent, on the page of a sortie, with Save all under them",
+        fr: "Trois photos envoyées, sur la page d'une sortie, avec Tout enregistrer en dessous",
+        ja: "予定のページに並んだ 3 枚の写真と、その下の「すべて保存」",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {
@@ -139,11 +165,11 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Know why something did not work",
-        text: "When Sorties can't do what you ask, it now says why and what helps: a handle that is taken, a request that was answered already, an invitation that has ended, or a field to correct.",
+        text: "When Sorties can't do something, it now says why and what helps: a handle that is taken, a request that was answered already, an invitation that has ended, or a field to correct.",
       },
       fr: {
         title: "Sachez pourquoi quelque chose n'a pas marché",
-        text: "Quand Sorties ne peut pas faire ce que vous demandez, l'application dit maintenant pourquoi et quoi faire\u00A0: un identifiant déjà pris, une demande qui a déjà sa réponse, une invitation terminée ou un champ à corriger.",
+        text: "Quand Sorties ne peut pas faire quelque chose, l'application dit maintenant pourquoi et quoi faire\u00A0: un identifiant déjà pris, une demande qui a déjà sa réponse, une invitation terminée ou un champ à corriger.",
       },
       ja: {
         title: "うまくいかない理由がわかるように",
@@ -382,8 +408,8 @@ export const changes: readonly Change[] = [
     picture: {
       src: plan,
       alt: {
-        en: "The first page asks: What are you planning?",
-        fr: "La première page demande ce que vous prévoyez",
+        en: "The first page is one question: What are you planning?",
+        fr: "La première page est une question : que prévoyez-vous ?",
         ja: "何を計画するかをたずねる最初のページ",
       },
     },
@@ -392,12 +418,12 @@ export const changes: readonly Change[] = [
     doneOn: "2026-12-28",
     words: {
       en: {
-        title: "Ask a photographer for a shoot",
+        title: "Request a shoot from a photographer",
         text: "Request a shoot on the page of a photographer, and it goes straight to them.",
       },
       fr: {
-        title: "Demandez une séance à un photographe",
-        text: "Demandez une séance sur la page d'un photographe, et elle lui arrive directement.",
+        title: "Réservez une séance avec un photographe",
+        text: "Proposez une séance sur la page d'un photographe, et elle lui arrive directement.",
       },
       ja: {
         title: "カメラマンに撮影を依頼",

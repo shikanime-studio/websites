@@ -74,11 +74,34 @@ node scripts/register-client.mjs --id fade --name Fade \
   --redirect $live/accounts \
   --redirect $live/accounts-files \
   --redirect $live/accounts-sorties-files \
+  --redirect $live/accounts-sorties-plan \
+  --redirect $live/accounts-transfert \
   --redirect $local/accounts \
   --redirect $local/accounts-files \
   --redirect $local/accounts-sorties-files \
-  --uses files --uses sorties-files --own roles
+  --redirect $local/accounts-sorties-plan \
+  --redirect $local/accounts-transfert \
+  --uses files --uses sorties-files --uses sorties-plan \
+  --uses transfert --own roles
 ```
+
+## Change a limit
+
+How long a slider rests before its value is kept, how large a thumbnail is, how
+many people a project has room for: each has a usual value and the name of a
+variable in `src/lib/policy.ts`. Change the usual value there, or set the
+variable in `vars` of `wrangler.jsonc`:
+
+```jsonc
+"vars": { "PROJECT_PEOPLE_MOST": "200" },
+```
+
+What pages follow has a name that begins with `VITE_`, and is set when the app
+is built. A value that makes no sense fails what needs it, with the name of the
+variable in the log.
+
+What measures a photo, such as when a picture counts as blurry, is no choice of
+the app. It stays a named constant beside the code that measures.
 
 ## Put it online the first time
 

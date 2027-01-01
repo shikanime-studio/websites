@@ -104,6 +104,15 @@ describe("search, in other languages", () => {
   });
 });
 
+it("shows the best that it finds, and no more than it is asked for", async () => {
+  await fc.assert(
+    fc.property(slider, fc.nat(entries.length), ({ label }, most) => {
+      const all = search(label, entries);
+      expect(search(label, entries, { most })).toEqual(all.slice(0, most));
+    }),
+  );
+});
+
 describe("amountIn", () => {
   it("reads any number after a name", async () => {
     await fc.assert(

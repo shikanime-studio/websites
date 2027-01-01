@@ -1,9 +1,9 @@
 import type { AddedEffect } from "@shikanime-studio/images";
-import type { Ending } from "../ask/asked";
+import type { Ending } from "../ask/chat";
 import type { Module } from "../plugins/modules";
 import type { Tried, Values } from "../plugins/tried";
 import type { Credit } from "./credit";
-import { Record } from "effect";
+import { Data, Record } from "effect";
 import { nameOf } from "../effects/own-effects";
 
 /** An effect that someone changes by asking, until they keep it. */
@@ -18,15 +18,16 @@ export interface Draft {
   readonly said: string;
 }
 
-export type Now =
-  | { readonly _tag: "Resting" }
-  | { readonly _tag: "Working" }
+export type Now = Data.TaggedEnum<{
+  // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
+  Resting: {};
+  // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
+  Working: {};
   /** The last ask came to nothing. */
-  | {
-      readonly _tag: "Failed";
-      readonly ending: Ending;
-      readonly said: string;
-    };
+  Failed: { readonly ending: Ending; readonly said: string };
+}>;
+// eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
+export const Now = Data.taggedEnum<Now>();
 
 export interface Making {
   /** Each made from the one before it. */
@@ -34,19 +35,18 @@ export interface Making {
   readonly now: Now;
 }
 
-export const Resting: Now = { _tag: "Resting" };
-export const NotMaking: Making = { drafts: [], now: Resting };
+export const NotMaking: Making = { drafts: [], now: Now.Resting() };
 
 export const lastDraft = ({ drafts }: Making): Draft | undefined =>
   drafts.at(-1);
 
 export const drafted = ({ drafts }: Making, draft: Draft): Making => ({
-  ...{ drafts: [...drafts, draft], now: Resting },
+  ...{ drafts: [...drafts, draft], now: Now.Resting() },
 });
 
 /** Back to the version before the last one. */
 export const undone = ({ drafts }: Making): Making => ({
-  ...{ drafts: drafts.slice(0, -1), now: Resting },
+  ...{ drafts: drafts.slice(0, -1), now: Now.Resting() },
 });
 
 /** What there is to change, and what becomes of it. */

@@ -4,8 +4,8 @@ import { contentsOf } from "@shikanime-studio/vfs";
 import { Effect, Option } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { memoryPlace } from "../../testings/place";
 import { baseName, scanPlace } from "../photos/fs";
-import { memoryPlace } from "./place-fixture";
 import { makeProjectPlace } from "./project-place";
 import { addPhotos, createProject, projectKey, sourceOf } from "./projects";
 

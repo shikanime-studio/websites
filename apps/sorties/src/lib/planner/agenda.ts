@@ -1,13 +1,19 @@
 /** Leafing through the agenda, a week at a time. No clock is read here. */
-import type { Interval, PersonBusy, Slot } from "./planner";
-import { buildDays, overlaps, SLOT_MINUTES } from "./planner";
+import type { PagePolicy } from "../policy";
+import type { Hours, Interval, PersonBusy, Slot } from "./planner";
+import { Duration } from "effect";
+import { buildDays, overlaps } from "./planner";
 import { dateRange } from "./zone";
 
 export const WEEK = 7;
-const WEEK_MS = WEEK * 24 * 60 * 60_000;
+const WEEK_MS = Duration.toMillis(Duration.weeks(1));
 
-/** As far as a date can be set, less a week. */
-const FARTHEST_WEEK = 103;
+/** The last week in which any day is near enough to be set. */
+const lastWeek = ({ farthestAhead }: Reach): number =>
+  Math.floor(Duration.toWeeks(farthestAhead)) - 1;
+
+/** How far ahead a date can be set. */
+type Reach = Pick<PagePolicy, "farthestAhead">;
 
 export interface AgendaDay {
   /** "YYYY-MM-DD", where the sortie takes place. */
@@ -53,11 +59,11 @@ export const weekWithin = (week: number, { first, last }: Weeks): number =>
 export function weeksOf(
   { start, days }: Window,
   today: string,
-  canChoose: boolean,
+  { canChoose, ...reach }: { canChoose: boolean } & Reach,
 ): Weeks {
   const thisWeek = weekOf(today, start);
   return canChoose
-    ? { first: thisWeek, last: thisWeek + FARTHEST_WEEK }
+    ? { first: thisWeek, last: thisWeek + lastWeek(reach) }
     : { first: 0, last: Math.ceil(days / WEEK) - 1 };
 }
 
@@ -73,13 +79,11 @@ export function openingWeek(
   return isPast ? weekOf(today, start) : Math.max(0, weekOf(today, start));
 }
 
-const PER_HOUR = 60 / SLOT_MINUTES;
-
 /** Whole hours: someone who is busy for a part of one is busy. */
-const toHours = (slots: readonly Slot[]): Slot[] =>
+const toHours = (slots: readonly Slot[], perHour: number): Slot[] =>
   slots.flatMap((first, index) => {
-    if (index % PER_HOUR !== 0) return [];
-    const parts = slots.slice(index, index + PER_HOUR);
+    if (index % perHour !== 0) return [];
+    const parts = slots.slice(index, index + perHour);
     return {
       startsAt: first.startsAt,
       endsAt: parts.at(-1)?.endsAt ?? first.endsAt,
@@ -93,14 +97,15 @@ export function agendaWeek(
   week: number,
   timeZone: string,
   people: readonly PersonBusy[],
+  hours: Hours,
 ): AgendaDay[] {
   const read = new Set(people.length > 0 ? dateRange(start, days) : []);
   const from = firstDayOf(week, start);
-  return buildDays({ start: from, days: WEEK, timeZone, people }).map(
+  return buildDays({ start: from, days: WEEK, timeZone, people, hours }).map(
     ({ date, slots }) => ({
       date,
       isRead: read.has(date),
-      hours: toHours(slots),
+      hours: toHours(slots, 60 / hours.slotMinutes),
     }),
   );
 }

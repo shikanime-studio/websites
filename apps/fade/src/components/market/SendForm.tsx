@@ -1,14 +1,19 @@
 import type { SentModule } from "@shikanime-studio/fade-sdk/shared-module";
 import type { Sendable } from "../../lib/market/sendable";
 import type { Tried } from "../../lib/plugins/tried";
+import type { SaidCheck } from "./CheckList";
 import { useAtomValue } from "@effect/atom-react";
 import { NewVersionSchema } from "@shikanime-studio/fade-sdk/shared-module";
 import { Option, Schema } from "effect";
+import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useContentChecks } from "../../hooks/market/useContentChecks";
 import { useWords } from "../../i18n/messages";
 import { hasLink, nextAudience } from "../../lib/market/sent";
-import { triedValuesAtom } from "../../lib/plugins/tried-atoms";
+import {
+  triedPicturesAtom,
+  triedValuesAtom,
+} from "../../lib/plugins/tried-atoms";
 import { TriedPicture } from "../plugins/TriedPicture";
 import { TrySliders } from "../plugins/TrySliders";
 import { AudienceChoice } from "./AudienceChoice";
@@ -22,7 +27,6 @@ interface SendFormProps {
   /** What was sent of it last. */
   before: SentModule | undefined;
   author: string;
-  isSignedIn: boolean;
 }
 
 /** For whether the words alone are right. */
@@ -30,12 +34,11 @@ const anyContent = { _tag: "effect", source: "-" };
 
 const readVersion = Schema.decodeUnknownOption(NewVersionSchema);
 
-/** What everyone reads about a module, on what it does to the open photo. */
-export function SendForm({
+/** What is written about a module, and what is still wrong with it. */
+function useSendForm({
   sendable: { id, name = "", content },
   before,
   author,
-  isSignedIn,
 }: SendFormProps) {
   const t = useWords();
   const [words, setWords] = useState(
@@ -44,6 +47,10 @@ export function SendForm({
   const [audience, setAudience] = useState(() => nextAudience(before));
   const tried: Tried = { ...content, id };
   const values = useAtomValue(triedValuesAtom(tried));
+  const pictures = getOrElse(
+    useAtomValue(triedPicturesAtom(tried)),
+    () => null,
+  );
   const checks = useContentChecks(content, tried);
   const version = readVersion({
     ...{ module: id, audience, words },
@@ -54,6 +61,36 @@ export function SendForm({
     readVersion({ module: id, audience, words, content: anyContent }),
   );
   const isGood = checks.every(({ state }) => state === "done");
+  const wordsCheck: SaidCheck = {
+    ...{ key: "words", state: hasWords ? "done" : "missing" },
+    text: t(
+      audience === "link" ? "market.checkWordsLink" : "market.checkWords",
+    ),
+  };
+  return {
+    ...{ words, setWords, audience, setAudience, tried },
+    /** Nothing while something is still wrong with it. */
+    version:
+      isGood && pictures
+        ? Option.getOrNull(
+            Option.map(version, (one) => ({
+              ...one,
+              ...(pictures.length > 0 && { pictures }),
+            })),
+          )
+        : null,
+    hasPictures: pictures !== null && pictures.length > 0,
+    checks: [wordsCheck, ...checks],
+  };
+}
+
+/** What everyone reads about a module, on what it does to the open photo. */
+export function SendForm(sent: SendFormProps) {
+  const { sendable, before } = sent;
+  const { id, content } = sendable;
+  const { words, setWords, audience, setAudience, tried, checks, ...ready } =
+    useSendForm(sent);
+  const t = useWords();
   return (
     <div className="grid items-start gap-6 md:grid-cols-2">
       <div className="flex min-w-0 flex-col gap-3">
@@ -67,24 +104,11 @@ export function SendForm({
           onChange={setAudience}
         />
         <WordsForm audience={audience} words={words} onChange={setWords} />
-        <CheckList
-          checks={[
-            {
-              ...{ key: "words", state: hasWords ? "done" : "missing" },
-              text: t(
-                audience === "link"
-                  ? "market.checkWordsLink"
-                  : "market.checkWords",
-              ),
-            },
-            ...checks,
-          ]}
-        />
-        <SendButton
-          {...{ isSignedIn, id }}
-          audience={audience}
-          version={isGood ? Option.getOrNull(version) : null}
-        >
+        <CheckList checks={checks} />
+        {ready.hasPictures && (
+          <p className="m-0">{t("pictureEffect.goesAlong")}</p>
+        )}
+        <SendButton audience={audience} version={ready.version}>
           {before && hasLink(before) && (
             <PassModuleOn module={id} name={words.name} />
           )}

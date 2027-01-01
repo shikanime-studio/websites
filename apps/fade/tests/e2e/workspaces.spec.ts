@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
+import { button } from "../testings/controls";
 import {
   addStep,
   changeStep,
@@ -20,7 +21,7 @@ import {
   slider,
   toolButton,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Going from one workspace to another, and editing in branches. */
 
@@ -30,8 +31,6 @@ const middle = [
   [0.45, 0.5],
 ] as const;
 
-const button = (page: Page, label: string) =>
-  page.getByRole("button", { name: label, exact: true });
 /** Drag something to a point, without letting go. */
 async function drag(
   page: Page,

@@ -18,7 +18,7 @@ import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { layer, Sorties } from "./sorties";
 
-vi.mock("cloudflare:workers", () => ({ env: {} }));
+vi.mock("../platform", () => ({}));
 
 const line: fc.Arbitrary<SortieLine> = fc.record({
   title: fc.string(),

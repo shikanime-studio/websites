@@ -2,14 +2,12 @@ import type { FileSource } from "./file-source";
 import { Effect } from "effect";
 import { family, make } from "effect/reactivity/Atom";
 import { readShown, readText } from "./file-source";
+import { usualTextBytes } from "./usual";
 
 /**
  * What the components show, one atom per file. A file is read once however
  * many places show it, and let go once none does.
  */
-
-/** Enough to see what a text is about, even on a tall screen. */
-const TextLimit = 64 * 1024;
 
 const urlAtoms = (type: string | undefined) =>
   family((source: FileSource) =>
@@ -37,5 +35,5 @@ export function previewUrlAtom(source: FileSource, type: string | undefined) {
 }
 
 export const previewTextAtom = family((source: FileSource) =>
-  make(readText(source, TextLimit)),
+  make(readText(source, usualTextBytes)),
 );

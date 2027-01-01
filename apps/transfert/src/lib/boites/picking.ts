@@ -18,7 +18,7 @@ import { Vfs } from "@shikanime-studio/vfs";
 import { Effect, Layer, Match, Order, Predicate, Stream } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { BOITES_SITE } from "../config";
+import { BOITES_SITE, PAGE_POLICY } from "../config";
 
 /** Files that someone has in Boites, to send with a link. */
 
@@ -75,15 +75,14 @@ export type ChosenFile = File | FileEntry;
 export const isOfBoites = (file: ChosenFile): file is FileEntry =>
   "revision" in file;
 
-/** Larger pictures are not read just to show them small. */
-const LargestShown = 10 * 1024 * 1024;
-
 /** The picture in a file of Boites, or null when it has none to show. */
 const pictureAtom = Atom.family((file: FileEntry) =>
   boitesRuntime.atom(
     Effect.gen(function* () {
       const type = mediaTypeOf(file.name);
-      if (kindOf(type) !== "image" || file.size > LargestShown) return null;
+      const isShown =
+        kindOf(type) === "image" && file.size <= PAGE_POLICY.largestShown;
+      if (!isShown) return null;
       const boites = yield* Vfs;
       const parts = yield* Stream.runCollect(boites.read(file.id));
       return new Blob([...parts], type ? { type } : {});

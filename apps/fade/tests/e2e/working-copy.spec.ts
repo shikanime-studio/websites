@@ -12,10 +12,9 @@ test("an edit reaches the photo on save and survives a lost tab", async ({
 }) => {
   await page.goto("/");
   const result = await page.evaluate(async (base64) => {
-    const path = "/tests/e2e/harness.ts";
-    const { editAndLoseTab }: typeof import("./harness") = await import(
-      /* @vite-ignore */ path
-    );
+    const path = "/tests/testings/harness.ts";
+    const { editAndLoseTab }: typeof import("../testings/harness") =
+      await import(/* @vite-ignore */ path);
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     return editAndLoseTab(bytes);
   }, photo.toString("base64"));

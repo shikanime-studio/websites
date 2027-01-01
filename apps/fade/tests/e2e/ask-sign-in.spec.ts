@@ -1,11 +1,18 @@
 import type { Page } from "@playwright/test";
-import type { SignInName } from "./provider";
+import type { SignInName } from "../testings/provider";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
-import { giveModel, takeModel } from "./browser-model";
-import { fixture, openAsk, openFolder, picture, settled } from "./folder";
-import { playSignIn } from "./provider";
+import { answer, ask, bar } from "../testings/ask";
+import { giveModel, takeModel } from "../testings/browser-model";
+import {
+  fixture,
+  openAsk,
+  openFolder,
+  picture,
+  settled,
+} from "../testings/folder";
+import { playSignIn, pressed, signedIn, signIn } from "../testings/provider";
 
 /** Asking for an edit after signing in for a model, with no key to copy. */
 
@@ -20,28 +27,12 @@ const models = fc.stringMatching(/^[A-Z][a-z]{3,9}(-[a-z]{3,9}){1,3}$/);
 const codes = fc.stringMatching(/^[\w-]{20,40}$/);
 const amount = fc.integer({ min: 20, max: 80 }).map((cents) => cents / 100);
 
-const bar = (page: Page) => page.getByRole("region", { name: /^Ask/ });
-const signIn = (page: Page, provider: SignInName) =>
-  page.getByRole("link", { name: `Sign in with ${provider}` });
 /** A button once the list is long, as it has a field to search then. */
 const model = (page: Page) =>
   page
     .getByRole("combobox", { name: "Model" })
     .or(page.getByRole("button", { name: "Model" }));
 const heading = (page: Page) => page.getByRole("heading", { level: 1 });
-
-/** Presses the button, and gives the window that it opened. */
-async function pressed(page: Page, provider: SignInName) {
-  const opened = page.waitForEvent("popup");
-  await signIn(page, provider).click();
-  return opened;
-}
-
-/** Signs in, after which the window is gone. */
-async function signedIn(page: Page, provider: SignInName) {
-  const other = await pressed(page, provider);
-  if (!other.isClosed()) await other.waitForEvent("close");
-}
 
 /** All that this browser keeps for Fade, as text. */
 const kept = (page: Page) =>
@@ -85,7 +76,7 @@ for (const [at, [device, viewport]] of (
   test.describe(`on a ${device}`, () => {
     test.use({ viewport, hasTouch: device === "phone" });
 
-    test(`signing in with ${provider} from the photo is all it takes`, async ({
+    test(`signing in with ${provider} in the settings is all it takes`, async ({
       page,
       context,
     }) => {
@@ -104,16 +95,17 @@ for (const [at, [device, viewport]] of (
       await openFolder(page, [camera]);
       const before = await settled(page, camera.name);
       await openAsk(page);
+      await bar(page)
+        .getByRole("link", { name: "Set up in the settings" })
+        .click();
       await signedIn(page, provider);
+      await page.goBack();
 
       await expect(
-        bar(page).getByText(new RegExp(`is sent to ${provider}`)),
+        bar(page).getByText(new RegExp(`go to ${provider}`)),
       ).toBeVisible();
-      await bar(page).getByRole("textbox").fill(asked);
-      await bar(page).getByRole("textbox").press("Enter");
-      await expect(
-        bar(page).getByRole("status", { name: "Result" }),
-      ).toHaveText(said);
+      await ask(page, asked);
+      await expect(answer(page)).toContainText(said);
       await expect.poll(() => picture(page, camera.name)).not.toBe(before);
 
       expect(sent.some(({ body }) => body.includes(asked))).toBe(true);

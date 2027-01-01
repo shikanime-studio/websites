@@ -5,7 +5,7 @@ import { generated } from "@shikanime-studio/config/generated";
 import { readLayers } from "@shikanime-studio/images/testings/photoshop";
 import { readTiff } from "@shikanime-studio/images/testings/tiff";
 import * as fc from "fast-check";
-import { bitmapFile } from "./chart";
+import { bitmapFile } from "../testings/chart";
 import {
   addStep,
   choose,
@@ -20,7 +20,7 @@ import {
   slider,
   versions,
   withChosen,
-} from "./folder";
+} from "../testings/folder";
 
 /** Exporting a photo, and what is in the file. */
 

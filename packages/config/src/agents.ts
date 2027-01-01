@@ -20,7 +20,7 @@ const command = /\bpnpm -C (\S+) ([\w:-]+)/g;
 
 /** What stands for something else, such as `<app>` or `*`, names no file. */
 const written = /^[\w.$@{}[\]/-]+$/;
-const fromRoot = /^(?:apps|packages|\.claude)\//;
+const fromRoot = /^(?:apps|packages|\.agents)\//;
 const inWorkspace =
   /^(?:docs|guide|jxl|listed|public|scripts|seeds|src|tests)\//;
 const ofWorkspace = /^((?:apps|packages)\/[^/]+)\/AGENTS\.md$/;

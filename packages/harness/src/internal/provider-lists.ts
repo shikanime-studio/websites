@@ -1,47 +1,32 @@
 import type { ModelFailed } from "../model";
 import type { Access, ModelChoice } from "../own-key";
-import { Effect, Redacted, Schema } from "effect";
-import { failedAs, failureOf } from "./answer-status";
+import { Effect, Schema } from "effect";
+import { asked, readAnswer } from "./ask-provider";
 
 /** The models that providers tell of. */
 
-const headersFor = ({ key }: Access): Record<string, string> => ({
-  authorization: `Bearer ${Redacted.value(key)}`,
-});
-
-const asked = Effect.fnUntraced(function* (
-  address: string,
-  headers: Record<string, string>,
-): Effect.fn.Return<Response, ModelFailed> {
-  const response = yield* Effect.tryPromise({
-    try: (signal) =>
-      fetch(address, { headers, signal, referrerPolicy: "no-referrer" }),
-    catch: () => failedAs("away"),
-  });
-  if (!response.ok) return yield* Effect.fail(failureOf(response));
-  return response;
-});
-
 /** What `schema` finds in the answer at this address. */
-const read = <A>(address: string, schema: Schema.Decoder<A>) => {
-  const decode = Schema.decodeUnknownEffect(schema);
-  return (access: Access) =>
-    asked(address, headersFor(access)).pipe(
-      Effect.flatMap((response) =>
-        Effect.tryPromise(() => response.json()).pipe(
-          Effect.flatMap(decode),
-          Effect.mapError(() => failedAs("unreadable")),
-        ),
-      ),
+const read =
+  <A>(address: string, schema: Schema.Decoder<A>) =>
+  (access: Access) =>
+    asked(access, address).pipe(
+      Effect.flatMap((response) => readAnswer(response, schema)),
     );
-};
 
 /** The company comes first, as in "openai/gpt-oss-120b". */
 const Company = /^[^/]*\//;
 
 export const freeRouter = {
   ...{ id: "openrouter/free", name: "Free Models Router", isFree: true },
+  // It takes one that can, once there is a picture.
+  seesPictures: true,
 };
+
+const Modalities = Schema.Array(Schema.String);
+
+/** Nothing when the provider doesn't say. */
+const sight = (modalities: typeof Modalities.Type | undefined) =>
+  modalities && { seesPictures: modalities.includes("image") };
 
 /** Of those of the user, which leaves out what their settings there forbid. */
 const readOpenRouter = read(
@@ -53,7 +38,8 @@ const readOpenRouter = read(
         name: Schema.String,
         supported_parameters: Schema.Array(Schema.String),
         architecture: Schema.Struct({
-          output_modalities: Schema.Array(Schema.String),
+          input_modalities: Schema.optionalKey(Modalities),
+          output_modalities: Modalities,
         }),
         pricing: Schema.Struct({
           prompt: Schema.String,
@@ -70,6 +56,9 @@ const readHuggingFace = read(
     data: Schema.Array(
       Schema.Struct({
         id: Schema.String,
+        architecture: Schema.optionalKey(
+          Schema.Struct({ input_modalities: Schema.optionalKey(Modalities) }),
+        ),
         providers: Schema.Array(
           Schema.Struct({
             status: Schema.optionalKey(Schema.String),
@@ -93,8 +82,8 @@ export const modelsOf = (
               can.includes("tools") &&
               architecture.output_modalities.includes("text"),
           )
-          .map(({ id, name, pricing }) => ({
-            ...{ id, name },
+          .map(({ id, name, pricing, architecture }) => ({
+            ...{ id, name, ...sight(architecture.input_modalities) },
             isFree:
               Number(pricing.prompt) === 0 && Number(pricing.completion) === 0,
           }));
@@ -113,7 +102,10 @@ export const modelsOf = (
                 canUseTools === true && (status ?? "live") === "live",
             ),
           )
-          .map(({ id }) => ({ id, name: id.replace(Company, "") })),
+          .map(({ id, architecture }) => ({
+            ...{ id, name: id.replace(Company, "") },
+            ...sight(architecture?.input_modalities),
+          })),
       );
   }
 };

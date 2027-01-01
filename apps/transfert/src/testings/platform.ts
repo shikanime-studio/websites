@@ -1,10 +1,11 @@
 import type { Stores } from "../lib/stores";
 import type { SendingRules } from "../lib/transfer-store";
-import type { Schema } from "../schema";
 import { applyMigrations } from "@shikanime-studio/config/apply-migrations";
-import { drizzle } from "drizzle-orm/d1";
+import { openD1 } from "@shikanime-studio/platform/cloudflare";
 import { Effect } from "effect";
 import { getPlatformProxy } from "wrangler";
+import { r2Bucket } from "../lib/bucket";
+import { usualLetGo } from "./policy";
 
 /** What the tests share: Cloudflare's own database and bucket. */
 
@@ -30,9 +31,10 @@ export async function startPlatform(): Promise<Platform> {
 
 /** Where links are kept, for tests in which Boites keeps nothing. */
 export const storesOf = ({ env: { DB, BUCKET } }: Platform): Stores => ({
-  db: drizzle<Schema>(DB),
-  bucket: BUCKET,
+  db: openD1(DB),
+  bucket: r2Bucket(BUCKET),
   letGo: () => Effect.void,
+  policy: usualLetGo,
 });
 
 let people = 0;

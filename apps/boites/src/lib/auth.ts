@@ -5,9 +5,9 @@ import {
 } from "@shikanime-studio/foundation/auth/server";
 import { betterAuth } from "better-auth";
 import { Effect, Option, Redacted } from "effect";
+import { openDatabase } from "../platform";
 import * as schema from "../schema";
 import { SITE } from "./config";
-import { createD1Database } from "./db";
 import { GoogleProvider, GoogleScope } from "./google/google-account";
 import { findPerson } from "./person";
 import { accountsClient, authSecret, googleClient } from "./secrets";
@@ -21,7 +21,7 @@ async function keepInGoogle(account: {
   readonly userId: string;
 }) {
   if (account.providerId !== GoogleProvider) return;
-  const db = createD1Database();
+  const db = openDatabase();
   const person = await findPerson(db, account.userId);
   if (person !== null) {
     await Effect.runPromise(chooseStorage({ db }, person, "google"));
@@ -36,7 +36,7 @@ export function createAuth() {
   const google = Option.getOrNull(Effect.runSync(googleClient));
   return betterAuth({
     ...studioAuth({
-      db: createD1Database(),
+      db: openDatabase(),
       schema,
       secret: authSecret,
       site: SITE,

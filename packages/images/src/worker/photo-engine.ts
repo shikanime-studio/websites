@@ -19,6 +19,7 @@ import type {
   StorageFailed,
   TooManyPixels,
 } from "../errors";
+import type { DrawingPatience } from "../usual";
 import type { DrawError, DrawnExport, DrawnOptions, GpuInfo } from "./darkroom";
 import type { FieldValues, OpenedCopy } from "./workspace";
 import { BrowserWorker } from "@effect/platform-browser";
@@ -26,6 +27,7 @@ import { Context, Effect, Layer, Schedule, Stream } from "effect";
 import { RpcClient } from "effect/rpc";
 import { addedIn } from "../engine";
 import { EffectTooSlow } from "../errors";
+import { usualPatience } from "../usual";
 import { ImageRpcs } from "./contract";
 
 /** The worker itself is gone, rather than the photo being at fault. */
@@ -66,10 +68,13 @@ export interface OpenPhoto {
    * Draw each drawing in turn. When they come faster than frames, only the
    * newest is drawn, and those before it are skipped. Losing the GPU costs a
    * moment. A drawing that fails even so does not end the stream: the next one
-   * may well be drawn.
+   * may well be drawn. `onDrawn` is told when one is done with, either way.
    */
   readonly frames: <E, R>(
     drawings: Stream.Stream<Drawing, E, R>,
+    options?: {
+      readonly onDrawn?: (drawing: Drawing) => Effect.Effect<void>;
+    },
   ) => Stream.Stream<
     Result.Result<Frame, DrawError | EffectTooSlow | WorkerGone>,
     E,
@@ -105,27 +110,22 @@ export interface WorkingCopy {
 }
 
 /** A lost GPU fails the frame it was on. The worker then starts over. */
-const AfterGpuLoss = {
+const afterGpuLoss = ({ pause, times }: DrawingPatience["again"]) => ({
   while: ({ _tag }: { readonly _tag: string }) => _tag === "DrawFailed",
-  schedule: Schedule.spaced("100 millis"),
-  times: 3,
-};
-
-/**
- * How long a drawing may take with effects that someone added. A slow GPU has
- * done with any that ends by then, also when it starts over in between.
- */
-const Patience = "20 seconds";
+  schedule: Schedule.spaced(pause),
+  times,
+});
 
 /** Drawings without such effects take as long as they need. */
 function inTime<A, E, R>(
   { overlays, options }: Drawing,
   draw: Effect.Effect<A, E, R>,
+  { added }: Pick<DrawingPatience, "added">,
 ): Effect.Effect<A, E | EffectTooSlow, R> {
   const effects = addedIn(overlays, options.added ?? []);
   if (effects.length === 0) return draw;
   return Effect.timeoutOrElse(draw, {
-    duration: Patience,
+    duration: added,
     orElse: () => Effect.fail(new EffectTooSlow({ effects })),
   });
 }
@@ -136,7 +136,7 @@ type Client = Effect.Success<typeof newClient>;
 const newClient = RpcClient.make(ImageRpcs);
 
 /** Decodes a photo, and lets it go with the scope. */
-const openPhoto = (client: Client) =>
+const openPhoto = (client: Client, patience: DrawingPatience) =>
   Effect.fnUntraced(function* (source: Picked) {
     const { photo, width, height, lens, shortfall } =
       yield* Effect.acquireRelease(client.load(source), (loaded) =>
@@ -145,18 +145,22 @@ const openPhoto = (client: Client) =>
     const render = (drawing: Drawing) => client.render({ photo, ...drawing });
     return {
       ...{ id: photo, width, height, lens, shortfall },
-      render: (drawing) => inTime(drawing, render(drawing)),
+      render: (drawing) => inTime(drawing, render(drawing), patience),
       setPeople: (found) => client.people({ photo, found }),
       export: (overlays, options) =>
         client.export({ photo, overlays, options }),
-      frames: (drawings) =>
+      frames: (drawings, { onDrawn = () => Effect.void } = {}) =>
         drawings.pipe(
           Stream.buffer({ capacity: 1, strategy: "sliding" }),
           Stream.mapEffect((drawing) =>
             inTime(
               drawing,
-              render(drawing).pipe(Effect.retry(AfterGpuLoss)),
-            ).pipe(Effect.result),
+              render(drawing).pipe(Effect.retry(afterGpuLoss(patience.again))),
+              patience,
+            ).pipe(
+              Effect.result,
+              Effect.tap(() => onDrawn(drawing)),
+            ),
           ),
         ),
     } satisfies OpenPhoto;
@@ -207,19 +211,23 @@ export class PhotoEngine extends Context.Service<
     >;
   }
 >()("@shikanime-studio/images/worker/PhotoEngine") {
-  static readonly make = Effect.map(newClient, (client) =>
-    PhotoEngine.of({
-      gpu: client.gpu(),
-      tryEffect: (effect) => client.tryEffect({ effect }),
-      open: openPhoto(client),
-      edit: editPhoto(client),
-    }),
-  );
+  static readonly make = (patience: DrawingPatience = usualPatience) =>
+    Effect.map(newClient, (client) =>
+      PhotoEngine.of({
+        gpu: client.gpu(),
+        tryEffect: (effect) => client.tryEffect({ effect }),
+        open: openPhoto(client, patience),
+        edit: editPhoto(client),
+      }),
+    );
 
   /** The engine in a worker of its own, stopped when the layer is. */
-  static readonly layer = (spawn: () => Worker | MessagePort) =>
+  static readonly layer = (
+    spawn: () => Worker | MessagePort,
+    patience?: DrawingPatience,
+  ) =>
     // Built anew each time: layers are shared by identity, workers must not be.
-    Layer.effect(PhotoEngine, PhotoEngine.make).pipe(
+    Layer.effect(PhotoEngine, PhotoEngine.make(patience)).pipe(
       Layer.provide(
         // One worker owns the GPU and the files, and answers in any order.
         RpcClient.layerProtocolWorker({ size: 1, concurrency: Infinity }),

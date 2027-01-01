@@ -1,10 +1,12 @@
 import type { TgpuRoot } from "typegpu";
+import type { PictureLimits } from "../usual";
 import type { Chosen } from "./chosen-plugins";
 import type { Painter } from "./graph/drawing";
 import type { DrawnLayer } from "./graph/layers";
 import type { Overlay } from "./graph/overlay";
 import type { Area } from "./part";
 import type { Framing, Size } from "./passes/framing";
+import type { PatchedPhoto } from "./passes/patch";
 import type { PassPlugin, RenderPlugin, WorkingTexture } from "./plugin";
 import type { LoadedPhoto } from "./render-engine";
 import { createDrawing } from "./graph/drawing";
@@ -18,6 +20,7 @@ import { blendAt, createBlendStage } from "./passes/blend";
 import { createDevelopStage } from "./passes/develop";
 import { framingOf } from "./passes/framing";
 import { createIntakeStage } from "./passes/intake";
+import { createPatchStage, patchesOf } from "./passes/patch";
 import { createReshapeStage } from "./passes/reshape";
 import { isActive } from "./plugin";
 import { createPictureMemory, createTexturePool } from "./working-textures";
@@ -56,16 +59,18 @@ function createPasses(root: TgpuRoot) {
 export function createStages(
   root: TgpuRoot,
   installed: readonly RenderPlugin[],
+  pictures: PictureLimits,
 ) {
   const reshape = createReshapeStage(root);
   return {
     reshape,
     intake: createIntakeStage(root, reshape),
     develop: createDevelopStage(root, installed, reshape),
+    patch: lazily(() => createPatchStage(root, reshape)),
     blend: lazily(() => createBlendStage(root)),
     passOf: createPasses(root),
-    pool: createTexturePool(root),
-    memory: createPictureMemory(),
+    pool: createTexturePool(root, pictures),
+    memory: createPictureMemory(pictures),
     identityOf: createIdentities(),
   };
 }
@@ -117,8 +122,40 @@ const spotsIn = ({ graph }: Chosen) =>
 
 const pictureIn =
   ({ pictures }: LoadedPhoto) =>
-  ({ picture = "" }: Overlay) =>
-    pictures?.get(picture) ?? null;
+  (id = "") =>
+    pictures?.get(id) ?? null;
+
+/** The parts of the photo that a picture covers, with what is loaded of those. */
+function patchesIn({ photo, chosen: { graph, plugins } }: Subject) {
+  const overlays = overlaysOf(graph);
+  const pictureOf = pictureIn(photo);
+  return patchesOf(overlays, plugins).flatMap(({ index, area }) => {
+    const overlay = overlays[index]!;
+    const picture = pictureOf(overlay.picture);
+    return picture ? [{ index, area, picture, overlay }] : [];
+  });
+}
+
+/** The photo with parts of it covered, each through its own mask. */
+function patched(
+  { pool, develop, patch }: Stages,
+  patches: ReturnType<typeof patchesIn>,
+  drawn: PatchedPhoto,
+  photo: Painter<WorkingTexture>["frame"],
+): Painter<WorkingTexture>["frame"] {
+  return (output) => {
+    let below = pool.take();
+    photo(below);
+    for (const [at, { index, area, picture }] of patches.entries()) {
+      const covered = pool.take();
+      const next = at === patches.length - 1 ? output : pool.take();
+      patch()(drawn, area, picture, { below, output: covered });
+      develop.composite(below, covered, next, index);
+      [below, covered].forEach(pool.release);
+      below = next;
+    }
+  };
+}
 
 /** What a plugin asks for has to be in its declaration, or it may not be there. */
 function declared<A>(
@@ -148,7 +185,8 @@ function passWith(
       ...{ photo: drawnPhoto, frame: whole, scale },
       mask: declared<WorkingTexture>(looksAtMask, id, "masks")(mask),
       people: declared<WorkingTexture>(looksAtPeople, id, "people")(people),
-      picture: pictureOf(overlays[index]!),
+      picture: pictureOf(overlays[index]!.picture),
+      pictureOf,
       origin: { x: area.left, y: area.top },
     });
   };
@@ -165,9 +203,16 @@ function painterOf(
   const { width } = placement.area;
   const spots = spotsIn(chosen);
   const peopleAt = overlaysOf(chosen.graph).length;
+  const patches = patchesIn(subject);
+  const intoFrame = (output: WorkingTexture) =>
+    intake(output, { photo, framing, width, spots });
+  const drawn = { framing, photo, drawnWidth: width };
   return {
     ...{ take: pool.take, release: pool.release },
-    frame: (output) => intake(output, { photo, framing, width, spots }),
+    frame:
+      patches.length > 0
+        ? patched(stages, patches, drawn, intoFrame)
+        : intoFrame,
     color: develop.draw,
     cover: develop.cover,
     composite: develop.composite,
@@ -179,15 +224,18 @@ function painterOf(
 }
 
 /** What the photo under all steps goes by, while pictures of them are kept. */
-function nameOfPhoto(
-  { identityOf }: Stages,
-  { photo, chosen, placement }: Subject,
-): string {
+function nameOfPhoto({ identityOf }: Stages, subject: Subject): string {
+  const { photo, chosen, placement } = subject;
   const { frame, whole, area, scale } = placement;
   return JSON.stringify([
     identityOf(photo.view),
     photo.people ? identityOf(photo.people) : null,
     ...[frame, whole, area, scale, spotsIn(chosen)],
+    ...patchesIn(subject).map(
+      ({ area, picture, overlay: { mask, range, opacity } }) => [
+        ...[area, identityOf(picture.view), mask, range, opacity],
+      ],
+    ),
   ]);
 }
 
@@ -203,8 +251,8 @@ function begin(stages: Stages, subject: Subject, isKept: boolean) {
     overlays: overlaysOf(chosen.graph),
     memory: isKept ? memory : noMemory<WorkingTexture>(),
     photo: nameOfPhoto(stages, subject),
-    pictureOf: (overlay) => {
-      const picture = pictureOf(overlay);
+    pictureOf: (id) => {
+      const picture = pictureOf(id);
       return picture && identityOf(picture.view);
     },
   });

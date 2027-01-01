@@ -1,19 +1,16 @@
 import type { Details } from "@shikanime-studio/transfert-sdk/details";
 import type { EmailOutcome } from "@shikanime-studio/transfert-sdk/recipients";
 import type { Platform } from "../../testings/platform";
-import type { LinkSender } from "./link-email";
 import { Email, Mailer } from "@shikanime-studio/email";
 import { LifetimesInDays } from "@shikanime-studio/transfert-sdk/details";
 import { Effect, Layer, Schema as S } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { newPerson, startPlatform, storesOf } from "../../testings/platform";
-import {
-  findTransfer,
-  reserveTransfer,
-  sentTransfers,
-} from "../transfer-store";
-import { emailLink, mostEmails } from "./link-email";
+import { newLink, newSender } from "../../testings/links";
+import { startPlatform } from "../../testings/platform";
+import { usualEmails } from "../../testings/policy";
+import { sentTransfers } from "../transfer-store";
+import { emailLink } from "./link-email";
 
 /** Emailing links, with Cloudflare's own database, run here. */
 
@@ -42,25 +39,6 @@ const details: fc.Arbitrary<Details> = fc.record({
 });
 const language = fc.constantFrom("en", "fr", "ja");
 
-async function newSender(): Promise<LinkSender> {
-  const { id, name, email } = await newPerson(platform, "Mika");
-  return { person: id, name, email };
-}
-
-async function newLink(sender: LinkSender, said?: Details) {
-  const store = storesOf(platform);
-  const { db } = store;
-  const files = [{ filename: "a.jpg", size: 1 }];
-  const made = await reserveTransfer(store, sender.person, files, {
-    ...{ most: 1000, mostOfAll: 1000 ** 4 },
-    details: said,
-  });
-  const link =
-    typeof made === "string" ? null : await findTransfer(db, made.id);
-  if (!link) throw new Error("There is no link");
-  return { db, link };
-}
-
 /** A service that answers as it is told for each address, and keeps the rest. */
 function service(
   answerFor: (
@@ -86,12 +64,15 @@ describe("a link that is emailed", () => {
         details,
         language,
         async (to, said, language) => {
-          const sender = await newSender();
-          const { db, link } = await newLink(sender, said);
+          const sender = await newSender(platform);
+          const { db, link } = await newLink(platform, sender, said);
           const { sent, layer } = service(takesAll);
           const email = { site: Site, sender, link, language };
-          const tell = Effect.provide(emailLink(db, email, to), layer);
-          const all = to.map((email) => ({ email, outcome: "sent" }));
+          const tell = Effect.provide(
+            emailLink(db, email, to, usualEmails),
+            layer,
+          );
+          const all = to.map((address) => ({ address, outcome: "sent" }));
           expect(await Effect.runPromise(tell)).toEqual(all);
           // Asking again sends nothing again.
           expect(await Effect.runPromise(tell)).toEqual(all);
@@ -124,8 +105,8 @@ describe("a link that is emailed", () => {
         someone,
         fc.array(outcome, { minLength: 6, maxLength: 6 }),
         async (to, outcomes) => {
-          const sender = await newSender();
-          const { db, link } = await newLink(sender);
+          const sender = await newSender(platform);
+          const { db, link } = await newLink(platform, sender);
           const answers = new Map(
             to.map((one, at) => [`${one}`, outcomes[at]]),
           );
@@ -143,25 +124,25 @@ describe("a link that is emailed", () => {
           });
           const email = { site: Site, sender, link, language: "en" as const };
           const told = to.map((one, at) => ({
-            email: one,
+            address: one,
             outcome: outcomes[at],
           }));
           expect(
             await Effect.runPromise(
-              Effect.provide(emailLink(db, email, to), layer),
+              Effect.provide(emailLink(db, email, to, usualEmails), layer),
             ),
           ).toEqual(told);
           const kept = async () =>
             (await sentTransfers(db, sender.person))[0]?.recipients.map(
-              ({ email, outcome }) => ({ email, outcome }),
+              ({ address, outcome }) => ({ address, outcome }),
             );
           expect(await kept()).toEqual(
-            told.sort((a, b) => (a.email < b.email ? -1 : 1)),
+            told.sort((a, b) => (a.address < b.address ? -1 : 1)),
           );
 
           const later = service(takesAll);
           await Effect.runPromise(
-            Effect.provide(emailLink(db, email, to), later.layer),
+            Effect.provide(emailLink(db, email, to, usualEmails), later.layer),
           );
           expect(later.sent).toHaveLength(
             told.filter(({ outcome }) => outcome !== "sent").length,
@@ -178,36 +159,43 @@ describe("a link that is emailed", () => {
   it("reaches nobody without a service", async () => {
     await fc.assert(
       fc.asyncProperty(someone, async (to) => {
-        const sender = await newSender();
-        const { db, link } = await newLink(sender);
+        const sender = await newSender(platform);
+        const { db, link } = await newLink(platform, sender);
         const email = { site: Site, sender, link, language: "en" as const };
-        expect(await Effect.runPromise(emailLink(db, email, to))).toEqual(
-          to.map((email) => ({ email, outcome: "unreachable" })),
-        );
+        expect(
+          await Effect.runPromise(emailLink(db, email, to, usualEmails)),
+        ).toEqual(to.map((address) => ({ address, outcome: "unreachable" })));
       }),
       runs,
     );
   });
 
   it("goes to so many in a day, whatever links they are of", async () => {
-    const sender = await newSender();
-    const { sent, layer } = service(takesAll);
-    const outcomes: EmailOutcome[] = [];
-    for (let at = 0; at < 3; at++) {
-      const { db, link } = await newLink(sender);
-      const to = Array.from({ length: 20 }, (_, one) =>
-        toAddress(`friend-${String(one)}@example.com`),
-      );
-      const email = { site: Site, sender, link, language: "en" as const };
-      const told = await Effect.runPromise(
-        Effect.provide(emailLink(db, email, to), layer),
-      );
-      outcomes.push(...told.map(({ outcome }) => outcome));
-    }
-    expect(sent).toHaveLength(mostEmails);
-    expect(outcomes.filter((one) => one === "sent")).toHaveLength(mostEmails);
-    expect(outcomes.filter((one) => one === "tooMany")).toHaveLength(
-      60 - mostEmails,
+    const all = 3 * 6;
+    const people = Array.from({ length: 6 }, (_, one) =>
+      toAddress(`friend-${String(one)}@example.com`),
+    );
+    await fc.assert(
+      fc.asyncProperty(fc.nat(all), async (mostEmails) => {
+        const policy = { ...usualEmails, mostEmails };
+        const sender = await newSender(platform);
+        const { sent, layer } = service(takesAll);
+        const outcomes: EmailOutcome[] = [];
+        for (let at = 0; at < 3; at++) {
+          const { db, link } = await newLink(platform, sender);
+          const email = { site: Site, sender, link, language: "en" as const };
+          const told = await Effect.runPromise(
+            Effect.provide(emailLink(db, email, people, policy), layer),
+          );
+          outcomes.push(...told.map(({ outcome }) => outcome));
+        }
+        const count = (which: EmailOutcome) =>
+          outcomes.filter((one) => one === which).length;
+        expect(sent).toHaveLength(mostEmails);
+        expect(count("sent")).toBe(mostEmails);
+        expect(count("tooMany")).toBe(all - mostEmails);
+      }),
+      runs,
     );
   });
 });

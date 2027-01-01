@@ -24,8 +24,10 @@ The studio site, links and docs have no sign-in.
 - **One tap.** Who is signed out sees a prompt of Accounts over the app, and is
   in after one tap, on the same page. See
   [Accounts architecture](./accounts/architecture.md#one-tap).
-- **No shared cookie.** Each app has its own session on its own address. Signing
-  out of one leaves the others.
+- **No shared cookie.** Each app has its own session on its own address.
+- **One way out.** Signing out of one app signs out of all of them in that
+  browser. See
+  [Accounts architecture](./accounts/architecture.md#signing-out).
 - **One person, one row.** In the apps with a database, someone who comes back
   through Accounts is matched to an existing user by email.
 

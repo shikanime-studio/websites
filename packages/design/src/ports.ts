@@ -11,7 +11,6 @@ export const developmentPorts = {
   links: 3105,
   reiya: 3103,
   sorties: 3107,
-  support: 3110,
   transfert: 5173,
   www: 3106,
 } as const;

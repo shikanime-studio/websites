@@ -1,18 +1,20 @@
-import type { FlagshipBinding } from "@cloudflare/flagship/server";
-import type { Client, EvaluationContext } from "@openfeature/server-sdk";
+import type {
+  Client,
+  EvaluationContext,
+  Provider,
+} from "@openfeature/server-sdk";
 import type { BooleanFlags, ResolvedFlags } from "./index";
 import type { LimitName, PlanName, StudioLimitName } from "./plans";
-import { FlagshipServerProvider } from "@cloudflare/flagship/server";
 import { OpenFeature } from "@openfeature/server-sdk";
 import { Effect, Record, Schema } from "effect";
 import { defaultPlan, limits, Plan, studioLimits } from "./plans";
 
 interface Asked {
-  /** `env.FLAGS`; absent in tests and in Workers without the binding. */
-  binding: FlagshipBinding | undefined;
+  /** Who has the flags. Where nobody does, each is what it falls back to. */
+  provider: Provider | undefined;
   /**
    * Who it is for: their id in Accounts, the same in every app. Never their
-   * address or name, as it is sent to Flagship. Null for who is not known.
+   * address or name, as it is sent to the provider. Null for who is not known.
    */
   person?: string | null;
 }
@@ -32,25 +34,23 @@ export function fallbacks<Name extends string>(
 let providerReady: Promise<void> | undefined;
 
 /**
- * The provider is memoized per isolate: the Flagship binding authenticates
- * itself, so the first request pays for setup and the rest reuse it.
+ * The first provider is kept for as long as the server runs: the first request
+ * pays for its setup, and the rest reuse it.
  */
-const clientOf = (binding: FlagshipBinding): Effect.Effect<Client> =>
+const clientOf = (provider: Provider): Effect.Effect<Client> =>
   Effect.promise(async () => {
-    providerReady ??= OpenFeature.setProviderAndWait(
-      new FlagshipServerProvider({ binding }),
-    ).catch(() => {});
+    providerReady ??= OpenFeature.setProviderAndWait(provider).catch(() => {});
     await providerReady;
     return OpenFeature.getClient();
   });
 
 /** What a flag says, or `fallback` when nothing can be read from it. */
 const answerOf = <A>(
-  binding: FlagshipBinding,
+  provider: Provider,
   fallback: A,
   ask: (client: Client) => Promise<A>,
 ): Effect.Effect<A> =>
-  Effect.flatMap(clientOf(binding), (client) =>
+  Effect.flatMap(clientOf(provider), (client) =>
     Effect.tryPromise(() => ask(client)),
   ).pipe(Effect.orElseSucceed(() => fallback));
 
@@ -58,10 +58,10 @@ const isPlan = Schema.is(Plan);
 /** A limit counts things, and 0 of them is a way to turn something off. */
 const isAmount = Schema.is(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)));
 
-/** The plan of someone: the flag `plan`, which Flagship targets by person. */
-export const planOf = ({ binding, person }: Asked): Effect.Effect<PlanName> =>
-  binding && person
-    ? answerOf<string>(binding, defaultPlan, (client) =>
+/** The plan of someone: the flag `plan`, which can be targeted by person. */
+export const planOf = ({ provider, person }: Asked): Effect.Effect<PlanName> =>
+  provider && person
+    ? answerOf<string>(provider, defaultPlan, (client) =>
         client.getStringValue("plan", defaultPlan, { targetingKey: person }),
       ).pipe(Effect.map((plan) => (isPlan(plan) ? plan : defaultPlan)))
     : Effect.succeed(defaultPlan);
@@ -77,19 +77,19 @@ const contextOf = (
 
 /** What the flag `key` says, when it is an amount, and else `usual`. */
 const amountOf = (
-  binding: FlagshipBinding,
+  provider: Provider,
   key: string,
   usual: number,
   context?: EvaluationContext,
 ): Effect.Effect<number> =>
-  answerOf<number>(binding, usual, (client) =>
+  answerOf<number>(provider, usual, (client) =>
     client.getNumberValue(key, usual, context),
   ).pipe(Effect.map((amount) => (isAmount(amount) ? amount : usual)));
 
 /**
  * How much of something a person may use, by their plan. A flag with the key
  * of the limit changes it without a deployment, for a plan or for one person.
- * When Flagship can't answer it is what the table says.
+ * When nobody can answer it is what the table says.
  */
 export const limitOf = Effect.fnUntraced(function* ({
   limit,
@@ -97,8 +97,8 @@ export const limitOf = Effect.fnUntraced(function* ({
 }: Asked & { limit: LimitName }) {
   const context = yield* contextOf(asked);
   const { key, [context.plan]: usual } = limits[limit];
-  if (!asked.binding) return usual;
-  return yield* amountOf(asked.binding, key, usual, context);
+  if (!asked.provider) return usual;
+  return yield* amountOf(asked.provider, key, usual, context);
 });
 
 /**
@@ -106,34 +106,34 @@ export const limitOf = Effect.fnUntraced(function* ({
  * does the limit of a plan, but nobody is named to it.
  */
 export const studioLimitOf = ({
-  binding,
+  provider,
   limit,
-}: Pick<Asked, "binding"> & {
+}: Pick<Asked, "provider"> & {
   limit: StudioLimitName;
 }): Effect.Effect<number> => {
   const { key, most } = studioLimits[limit];
-  return binding ? amountOf(binding, key, most) : Effect.succeed(most);
+  return provider ? amountOf(provider, key, most) : Effect.succeed(most);
 };
 
 /**
  * Resolve every flag once, server-side.
  *
- * A failed setup, a missing binding, or an evaluation error all end in the
+ * A failed setup, no provider, or an evaluation error all end in the
  * declared fallbacks — a flag outage must never take a page down.
  */
 export const resolveFlags = <Name extends string>({
   flags,
   ...asked
 }: ResolveFlagsOptions<Name>): Effect.Effect<ResolvedFlags<Name>> => {
-  const { binding } = asked;
-  if (!binding) return Effect.succeed(fallbacks(flags));
+  const { provider } = asked;
+  if (!provider) return Effect.succeed(fallbacks(flags));
   return Effect.gen(function* () {
     const context = yield* contextOf(asked);
     const answers = new Map(
       yield* Effect.forEach(
         Record.toEntries(flags),
         ([name, { key, fallback }]) =>
-          answerOf(binding, fallback, (client) =>
+          answerOf(provider, fallback, (client) =>
             client.getBooleanValue(key, fallback, context),
           ).pipe(Effect.map((value) => [name, value] as const)),
         { concurrency: "unbounded" },

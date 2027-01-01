@@ -1,5 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyTiles, drawPicture } from "../../testings/picture";
 import {
   areAlike,
   Cells,
@@ -8,7 +9,6 @@ import {
   lookOf,
   setsOf,
 } from "./likeness";
-import { anyTiles, drawPicture } from "./picture-fixture";
 
 const [Width, Height] = [120, 80];
 type Tiles = (

@@ -1,6 +1,6 @@
 import type { TransferRow } from "@shikanime-studio/transfert-sdk/contract";
 import type { Stores } from "../lib/stores";
-import { Mailer } from "@shikanime-studio/email";
+import { addressOf } from "@shikanime-studio/foundation/limits/address";
 import { accountsIdsOf } from "@shikanime-studio/foundation/news/teller";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
@@ -11,18 +11,19 @@ import {
   WrongPassword,
 } from "@shikanime-studio/transfert-sdk/contract";
 import { LinkGone } from "@shikanime-studio/transfert-sdk/sending";
-import { env as cloudflareEnv } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
-import { Context, Effect, Option, Predicate, Schema } from "effect";
+import { Context, Effect, Layer, Option, Predicate, Schema } from "effect";
 import { Cookies } from "effect/http";
 import { identity } from "../lib/auth";
 import { boitesOfCaller } from "../lib/boites/boites-server";
 import { keepBehind } from "../lib/boites/keeping";
 import { SITE } from "../lib/config";
-import { createD1Database } from "../lib/db";
+import { decided } from "../lib/decided";
 import { emailLink } from "../lib/emails/link-email";
 import { mayOpen, passFor } from "../lib/links/link-pass";
+import { newsroom } from "../lib/newsroom";
 import { isGuessing, sendingRules } from "../lib/plan-limits";
+import { emailPolicy } from "../lib/policy";
 import { removeTransfers } from "../lib/remove-transfers";
 import { authSecret } from "../lib/secrets";
 import {
@@ -35,6 +36,7 @@ import {
 } from "../lib/transfer-store";
 import { canZip, isOnDevice, UploadIntentSchema } from "../lib/transfert";
 import { workerStores } from "../lib/worker-stores";
+import { mailer, openDatabase } from "../platform";
 import { accounts, transfers } from "../schema";
 
 /** Has Boites keep the files of a new link, or leaves nothing of the link. */
@@ -103,7 +105,7 @@ export const handlersLayer = TransfertRpcs.toLayer({
   getTransferMeta: ({ id }) =>
     Effect.flatMap(Browser, ({ headers }) =>
       Effect.promise(async () => {
-        const found = await findTransfer(createD1Database(), id);
+        const found = await findTransfer(openDatabase(), id);
         if (!found) return { _tag: "gone" as const };
         const { files, received } = found;
         const isReceived = received !== null;
@@ -134,11 +136,11 @@ export const handlersLayer = TransfertRpcs.toLayer({
   unlockTransfer: ({ id, password }) =>
     Effect.gen(function* () {
       const { headers, keep } = yield* Browser;
-      if (yield* isGuessing(id, headers.get("cf-connecting-ip") ?? undefined)) {
+      if (yield* isGuessing(id, addressOf(headers))) {
         return yield* new TooFast();
       }
       const found = yield* Effect.promise(() =>
-        findTransfer(createD1Database(), id),
+        findTransfer(openDatabase(), id),
       );
       if (!found) return yield* new LinkGone();
       const link = {
@@ -167,13 +169,13 @@ export const handlersLayer = TransfertRpcs.toLayer({
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
       const isThere = yield* Effect.promise(() =>
-        changeTransfer(createD1Database(), id, link, change),
+        changeTransfer(openDatabase(), id, link, change),
       );
       if (!isThere) return yield* new LinkGone();
     }),
   emailTransfer: ({ id, language, addresses }) =>
     Effect.gen(function* () {
-      const db = createD1Database();
+      const db = openDatabase();
       const user = yield* CurrentUser;
       const link = yield* Effect.promise(() => findTransfer(db, id));
       // What came by a request opens for nobody else.
@@ -189,13 +191,14 @@ export const handlersLayer = TransfertRpcs.toLayer({
         db,
         { site: SITE, sender, link, language },
         addresses,
-      ).pipe(Effect.provide(Mailer.layerCloudflare(cloudflareEnv.EMAIL)));
+        yield* decided(emailPolicy),
+      ).pipe(Effect.provide(Layer.merge(mailer(), newsroom)));
     }),
   listMyTransfers: () =>
     Effect.gen(function* () {
       const user = yield* CurrentUser;
       const rows = yield* Effect.promise(() =>
-        sentTransfers(createD1Database(), user.id),
+        sentTransfers(openDatabase(), user.id),
       );
       return rows.map(
         ({
@@ -216,8 +219,8 @@ export const handlersLayer = TransfertRpcs.toLayer({
           downloads: transfer.downloadCount,
           unseen: transfer.downloadCount - transfer.downloadSeenCount,
           expiresAt: transfer.expiresAt.toISOString(),
-          recipients: recipients.map(({ email, outcome }) => ({
-            email,
+          recipients: recipients.map(({ address, outcome }) => ({
+            address,
             outcome,
           })),
         }),
@@ -226,7 +229,7 @@ export const handlersLayer = TransfertRpcs.toLayer({
   markSeen: () =>
     Effect.gen(function* () {
       const user = yield* CurrentUser;
-      yield* Effect.promise(() => seeDownloads(createD1Database(), user.id));
+      yield* Effect.promise(() => seeDownloads(openDatabase(), user.id));
     }),
   revokeTransfer: ({ id }) =>
     Effect.gen(function* () {

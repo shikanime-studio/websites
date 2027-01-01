@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { enter, fixture, openFolder, photo } from "./folder";
+import { enter, fixture, openFolder, photo } from "../testings/folder";
 
 /** Choosing between photos in the Library, by putting them side by side. */
 

@@ -1,10 +1,9 @@
 import { hiddenFile } from "@shikanime-studio/design/search/page-tags";
 import { createFileRoute } from "@tanstack/react-router";
-import { env } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
 import { Schema } from "effect";
-import { createD1Database } from "../../../../../lib/db";
 import { read, readId } from "../../../../../lib/inputs";
+import { oldPhoto, openDatabase } from "../../../../../platform";
 import * as schema from "../../../../../schema";
 
 export const Route = createFileRoute("/api/share/$token/photos/$photoId")({
@@ -21,7 +20,7 @@ export const Route = createFileRoute("/api/share/$token/photos/$photoId")({
       }: {
         params: { token: string; photoId: string };
       }) => {
-        const db = createD1Database();
+        const db = openDatabase();
         const rows = await db
           .select({ id: schema.sorties.id })
           .from(schema.sorties)
@@ -45,11 +44,11 @@ export const Route = createFileRoute("/api/share/$token/photos/$photoId")({
         if (!photo) {
           return Response.json({ error: "Not found" }, { status: 404 });
         }
-        const object = await env.PHOTOS.get(photo.objectKey);
-        if (!object) {
+        const body = await oldPhoto(photo.objectKey);
+        if (!body) {
           return Response.json({ error: "Not found" }, { status: 404 });
         }
-        return new Response(object.body, {
+        return new Response(body, {
           headers: {
             ...hiddenFile,
             "content-type": photo.contentType,

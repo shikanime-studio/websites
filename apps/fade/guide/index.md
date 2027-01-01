@@ -38,7 +38,8 @@ behind the name **Fade**.
   the shape of bodies, and what is behind them
 - [Edit cosplay photos](./cosplay.md): wigs, glowing props, light and passers-by
 - [Remove an object](./edit-photos.md#remove-an-object), such as a cable
-  or a passer-by
+  or a passer-by, or [fill the
+  part](./edit-photos.md#fill-a-part)
 - [Change a shape by hand](./edit-photos.md#change-a-shape-by-hand), such
   as a sleeve or a wig
 - [Go back to a version](./versions.md), or try something else beside it
@@ -99,8 +100,10 @@ on that is under
   [open them on another device](./other-devices.md) of yours,
   [send them with a link](./export.md#send-photos-with-a-link) or
   [connect an assistant](./assistant.md). If you
-  [ask for an edit](./ask.md) through a provider, your
-  words and where the sliders are go to the provider, and the photo does not.
+  [ask for an edit](./ask.md) through a provider, your words and edits go to the
+  provider, and your photos only once you allow it.
+  If you [have a part filled](./edit-photos.md#fill-a-part), that part
+  and what is around it go to OpenRouter.
 - **Signing in is optional.** It shows your name and picture, and is needed for
   your other devices, and to sync or share a project.
 - **Your visits are not recorded.**

@@ -13,6 +13,7 @@ import { ConnectAgain } from "./ConnectAgain";
 export function SilentDrive({ place }: { place: Place }) {
   const t = useWords();
   const again = useAtomRefresh(listingAtom(place));
+  const { waiting: isReading } = useAtomValue(listingAtom(place));
   const drives = useAtomValue(drivesAtom);
   const drive = isInDrive(place.kept) ? driveOf(drives, place.kept) : null;
   return (
@@ -29,6 +30,7 @@ export function SilentDrive({ place }: { place: Place }) {
             />
           )}
           <Button
+            isLoading={isReading}
             label={t("fade.tryAgain")}
             onClick={again}
             variant="primary"

@@ -101,7 +101,7 @@ function Offer({ offer }: { offer: DriveEffect }) {
         />
         <StudioIconButton
           icon={<Trash2 className="h-4 w-4" />}
-          isDisabled={removing.waiting}
+          isLoading={removing.waiting}
           label={t("plugins.removeFromDrive", { name })}
           size="sm"
           variant="ghost"

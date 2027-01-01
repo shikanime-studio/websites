@@ -10,11 +10,16 @@ import {
   requestsPath,
 } from "@shikanime-studio/transfert-sdk/requests";
 import { Effect } from "effect";
+import { PAGE_POLICY } from "../config";
 
 type Calls = RpcGroup.Rpcs<typeof RequestRpcs>;
 
 const ask = <A, E>(use: Parameters<typeof askApp<Calls, A, E>>[2]) =>
-  askApp(RequestRpcs, { url: requestsPath, within: "30 seconds" }, use);
+  askApp(
+    RequestRpcs,
+    { url: requestsPath, within: PAGE_POLICY.answersWithin },
+    use,
+  );
 
 const silence = {
   AppAway: (cause: unknown) => new NoAnswer({ cause }),

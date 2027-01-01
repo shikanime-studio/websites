@@ -1,8 +1,11 @@
 // @vitest-environment node
-import type { TestDatabase, TestPerson } from "./projects-fixture";
+import type { TestDatabase, TestPerson } from "../../testings/projects";
+import type { SharingPolicy } from "../policy";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { usual } from "../../testings/policy";
+import { openDatabase } from "../../testings/projects";
 import {
   acceptInvitation,
   cancelInvitation,
@@ -11,13 +14,11 @@ import {
   listInvitations,
   listInvited,
 } from "./invitations";
-import { openDatabase } from "./projects-fixture";
 import {
   changeRole,
   getProject,
   listProjects,
   makeProject,
-  MostPeople,
 } from "./shared-projects";
 
 vi.setConfig({ testTimeout: 180_000 });
@@ -41,16 +42,20 @@ const run = Effect.runPromise;
 const refusal = async (effect: Effect.Effect<unknown, { _tag: string }>) =>
   (await run(Effect.flip(effect)))._tag;
 
-const newProject = (name: string) => run(makeProject(fade.db, host, { name }));
+const newProject = (name: string) =>
+  run(makeProject(fade.db, host, { name }, usual.sharing));
 const inviteAs = (
   person: TestPerson,
   project: string,
   email: string,
   role: "editor" | "viewer" = "editor",
-) => invite(fade.db, person, project, { email, role });
+) => invite(fade.db, person, project, { email, role }, usual.sharing);
 const waiting = (person: TestPerson) => run(listInvitations(fade.db, person));
-const accept = (person: TestPerson, id: string) =>
-  acceptInvitation(fade.db, person, id);
+const accept = (
+  person: TestPerson,
+  id: string,
+  policy: Partial<SharingPolicy> = {},
+) => acceptInvitation(fade.db, person, id, { ...usual.sharing, ...policy });
 const decline = (person: TestPerson, id: string) =>
   declineInvitation(fade.db, person, id);
 const rolesIn = async (project: string) => {
@@ -167,19 +172,29 @@ describe("an invitation to a project", () => {
   });
 
   it("still waits when the project is full", async () => {
-    const project = await newProject("Full");
-    await fade.query(
-      `with recursive seat(n) as
-        (select 2 union all select n + 1 from seat where n < ${MostPeople})
-       insert into project_member
-        select ?, 'seat-' || n, 'Seat', null, 'viewer', 0 from seat`,
-      project.id,
+    const sizes = fc.integer({ min: 2, max: 200 });
+    await fc.assert(
+      fc.asyncProperty(sizes, async (mostPeople) => {
+        const project = await newProject("Full");
+        await fade.query(
+          `with recursive seat(n) as
+            (select 2 union all select n + 1 from seat where n < ?)
+           insert into project_member
+            select ?, 'seat-' || n, 'Seat', null, 'viewer', 0 from seat`,
+          ...[mostPeople, project.id],
+        );
+        await run(inviteAs(host, project.id, guest.email));
+        const [{ id } = { id: "" }] = await waiting(guest);
+        expect(await refusal(accept(guest, id, { mostPeople }))).toBe(
+          "TooMany",
+        );
+        expect(await waiting(guest)).toHaveLength(1);
+        // One seat more is enough.
+        await run(accept(guest, id, { mostPeople: mostPeople + 1 }));
+        expect(await waiting(guest)).toEqual([]);
+      }),
+      { numRuns: 10 },
     );
-    await run(inviteAs(host, project.id, guest.email));
-    const [{ id } = { id: "" }] = await waiting(guest);
-    expect(await refusal(accept(guest, id))).toBe("TooMany");
-    expect(await waiting(guest)).toHaveLength(1);
-    await run(decline(guest, id));
   });
 });
 

@@ -1,8 +1,13 @@
 import type { d } from "typegpu";
+import type { Picture } from "./picture";
 import type { Slider } from "./slider";
 
 /** What a pixel can be made from. */
-export interface Tools<Name extends string, Pass extends string = never> {
+export interface Tools<
+  Name extends string,
+  Pass extends string = never,
+  Pictures extends string = never,
+> {
   /** Where the sliders are. */
   readonly sliders: { readonly [Key in Name]: number };
   readonly drawing: {
@@ -20,6 +25,14 @@ export interface Tools<Name extends string, Pass extends string = never> {
   readonly read: (at: d.v2f) => d.v3f;
   /** What each pass drew at a place, in pixels, by the name of the pass. */
   readonly passes: { readonly [Key in Pass]: (at: d.v2f) => d.v4f };
+  /**
+   * What each picture has at a place in the photo, in pixels, by its name. The
+   * picture is as large as it has to be to cover the photo, with its middle on
+   * that of the photo. It is turned to stand or lie as the photo does, and
+   * goes on in a mirror past its edge. The last of the four numbers is 0 where
+   * it is clear, and 1 where it is not.
+   */
+  readonly pictures: { readonly [Key in Pictures]: (at: d.v2f) => d.v4f };
   /** How bright a color is, from 0 to 1. */
   readonly brightness: (color: d.v3f) => number;
 }
@@ -28,7 +41,11 @@ export interface Tools<Name extends string, Pass extends string = never> {
  * A drawing that is made before the effect itself, for it to read. It sees the
  * photo, and what the passes before it drew.
  */
-export interface Pass<Name extends string, Others extends string> {
+export interface Pass<
+  Name extends string,
+  Others extends string,
+  Pictures extends string = never,
+> {
   /** How far from its own place it reads, like that of the effect. */
   readonly reach?: number | Name;
   /**
@@ -40,13 +57,16 @@ export interface Pass<Name extends string, Others extends string> {
    * Like that of the effect, but it gives four numbers of any kind for each
    * pixel, and nobody sees them. They are kept as halves: about three digits.
    */
-  readonly pixel: (tools: Tools<Name, Others>) => (at: d.v2f) => d.v4f;
+  readonly pixel: (
+    tools: Tools<Name, Others, Pictures>,
+  ) => (at: d.v2f) => d.v4f;
 }
 
 /** An effect that changes the colors of a photo. */
 export interface PhotoEffect<
   Name extends string,
   Others extends string = never,
+  Pictures extends string = never,
 > {
   /** Names the effect in saved edits: letters and digits, and only yours. */
   readonly id: string;
@@ -71,20 +91,27 @@ export interface PhotoEffect<
    * times that they are drawn, an effect draws up to 64 times.
    */
   readonly passes?: {
-    readonly [Key in Others]: Pass<NoInfer<Name>, NoInfer<Others>>;
+    readonly [Key in Others]: Pass<
+      NoInfer<Name>,
+      NoInfer<Others>,
+      NoInfer<Pictures>
+    >;
   };
+  /** The pictures that it draws with, up to 4, by name. */
+  readonly pictures?: { readonly [Key in Pictures]: Picture };
   /**
    * Gives the function that is run for every pixel. That one must start with
    * "use gpu": it becomes a shader.
    */
   readonly pixel: (
-    tools: Tools<NoInfer<Name>, NoInfer<Others>>,
+    tools: Tools<NoInfer<Name>, NoInfer<Others>, NoInfer<Pictures>>,
   ) => (at: d.v2f) => d.v3f;
 }
 
 export const make = <
   const Name extends string,
   const Others extends string = never,
+  const Pictures extends string = never,
 >(
-  effect: PhotoEffect<Name, Others>,
-): PhotoEffect<Name, Others> => effect;
+  effect: PhotoEffect<Name, Others, Pictures>,
+): PhotoEffect<Name, Others, Pictures> => effect;

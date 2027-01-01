@@ -1,14 +1,13 @@
 import type { SortieLine } from "@shikanime-studio/sorties-sdk/about";
 import type { ReactNode } from "react";
-import { Button } from "@astryxdesign/core/Button";
-import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { StudioLeaving, StudioLoading } from "@shikanime-studio/design";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
+import { NotLoaded } from "@shikanime-studio/foundation/loading/not-loaded";
 import { NotConnected } from "@shikanime-studio/reiya-sdk/contract";
 import { startText } from "@shikanime-studio/sorties-sdk/start-text";
 import { Cause } from "effect";
-import { isFailure, isSuccess } from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { SORTIES_SITE } from "../../lib/config";
 import { mySortiesAtom } from "../../rpc/client";
@@ -22,44 +21,30 @@ export function YourSorties({ slug }: { slug: string }) {
 
 function Yours({ slug }: { slug: string }) {
   const t = useWords();
-  const atom = mySortiesAtom(slug);
-  const result = useAtomValue(atom);
-  const retry = useAtomRefresh(atom);
-
-  if (isSuccess(result)) {
-    return (
-      <Section>
-        {result.value.length > 0 ? (
-          <Lines sorties={result.value} />
-        ) : (
-          <p className="text-secondary text-sm">{t("sorties.none")}</p>
-        )}
-        <p className="text-secondary text-xs">{t("sorties.onlyYou")}</p>
-      </Section>
-    );
-  }
-  if (isFailure(result)) {
-    return Cause.squash(result.cause) instanceof NotConnected ? (
-      <Section>
-        <ConnectSorties />
-      </Section>
-    ) : (
-      <Section>
-        <p className="text-secondary text-sm">{t("sorties.away")}</p>
-        <div>
-          <Button
-            label={t("sorties.retry")}
-            onClick={retry}
-            size="sm"
-            variant="secondary"
-          />
-        </div>
-      </Section>
-    );
-  }
   return (
     <Section>
-      <StudioLoading size="sm" />
+      <Loaded
+        atom={mySortiesAtom(slug)}
+        failed={(unread) =>
+          Cause.squash(unread.cause) instanceof NotConnected ? (
+            <ConnectSorties onAllowed={unread.again} />
+          ) : (
+            <NotLoaded {...unread} own={() => t("sorties.away")} />
+          )
+        }
+        waiting={<StudioLoading size="sm" />}
+      >
+        {(sorties) => (
+          <>
+            {sorties.length > 0 ? (
+              <Lines sorties={sorties} />
+            ) : (
+              <p className="text-secondary text-sm">{t("sorties.none")}</p>
+            )}
+            <p className="text-secondary text-xs">{t("sorties.onlyYou")}</p>
+          </>
+        )}
+      </Loaded>
     </Section>
   );
 }

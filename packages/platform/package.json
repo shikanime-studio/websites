@@ -1,0 +1,31 @@
+{
+  "name": "@shikanime-studio/platform",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cloudflare": "./src/cloudflare.ts",
+    "./memory": "./src/testings/memory.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "drizzle-orm": "catalog:runtime",
+    "effect": "catalog:runtime"
+  },
+  "devDependencies": {
+    "@shikanime-studio/config": "workspace:*",
+    "@types/node": "catalog:types",
+    "eslint": "catalog:lint",
+    "fast-check": "catalog:test",
+    "typescript": "catalog:types",
+    "vitest": "catalog:test",
+    "wrangler": "catalog:infra"
+  }
+}

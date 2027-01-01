@@ -40,6 +40,8 @@ const Compression = {
 const SensorPhotometric = 32803;
 
 const Bits = 14;
+/** What some older cameras store of each pixel. */
+const ShortBits = 12;
 /** What cameras of 14 bits add to every pixel, if they do not say. */
 const UsualBlack = 512;
 /** Where colors stop to be true. Some go higher, but not all by as much. */
@@ -49,35 +51,83 @@ const one = (tags: Tags, tag: number): number | undefined => tags.get(tag)?.[0];
 
 const failed = (problem: SensorProblem) => Result.fail(problem);
 
+/**
+ * How the pixels are stored. `plain`: two bytes each. `packed`: in blocks of a
+ * byte each, with a curve. `short`: 12 bits each. `tiles`: as lossless JPEGs.
+ */
+type Storage = "packed" | "plain" | "short" | "tiles";
+
+interface Sides {
+  readonly width: number;
+  readonly height: number;
+}
+
 /** Pixels in one piece, whose length says how they are stored. */
-function readStrip(
-  view: ArwDataView<ArrayBuffer>,
+function stripStorageOf(
   tags: Tags,
-  width: number,
-  height: number,
-): Result.Result<Recorded, SensorProblem> {
+  { width, height }: Sides,
+  fileLength: number,
+): Result.Result<Storage, SensorProblem> {
   const offset = one(tags, ArwTag.stripOffsets);
   const length = one(tags, ArwTag.stripLengths);
   if (!offset || !length) return failed("malformed");
-  if (offset + length > view.byteLength) return failed("malformed");
+  if (offset + length > fileLength) return failed("malformed");
   const count = width * height;
-  if (length === count * 2) {
-    const data = plainPixels(view, offset, count);
-    return haveBits(data, Bits)
-      ? Result.succeed({ data, bits: Bits })
-      : failed("malformed");
-  }
-  const strip = new DataView(view.buffer, view.byteOffset + offset, length);
-  if (length === count && width % 32 === 0) {
-    const curve = toneCurveOf(tags.get(ArwTag.curve) ?? []);
-    const data = readPackedPixels(strip, width, height, curve);
-    return Result.succeed({ data, bits: Bits });
-  }
-  const bits = 12;
-  return length >= packedLengthOf(count, bits)
-    ? Result.succeed({ data: unpackPixels(strip, count, bits, false), bits })
+  if (length === count * 2) return Result.succeed("plain");
+  if (length === count && width % 32 === 0) return Result.succeed("packed");
+  return length >= packedLengthOf(count, ShortBits)
+    ? Result.succeed("short")
     : // The first cameras, before 2010.
       failed("compressed");
+}
+
+/** How the pixels of a sensor are stored, by its directory alone. */
+export function storageOf(
+  tags: Tags,
+  sides: Sides,
+  fileLength: number,
+): Result.Result<Storage, SensorProblem> {
+  switch (one(tags, ArwTag.compression)) {
+    case Compression.none:
+    case Compression.packed:
+      return stripStorageOf(tags, sides, fileLength);
+    case Compression.jpeg:
+    case Compression.jpegTiles:
+      return one(tags, ArwTag.photometric) === SensorPhotometric
+        ? Result.succeed("tiles")
+        : failed("compressed");
+    default:
+      return failed("compressed");
+  }
+}
+
+function readStrip(
+  view: ArwDataView<ArrayBuffer>,
+  tags: Tags,
+  { width, height }: Sides,
+  storage: Exclude<Storage, "tiles">,
+): Result.Result<Recorded, SensorProblem> {
+  const offset = one(tags, ArwTag.stripOffsets) ?? 0;
+  const length = one(tags, ArwTag.stripLengths) ?? 0;
+  const count = width * height;
+  const strip = new DataView(view.buffer, view.byteOffset + offset, length);
+  switch (storage) {
+    case "plain": {
+      const data = plainPixels(view, offset, count);
+      return haveBits(data, Bits)
+        ? Result.succeed({ data, bits: Bits })
+        : failed("malformed");
+    }
+    case "packed": {
+      const curve = toneCurveOf(tags.get(ArwTag.curve) ?? []);
+      const data = readPackedPixels(strip, width, height, curve);
+      return Result.succeed({ data, bits: Bits });
+    }
+    case "short": {
+      const data = unpackPixels(strip, count, ShortBits, false);
+      return Result.succeed({ data, bits: ShortBits });
+    }
+  }
 }
 
 /** Pixels in tiles. Each value of a tile's four is one of a 2 by 2 cell. */
@@ -123,25 +173,16 @@ function readTiles(
   return Result.succeed({ data, bits: Bits });
 }
 
-function readPixels(
+const readPixels = (
   view: ArwDataView<ArrayBuffer>,
   tags: Tags,
-  width: number,
-  height: number,
-): Result.Result<Recorded, SensorProblem> {
-  switch (one(tags, ArwTag.compression)) {
-    case Compression.none:
-    case Compression.packed:
-      return readStrip(view, tags, width, height);
-    case Compression.jpeg:
-    case Compression.jpegTiles:
-      return one(tags, ArwTag.photometric) === SensorPhotometric
-        ? readTiles(view, tags, width, height)
-        : failed("compressed");
-    default:
-      return failed("compressed");
-  }
-}
+  sides: Sides,
+): Result.Result<Recorded, SensorProblem> =>
+  Result.flatMap(storageOf(tags, sides, view.byteLength), (storage) =>
+    storage === "tiles"
+      ? readTiles(view, tags, sides.width, sides.height)
+      : readStrip(view, tags, sides, storage),
+  );
 
 /** The first of some lists that says something. */
 const firstOf = (
@@ -208,7 +249,7 @@ function sensorOf(
   const all = [tags, readHiddenTags(view, main)];
   const whiteBalance = readBalance(all);
   if (!whiteBalance) return failed("malformed");
-  const pixels = readPixels(view, tags, width, height);
+  const pixels = readPixels(view, tags, { width, height });
   const image = Result.map(pixels, ({ data, bits }): SensorImage => {
     return {
       ...{ width, height, data },

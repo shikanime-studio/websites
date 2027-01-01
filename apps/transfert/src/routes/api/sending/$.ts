@@ -1,4 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Effect } from "effect";
+import { decided } from "../../../lib/decided";
+import { allowedPolicy } from "../../../lib/policy";
 import { sendingOptions } from "../../../lib/sending/sending-options";
 import { allowPages, receiveFile } from "../../../lib/sending/sending-server";
 
@@ -6,7 +9,7 @@ import { allowPages, receiveFile } from "../../../lib/sending/sending-server";
 export const Route = createFileRoute("/api/sending/$")({
   server: {
     handlers: {
-      OPTIONS: allowPages,
+      OPTIONS: () => allowPages(Effect.runSync(decided(allowedPolicy))),
       PUT: ({ request }) => receiveFile(request, sendingOptions()),
     },
   },

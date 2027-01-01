@@ -61,11 +61,11 @@ it("never gives the same keys two uses, whatever is changed", async () => {
           if (does._tag === "ask") result.current.shortcut.ask(does.hotkey);
           else result.current.shortcut[does._tag]();
         });
-        const isTaken = result.current.shortcut.trouble._tag === "taken";
+        const isTaken = result.current.shortcut.trouble._tag === "Taken";
         // Nothing changes before it was chosen.
         if (isTaken) expect(result.current.all).toEqual(before);
         await act(() => result.current.shortcut[then]());
-        expect(result.current.shortcut.trouble._tag).toBe("none");
+        expect(result.current.shortcut.trouble._tag).toBe("None");
         if (isTaken && then === "keep") {
           expect(result.current.all).toEqual(before);
         } else if (does._tag === "remove") {

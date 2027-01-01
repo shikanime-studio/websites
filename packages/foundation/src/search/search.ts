@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 import type { Whereabouts } from "../pointing/whereabouts";
 import { SearchText } from "@shikanime-studio/std";
+import { usualFound } from "../usual";
 
 /** Finding what is in an app, and what it does, by its name. */
 
@@ -48,8 +49,6 @@ export interface Found extends SearchEntry {
   readonly amount?: number;
 }
 
-const MostFound = 50;
-
 const NameAndAmount = /^(.*\S)\s+([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))$/;
 
 /** Lower is better. Null if a word of the query is nowhere in the entry. */
@@ -84,6 +83,7 @@ export function amountIn(
 export function search(
   query: string,
   entries: readonly SearchEntry[],
+  { most = usualFound }: { readonly most?: number } = {},
 ): readonly Found[] {
   const words = SearchText.words(query);
   if (words.length === 0) {
@@ -109,7 +109,7 @@ export function search(
   return [
     ...found
       .sort((a, b) => a.by - b.by)
-      .slice(0, MostFound)
+      .slice(0, most)
       .map(({ entry }) => entry),
     ...entries.flatMap((entry) =>
       entry.taking ? [{ ...entry, ...entry.taking(query.trim()) }] : [],

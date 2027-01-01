@@ -39,6 +39,8 @@ All paths are in
 | `src/lib/edits/together-atoms.ts` | changing the chosen photos, and undoing that as one |
 | `src/lib/photos/chosen-atoms.ts`  | choosing several photos                             |
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
+| `src/lib/photos/file-trouble.ts`  | what is wrong with a photo, and the words for it    |
+| `src/lib/photos/drawing.ts`       | whether a photo is still being drawn, for its ring. Pure |
 | `src/lib/photos/nearby-atoms.ts`  | which photos are near the screen, and load first    |
 | `src/lib/photos/turns.ts`         | a few pieces of work at once, the nearest first     |
 | `src/lib/photos/step-preview-atoms.ts` | the photo at each step and in each version    |
@@ -51,6 +53,10 @@ All paths are in
 | `src/lib/effects/own-effect-atoms.ts` | the added effects, and their modules |
 | `src/lib/effects/write-effects.ts` | adding, writing and deleting effects |
 | `src/lib/effects/try-effect.ts` | making an effect, and whether it draws |
+| `src/lib/effects/picture-effects.ts` | effects that are made of a picture, without code |
+| `src/lib/effects/picture-source.ts` | the picture and the blend in the code of one. Pure |
+| `src/lib/effects/read-picture.ts` | a small picture of a file, and what fits it most often |
+| `src/lib/effects/bring-pictures.ts` | the pictures of an effect, from the device or the server |
 | `src/lib/plugins/modules.ts` | every module as one list, on, off or to add, and finding some. Pure |
 | `src/lib/plugins/tool-looks.ts` | the tags of the rendering modules, and what shows best what each does |
 | `src/lib/plugins/marketplace.ts` | what the marketplace has, and what has an update. Pure |
@@ -75,7 +81,9 @@ All paths are in
 | `src/lib/failures.ts` | the words for each thing that can fail. One without words does not compile |
 | `src/hooks/useWhy.ts` | why something failed, in the language of the reader. Mistakes of ours are logged |
 | `src/lib/attempt.ts` | browser storage that may be full or blocked, where Fade goes on without |
-| `src/lib/export/send-link.ts`    | handing the chosen photos over to Transfert         |
+| `src/lib/transfert/make-link.ts` | putting the chosen photos behind a link             |
+| `src/lib/transfert/making.ts`    | where someone is on the way to a link. Pure         |
+| `src/lib/transfert/server.ts`    | what Fade's server asks Transfert for that          |
 | `src/lib/export/files-to-send.ts` | the chosen photos, drawn when they are asked for   |
 | `src/lib/sorties/send-photos.ts` | sending them to everyone on a sortie                |
 | `src/lib/sorties/server.ts`      | what Fade's server asks Sorties for that            |
@@ -105,6 +113,10 @@ All paths are in
 | `src/lib/backdrops/picture-atoms.ts` | keeping a photo of a backdrop, and loading it to draw with |
 | `src/lib/retouch/bystanders.ts` | strokes over the people in the background |
 | `src/lib/retouch/removal-atoms.ts` | removing an object, and covering it with what is around |
+| `src/lib/fill/fill-atoms.ts` | filling a painted part with what a model makes |
+| `src/lib/policy.ts` | the times, sizes and limits that Fade decides, each with its variable |
+| `src/lib/fill/region.ts` | which part of the photo that is. Pure |
+| `src/lib/fill/pictures.ts` | the pictures that are sent, and the one that comes back |
 | `src/lib/reshape/reshape.ts`     | strokes that bend a photo, as data. Pure            |
 | `src/lib/reshape/reshape-atoms.ts` | bending the photo on screen while a stroke is made |
 | `src/lib/retouch/blemish-atoms.ts` | finding blemishes, and covering them as spots     |
@@ -144,7 +156,18 @@ All paths are in
 | `src/lib/assistant/assistant-export-atoms.ts` | asking the user before it saves files     |
 | `src/lib/assistant/assistant-runs.ts` | which versions "Undo Claude's edits" takes back    |
 | `src/lib/edits/change-edits.ts`  | changing a photo that may not be on screen          |
-| `src/lib/ask/ask-atoms.ts` | asking for an edit in words, stopping it and undoing it |
+| `src/lib/ask/ask-atoms.ts` | the chat: asking in words, stopping it, and beginning anew |
+| `src/lib/ask/undo-atoms.ts` | taking back all that one answer did |
+| `src/lib/ask/conversation-atom.ts` | the conversation with who answers, and its tools |
+| `src/lib/ask/ask-work.ts` | what an ask works on: the versions that the model knows, and what it changed |
+| `src/lib/ask/looking.ts` | asking whether a provider may see the photos |
+| `src/lib/ask/own-skills.ts` | the skills that Fade comes with, from `src/skills` |
+| `src/lib/ask/skills.ts` | the skills that people add: reading, naming and keeping them |
+| `src/lib/ask/skill-atoms.ts` | what the settings change of skills |
+| `src/lib/ask/added-pictures.ts` | making small copies of the images that people add |
+| `src/lib/ask/adding-atoms.ts` | the images that go with the next ask |
+| `src/lib/ask/tool-words.ts` | what a model at a provider is told of Fade's tools |
+| `src/lib/ask/step-input.ts` | what a tool was given, as far as the chat tells of it |
 | `src/lib/ask/ask-model.ts` | who answers: the chosen model, of the browser or a provider |
 | `src/lib/ask/open-model.ts` | what a conversation needs of who answers, and how it ended |
 | `src/lib/making/making-atoms.ts` | changing an effect by asking, and stopping that |
@@ -152,13 +175,13 @@ All paths are in
 | `src/lib/making/making-words.ts` | what the model is told of the effect, and of its mistakes |
 | `src/lib/making/drafts.ts` | the versions that nobody kept yet. Pure |
 | `src/lib/making/credit.ts` | which effect another one was made from, as a line of its code. Pure |
-| `src/lib/ask/ask-tools.ts` | the tools that the model gets, for the photo on screen |
+| `src/lib/ask/ask-tools.ts` | the tools that the model gets, and what it may learn of the photos |
 | `src/lib/ask/ask-words.ts` | what the model is told, and which modules it may use |
 | `src/lib/ask/accounts.ts` | the providers that one is signed in at, and the model chosen |
 | `src/lib/ask/access-store.ts` | what a sign-in gave, encrypted on the device |
 | `src/lib/ask/sign-in.ts` | signing in at a provider, in a window of its own |
 | `src/lib/ask/sign-in-problem.ts` | what to say when a sign-in failed |
-| `src/lib/ask/asked.ts` | what the page shows of an ask, event by event |
+| `src/lib/ask/chat.ts` | what the page shows of the chat, event by event |
 | `src/lib/assistant/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/compatibility/checks.ts` | tries each feature in this browser, as Fade uses it |
 | `src/lib/compatibility/browsers.spec.ts` | compares [the table of browsers](./browsers.md) with MDN's data |

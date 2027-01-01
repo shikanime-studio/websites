@@ -110,7 +110,7 @@ function readTiffBlock(cfa: DataView): SensorBlock | null {
 }
 
 /** Older cameras: bare pixels, sized by the header. */
-function readBareBlock(cfa: DataView, header: DataView): SensorBlock | null {
+function readBareBlock(header: DataView, length: number): SensorBlock | null {
   const size = headerTags(header).get(HeaderTag.fullSize);
   if (size === undefined) return null;
   return {
@@ -119,7 +119,7 @@ function readBareBlock(cfa: DataView, header: DataView): SensorBlock | null {
     bits: 14,
     highBitFirst: false,
     offset: 0,
-    length: cfa.byteLength,
+    length,
     black: 0,
     whiteBalance: undefined,
     lens: NoLens,
@@ -132,11 +132,34 @@ const isTiff = (cfa: DataView): boolean =>
 /** Set in a layout byte when pixels sit on rows and columns. */
 const StraightLayout = 8;
 
+/**
+ * What is said of the pixels in front of them, or in the header. `length` is of
+ * the whole, where `cfa` is only the start of it.
+ */
+export const readBlock = (
+  cfa: DataView,
+  header: DataView,
+  length = cfa.byteLength,
+): SensorBlock | null =>
+  isTiff(cfa) ? readTiffBlock(cfa) : readBareBlock(header, length);
+
 /** The colors of a 2 by 2 sensor; `null` when its pixels are on a diagonal. */
-function readLayout(header: DataView, at: number | undefined) {
+export function readLayout(header: DataView, tags = headerTags(header)) {
+  const at = tags.get(HeaderTag.layout);
   if (at === undefined) return DefaultLayout;
   const layout = [0, 1, 2, 3].map((i) => header.getUint8(at + i));
   return layout[1]! & StraightLayout ? layout : null;
+}
+
+/**
+ * How many bytes the pixels take. `null` when there are fewer than that, as they
+ * are compressed.
+ */
+export function plainLengthOf(block: SensorBlock): number | null {
+  const count = block.width * block.height;
+  const packed = packedLengthOf(count, block.bits);
+  if (block.length < packed) return null;
+  return block.length < count * 2 ? packed : count * 2;
 }
 
 function readPixels(
@@ -144,12 +167,11 @@ function readPixels(
   block: SensorBlock,
   pattern: readonly number[],
 ): Result.Result<Uint16Array<ArrayBuffer>, SensorProblem> {
-  const { width, height, bits, offset, length } = block;
+  const { width, height, bits, offset } = block;
   const count = width * height;
-  const packedLength = packedLengthOf(count, bits);
-  if (length < packedLength) return readCompressed(cfa, block, pattern);
-  const isPacked = length < count * 2;
-  const byteLength = isPacked ? packedLength : count * 2;
+  const byteLength = plainLengthOf(block);
+  if (byteLength === null) return readCompressed(cfa, block, pattern);
+  const isPacked = block.length < count * 2;
   if (offset + byteLength > cfa.byteLength) return Result.fail("malformed");
   if (!isPacked) {
     const pixels = plainPixels(cfa, offset, count);
@@ -250,10 +272,10 @@ function sensorOf(
   header: DataView,
   cfa: DataView<ArrayBuffer>,
 ): Result.Result<SensorImage, SensorProblem> {
-  const block = isTiff(cfa) ? readTiffBlock(cfa) : readBareBlock(cfa, header);
+  const block = readBlock(cfa, header);
   if (!block) return Result.fail("malformed");
   const tags = headerTags(header);
-  const layout = readLayout(header, tags.get(HeaderTag.layout));
+  const layout = readLayout(header, tags);
   if (!layout) return Result.fail("diagonal");
 
   const { width, height, bits, black, lens } = block;

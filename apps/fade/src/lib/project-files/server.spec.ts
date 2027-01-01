@@ -1,5 +1,5 @@
-import type { TestDatabase, TestPerson } from "../sharing/projects-fixture";
 // @vitest-environment node
+import type { TestDatabase, TestPerson } from "../../testings/projects";
 import type { ProjectFilesOptions } from "./server";
 import {
   BoxAccess,
@@ -20,7 +20,8 @@ import { Effect, Layer, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { openDatabase } from "../sharing/projects-fixture";
+import { usual } from "../../testings/policy";
+import { openDatabase } from "../../testings/projects";
 import { makeProject } from "../sharing/shared-projects";
 import { openFiles } from "./server";
 
@@ -84,7 +85,7 @@ const open = (
 ) =>
   openFiles(
     {
-      ...{ db: fade.db, site: "https://boites.test" },
+      ...{ db: fade.db, site: "https://boites.test", ...usual.files },
       auth: () => ({ api: { getAccessToken } }),
     },
     { person },
@@ -113,7 +114,7 @@ const allow = ({ user, person }: TestPerson) =>
 const newProject = async () => {
   const owner = await fade.newPerson();
   const { id } = await Effect.runPromise(
-    makeProject(fade.db, owner, { name: "Shoot" }),
+    makeProject(fade.db, owner, { name: "Shoot" }, usual.sharing),
   );
   return { owner, project: id };
 };

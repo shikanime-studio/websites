@@ -2,20 +2,20 @@
 import type { CalendarTroubleType } from "@shikanime-studio/sorties-sdk/contract";
 import type { LinkedAccount } from "./calendar";
 import type { Interval } from "./planner";
+import { Database } from "@shikanime-studio/platform";
 import { CalendarTrouble } from "@shikanime-studio/sorties-sdk/contract";
-import { Effect, Exit, Layer } from "effect";
+import { Duration, Effect, Exit, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { openDatabase } from "../../testings/database";
-import { Database } from "../database";
+import { usual } from "../../testings/policy";
 import { Teller } from "../news/news";
 import { EVENTS_SCOPE, FREE_BUSY_SCOPE } from "../scopes";
 import { Calendar, CalendarUnavailable } from "./calendar";
 import {
   chooseDate,
-  FRESH_MS,
   getPlan,
   leaveSortie,
   refreshPlan,
@@ -25,6 +25,9 @@ import {
 import { instantAt, wallTime } from "./zone";
 
 const TOKEN = "0123456789abcdef01234567";
+const freshMs = Duration.toMillis(usual.calendar.freshFor);
+const refresh = (who: string, force: boolean) =>
+  refreshPlan(who, { ...usual.calendar, token: TOKEN, force });
 const ZONE = "Europe/Paris";
 const NOW = Date.parse("2026-06-01T08:00:00Z");
 const at = (wall: string) => instantAt(wall, ZONE);
@@ -121,7 +124,7 @@ async function outing(linked: Record<string, ReadonlyArray<"read" | "write">>) {
     told: [],
   };
   const run = <A, E>(
-    effect: Effect.Effect<A, E, Calendar | Database | Teller>,
+    effect: Effect.Effect<A, E, Calendar | Database.Database | Teller>,
     when = NOW,
   ) =>
     Effect.runPromiseExit(
@@ -131,7 +134,7 @@ async function outing(linked: Record<string, ReadonlyArray<"read" | "write">>) {
       }).pipe(
         Effect.provide([
           fakeCalendar(world),
-          Layer.succeed(Database, db),
+          Layer.succeed(Database.Database, db),
           Layer.succeed(Teller, (to, { key }) =>
             Effect.sync(() => {
               world.told.push({ to, key });
@@ -176,7 +179,7 @@ describe("who sees what", () => {
       { startsAt: at("2026-06-02T10:00"), endsAt: at("2026-06-02T12:00") },
     ]);
     world.busy.set("guest", []);
-    await run(refreshPlan(TOKEN, "owner", true));
+    await run(refresh("owner", true));
     for (const viewer of [null, "stranger"]) {
       const plan = valueOf(await run(getPlan(TOKEN, viewer)));
       expect(plan).toMatchObject({ viewer: "visitor", people: [], guests: [] });
@@ -190,7 +193,7 @@ describe("who sees what", () => {
     getPlan: { may: viewers, ask: (who: string) => getPlan(TOKEN, who) },
     refreshPlan: {
       may: ["owner", "guest"],
-      ask: (who: string) => refreshPlan(TOKEN, who, true),
+      ask: (who: string) => refresh(who, true),
     },
     setWindow: {
       may: ["owner"],
@@ -206,6 +209,7 @@ describe("who sees what", () => {
       may: ["owner"],
       ask: (who: string) =>
         chooseDate(who, {
+          ...usual.page,
           token: TOKEN,
           startsAt: at("2026-06-02T10:00"),
           writeEvent: true,
@@ -307,7 +311,7 @@ describe("reading the calendars", () => {
   it("never takes a calendar that was not read for a free one", async () => {
     const { run, world } = await outing({ owner: ["read"] });
     world.busy.set("owner", null);
-    await run(refreshPlan(TOKEN, "guest", false));
+    await run(refresh("guest", false));
     const plan = valueOf(await run(getPlan(TOKEN, "guest")));
     expect(plan.people.map(({ id, calendar }) => [id, calendar])).toEqual([
       ["owner", "failed"],
@@ -332,7 +336,7 @@ describe("reading the calendars", () => {
             ["guest", guestReads],
           ] as const;
           for (const [who, reads] of asks) {
-            expect(valueOf(await run(refreshPlan(TOKEN, who, true)))).toEqual({
+            expect(valueOf(await run(refresh(who, true)))).toEqual({
               trouble: reads ? null : trouble,
             });
           }
@@ -361,7 +365,7 @@ describe("reading the calendars", () => {
             updatedAt: new Date(NOW + age * 1000),
           });
         }
-        await run(refreshPlan(TOKEN, "owner", true));
+        await run(refresh("owner", true));
         expect(world.accounts).toEqual([`other-${String(Math.max(...all))}`]);
       }),
       someRuns,
@@ -374,8 +378,8 @@ describe("reading the calendars", () => {
         // The database keeps whole seconds.
         wait: fc
           .oneof(
-            fc.constantFrom(0, FRESH_MS / 1000 - 1, FRESH_MS / 1000),
-            fc.integer({ min: 0, max: (3 * FRESH_MS) / 1000 }),
+            fc.constantFrom(0, freshMs / 1000 - 1, freshMs / 1000),
+            fc.integer({ min: 0, max: (3 * freshMs) / 1000 }),
           )
           .map((seconds) => seconds * 1000),
         force: fc.boolean(),
@@ -392,8 +396,8 @@ describe("reading the calendars", () => {
         for (const { wait, force, answers } of all) {
           now += wait;
           world.busy.set("owner", answers ? [] : null);
-          await run(refreshPlan(TOKEN, "owner", force), now);
-          if (force || now - lastRead >= FRESH_MS) {
+          await run(refresh("owner", force), now);
+          if (force || now - lastRead >= freshMs) {
             reads += 1;
             // What could not be read is tried again right away.
             lastRead = answers ? now : -Infinity;
@@ -417,7 +421,7 @@ describe("reading the calendars", () => {
           const { run, world } = await outing({ owner: ["read"] });
           for (const [index, busy] of answers.entries()) {
             world.busy.set("owner", busy);
-            await run(refreshPlan(TOKEN, "owner", true), NOW + index);
+            await run(refresh("owner", true), NOW + index);
           }
           const plan = valueOf(await run(getPlan(TOKEN, "owner")));
           expect(sorted(plan.people[0]?.busy ?? [])).toEqual(
@@ -439,7 +443,12 @@ describe("choosing the date", () => {
     expect(
       valueOf(
         await run(
-          chooseDate("owner", { token: TOKEN, startsAt, writeEvent: true }),
+          chooseDate("owner", {
+            ...usual.page,
+            token: TOKEN,
+            startsAt,
+            writeEvent: true,
+          }),
         ),
       ),
     ).toEqual({ event: "written", leftEvent: false });
@@ -462,7 +471,12 @@ describe("choosing the date", () => {
     expect(
       valueOf(
         await run(
-          chooseDate("owner", { token: TOKEN, startsAt, writeEvent: true }),
+          chooseDate("owner", {
+            ...usual.page,
+            token: TOKEN,
+            startsAt,
+            writeEvent: true,
+          }),
         ),
       ).event,
     ).toBe("failed");
@@ -479,6 +493,7 @@ describe("choosing the date", () => {
         const { db, run } = await outing(both);
         const exit = await run(
           chooseDate("owner", {
+            ...usual.page,
             token: TOKEN,
             startsAt: when,
             writeEvent: false,
@@ -507,6 +522,7 @@ describe("choosing the date", () => {
       fc.asyncProperty(fc.integer({ min: 2029, max: 9000 }), async (year) => {
         const exit = await run(
           chooseDate("owner", {
+            ...usual.page,
             token: TOKEN,
             startsAt: at(`${String(year)}-06-03T14:30`),
             writeEvent: false,
@@ -528,15 +544,20 @@ describe("choosing the date", () => {
         const { run, world } = await outing(both);
         world.busy.set("owner", []);
         world.busy.set("guest", known);
-        await run(refreshPlan(TOKEN, "owner", true));
+        await run(refresh("owner", true));
         await run(
-          chooseDate("owner", { token: TOKEN, startsAt, writeEvent: false }),
+          chooseDate("owner", {
+            ...usual.page,
+            token: TOKEN,
+            startsAt,
+            writeEvent: false,
+          }),
           NOW + 1000,
         );
         const old = new Set(known.map(keyOf));
         const added = later.filter((each) => !old.has(keyOf(each)));
         world.busy.set("guest", [...known, ...added]);
-        await run(refreshPlan(TOKEN, "owner", true), NOW + 5000);
+        await run(refresh("owner", true), NOW + 5000);
         const plan = valueOf(await run(getPlan(TOKEN, "owner")));
         const endsAt = startsAt + plan.durationMinutes * 60_000;
         const inTheWay = added.filter(
@@ -559,7 +580,7 @@ describe("leaving", () => {
     world.busy.set("guest", [
       { startsAt: at("2026-06-02T10:00"), endsAt: at("2026-06-02T12:00") },
     ]);
-    await run(refreshPlan(TOKEN, "owner", true));
+    await run(refresh("owner", true));
     expect(Exit.isFailure(await run(leaveSortie("owner", TOKEN)))).toBe(true);
     expect(Exit.isSuccess(await run(leaveSortie("guest", TOKEN)))).toBe(true);
     // The first answer may get lost, and the call is then made again.

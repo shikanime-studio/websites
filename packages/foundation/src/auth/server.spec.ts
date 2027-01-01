@@ -15,6 +15,7 @@ import { Effect, Layer, Redacted, Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { oneSession } from "./one-session";
 import { authWords, studioAuth, studioIdentity } from "./server";
 
 const group = RpcGroup.make(Rpc.make("mine", { success: Schema.String }))
@@ -169,6 +170,7 @@ describe("the sign-in server of an app", () => {
     expect(plugins.map(({ id }) => id)).toEqual([
       authWords().id,
       genericOAuth({ config: [] }).id,
+      oneSession(accounts).id,
       "jwt",
     ]);
   });

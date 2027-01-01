@@ -23,7 +23,6 @@ export const sharingNames = {
   links: "Links",
   reiya: "Reiya",
   sorties: "Sorties",
-  support: "Support",
   transfert: "Transfert",
   www: "Shikanime Studio",
 } as const satisfies Record<DrawnApp, string>;

@@ -59,14 +59,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "nav.apps": "Apps",
     "nav.people": "People",
     "role.user": "User",
-    "role.support": "Support",
     "role.developer": "Developer",
     "role.admin": "Admin",
     "role.closed": "This page needs another role",
     "role.closedHint": "An admin of the studio can give it to you.",
     "people.title": "People and roles",
     "people.lead":
-      "Support answers what people write to us. Developers can register apps and look after their own. Admins do all of it, look after every app, and choose who has which role.",
+      "Developers can register apps and look after their own. Admins do that too, look after every app, and choose who has which role.",
     "people.search": "Search by email address",
     "people.role": "Role of {name}",
     "people.own": "Another admin has to change your own role",
@@ -75,7 +74,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.title": "Registered apps",
     "apps.new": "Register an app",
     "apps.name": "Name",
-    "apps.nameHint": "People see it when the app asks for their account.",
+    "apps.nameHint": "People see it when the app wants to use their account.",
     "apps.addresses": "Addresses to come back to",
     "apps.addressesHint":
       "One on each line, with https. Only localhost can do without.",
@@ -129,7 +128,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.nameHint": "Shown to applications you sign in to.",
     "profile.displayName": "Display name",
     "profile.saved": "Saved",
-    "profile.saving": "Saving…",
     "profile.saveName": "Save name",
     "profile.saveHandle": "Save handle",
     "profile.email": "Email",
@@ -166,11 +164,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "credit.test":
       "This is a test: no real card works, and no money is taken. Stripe takes the payments.",
     "credit.storagePrice": "Files past the free part: {price} per GB a month",
-    "credit.computePrice":
-      "AI on our servers: {price} per 1,000 neurons, its unit of work",
     "credit.entries": "What was added and used",
     "credit.added": "Added",
-    "credit.compute": "AI on our servers",
+    "credit.compute": "Assistant",
     "credit.storage": "Files",
     "credit.returned": "Given back, as it did not work",
     "credit.refunded": "Refunded",
@@ -216,6 +212,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "See your sorties about what this app shows, such as a convention",
     "scope.sorties.files.send":
       "See which sorties you are on, and send files to everyone on them",
+    "scope.sorties.plan": "Plan sorties in your name",
     "scope.boites.files": "Keep your files, and open them",
     "preferences.pushFailed":
       "This browser refused to sign up for notifications. They may be switched off in its settings.",
@@ -282,14 +279,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "nav.apps": "Apps",
     "nav.people": "Personnes",
     "role.user": "Utilisateur",
-    "role.support": "Support",
     "role.developer": "Développeur",
     "role.admin": "Admin",
-    "role.closed": "Cette page demande un autre rôle",
+    "role.closed": "Cette page est réservée à un autre rôle",
     "role.closedHint": "Un admin du studio peut vous le donner.",
     "people.title": "Personnes et rôles",
     "people.lead":
-      "Le support répond à ce que l'on nous écrit. Les développeurs peuvent enregistrer des apps et gérer les leurs. Les admins font tout cela, gèrent toutes les apps et choisissent le rôle de chacun.",
+      "Les développeurs peuvent enregistrer des apps et gérer les leurs. Les admins le peuvent aussi, gèrent toutes les apps et choisissent le rôle de chacun.",
     "people.search": "Chercher par adresse e-mail",
     "people.role": "Rôle de {name}",
     "people.own": "Un autre admin doit changer votre propre rôle",
@@ -298,7 +294,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "apps.title": "Apps enregistrées",
     "apps.new": "Enregistrer une app",
     "apps.name": "Nom",
-    "apps.nameHint": "Affiché quand l'app demande à utiliser un compte.",
+    "apps.nameHint": "Affiché quand l'app veut utiliser un compte.",
     "apps.addresses": "Adresses de retour",
     "apps.addressesHint":
       "Une par ligne, en https. Seul localhost peut s'en passer.",
@@ -354,7 +350,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Montré aux applications auxquelles vous vous connectez.",
     "profile.displayName": "Nom affiché",
     "profile.saved": "Enregistré",
-    "profile.saving": "Enregistrement…",
     "profile.saveName": "Enregistrer le nom",
     "profile.saveHandle": "Enregistrer l'identifiant",
     "profile.email": "E-mail",
@@ -393,11 +388,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "C'est un test : aucune vraie carte ne marche, et rien n'est prélevé. Stripe reçoit les paiements.",
     "credit.storagePrice":
       "Fichiers au-delà de la part gratuite : {price} par Go et par mois",
-    "credit.computePrice":
-      "IA sur nos serveurs : {price} pour 1 000 neurones, son unité de travail",
     "credit.entries": "Ce qui a été ajouté et utilisé",
     "credit.added": "Ajouté",
-    "credit.compute": "IA sur nos serveurs",
+    "credit.compute": "Assistant",
     "credit.storage": "Fichiers",
     "credit.returned": "Rendu, car cela n'a pas marché",
     "credit.refunded": "Remboursé",
@@ -443,6 +436,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Voir vos sorties liées à ce que montre cette app, comme une convention",
     "scope.sorties.files.send":
       "Voir à quelles sorties vous participez, et envoyer des fichiers à leurs participants",
+    "scope.sorties.plan": "Organiser des sorties en votre nom",
     "scope.boites.files": "Conserver vos fichiers et les ouvrir",
     "preferences.pushFailed":
       "Ce navigateur a refusé de s'abonner aux notifications. Elles sont peut-être désactivées dans ses réglages.",
@@ -505,14 +499,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "nav.apps": "アプリ",
     "nav.people": "メンバー",
     "role.user": "ユーザー",
-    "role.support": "サポート",
     "role.developer": "開発者",
     "role.admin": "管理者",
     "role.closed": "このページには別の権限が必要です",
     "role.closedHint": "スタジオの管理者が権限を付与できます。",
     "people.title": "メンバーと権限",
     "people.lead":
-      "サポートは届いたお問い合わせに返信できます。開発者はアプリを登録し、自分のアプリを管理できます。管理者はそのすべてに加え、全アプリを管理し、各メンバーの権限を決めます。",
+      "開発者はアプリを登録し、自分のアプリを管理できます。管理者はそれに加え、全アプリを管理し、各メンバーの権限を決めます。",
     "people.search": "メールアドレスで検索",
     "people.role": "{name} の権限",
     "people.own": "自分の権限は、ほかの管理者だけが変更できます",
@@ -575,7 +568,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "profile.nameHint": "ログインしたアプリに表示されます。",
     "profile.displayName": "表示名",
     "profile.saved": "保存しました",
-    "profile.saving": "保存中…",
     "profile.saveName": "名前を保存",
     "profile.saveHandle": "ユーザー名を保存",
     "profile.email": "メールアドレス",
@@ -614,11 +606,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "credit.test":
       "これはテストです。実際のカードは使えず、お金は引き落とされません。支払いは Stripe が受け付けます。",
     "credit.storagePrice": "無料分を超えるファイル：1 GB あたり月 {price}",
-    "credit.computePrice":
-      "サーバーでの AI: 1,000 ニューロン（処理量の単位）あたり {price}",
     "credit.entries": "追加と使用の履歴",
     "credit.added": "追加",
-    "credit.compute": "サーバーでの AI",
+    "credit.compute": "アシスタント",
     "credit.storage": "ファイル",
     "credit.returned": "失敗したため返却",
     "credit.refunded": "返金",
@@ -664,6 +654,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "このアプリのイベントなどについての、あなたの予定を見る",
     "scope.sorties.files.send":
       "あなたが参加する予定を見て、参加者全員にファイルを送る",
+    "scope.sorties.plan": "あなたの名前で予定を立てる",
     "scope.boites.files": "あなたのファイルを保管し、開く",
     "preferences.pushFailed":
       "このブラウザーは通知の登録を拒否しました。ブラウザーの設定で無効になっている可能性があります。",

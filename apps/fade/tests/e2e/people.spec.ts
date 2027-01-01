@@ -16,7 +16,7 @@ import {
   press,
   settled,
   slider,
-} from "./folder";
+} from "../testings/folder";
 
 /**
  * Masks of the people in a photo, found by the model itself. The photo is NASA's

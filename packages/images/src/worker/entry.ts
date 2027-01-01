@@ -1,5 +1,6 @@
 import type { WorkerRunner } from "effect/workers";
 import type { RenderPlugin } from "../engine";
+import type { CopyOptions, PictureLimits } from "../usual";
 import { BrowserWorkerRunner } from "@effect/platform-browser";
 import { Effect, Layer } from "effect";
 import { RpcServer } from "effect/rpc";
@@ -15,18 +16,21 @@ import { Workspace } from "./workspace";
 export interface ServeOptions {
   /** Starts a worker for the formats that take long to write. */
   readonly spawnEncoder?: (() => Worker) | undefined;
+  /** Pictures that are kept on the GPU, for what the device has room for. */
+  readonly pictures?: PictureLimits | undefined;
+  readonly copies?: CopyOptions | undefined;
 }
 
 /** Answers requests, with the services of a real browser. */
 export const serverLayer = (
   plugins: readonly RenderPlugin[],
   runner: Layer.Layer<WorkerRunner.WorkerRunnerPlatform>,
-  { spawnEncoder: spawn }: ServeOptions = {},
+  { spawnEncoder: spawn, pictures, copies }: ServeOptions = {},
 ) =>
   RpcServer.layer(ImageRpcs).pipe(
     Layer.provide(handlersLayer),
-    Layer.provide([Darkroom.layer, Workspace.layer]),
-    Layer.provide(Gpu.layer(plugins)),
+    Layer.provide([Darkroom.layer, Workspace.layer(copies)]),
+    Layer.provide(Gpu.layer(plugins, pictures)),
     Layer.provide(RpcServer.layerProtocolWorkerRunner),
     Layer.provide(runner),
     // Without one, this worker writes them itself.

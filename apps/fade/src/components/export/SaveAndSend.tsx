@@ -2,12 +2,12 @@ import { useExportedSize } from "../../hooks/export/useExportedSize";
 import { useWords } from "../../i18n/messages";
 import { Needing } from "../attention/Needing";
 import { SendToSortie } from "../sortie/SendToSortie";
+import { SendWithLink } from "../transfert/SendWithLink";
 import { DriveStatus } from "./DriveStatus";
 import { ExportStatus } from "./ExportStatus";
 import { ExportTo } from "./ExportTo";
 import { SaveHere } from "./SaveHere";
 import { SaveToDrive } from "./SaveToDrive";
-import { SendLink } from "./SendLink";
 
 /** Where the files go, and what came of it. */
 export function SaveAndSend() {
@@ -22,8 +22,14 @@ export function SaveAndSend() {
             <ExportTo>
               <SaveHere {...save} />
               <SaveToDrive {...save} />
-              <SendLink {...save} />
-              <SendToSortie {...save} />
+              <Needing of="connection">
+                {(off) => (
+                  <div className="flex w-full flex-col items-stretch gap-2">
+                    <SendWithLink {...save} off={off} />
+                    <SendToSortie {...save} off={off} />
+                  </div>
+                )}
+              </Needing>
             </ExportTo>
           );
         }}

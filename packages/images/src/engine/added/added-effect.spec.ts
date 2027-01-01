@@ -1,4 +1,4 @@
-import { Option, Schema } from "effect";
+import { Option, Record, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -6,12 +6,15 @@ import {
   anyDeclaration,
   anyName,
   anyPassesPlan,
+  anyPictureId,
   waysOf,
 } from "../../testings/added-effect";
+import { MostPictures } from "../graph/picture-id";
 import { checkPlugins, isActive } from "../plugin";
 import {
   AddedEffectSchema,
   EffectDeclarationSchema,
+  picturesOf,
   toRenderPlugin,
   trialsOf,
   unitOf,
@@ -33,6 +36,32 @@ describe("the schema of an added effect", () => {
         const sliders = Object.keys(effect.declaration.sliders);
         expect(Object.keys(known.declaration.sliders)).toEqual(sliders);
         expect(() => checkPlugins([toRenderPlugin(known)])).not.toThrow();
+      }),
+    );
+  });
+});
+
+describe("the pictures of an added effect", () => {
+  it("are named by what is in them, each once, and few", async () => {
+    const pictures = fc.dictionary(
+      ...[anyName, fc.oneof(anyPictureId, fc.string())],
+      { maxKeys: MostPictures + 2 },
+    );
+    await fc.assert(
+      fc.property(anyAddedEffect, pictures, (effect, ids) => {
+        const declaration = {
+          ...effect.declaration,
+          pictures: Record.map(ids, (id) => ({ id })),
+        };
+        const all = Object.values(ids);
+        const isFit =
+          all.length <= MostPictures &&
+          all.every((id) => /^[0-9a-f]{32}$/.test(id));
+        expect(isTaken(declaration)).toBe(isFit);
+        if (!isFit) return;
+        const named = picturesOf({ declaration });
+        expect(new Set(named)).toEqual(new Set(all));
+        expect(new Set(named).size).toBe(named.length);
       }),
     );
   });

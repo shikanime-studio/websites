@@ -4,11 +4,17 @@ import type { FnContext } from "effect/reactivity/Atom";
 import type { Answerer } from "../ask/ask-model";
 import type { Values } from "../plugins/tried";
 import type { Made } from "./change-tool";
-import type { Draft, Making, Now, Subject } from "./drafts";
+import type { Draft, Making, Subject } from "./drafts";
 import { Deferred, Effect, Exit, Option, Stream } from "effect";
 import { family, keepAlive, make } from "effect/reactivity/Atom";
 import { answererAtom } from "../ask/ask-model";
-import { endingOf, loadConversation, openModel } from "../ask/open-model";
+import { withWords } from "../ask/chat";
+import {
+  endingOf,
+  loadConversation,
+  openModel,
+  spawn,
+} from "../ask/open-model";
 import { ownEffectsAtom } from "../effects/own-effect-atoms";
 import { idIn, withFreeId, withId } from "../effects/own-effects";
 import { readSource, tryDrawing } from "../effects/try-effect";
@@ -16,7 +22,7 @@ import { idsIn } from "../effects/write-effects";
 import { engineRuntime } from "../photos/photo-engine";
 import { changeTool } from "./change-tool";
 import { withCredit } from "./credit";
-import { drafted, lastDraft, NotMaking, shownWith } from "./drafts";
+import { drafted, lastDraft, NotMaking, Now, shownWith } from "./drafts";
 import { Instructions, situationOf } from "./making-words";
 
 /** Changing an effect by asking for it. */
@@ -89,10 +95,10 @@ const failedAs = (
   { isCutShort, said }: Unmade,
 ): Now => {
   const ending = endingOf(exit);
-  return {
-    ...{ _tag: "Failed", said },
+  return Now.Failed({
+    said,
     ending: ending === "done" && isCutShort ? "cutShort" : ending,
-  };
+  });
 };
 
 /** Asks until there is an effect that works, or the model gives up. */
@@ -113,7 +119,7 @@ const converse = Effect.fnUntraced(function* (
   });
   const { ask } = yield* Conversation.make({
     model: yield* openModel(answerer, language),
-    instructions: Instructions,
+    ...{ instructions: Instructions, spawn },
     tools: [tool],
   });
   const asked = before.drafts.map((draft) => draft.asked);
@@ -136,8 +142,9 @@ export const askChangeAtom = family((module: string) =>
       const taken = idsIn(registry.get(ownEffectsAtom));
       const start = startOf(before, subject, taken);
       let unmade: Unmade = { isCutShort: false, said: "" };
+      let words: ReturnType<typeof withWords> | undefined;
 
-      show({ ...before, now: { _tag: "Working" } });
+      show({ ...before, now: Now.Working() });
       yield* converse(
         start,
         change,
@@ -145,7 +152,10 @@ export const askChangeAtom = family((module: string) =>
         (event) => {
           if (event._tag === "CutShort")
             unmade = { ...unmade, isCutShort: true };
-          if (event._tag === "Said") unmade = { ...unmade, said: event.text };
+          if (event._tag === "Said") {
+            words = withWords(words, event);
+            unmade = { ...unmade, said: words.text };
+          }
         },
       ).pipe(
         Effect.flatMap(Effect.transposeOption),

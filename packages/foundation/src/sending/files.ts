@@ -1,3 +1,4 @@
+import type { Again } from "../usual";
 import type { FileNotStored } from "./failures";
 import type { StoreFile } from "./store-file";
 import {
@@ -5,6 +6,7 @@ import {
   MaxFiles,
 } from "@shikanime-studio/transfert-sdk/transfer";
 import { Data, Effect, Schedule } from "effect";
+import { usualAgain } from "../usual";
 import { FileEmpty, FilesTooLarge, FileUnread, TooManyFiles } from "./failures";
 
 /** A file that an app wants to send, whose contents it may still have to make. */
@@ -68,7 +70,10 @@ type OpenLink = Parameters<StoreFile>[0] & {
  * Those that are there already don't go again.
  */
 export const putFiles = <Link extends OpenLink, E>(
-  { store }: { readonly store: StoreFile },
+  {
+    store,
+    again = usualAgain,
+  }: { readonly store: StoreFile; readonly again?: Again },
   open: (
     files: readonly { readonly name: string; readonly size: number }[],
   ) => Effect.Effect<Link, E>,
@@ -96,8 +101,8 @@ export const putFiles = <Link extends OpenLink, E>(
       if (!arrived.has(position)) {
         yield* store(link, position, { name, blob }, tell).pipe(
           Effect.retry({
-            schedule: Schedule.exponential("500 millis"),
-            times: 3,
+            schedule: Schedule.exponential(again.pause),
+            times: again.times,
             while: mayPass,
           }),
         );

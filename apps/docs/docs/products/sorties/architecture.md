@@ -140,6 +140,11 @@ A transfer is shown to the others when its last file has arrived. The list is
 made for who asks: `membersOf` says who is on the sortie, and nobody else learns
 that there are files.
 
+The page shows and saves the files itself. The browser asks Transfert what is
+behind the link with `LinkRpcs`, and reads the files from there, so none of them
+go through the server of Sorties. Transfert lets the pages of `READING_SITES` do
+this. Only a link that got a password afterwards is opened in Transfert.
+
 Files on a sortie are for a few days, so this is the only way to add one. Photos
 that a sortie kept itself, in `sortie_photo` and the bucket, are only read.
 Everyone on a sortie can send, and takes back only what they sent.
@@ -248,7 +253,26 @@ sortie still opens when the other app does not answer, or has the thing no more.
 An address with `?about=reiya:japan-expo-paris-2027` only fills in the start page
 from the card. Nothing is made until someone presses the button.
 
-The other way, an app shows someone's sorties beside the thing they are about.
+## Plan from another app
+
+Fade and Reiya plan a sortie in a window of their own, so that nobody has to
+leave what they are looking at. Their server asks `PlansRpcs` at `/rpc/plans` of
+Sorties, with the permission `sorties.plan` that the person gives once.
+
+- It takes a title, and maybe a thing of the app that asks. Sorties gets the
+  card of that thing itself, and takes its days and place from it. The other app
+  can't name things that aren't its own.
+- The app makes the end of the link, so trying again after a lost answer plans
+  no second sortie.
+- Someone who never came to Sorties gets the account there that signing in would
+  have made. Accounts says who they are, as it does for Transfert.
+
+`src/lib/sortie/plans-server.ts` answers it. The window and the other server are
+in `src/planning` of `packages/foundation`, for any app to use.
+
+## Show sorties in another app
+
+An app can show someone's sorties beside the thing they are about.
 Reiya does so on a convention. It asks `SortiesRpcs` at `/rpc/sorties` of
 Sorties, with the permission `sorties.about.read` that the person gives once.
 Sorties answers only with those that the person is on, and only about things of

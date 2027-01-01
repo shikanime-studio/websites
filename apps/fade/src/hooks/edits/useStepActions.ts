@@ -2,6 +2,7 @@ import type { NewLayerKind } from "../../lib/edits/edits";
 import type { MenuAction } from "../../lib/menu";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import {
+  aiFill,
   backdrop,
   body,
   face,
@@ -16,6 +17,7 @@ import { Split } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import {
   CosplayKinds,
+  MadeKinds,
   NewLayerKinds,
   PlaceKinds,
   RetouchKinds,
@@ -42,6 +44,7 @@ const ToolOf: Partial<Record<NewLayerKind, string>> = {
   ...{ faceshape: face.id, bodyshape: body.id },
   ...{ backdrop: backdrop.id, blur: backdrop.id, relight: relight.id },
   ...{ wigshine: wig.id, flyaways: wig.id, hairline: skin.id },
+  aifill: aiFill.id,
 };
 
 /** What makes a new step after another or the last, with the full name of each. */
@@ -96,6 +99,7 @@ export function useAddedSteps(after: string | undefined) {
     })),
     retouches: RetouchKinds.map(add),
     cosplay: CosplayKinds.map(add),
+    made: MadeKinds.map(add),
   };
 }
 

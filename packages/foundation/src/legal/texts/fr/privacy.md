@@ -3,7 +3,7 @@ title: Confidentialité
 summary:
   Ce que nos apps savent de vous, qui d'autre le reçoit, et comment le faire
   supprimer.
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 ## En bref
@@ -37,6 +37,10 @@ l'heure. Vous les voyez dans Accounts, où vous pouvez déconnecter les autres.
 Si vous choisissez un identifiant, Accounts le garde, et il est public&nbsp;: il
 figure dans l'adresse de vos pages. Les apps du studio peuvent voir à qui il
 appartient.
+Toute personne qui le connaît peut vous envoyer des fichiers avec
+[Transfert](#transfert). Vous les trouvez dans vos notifications, sauf si vous y
+avez désactivé Transfert. Elle n'obtient pas votre adresse e-mail, mais voit que
+quelqu'un a cet identifiant.
 
 Accounts garde aussi vos notifications : quelle app vous a annoncé quoi, quand,
 et si vous l'avez lu, ainsi que les apps que vous avez désactivées. Des noms de
@@ -104,6 +108,9 @@ jusqu'à la suppression de votre compte.
 - Les adresses e-mail auxquelles vous faites envoyer un lien, jusqu'à ce que le
   lien disparaisse. Chacune reçoit votre nom, votre adresse, le nom et le message
   du lien, et rien sur les autres. Vous seul voyez la liste.
+- Les identifiants auxquels vous faites envoyer un lien, jusqu'à ce que le lien
+  disparaisse. Accounts met votre nom et le nom du lien dans les notifications de
+  la personne, mais pas votre adresse. Vous seul voyez la liste.
 - Le mot de passe d'un lien, brouillé pour que personne ne puisse le lire, nous
   compris.
 - Ce que vous demandez à d'autres avec un lien, et le message, jusqu'à la fin de
@@ -141,6 +148,20 @@ voit vos sorties que si vous l'y autorisez, et n'en garde pas la liste. Trouver
 les visages et les personnes dans une photo se fait sur votre appareil, et
 n'identifie personne.
 
+Si vous vous connectez chez OpenRouter ou Hugging Face pour y utiliser un modèle
+d'IA, ce dont il a besoin va directement de votre navigateur à cette entreprise,
+avec votre propre compte et selon ses conditions, et jamais à nous. Quand vous
+demandez une retouche, ce sont vos mots, les images que vous y ajoutez, vos
+retouches et les compétences que vous avez données à l'assistant. Celles-ci sont
+gardées dans votre navigateur, où vous pouvez les supprimer. Les aperçus et les
+noms de vos photos y vont aussi, mais seulement si vous l'autorisez dans la
+discussion, et vous pouvez revenir là-dessus dans les réglages. Quand vous
+changez un effet, ce sont vos mots et l'effet. Quand vous remplissez une partie
+d'une photo avec l'IA, ce sont vos mots, cette partie et un peu de la photo
+autour, envoyés à OpenRouter quand vous appuyez sur le bouton. Nous demandons
+qu'ils ne soient transmis qu'à des entreprises qui disent ne rien en garder.
+L'accès à votre compte reste dans votre navigateur, chiffré.
+
 Pour les photos d'un dossier de votre ordinateur, Fade enregistre aussi la photo
 finie et vos retouches dans un fichier à côté de chaque photo, si vous
 l'autorisez à modifier le dossier. La personne à qui vous donnez ce fichier peut
@@ -158,15 +179,16 @@ et le rôle de chaque membre. Tous les membres les voient. Tout est effacé quan
 le propriétaire supprime le projet. Quand quelqu'un est invité, Fade garde son
 adresse e-mail jusqu'à sa réponse, ou 14 jours au plus.
 
-Quand vous partagez un préréglage ou un effet, Fade le garde, avec ce que vous
-en avez écrit, le nom que vous avez saisi pour vous, et le fait qu'il est à
-vous. Si vous le partagez par lien, toute personne qui a le lien le voit tout de
-suite. Si vous l'envoyez pour relecture, les admins du studio le voient, et une
-fois accepté, tout le monde. Personne ne voit de quel compte il vient. Quand
-vous le retirez, plus personne ne peut l'ajouter. Nous le gardons jusqu'à ce que
-vous demandiez de l'effacer, car d'autres s'en servent peut-être encore. Nous
-comptons les ajouts, sans savoir de qui. Quand vous en signalez un, nous gardons
-ce que vous avez écrit, avec votre compte, jusqu'à ce qu'un admin l'ait regardé.
+Quand vous partagez un préréglage ou un effet, Fade le garde, avec les images
+que l'effet pose sur les photos, ce que vous en avez écrit, le nom que vous avez
+saisi pour vous, et le fait qu'il est à vous. Si vous le partagez par lien,
+toute personne qui a le lien le voit tout de suite. Si vous l'envoyez pour
+relecture, les admins du studio le voient, et une fois accepté, tout le monde.
+Personne ne voit de quel compte il vient. Quand vous le retirez, plus personne
+ne peut l'ajouter. Nous le gardons jusqu'à ce que vous demandiez de l'effacer,
+car d'autres s'en servent peut-être encore. Nous comptons les ajouts, sans
+savoir de qui. Quand vous en signalez un, nous gardons ce que vous avez écrit,
+avec votre compte, jusqu'à ce qu'un admin l'ait regardé.
 
 ### Links
 
@@ -200,21 +222,6 @@ participants, les liens que vous avez envoyés avec Transfert, vos notifications
 et les apps qui utilisent votre compte. Il ne reçoit ni mot de passe, ni adresse
 e-mail. Rien n'est connecté tant que vous n'avez pas saisi son code dans les
 réglages d'une app, et vous pouvez l'arrêter au même endroit.
-
-### Support
-
-Quand vous nous envoyez un avis, depuis n'importe quelle app, il devient un ticket
-dans Support. Le ticket garde ce que vous et nous y écrivons, l'app dont il
-s'agit, la date de chaque message et le nom de la personne qui s'en occupe. Si
-vous êtes connecté, il est lié à votre compte, avec votre nom, pour que vous
-puissiez lire notre réponse. Accounts donne pour cela votre nom et votre adresse
-e-mail à Support, et l'ajoute aux apps que vous laissez utiliser votre compte.
-Sinon, il ne garde votre adresse e-mail que si vous la laissez pour recevoir une
-réponse. Seuls vous, les administrateurs et les personnes du studio chargées de
-répondre le lisent. Vous voyez le nom de la personne qui répond. Un ticket est
-effacé un an après son dernier changement, à l'ouverture d'un prochain ticket. Si
-vous vous connectez à Support, il garde la copie de votre nom, de votre adresse
-e-mail et de votre photo.
 
 ### Quand quelque chose casse
 
@@ -327,8 +334,6 @@ n'est plus chargé. Si vous aviez dit oui, vous pouvez faire supprimer ce qui a
 - **Votre compte et vos sorties** : jusqu'à ce que vous demandiez leur
   suppression.
 - **Les fichiers** : comme indiqué sous Transfert et Boites.
-- **Les tickets et les avis** : un an après le dernier changement, comme indiqué
-  sous Support.
 - **Les journaux techniques et les signalements d'erreurs** : jusqu'à sept jours.
 - **Les anciens enregistrements de visites** : 30 jours pour ce qui peut
   être rejoué, et jusqu'à cinq ans pour le reste.

@@ -13,7 +13,7 @@ import {
   startProject,
   toProjects,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Edits that go where the photos go, in the file beside each. */
 

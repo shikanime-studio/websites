@@ -9,7 +9,7 @@ import {
   picture,
   settled,
   slider,
-} from "./folder";
+} from "../testings/folder";
 
 /**
  * Retouching parts of a face, on NASA's portrait of Eileen Collins next to its

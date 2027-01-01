@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./conversation": "./src/conversation.ts"
+    "./conversation": "./src/conversation.ts",
+    "./worker": "./src/worker.ts"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
@@ -18,9 +19,11 @@
     "@agentclientprotocol/sdk": "catalog:runtime",
     "@earendil-works/pi-agent-core": "catalog:runtime",
     "@earendil-works/pi-ai": "catalog:runtime",
+    "@shikanime-studio/std": "workspace:*",
     "effect": "catalog:runtime"
   },
   "devDependencies": {
+    "@effect/platform-browser": "catalog:runtime",
     "@shikanime-studio/config": "workspace:*",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",

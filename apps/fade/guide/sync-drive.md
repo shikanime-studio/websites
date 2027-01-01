@@ -20,8 +20,8 @@ open.
 ## Turn on sync
 
 1. Open the project, go to the **Library**, and press **Share**.
-2. Turn on **Sync with Boites**. The first time, a window asks whether Fade may
-   keep files there. It closes by itself.
+2. Turn on **Sync with Boites**. The first time, a window opens where you allow
+   Fade to keep files there. It closes by itself.
 
 **Everything is synced** says when all of it has arrived. The photos go up as
 they are. Each photo with edits or stars gets a TIFF beside it, with a small
@@ -49,9 +49,10 @@ Its card on the page of your projects says so:
 ## Open a folder of the drive
 
 On a phone, or a computer without the folder, start a project with **Choose from
-drive**. Fade asks for [Boites](https://boites.shikanime.studio/guide/get-started)
-the first time. You can also connect it under **Settings**, **Drive**, which
-uploads nothing. Turn on sync to have your edits elsewhere too.
+drive**. The first time, connect
+[Boites](https://boites.shikanime.studio/guide/get-started). You can also
+connect it under **Settings**, **Drive**, which uploads nothing. Turn on sync to
+have your edits elsewhere too.
 
 A photo is downloaded when Fade first shows it. The browser keeps about 4 GB of
 them for the next visit, where it can. Without a network, the folder opens as

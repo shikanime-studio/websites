@@ -3,8 +3,9 @@ import {
   AddedEurosSchema,
   PaymentsAway,
 } from "@shikanime-studio/accounts-sdk/own-credit";
-import { Cause, Effect, Exit, Redacted } from "effect";
+import { Cause, Duration, Effect, Exit, Fiber, Redacted } from "effect";
 import { FetchHttpClient } from "effect/http";
+import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { startPayment } from "./checkout";
@@ -18,7 +19,10 @@ const payment = fc.record({
   person: fc.uuid(),
   euros: fc.constantFrom(...AddedEurosSchema.literals),
   site: fc.constant(site),
+  stripePatience: fc.constant(Duration.seconds(10)),
 });
+/** A server that never answers. */
+const silence = new Promise<Response>(() => {});
 const url = "https://checkout.stripe.com/c/pay/cs_test_1";
 
 type Asked = Parameters<typeof startPayment>[1];
@@ -91,5 +95,34 @@ it("leads nowhere but to Stripe, and says when Stripe is away", async () => {
       );
     }),
     { numRuns: 30 },
+  );
+});
+
+it("waits for Stripe for as long as was decided, and no longer", async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      payment,
+      fc.integer({ min: 1, max: 60_000 }),
+      async (asked, millis) => {
+        const exit = await Effect.gen(function* () {
+          const starting = yield* startPayment(
+            Effect.succeed(Redacted.make("sk_test_1")),
+            { ...asked, stripePatience: Duration.millis(millis) },
+          ).pipe(
+            Effect.provideService(FetchHttpClient.Fetch, () => silence),
+            Effect.exit,
+            Effect.forkChild,
+          );
+          yield* TestClock.adjust(Duration.millis(millis - 1));
+          expect(starting.pollUnsafe()).toBeUndefined();
+          yield* TestClock.adjust(Duration.millis(1));
+          return yield* Fiber.join(starting);
+        }).pipe(Effect.provide(TestClock.layer()), Effect.runPromise);
+        expect(Exit.isFailure(exit) && Cause.squash(exit.cause)).toBeInstanceOf(
+          PaymentsAway,
+        );
+      },
+    ),
+    { numRuns: 20 },
   );
 });

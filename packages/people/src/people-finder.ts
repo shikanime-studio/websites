@@ -21,12 +21,19 @@ export class PeopleFinder extends Context.Service<
   }
 >()("@shikanime-studio/people/PeopleFinder") {}
 
-/** `spawn` starts a worker that runs `PeopleWorker.layer`. */
+/**
+ * `spawn` starts a worker that runs `PeopleWorker.layer`. It goes after nobody
+ * asked it anything for as long as `rest`.
+ */
 export const make = Effect.fnUntraced(function* (
   spawn: () => Worker | MessagePort,
+  options: Pick<WorkerService.Options, "rest"> = {},
 ) {
   // With the model in it, the worker takes much memory: it goes when idle.
-  const ask = yield* WorkerService.connect(PeopleRpcs, { spawn });
+  const ask = yield* WorkerService.connect(PeopleRpcs, {
+    ...options,
+    spawn,
+  });
   const orFailed = ({ message }: Error) => Effect.fail(fromUnknown(message));
   return PeopleFinder.of({
     find: Effect.fn("PeopleFinder.find")((photo) =>

@@ -1,3 +1,4 @@
+import type { LetGoPolicy } from "../policy";
 import type { Keep } from "./keeping";
 import { layer } from "@shikanime-studio/boites-sdk/boxes";
 import { accessOfCaller } from "@shikanime-studio/foundation/access/of-caller";
@@ -5,10 +6,10 @@ import { ownToken } from "@shikanime-studio/sdk/own-token";
 import { ownScopes } from "@shikanime-studio/sdk/scopes";
 import { Unavailable } from "@shikanime-studio/vfs";
 import { Effect, Layer } from "effect";
+import { openDatabase } from "../../platform";
 import { accounts } from "../../schema";
 import { createAuth } from "../auth";
 import { BOITES_SITE } from "../config";
-import { createD1Database } from "../db";
 import { accountsClient } from "../secrets";
 import { letGoOf } from "./keeping";
 
@@ -18,10 +19,7 @@ import { letGoOf } from "./keeping";
 export const boitesOfCaller = Layer.unwrap(
   Effect.map(
     Effect.suspend(() =>
-      accessOfCaller(
-        { auth: createAuth, db: createD1Database, accounts },
-        "files",
-      ),
+      accessOfCaller({ auth: createAuth, db: openDatabase, accounts }, "files"),
     ),
     ({ token }) =>
       layer({
@@ -46,16 +44,17 @@ export const ownBoites = layer({
   isTraced: true,
 });
 
-/** Someone waits meanwhile, and another time does as well. */
-const Patience = "5 seconds";
-
-export const letGo = (keep: Keep) =>
+/** Has Boites forget what it kept, if it answers in time. */
+export const letGo = (
+  keep: Keep,
+  { letGoWithin }: Pick<LetGoPolicy, "letGoWithin">,
+) =>
   letGoOf(keep).pipe(
     Effect.provide(ownBoites),
     // The token may be one that Accounts no longer takes.
     Effect.tapError(() => own.forget),
     Effect.timeoutOrElse({
-      duration: Patience,
+      duration: letGoWithin,
       orElse: () =>
         Effect.fail(new Unavailable({ message: "Boites took too long." })),
     }),

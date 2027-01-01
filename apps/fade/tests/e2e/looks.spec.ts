@@ -1,12 +1,9 @@
-import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { colorChart, grayRamp } from "./chart";
-import { openFolder, press, slider } from "./folder";
+import { colorChart, grayRamp } from "../testings/chart";
+import { button } from "../testings/controls";
+import { openFolder, press, slider } from "../testings/folder";
 
 /** The levels, and the sections that tools are in. */
-
-const button = (page: Page, label: string) =>
-  page.getByRole("button", { name: label, exact: true });
 
 test("the levels are those of the photo as edited", async ({ page }) => {
   await openFolder(page, [grayRamp]);

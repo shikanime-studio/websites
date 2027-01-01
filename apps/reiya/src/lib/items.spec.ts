@@ -1,7 +1,7 @@
 // @vitest-environment node
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { databaseInMemory } from "../testings/database";
+import { openDatabase } from "../testings/database";
 import { findCharacters, getBestKnownCharacters } from "./items";
 
 // Few letters, so that names begin alike.
@@ -30,8 +30,11 @@ const holds = ({ name, japaneseName }: Names, searched: readonly string[]) =>
     [...name, ...(japaneseName ?? [])].some((word) => word.startsWith(start)),
   );
 
-function reiya({ series, characters }: Shelf) {
-  const { sqlite, tables } = databaseInMemory();
+/** Room for all that a shelf has. */
+const roomy = 60;
+
+function reiya({ series, characters }: Shelf, mostCharacters = roomy) {
+  const { sqlite, db } = openDatabase();
   for (const [at, one] of series.entries()) {
     sqlite
       .prepare("INSERT INTO series (id, name, japanese_name) VALUES (?, ?, ?)")
@@ -53,8 +56,10 @@ function reiya({ series, characters }: Shelf) {
   return {
     sqlite,
     find: async (searched: string) =>
-      (await findCharacters(tables, searched)).map(({ id }) => id).sort(),
-    best: () => getBestKnownCharacters(tables),
+      (await findCharacters(db, { words: searched, mostCharacters }))
+        .map(({ id }) => id)
+        .sort(),
+    best: () => getBestKnownCharacters(db, { mostCharacters }),
   };
 }
 
@@ -112,9 +117,12 @@ it("answers whatever is written in the search", async () => {
 });
 
 it("shows every character without a search, up to a page of them", async () => {
+  const page = fc.integer({ min: 1, max: roomy });
   await fc.assert(
-    fc.asyncProperty(shelf, async (here) => {
-      expect(await reiya(here).best()).toHaveLength(here.characters.length);
+    fc.asyncProperty(shelf, page, async (here, most) => {
+      expect(await reiya(here, most).best()).toHaveLength(
+        Math.min(most, here.characters.length),
+      );
     }),
     { numRuns: 20 },
   );

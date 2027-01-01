@@ -13,11 +13,10 @@ import { DurableObject } from "cloudflare:workers";
 import { Effect, Layer, Option, Schema } from "effect";
 import { deviceRoomOf } from "../../platform";
 import { identity } from "../auth";
+import { decided } from "../decided";
+import { devicesPolicy } from "../policy";
 import { telemetry } from "../telemetry";
 import { deviceAt, DevicesPath } from "./device-address";
-
-/** As many devices as one person has open at once. */
-const MostDevices = 20;
 
 const readDevice = Schema.decodeUnknownOption(DeviceSchema);
 /** Kept with the socket, as the rest is forgotten while the room sleeps. */
@@ -79,10 +78,11 @@ export class DeviceRoom extends DurableObject {
     return answerRpc(roomCalls, Layer.provide(room, telemetry), request);
   }
 
-  #open(request: Request): Response {
+  async #open(request: Request): Promise<Response> {
     const device = Option.getOrNull(deviceAt(request.url));
     if (!device) return new Response(null, { status: 400 });
-    if (this.ctx.getWebSockets().length >= MostDevices) {
+    const { mostDevices } = await Effect.runPromise(decided(devicesPolicy));
+    if (this.ctx.getWebSockets().length >= mostDevices) {
       return new Response(null, { status: 503 });
     }
     const { 0: page, 1: socket } = new WebSocketPair();

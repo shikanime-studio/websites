@@ -2,6 +2,10 @@
 ---
 jobs:
   checks:
+    environment:
+      deployment: false
+      name: ${{ (github.event_name == 'push' || github.ref ==
+        'refs/heads/main') && 'trusted' || 'untrusted' }}
     if: ${{ needs['setup-checks-jobs'].outputs.continue == 'true' }}
     name: Checks
     needs:
@@ -48,6 +52,10 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs['setup-checks-jobs'].outputs.matrix) }}
   packages:
+    environment:
+      deployment: false
+      name: ${{ (github.event_name == 'push' || github.ref ==
+        'refs/heads/main') && 'trusted' || 'untrusted' }}
     if: ${{ needs['setup-packages-jobs'].outputs.continue == 'true' }}
     name: Packages
     needs:
@@ -85,6 +93,10 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs['setup-packages-jobs'].outputs.matrix) }}
   setup-checks-jobs:
+    environment:
+      deployment: false
+      name: ${{ (github.event_name == 'push' || github.ref ==
+        'refs/heads/main') && 'trusted' || 'untrusted' }}
     name: Setup Checks Jobs
     outputs:
       continue: ${{ steps.setup-checks-jobs.outputs.continue }}
@@ -109,6 +121,10 @@ jobs:
       - id: setup-checks-jobs
         uses: shikanime-labs/actions/nix/setup-checks-jobs@v9
   setup-packages-jobs:
+    environment:
+      deployment: false
+      name: ${{ (github.event_name == 'push' || github.ref ==
+        'refs/heads/main') && 'trusted' || 'untrusted' }}
     name: Setup Packages Jobs
     needs:
       - checks

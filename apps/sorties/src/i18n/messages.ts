@@ -172,7 +172,7 @@ const en = {
     "{name} can't be found by name anymore. Type their email address.",
   "guest.connect": "Allow finding people",
   "guest.connectHint":
-    "Looking for someone else with a Shikanime Studio account? Those who agreed to it can be found by their name. Accounts asks you once.",
+    "Looking for someone else with a Shikanime Studio account? Those who agreed to it can be found by their name. You allow it once, in Accounts.",
 
   "detail.locationTbd": "No place yet",
   "detail.openMaps": "Open in Google Maps",
@@ -187,11 +187,21 @@ const en = {
   "files.until": "From {name}, until {date}",
   "files.expired": "Expired on {date}",
   "files.unfinished": "Files are still missing. Nobody else sees them yet.",
+  "files.see": "See files",
+  "files.hide": "Hide files",
+  "files.save": "Save",
+  "files.saveAll": "Save all · {size}",
+  "files.oneByOne": "Too large to save together. Open a file to save it.",
+  "files.gone": "These files were removed, or their time is over.",
+  "files.locked":
+    "Who sent these files put a password on them, which you give in Transfert.",
+  "files.private": "Only who requested these files can see them.",
+  "files.again": "Try again",
   "files.open": "Open in Transfert",
   "files.remove": "Remove",
   "files.connect": "Allow sending with Transfert",
   "files.connectHint":
-    "Share your photos and files with everyone on this sortie. Sorties asks once to use Transfert in your name.",
+    "Share your photos and files with everyone on this sortie. The first time, you allow Sorties to use Transfert in your name.",
   "files.send": "Send files",
   "files.sendHint":
     "Any kind, RAW too. Up to {count} files at a time, {size} each. They are deleted after a week.",
@@ -236,7 +246,7 @@ const en = {
     "The files did not get through. Check your connection and try again.",
   "failed.nobodyFound":
     "This person can't be found by name anymore. Type their email address.",
-  "failed.notAllowed": "You can't do this on this sortie. Ask who runs it.",
+  "failed.notAllowed": "You can't do this on this sortie. Who runs it can.",
   "failed.notConnected":
     "Sorties may not do this in your name yet. Allow it, then try again.",
   "failed.notOffered": "Choose a time in these days that has not passed",
@@ -436,7 +446,7 @@ const fr: Record<keyof typeof en, string> = {
     "{name} n'est plus trouvable par son nom. Écrivez son adresse e-mail.",
   "guest.connect": "Autoriser la recherche",
   "guest.connectHint":
-    "Vous cherchez quelqu'un d'autre qui a un compte Shikanime Studio ? Les personnes qui l'ont accepté se trouvent par leur nom. Accounts vous le demande une seule fois.",
+    "Vous cherchez quelqu'un d'autre qui a un compte Shikanime Studio ? Les personnes qui l'ont accepté se trouvent par leur nom. Vous l'autorisez une seule fois, dans Accounts.",
 
   "detail.locationTbd": "Lieu à définir",
   "detail.openMaps": "Ouvrir dans Google Maps",
@@ -452,11 +462,22 @@ const fr: Record<keyof typeof en, string> = {
   "files.expired": "Expiré le {date}",
   "files.unfinished":
     "Il manque encore des fichiers. Personne d'autre ne les voit pour l'instant.",
+  "files.see": "Voir les fichiers",
+  "files.hide": "Masquer les fichiers",
+  "files.save": "Enregistrer",
+  "files.saveAll": "Tout enregistrer · {size}",
+  "files.oneByOne":
+    "Trop lourd pour tout enregistrer d'un coup. Ouvrez un fichier pour l'enregistrer.",
+  "files.gone": "Ces fichiers ont été retirés, ou leur délai est écoulé.",
+  "files.locked":
+    "La personne qui a envoyé ces fichiers les a protégés par un mot de passe, à saisir dans Transfert.",
+  "files.private": "Ces fichiers ne sont visibles que par leur destinataire.",
+  "files.again": "Réessayer",
   "files.open": "Ouvrir dans Transfert",
   "files.remove": "Retirer",
   "files.connect": "Autoriser l'envoi avec Transfert",
   "files.connectHint":
-    "Partagez vos photos et vos fichiers avec tous les participants. Sorties demande une seule fois à utiliser Transfert en votre nom.",
+    "Partagez vos photos et vos fichiers avec tous les participants. La première fois, vous autorisez Sorties à utiliser Transfert en votre nom.",
   "files.send": "Envoyer des fichiers",
   "files.sendHint":
     "Tous les formats, RAW compris. Jusqu'à {count} fichiers à la fois, de {size} chacun. Ils sont supprimés après une semaine.",
@@ -503,7 +524,7 @@ const fr: Record<keyof typeof en, string> = {
   "failed.nobodyFound":
     "Cette personne n'est plus trouvable par son nom. Écrivez son adresse e-mail.",
   "failed.notAllowed":
-    "Vous ne pouvez pas faire cela sur cette sortie. Demandez à la personne qui l'organise.",
+    "Vous ne pouvez pas faire cela sur cette sortie. La personne qui l'organise le peut.",
   "failed.notConnected":
     "Sorties n'a pas encore le droit de faire cela en votre nom. Autorisez-le, puis réessayez.",
   "failed.notOffered": "Choisissez un moment à venir dans ces jours",
@@ -717,6 +738,17 @@ const ja: Record<keyof typeof en, string> = {
   "files.expired": "{date} に期限切れ",
   "files.unfinished":
     "まだ届いていないファイルがあります。ほかの人にはまだ見えません。",
+  "files.see": "ファイルを見る",
+  "files.hide": "ファイルを隠す",
+  "files.save": "保存",
+  "files.saveAll": "すべて保存 · {size}",
+  "files.oneByOne":
+    "大きすぎてまとめて保存できません。ファイルを開いて保存してください。",
+  "files.gone": "ファイルが取り消されたか、期限が切れています。",
+  "files.locked":
+    "送った人がパスワードで保護しています。Transfert で入力してください。",
+  "files.private": "このファイルは、依頼した人だけが見られます。",
+  "files.again": "もう一度試す",
   "files.open": "Transfert で開く",
   "files.remove": "取り消す",
   "files.connect": "Transfert での送信を許可",
@@ -766,8 +798,7 @@ const ja: Record<keyof typeof en, string> = {
     "ファイルを送信できませんでした。接続を確認して、もう一度お試しください。",
   "failed.nobodyFound":
     "この人は名前で見つけられなくなりました。メールアドレスを入力してください。",
-  "failed.notAllowed":
-    "この予定ではこの操作はできません。主催者に頼んでください。",
+  "failed.notAllowed": "この予定ではこの操作はできません。主催者ならできます。",
   "failed.notConnected":
     "Sorties はまだあなたの代わりにこれを行えません。許可してから、もう一度お試しください。",
   "failed.notOffered": "期間内の、まだ過ぎていない日時を選んでください",

@@ -4,9 +4,9 @@ import { Denied, NotFound } from "@shikanime-studio/vfs";
 import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { FakeFolder } from "../../testings/shared-folders";
 import { isHandle } from "../projects/place";
 import { makeSharedFolders } from "./shared-folders";
-import { FakeFolder } from "./shared-folders-fixture";
 
 beforeAll(() => {
   vi.stubGlobal("FileSystemDirectoryHandle", FakeFolder);

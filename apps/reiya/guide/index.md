@@ -28,13 +28,23 @@ A character without a picture shows its name instead.
 **View all** on Explore shows everything of that kind. That list has an address
 of its own, so you can share it.
 
+## Plan a sortie to a convention
+
+1. Open the convention and press **Plan a sortie**. The first time, press
+   **Connect Sorties**, and allow Reiya to plan sorties for you.
+2. Change the title if you like, and press **Plan the sortie**.
+3. Press **Copy link**, and send it to whoever comes along.
+
+The sortie has the days and the place of the convention. You choose the date
+together in [Sorties](https://sorties.shikanime.studio/guide).
+
 ## Your sorties to a convention
 
-Signed in, press **Show my sorties** on the page of a convention. Accounts asks
-once if Reiya may see them. After that, the page lists the sorties to this
-convention that you are on, with their day, their place and how many are going.
-On a computer they are beside the days and place, on a phone below the booths.
-Press one to open it in Sorties. Only you see them there.
+Signed in, press **Connect Sorties** under **Your sorties there** on the page of
+a convention, and allow Reiya to see them. After that, the page lists the
+sorties to this convention that you are on, with their day, their place and how
+many are going. On a computer they are beside the days and place, on a phone
+below the booths. Press one to open it in Sorties. Only you see them there.
 
 ## Search and share
 
@@ -60,8 +70,8 @@ out of Reiya leaves you signed in to the other apps.
 
 ## Language and theme
 
-Reiya is in English, French and Japanese. It starts in the language your browser
-asks for. Press the key with the two sliders in the header for the language and
+Reiya is in English, French and Japanese. It starts in the language of your
+browser. Press the key with the two sliders in the header for the language and
 the theme. The other apps follow.
 
 ## Not there yet

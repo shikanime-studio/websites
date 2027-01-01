@@ -2,6 +2,7 @@ import type { SiteName } from "@shikanime-studio/sdk/site";
 import { SignedIn } from "@shikanime-studio/sdk/session";
 import { Context, Schema, Struct } from "effect";
 import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
+import { HandleSchema } from "./handle";
 
 /**
  * The apps that have something to tell, and the word for what it is about.
@@ -14,17 +15,6 @@ export const newsApps = {
 
 export const NewsAppSchema = Schema.Literals(Struct.keys(newsApps));
 export type NewsApp = (typeof NewsAppSchema)["Type"];
-
-/**
- * The apps whose news is in the bell. Support tells people that their ticket is
- * answered, and helpers of new ones. They asked for either, so the settings have
- * no switch for it.
- */
-export const TellingAppSchema = Schema.Literals([
-  ...Struct.keys(newsApps),
-  "support",
-]);
-export type TellingApp = (typeof TellingAppSchema)["Type"];
 
 /** Where Accounts answers the calls below. */
 export const newsPath = "/rpc/news";
@@ -69,7 +59,7 @@ export type ToldNews = (typeof ToldNewsSchema)["Type"];
 
 export const NewsItemSchema = Schema.Struct({
   id: Schema.NonEmptyString,
-  app: TellingAppSchema,
+  app: NewsAppSchema,
   words: NewsWordsSchema,
   path: Path,
   /** In milliseconds. */
@@ -101,8 +91,19 @@ export const SwitchNewsSchema = Schema.Struct({
   state: NewsSwitchSchema,
 });
 
+/** What became of news for who has a handle. */
+export const HolderTold = Schema.Literals([
+  /** It is in their bell, now or since an earlier time. */
+  "told",
+  /** They do not want to hear from the app. */
+  "muted",
+  /** Nobody has the handle. */
+  "nobody",
+]);
+export type HolderTold = (typeof HolderTold)["Type"];
+
 /** The app that sent a call, in what answers one behind `FromApp`. */
-export class CallingApp extends Context.Service<CallingApp, TellingApp>()(
+export class CallingApp extends Context.Service<CallingApp, NewsApp>()(
   "@shikanime-studio/accounts-sdk/CallingApp",
 ) {}
 
@@ -137,5 +138,16 @@ export class NewsRpcs extends RpcGroup.make(
         ...ToldNewsSchema.fields,
       }),
       success: Schema.Void,
+    }).middleware(FromApp),
+    /**
+     * Tells who has a handle something that another person sends them. They
+     * hear of it even if they never used the app, unless they muted it.
+     */
+    Rpc.make("tellHolder", {
+      payload: Schema.Struct({
+        handle: HandleSchema,
+        ...ToldNewsSchema.fields,
+      }),
+      success: HolderTold,
     }).middleware(FromApp),
   ) {}

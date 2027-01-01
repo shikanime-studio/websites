@@ -20,6 +20,19 @@ const toItem = (found: Found): Item => ({
   ...{ id: found.id, label: found.label, auxiliaryData: found },
 });
 
+/** What was found last stays known by its id. */
+function useFinding(entries: readonly SearchEntry[]) {
+  const foundRef = useRef<readonly Found[]>([]);
+  return {
+    find: (query: string) => {
+      const results = search(query, entries);
+      foundRef.current = results;
+      return results.map(toItem);
+    },
+    foundBy: (id: string) => foundRef.current.find((each) => each.id === id),
+  };
+}
+
 /** Finds and does anything by its name, and points at where it is. */
 export function SearchPalette({
   entries,
@@ -33,13 +46,7 @@ export function SearchPalette({
 }) {
   const words = useStudioWords();
   const point = useAtomSet(pointedAtom);
-  const foundRef = useRef<readonly Found[]>([]);
-  const find = (query: string) => {
-    const results = search(query, entries);
-    foundRef.current = results;
-    return results.map(toItem);
-  };
-
+  const { find, foundBy } = useFinding(entries);
   return (
     <CommandPalette<Item>
       isOpen
@@ -54,11 +61,7 @@ export function SearchPalette({
       }
       footer={
         <>
-          <MarkedResult
-            whereIs={(id) =>
-              foundRef.current.find((each) => each.id === id)?.where
-            }
-          />
+          <MarkedResult whereIs={(id) => foundBy(id)?.where} />
           <CommandPaletteFooter />
         </>
       }
@@ -69,7 +72,7 @@ export function SearchPalette({
         if (!isOpen) onClose();
       }}
       onValueChange={(id) => {
-        const chosen = foundRef.current.find((each) => each.id === id);
+        const chosen = foundBy(id);
         if (!chosen) return;
         chosen.run(chosen.amount);
         point({ _tag: "choose", where: chosen.where });

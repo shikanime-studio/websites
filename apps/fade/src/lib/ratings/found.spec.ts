@@ -5,8 +5,8 @@ import { tiffWith } from "@shikanime-studio/images/testings/tiff-with-notes";
 import { Effect, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { memoryPlace } from "../../testings/place";
 import { scanPlace } from "../photos/fs";
-import { memoryPlace } from "../projects/place-fixture";
 import { findNoted, ratingOf } from "./found";
 import { Flags, StarCounts } from "./ratings";
 

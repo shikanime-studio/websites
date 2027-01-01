@@ -21,7 +21,7 @@ import {
 import { Context, Effect, Layer, Schema, Scope } from "effect";
 import { family } from "effect/reactivity/Atom";
 import { tokenOfProject } from "../boites/project-access";
-import { BOITES_SITE } from "../config";
+import { BOITES_SITE, PAGE_POLICY } from "../config";
 import { keepOwner, keptOwner } from "./drive-owner";
 
 /** The drive gave no access, whatever it is. */
@@ -92,7 +92,7 @@ const findPlace = Effect.gen(function* () {
   if (quota === 0) return yield* new NoPlace();
 }).pipe(
   Effect.provide(Boxes.layer(boitesOptions)),
-  Effect.timeout("20 seconds"),
+  Effect.timeout(PAGE_POLICY.within.place),
 );
 
 export const BoitesDrive = "boites";

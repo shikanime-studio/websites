@@ -1,4 +1,5 @@
-import { Clock, Effect, Semaphore } from "effect";
+import { Clock, Duration, Effect, Semaphore } from "effect";
+import { usualMargin } from "../usual";
 
 /** What lets a page ask Boites, for some minutes. */
 interface Lasting {
@@ -7,16 +8,15 @@ interface Lasting {
   readonly lasts: number;
 }
 
-/** A request that begins now should not find it expired. */
-const Margin = 30_000;
-
 /**
  * Keeps what lets this page reach files in Boites, in memory only, and asks for
  * another one when it is old.
  */
 export const makeRenewed = <A extends Lasting, E, R>(
   ask: Effect.Effect<A, E, R>,
+  { margin = usualMargin }: { readonly margin?: Duration.Input } = {},
 ) => {
+  const early = Duration.toMillis(margin);
   let kept: (A & { readonly until: number }) | null = null;
   const forget: Effect.Effect<void> = Effect.sync(() => {
     kept = null;
@@ -34,7 +34,7 @@ export const makeRenewed = <A extends Lasting, E, R>(
     current: turn.withPermit(
       Effect.gen(function* () {
         const now = yield* Clock.currentTimeMillis;
-        return kept !== null && kept.until - Margin > now ? kept : yield* renew;
+        return kept !== null && kept.until - early > now ? kept : yield* renew;
       }),
     ),
     /** Whether it was there the last time, for what can't wait. */

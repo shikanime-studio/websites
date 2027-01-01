@@ -4,14 +4,12 @@ position: 5
 
 # Manage roles
 
-A role says what someone may do in Accounts, and who treats the tickets of
-[Support](../../support/index.md). It gives no rights to what people make in the
-other apps.
+A role says what someone may do in Accounts. It gives no rights to what people
+make in the other apps.
 
 | Role        | May                                                                     |
 | ----------- | ----------------------------------------------------------------------- |
 | `user`      | look after their own account. Everyone starts here                      |
-| `support`   | also read and answer everyone's tickets in Support                      |
 | `developer` | also register apps, and give a new secret to or switch off their own    |
 | `admin`     | all of that, for the studio's apps too, switch off any app, give roles  |
 

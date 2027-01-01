@@ -9,9 +9,11 @@
     "./answers": "./src/answers.ts",
     "./boites": "./src/apps/boites.ts",
     "./fade": "./src/apps/fade.ts",
+    "./fade-commands": "./src/apps/fade-commands.json",
+    "./input-schema": "./src/input-schema.ts",
     "./reiya": "./src/apps/reiya.ts",
     "./sorties": "./src/apps/sorties.ts",
-    "./testing": "./src/testing.ts",
+    "./testings/*": "./src/testings/*.ts",
     "./transfert": "./src/apps/transfert.ts"
   },
   "scripts": {
@@ -25,6 +27,7 @@
   "dependencies": {
     "@effect/platform-node": "catalog:runtime",
     "@shikanime-studio/sdk": "workspace:*",
+    "@shikanime-studio/std": "workspace:*",
     "effect": "catalog:runtime"
   },
   "devDependencies": {

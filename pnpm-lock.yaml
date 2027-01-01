@@ -285,6 +285,11 @@ overrides:
   es-toolkit@<1.53.1: ^1.53.1
   semver@<6.3.2: ^6.3.2
 
+patchedDependencies:
+  '@better-auth/oauth-provider@1.7.16':
+    hash: 429a8ba32efacfb0a898b9c81bc8f5f66bfe6f9bc54ede97715f52ffdb4e57a3
+    path: patches/@better-auth__oauth-provider@1.7.16.patch
+
 importers:
 
   .:
@@ -315,7 +320,7 @@ importers:
         version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@better-auth/oauth-provider':
         specifier: catalog:runtime
-        version: 1.7.16(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.2.10)(kysely@0.29.5)(nanostores@1.5.3))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.16(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.19)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(kysely@0.29.5))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@4.1.12))(better-call@1.4.5(zod@4.6.7))
+        version: 1.7.16(patch_hash=429a8ba32efacfb0a898b9c81bc8f5f66bfe6f9bc54ede97715f52ffdb4e57a3)(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.2.10)(kysely@0.29.5)(nanostores@1.5.3))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.16(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.19)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(kysely@0.29.5))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@4.1.12))(better-call@1.4.5(zod@4.6.7))
       '@effect/atom-react':
         specifier: catalog:runtime
         version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
@@ -340,6 +345,9 @@ importers:
       '@shikanime-studio/mcp':
         specifier: workspace:*
         version: link:../../packages/mcp
+      '@shikanime-studio/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -449,6 +457,9 @@ importers:
       '@shikanime-studio/mcp':
         specifier: workspace:*
         version: link:../../packages/mcp
+      '@shikanime-studio/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@shikanime-studio/preview':
         specifier: workspace:*
         version: link:../../packages/preview
@@ -652,6 +663,9 @@ importers:
       '@shikanime-studio/people':
         specifier: workspace:*
         version: link:../../packages/people
+      '@shikanime-studio/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@shikanime-studio/plugins':
         specifier: workspace:*
         version: link:../../packages/plugins
@@ -873,6 +887,9 @@ importers:
       '@shikanime-studio/links-sdk':
         specifier: workspace:*
         version: link:../../packages/links-sdk
+      '@shikanime-studio/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -967,6 +984,9 @@ importers:
       '@shikanime-studio/mcp':
         specifier: workspace:*
         version: link:../../packages/mcp
+      '@shikanime-studio/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@shikanime-studio/reiya-sdk':
         specifier: workspace:*
         version: link:../../packages/reiya-sdk
@@ -1082,6 +1102,12 @@ importers:
       '@shikanime-studio/mcp':
         specifier: workspace:*
         version: link:../../packages/mcp
+      '@shikanime-studio/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
+      '@shikanime-studio/preview':
+        specifier: workspace:*
+        version: link:../../packages/preview
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -1171,100 +1197,6 @@ importers:
         specifier: catalog:infra
         version: 4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1)
 
-  apps/support:
-    dependencies:
-      '@astryxdesign/core':
-        specifier: catalog:runtime
-        version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@effect/atom-react':
-        specifier: catalog:runtime
-        version: 4.1.2(effect@4.1.2)(react@19.2.8)(scheduler@0.27.0)
-      '@shikanime-studio/accounts-sdk':
-        specifier: workspace:*
-        version: link:../../packages/accounts-sdk
-      '@shikanime-studio/design':
-        specifier: workspace:*
-        version: link:../../packages/design
-      '@shikanime-studio/flags':
-        specifier: workspace:*
-        version: link:../../packages/flags
-      '@shikanime-studio/foundation':
-        specifier: workspace:*
-        version: link:../../packages/foundation
-      '@shikanime-studio/guide':
-        specifier: workspace:*
-        version: link:../../packages/guide
-      '@shikanime-studio/sdk':
-        specifier: workspace:*
-        version: link:../../packages/sdk
-      '@shikanime-studio/std':
-        specifier: workspace:*
-        version: link:../../packages/std
-      '@shikanime-studio/support-sdk':
-        specifier: workspace:*
-        version: link:../../packages/support-sdk
-      '@shikanime-studio/telemetry':
-        specifier: workspace:*
-        version: link:../../packages/telemetry
-      '@tanstack/react-router':
-        specifier: catalog:runtime
-        version: 1.170.41(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@tanstack/react-start':
-        specifier: catalog:runtime
-        version: 1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.19)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1))
-      better-auth:
-        specifier: catalog:runtime
-        version: 1.7.16(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.19)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(kysely@0.29.5))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@4.1.12)
-      drizzle-orm:
-        specifier: catalog:runtime
-        version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(kysely@0.29.5)
-      effect:
-        specifier: catalog:runtime
-        version: 4.1.2
-      react:
-        specifier: catalog:runtime
-        version: 19.2.8
-      react-dom:
-        specifier: catalog:runtime
-        version: 19.2.8(react@19.2.8)
-    devDependencies:
-      '@playwright/test':
-        specifier: catalog:test
-        version: 1.66.1
-      '@shikanime-studio/config':
-        specifier: workspace:*
-        version: link:../../packages/config
-      '@types/node':
-        specifier: catalog:types
-        version: 22.20.1
-      '@types/react':
-        specifier: catalog:types
-        version: 19.2.18
-      '@types/react-dom':
-        specifier: catalog:types
-        version: 19.2.5(@types/react@19.2.18)
-      drizzle-kit:
-        specifier: catalog:script
-        version: 0.31.10
-      eslint:
-        specifier: catalog:lint
-        version: 9.39.5(jiti@2.7.0)
-      fast-check:
-        specifier: catalog:test
-        version: 5.0.1
-      typescript:
-        specifier: catalog:types
-        version: 5.9.3
-      vite:
-        specifier: 8.3.7
-        version: 8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1)
-      vitest:
-        specifier: catalog:test
-        version: 4.1.12(@types/node@22.20.1)(@vitest/browser-playwright@4.1.12)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1))
-      wrangler:
-        specifier: catalog:infra
-        version: 4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1)
-
   apps/transfert:
     dependencies:
       '@astryxdesign/core':
@@ -1297,6 +1229,9 @@ importers:
       '@shikanime-studio/mcp':
         specifier: workspace:*
         version: link:../../packages/mcp
+      '@shikanime-studio/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@shikanime-studio/preview':
         specifier: workspace:*
         version: link:../../packages/preview
@@ -1400,6 +1335,9 @@ importers:
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../../packages/std
       '@shikanime-studio/telemetry':
         specifier: workspace:*
         version: link:../../packages/telemetry
@@ -1966,15 +1904,18 @@ importers:
       '@shikanime-studio/offline':
         specifier: workspace:*
         version: link:../offline
+      '@shikanime-studio/platform':
+        specifier: workspace:*
+        version: link:../platform
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../sdk
+      '@shikanime-studio/sorties-sdk':
+        specifier: workspace:*
+        version: link:../sorties-sdk
       '@shikanime-studio/std':
         specifier: workspace:*
         version: link:../std
-      '@shikanime-studio/support-sdk':
-        specifier: workspace:*
-        version: link:../support-sdk
       '@shikanime-studio/telemetry':
         specifier: workspace:*
         version: link:../telemetry
@@ -2012,6 +1953,9 @@ importers:
         specifier: catalog:build
         version: 0.11.7
     devDependencies:
+      '@playwright/test':
+        specifier: catalog:test
+        version: 1.66.1
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../config
@@ -2094,10 +2038,16 @@ importers:
       '@earendil-works/pi-ai':
         specifier: catalog:runtime
         version: 1.12.0(@smithy/signature-v4@5.8.0)(google-auth-library@10.9.1)(undici@7.30.1)(ws@8.23.1)(zod@4.6.7)
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../std
       effect:
         specifier: catalog:runtime
         version: 4.1.2
     devDependencies:
+      '@effect/platform-browser':
+        specifier: catalog:runtime
+        version: 4.1.2(effect@4.1.2)
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../config
@@ -2270,6 +2220,9 @@ importers:
       '@shikanime-studio/sdk':
         specifier: workspace:*
         version: link:../sdk
+      '@shikanime-studio/std':
+        specifier: workspace:*
+        version: link:../std
       effect:
         specifier: catalog:runtime
         version: 4.1.2
@@ -2360,6 +2313,37 @@ importers:
       vitest:
         specifier: catalog:test
         version: 4.1.12(@types/node@22.20.1)(@vitest/browser-playwright@4.1.12)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1))
+
+  packages/platform:
+    dependencies:
+      drizzle-orm:
+        specifier: catalog:runtime
+        version: 0.45.2(@cloudflare/workers-types@5.20261110.1)(kysely@0.29.5)
+      effect:
+        specifier: catalog:runtime
+        version: 4.1.2
+    devDependencies:
+      '@shikanime-studio/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: catalog:types
+        version: 22.20.1
+      eslint:
+        specifier: catalog:lint
+        version: 9.39.5(jiti@2.7.0)
+      fast-check:
+        specifier: catalog:test
+        version: 5.0.1
+      typescript:
+        specifier: catalog:types
+        version: 5.9.3
+      vitest:
+        specifier: catalog:test
+        version: 4.1.12(@types/node@22.20.1)(@vitest/browser-playwright@4.1.12)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1))
+      wrangler:
+        specifier: catalog:infra
+        version: 4.152.0(@cloudflare/workers-types@5.20261110.1)(@types/node@22.20.1)
 
   packages/plugins:
     dependencies:
@@ -2598,40 +2582,6 @@ importers:
         specifier: catalog:test
         version: 4.1.12(@types/node@22.20.1)(@vitest/browser-playwright@4.1.12)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1))
 
-  packages/support-sdk:
-    dependencies:
-      '@shikanime-studio/email':
-        specifier: workspace:*
-        version: link:../email
-      '@shikanime-studio/sdk':
-        specifier: workspace:*
-        version: link:../sdk
-      effect:
-        specifier: catalog:runtime
-        version: 4.1.2
-    devDependencies:
-      '@shikanime-studio/config':
-        specifier: workspace:*
-        version: link:../config
-      '@types/node':
-        specifier: catalog:types
-        version: 22.20.1
-      eslint:
-        specifier: catalog:lint
-        version: 9.39.5(jiti@2.7.0)
-      fast-check:
-        specifier: catalog:test
-        version: 5.0.1
-      typescript:
-        specifier: catalog:types
-        version: 5.9.3
-      vite:
-        specifier: 8.3.7
-        version: 8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1)
-      vitest:
-        specifier: catalog:test
-        version: 4.1.12(@types/node@22.20.1)(@vitest/browser-playwright@4.1.12)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1))
-
   packages/telemetry:
     dependencies:
       effect:
@@ -2659,6 +2609,9 @@ importers:
 
   packages/transfert-sdk:
     dependencies:
+      '@shikanime-studio/accounts-sdk':
+        specifier: workspace:*
+        version: link:../accounts-sdk
       '@shikanime-studio/design':
         specifier: workspace:*
         version: link:../design
@@ -7178,7 +7131,7 @@ snapshots:
       '@better-auth/core': 1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.2.10)(kysely@0.29.5)(nanostores@1.5.3)
       '@better-auth/utils': 0.5.1
 
-  '@better-auth/oauth-provider@1.7.16(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.2.10)(kysely@0.29.5)(nanostores@1.5.3))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.16(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.19)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(kysely@0.29.5))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@4.1.12))(better-call@1.4.5(zod@4.6.7))':
+  '@better-auth/oauth-provider@1.7.16(patch_hash=429a8ba32efacfb0a898b9c81bc8f5f66bfe6f9bc54ede97715f52ffdb4e57a3)(@better-auth/core@1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.2.10)(kysely@0.29.5)(nanostores@1.5.3))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.16(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.19)(vite@8.3.7(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1)))(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@cloudflare/workers-types@5.20261110.1)(kysely@0.29.5))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@4.1.12))(better-call@1.4.5(zod@4.6.7))':
     dependencies:
       '@better-auth/core': 1.7.16(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.5(zod@4.6.7))(jose@6.2.10)(kysely@0.29.5)(nanostores@1.5.3)
       '@better-auth/utils': 0.5.1

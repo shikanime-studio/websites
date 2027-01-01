@@ -12,6 +12,16 @@ export interface MarkEnd {
   readonly end: "spot" | "source";
 }
 
+/** Where a pointer is, in pixels of the screen from the photo's corner. */
+const placeIn = (event: PointerEvent<SVGElement>) => {
+  const svg = event.currentTarget.ownerSVGElement!;
+  const { left, top, width, height } = svg.getBoundingClientRect();
+  const across = (event.clientX - left) / width;
+  const down = (event.clientY - top) / height;
+  const { width: wide, height: high } = svg.viewBox.baseVal;
+  return { x: across * wide, y: down * high, wide, high };
+};
+
 /**
  * Handlers for a mark that is dragged or chosen, and that keys move, choose and
  * take away.
@@ -20,15 +30,6 @@ export function useDragMark({ index, end }: MarkEnd, first: Point) {
   const retouch = useAtomSet(retouchActionAtom);
   /** From the first place of the mark to where it was picked up. */
   const gripRef = useRef<Point>(null);
-  /** Where a pointer is, in pixels of the screen from the photo's corner. */
-  const placeIn = (event: PointerEvent<SVGElement>) => {
-    const svg = event.currentTarget.ownerSVGElement!;
-    const { left, top, width, height } = svg.getBoundingClientRect();
-    const across = (event.clientX - left) / width;
-    const down = (event.clientY - top) / height;
-    const { width: wide, height: high } = svg.viewBox.baseVal;
-    return { x: across * wide, y: down * high, wide, high };
-  };
 
   /** Where the mark goes with an arrow key, if this is one. */
   const stepFrom = (event: KeyboardEvent<SVGElement>) => {

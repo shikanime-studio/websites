@@ -15,6 +15,7 @@ import {
   runtime,
 } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
+import { PAGE_POLICY } from "../config";
 import { EditsStore } from "../edits/edits-store";
 import { settleEdits } from "../edits/together-atoms";
 import { exportName } from "../export/export";
@@ -146,9 +147,6 @@ export const waitingAtom = make((get): WaitingState => {
   return drive ? get(waitingOfAtom(drive)) : NothingWaits;
 });
 
-/** Files that could not be sent are tried again after this. */
-const WaitingDelay = "30 seconds";
-
 /** The network is back, as far as the browser can tell. */
 const online = Stream.suspend(() => Stream.fromEventListener(window, "online"));
 
@@ -178,7 +176,7 @@ const sendTo = Effect.fnUntraced(function* (
       : Effect.raceAllFirst([
           another,
           Stream.runHead(online),
-          Effect.sleep(WaitingDelay),
+          Effect.sleep(PAGE_POLICY.round.waiting),
         ]);
   }
 });

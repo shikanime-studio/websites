@@ -3,8 +3,9 @@ import { DetailsSchema } from "./details";
 
 /** The files that an app sends with Transfert, as pages know them too. */
 
+const MiB = 1024 ** 2;
 /** The most that one file can hold. Cloudflare takes no larger request. */
-export const MaxFileBytes = 100 * 1024 * 1024;
+export const MaxFileBytes = 100 * MiB;
 
 /** The most files behind one link. */
 export const MaxFiles = 50;

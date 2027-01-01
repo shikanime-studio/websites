@@ -1,7 +1,9 @@
+import type { Duration } from "effect";
 import { Coordinates, Day } from "@shikanime-studio/std";
 import { Context, DateTime, Effect, Layer, Option, Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { AppAway, askApp } from "./ask";
+import { usualCardWait } from "./usual";
 
 /**
  * What a sortie can be about, in another app: a convention of Reiya. Sorties
@@ -48,7 +50,8 @@ export const readSubject = (value: unknown): Subject | null =>
     onSome: ([app, , key]) => ({ app, key }),
   });
 
-const Timezone = Schema.String.check(
+/** A name that a calendar understands: "Europe/Paris". */
+export const Timezone = Schema.String.check(
   Schema.makeFilter(
     (text) =>
       Option.isSome(DateTime.zoneMakeNamed(text)) || "Expected a time zone",
@@ -139,13 +142,16 @@ export class Subjects extends Context.Service<
 >()("@shikanime-studio/sdk/Subjects") {}
 
 /** Asks each app at its site. */
-export const layer = (sites: Readonly<Record<SubjectApp, string>>) =>
+export const layer = (
+  sites: Readonly<Record<SubjectApp, string>>,
+  { within = usualCardWait }: { readonly within?: Duration.Input } = {},
+) =>
   Layer.succeed(Subjects, {
     card: Effect.fn("Subjects.card")(
       ({ app, key }: Subject, language: string) =>
         askApp(
           SubjectRpcs,
-          { url: `${sites[app]}${subjectsPath}`, within: "10 seconds" },
+          { url: `${sites[app]}${subjectsPath}`, within },
           (asked) => asked.card({ key, language }),
         ).pipe(
           Effect.map(Option.fromNullOr),

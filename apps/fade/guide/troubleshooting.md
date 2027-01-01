@@ -52,9 +52,9 @@ Below it, graphs show how Fade is doing. Orange is what went wrong or was slow:
   photo. Each mark is one time, further to the right the longer it took, and the
   dot is what is usual.
 
-When you ask for help, press **Copy report** there. It has all of this and what
-your browser can do. It leaves out what your photos show and what they are
-called, and shows you the text.
+When you write to us for help, press **Copy report** there. It has all of this
+and what your browser can do. It leaves out what your photos show and what they
+are called, and shows you the text.
 
 ## Photos stop being drawn
 
@@ -76,10 +76,10 @@ A project finds a photo by its name in the folder.
   folder**. The edits were never lost, and show again.
 - **You renamed the file:** give it its old name again. Fade keeps the edits.
 
-## A project asks to be reopened
+## A project has to be reopened
 
 After a refresh, the project that was open comes back with the same photo. Some
-browsers want to ask you first. Press **Reopen**.
+browsers need your permission first. Press **Reopen**.
 
 ## Photos or edits are gone
 
@@ -93,6 +93,20 @@ the project](./sync-drive.md).
 It may be switched off. Look under **Installed** on the page of your
 [modules](./modules.md#turn-modules-off), or press the yellow triangle beside the
 bell and then **Switch on**.
+
+## A photo has a yellow triangle
+
+Something is wrong with that file. Open the photo and press the yellow triangle
+beside the bell to read what, or point at the one on the photo.
+
+- **It can't be shown**: the file is damaged, or this browser can't open its
+  kind, such as HEIC in Chrome. A JPEG of it opens everywhere.
+- **Fade can't read the photos of this camera yet**: Fade reads the RAW files of
+  [Sony and Fujifilm](./reference.md#files-and-limits). Save the others as JPEG
+  with your camera's own app.
+- **The sensor data or the lens correction**: see the next part.
+
+Some damage only shows once you open the photo, and the triangle comes then.
 
 ## A RAW file looks like the camera's JPEG
 

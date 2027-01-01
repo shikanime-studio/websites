@@ -29,7 +29,7 @@ export function ConventionFacts({
         {website ? (
           <StudioFact label={t("convention.website")}>
             <StudioLeavingLink
-              className="underline"
+              className="inline-flex items-center underline pointer-coarse:min-h-10"
               href={website}
               target="_blank"
             >

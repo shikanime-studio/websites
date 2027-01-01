@@ -29,6 +29,7 @@ with its code, its options, and when to use it. Import them from
 | [Loading](./loading.md) | what shows until the rest is there |
 | [Picture](./picture.md) | a picture or a face, with a ring until it is there |
 | [Not found](./not-found.md) | an address that has no page |
+| [Action button](./action-button.md) | a button that shows how its action went |
 | [Icon button](./icon-button.md) | a key without a word, and its bubble |
 | [Leaving](./leaving.md) | the arrow of what leads out of the app |
 | [Explain](./explain.md) | a question mark that opens a few sentences |

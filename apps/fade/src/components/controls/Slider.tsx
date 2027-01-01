@@ -12,20 +12,7 @@ const tint = (
   "--slider-track": gradient,
 });
 
-export function Slider({
-  label,
-  value,
-  min,
-  max,
-  step,
-  onChange,
-  onDoubleClick,
-  tool,
-  param,
-  whyNot,
-  track,
-  usual,
-}: {
+interface SliderProps {
   label: string;
   value: number;
   min: number;
@@ -42,7 +29,10 @@ export function Slider({
   track?: string | undefined;
   /** Where it does nothing, marked on a track of colors. */
   usual?: number;
-}) {
+}
+
+export function Slider({ tool, param, onDoubleClick, ...slider }: SliderProps) {
+  const { label, value, min, max, onChange, whyNot } = slider;
   const ref = useRef<HTMLDivElement>(null);
   useSought(ref, tool, param);
   return (
@@ -52,11 +42,7 @@ export function Slider({
       {...(tool !== undefined &&
         param !== undefined && { [SliderAttribute]: sliderId(tool, param) })}
       className="flex touch-pan-y flex-col gap-1"
-      onDoubleClick={() => {
-        if (onDoubleClick) {
-          onDoubleClick();
-        }
-      }}
+      onDoubleClick={() => onDoubleClick?.()}
     >
       <div className="flex justify-between">
         <Text type="label" color="secondary">
@@ -67,24 +53,30 @@ export function Slider({
           isDisabled={whyNot !== undefined}
         />
       </div>
-      <AstryxSlider
-        label={label}
-        isLabelHidden
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={onChange}
-        valueDisplay="none"
-        {...(track && {
-          className: "slider-tinted",
-          style: tint(track),
-          ...(usual !== undefined && { marks: [{ value: usual }] }),
-        })}
-        {...(whyNot !== undefined && {
-          ...{ isDisabled: true, disabledMessage: whyNot },
-        })}
-      />
+      <Track {...slider} />
     </div>
+  );
+}
+
+function Track({
+  track,
+  usual,
+  whyNot,
+  ...slider
+}: Omit<SliderProps, "onDoubleClick" | "param" | "tool">) {
+  return (
+    <AstryxSlider
+      {...slider}
+      isLabelHidden
+      valueDisplay="none"
+      {...(track && {
+        className: "slider-tinted",
+        style: tint(track),
+        ...(usual !== undefined && { marks: [{ value: usual }] }),
+      })}
+      {...(whyNot !== undefined && {
+        ...{ isDisabled: true, disabledMessage: whyNot },
+      })}
+    />
   );
 }

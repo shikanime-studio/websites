@@ -1,7 +1,8 @@
+import type { Database } from "@shikanime-studio/platform";
 import type { FindCaller } from "@shikanime-studio/sdk/caller";
 import type { Subject } from "@shikanime-studio/sdk/subjects";
 import type { SortieLine } from "@shikanime-studio/sorties-sdk/about";
-import type { Db, SortieRow } from "../database";
+import type { SortieRow } from "../database";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { SubjectAppSchema } from "@shikanime-studio/sdk/subjects";
@@ -18,7 +19,7 @@ import { membersOf } from "../database";
 import { userOf } from "../people/user-of";
 
 export interface SortiesServerOptions {
-  readonly db: Db;
+  readonly db: Database.Db;
   /** Which app asks and for whom, if it may see their sorties. */
   readonly callerOf: FindCaller;
 }
@@ -29,7 +30,7 @@ class SortiesServer extends Context.Service<
 >()("@shikanime-studio/sorties/SortiesServer") {}
 
 /** Whether someone is on a sortie, as `membersOf` has it. */
-const isOn = (db: Db, userId: string) => {
+const isOn = (db: Database.Db, userId: string) => {
   const { sorties, sortieAttendees, sortieCast } = schema;
   const isIn = (table: typeof sortieAttendees | typeof sortieCast) =>
     exists(
@@ -46,7 +47,10 @@ const isOn = (db: Db, userId: string) => {
   );
 };
 
-const lineOf = async (db: Db, sortie: SortieRow): Promise<SortieLine> => ({
+const lineOf = async (
+  db: Database.Db,
+  sortie: SortieRow,
+): Promise<SortieLine> => ({
   title: sortie.title,
   path: `/s/${sortie.shareToken}`,
   startsLocal: sortie.startsLocal,
@@ -56,7 +60,7 @@ const lineOf = async (db: Db, sortie: SortieRow): Promise<SortieLine> => ({
 
 /** The sorties about this that someone is on. */
 export async function sortiesAbout(
-  db: Db,
+  db: Database.Db,
   userId: string,
   { app, key }: Subject,
 ): Promise<SortieLine[]> {

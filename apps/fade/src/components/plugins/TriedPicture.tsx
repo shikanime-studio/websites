@@ -4,10 +4,10 @@ import { Cause } from "effect";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
+import { PAGE_POLICY } from "../../lib/config";
 import { whyPlain } from "../../lib/photos/draw-reason";
 import { samplePhoto } from "../../lib/plugins/sample-photo";
 import {
-  PageEdge,
   triedAtom,
   triedOnAtom,
   untriedAtom,
@@ -23,7 +23,7 @@ interface TriedPictureProps {
 export function TriedPicture({ tried, name }: TriedPictureProps) {
   const t = useWords();
   const [split, setSplit] = useState(0.5);
-  const before = useAtomValue(untriedAtom(PageEdge));
+  const before = useAtomValue(untriedAtom(PAGE_POLICY.edge.page));
   const after = useAtomValue(triedAtom(tried));
   const isSample = useAtomValue(triedOnAtom) === samplePhoto;
   const failed = [before, after].find(isFailure);

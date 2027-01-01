@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import {
   CallingApp,
   FromApp,
+  HolderTold,
   mostPeople,
   newsPath,
   NewsRpcs,
@@ -36,7 +37,10 @@ const client = {
 };
 
 /** Accounts, which gives tokens for an hour, and fails as often as told. */
-function accounts(faults: Array<"token" | "call"> = []) {
+function accounts(
+  faults: Array<"token" | "call"> = [],
+  holder: HolderTold = "told",
+) {
   const told: Array<{ to: readonly string[]; key: string }> = [];
   const given = new Set<string>();
   const failsNow = (step: "token" | "call") =>
@@ -63,6 +67,11 @@ function accounts(faults: Array<"token" | "call"> = []) {
     tellNews: ({ to, key }) =>
       Effect.sync(() => {
         told.push({ to, key });
+      }),
+    tellHolder: ({ handle, key }) =>
+      Effect.sync(() => {
+        told.push({ to: [handle], key });
+        return holder;
       }),
   });
   const send: typeof fetch = async (input, init) => {
@@ -162,6 +171,37 @@ describe("telling people something", () => {
           const { send, told } = accounts([...faults]);
           await run(tell(["someone"], news), send);
           expect(told).toHaveLength(faults.length <= 2 ? 1 : 0);
+        },
+      ),
+      { numRuns: 30 },
+    );
+  });
+});
+
+describe("telling who has a handle something", () => {
+  it("says what became of it, or that Accounts is away", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(fc.constantFrom("token" as const, "call" as const), {
+          maxLength: 3,
+        }),
+        fc.stringMatching(/^[a-z0-9-]{2,48}$/),
+        fc.constantFrom(...HolderTold.literals),
+        news,
+        async (faults, handle, holder, news) => {
+          const { send, told } = accounts([...faults], holder);
+          const heard = await run(
+            Effect.flatMap(Newsroom, ({ tellHolder }) =>
+              tellHolder(handle, news),
+            ).pipe(Effect.catchTag("AppAway", () => Effect.succeed("away"))),
+            send,
+          );
+          // Someone waits, so it is tried once more and not longer.
+          const isHeard = faults.length <= 1;
+          expect(heard).toBe(isHeard ? holder : "away");
+          expect(told).toEqual(
+            isHeard ? [{ to: [handle], key: news.key }] : [],
+          );
         },
       ),
       { numRuns: 30 },

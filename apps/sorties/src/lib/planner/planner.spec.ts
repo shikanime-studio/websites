@@ -1,15 +1,16 @@
 import type { PersonBusy } from "./planner";
+import { Duration } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { hours } from "../../testings/policy";
 import {
   buildDays,
   chosenInterval,
   clashes,
+  clockAt,
   findOpenings,
-  FIRST_HOUR,
   firstWindow,
   isInWindow,
-  LAST_HOUR,
   overlaps,
   windowSpan,
 } from "./planner";
@@ -28,6 +29,7 @@ const plans = fc
   .record({
     start: starts,
     days: fc.integer({ min: 1, max: 9 }),
+    hours,
     timeZone: zones,
     durationMinutes: fc.constantFrom(60, 120, 180, 240),
   })
@@ -86,10 +88,8 @@ describe("findOpenings", () => {
           ).toBe(true);
           const from = wallTime(opening.startsAt, plan.timeZone).slice(11);
           const until = wallTime(opening.freeUntil, plan.timeZone).slice(11);
-          expect(from >= `${String(FIRST_HOUR).padStart(2, "0")}:00`).toBe(
-            true,
-          );
-          expect(until <= `${String(LAST_HOUR)}:00`).toBe(true);
+          expect(from >= clockAt(plan.hours.dayStarts)).toBe(true);
+          expect(until <= clockAt(plan.hours.dayEnds)).toBe(true);
         }
       }),
     );
@@ -194,13 +194,26 @@ describe("clashes", () => {
 describe("firstWindow", () => {
   it("starts after today is over at the place of the sortie", async () => {
     await fc.assert(
-      fc.property(starts, zones, (day, timeZone) => {
-        const now = Date.parse(day);
-        const { windowStartsOn } = firstWindow(timeZone, now);
-        expect(windowStartsOn > wallTime(now, timeZone).slice(0, 10)).toBe(
-          true,
-        );
-      }),
+      fc.property(
+        starts,
+        zones,
+        fc.integer({ min: 1, max: 28 }),
+        fc.integer({ min: 1, max: 600 }),
+        (day, timeZone, usualDays, minutes) => {
+          const now = Date.parse(day);
+          const { windowStartsOn, windowDays, durationMinutes } = firstWindow(
+            timeZone,
+            { now, usualDays, usualLength: Duration.minutes(minutes) },
+          );
+          expect({ windowDays, durationMinutes }).toEqual({
+            windowDays: usualDays,
+            durationMinutes: minutes,
+          });
+          expect(windowStartsOn > wallTime(now, timeZone).slice(0, 10)).toBe(
+            true,
+          );
+        },
+      ),
     );
   });
 });
@@ -210,7 +223,7 @@ describe("chosenInterval", () => {
     await fc.assert(
       fc.property(
         starts,
-        fc.integer({ min: FIRST_HOUR, max: LAST_HOUR }),
+        fc.integer({ min: 5, max: 23 }),
         zones,
         fc.integer({ min: 1, max: 600 }),
         (day, hour, timezone, durationMinutes) => {

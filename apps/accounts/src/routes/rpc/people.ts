@@ -1,10 +1,13 @@
 import { callersOf } from "@shikanime-studio/sdk/caller";
 import { createFileRoute } from "@tanstack/react-router";
+import { Effect } from "effect";
 import { createAuth } from "../../lib/auth";
 import { SITE } from "../../lib/config";
-import { createD1Database } from "../../lib/db";
+import { decided } from "../../lib/decided";
 import { answerPeople } from "../../lib/people/people-server";
+import { peoplePolicy } from "../../lib/policy";
 import { telemetry } from "../../lib/telemetry";
+import { openDatabase } from "../../platform";
 
 const caller = callersOf({
   accountsSite: SITE,
@@ -19,7 +22,12 @@ export const Route = createFileRoute("/rpc/people")({
   server: {
     handlers: {
       POST: ({ request }) =>
-        answerPeople(request, { db: createD1Database(), caller, telemetry }),
+        answerPeople(request, {
+          db: openDatabase(),
+          caller,
+          telemetry,
+          ...Effect.runSync(decided(peoplePolicy)),
+        }),
     },
   },
 });

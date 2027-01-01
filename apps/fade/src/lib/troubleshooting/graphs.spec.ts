@@ -9,12 +9,11 @@ import {
   Lanes,
   lastFrames,
   lastMinute,
-  LongestFrame,
+  longestFrame,
   Minute,
   minutePaths,
   workAt,
 } from "./graphs";
-import { MostGaps } from "./record";
 
 const now = 1e12;
 const names = fc.constantFrom(
@@ -108,33 +107,45 @@ describe("the last minute", () => {
 
 describe("the frames of the last drags", () => {
   const gaps = fc.array(fc.double({ min: 1, max: 5000, noNaN: true }), {
-    maxLength: MostGaps,
+    maxLength: 120,
   });
 
   it("are the newest, in their order", async () => {
     await fc.assert(
-      fc.property(fc.array(gaps, { maxLength: 5 }), (all) => {
-        const drags = all.map((gaps) => ({
-          ...{ gaps, frames: gaps.length, lasted: 0, longest: 0 },
-        }));
-        expect(lastFrames(drags)).toEqual(all.flat().slice(-MostGaps));
-      }),
+      fc.property(
+        fc.nat({ max: 200 }).map((most) => most + 1),
+        fc.array(gaps, { maxLength: 5 }),
+        (most, all) => {
+          const drags = all.map((gaps) => ({
+            ...{ gaps, frames: gaps.length, lasted: 0, longest: 0 },
+          }));
+          expect(lastFrames(drags, { gaps: most })).toEqual(
+            all.flat().slice(-most),
+          );
+        },
+      ),
     );
   });
 
   it("have a bar each, and are slow where it is over the limit", async () => {
     await fc.assert(
-      fc.property(gaps, (frames) => {
-        const paths = framePaths(frames);
-        const [fine, slow] = [barsOf(paths.fine), barsOf(paths.slow)];
-        expect([...fine, ...slow].every(isInside)).toBe(true);
-        expect(fine).toHaveLength(
-          frames.filter((took) => took <= LongestFrame).length,
-        );
-        expect(slow).toHaveLength(frames.length - fine.length);
-        for (const { y } of fine) expect(y).toBeGreaterThanOrEqual(50 - Slack);
-        for (const { y } of slow) expect(y).toBeLessThan(50 + Slack);
-      }),
+      fc.property(
+        gaps,
+        fc.integer({ min: 1, max: 60 }),
+        (frames, fewestFrames) => {
+          const paths = framePaths(frames, { fewestFrames });
+          const [fine, slow] = [barsOf(paths.fine), barsOf(paths.slow)];
+          expect([...fine, ...slow].every(isInside)).toBe(true);
+          expect(fine).toHaveLength(
+            frames.filter((took) => took <= longestFrame({ fewestFrames }))
+              .length,
+          );
+          expect(slow).toHaveLength(frames.length - fine.length);
+          for (const { y } of fine)
+            expect(y).toBeGreaterThanOrEqual(50 - Slack);
+          for (const { y } of slow) expect(y).toBeLessThan(50 + Slack);
+        },
+      ),
     );
   });
 });

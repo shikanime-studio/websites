@@ -1,6 +1,5 @@
-import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
-import type { Schema as Tables } from "../schema";
+import type { Database } from "@shikanime-studio/platform";
+import type { ShownPolicy } from "./policy";
 import { readEach } from "@shikanime-studio/foundation/read-each";
 import { desc, eq, sql } from "drizzle-orm";
 import { Effect, Schema } from "effect";
@@ -28,7 +27,7 @@ export const normalizeImages = readEach(
   Schema.Struct({ src: Schema.String, width: Length, height: Length }),
 );
 
-export function getItemsWithMakers(db: DrizzleD1Database<Tables>) {
+export function getItemsWithMakers(db: Database.Db) {
   return db
     .select({
       id: items.id,
@@ -47,7 +46,7 @@ export function getItemsWithMakers(db: DrizzleD1Database<Tables>) {
     .orderBy(desc(items.createdAt));
 }
 
-export function getRecentItems(db: DrizzleD1Database<Tables>, limit = 10) {
+export function getRecentItems(db: Database.Db, limit = 10) {
   return db
     .select({
       id: items.id,
@@ -68,19 +67,15 @@ export function getRecentItems(db: DrizzleD1Database<Tables>, limit = 10) {
     .limit(limit);
 }
 
-export function getAllMakers(db: DrizzleD1Database<Tables>) {
+export function getAllMakers(db: Database.Db) {
   return db.select().from(makers).orderBy(makers.name);
 }
 
-export function getAllEvents(db: DrizzleD1Database<Tables>) {
+export function getAllEvents(db: Database.Db) {
   return db.select().from(events).orderBy(desc(events.startsOn));
 }
 
-/** As many characters as a page shows: a source knows thousands of them. */
-const CHARACTERS_SHOWN = 60;
-
-/** Reiya's database, in Cloudflare or in memory. */
-type Database = Pick<BaseSQLiteDatabase<"async", unknown>, "select">;
+type Shown = Pick<ShownPolicy, "mostCharacters">;
 
 /** The best known series that a character is in. */
 const seriesName = sql<string | null>`(
@@ -92,7 +87,8 @@ const seriesName = sql<string | null>`(
 
 /** Only what is shown is joined to the rest: there are thousands of others. */
 const charactersWhere = (
-  db: Database,
+  db: Database.Db,
+  { mostCharacters }: Shown,
   condition: ReturnType<typeof sql> = sql`true`,
 ) =>
   db
@@ -118,7 +114,7 @@ const charactersWhere = (
       sql`${characters.id} IN (
         SELECT ${characters.id} FROM ${characters} WHERE ${condition}
         ORDER BY ${characters.articleCount} DESC, ${characters.id} DESC
-        LIMIT ${CHARACTERS_SHOWN}
+        LIMIT ${mostCharacters}
       )`,
     )
     // Two sources may know the same one.
@@ -126,7 +122,8 @@ const charactersWhere = (
     .orderBy(desc(characters.articleCount), desc(characters.id));
 
 /** The best known characters. */
-export const getBestKnownCharacters = (db: Database) => charactersWhere(db);
+export const getBestKnownCharacters = (db: Database.Db, shown: Shown) =>
+  charactersWhere(db, shown);
 
 /** What the database leaves out of its list of words, too. */
 const BETWEEN_WORDS = /[^\p{L}\p{N}\p{M}]+/u;
@@ -145,10 +142,14 @@ const startsOfWords = (words: string) =>
  * that the database keeps up to date itself, so that a search reads what it
  * finds, and not every name there is.
  */
-export function findCharacters(db: Database, words: string) {
+export function findCharacters(
+  db: Database.Db,
+  { words, ...shown }: { words: string } & Shown,
+) {
   const match = startsOfWords(words);
   return charactersWhere(
     db,
+    shown,
     match === ""
       ? sql`false`
       : sql`${characters.id} IN (
@@ -163,12 +164,12 @@ export function findCharacters(db: Database, words: string) {
   );
 }
 
-export function getEvent(db: DrizzleD1Database<Tables>, slug: string) {
+export function getEvent(db: Database.Db, slug: string) {
   return db.select().from(events).where(eq(events.slug, slug)).get();
 }
 
 /** Who has a booth at an event. */
-export function getEventMakers(db: DrizzleD1Database<Tables>, id: string) {
+export function getEventMakers(db: Database.Db, id: string) {
   return db
     .select({
       id: makers.id,
@@ -184,7 +185,7 @@ export function getEventMakers(db: DrizzleD1Database<Tables>, id: string) {
 }
 
 /** What those who have a booth at an event make. */
-export function getEventItems(db: DrizzleD1Database<Tables>, id: string) {
+export function getEventItems(db: Database.Db, id: string) {
   return db
     .select({
       id: items.id,

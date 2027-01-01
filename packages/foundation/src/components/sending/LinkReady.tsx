@@ -5,10 +5,8 @@ import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { copyLabel, useSendingWords } from "../../sending/words";
 import { useCopy } from "../../use-copy";
 
-const APP_NAME = "Transfert";
-
 /** The ways to pass a link on: the phone's own, where it has one, and a copy. */
-function PassOn({ url }: { url: string }) {
+function PassOn({ name, url }: { name: string; url: string }) {
   const t = useSendingWords();
   const { share: shareWord } = useStudioWords();
   const { state, copy } = useCopy();
@@ -17,7 +15,7 @@ function PassOn({ url }: { url: string }) {
     <>
       {share ? (
         <Button
-          clickAction={() => share({ title: APP_NAME, url })}
+          clickAction={() => share({ title: name, url })}
           label={shareWord}
           variant="primary"
           width="100%"
@@ -25,7 +23,7 @@ function PassOn({ url }: { url: string }) {
       ) : null}
       <Button
         onClick={() => copy(url)}
-        label={t(copyLabel[state])}
+        label={t(copyLabel[state._tag])}
         variant={share ? "secondary" : "primary"}
         width="100%"
       />
@@ -36,6 +34,7 @@ function PassOn({ url }: { url: string }) {
 /** A new link, to share from a phone or to copy. */
 export function LinkReady({
   url,
+  name = "Transfert",
   hasPassword = false,
   hint,
   again,
@@ -43,6 +42,8 @@ export function LinkReady({
 }: {
   /** The whole address. */
   url: string;
+  /** What a phone calls it when it is shared. */
+  name?: string;
   hasPassword?: boolean;
   /** What the link does, when it is not one to download from. */
   hint?: string;
@@ -57,7 +58,7 @@ export function LinkReady({
       <code className="bg-surface border-border w-full border px-3 py-2 font-mono text-sm break-all">
         {url}
       </code>
-      <PassOn url={url} />
+      <PassOn name={name} url={url} />
       <Button
         clickAction={onAgain}
         label={again}

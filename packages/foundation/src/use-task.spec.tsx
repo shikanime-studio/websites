@@ -72,3 +72,14 @@ it("waits in the part that was pressed, and says how it ended there", async () =
     { numRuns: 5, endOnFailure: true },
   );
 });
+
+it("says nothing of what was stopped", async () => {
+  await cleanup();
+  const answer = Deferred.makeUnsafe<void, string>();
+  await render(<Asking answer={answer} name="one" />);
+  const one = pressedIn("one");
+  await one.press("Ask");
+  await one.said.toHaveTextContent("running");
+  Effect.runSync(Deferred.interrupt(answer));
+  await one.said.toHaveTextContent("idle");
+});

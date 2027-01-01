@@ -27,8 +27,9 @@ In this guide, you send files to someone with a link.
    them as they are now, also if you change or delete them later.
 4. If you want, write a **Name** and a **Message** for who gets the link, choose
    when the link ends, and give it a **Password** of at least six characters.
-5. To email the link, write an address in **Email it to**. Press **Add** for
-   each further one, or paste a whole list. The button then says **Send**.
+5. To send the link to someone, write their handle or their email address in
+   **Send it to**. Press **Add** for each further one, or paste a whole list,
+   with an `@` before each handle. The button then says **Send**.
 6. Press **Get a link** or **Send**. You can look at the files while they're sent.
    More than 100 MiB from your device goes through your Boites: press **Connect
    Boites** the first time, and keep the page open until the link is there.
@@ -38,6 +39,11 @@ In this guide, you send files to someone with a link.
 ![Three photos that were chosen, with a name and a message for the link.](./images/say-more.webp)
 
 ## Send the link
+
+Who you sent it to by handle finds it in their notifications, in every app of the
+studio, even if they never used Transfert. The others get an email. A handle is
+the name that someone chose
+[in Accounts](https://accounts.shikanime.studio/guide/manage-account#choose-your-handle).
 
 When the files are there, press **Copy link**, and send it. On a phone, press
 **Share** and choose the app to send it with.
@@ -63,7 +69,7 @@ closed it in between. The link is then in **Your live transfers**, and its days
 begin.
 
 To give up files that wait, press **Discard**. Signing out erases them too, and
-asks you first.
+warns you first.
 
 > **Caution:** A browser that's short of room may erase what waits. Don't delete
 > the originals before the link is there.
@@ -71,7 +77,7 @@ asks you first.
 ## What's next
 
 - [Follow and change links](./manage-links.md)
-- [Ask others for files](./ask-for-files.md)
+- [Request files from others](./request-files.md)
 - [Keep files in Boites](https://boites.shikanime.studio/guide/get-started),
   which never ends
 - [Share files with everyone who came](https://sorties.shikanime.studio/guide/share-files),

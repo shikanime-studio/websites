@@ -1,6 +1,8 @@
 import type { WebSocketLike } from "effect/socket/Socket";
+import type { RoomPolicy } from "../policy";
+import type { Nearness } from "./nearness";
 import { LiveRpcs } from "@shikanime-studio/sorties-sdk/live";
-import { Clock, Deferred, Effect, Layer, Schedule } from "effect";
+import { Clock, Deferred, Duration, Effect, Layer, Schedule } from "effect";
 import { unixPathAddress } from "effect/net/NetAddress";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 import { fromWebSocket } from "effect/socket/Socket";
@@ -11,17 +13,13 @@ import { LiveRoom } from "./room";
 /** The end of a socket that a Worker has. */
 type ServerSocket = WebSocketLike & { readonly accept: () => void };
 
-/**
- * How long a page can be silent. It says something every ten seconds, but only
- * once a minute while a phone shows something else.
- */
-const SILENT_MS = 90_000;
+type Silence = Pick<RoomPolicy, "heardEvery" | "silentFor">;
 
 /** What a browser says as it closes a socket, and a network that is lost not. */
 const goodbyes: ReadonlySet<unknown> = new Set([1000, 1001, 1005]);
 
 /** Ends once nothing was heard for too long. */
-const silence = (socket: WebSocketLike) =>
+const silence = (socket: WebSocketLike, { heardEvery, silentFor }: Silence) =>
   Effect.gen(function* () {
     let heardAt = yield* Clock.currentTimeMillis;
     const clock = yield* Clock.Clock;
@@ -30,10 +28,10 @@ const silence = (socket: WebSocketLike) =>
     });
     const isSilent = Effect.map(
       Clock.currentTimeMillis,
-      (now) => now - heardAt > SILENT_MS,
+      (now) => now - heardAt > Duration.toMillis(silentFor),
     );
     yield* Effect.repeat(isSilent, {
-      schedule: Schedule.spaced("15 seconds"),
+      schedule: Schedule.spaced(heardEvery),
       until: (isOver) => isOver,
     });
   });
@@ -46,6 +44,7 @@ const silence = (socket: WebSocketLike) =>
 export const answerSocket = Effect.fnUntraced(function* (
   socket: ServerSocket,
   seat: LiveSeat["Service"],
+  options: Nearness & Silence,
 ) {
   const room = yield* LiveRoom;
   const over = yield* Deferred.make<void>();
@@ -70,13 +69,13 @@ export const answerSocket = Effect.fnUntraced(function* (
       ),
   });
   const answering = RpcServer.layer(LiveRpcs).pipe(
-    Layer.provide(liveAnswers),
+    Layer.provide(liveAnswers(options)),
     Layer.provide(Layer.succeed(LiveSeat, seat)),
     Layer.provide(RpcServer.layerProtocolSocketServer),
     Layer.provide(server),
     Layer.provide(RpcSerialization.layerJson),
   );
-  yield* Effect.raceFirst(Deferred.await(over), silence(socket)).pipe(
+  yield* Effect.raceFirst(Deferred.await(over), silence(socket, options)).pipe(
     Effect.provide(answering),
     // Once nothing that was asked is still on its way.
     Effect.ensuring(

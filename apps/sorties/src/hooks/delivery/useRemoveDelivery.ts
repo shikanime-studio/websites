@@ -1,10 +1,8 @@
-import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
 import { Exit } from "effect";
-import { useState } from "react";
 import { isRefused } from "../../lib/failures";
 import { Client } from "../../rpc/client";
-import { useWhy } from "../useWhy";
+import { useSettle } from "../useSettle";
 
 /** Takes back files that were sent. */
 export function useRemoveDelivery({
@@ -16,24 +14,20 @@ export function useRemoveDelivery({
   token: string;
   onRefused: () => void;
 }) {
-  const why = useWhy();
-  const toast = useToast();
-  const [isRemoving, setIsRemoving] = useState(false);
+  const { isBusy, settle } = useSettle();
   const removeDelivery = useAtomSet(Client.mutation("removeDelivery"), {
     mode: "promiseExit",
   });
 
   async function remove() {
-    setIsRemoving(true);
-    const exit = await removeDelivery({
-      payload: { id },
-      reactivityKeys: [{ deliveries: [token] }],
-    });
-    setIsRemoving(false);
-    if (Exit.isSuccess(exit)) return;
-    if (isRefused(exit.cause)) onRefused();
-    toast({ body: why(exit.cause), type: "error" });
+    const exit = await settle(
+      removeDelivery({
+        payload: { id },
+        reactivityKeys: [{ deliveries: [token] }],
+      }),
+    );
+    if (Exit.isFailure(exit) && isRefused(exit.cause)) onRefused();
   }
 
-  return { isRemoving, remove };
+  return { isRemoving: isBusy, remove };
 }

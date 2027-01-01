@@ -30,8 +30,8 @@ flowchart LR
 | Package                  | Gives                                                                                        | Used by                                                           |
 | ------------------------ | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `packages/design`        | colors, header, the list of apps, links between pages                                        | every app                                                         |
-| `packages/foundation`    | sign-in, the header, settings, the root of the page                                          | Accounts, Fade, Links, Reiya, Sorties, Support, Transfert         |
-| `packages/sdk`           | calls between our apps, their addresses and scopes                                           | Accounts, Fade, Links, Reiya, Sorties, Support, Transfert         |
+| `packages/foundation`    | sign-in, the header, settings, the root of the page                                          | Accounts, Fade, Links, Reiya, Sorties, Transfert         |
+| `packages/sdk`           | calls between our apps, their addresses and scopes                                           | Accounts, Fade, Links, Reiya, Sorties, Transfert         |
 | `packages/accounts-sdk`  | what Accounts answers, and how to ask it                                                     | all apps                                                          |
 | `packages/fade-sdk`      | what Fade answers its pages                                                                  | Fade                                                              |
 | `packages/transfert-sdk` | what Transfert answers its pages and other apps                                              | Transfert, Fade, Sorties, `packages/foundation`                   |
@@ -39,20 +39,20 @@ flowchart LR
 | `packages/links-sdk`     | what Links answers its pages, and how to bring it something to add                           | Links, Sorties                                                    |
 | `packages/boites-sdk`    | what Boites answers its page and other apps                                                  | Boites, Fade                                                      |
 | `packages/reiya-sdk`     | what Reiya answers, and how to ask it                                                        | Reiya                                                             |
-| `packages/support-sdk`   | how to send feedback, and what Support answers its own pages                                 | every app that shows the form, Support                            |
 | `packages/config`        | how a workspace is built, linted and tested                                                  | every app                                                         |
-| `packages/devtools`      | the devtools of the libraries, in development only                                           | Accounts, Fade, Links, Reiya, Sorties, Support, Transfert         |
+| `packages/devtools`      | the devtools of the libraries, in development only                                           | Accounts, Fade, Links, Reiya, Sorties, Transfert         |
 | `packages/offline`       | opens an app without a connection, and lets it be installed                                  | every app                                                         |
 | `packages/encoders`      | writes photos as JPEG XL and AVIF                                                            | Fade                                                              |
 | `packages/images`        | reads, edits and draws photos                                                                | Fade                                                              |
 | `packages/effects`       | turns effects that people write into shaders, sealed off                                     | Fade                                                              |
 | `packages/people`        | finds the people in a photo, and what of them is where                                       | Fade                                                              |
-| `packages/guide`         | brings the guide of an app into it, from Markdown                                            | Accounts, Fade, Links, Reiya, Sorties, Support, Transfert         |
+| `packages/guide`         | brings the guide of an app into it, from Markdown                                            | Accounts, Fade, Links, Reiya, Sorties, Transfert         |
 | `packages/preview`       | shows files of any kind                                                                      | Fade, Transfert                                                   |
+| `packages/platform` | what an app needs of where it runs: a database, whoever has it | every app with a database |
 | `packages/plugins`       | starts and stops the parts of an app while it runs                                           | Fade, soon                                                        |
 | `packages/flags`         | turns a feature on or off without a new deployment, and says what the plan of someone allows | every app with an API                                             |
 | `packages/email`         | writes an email and sends it once                                                            | Accounts, Transfert                                               |
-| `packages/telemetry`     | logs, failures and traces of a Worker, without private data                                  | Accounts, Boites, Fade, Links, Reiya, Sorties, Support, Transfert |
+| `packages/telemetry`     | logs, failures and traces of a Worker, without private data                                  | Accounts, Boites, Fade, Links, Reiya, Sorties, Transfert |
 | `packages/vfs`           | one way to files: folders, browser storage, a drive                                          | Boites, Fade, Transfert                                           |
 | `packages/std`           | general helpers that Effect does not have: prints of files, sizes, names in order            | Accounts, Fade, Sorties, Transfert                                |
 | `packages/harness`       | lets an AI model use the tools of an app, over ACP                                           | Fade                                                              |

@@ -1,5 +1,6 @@
 import type { Cause } from "effect";
 import type { Frame } from "../engine";
+import type { DrawingPatience } from "../usual";
 import type { Drawing } from "./photo-engine";
 import { BrowserWorkerRunner } from "@effect/platform-browser";
 import {
@@ -18,6 +19,7 @@ import { describe, expect, it } from "vitest";
 import { DrawFailed } from "../errors";
 import { anyPeople } from "../testings/people";
 import { connectPorts } from "../testings/port";
+import { usualPatience } from "../usual";
 import { ImageRpcs } from "./contract";
 import { PhotoEngine } from "./photo-engine";
 
@@ -47,7 +49,10 @@ const settle = (isSo: () => boolean) =>
   });
 
 /** A worker that draws when `ready`, and records what it was asked. */
-function fakeWorker(ready: Effect.Effect<unknown, DrawFailed> = Effect.void) {
+function fakeWorker(
+  ready: Effect.Effect<unknown, DrawFailed> = Effect.void,
+  patience?: DrawingPatience,
+) {
   const asked: Array<readonly [string, unknown]> = [];
   const note = <A>(name: string, payload: unknown, answer: A) =>
     Effect.sync(() => {
@@ -80,7 +85,7 @@ function fakeWorker(ready: Effect.Effect<unknown, DrawFailed> = Effect.void) {
     Layer.provide(BrowserWorkerRunner.layerMessagePort(worker)),
   );
   const layer = Layer.merge(
-    PhotoEngine.layer(() => page),
+    PhotoEngine.layer(() => page, patience),
     server,
   );
   return { layer, asked, moved };
@@ -98,6 +103,7 @@ describe("photoEngine", () => {
         const { layer, asked, moved } = fakeWorker(Queue.take(finish));
         // The same, said with two variables.
         const expected: number[] = [];
+        const done: number[] = [];
         let isDrawing = false;
         let waiting: number | null = null;
         const start = () => {
@@ -110,7 +116,12 @@ describe("photoEngine", () => {
           const photo = yield* (yield* PhotoEngine).open(source);
           const drawings = yield* Queue.unbounded<Drawing, Cause.Done>();
           const fiber = yield* Effect.forkScoped(
-            Stream.runCollect(photo.frames(Stream.fromQueue(drawings))),
+            Stream.runCollect(
+              photo.frames(Stream.fromQueue(drawings), {
+                onDrawn: ({ options }) =>
+                  Effect.sync(() => done.push(options.longEdge)),
+              }),
+            ),
           );
           for (const [i, event] of list.entries()) {
             if (event === "ask") {
@@ -135,6 +146,7 @@ describe("photoEngine", () => {
           (frame) => Result.getOrThrow(frame).bitmap.width,
         );
         expect(drawn).toEqual(expected);
+        expect(done).toEqual(expected);
         const last = list.lastIndexOf("ask");
         if (last >= 0) expect(drawn.at(-1)).toBe(last);
         // Frames are moved out of the worker, not copied.
@@ -145,11 +157,12 @@ describe("photoEngine", () => {
 
   it("draws on after the GPU was lost, and after a drawing that fails", async () => {
     await fc.assert(
-      fc.property(fc.nat(7), async (failures) => {
+      fc.property(fc.nat(7), fc.nat(4), async (failures, times) => {
         let left = failures;
         const lost = new DrawFailed({ message: "The device was lost" });
         const { layer } = fakeWorker(
           Effect.suspend(() => (left-- > 0 ? Effect.fail(lost) : Effect.void)),
+          { ...usualPatience, again: { pause: "1 millis", times } },
         );
         const first = Effect.runSync(Deferred.make<void>());
         const [one, two] = await Effect.gen(function* () {
@@ -170,9 +183,10 @@ describe("photoEngine", () => {
               Stream.runCollect,
             );
         }).pipe(Effect.scoped, Effect.provide(layer), Effect.runPromise);
-        // Each drawing is tried four times.
-        expect(Result.isSuccess(one!)).toBe(failures < 4);
-        expect(Result.getOrThrow(two!).bitmap.width).toBe(9);
+        // Each drawing is tried once, and then so many times again.
+        const tries = times + 1;
+        expect(Result.isSuccess(one!)).toBe(failures < tries);
+        expect(Result.isSuccess(two!)).toBe(failures < 2 * tries);
       }),
       { numRuns: 8 },
     );

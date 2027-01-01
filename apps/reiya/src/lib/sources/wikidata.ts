@@ -1,3 +1,4 @@
+import type { FeedPolicy } from "../policy";
 import type { FoundType, Page, Source } from "./source";
 import { Effect, Option, Schema } from "effect";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
@@ -6,8 +7,7 @@ import { ExternalId, Found, SourceFailed } from "./source";
 const ID = "wikidata";
 const ENDPOINT = "https://query.wikidata.org/sparql";
 
-/** So few that Wikidata answers in seconds: it gives up after a minute. */
-export const PAGE_SIZE = 200;
+type Reading = Pick<FeedPolicy, "pageSize" | "patience">;
 
 /** What Wikidata calls each kind of thing. */
 const KINDS = {
@@ -72,6 +72,7 @@ const items = (ids: readonly string[]) => ids.map((id) => `wd:${id}`).join(" ");
 export const changedSince = (
   kind: keyof typeof KINDS,
   after: PositionType | null,
+  pageSize: number,
 ): string => `SELECT ?item (MAX(?at) AS ?changed) WHERE {
   VALUES ?kind { ${items(KINDS[kind])} }
   ?item wdt:P31 ?kind ; schema:dateModified ?at .
@@ -81,7 +82,7 @@ export const changedSince = (
       : `FILTER(?at > "${after.changedAt}"^^xsd:dateTime ||
     (?at = "${after.changedAt}"^^xsd:dateTime && STR(?item) > "${ENTITY}${after.item}"))`
   }
-} GROUP BY ?item ORDER BY ?changed STR(?item) LIMIT ${String(PAGE_SIZE)}`;
+} GROUP BY ?item ORDER BY ?changed STR(?item) LIMIT ${String(pageSize)}`;
 
 const about = (ids: readonly string[]) => `SELECT ?item ?articles
   (SAMPLE(?en) AS ?english) (SAMPLE(?ja) AS ?japanese)
@@ -106,7 +107,7 @@ const ask = <Row>(
   answer: Schema.ConstraintDecoder<{
     readonly results: { readonly bindings: readonly Row[] };
   }>,
-  query: string,
+  { query, patience }: { query: string } & Pick<Reading, "patience">,
 ) =>
   HttpClient.execute(
     HttpClientRequest.post(ENDPOINT).pipe(
@@ -121,7 +122,7 @@ const ask = <Row>(
     Effect.flatMap(HttpClientResponse.filterStatusOk),
     Effect.flatMap(HttpClientResponse.schemaBodyJson(answer)),
     Effect.map(({ results }) => results.bindings),
-    Effect.timeout("55 seconds"),
+    Effect.timeout(patience),
     Effect.mapError(failed),
   );
 
@@ -158,21 +159,25 @@ const toFound = (
 const readKind = Effect.fnUntraced(function* (
   kind: keyof typeof KINDS,
   cursor: CursorType,
+  { pageSize, patience }: Reading,
 ) {
-  const changed = yield* ask(Changed, changedSince(kind, cursor[kind]));
+  const changed = yield* ask(Changed, {
+    query: changedSince(kind, cursor[kind], pageSize),
+    patience,
+  });
   const last = changed.at(-1);
   if (last === undefined) return { cursor, found: [], isFull: false };
-  const rows = yield* ask(
-    About,
-    about(changed.map(({ item }) => item.value[1])),
-  );
+  const rows = yield* ask(About, {
+    query: about(changed.map(({ item }) => item.value[1])),
+    patience,
+  });
   return {
     cursor: {
       ...cursor,
       [kind]: { changedAt: last.changed.value, item: last.item.value[1] },
     },
     found: rows.flatMap((row) => toFound(kind, row)),
-    isFull: changed.length >= PAGE_SIZE,
+    isFull: changed.length >= pageSize,
   };
 });
 
@@ -190,7 +195,7 @@ const turnsOf = ({ next, Series }: CursorType) =>
  * It says when each thing last changed, so only that is read. Its pictures have
  * licenses of their own, and are left there.
  */
-export const wikidata: Source = {
+export const wikidata = (reading: Reading): Source => ({
   id: ID,
   name: "Wikidata",
   websiteUrl: "https://www.wikidata.org/",
@@ -202,7 +207,7 @@ export const wikidata: Source = {
       () => start,
     );
     const [turn, other] = turnsOf(cursor);
-    const first = yield* readKind(turn, cursor);
+    const first = yield* readKind(turn, cursor, reading);
     const page = (
       { cursor: next, found }: typeof first,
       rest: Page["rest"],
@@ -212,10 +217,10 @@ export const wikidata: Source = {
       rest,
     });
     if (first.isFull) return page(first, "more");
-    const second = yield* readKind(other, first.cursor);
+    const second = yield* readKind(other, first.cursor, reading);
     return page(
       { ...second, found: [...first.found, ...second.found] },
       second.isFull ? "more" : "none",
     );
   }),
-};
+});

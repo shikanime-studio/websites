@@ -1,7 +1,7 @@
 ---
 title: Privacy
 summary: What our apps know about you, who else gets it, and how to have it deleted.
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 ## In short
@@ -30,7 +30,10 @@ For each device that you are signed in on, we keep its IP address, its browser
 and the time. You see them in Accounts, where you can sign the others out.
 
 If you choose a handle, Accounts keeps it, and it is public: it is in the
-addresses of your pages. The studio's apps can look up whose it is.
+addresses of your pages. The studio's apps can look up whose it is. Anyone who
+knows it can send you files with [Transfert](#transfert), which you find in your
+notifications, unless you turned Transfert off there. They don't get your email
+address, but they see that someone has the handle.
 
 Accounts also keeps your notifications: which app told you what, when, and
 whether you read it, with the apps that you turned off. The names of people,
@@ -92,6 +95,9 @@ you added and used, and when, until your account is deleted.
 - The email addresses that you have a link sent to, until the link is gone. Each
   gets your name, your address, the name and the message of the link, and no word
   of the others. Only you see the list.
+- The handles that you have a link sent to, until the link is gone. Accounts puts
+  your name and the name of the link in that person's notifications, not your
+  address. Only you see the list.
 - The password of a link, scrambled so that nobody can read it, us included.
 - What you ask others for with a link, and the message, until its end. Who has the
   link sees them, with your name.
@@ -124,6 +130,18 @@ for. Photos for a sortie are seen by everyone on it. Fade sees which sorties you
 are on only once you let it, and doesn't keep the list. Finding faces
 and people in a photo happens on your device, and recognises nobody.
 
+If you sign in at OpenRouter or Hugging Face and use an AI model there, what it
+needs goes from your browser straight to that company, on your own account and
+under its terms, and never to us. When you ask for an edit, that is your words,
+the images that you add to them, your edits, and the skills that you gave the
+assistant. Those are kept in your browser, where you can delete them. Previews
+and names of your photos go there too, but only once you allow it in the chat,
+and you can take that back in the settings. When you change an effect, it is
+your words and the effect. When you fill a part of a photo with AI, it is your
+words, that part and some of the photo around it, sent to OpenRouter when you
+press the button. We have it passed on only to companies that say they keep
+nothing of it. The access to your account stays in your browser, encrypted.
+
 For photos in a folder on your computer, Fade also saves the finished photo and
 your edits in a file beside each photo, if you let it change the folder. Whoever
 you give that file to can read them, with your notes on versions.
@@ -140,8 +158,9 @@ role of each person in it. They all see that. It goes when the owner deletes the
 project. When someone is invited, Fade keeps their email address until they
 answer, or for up to 14 days.
 
-When you share a preset or an effect, Fade keeps it, what you wrote about it,
-the name that you typed for yourself, and that it is yours. If you share it by
+When you share a preset or an effect, Fade keeps it, the pictures that an effect
+puts over photos, what you wrote about it, the name that you typed for yourself,
+and that it is yours. If you share it by
 link, everyone who has the link sees that at once. If you send it for review,
 the admins of the studio see it, and once they accept it, everyone does. Nobody
 is told which account sent it. When you take it away, nobody can add it any
@@ -179,20 +198,6 @@ Fade as described above, your sorties and the names of who takes part, the
 links that you sent with Transfert, your notifications, and which apps use your
 account. It gets no passwords and no email addresses. Nothing is connected until
 you enter its code in the settings of an app, and you can stop it there.
-
-### Support
-
-When you send us feedback, from any app, it becomes a ticket in Support. The
-ticket keeps what you and we write in it, which app it is about, when each
-message was sent, and who looks after it. If you are signed in, it is tied to
-your account, with your name, so that you can read our answer. Accounts tells
-Support your name and email address for that, and lists Support among the apps
-that you let use your account. If you aren't, it keeps your email address only if
-you leave it there for an answer. Only you and the people of the studio whose
-role is to answer, or who are admins, read it. You see the name of who answers.
-A ticket is erased a year after its last change, the next time that someone opens
-one. If you sign in to Support, it keeps the copy of your name, email address and
-picture.
 
 ### When something breaks
 
@@ -292,7 +297,6 @@ and `studio-measuring`, are no longer used, and end within a year.
 
 - **Your account and plans**: until you ask us to delete them.
 - **Files**: as said under Transfert and Boites.
-- **Tickets and feedback**: a year after the last change, as said under Support.
 - **Technical logs and reports of errors**: up to seven days.
 - **Earlier recordings of visits**: 30 days for what can be played back, and
   up to five years for the rest.

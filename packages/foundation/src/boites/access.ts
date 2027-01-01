@@ -2,12 +2,13 @@ import type { ReadError } from "@shikanime-studio/vfs";
 import { askApp } from "@shikanime-studio/sdk/ask";
 import { Denied, Unavailable } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
+import { usualBoites } from "../usual";
 import { BoitesAccessRpcs, boitesPath } from "./contract";
 import { makeRenewed } from "./renewed";
 
 /** What lets this page reach someone's own files in Boites. */
 const access = makeRenewed(
-  askApp(BoitesAccessRpcs, { url: boitesPath, within: "20 seconds" }, (app) =>
+  askApp(BoitesAccessRpcs, { url: boitesPath, within: usualBoites }, (app) =>
     app.access(),
   ),
 );

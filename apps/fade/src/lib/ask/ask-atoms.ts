@@ -1,154 +1,153 @@
 import type { Language } from "@shikanime-studio/design/i18n";
 import type { Exit } from "effect";
 import type { FnContext } from "effect/reactivity/Atom";
-import type { Asked, Ending, Working } from "./asked";
+import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { PhotoEdits } from "../edits/edits";
+import type { Added, Chat, Ending, Working } from "./chat";
 import { Effect, Stream } from "effect";
-import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
+import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { idOf } from "../assistant/assistant-photos";
 import { editsRuntime } from "../edits/edit-session";
 import { commit, shownVersion, systemStamp } from "../edits/edits";
-import {
-  activeEditsAtom,
-  editActionAtom,
-  shownUpToAtom,
-} from "../edits/edits-atoms";
+import { activeEditsAtom, shownUpToAtom } from "../edits/edits-atoms";
 import { galleryViewAtom } from "../photos/gallery-atoms";
-import { pluginsAtom } from "../plugins/plugin-atoms";
-import { answererAtom } from "./ask-model";
-import { askTool, workAtom } from "./ask-tools";
-import { askable, Instructions, situationOf } from "./ask-words";
-import { begin, end, heard, NoAsk } from "./asked";
-import { endingOf, loadConversation, openModel } from "./open-model";
+import { AnotherPhoto, situationOf } from "./ask-words";
+import { touchedBy, workAtom, workOn } from "./ask-work";
+import { end, Exchange, heard, isWorking, withLast } from "./chat";
+import { conversationAtom, talksAtom } from "./conversation-atom";
+import { endingOf } from "./open-model";
 
-/** Asking for an edit of the photo on screen, in words. */
+/** Asking for edits in words, one thing after the other. */
 
-/** Whether the field for it is there. */
+/** Whether the chat is there. */
 export const isAskOpenAtom = keepAlive(make(false));
 
-/** The last ask, and what came of it. */
-export const askedAtom = keepAlive(make<Asked>(NoAsk));
+/** All that was said since the page was opened, or since "New chat". */
+export const chatAtom = keepAlive(make<Chat>([]));
 
-/** Which photo is on screen, by what its edits are kept under. */
-const keyAtom = make((get) => get(activeEditsAtom)?.key ?? null);
-
-/** Ends once another photo comes on screen. */
-const leaves = (get: FnContext, key: string) =>
-  get.stream(keyAtom).pipe(
-    Stream.filter((now) => now !== key),
-    Stream.runHead,
-  );
-
-/**
- * It remembers what was asked of this photo, to be told "a bit less". Another
- * model begins anew.
- */
-export const conversationAtom = family((language: Language) =>
-  editsRuntime.atom((get) =>
-    Effect.gen(function* () {
-      const modules = askable(get(pluginsAtom));
-      // Another photo is another conversation.
-      get(keyAtom);
-      const answerer = get(answererAtom(language));
-      const Conversation = yield* Effect.promise(loadConversation);
-      const { ask } = yield* Conversation.make({
-        model: yield* openModel(answerer, language),
-        instructions: Instructions,
-        tools: yield* Effect.forEach(modules, (module) =>
-          askTool(module, get.registry),
-        ),
-      });
-      return { ask, modules };
-    }),
-  ),
-);
+export const isWorkingAtom = make((get) => isWorking(get(chatAtom)));
 
 export interface NewAsk {
   readonly text: string;
+  readonly added: ReadonlyArray<Added>;
   readonly language: Language;
 }
 
-/** Does what is asked of the photo on screen. `Interrupt` stops it. */
-export const askAtom = editsRuntime.fn(
-  Effect.fnUntraced(function* ({ text, language }: NewAsk, get: FnContext) {
-    const { registry } = get;
-    const { selectedFile } = yield* get.result(galleryViewAtom);
-    const active = registry.get(activeEditsAtom);
-    if (!selectedFile || !active) return;
-    // A slider that was just moved is an edit of the person, and not undone.
-    const edits = commit(active.edits, systemStamp);
-    const { key } = active;
-    if (edits !== active.edits)
-      registry.set(activeEditsAtom, { ...active, edits });
-    const { id: before } = shownVersion(edits);
-    // What it does is to be seen.
-    registry.set(shownUpToAtom, null);
+/** A slider that was just moved is an edit of the person, and not undone. */
+function keepOwnEdit(registry: AtomRegistry): PhotoEdits | null {
+  const active = registry.get(activeEditsAtom);
+  if (!active) return null;
+  const edits = commit(active.edits, systemStamp);
+  if (edits !== active.edits) {
+    registry.set(activeEditsAtom, { ...active, edits });
+  }
+  // What the assistant does is to be seen.
+  registry.set(shownUpToAtom, null);
+  return edits;
+}
 
-    const photo = idOf(selectedFile);
-    registry.set(workAtom, { photo, base: before, who: "assistant" });
-    let asked: Working = begin(key, before);
-    let isCutShort = false;
-    const show = (next: Working) =>
-      Effect.sync(() => {
-        asked = next;
-        registry.set(askedAtom, next);
-      });
-    /** What the page sees is more than how the conversation ended. */
-    const ended = (exit: Exit.Exit<unknown, unknown>): Ending => {
-      if (registry.get(workAtom).who === "person") return "overtaken";
-      if (registry.get(keyAtom) !== key) return "stopped";
-      const ending = endingOf(exit);
-      return ending === "done" && isCutShort ? "cutShort" : ending;
-    };
+const isLeftToAssistant = (registry: AtomRegistry) =>
+  registry.get(workAtom).who === "assistant";
 
-    yield* Effect.gen(function* () {
-      yield* show(asked);
-      const conversation = yield* get.result(conversationAtom(language));
-      const situation = situationOf(edits, conversation.modules);
-      yield* conversation.ask({ text, situation }).pipe(
-        Stream.tap((event) => {
-          isCutShort ||= event._tag === "CutShort";
-          return show(heard(asked, event));
-        }),
-        Stream.takeUntil(() => registry.get(workAtom).who === "person"),
-        Stream.interruptWhen(leaves(get, key)),
-        Stream.runDrain,
-      );
+/** What the page sees is more than how the conversation ended. */
+function endOf(
+  registry: AtomRegistry,
+  exit: Exit.Exit<unknown, unknown>,
+  isCutShort: boolean,
+): Ending {
+  if (!isLeftToAssistant(registry)) return "overtaken";
+  const ending = endingOf(exit);
+  return ending === "done" && isCutShort ? "cutShort" : ending;
+}
+
+/** What the model is told beside the words of the person. */
+const situationFor = (
+  edits: PhotoEdits,
+  { photo }: Pick<Working, "photo">,
+  modules: Parameters<typeof situationOf>[1],
+  before: Chat,
+) => {
+  const last = before.at(-1);
+  return [
+    ...(last && last.photo !== photo ? [AnotherPhoto] : []),
+    situationOf(edits, modules),
+  ].join(" ");
+};
+
+/** Has the conversation answer, and shows all that it says and does. */
+const answer = Effect.fnUntraced(function* (
+  { text, added, language }: NewAsk,
+  { edits, begun }: { edits: PhotoEdits; begun: Working },
+  get: FnContext,
+) {
+  const { registry } = get;
+  const before = registry.get(chatAtom);
+  let now = begun;
+  let isCutShort = false;
+  const show = (next: Working) => {
+    now = next;
+    registry.set(chatAtom, [...before, next]);
+  };
+  show(begun);
+  yield* Effect.gen(function* () {
+    const { ask, modules, id } = yield* get.result(
+      conversationAtom(language),
+      // After "New chat" the last one is there until the next one is.
+      { suspendOnWaiting: true },
+    );
+    show({ ...now, talk: id });
+    yield* ask({
+      text,
+      situation: situationFor(edits, begun, modules, before),
+      pictures: added.map(({ picture }) => picture),
     }).pipe(
-      Effect.onExit((exit) =>
+      Stream.tap((event) =>
         Effect.sync(() => {
-          const { base } = registry.get(workAtom);
-          registry.set(askedAtom, end(asked, ended(exit), base));
+          isCutShort ||= event._tag === "CutShort";
+          show({ ...now, parts: heard(now.parts, event) });
         }),
       ),
+      Stream.takeUntil(() => !isLeftToAssistant(registry)),
+      Stream.runDrain,
     );
-  }),
-);
-
-/** The last ask, as long as its photo is on screen. */
-export const shownAskAtom = make((get): Asked => {
-  const asked = get(askedAtom);
-  return asked._tag !== "None" && asked.key === get(keyAtom) ? asked : NoAsk;
-});
-
-/** Whether all that the last ask did can be taken back, and nothing else. */
-export const canUndoAskAtom = make((get) => {
-  const asked = get(shownAskAtom);
-  const active = get(activeEditsAtom);
-  return (
-    asked._tag === "Ended" &&
-    asked.after !== asked.before &&
-    active !== null &&
-    shownVersion(active.edits).id === asked.after
+  }).pipe(
+    Effect.onExit((exit) =>
+      Effect.sync(() => {
+        const ending = endOf(registry, exit, isCutShort);
+        const touched = touchedBy(registry.get(workAtom));
+        registry.update(chatAtom, (chat) =>
+          withLast(chat, end(now, ending, touched)),
+        );
+        // It may be lost for good, and a new one remembers nothing.
+        if (ending === "broken") registry.update(talksAtom, (n) => n + 1);
+      }),
+    ),
   );
 });
 
-/** Goes back to the version from before the last ask. */
-export const undoAskAtom = writable(
+/** Does what is asked, beginning with the photo on screen. `Interrupt` stops it. */
+export const askAtom = editsRuntime.fn(
+  Effect.fnUntraced(function* (asked: NewAsk, get: FnContext) {
+    const { registry } = get;
+    const { selectedFile } = yield* get.result(galleryViewAtom);
+    const edits = selectedFile && keepOwnEdit(registry);
+    if (!selectedFile || !edits) return;
+    const photo = idOf(selectedFile);
+    registry.set(workAtom, workOn(photo, shownVersion(edits).id));
+    const { text, added } = asked;
+    const begun = Exchange.Working({
+      ...{ id: crypto.randomUUID(), text, added, photo, talk: "", parts: [] },
+    });
+    yield* answer(asked, { edits, begun }, get);
+  }),
+);
+
+/** Forgets what was said, here and in the model. The edits stay. */
+export const newChatAtom = writable(
   () => null,
   (ctx, _: void) => {
-    const asked = ctx.get(askedAtom);
-    if (asked._tag !== "Ended" || !ctx.get(canUndoAskAtom)) return;
-    ctx.set(editActionAtom, { _tag: "showVersion", version: asked.before });
-    ctx.set(askedAtom, NoAsk);
+    if (ctx.get(isWorkingAtom)) return;
+    ctx.set(chatAtom, []);
+    ctx.set(talksAtom, ctx.get(talksAtom) + 1);
   },
 );

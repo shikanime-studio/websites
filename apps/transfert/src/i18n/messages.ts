@@ -28,7 +28,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "pick.empty": "There are no files here.",
     "pick.add": "Add {count, plural, one {# file} other {# files}} · {size}",
     "pick.tooMuch": "A link holds up to {count} files. Choose fewer.",
-    "pick.again": "Try again",
     "pick.notAllowed":
       "Transfert needs your permission to open your files in Boites.",
     "pick.gone": "It is not in Boites any more.",
@@ -40,16 +39,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.send": "Get a link",
     "send.progress": "{done} of {total}",
     "send.email": "Send",
-    "emails.title": "Email link",
-    "emails.open": "Email the link to {name}",
-    "emails.send": "Send email",
+    "emails.title": "Send link",
+    "emails.open": "Send the link to {name}",
+    "emails.send": "Send",
     "emails.emailed":
-      "{count, plural, one {Emailed to # person} other {Emailed to # people}}",
-    "emails.missed":
-      "{count, plural, one {# email not sent} other {# emails not sent}}",
+      "{count, plural, one {Sent to # person} other {Sent to # people}}",
+    "emails.missed": "{count} not sent",
     "email.title": "{name} sent you files",
     "email.about": "Files: {count} · {size} · until {date}",
-    "email.password": "They are protected with a password. Ask {name} for it.",
+    "email.password":
+      "They are protected with a password. {name} can give it to you.",
     "email.open": "See the files",
     "email.why":
       "{name} ({email}) had Transfert send you this. Answer to write to them.",
@@ -109,31 +108,31 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "receive.oneByOne":
       "Too large to download together. Open a file to download it.",
     "news.received": "{name} sent you files",
-    "ask.open": "Ask for files",
-    "ask.title": "Ask for files",
-    "ask.lead":
+    "request.open": "Request files",
+    "request.title": "Request files",
+    "request.lead":
       "You get a link. Anyone who has it can send you files, without an account.",
-    "ask.for": "What for",
-    "ask.forHint": "They see it, with your name.",
-    "ask.message": "Message",
-    "ask.end": "They can send files for",
-    "ask.make": "Get a link",
-    "ask.ready":
+    "request.for": "What for",
+    "request.forHint": "They see it, with your name.",
+    "request.message": "Message",
+    "request.end": "They can send files for",
+    "request.make": "Get a link",
+    "request.ready":
       "Send this link to who has the files. You are told when some arrive.",
-    "ask.again": "Done",
-    "asks.title": "Your requests",
-    "asks.answers":
+    "request.again": "Done",
+    "requests.title": "Your requests",
+    "requests.answers":
       "{count, plural, =0 {Nothing yet} one {Answered once} other {Answered # times}}",
-    "asks.copy": "Copy the request {name}",
-    "asks.close": "Close the request {name}",
-    "asks.closeHint": "Close request",
+    "requests.copy": "Copy the request {name}",
+    "requests.close": "Close the request {name}",
+    "requests.closeHint": "Close request",
     "received.title": "Files you received",
     "received.about":
       "From {name} · {count, plural, one {# file} other {# files}} · {size}",
     "received.delete": "Delete {name} from {from}",
     "received.deleteHint": "Delete files",
     "answer.label": "Send files",
-    "answer.lead": "{name} asks you for files. You need no account.",
+    "answer.lead": "{name} would like files from you. You need no account.",
     "answer.until": "Until {date}.",
     "answer.from": "Your name",
     "answer.fromHint": "{name} sees it with the files.",
@@ -145,9 +144,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "answer.more": "Send more",
     "answer.goneTitle": "This request is closed",
     "answer.gone":
-      "It takes no more files. Ask who sent you the link for a new one.",
+      "It takes no more files. Who sent you the link can make a new one.",
     "requestFailure.RequestGone":
-      "This request was closed just now. Ask {name} for a new link.",
+      "This request was closed just now. {name} can send you a new link.",
     "requestFailure.NoRoom":
       "{name} has no room left for these files. Tell them, or send fewer.",
     "requestFailure.LinkGone": "These files were not taken. Send them again.",
@@ -155,7 +154,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "That was a lot at once. Wait a minute and try again.",
     "receive.private": "These files are for someone else",
     "receive.privateBody":
-      "Only who asked for them can open them. If that is you, sign in.",
+      "Only who requested them can open them. If that is you, sign in.",
     "assistant.why":
       "Let an assistant such as Claude see the links that you sent, and change what they say. The names of files, titles, messages and the links themselves go to the company that runs the assistant. The files and passwords do not, and it can't take a link back.",
     "assistant.tool.list_transfers": "List sent files",
@@ -191,7 +190,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Ajouter {count, plural, one {# fichier} other {# fichiers}} · {size}",
     "pick.tooMuch":
       "Un lien contient jusqu'à {count} fichiers. Choisissez-en moins.",
-    "pick.again": "Réessayer",
     "pick.notAllowed":
       "Transfert a besoin de votre autorisation pour ouvrir vos fichiers dans Boites.",
     "pick.gone": "Il n'est plus dans Boites.",
@@ -204,17 +202,17 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.send": "Obtenir un lien",
     "send.progress": "{done} sur {total}",
     "send.email": "Envoyer",
-    "emails.title": "Envoyer le lien par e-mail",
-    "emails.open": "Envoyer par e-mail le lien vers {name}",
-    "emails.send": "Envoyer l'e-mail",
+    "emails.title": "Envoyer le lien",
+    "emails.open": "Envoyer le lien vers {name}",
+    "emails.send": "Envoyer",
     "emails.emailed":
       "{count, plural, one {Envoyé à # personne} other {Envoyé à # personnes}}",
     "emails.missed":
-      "{count, plural, one {# e-mail non envoyé} other {# e-mails non envoyés}}",
+      "{count, plural, one {# non envoyé} other {# non envoyés}}",
     "email.title": "{name} vous a envoyé des fichiers",
     "email.about": "Fichiers : {count} · {size} · jusqu'au {date}",
     "email.password":
-      "Ils sont protégés par un mot de passe. Demandez-le à {name}.",
+      "Ils sont protégés par un mot de passe. {name} peut vous le donner.",
     "email.open": "Voir les fichiers",
     "email.why":
       "{name} ({email}) vous envoie ceci avec Transfert. Répondez pour lui écrire.",
@@ -276,24 +274,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "receive.oneByOne":
       "Trop lourd pour tout télécharger d'un coup. Ouvrez un fichier pour le télécharger.",
     "news.received": "{name} vous a envoyé des fichiers",
-    "ask.open": "Demander des fichiers",
-    "ask.title": "Demander des fichiers",
-    "ask.lead":
+    "request.open": "Recevoir des fichiers",
+    "request.title": "Recevoir des fichiers",
+    "request.lead":
       "Vous obtenez un lien. Toute personne qui l'a peut vous envoyer des fichiers, sans compte.",
-    "ask.for": "Pour quoi",
-    "ask.forHint": "Ces personnes le voient, avec votre nom.",
-    "ask.message": "Message",
-    "ask.end": "L'envoi est possible pendant",
-    "ask.make": "Obtenir un lien",
-    "ask.ready":
+    "request.for": "Pour quoi",
+    "request.forHint": "Ces personnes le voient, avec votre nom.",
+    "request.message": "Message",
+    "request.end": "L'envoi est possible pendant",
+    "request.make": "Obtenir un lien",
+    "request.ready":
       "Envoyez ce lien à qui a les fichiers. Vous serez prévenu à leur arrivée.",
-    "ask.again": "Terminé",
-    "asks.title": "Vos demandes",
-    "asks.answers":
+    "request.again": "Terminé",
+    "requests.title": "Vos demandes",
+    "requests.answers":
       "{count, plural, =0 {Rien pour l'instant} one {# réponse} other {# réponses}}",
-    "asks.copy": "Copier la demande {name}",
-    "asks.close": "Fermer la demande {name}",
-    "asks.closeHint": "Fermer la demande",
+    "requests.copy": "Copier la demande {name}",
+    "requests.close": "Fermer la demande {name}",
+    "requests.closeHint": "Fermer la demande",
     "received.title": "Fichiers reçus",
     "received.about":
       "De {name} · {count, plural, one {# fichier} other {# fichiers}} · {size}",
@@ -301,7 +299,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "received.deleteHint": "Supprimer les fichiers",
     "answer.label": "Envoyer des fichiers",
     "answer.lead":
-      "{name} vous demande des fichiers. Aucun compte n'est nécessaire.",
+      "{name} aimerait recevoir des fichiers de votre part. Aucun compte n'est nécessaire.",
     "answer.until": "Jusqu'au {date}.",
     "answer.from": "Votre nom",
     "answer.fromHint": "{name} le voit avec les fichiers.",
@@ -313,9 +311,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "answer.more": "En envoyer d'autres",
     "answer.goneTitle": "Cette demande est fermée",
     "answer.gone":
-      "Elle ne prend plus de fichiers. Demandez un nouveau lien à qui vous l'a envoyé.",
+      "Elle ne prend plus de fichiers. La personne qui vous a envoyé le lien peut en créer un nouveau.",
     "requestFailure.RequestGone":
-      "Cette demande vient d'être fermée. Demandez un nouveau lien à {name}.",
+      "Cette demande vient d'être fermée. {name} peut vous envoyer un nouveau lien.",
     "requestFailure.NoRoom":
       "{name} n'a plus de place pour ces fichiers. Prévenez cette personne, ou envoyez-en moins.",
     "requestFailure.LinkGone":
@@ -324,7 +322,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "C'était beaucoup d'un coup. Attendez une minute et réessayez.",
     "receive.private": "Ces fichiers sont pour quelqu'un d'autre",
     "receive.privateBody":
-      "Seule la personne qui les a demandés peut les ouvrir. Si c'est vous, connectez-vous.",
+      "Seule la personne à qui ils sont destinés peut les ouvrir. Si c'est vous, connectez-vous.",
     "assistant.why":
       "Laissez un assistant comme Claude voir les liens que vous avez envoyés, et changer ce qu'ils disent. Les noms de fichiers, les titres, les messages et les liens eux-mêmes sont envoyés à l'entreprise qui gère l'assistant. Les fichiers et les mots de passe ne le sont pas, et il ne peut pas supprimer un lien.",
     "assistant.tool.list_transfers": "Lister les fichiers envoyés",
@@ -356,7 +354,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "pick.add": "{count}ファイルを追加 · {size}",
     "pick.tooMuch":
       "1 つのリンクに入るのは{count}ファイルまでです。減らしてください。",
-    "pick.again": "もう一度試す",
     "pick.notAllowed": "Boites のファイルを開くには、許可が必要です。",
     "pick.gone": "Boites にはもうありません。",
     "pick.away": "Boites が応答しませんでした。もう一度お試しください。",
@@ -367,10 +364,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "send.send": "リンクを作る",
     "send.progress": "{done} / {total}",
     "send.email": "送信",
-    "emails.title": "リンクをメールで送る",
-    "emails.open": "{name} のリンクをメールで送る",
-    "emails.send": "メールを送信",
-    "emails.emailed": "{count}人にメール",
+    "emails.title": "リンクを送る",
+    "emails.open": "{name} のリンクを送る",
+    "emails.send": "送信",
+    "emails.emailed": "{count}人に送信",
     "emails.missed": "未送信{count}件",
     "email.title": "{name}さんからファイルが届きました",
     "email.about": "ファイル：{count}件 · {size} · {date}まで",
@@ -434,24 +431,24 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "receive.oneByOne":
       "大きすぎてまとめてダウンロードできません。ファイルを開いてダウンロードしてください。",
     "news.received": "{name} さんからファイルが届きました",
-    "ask.open": "ファイルを依頼する",
-    "ask.title": "ファイルを依頼する",
-    "ask.lead":
+    "request.open": "ファイルを依頼する",
+    "request.title": "ファイルを依頼する",
+    "request.lead":
       "リンクができます。受け取った人は、アカウントなしでファイルを送れます。",
-    "ask.for": "用件",
-    "ask.forHint": "お名前と一緒に相手に表示されます。",
-    "ask.message": "メッセージ",
-    "ask.end": "受付期間",
-    "ask.make": "リンクを作る",
-    "ask.ready":
+    "request.for": "用件",
+    "request.forHint": "お名前と一緒に相手に表示されます。",
+    "request.message": "メッセージ",
+    "request.end": "受付期間",
+    "request.make": "リンクを作る",
+    "request.ready":
       "ファイルを持っている人にこのリンクを送ってください。届いたらお知らせします。",
-    "ask.again": "完了",
-    "asks.title": "依頼中",
-    "asks.answers":
+    "request.again": "完了",
+    "requests.title": "依頼中",
+    "requests.answers":
       "{count, plural, =0 {まだ届いていません} other {#回届きました}}",
-    "asks.copy": "{name} の依頼リンクをコピー",
-    "asks.close": "{name} の依頼を終了",
-    "asks.closeHint": "依頼を終了",
+    "requests.copy": "{name} の依頼リンクをコピー",
+    "requests.close": "{name} の依頼を終了",
+    "requests.closeHint": "依頼を終了",
     "received.title": "届いたファイル",
     "received.about": "{name} さんから · {count}ファイル · {size}",
     "received.delete": "{from} さんからの {name} を削除",
@@ -469,9 +466,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "answer.more": "さらに送る",
     "answer.goneTitle": "この依頼は終了しました",
     "answer.gone":
-      "ファイルは受け付けていません。リンクを送ってきた人に新しいリンクを頼んでください。",
+      "ファイルは受け付けていません。リンクを送ってきた人が新しいリンクを作れます。",
     "requestFailure.RequestGone":
-      "この依頼は終了したところです。{name} さんに新しいリンクを頼んでください。",
+      "この依頼は終了したところです。{name} さんが新しいリンクを送れます。",
     "requestFailure.NoRoom":
       "{name} さんの容量が足りません。本人に伝えるか、ファイルを減らしてください。",
     "requestFailure.LinkGone":

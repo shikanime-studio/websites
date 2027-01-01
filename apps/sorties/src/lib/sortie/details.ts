@@ -1,8 +1,8 @@
 import type { SortieRow } from "../database";
+import { Database } from "@shikanime-studio/platform";
 import { eq } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
 import * as schema from "../../schema";
-import { Database } from "../database";
 import { Guests, take } from "../inputs";
 import { asOwner } from "../planner/plan";
 
@@ -14,7 +14,7 @@ const update = Effect.fnUntraced(function* (
   sortie: SortieRow,
   change: Partial<typeof schema.sorties.$inferInsert>,
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const updatedAt = new Date(yield* Clock.currentTimeMillis);
   yield* Effect.promise(async () => {
     await db

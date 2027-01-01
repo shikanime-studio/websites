@@ -82,4 +82,4 @@ export const readPreview = ({
       )
     : Effect.succeed(file);
 
-export type { UnreadablePhoto };
+export { UnreadablePhoto };

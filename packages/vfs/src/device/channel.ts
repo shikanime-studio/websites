@@ -20,13 +20,15 @@ export interface DataChannel {
   ) => void;
 }
 
+const KiB = 1024;
+const MiB = 1024 ** 2;
 /** Every browser takes a message of this size from every other. */
-export const PieceSize = 64 * 1024;
+export const PieceSize = 64 * KiB;
 /** Bytes on their way, enough to keep a fast network busy. */
-const HighWater = 4 * 1024 * 1024;
-const LowWater = 1024 * 1024;
+const HighWater = 4 * MiB;
+const LowWater = MiB;
 /** The most that is said in one go, as the serialization has it too. */
-const MostSaid = 16 * 1024 * 1024;
+const MostSaid = 16 * MiB;
 
 /** The first byte of a piece. */
 const More = 0;

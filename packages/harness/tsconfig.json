@@ -1,4 +1,8 @@
 {
-  "compilerOptions": { "noUncheckedIndexedAccess": true, "types": [] },
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "noUncheckedIndexedAccess": true,
+    "types": []
+  },
   "extends": "@shikanime-studio/config/tsconfig/library.json"
 }

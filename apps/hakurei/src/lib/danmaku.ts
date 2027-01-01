@@ -87,6 +87,9 @@ export interface Placed {
   readonly light: number;
 }
 
+/** How fast a bullet lights up, and goes out at the end of its way. */
+const glow = { up: 8, out: 3 } as const;
+
 /** Where a bullet is at `time`, from 0 to 1, or nothing when it isn't there. */
 export function placeOf(
   { towards, far, after, bend }: Bullet,
@@ -101,6 +104,6 @@ export function placeOf(
     left: Math.cos(angle) * away,
     top: Math.sin(angle) * away,
     turned: angle + Math.PI / 2,
-    light: Math.min(1, own * 8, (1 - own) * 3),
+    light: Math.min(1, own * glow.up, (1 - own) * glow.out),
   };
 }

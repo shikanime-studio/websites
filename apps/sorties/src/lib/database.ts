@@ -1,14 +1,7 @@
-import type { BaseSQLiteDatabase, SQLiteTable } from "drizzle-orm/sqlite-core";
+import type { Database } from "@shikanime-studio/platform";
+import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { eq, sql } from "drizzle-orm";
-import { Context } from "effect";
 import * as schema from "../schema";
-
-/** D1 in the Worker, and SQLite in memory in the tests. */
-export type Db = BaseSQLiteDatabase<"async", unknown, schema.Schema>;
-
-export class Database extends Context.Service<Database, Db>()(
-  "@shikanime-studio/sorties/Database",
-) {}
 
 export type SortieRow = typeof schema.sorties.$inferSelect;
 
@@ -41,7 +34,10 @@ export interface Member {
  * joined. One that was a photoshoot is run by two, its photographer and who had
  * asked, and those with a role on it are still there.
  */
-export async function membersOf(db: Db, sortie: SortieRow): Promise<Member[]> {
+export async function membersOf(
+  db: Database.Db,
+  sortie: SortieRow,
+): Promise<Member[]> {
   const person = {
     id: schema.users.id,
     name: schema.users.name,
@@ -84,7 +80,7 @@ export async function membersOf(db: Db, sortie: SortieRow): Promise<Member[]> {
 
 /** What `userId` is to the sortie, or null for someone who is not on it. */
 export async function standingOf(
-  db: Db,
+  db: Database.Db,
   sortie: SortieRow,
   userId: string,
 ): Promise<Standing | null> {

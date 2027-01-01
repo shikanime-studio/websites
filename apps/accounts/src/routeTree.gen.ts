@@ -26,10 +26,10 @@ import { Route as NewsIdRouteImport } from "./routes/news.$id";
 import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
 import { Route as RpcCreditRouteImport } from "./routes/rpc/credit";
 import { Route as RpcHandlesRouteImport } from "./routes/rpc/handles";
-import { Route as RpcIntroductionRouteImport } from "./routes/rpc/introduction";
 import { Route as RpcNewsRouteImport } from "./routes/rpc/news";
 import { Route as RpcPeopleRouteImport } from "./routes/rpc/people";
 import { Route as RpcRolesRouteImport } from "./routes/rpc/roles";
+import { Route as RpcSessionEndRouteImport } from "./routes/rpc/session-end";
 import { Route as RpcVisitorRouteImport } from "./routes/rpc/visitor";
 import { Route as SettingsIndexRouteImport } from "./routes/settings/index";
 import { Route as SettingsAppsRouteImport } from "./routes/settings/apps";
@@ -126,11 +126,6 @@ const RpcHandlesRoute = RpcHandlesRouteImport.update({
   path: "/rpc/handles",
   getParentRoute: () => rootRouteImport,
 } as any);
-const RpcIntroductionRoute = RpcIntroductionRouteImport.update({
-  id: "/rpc/introduction",
-  path: "/rpc/introduction",
-  getParentRoute: () => rootRouteImport,
-} as any);
 const RpcNewsRoute = RpcNewsRouteImport.update({
   id: "/rpc/news",
   path: "/rpc/news",
@@ -144,6 +139,11 @@ const RpcPeopleRoute = RpcPeopleRouteImport.update({
 const RpcRolesRoute = RpcRolesRouteImport.update({
   id: "/rpc/roles",
   path: "/rpc/roles",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const RpcSessionEndRoute = RpcSessionEndRouteImport.update({
+  id: "/rpc/session-end",
+  path: "/rpc/session-end",
   getParentRoute: () => rootRouteImport,
 } as any);
 const RpcVisitorRoute = RpcVisitorRouteImport.update({
@@ -214,10 +214,10 @@ export interface FileRoutesByFullPath {
   "/news/$id": typeof NewsIdRoute;
   "/rpc/credit": typeof RpcCreditRoute;
   "/rpc/handles": typeof RpcHandlesRoute;
-  "/rpc/introduction": typeof RpcIntroductionRoute;
   "/rpc/news": typeof RpcNewsRoute;
   "/rpc/people": typeof RpcPeopleRoute;
   "/rpc/roles": typeof RpcRolesRoute;
+  "/rpc/session-end": typeof RpcSessionEndRoute;
   "/rpc/visitor": typeof RpcVisitorRoute;
   "/settings/apps": typeof SettingsAppsRoute;
   "/settings/people": typeof SettingsPeopleRoute;
@@ -246,10 +246,10 @@ export interface FileRoutesByTo {
   "/news/$id": typeof NewsIdRoute;
   "/rpc/credit": typeof RpcCreditRoute;
   "/rpc/handles": typeof RpcHandlesRoute;
-  "/rpc/introduction": typeof RpcIntroductionRoute;
   "/rpc/news": typeof RpcNewsRoute;
   "/rpc/people": typeof RpcPeopleRoute;
   "/rpc/roles": typeof RpcRolesRoute;
+  "/rpc/session-end": typeof RpcSessionEndRoute;
   "/rpc/visitor": typeof RpcVisitorRoute;
   "/settings/apps": typeof SettingsAppsRoute;
   "/settings/people": typeof SettingsPeopleRoute;
@@ -280,10 +280,10 @@ export interface FileRoutesById {
   "/news/$id": typeof NewsIdRoute;
   "/rpc/credit": typeof RpcCreditRoute;
   "/rpc/handles": typeof RpcHandlesRoute;
-  "/rpc/introduction": typeof RpcIntroductionRoute;
   "/rpc/news": typeof RpcNewsRoute;
   "/rpc/people": typeof RpcPeopleRoute;
   "/rpc/roles": typeof RpcRolesRoute;
+  "/rpc/session-end": typeof RpcSessionEndRoute;
   "/rpc/visitor": typeof RpcVisitorRoute;
   "/settings/apps": typeof SettingsAppsRoute;
   "/settings/people": typeof SettingsPeopleRoute;
@@ -315,10 +315,10 @@ export interface FileRouteTypes {
     | "/news/$id"
     | "/rpc/credit"
     | "/rpc/handles"
-    | "/rpc/introduction"
     | "/rpc/news"
     | "/rpc/people"
     | "/rpc/roles"
+    | "/rpc/session-end"
     | "/rpc/visitor"
     | "/settings/apps"
     | "/settings/people"
@@ -347,10 +347,10 @@ export interface FileRouteTypes {
     | "/news/$id"
     | "/rpc/credit"
     | "/rpc/handles"
-    | "/rpc/introduction"
     | "/rpc/news"
     | "/rpc/people"
     | "/rpc/roles"
+    | "/rpc/session-end"
     | "/rpc/visitor"
     | "/settings/apps"
     | "/settings/people"
@@ -380,10 +380,10 @@ export interface FileRouteTypes {
     | "/news/$id"
     | "/rpc/credit"
     | "/rpc/handles"
-    | "/rpc/introduction"
     | "/rpc/news"
     | "/rpc/people"
     | "/rpc/roles"
+    | "/rpc/session-end"
     | "/rpc/visitor"
     | "/settings/apps"
     | "/settings/people"
@@ -414,10 +414,10 @@ export interface RootRouteChildren {
   NewsIdRoute: typeof NewsIdRoute;
   RpcCreditRoute: typeof RpcCreditRoute;
   RpcHandlesRoute: typeof RpcHandlesRoute;
-  RpcIntroductionRoute: typeof RpcIntroductionRoute;
   RpcNewsRoute: typeof RpcNewsRoute;
   RpcPeopleRoute: typeof RpcPeopleRoute;
   RpcRolesRoute: typeof RpcRolesRoute;
+  RpcSessionEndRoute: typeof RpcSessionEndRoute;
   RpcVisitorRoute: typeof RpcVisitorRoute;
   UnsubscribeTokenRoute: typeof UnsubscribeTokenRoute;
   RpcIndexRoute: typeof RpcIndexRoute;
@@ -545,13 +545,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof RpcHandlesRouteImport;
       parentRoute: typeof rootRouteImport;
     };
-    "/rpc/introduction": {
-      id: "/rpc/introduction";
-      path: "/rpc/introduction";
-      fullPath: "/rpc/introduction";
-      preLoaderRoute: typeof RpcIntroductionRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
     "/rpc/news": {
       id: "/rpc/news";
       path: "/rpc/news";
@@ -571,6 +564,13 @@ declare module "@tanstack/react-router" {
       path: "/rpc/roles";
       fullPath: "/rpc/roles";
       preLoaderRoute: typeof RpcRolesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/rpc/session-end": {
+      id: "/rpc/session-end";
+      path: "/rpc/session-end";
+      fullPath: "/rpc/session-end";
+      preLoaderRoute: typeof RpcSessionEndRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/rpc/visitor": {
@@ -687,10 +687,10 @@ const rootRouteChildren: RootRouteChildren = {
   NewsIdRoute: NewsIdRoute,
   RpcCreditRoute: RpcCreditRoute,
   RpcHandlesRoute: RpcHandlesRoute,
-  RpcIntroductionRoute: RpcIntroductionRoute,
   RpcNewsRoute: RpcNewsRoute,
   RpcPeopleRoute: RpcPeopleRoute,
   RpcRolesRoute: RpcRolesRoute,
+  RpcSessionEndRoute: RpcSessionEndRoute,
   RpcVisitorRoute: RpcVisitorRoute,
   UnsubscribeTokenRoute: UnsubscribeTokenRoute,
   RpcIndexRoute: RpcIndexRoute,

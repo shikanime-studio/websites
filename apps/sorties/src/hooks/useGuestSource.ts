@@ -5,6 +5,7 @@ import { getOrElse } from "effect/reactivity/AsyncResult";
 import { getResult } from "effect/reactivity/AtomRegistry";
 import { use, useMemo, useState } from "react";
 import { knownPeopleAtom } from "../lib/atoms";
+import { PAGE_POLICY } from "../lib/config";
 import { guestSource } from "../lib/people/guest-source";
 import { findPeople } from "../rpc/client";
 
@@ -24,7 +25,7 @@ export function useGuestSource() {
     return guestSource(
       // The copy on the device may miss who joined since.
       getResult(registry, knownPeopleAtom, { suspendOnWaiting: true }).pipe(
-        Effect.timeout("2 seconds"),
+        Effect.timeout(PAGE_POLICY.peoplePatience),
         Effect.catch((error) =>
           Effect.andThen(
             Effect.logDebug("The people are those of the device", error),
@@ -51,6 +52,7 @@ export function useGuestSource() {
             ),
           ),
         ),
+      PAGE_POLICY,
     );
   }, [registry]);
 

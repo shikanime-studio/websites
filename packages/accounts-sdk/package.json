@@ -10,8 +10,6 @@
     "./email-news": "./src/email-news.ts",
     "./handle": "./src/handle.ts",
     "./handles": "./src/handles.ts",
-    "./introduced": "./src/introduced.ts",
-    "./introduction": "./src/introduction.ts",
     "./news": "./src/news.ts",
     "./newsroom": "./src/newsroom.ts",
     "./one-tap": "./src/one-tap.ts",
@@ -21,6 +19,7 @@
     "./role": "./src/role.ts",
     "./roles": "./src/roles.ts",
     "./scopes": "./src/scopes.ts",
+    "./session-end": "./src/session-end.ts",
     "./usage": "./src/usage.ts",
     "./visitor": "./src/visitor.ts"
   },

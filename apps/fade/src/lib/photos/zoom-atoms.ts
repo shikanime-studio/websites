@@ -8,6 +8,7 @@ import { editedSizeAtom } from "../crop/crop-atoms";
 import { shownEditsAtom } from "../edits/edits-atoms";
 import { readDrawnPeople } from "../people/people-atoms";
 import { drawnWithAtom } from "../plugins/plugin-atoms";
+import { followedBy } from "./drawing-atoms";
 import { selectedDrawingAtom, selectedItemAtom } from "./gallery-atoms";
 import { leaveOutSlow, openPhotoAtom, windowLongEdge } from "./photo-atoms";
 import { engineRuntime } from "./photo-engine";
@@ -131,7 +132,7 @@ export const closeUpFrameAtom = family((item: FileItem) =>
         Stream.filter((drawing) => drawing !== null),
         Stream.changes,
         Stream.map(({ overlays, options }) => ({ overlays, options })),
-        photo.frames,
+        followedBy(get.registry, item, "closeUp", photo.frames),
         Stream.tap(
           Result.match({
             onSuccess: () => Effect.void,

@@ -1,10 +1,11 @@
 // @vitest-environment node
+import { Database } from "@shikanime-studio/platform";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { openDatabase } from "../../testings/database";
-import { Database } from "../database";
+import { usual } from "../../testings/policy";
 import { knownPeople } from "./known-people";
 
 const PEOPLE = ["ana", "bo", "chi", "dee"] as const;
@@ -80,7 +81,9 @@ describe("knownPeople", () => {
         async (sorties, me) => {
           const db = await databaseWith(sorties);
           const known = await Effect.runPromise(
-            knownPeople(me).pipe(Effect.provideService(Database, db)),
+            knownPeople(me, usual.people).pipe(
+              Effect.provideService(Database.Database, db),
+            ),
           );
 
           const own = sorties.filter(

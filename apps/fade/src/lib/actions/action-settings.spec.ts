@@ -36,7 +36,7 @@ const graph = settings.map((modules): Graph => [{ ...globalLayer, modules }]);
 const editsOf = (draft: Graph) => ({ ...createEdits(systemStamp), draft });
 
 describe("what an action is told and asks for", () => {
-  it("is every slider but those of the crop and the lens", async () => {
+  it("is every slider but those of the crop, the lens and a fill", async () => {
     await fc.assert(
       fc.property(graph, (draft) => {
         const told = settingsOf(draft, plugins);
@@ -47,7 +47,7 @@ describe("what an action is told and asks for", () => {
           }),
         ).toEqual(request);
         for (const { id, kind, params } of plugins) {
-          const isTold = kind !== "frame" && kind !== "lens";
+          const isTold = !["frame", "lens", "patch"].includes(kind);
           expect(Object.keys(told[id] ?? {})).toEqual(
             isTold ? Object.keys(params) : [],
           );
@@ -81,7 +81,7 @@ describe("what an action is told and asks for", () => {
       fc.property(graph, anything, (draft, asked) => {
         for (const move of movesFor(asked, draft, plugins)) {
           const plugin = plugins.find(({ id }) => id === move.module);
-          expect(["frame", "lens"]).not.toContain(plugin?.kind);
+          expect(["frame", "lens", "patch"]).not.toContain(plugin?.kind);
           const spec = plugin?.params[move.param];
           expect(move.value).toBeGreaterThanOrEqual(spec!.min);
           expect(move.value).toBeLessThanOrEqual(spec!.max);

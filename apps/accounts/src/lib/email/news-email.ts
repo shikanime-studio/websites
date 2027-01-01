@@ -1,8 +1,9 @@
 import type { EmailNewsChoice } from "@shikanime-studio/accounts-sdk/email-news";
-import type { TellingApp } from "@shikanime-studio/accounts-sdk/news";
+import type { NewsApp } from "@shikanime-studio/accounts-sdk/news";
 import type { Language } from "@shikanime-studio/design/i18n/languages";
 import type { MessageKey } from "../../i18n/messages";
-import type { Arrived, Db } from "../news";
+import type { Arrived } from "../news";
+import type { EmailPolicy } from "../policy";
 import type { Unsubscribing } from "./unsubscribe-link";
 import {
   AddressRefused,
@@ -10,14 +11,12 @@ import {
 } from "@shikanime-studio/accounts-sdk/email-news";
 import { oneTapApps } from "@shikanime-studio/accounts-sdk/one-tap";
 import { Email, Letter, Mailer, Outgoing } from "@shikanime-studio/email";
+import { Database } from "@shikanime-studio/platform";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { Array, Clock, Effect, Schema } from "effect";
 import { wordIn } from "../../i18n/messages";
 import { users, userSettings } from "../../schema";
 import { readEmailNews, setEmailNews } from "./choice";
-
-/** How many emails someone gets in 24 hours. The rest is in the bell. */
-export const mostEmails = 20;
 
 const toAddress = Schema.decodeUnknownEffect(Email.Address);
 
@@ -27,7 +26,8 @@ const from = {
   email: Schema.decodeUnknownSync(Email.Address)("news@shikanime.studio"),
 };
 
-export interface Links {
+/** What an email has links to, and how many go out. */
+export interface EmailOptions extends EmailPolicy {
   /** Where Accounts is. */
   readonly site: string;
   readonly unsubscribing: Unsubscribing;
@@ -46,11 +46,11 @@ const notesOf = (
   { text: say("newsEmail.stop"), url: unsubscribe },
 ];
 
-const unsubscribeAt = ({ site, unsubscribing }: Links, person: string) =>
+const unsubscribeAt = ({ site, unsubscribing }: EmailOptions, person: string) =>
   `${site}/unsubscribe/${unsubscribing.tokenOf(person)}`;
 
 const letterOf = (
-  app: TellingApp,
+  app: NewsApp,
   { id, words }: Arrived,
   language: Language,
   site: string,
@@ -76,57 +76,54 @@ interface Reader {
 }
 
 /** Those of these people who asked for emails, at an address that is theirs. */
-const readers = (db: Db, people: readonly string[]) =>
-  Effect.forEach(
-    // D1 takes 100 values in a statement.
-    Array.chunksOf(people, 90),
-    (some) =>
-      Effect.tryPromise(() =>
-        db
-          .select({
-            id: users.id,
-            email: users.email,
-            language: userSettings.emailNewsLanguage,
-          })
-          .from(users)
-          .innerJoin(userSettings, eq(userSettings.userId, users.id))
-          .where(
-            and(
-              inArray(users.id, some),
-              isNotNull(userSettings.emailNewsSince),
-              eq(users.emailVerified, true),
-            ),
+const readers = (db: Database.Db, people: readonly string[]) =>
+  Effect.forEach(Database.partsOf(people), (some) =>
+    Effect.tryPromise(() =>
+      db
+        .select({
+          id: users.id,
+          email: users.email,
+          language: userSettings.emailNewsLanguage,
+        })
+        .from(users)
+        .innerJoin(userSettings, eq(userSettings.userId, users.id))
+        .where(
+          and(
+            inArray(users.id, some),
+            isNotNull(userSettings.emailNewsSince),
+            eq(users.emailVerified, true),
           ),
-      ),
+        ),
+    ),
   ).pipe(Effect.map(Array.flatten));
 
 interface Telling {
-  readonly app: TellingApp;
+  readonly app: NewsApp;
   readonly day: string;
-  readonly links: Links;
+  readonly options: EmailOptions;
 }
 
 /** Emails one person what they were told, unless it went out or is too much. */
 const emailTo = Effect.fnUntraced(
   function* (
-    db: Db,
+    db: Database.Db,
     { id: person, email, language }: Reader,
     one: Arrived,
-    { app, day, links }: Telling,
+    { app, day, options }: Telling,
   ) {
     const mailer = yield* Mailer.Mailer;
     const to = yield* toAddress(email);
-    const unsubscribe = unsubscribeAt(links, person);
+    const unsubscribe = unsubscribeAt(options, person);
     const letter = letterOf(
       app,
       one,
       language ?? "en",
-      links.site,
+      options.site,
       unsubscribe,
     );
     yield* Outgoing.once(
       db,
-      { key: `news/${one.id}/${day}`, person, most: mostEmails },
+      { key: `news/${one.id}/${day}`, person, most: options.mostEmails },
       mailer.send({
         to,
         from,
@@ -153,20 +150,20 @@ const today = Clock.currentTimeMillis.pipe(
  */
 export const emailNews = Effect.fnUntraced(
   function* (
-    db: Db,
-    app: TellingApp,
+    db: Database.Db,
+    app: NewsApp,
     arrived: readonly Arrived[],
-    links: Links,
+    options: EmailOptions,
   ) {
     const news = new Map(arrived.map((one) => [one.userId, one]));
-    const telling = { app, day: yield* today, links };
+    const telling = { app, day: yield* today, options };
     yield* Effect.forEach(
       yield* readers(db, [...news.keys()]),
       (reader) => {
         const one = news.get(reader.id);
         return one ? emailTo(db, reader, one, telling) : Effect.void;
       },
-      { concurrency: 5, discard: true },
+      { concurrency: options.emailsTogether, discard: true },
     );
   },
   Effect.catchCause((cause) => Effect.logWarning("No email was sent", cause)),
@@ -174,10 +171,10 @@ export const emailNews = Effect.fnUntraced(
 
 /** The email that says it is on, which also shows whether one gets there. */
 const welcome = Effect.fnUntraced(function* (
-  db: Db,
+  db: Database.Db,
   person: string,
   language: Language,
-  links: Links,
+  options: EmailOptions,
 ) {
   const [found] = yield* Effect.promise(() =>
     db.select({ email: users.email }).from(users).where(eq(users.id, person)),
@@ -185,14 +182,14 @@ const welcome = Effect.fnUntraced(function* (
   const to = yield* toAddress(found?.email);
   const mailer = yield* Mailer.Mailer;
   const say = (key: MessageKey) => wordIn(language, key);
-  const unsubscribe = unsubscribeAt(links, person);
+  const unsubscribe = unsubscribeAt(options, person);
   const title = say("newsEmail.onTitle");
   yield* Outgoing.once(
     db,
     {
       key: `on/${person}/${yield* Clock.currentTimeMillis}`,
       person,
-      most: mostEmails,
+      most: options.mostEmails,
     },
     mailer.send({
       to,
@@ -205,9 +202,9 @@ const welcome = Effect.fnUntraced(function* (
         paragraphs: [say("newsEmail.onBody")],
         action: {
           label: say("newsEmail.onOpen"),
-          url: `${links.site}/preferences?section=notifications`,
+          url: `${options.site}/preferences?section=notifications`,
         },
-        notes: notesOf(say, links.site, unsubscribe),
+        notes: notesOf(say, options.site, unsubscribe),
       }),
       unsubscribe,
     }),
@@ -216,15 +213,15 @@ const welcome = Effect.fnUntraced(function* (
 
 /** What someone chooses. It turns on only once a first email went out. */
 export const chooseEmailNews = Effect.fnUntraced(function* (
-  db: Db,
+  db: Database.Db,
   person: string,
   choice: EmailNewsChoice,
-  links: Links,
+  options: EmailOptions,
 ) {
   const before = yield* Effect.promise(() => readEmailNews(db, person));
   if (choice.state === "on" && before.state === "off") {
     if (before.address === "unverified") return yield* new AddressRefused();
-    yield* welcome(db, person, choice.language, links).pipe(
+    yield* welcome(db, person, choice.language, options).pipe(
       Effect.tapError((error) => Effect.logWarning("No first email", error)),
       Effect.mapError(({ _tag }) =>
         _tag === "Refused" || _tag === "SchemaError"

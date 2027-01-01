@@ -1,7 +1,7 @@
 import { Struct } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { access, holds, may, roleOf, roles } from "./roles";
+import { access, may, roleOf, roles } from "./roles";
 
 const names = Struct.keys(roles);
 /** Every right there is, as [thing, action]. */
@@ -20,15 +20,6 @@ describe("the roles", () => {
   it("grow: a developer has less than an admin, who has everything", () => {
     expect(allowedTo("admin")).toEqual(everyRight);
     expect(everyRight).toEqual(expect.arrayContaining(allowedTo("developer")));
-  });
-
-  it("let only helpers and admins treat tickets, and helpers nothing else", () => {
-    expect(allowedTo("support")).toEqual([["ticket", "treat"]]);
-    for (const role of names) {
-      expect(holds(role, "ticket:treat")).toBe(
-        role === "support" || role === "admin",
-      );
-    }
   });
 
   it("leave people, and apps of others, to admins", () => {

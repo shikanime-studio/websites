@@ -1,7 +1,5 @@
 import type { Subject, SubjectCard } from "@shikanime-studio/sdk/subjects";
-import { Button } from "@astryxdesign/core/Button";
 import { useLocale } from "@astryxdesign/core/i18n";
-import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import {
   StudioFact,
   StudioFacts,
@@ -10,14 +8,15 @@ import {
   StudioPanel,
   StudioPicture,
 } from "@shikanime-studio/design";
+import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
+import { NotLoaded } from "@shikanime-studio/foundation/loading/not-loaded";
 import { subjectApps, subjectText } from "@shikanime-studio/sdk/subjects";
-import { isFailure, isSuccess } from "effect/reactivity/AsyncResult";
 import { Tag } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { subjectAtom } from "../../lib/atoms";
 import { SUBJECT_SITES } from "../../lib/config";
+import { failureOf } from "../../lib/failures";
 import { formatDays } from "../../lib/format";
-import { WhyText } from "../page/WhyText";
 
 /** What a sortie is about, as the apps that have it tell of it today. */
 export function SubjectPanel({ subjects }: { subjects: readonly Subject[] }) {
@@ -34,34 +33,26 @@ export function SubjectPanel({ subjects }: { subjects: readonly Subject[] }) {
 
 function About({ subject }: { subject: Subject }) {
   const t = useWords();
-  const atom = subjectAtom(subject, useLocale());
-  const result = useAtomValue(atom);
-  const retry = useAtomRefresh(atom);
   const app = subjectApps[subject.app];
-
-  if (isSuccess(result)) {
-    return result.value === null ? (
-      <p className="text-secondary text-sm">{t("subject.unknown", { app })}</p>
-    ) : (
-      <Card app={subject.app} card={result.value} />
-    );
-  }
-  if (isFailure(result)) {
-    return (
-      <>
-        <WhyText cause={result.cause} />
-        <div>
-          <Button
-            label={t("home.retry")}
-            onClick={retry}
-            size="sm"
-            variant="secondary"
-          />
-        </div>
-      </>
-    );
-  }
-  return <StudioLoading size="sm" />;
+  return (
+    <Loaded
+      atom={subjectAtom(subject, useLocale())}
+      failed={(unread) => (
+        <NotLoaded {...unread} own={(error) => t(failureOf(error))} />
+      )}
+      waiting={<StudioLoading size="sm" />}
+    >
+      {(card) =>
+        card === null ? (
+          <p className="text-secondary text-sm">
+            {t("subject.unknown", { app })}
+          </p>
+        ) : (
+          <Card app={subject.app} card={card} />
+        )
+      }
+    </Loaded>
+  );
 }
 
 function Card({ app, card }: { app: Subject["app"]; card: SubjectCard }) {

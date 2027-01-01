@@ -10,6 +10,7 @@ import type { NotSignedIn } from "@shikanime-studio/sdk/session";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { DatabaseFailed } from "../database";
+import type { FileItem } from "../photos/fs";
 import type { ProjectPlace } from "../projects/project-place";
 import type { Project } from "../projects/projects";
 import type { Rating } from "../ratings/ratings";
@@ -17,10 +18,19 @@ import type { BoxFailure, Local, Problem, Progress } from "./box-round";
 import type { Memory } from "./box-sidecars";
 import { mayInProject } from "@shikanime-studio/fade-sdk/roles";
 import { browserTurn, NotFound } from "@shikanime-studio/vfs";
-import { Clock, Effect, Layer, Option, Semaphore, Stream } from "effect";
+import {
+  Clock,
+  Duration,
+  Effect,
+  Layer,
+  Option,
+  Semaphore,
+  Stream,
+} from "effect";
 import { keepAlive, make, runtime } from "effect/reactivity/Atom";
 import { getResult, toStream } from "effect/reactivity/AtomRegistry";
 import { call } from "../../rpc/client";
+import { PAGE_POLICY } from "../config";
 import { accessAtom, boitesAtom, connectDrive } from "../drive/drive-atoms";
 import { projectDrive } from "../drive/drives";
 import { EditsStore } from "../edits/edits-store";
@@ -89,13 +99,6 @@ const syncedAtom = make((get) => {
     : null;
 });
 
-/** For what others did, since nothing calls this page. */
-const RoundDelay = "30 seconds";
-/** Several changes in a row go together. */
-const Rest = "1 second";
-/** Somebody's role changes seldom. */
-const RoleLasts = 5 * 60_000;
-
 /** Nobody looks at a page that is hidden. */
 const whenVisible = Effect.suspend(() =>
   document.visibilityState === "visible"
@@ -158,14 +161,18 @@ const localOf = (
 /** Waits for a change here, or until it is time to look what others did. */
 const untilNext = (registry: AtomRegistry, edits: number, rated: object) =>
   Effect.raceFirst(
-    Effect.andThen(Effect.sleep(RoundDelay), whenVisible),
+    Effect.andThen(Effect.sleep(PAGE_POLICY.round.box), whenVisible),
     Stream.merge(
       Stream.filter(
         toStream(registry, storedAtom),
         ({ count }) => count !== edits,
       ),
       Stream.filter(toStream(registry, ratingsAtom), (now) => now !== rated),
-    ).pipe(Stream.debounce(Rest), Stream.runHead, Effect.asVoid),
+    ).pipe(
+      Stream.debounce(PAGE_POLICY.rest.box),
+      Stream.runHead,
+      Effect.asVoid,
+    ),
   );
 
 /** Asks Fade's server, which knows more than Boites, why it was refused. */
@@ -190,7 +197,7 @@ const mayChangeIn = (
       if (known && known.until > now) return known.may;
       const { role, name } = yield* askProject(project);
       const may = mayInProject(role, { photo: ["edit"] });
-      known = { may, until: now + RoleLasts };
+      known = { may, until: now + Duration.toMillis(PAGE_POLICY.kept.role) };
       yield* onName(name);
       return may;
     }),
@@ -224,6 +231,97 @@ const hasOthers = (
   before.size !== now.size ||
   [...now].some(([key, rating]) => before.get(key) !== rating);
 
+/** Everything that a round needs, for as long as one project is open. */
+interface Syncing {
+  readonly project: string;
+  /** The id of its box. */
+  readonly box: string;
+  readonly registry: AtomRegistry;
+  readonly memory: Memory;
+  readonly local: Local<EditsStore | PhotoReader>;
+  readonly role: ReturnType<typeof mayChangeIn>;
+}
+
+const changeState = (registry: AtomRegistry, part: Partial<BoxState>) =>
+  Effect.sync(() =>
+    registry.update(boxStateAtom, (state) => ({ ...state, ...part })),
+  );
+
+/** Which of the files of a photo its rating is kept under, by their keys. */
+function ratedAsIn(items: readonly FileItem[]) {
+  const shown = new Map(
+    items.flatMap((item) =>
+      [item, ...item.sidecars].map(({ key }) => [key, item.key] as const),
+    ),
+  );
+  return (keys: readonly string[]): string => {
+    const known = keys.find((key) => shown.has(key)) ?? keys[0] ?? "";
+    return shown.get(known) ?? known;
+  };
+}
+
+/** Has the project and its box be the same, and this page show what came. */
+const roundOf = Effect.fnUntraced(function* (syncing: Syncing) {
+  const { project, box, registry, memory, local, role } = syncing;
+  const place = registry.get(openPlaceAtom);
+  if (!isProjectPlace(place)) return;
+  const mayChange = yield* role.now;
+  const vfs = yield* projectDrive(box).files;
+  // What the files say of the photos has to be known before it is compared.
+  const items = yield* getResult(registry, galleryAtom(place));
+  yield* Effect.all([
+    getResult(registry, findingAtom),
+    getResult(registry, keptRatingsAtom),
+  ]);
+  const before = registry.get(openedProjectAtom);
+  const agreed = new Map(memory.agreed);
+  const { count } = registry.get(storedAtom);
+  const here = { id: box, vfs, mayChange };
+  const done = yield* syncRound(here, local, memory, ratedAsIn(items));
+  if (registry.get(storedAtom).count !== count) {
+    registry.set(editedKeysAtom, "again");
+  }
+  if (hasOthers(agreed, memory.agreed)) {
+    yield* saveAgreed(project, memory.agreed);
+  }
+  if (before) yield* dropGone(before);
+  if (!done) return;
+  const { problems } = done;
+  yield* changeState(registry, { problems, stopped: null, isSynced: true });
+});
+
+/** The same, which tells why it stopped instead of failing. */
+const toldRound = (syncing: Syncing) =>
+  roundOf(syncing).pipe(
+    Effect.catchTag("Denied", (denied) =>
+      Effect.andThen(askWhy(syncing.box), Effect.fail(denied)),
+    ),
+    Effect.tapError(() => Effect.sync(syncing.role.forget)),
+    Effect.catch((stopped) =>
+      Effect.andThen(
+        Effect.logWarning("The project is not synced:", stopped),
+        changeState(syncing.registry, { stopped }),
+      ),
+    ),
+  );
+
+const startSyncing = Effect.fnUntraced(function* (
+  opened: Project,
+  registry: AtomRegistry,
+) {
+  const project = opened.id;
+  const box = boxIdOf(opened);
+  const memory: Memory = {
+    same: new Map(),
+    agreed: new Map(yield* loadAgreed(project)),
+  };
+  const local = localOf(project, registry, (sending) =>
+    changeState(registry, { sending }),
+  );
+  const role = mayChangeIn(box, (name) => nameProject(project, name, registry));
+  return { project, box, registry, memory, local, role } satisfies Syncing;
+});
+
 /** The same store and reader as everywhere, by their layers. */
 const boxRuntime = runtime(Layer.merge(EditsStore.layer, photoReaderLayer));
 
@@ -232,80 +330,18 @@ export const syncBoxAtom = boxRuntime.atom((get) => {
   const synced = get(syncedAtom);
   get(accessAtom);
   const { registry } = get;
-  const change = (part: Partial<BoxState>) =>
-    Effect.sync(() =>
-      registry.update(boxStateAtom, (state) => ({ ...state, ...part })),
-    );
-
   return Effect.gen(function* () {
     // The page is being drawn when this starts, and must not change meanwhile.
     yield* Effect.yieldNow;
     registry.set(boxStateAtom, NotYet);
     const project = registry.get(openedProjectAtom);
     if (synced === null || !project) return;
-    const box = boxIdOf(project);
-    const memory: Memory = {
-      same: new Map(),
-      agreed: new Map(yield* loadAgreed(project.id)),
-    };
-    const local = localOf(project.id, registry, (sending) =>
-      change({ sending }),
-    );
-    const turn = browserTurn(`fade-box-${box}`);
-    const role = mayChangeIn(box, (name) =>
-      nameProject(project.id, name, registry),
-    );
-
-    const round = Effect.gen(function* () {
-      const place = registry.get(openPlaceAtom);
-      if (!isProjectPlace(place)) return;
-      const mayChange = yield* role.now;
-      const vfs = yield* projectDrive(box).files;
-      // What the files say of the photos has to be known before it is compared.
-      const items = yield* getResult(registry, galleryAtom(place));
-      yield* Effect.all([
-        getResult(registry, findingAtom),
-        getResult(registry, keptRatingsAtom),
-      ]);
-      const shown = new Map(
-        items.flatMap((item) =>
-          [item, ...item.sidecars].map(({ key }) => [key, item.key] as const),
-        ),
-      );
-      const before = registry.get(openedProjectAtom);
-      const agreed = new Map(memory.agreed);
-      const { count } = registry.get(storedAtom);
-      const ratedAs = (keys: readonly string[]) => {
-        const known = keys.find((key) => shown.has(key)) ?? keys[0] ?? "";
-        return shown.get(known) ?? known;
-      };
-      const here = { id: box, vfs, mayChange };
-      const done = yield* syncRound(here, local, memory, ratedAs);
-      if (registry.get(storedAtom).count !== count) {
-        registry.set(editedKeysAtom, "again");
-      }
-      if (hasOthers(agreed, memory.agreed)) {
-        yield* saveAgreed(project.id, memory.agreed);
-      }
-      if (before) yield* dropGone(before);
-      if (!done) return;
-      yield* change({ problems: done.problems, stopped: null, isSynced: true });
-    }).pipe(
-      Effect.catchTag("Denied", (denied) =>
-        Effect.andThen(askWhy(box), Effect.fail(denied)),
-      ),
-      Effect.tapError(() => Effect.sync(role.forget)),
-      Effect.catch((stopped) =>
-        Effect.andThen(
-          Effect.logWarning("The project is not synced:", stopped),
-          change({ stopped }),
-        ),
-      ),
-    );
+    const syncing = yield* startSyncing(project, registry);
+    const turn = browserTurn(`fade-box-${syncing.box}`);
     for (;;) {
       const { count } = registry.get(storedAtom);
       const rated = registry.get(ratingsAtom);
-      yield* turn(round);
+      yield* turn(toldRound(syncing));
       yield* untilNext(registry, count, rated);
     }
   }).pipe(

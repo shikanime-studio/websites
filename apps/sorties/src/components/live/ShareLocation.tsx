@@ -1,14 +1,14 @@
-import type { Sharing } from "../../hooks/useLivePositions";
 import { Button } from "@astryxdesign/core/Button";
 import { useWords } from "../../i18n/messages";
+import { Sharing } from "../../lib/live/watching";
 import { Needing } from "../needs/Needing";
 
 const said = {
-  denied: "live.denied",
-  off: "live.hint",
-  on: "live.hint",
-  refused: "live.refused",
-} as const satisfies Record<Sharing, string>;
+  Denied: "live.denied",
+  Off: "live.hint",
+  On: "live.hint",
+  Refused: "live.refused",
+} as const satisfies Record<Sharing["_tag"], string>;
 
 /** Starts and ends sharing one's own position, and says what went wrong. */
 export function ShareLocation({
@@ -24,7 +24,7 @@ export function ShareLocation({
   onStop: () => void;
 }) {
   const t = useWords();
-  const isSharing = sharing === "on";
+  const isSharing = Sharing.$is("On")(sharing);
   return (
     <div className="flex flex-col items-start gap-2">
       <Needing of="location">
@@ -38,7 +38,7 @@ export function ShareLocation({
           />
         )}
       </Needing>
-      <p className="text-secondary text-sm">{t(said[sharing])}</p>
+      <p className="text-secondary text-sm">{t(said[sharing._tag])}</p>
     </div>
   );
 }

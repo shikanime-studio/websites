@@ -1,4 +1,4 @@
-import type { Db } from "../lib/news";
+import type { Database } from "@shikanime-studio/platform";
 import { users } from "../schema";
 
 /** When everything in a test database was made. */
@@ -9,7 +9,7 @@ export const addressOf = (person: string) => `${person}@example.com`;
 
 /** Makes people known, whose names are their ids. */
 export const addPeople = (
-  db: Db,
+  db: Database.Db,
   people: readonly string[],
   isVerified: (person: string) => boolean = () => true,
 ) =>

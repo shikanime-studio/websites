@@ -4,6 +4,7 @@ import type { LimitName } from "./plans";
 import { Effect, Struct } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { flagshipProvider } from "./cloudflare";
 import { defaultPlan, limits, Plan, studioLimits } from "./plans";
 import {
   fallbacks,
@@ -35,7 +36,7 @@ const registries = fc
 const answers = fc.constantFrom("on", "off", "throws", "refuses", "nonsense");
 type Answer = "on" | "off" | "throws" | "refuses" | "nonsense";
 
-/** The provider keeps the first binding it gets, so only the answers change. */
+/** The provider that came first is kept, so only the answers change. */
 let answerOf: (key: string) => Answer = () => "throws";
 /** What else Flagship says, by flag, and what it was told of who asks. */
 let saidOf: (key: string) => unknown = () => undefined;
@@ -60,12 +61,15 @@ const binding = {
     });
   },
 } as unknown as FlagshipBinding;
+const provider = flagshipProvider(binding);
 
 describe("resolveFlags", () => {
-  it("is what each flag falls back to when there is no binding", async () => {
+  it("is what each flag falls back to when nobody has flags", async () => {
     await fc.assert(
       fc.asyncProperty(registries, async (flags) => {
-        const resolved = await run(resolveFlags({ binding: undefined, flags }));
+        const resolved = await run(
+          resolveFlags({ provider: undefined, flags }),
+        );
         expect(resolved).toEqual(fallbacks(flags));
         expect(Object.keys(resolved)).toEqual(Object.keys(flags));
         for (const [name, { fallback }] of Object.entries(flags)) {
@@ -85,7 +89,7 @@ describe("resolveFlags", () => {
             Object.values(flags).map(({ key }, index) => [key, some[index]]),
           );
           answerOf = (key) => said.get(key) ?? "throws";
-          const resolved = await run(resolveFlags({ binding, flags }));
+          const resolved = await run(resolveFlags({ provider, flags }));
           for (const [name, { key, fallback }] of Object.entries(flags)) {
             const answer = said.get(key);
             const isKnown = answer === "on" || answer === "off";
@@ -113,7 +117,7 @@ describe("the plan of someone", () => {
         saidOf = () => value;
         told = [];
         const known = Plan.literals.find((plan) => plan === value);
-        expect(await run(planOf({ binding, person }))).toBe(
+        expect(await run(planOf({ provider, person }))).toBe(
           known ?? defaultPlan,
         );
         expect(told).toEqual([["plan", { targetingKey: person }]]);
@@ -124,8 +128,8 @@ describe("the plan of someone", () => {
   it("is the usual one for who is not known, asking nobody", async () => {
     saidOf = () => "studio";
     told = [];
-    expect(await run(planOf({ binding, person: null }))).toBe(defaultPlan);
-    expect(await run(planOf({ binding: undefined, person: "a" }))).toBe(
+    expect(await run(planOf({ provider, person: null }))).toBe(defaultPlan);
+    expect(await run(planOf({ provider: undefined, person: "a" }))).toBe(
       defaultPlan,
     );
     expect(told).toEqual([]);
@@ -151,7 +155,7 @@ describe("a limit of the whole studio", () => {
         async ({ value, isAmount }) => {
           saidOf = () => value;
           told = [];
-          expect(await run(studioLimitOf({ binding, limit }))).toBe(
+          expect(await run(studioLimitOf({ provider, limit }))).toBe(
             isAmount ? value : most,
           );
           expect(told).toEqual([[key, {}]]);
@@ -161,7 +165,7 @@ describe("a limit of the whole studio", () => {
   });
 
   it("is the table's where there is no Flagship", async () => {
-    expect(await run(studioLimitOf({ binding: undefined, limit }))).toBe(most);
+    expect(await run(studioLimitOf({ provider: undefined, limit }))).toBe(most);
   });
 });
 
@@ -180,7 +184,7 @@ describe("a limit", () => {
           saidOf = (key) => (key === "plan" ? plan : value);
           told = [];
           const { key } = limits[limit];
-          expect(await run(limitOf({ binding, person, limit }))).toBe(
+          expect(await run(limitOf({ provider, person, limit }))).toBe(
             isAmount ? value : limits[limit][plan],
           );
           expect(told).toEqual([
@@ -195,7 +199,7 @@ describe("a limit", () => {
   it("is that of the usual plan where there is no Flagship", async () => {
     await fc.assert(
       fc.asyncProperty(people, limitNames, async (person, limit) => {
-        expect(await run(limitOf({ binding: undefined, person, limit }))).toBe(
+        expect(await run(limitOf({ provider: undefined, person, limit }))).toBe(
           limits[limit][defaultPlan],
         );
       }),

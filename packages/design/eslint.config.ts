@@ -1,5 +1,6 @@
 // By its path: `config` is built on this package, so it can't be a dependency.
 import {
+  choicesLint,
   codeRules,
   componentRules,
   smallFunctionsLint,
@@ -10,5 +11,6 @@ export default [
   { ignores: ["src/theme/studio.js"] },
   ...codeRules,
   ...componentRules,
+  choicesLint,
   smallFunctionsLint,
 ];

@@ -1,10 +1,11 @@
 import type { Page } from "@playwright/test";
-import type { Color } from "./folder";
+import type { Color } from "../testings/folder";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone } from "@shikanime-studio/config/phone-page";
 import * as fc from "fast-check";
-import { colorChart, turnedChart } from "./chart";
+import { colorChart, turnedChart } from "../testings/chart";
+import { button } from "../testings/controls";
 import {
   colorsAt,
   openFolder,
@@ -13,13 +14,11 @@ import {
   press,
   settled,
   slider,
-} from "./folder";
+} from "../testings/folder";
 
 /** The presets under the photo, in a window with panels and on a phone. */
 
 const { name } = colorChart;
-const button = (page: Page, label: string) =>
-  page.getByRole("button", { name: label, exact: true });
 const strip = (page: Page) =>
   page.getByRole("list", { name: "Presets", exact: true });
 const preset = (page: Page, label: string) =>

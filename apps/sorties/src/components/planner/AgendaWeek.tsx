@@ -4,16 +4,13 @@ import { useGridFocus } from "@astryxdesign/core/hooks";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useWords } from "../../i18n/messages";
+import { PAGE_POLICY } from "../../lib/config";
 import { formatDay } from "../../lib/format";
 import { lookOf, WEEK } from "../../lib/planner/agenda";
-import { FIRST_HOUR } from "../../lib/planner/planner";
+import { clockAt } from "../../lib/planner/planner";
 import { AgendaHour } from "./AgendaHour";
 
 const wholeDay = { weekday: "short", day: "numeric", month: "long" } as const;
-
-/** What the clock shows at the start of a row. */
-const clockOf = (row: number): string =>
-  `${String(FIRST_HOUR + row).padStart(2, "0")}:00`;
 
 interface AgendaWeekProps {
   days: readonly AgendaDay[];
@@ -65,7 +62,7 @@ function HourRow({
 }: { row: number } & AgendaWeekProps) {
   const lang = useLocale();
   const { isDisabled = false } = useOnlineOnly();
-  const clock = clockOf(row);
+  const clock = clockAt(PAGE_POLICY.dayStarts + row);
   return (
     <div className="contents" role="row">
       <span className="studio-label calendar-hour" role="rowheader">

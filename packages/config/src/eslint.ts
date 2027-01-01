@@ -2,15 +2,15 @@ import type { Linter } from "eslint";
 import type { Case } from "./rules/file-name";
 import pluginRouter from "@tanstack/eslint-plugin-router";
 import { directSetting } from "./direct-setting";
-import { hiddenChoice } from "./hidden-choice";
 import { hostImport } from "./host-import";
 import { iconTooltip } from "./icon-tooltip";
 import { leavingMarker } from "./leaving-marker";
 import { codeRules, componentRules, onlyTests } from "./lint-rules";
 import { loadingPicture } from "./loading-picture";
 import { namedFailure } from "./named-failure";
+import { oneWait } from "./one-wait";
 
-export { smallFunctionsLint } from "./lint-rules";
+export { choicesLint, smallFunctionsLint } from "./lint-rules";
 
 type Lint = Linter.Config[];
 
@@ -79,7 +79,7 @@ const components: Linter.Config[] = [
         {
           selector: "Program",
           message:
-            "Put it in the folder of its subject. See .claude/skills/add-component/SKILL.md.",
+            "Put it in the folder of its subject. See .agents/skills/add-component/SKILL.md.",
         },
       ],
     },
@@ -88,7 +88,7 @@ const components: Linter.Config[] = [
 
 /**
  * An icon alone says too little: every key without words says what it does. And
- * what leaves the app is marked, and a picture that loads says so.
+ * what leaves the app is marked, and what loads says so.
  */
 const says: Linter.Config = {
   files: ["src/**/*.tsx"],
@@ -98,6 +98,7 @@ const says: Linter.Config = {
         "icon-tooltip": iconTooltip,
         "leaving-marker": leavingMarker,
         "loading-picture": loadingPicture,
+        "one-wait": oneWait,
       },
     },
   },
@@ -105,6 +106,7 @@ const says: Linter.Config = {
     "studio/icon-tooltip": "error",
     "studio/leaving-marker": "error",
     "studio/loading-picture": "error",
+    "studio/one-wait": "error",
   },
 };
 
@@ -120,19 +122,8 @@ export const failureLint: Linter.Config = {
 };
 
 /**
- * What an app decides stands in one place. A workspace takes this once it
- * follows: see the skill `add-setting`.
- */
-export const choicesLint: Linter.Config = {
-  files: ["src/**/*.{ts,tsx}"],
-  ignores: [...onlyTests, "src/lib/policy.ts"],
-  plugins: { choices: { rules: { "hidden-choice": hiddenChoice } } },
-  rules: { "choices/hidden-choice": "error" },
-};
-
-/**
  * One file knows who runs an app. An app takes this once it follows: see "Where
- * an app runs" in `.claude/skills/add-setting/SKILL.md`.
+ * an app runs" in `.agents/skills/add-setting/SKILL.md`.
  */
 export const platformLint: Linter.Config = {
   files: ["src/**/*.{ts,tsx}"],

@@ -6,6 +6,7 @@ import { useLanguage } from "@shikanime-studio/design/i18n";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useWords } from "../../i18n/messages";
 import { getModelAtom, modelProgressAtom } from "../../lib/ask/ask-model";
+import { Needing } from "../attention/Needing";
 
 /** The browser can have a model, but it is large: the person decides. */
 export function GetModel() {
@@ -31,12 +32,18 @@ export function GetModel() {
           <Text>{t("ask.notGot")}</Text>
         </div>
       )}
-      <Button
-        label={t("ask.get")}
-        onClick={() => get(language)}
-        size="sm"
-        variant="secondary"
-      />
+      <Needing of="connection">
+        {(off) => (
+          <Button
+            {...off}
+            isLoading={result.waiting}
+            label={t("ask.get")}
+            onClick={() => get(language)}
+            size="sm"
+            variant="secondary"
+          />
+        )}
+      </Needing>
     </div>
   );
 }

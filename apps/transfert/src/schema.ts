@@ -91,6 +91,23 @@ export const transferRecipients = sqliteTable(
   (table) => [primaryKey({ columns: [table.transferId, table.email] })],
 );
 
+/** Who the sender had told of a link by their handle, as long as it is there. */
+export const transferHandles = sqliteTable(
+  "transfer_handle",
+  {
+    transferId: text("transfer_id")
+      .notNull()
+      .references(() => transfers.id, { onDelete: "cascade" }),
+    /** As it was written. Who has it may have another one by now. */
+    handle: text("handle").notNull(),
+    /** How that went, the last time that it was tried. */
+    outcome: text("outcome", { enum: EmailOutcome.literals })
+      .notNull()
+      .default("waiting"),
+  },
+  (table) => [primaryKey({ columns: [table.transferId, table.handle] })],
+);
+
 /** A link where anyone can send files to who made it. */
 export const fileRequests = sqliteTable(
   "file_request",
@@ -152,6 +169,7 @@ export interface Schema extends Record<string, unknown> {
   transferFiles: typeof transferFiles;
   boitesKeeps: typeof boitesKeeps;
   transferRecipients: typeof transferRecipients;
+  transferHandles: typeof transferHandles;
   fileRequests: typeof fileRequests;
   receivedTransfers: typeof receivedTransfers;
   sentEmails: typeof sentEmails;

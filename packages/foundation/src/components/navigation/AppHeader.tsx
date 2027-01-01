@@ -23,11 +23,6 @@ export interface AppHeaderProps extends Pick<
   app: SiteName;
   /** The app's first page, and whether it is open. */
   home: StudioHome;
-  /**
-   * Who comes back is invited to install the app, unless this is `never`: in an
-   * app that nobody opens for long.
-   */
-  invitesToInstall?: "onceBack" | "never";
   /** Opens their account, in Accounts itself. */
   onAccount?: () => void;
   /** What the search finds here, with the pages and settings of every app. */
@@ -41,6 +36,27 @@ export interface AppHeaderProps extends Pick<
   signInPage?: string | null;
 }
 
+/** What is there for who is signed in, or who could be. */
+const personal = ({
+  accountsSite,
+  app,
+  onAccount,
+  signInPage,
+}: Pick<AppHeaderProps, "accountsSite" | "app"> & {
+  onAccount: AppHeaderProps["onAccount"];
+  signInPage: AppHeaderProps["signInPage"];
+}) => ({
+  news: (
+    <NewsBell accountsSite={accountsSite} app={app} signInPage={signInPage} />
+  ),
+  user: (
+    <SessionMenu
+      signInPage={signInPage}
+      {...(onAccount ? { onAccount } : {})}
+    />
+  ),
+});
+
 /**
  * The header of every app that people sign in to. The bell, the settings and
  * the user are always there and always the same: an app only says what its own
@@ -52,7 +68,6 @@ export function AppHeader({
   actions,
   app,
   home,
-  invitesToInstall = "onceBack",
   links = [],
   onAccount,
   searched,
@@ -69,10 +84,8 @@ export function AppHeader({
       <AppSearch
         app={oneTapApps[app]}
         hint={searchHint}
-        home={home}
         pages={[...links, ...help]}
-        searched={searched}
-        settings={settings}
+        {...{ home, searched, settings }}
       />
       <StudioHeader
         {...own}
@@ -87,27 +100,13 @@ export function AppHeader({
         install={<InstallChoice app={oneTapApps[app]} />}
         links={links}
         more={help}
-        news={
-          <NewsBell
-            accountsSite={accountsSite}
-            app={app}
-            signInPage={signInPage}
-          />
-        }
+        {...personal({ accountsSite, app, onAccount, signInPage })}
         renderLink={RouterLink}
         search={search}
         settings={settings}
-        user={
-          <SessionMenu
-            signInPage={signInPage}
-            {...(onAccount ? { onAccount } : {})}
-          />
-        }
       />
       {/* Nowhere else, so that it never lies over what someone works on. */}
-      {home.active && invitesToInstall === "onceBack" && (
-        <InstallInvitation app={oneTapApps[app]} />
-      )}
+      {home.active && <InstallInvitation app={oneTapApps[app]} />}
     </>
   );
 }

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { Color } from "./folder";
+import type { Color } from "../testings/folder";
 import { expect, test } from "@playwright/test";
 import {
   addStep,
@@ -10,7 +10,7 @@ import {
   settled,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /**
  * Another backdrop behind figurines, which the model takes for people. It knows

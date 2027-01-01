@@ -36,7 +36,7 @@ const linkFor = ({ links }: Kept, token: string): string => {
   return link;
 };
 
-interface Sending {
+interface ToSend {
   readonly sortie: SortieChoice;
   readonly report: (step: SendStep) => void;
 }
@@ -47,7 +47,7 @@ interface Sending {
  */
 export const sendPhotosAtom = editsRuntime.fn(
   Effect.fnUntraced(function* (
-    { sortie: { token }, report }: Sending,
+    { sortie: { token }, report }: ToSend,
     get: FnContext,
   ) {
     const kept = yield* get.result(keptAtom);

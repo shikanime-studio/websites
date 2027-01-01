@@ -1,5 +1,5 @@
+import type { Database } from "@shikanime-studio/platform";
 import type { Layer as Layers } from "effect";
-import type { Db } from "./ledger";
 import {
   CreditAccess,
   CreditClosed,
@@ -14,7 +14,7 @@ import { speakingApp } from "../own-name";
 import { leftOf, returnCredit, takeCredit } from "./ledger";
 
 export interface CreditServerOptions {
-  readonly db: Db;
+  readonly db: Database.Db;
   /** Whether paying is open to someone. */
   readonly isOpenTo: (person: string) => Effect.Effect<boolean>;
   /** Where its logs and traces go. */

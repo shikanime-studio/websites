@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createAuth } from "../lib/auth";
-import { createD1Database } from "../lib/db";
 import { openNews } from "../lib/news";
+import { openDatabase } from "../platform";
 
 /** Where a notice of the device leads: to its page, with the news read. */
 export const Route = createFileRoute("/news/$id")({
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/news/$id")({
         const page =
           session &&
           (await openNews(
-            createD1Database(),
+            openDatabase(),
             session.user.id,
             params.id,
             new Date(),

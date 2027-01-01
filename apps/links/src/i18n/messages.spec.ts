@@ -3,5 +3,5 @@ import { expect, it } from "vitest";
 import { catalogs } from "./messages";
 
 it("says the same in every language", () => {
-  expect(catalogFaults(catalogs)).toEqual([]);
+  expect(catalogFaults(catalogs, { ofAi: ["job"] })).toEqual([]);
 });

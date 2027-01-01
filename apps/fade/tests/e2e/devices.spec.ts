@@ -2,7 +2,7 @@ import type { Browser, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { trouble, troubleWith } from "@shikanime-studio/config/attention";
 import * as fc from "fast-check";
-import { answerForAccounts } from "./accounts";
+import { answerForAccounts } from "../testings/accounts";
 import {
   answerFolder,
   createProject,
@@ -10,7 +10,7 @@ import {
   openMade,
   pageTab,
   photo,
-} from "./folder";
+} from "../testings/folder";
 
 /**
  * Two devices of one person: photos of a folder on the first are opened on the

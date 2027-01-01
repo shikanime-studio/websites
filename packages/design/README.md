@@ -19,14 +19,14 @@ measures that it has no word for begin with `--studio-`.
 | Reading  | `src/reading.css`      | What `StudioReading` puts around them: the lists of pages   |
 | Theme    | `src/theme/studio.ts`  | The same look for Astryx, through `defineTheme`             |
 | Tiles    | `src/tiles.css`        | `StudioTiles`, for an app that has them, after `styles.css` |
-| Graph    | `src/graph.css`        | `StudioGraph`, for an app that has it, after `styles.css` |
+| Graph    | `src/graph.css`        | `StudioGraph`, for an app that has it, after `styles.css`   |
 | Styles   | `src/styles.css`       | All of the above with Astryx and Tailwind, for an app       |
 | Marks    | `src/marks.ts`         | The logo of each product                                    |
 | React    | `src/components/`      | Header, path, tabs, panels, states, pages, settings, logo   |
 | Words    | `src/i18n/`            | The languages, and the words of the shared parts            |
 | Settings | `src/settings/`        | The settings page of every app, and the theme               |
 | Tiles    | `src/tiles/`           | Panels in tiles that people move: the grid, and where it is |
-| Graph    | `src/graph/`           | Steps with branches: the places, the drawing, and dragging |
+| Graph    | `src/graph/`           | Steps with branches: the places, the drawing, and dragging  |
 | Router   | `src/router/`          | How an app moves between its pages without reloading        |
 | Build    | `src/vite.ts`          | How an app's StyleX is compiled, and where its rules land   |
 
@@ -207,9 +207,9 @@ client-only editor or a server-rendered app.
   open before; the browser's own button goes back. No page draws a back link of
   its own. Fade alone has no such line, since it takes room from the photo: a key
   in its header leads back to the open photos.
-- **Without a connection** a toast says so once, in every app: `StudioRoot` of
-  `packages/foundation` brings it, and the header stays as it is. What can't be
-  done then is greyed with the reason. `useIsOnline()` tells a component.
+- **Without a connection** the warning sign of the header says so, in every app:
+  `AppHeader` of `packages/foundation` brings it. What can't be done then is
+  greyed with the reason. `useIsOnline()` tells a component.
 - `useTypedText(kept, keep)` is for a field whose text is in the address, such as
   a search. The field never waits for it.
 - **There is no footer.** The other apps are in the header. The
@@ -270,6 +270,10 @@ export function Files({ count }: { count: number }) {
   so never glue pieces together.
 - French puts a no-break space before `:`, `;`, `?` and `!`, and inside `« »`.
   `catalogFaults` finds the ones that are plain.
+- "Ask" is for the assistant only, and "AI" is said nowhere: see
+  [Words](../../apps/docs/docs/design/foundations/words.md). `catalogFaults`
+  finds both. Its `ofAi` lists the keys of messages that are of AI itself, and
+  `ofAssistant` finds those about the assistant that do not name it.
 - Dates and numbers take `formattingTag[useLanguage()]`.
 - Outside of a component, `wordIn(currentLanguage(), key)` gives the words, for
   the title of a page.
@@ -393,22 +397,26 @@ is signed out, before it is known.
 | The next page                   | `StudioPageLoading`, through the router |
 | What stands under a known title | `StudioContentLoading`                  |
 | A list or panel of known shape  | Astryx's `Skeleton` in `StudioWaiting`  |
+| One panel or form               | `StudioBlockLoading`, with its height   |
 | A picture with an address       | `StudioPicture`, `StudioAvatar`         |
 | A picture that the app draws    | `StudioPictureLoading`                  |
 | A photo, a tool, an answer      | `StudioLoading`                         |
-| The work of a button            | Its own `isLoading`                     |
+| The work of a button            | `StudioActionButton`                    |
+| One that goes when it is done   | Its own `isLoading`                     |
 
 ```tsx
 <>
   <h1 className="studio-heading">{t("security")}</h1>
-  <Suspense fallback={<StudioContentLoading />}>
+  <Part reads={[sessionsAtom]} waiting={<StudioContentLoading />}>
     <Security />
-  </Suspense>
+  </Part>
 </>
 ```
 
-- The title stays outside of the `Suspense`, and what reads the data is a
-  component inside of it. A page that suspends as a whole takes its title away,
+- `Part` and `Loaded` of `packages/foundation` show it, and say why when it can't
+  be read, with a way to try again. Lint refuses a `Suspense` with a `fallback`.
+- The title stays outside of the `Part`, and what reads the data is a component
+  inside of it. A page that suspends as a whole takes its title away,
   or keeps the page before it on the screen.
 - `studioRouterOptions` shows the outline of a page that takes more than 0.3 s,
   under the same header. `StudioLoading` waits 0.2 s, so that what is quick does
@@ -494,6 +502,27 @@ Say first what the thing does, then how to go about it, each as a line of the
 text. Leave it out where the name says enough. A reason why something can't be
 used now is not for it: that stands beside the key.
 
+## How an action went
+
+Everyone sees that their press did something: that it started, and then that it
+worked or failed.
+
+- A button that is still there afterwards is a `StudioActionButton`. It turns a
+  ring, then shows a tick or a "!" for two seconds. Its size stays.
+- Where the result is in sight, such as a row that goes, a window that closes or
+  a page that opens, that is the sign. The button only needs `isLoading`.
+- What is gone or done elsewhere gets a toast.
+- Why it failed is always in words, in a toast or beside the button.
+
+```tsx
+const { action, change } = useChange();
+
+<StudioActionButton label={t("save")} onClick={save} state={action} />;
+```
+
+`packages/foundation/task` has `actionOf` for a `Task`, and `actionOfResult` for
+the answer of an atom.
+
 ## What can't be used now
 
 `StudioOff` greys what can't be used, in its place, with a short label that says
@@ -505,10 +534,12 @@ why and opens what helps. Without a `reason` it only shows what is in it:
 </StudioOff>
 ```
 
-Many things that lack the same go in one `StudioOff`, without a function.
-`StudioAttention` is the warning sign of the header, with the list of what is
-wrong. Apps have both from `packages/foundation`, as `needing`, `Off` and `AppHeader`.
-Test for a feature before the press, never for the name of the browser.
+Many things that lack the same go in one `StudioOff`, without a function. A
+`link` in the reason stands beside the label, and leads to where it is put
+right. `StudioAttention` is the warning sign of the header, with the list of
+what is wrong. Apps have both from `packages/foundation`, as `needing`, `Off`
+and `AppHeader`. Test for a feature before the press, never for the name of the
+browser.
 
 ## Rules
 

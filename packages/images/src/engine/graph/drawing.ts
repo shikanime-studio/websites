@@ -69,9 +69,9 @@ export interface Drawn<P> {
   readonly plugins: readonly RenderPlugin[];
   /** All that changes the photo before its steps, as text. */
   readonly photo: string;
-  /** Tells plugins of one name apart, and pictures that overlays name. */
+  /** Tells plugins of one name apart, and what is loaded of a picture. */
   readonly identityOf: (plugin: PassPlugin) => number;
-  readonly pictureOf: (overlay: Overlay) => number | null;
+  readonly pictureOf: (id: string | undefined) => number | null;
 }
 
 interface Named<P> {
@@ -162,7 +162,8 @@ function passMade<P>(
   const overlay = overlays[index]!;
   return [
     ...[identityOf(plugin), paramValues(plugin, overlay.modules)],
-    ...[pictureOf(overlay), plugin.looksAtMask ? whereOf(overlay) : null],
+    ...[overlay.picture, ...(plugin.pictures ?? [])].map(pictureOf),
+    plugin.looksAtMask ? whereOf(overlay) : null,
   ];
 }
 

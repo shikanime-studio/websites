@@ -4,11 +4,10 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { useAtomSet } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
 import { Exit } from "effect";
-import { useState } from "react";
 import { useWords } from "../i18n/messages";
 import { useChange } from "../lib/outbox";
 import { Client } from "../rpc/client";
-import { useWhy } from "./useWhy";
+import { useSettle } from "./useSettle";
 
 const SAID_OF_EVENT = {
   none: "plan.done",
@@ -16,27 +15,21 @@ const SAID_OF_EVENT = {
   failed: "plan.doneNoEvent",
 } as const;
 
-/** Calls the server, and shows what went wrong. */
+/** Changes the days and the date, and shows what went wrong. */
 export function usePlanCalls(token: string) {
   const t = useWords();
-  const why = useWhy();
   const toast = useToast();
   const router = useRouter();
-  const [isBusy, setIsBusy] = useState(false);
+  const { isBusy, settle } = useSettle();
   const perform = useChange();
   const chooseDate = useAtomSet(Client.mutation("chooseDate"), {
     mode: "promiseExit",
   });
-  const settle = async <A>(
+  const settled = async <A>(
     call: Promise<Exit.Exit<A, CallError>>,
   ): Promise<A | null> => {
-    setIsBusy(true);
-    const exit = await call;
-    setIsBusy(false);
-    if (Exit.isFailure(exit)) {
-      toast({ body: why(exit.cause), type: "error" });
-      return null;
-    }
+    const exit = await settle(call);
+    if (Exit.isFailure(exit)) return null;
     // The page around has the date too, from its loader.
     await router.invalidate();
     return exit.value;
@@ -44,10 +37,10 @@ export function usePlanCalls(token: string) {
   return {
     isBusy,
     saveWindow: (window: WindowValue) =>
-      settle(perform({ _tag: "setWindow", token, ...window })),
+      settled(perform({ _tag: "setWindow", token, ...window })),
     /** Whether the date was set. */
     choose: async (startsAt: number, writeEvent: boolean) => {
-      const answer = await settle(
+      const answer = await settled(
         chooseDate({
           payload: { token, startsAt, writeEvent },
           reactivityKeys: [{ plan: [token] }, "sorties"],

@@ -5,8 +5,9 @@ import { generated } from "@shikanime-studio/config/generated";
 import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
 import { LookTags } from "@shikanime-studio/effects/tags";
 import * as fc from "fast-check";
-import { answerForAccounts } from "./accounts";
-import { choose, enter, fixture, openFolder } from "./folder";
+import { answerForAccounts } from "../testings/accounts";
+import { button } from "../testings/controls";
+import { choose, enter, fixture, openFolder } from "../testings/folder";
 
 /** Sharing what one made, looking at it, and adding what others shared. */
 
@@ -33,8 +34,6 @@ const cases = fc.record({
   note: sentence,
 });
 
-const button = (page: Page, name: string) =>
-  page.getByRole("button", { name, exact: true });
 const module = (page: Page, name: string) =>
   page
     .getByRole("list", { name: "Modules" })

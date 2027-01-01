@@ -6,6 +6,7 @@ import { PhotoReader } from "@shikanime-studio/images/reader";
 import { PeopleError } from "@shikanime-studio/people";
 import { Effect, Layer } from "effect";
 import { keepAlive, make, runtime, writable } from "effect/reactivity/Atom";
+import { PAGE_POLICY } from "../config";
 import { chooseFilesAtom } from "../photos/chosen-atoms";
 import { selectedItemAtom } from "../photos/gallery-atoms";
 import { photoReaderLayer } from "../photos/photo-engine";
@@ -20,9 +21,6 @@ import {
 } from "./findings-atoms";
 import { ShootJudge } from "./shoot-judge";
 import { saveFindings } from "./shoot-store";
-
-/** Enough to see whether eyes in a group are open. */
-const CheckLongEdge = 2048;
 
 /** Whether someone looked for people in it, if there is something that can. */
 const isChecked = (findings: Findings | undefined, canFind: boolean) =>
@@ -57,7 +55,10 @@ const checkPhoto = Effect.fnUntraced(function* (
 ) {
   const file = yield* read;
   const reader = yield* PhotoReader;
-  const picture = yield* reader.thumbnail({ file, mimeType }, CheckLongEdge);
+  const picture = yield* reader.thumbnail(
+    { file, mimeType },
+    PAGE_POLICY.edge.check,
+  );
   const looked = finder
     ? yield* Effect.tryPromise(() => createImageBitmap(picture)).pipe(
         Effect.flatMap(finder.find),

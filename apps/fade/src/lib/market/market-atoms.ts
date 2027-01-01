@@ -26,6 +26,7 @@ import {
   withServerValueInitial,
 } from "effect/reactivity/Atom";
 import { Client, kept } from "../../rpc/client";
+import { PAGE_POLICY } from "../config";
 import { listedFrom } from "./listed-from";
 
 /** What people share, as the pages of Fade show it. */
@@ -34,8 +35,8 @@ import { listedFrom } from "./listed-from";
 export const Market = ["market"];
 
 const revalidated = flow(
-  setIdleTTL("5 minutes"),
-  swr({ staleTime: "1 minute" }),
+  setIdleTTL(PAGE_POLICY.kept.answers),
+  swr({ staleTime: PAGE_POLICY.kept.marketFresh }),
   withServerValueInitial,
 );
 
@@ -67,7 +68,7 @@ const openedAtom = family((module: string) =>
     Client.query(
       "openModule",
       { module },
-      { timeToLive: "5 minutes", reactivityKeys: Market },
+      { timeToLive: PAGE_POLICY.kept.answers, reactivityKeys: Market },
     ),
   ),
 );
@@ -95,8 +96,11 @@ export const stoppedModulesAtom = make(
     ),
 );
 
-const options = { timeToLive: "5 minutes", reactivityKeys: Market } as const;
-const readAgain = swr({ staleTime: "5 seconds" });
+const options = {
+  timeToLive: PAGE_POLICY.kept.answers,
+  reactivityKeys: Market,
+} as const;
+const readAgain = swr({ staleTime: PAGE_POLICY.kept.answersFresh });
 
 /** What the person who is signed in sent. */
 export const sentModulesAtom = readAgain(

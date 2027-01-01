@@ -43,8 +43,11 @@ export function useWorkspace() {
   };
 }
 
-/** The end of a link to a page that leads back to this workspace. */
+/**
+ * The end of a link to a page that leads back to this workspace. Any page may
+ * ask, as the pages around the editor keep the workspace in their address too.
+ */
 export function useWorkspaceSearch(): string {
-  const { workspace } = useSearch({ from: "/project/{-$project}" });
+  const { workspace } = useSearch({ strict: false });
   return searchOf(workspace);
 }

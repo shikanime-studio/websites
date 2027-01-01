@@ -11,7 +11,7 @@ import {
   settled,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /**
  * Retouching skin, on NASA's portrait of Eileen Collins next to its mirror

@@ -18,6 +18,7 @@ export const toolLooks: Readonly<Record<string, ToolLook>> = {
   lens: { tags: ["frame", "shape"], shown: { distortion: 0.8, shade: -0.6 } },
   face: { tags: ["people", "shape"] },
   body: { tags: ["people", "shape"] },
+  aifill: { tags: ["cosplay", "detail"] },
   light: {
     tags: ["light"],
     shown: { exposure: 0.5, contrast: 0.35, highlights: -0.4, shadows: 0.3 },

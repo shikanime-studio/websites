@@ -1,6 +1,7 @@
 import type { WaitingVersion } from "@shikanime-studio/fade-sdk/shared-module";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet } from "@effect/atom-react";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useState } from "react";
 import { useChange } from "../../hooks/sharing/useChange";
 import { useWords } from "../../i18n/messages";
@@ -10,22 +11,33 @@ import { NoteDialog } from "./NoteDialog";
 
 const refusals = { NoLongerWaiting: "market.noLonger" } as const;
 
-/** Lets everyone have the version that is on screen, or sends it back. */
-export function ReviewButtons({
-  version: { module, number, words },
-}: {
-  version: WaitingVersion;
-}) {
-  const t = useWords();
-  const accept = useAtomSet(Client.mutation("acceptModule"), {
-    mode: "promiseExit",
-  });
-  const sendBack = useAtomSet(Client.mutation("returnModule"), {
-    mode: "promiseExit",
-  });
+/** What an answer to a version does, and whether one is on its way. */
+function useReview({ module, number }: WaitingVersion) {
+  const mode = { mode: "promiseExit" } as const;
+  const accept = useAtomSet(Client.mutation("acceptModule"), mode);
+  const sendBack = useAtomSet(Client.mutation("returnModule"), mode);
   const { change, isChanging } = useChange();
+  const version = { module, number };
+  const reactivityKeys = Market;
+  return {
+    isChanging,
+    accept: () =>
+      change(() => accept({ payload: version, reactivityKeys }), refusals),
+    sendBack: (note: string) =>
+      change(
+        () => sendBack({ payload: { ...version, note }, reactivityKeys }),
+        refusals,
+      ),
+  };
+}
+
+/** Lets everyone have the version that is on screen, or sends it back. */
+export function ReviewButtons({ version }: { version: WaitingVersion }) {
+  const t = useWords();
+  const onlineOnly = useOnlineOnly();
+  const { accept, sendBack, isChanging } = useReview(version);
   const [isWriting, setIsWriting] = useState(false);
-  const { name } = words;
+  const { name } = version.words;
   const back = t("market.sendBack", { name });
   return (
     <div className="flex flex-wrap gap-2">
@@ -33,13 +45,8 @@ export function ReviewButtons({
         isLoading={isChanging}
         label={t("market.accept", { name })}
         variant="primary"
-        onClick={() =>
-          void change(
-            () =>
-              accept({ payload: { module, number }, reactivityKeys: Market }),
-            refusals,
-          )
-        }
+        {...onlineOnly}
+        onClick={() => void accept()}
       >
         {t("market.acceptShort")}
       </Button>
@@ -47,6 +54,7 @@ export function ReviewButtons({
         isDisabled={isChanging}
         label={back}
         variant="secondary"
+        {...onlineOnly}
         onClick={() => setIsWriting(true)}
       >
         {t("market.sendBackShort")}
@@ -58,16 +66,7 @@ export function ReviewButtons({
         title={back}
         why={t("market.sendBackWhy")}
         onOpenChange={setIsWriting}
-        onSend={(note) =>
-          change(
-            () =>
-              sendBack({
-                payload: { module, number, note },
-                reactivityKeys: Market,
-              }),
-            refusals,
-          )
-        }
+        onSend={sendBack}
       />
     </div>
   );

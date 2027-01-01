@@ -6,10 +6,10 @@ import {
   NoLink,
   PageFull,
 } from "@shikanime-studio/links-sdk/contract";
+import { Database } from "@shikanime-studio/platform";
 import { and, asc, count, desc, eq, gt, lt, max, ne } from "drizzle-orm";
 import { Effect, Option } from "effect";
 import { linkSorties, pageLinks } from "../../schema";
-import { query } from "./database";
 import { usualName } from "./service-of";
 import { keepSortie, refreshed, sortieAt } from "./sorties";
 
@@ -51,7 +51,7 @@ export const listLinks = Effect.fn("listLinks")(function* (
   userId: string,
   options: Pick<PagePolicy, "sortieKnownFor"> & Pick<Doing, "now">,
 ) {
-  const rows = yield* query((db) =>
+  const rows = yield* Database.query((db) =>
     db
       .select({ link: pageLinks, sortie: linkSorties })
       .from(pageLinks)
@@ -86,7 +86,7 @@ export const addLink = Effect.fn("addLink")(function* (
   written: Written,
   { mostLinks, ...doing }: Doing & Pick<PagePolicy, "mostLinks">,
 ) {
-  const [found] = yield* query((db) =>
+  const [found] = yield* Database.query((db) =>
     db
       .select({ count: count(), last: max(pageLinks.position) })
       .from(pageLinks)
@@ -96,7 +96,7 @@ export const addLink = Effect.fn("addLink")(function* (
     return yield* new PageFull({ most: mostLinks });
   }
   const { row, sortie } = yield* readWritten(written, doing);
-  const [added] = yield* query((db) =>
+  const [added] = yield* Database.query((db) =>
     db
       .insert(pageLinks)
       .values({
@@ -114,9 +114,9 @@ const orNoLink = <A>(rows: readonly A[]) =>
   rows[0] === undefined ? Effect.fail(new NoLink()) : Effect.succeed(rows[0]);
 
 const ownLink = (userId: string, id: string) =>
-  query((db) => db.select().from(pageLinks).where(own(userId, id))).pipe(
-    Effect.flatMap(orNoLink),
-  );
+  Database.query((db) =>
+    db.select().from(pageLinks).where(own(userId, id)),
+  ).pipe(Effect.flatMap(orNoLink));
 
 /** Gives a link another address or name. It keeps its place. */
 export const changeLink = Effect.fn("changeLink")(function* (
@@ -126,7 +126,7 @@ export const changeLink = Effect.fn("changeLink")(function* (
 ) {
   yield* ownLink(userId, id);
   const { row, sortie } = yield* readWritten(written, doing);
-  const same = yield* query((db) =>
+  const same = yield* Database.query((db) =>
     db
       .select({ id: pageLinks.id })
       .from(pageLinks)
@@ -139,7 +139,9 @@ export const changeLink = Effect.fn("changeLink")(function* (
       ),
   );
   if (same.length > 0) return yield* new AlreadyThere();
-  yield* query((db) => db.update(pageLinks).set(row).where(own(userId, id)));
+  yield* Database.query((db) =>
+    db.update(pageLinks).set(row).where(own(userId, id)),
+  );
   yield* keepSortie(id, sortie, doing);
 });
 
@@ -147,7 +149,7 @@ export const removeLink = Effect.fn("removeLink")(function* (
   userId: string,
   id: string,
 ) {
-  const gone = yield* query((db) =>
+  const gone = yield* Database.query((db) =>
     db.delete(pageLinks).where(own(userId, id)).returning({ id: pageLinks.id }),
   );
   yield* orNoLink(gone);
@@ -166,7 +168,7 @@ export const moveLink = Effect.fn("moveLink")(function* (
 ) {
   const { position } = yield* ownLink(userId, id);
   const [isBeyond, nearest] = beyond(way, position);
-  const [next] = yield* query((db) =>
+  const [next] = yield* Database.query((db) =>
     db
       .select()
       .from(pageLinks)
@@ -176,7 +178,7 @@ export const moveLink = Effect.fn("moveLink")(function* (
   );
   if (next === undefined) return;
   const put = (id: string, position: number) =>
-    query((db) =>
+    Database.query((db) =>
       db.update(pageLinks).set({ position }).where(own(userId, id)),
     );
   yield* put(id, next.position);

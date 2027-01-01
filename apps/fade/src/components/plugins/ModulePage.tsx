@@ -1,8 +1,7 @@
 import type { ShownModule } from "../../hooks/plugins/useModules";
 import type { ModulesAsked } from "./ModuleFrame";
 import { Badge } from "@astryxdesign/core/Badge";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { StudioPageHeader } from "@shikanime-studio/design";
+import { StudioBlockLoading, StudioPageHeader } from "@shikanime-studio/design";
 import { useDraft } from "../../hooks/making/useMaking";
 import { useModuleAt } from "../../hooks/plugins/useModules";
 import { useTabTitle } from "../../hooks/plugins/useTabTitle";
@@ -10,6 +9,7 @@ import { useWords } from "../../i18n/messages";
 import { subjectOf } from "../../lib/making/drafts";
 import { triedOf } from "../../lib/plugins/modules";
 import { searchOf } from "../../lib/workspace/workspaces";
+import { EffectPicture } from "../effects/EffectPicture";
 import { ChangeEffect } from "../making/ChangeEffect";
 import { ModuleAbout } from "./ModuleAbout";
 import { ModuleFrame } from "./ModuleFrame";
@@ -32,7 +32,7 @@ export function ModulePage({ id, asked }: ModulePageProps) {
       {shown ? (
         <Shown key={id} {...{ asked, shown, isUnreviewed }} />
       ) : state === "opening" ? (
-        <Skeleton height={320} />
+        <StudioBlockLoading height={320} />
       ) : (
         <p role="status">
           {t(state === "unread" ? "market.notOpened" : "plugins.gone")}
@@ -59,17 +59,7 @@ function Shown({ shown, asked, isUnreviewed }: ShownProps) {
   const subject = stopped === undefined ? subjectOf(module) : undefined;
   return (
     <article aria-label={name} className="flex flex-col gap-6">
-      <StudioPageHeader
-        actions={
-          <div className="flex flex-wrap items-center gap-3">
-            {isUnreviewed && (
-              <Badge label={t("market.unreviewed")} variant="warning" />
-            )}
-            <ModuleSwitch isMain shown={shown} />
-          </div>
-        }
-        title={name}
-      />
+      <Heading shown={shown} isUnreviewed={isUnreviewed} />
       <div
         className={
           tried
@@ -85,6 +75,7 @@ function Shown({ shown, asked, isUnreviewed }: ShownProps) {
         <div className="flex flex-col gap-4">
           {isUnreviewed && <p className="m-0">{t("market.unreviewedWhy")}</p>}
           <ModuleAbout asked={asked} shown={shown} />
+          {module._tag === "effect" && <EffectPicture effect={module.effect} />}
           {tried && (
             <TrySliders
               tool={module._tag === "tool" ? module : undefined}
@@ -102,5 +93,22 @@ function Shown({ shown, asked, isUnreviewed }: ShownProps) {
         </div>
       </div>
     </article>
+  );
+}
+
+function Heading({ shown, isUnreviewed }: Omit<ShownProps, "asked">) {
+  const t = useWords();
+  return (
+    <StudioPageHeader
+      actions={
+        <div className="flex flex-wrap items-center gap-3">
+          {isUnreviewed && (
+            <Badge label={t("market.unreviewed")} variant="warning" />
+          )}
+          <ModuleSwitch isMain shown={shown} />
+        </div>
+      }
+      title={shown.name}
+    />
   );
 }

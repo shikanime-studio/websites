@@ -6,6 +6,7 @@ import {
   lookFor,
   results,
 } from "@shikanime-studio/config/studio-search";
+import { listedPhotos } from "../testings/controls";
 import {
   addFolder,
   answerFolder,
@@ -28,7 +29,7 @@ import {
   unopened,
   versions,
   withChosen,
-} from "./folder";
+} from "../testings/folder";
 
 /** Photos and their edits, kept together under a name. */
 
@@ -44,7 +45,6 @@ const [first, second, third] = [
 
 const card = (page: Page, name: string) =>
   page.getByRole("article", { name, exact: true });
-const listed = (page: Page) => page.getByRole("button", { name: /^Select / });
 const sources = (page: Page) =>
   page.getByRole("list", { name: "Photos from" }).getByRole("listitem");
 const exposure = (page: Page) =>
@@ -106,12 +106,12 @@ test("a new project waits on the page of projects, one press away", async ({
   await expect(unopened(page)).toBeFocused();
   await page.keyboard.press("Enter");
   await expectPlace(page, "library");
-  await expect(listed(page)).toHaveCount(2);
+  await expect(listedPhotos(page)).toHaveCount(2);
 
   await toProjects(page);
   await expect(unopened(page)).toHaveCount(0);
   await openInLibrary(page, "Portfolio", second.name);
-  await expect(listed(page)).toHaveCount(2);
+  await expect(listedPhotos(page)).toHaveCount(2);
 });
 
 test("a project leads from the projects to the Library, Edit and the export", async ({
@@ -168,7 +168,7 @@ test("a project gathers folders, and tells photos of one name apart", async ({
     { name: first.name, bytes: third.bytes },
   ]);
   await addFolder(page);
-  await expect(listed(page)).toHaveCount(3);
+  await expect(listedPhotos(page)).toHaveCount(3);
   await enter(page, "Color");
   await expect(photo(page, "_DSC0385 (2).JPG")).toBeVisible();
   await enterLibrary(page, "Project");
@@ -180,7 +180,7 @@ test("a project gathers folders, and tells photos of one name apart", async ({
   // Again, which adds nothing.
   await addFolder(page);
   await expect(sources(page)).toHaveCount(2);
-  await expect(listed(page)).toHaveCount(3);
+  await expect(listedPhotos(page)).toHaveCount(3);
 });
 
 test("a project opens where it was left, also after a new visit", async ({
@@ -242,17 +242,17 @@ test("photos leave a project with their edits, and stay in the folder", async ({
   await withChosen(page, /^Remove/);
   const question = page.getByRole("alertdialog");
   await question.getByRole("button", { name: "Cancel" }).click();
-  await expect(listed(page)).toHaveCount(2);
+  await expect(listedPhotos(page)).toHaveCount(2);
   await withChosen(page, /^Remove/);
   await question.getByRole("button", { name: "Remove" }).click();
-  await expect(listed(page)).toHaveCount(1);
+  await expect(listedPhotos(page)).toHaveCount(1);
   await enter(page, "Color");
   await expect(photo(page, second.name)).toBeVisible();
 
   // It is still where it was.
   await enter(page, "Library");
   await addFolder(page);
-  await expect(listed(page)).toHaveCount(2);
+  await expect(listedPhotos(page)).toHaveCount(2);
 });
 
 test("some photos become a project of their own, with their edits", async ({
@@ -267,13 +267,13 @@ test("some photos become a project of their own, with their edits", async ({
   await withChosen(page, "New project of 2 photos");
   await createProject(page, "Best");
   // The question is gone, and all photos are still there, with a way over.
-  await expect(listed(page)).toHaveCount(3);
+  await expect(listedPhotos(page)).toHaveCount(3);
   // It is there a second time for screen readers.
   await expect(
     page.getByText("“Best” is with your projects.").first(),
   ).toBeVisible();
   await page.getByRole("button", { name: "Open", exact: true }).click();
-  await expect(listed(page)).toHaveCount(2);
+  await expect(listedPhotos(page)).toHaveCount(2);
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(
     "aria-valuenow",
@@ -387,7 +387,7 @@ test("Projects comes first in the header, and the places back to the photos", as
   await expect(page).toHaveURL("/");
   await expect(home).toHaveAttribute("aria-current", "page");
   await enter(page, "Library");
-  await expect(listed(page)).toHaveCount(1);
+  await expect(listedPhotos(page)).toHaveCount(1);
 });
 
 test("the navbar is the same on every page, with the places greyed until photos are open", async ({

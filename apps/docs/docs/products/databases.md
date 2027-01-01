@@ -5,8 +5,8 @@ label: Databases
 
 # Databases
 
-No two apps share a database. Accounts, Boites, Fade, Links, Reiya, Sorties,
-Support and Transfert each have one, a D1 database that only their own Worker
+No two apps share a database. Accounts, Boites, Fade, Links, Reiya, Sorties
+and Transfert each have one, a D1 database that only their own Worker
 can open. What apps share is a few ids: one app owns the row, and the others
 keep its id and ask the owner for the rest.
 
@@ -45,21 +45,15 @@ flowchart LR
     LP[page]
     LS[page_link_sortie]
   end
-  subgraph U["support"]
-    UA[account]
-    UT[ticket]
-  end
   BU -->|id| AU
   BA -->|account_id| AU
   BB -->|made_with| AC
   SA -->|account_id| AU
   TA -->|account_id| AU
   RA -->|account_id| AU
-  UA -->|account_id| AU
   LA -->|account_id| AU
   LP -->|handle| AU
   LS -->|share_token| SS
-  UT -->|writer_account_id, helper_account_id| AU
   FA -->|account_id| AU
   FM -->|person_id| AU
   SF -->|project_id| FP
@@ -99,9 +93,8 @@ which may be gone, so the code that reads it handles that.
 
 | Column                                                                                                         | Points at                                                                | When the other row is gone                                             |
 | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| `account.account_id` in Boites, Fade, Reiya, Sorties, Support and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts                                                    | the app keeps its own row of the person                                |
+| `account.account_id` in Boites, Fade, Reiya, Sorties and Transfert, where `provider_id` is `accounts` | `user.id` of Accounts                                                    | the app keeps its own row of the person                                |
 | `person.id` in Boites                                                                                          | `user.id` of Accounts                                                    | the row and the files stay                                             |
-| `ticket.writer_account_id`, `ticket.helper_account_id` in Support                                              | `user.id` of Accounts                                                    | the ticket stays, with the name they had                               |
 | `box.made_with` in Boites                                                                                      | `oauth_client.client_id` of Accounts                                     | the box stays, and no other app opens it                               |
 | `sortie_project.project_id` in Sorties                                                                         | `project.id` of Fade                                                     | the row stays, and the link leads to a project without its shared part |
 | `sortie_project.members` in Sorties                                                                            | `user.id` of Accounts, in JSON                                           | they are not led to the project                                        |
@@ -230,6 +223,7 @@ gone. See [Boites architecture](./boites/architecture.md#the-data).
 | `project_invitation`    | an address that is invited                                                 | with `project`, or in 14 days   |
 | `shared_module`         | an effect or a preset that someone shares, and whether it is still offered | with `user`                     |
 | `shared_module_version` | it as it was sent once, and what an admin said                             | with `shared_module`, or `user` |
+| `shared_module_picture` | a picture that a kept version of an effect draws with                      | with `shared_module_version`    |
 | `shared_module_report`  | what someone found wrong with it, until an admin looked                    | with `shared_module`, or `user` |
 
 ### Reiya
@@ -279,16 +273,6 @@ See [Reiya architecture](./reiya/architecture.md#the-data).
 
 See [Sorties architecture](./sorties/architecture.md#the-data).
 
-### Support
-
-| Table            | Holds                                                   | Points at |
-| ---------------- | ------------------------------------------------------- | --------- |
-| `ticket`         | what someone wrote about, its state, who looks after it |           |
-| `ticket_message` | one message of a ticket                                 | `ticket`  |
-
-`sent_from` names an app of the studio in words, not its client in Accounts. See
-[Support architecture](./support/architecture.md#the-data).
-
 ### Transfert
 
 | Table                | Holds                                        | Points at                                                |
@@ -296,6 +280,7 @@ See [Sorties architecture](./sorties/architecture.md#the-data).
 | `transfer`           | a link to files                              | `user`                                                   |
 | `transfer_file`      | a file behind it                             | goes with `transfer`                                     |
 | `transfer_recipient` | who it was emailed to                        | goes with `transfer`                                     |
+| `transfer_handle` | whose handle it was sent to | goes with `transfer` |
 | `file_request`       | a link where others send files               | `user`                                                   |
 | `received_transfer`  | that a transfer came by one, and who sent it | goes with `transfer`. `file_request`, until that is gone |
 | `sent_email`         | that an email went out, for a month          | `user.id` of Accounts, without a foreign key             |
@@ -315,7 +300,7 @@ See [Transfert architecture](./transfert/architecture.md#the-data).
    same pull request.
 
 How to name tables and store dates, choices and people is in the
-skill [change-database](https://github.com/shikanime-studio/websites/blob/main/.claude/skills/change-database/SKILL.md).
+skill [change-database](https://github.com/shikanime-studio/websites/blob/main/.agents/skills/change-database/SKILL.md).
 
 ## When a free limit is reached
 

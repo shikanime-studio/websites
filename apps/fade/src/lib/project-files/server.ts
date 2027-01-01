@@ -1,5 +1,6 @@
 import type { AccessOptions } from "@shikanime-studio/foundation/access/token";
-import type { Database } from "../../platform";
+import type { Database } from "@shikanime-studio/platform";
+import type { FilesPolicy } from "../policy";
 import type { Asker } from "../sharing/shared-projects";
 import * as Boxes from "@shikanime-studio/boites-sdk/boxes";
 import {
@@ -21,8 +22,8 @@ import { findProject } from "../sharing/shared-projects";
  * and has a pass made with what its owner allowed.
  */
 
-export interface ProjectFilesOptions {
-  readonly db: Database;
+export interface ProjectFilesOptions extends FilesPolicy {
+  readonly db: Database.Db;
   readonly auth: AccessOptions["auth"];
   /** Where Boites is. */
   readonly site: string;
@@ -62,14 +63,17 @@ const accessOf = Effect.fnUntraced(function* (
 });
 
 /** Asks Boites for the pass, and makes the box when it is not there. */
-const askPass = Effect.fnUntraced(function* (box: string, may: Boxes.May) {
+const askPass = Effect.fnUntraced(function* (
+  { box, may }: { readonly box: string; readonly may: Boxes.May },
+  { filesWithin }: FilesPolicy,
+) {
   const boites = yield* Boxes.Boxes;
   const pass = boites.pass({ box, may });
   return yield* pass.pipe(
     Effect.catchTag("Denied", () =>
       Effect.andThen(boites.makeBox({ box }), pass),
     ),
-    Effect.timeout("15 seconds"),
+    Effect.timeout(filesWithin),
     // An answer that makes no sense comes as a defect.
     Effect.catchDefect(away),
     Effect.catchIf(
@@ -89,7 +93,7 @@ export const openFiles = Effect.fnUntraced(function* (
   const { id, owner, role } = yield* findProject(options.db, asker, project);
   const may = mayInProject(role, { photo: ["edit"] }) ? "change" : "look";
   const token = Effect.succeed(yield* accessOf(options, owner.id));
-  return yield* askPass(id, may).pipe(
+  return yield* askPass({ box: id, may }, options).pipe(
     Effect.provide(Boxes.layer({ site: options.site, token, isTraced: true })),
   );
 });

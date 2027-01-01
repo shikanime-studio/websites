@@ -6,6 +6,7 @@ import type { Places } from "./match";
 import { Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { getResult, mount } from "effect/reactivity/AtomRegistry";
+import { PAGE_POLICY } from "../config";
 import { drawnGraph } from "../edits/edit-graph";
 import { editsRuntime } from "../edits/edit-session";
 import { globalLayer, systemStamp } from "../edits/edits";
@@ -17,9 +18,6 @@ import { selectedItemAtom } from "../photos/gallery-atoms";
 import { openPhotoAtom } from "../photos/photo-atoms";
 import { pictureOf } from "../retouch/picture";
 import { lightOf, matchLight, moveTo, placesOf, withPlaces } from "./match";
-
-/** Colors are the same in a small picture, and it is drawn many times. */
-const MatchLongEdge = 128;
 
 /** Of a step that is only drawn, and never kept. */
 const MatchStepId = "match";
@@ -48,7 +46,7 @@ const openToMatch = Effect.fnUntraced(function* (
   const drawn = Effect.fnUntraced(function* (places: Places) {
     const { bitmap } = yield* photo.render({
       overlays: drawnGraph(withPlaces(graph, places, () => MatchStepId)),
-      options: { longEdge: MatchLongEdge },
+      options: { longEdge: PAGE_POLICY.edge.light },
     });
     const picture = pictureOf(bitmap);
     bitmap.close();

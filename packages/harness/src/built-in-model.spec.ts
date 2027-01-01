@@ -1,6 +1,7 @@
 import type { Call, Message, Turn } from "./model";
 import type { Description } from "./tool";
 import { Effect, Stream } from "effect";
+import { Base64 } from "effect/encoding";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as BuiltInModel from "./built-in-model";
@@ -49,8 +50,10 @@ interface Prompt {
 /** A browser with a model that answers `written`. */
 function browser(written: unknown) {
   const told: Array<Prompt> = [];
+  const asked: Array<unknown> = [];
   const destroy = vi.fn();
   const prompt = (content: string) => {
+    asked.push(content);
     told.push({ role: "user", content });
     return Promise.resolve(written);
   };
@@ -64,7 +67,7 @@ function browser(written: unknown) {
     availability: () => Promise.resolve("available"),
     create,
   });
-  return { create, destroy, told };
+  return { create, destroy, told, asked };
 }
 
 afterEach(() => {
@@ -106,6 +109,38 @@ describe("the model of the browser", () => {
           if (part._tag !== "Replied") expect(said).toContain(part.text);
         }
       }),
+    ));
+
+  it("is shown pictures as files, and only asks to see when there is one", () =>
+    fc.assert(
+      fc.asyncProperty(
+        fc.array(fc.uint8Array({ minLength: 1, maxLength: 20 }), {
+          maxLength: 3,
+        }),
+        async (all) => {
+          const { create, asked } = browser('{"calls":[],"say":""}');
+          const sees = BuiltInModel.make({ languages, seesPictures: true });
+          const pictures = all.map((bytes) => ({
+            ...{ data: Base64.encode(bytes), mimeType: "image/png" },
+          }));
+          await Effect.runPromise(
+            sees.reply({
+              ...{ instructions: "", tools: [] },
+              messages: [{ _tag: "Asked", text: "Like this", pictures }],
+            }),
+          );
+          const wanted = JSON.stringify(create.mock.calls[0]);
+          expect(wanted.includes('"image"')).toBe(all.length > 0);
+          const files = asked
+            .flatMap((one) => (Array.isArray(one) ? one : []))
+            .flatMap(({ content }) => content)
+            .flatMap(({ value }) => (value instanceof Blob ? [value] : []));
+          const read = await Promise.all(files.map((file) => file.bytes()));
+          expect(read.map((one) => [...one])).toEqual(
+            all.map((bytes) => [...bytes]),
+          );
+        },
+      ),
     ));
 
   it("fails, and does not break, on an answer in another form", () =>
