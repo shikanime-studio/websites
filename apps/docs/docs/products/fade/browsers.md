@@ -16,6 +16,7 @@ computers.
 | --------------------------- | ------------ | ----------------- | -------- | ------------------ | ------------- | ------------ |
 | See and export edits        | 113          | 121               | some 141 | no                 | 26            | 26           |
 | Open a folder               | 86           | 132               | no       | no                 | no            | no           |
+| Notice new photos in it     | 133          | no                | no       | no                 | no            | no           |
 | Add single photos           | 86           | 109               | 111      | 111                | 26            | 26           |
 | Keep projects and edits     | 79           | 48                | 44       | 48                 | 10.1          | 10.3         |
 | Choose where an export goes | 86           | 132               | no       | no                 | no            | no           |
@@ -32,6 +33,7 @@ learned something.
 | --------------------------- | ----------------------------------------- | ------------------------------------------- |
 | See and export edits        | WebGPU, in a worker                       | photos open, but without their edits        |
 | Open a folder               | `showDirectoryPicker`                     | people choose photos, and Fade keeps copies |
+| Notice new photos in it     | `FileSystemObserver`                      | people add the new photos by hand           |
 | Add single photos           | the private file system of the site       | only folders can be opened                  |
 | Keep projects and edits     | IndexedDB                                 | nothing is there on the next visit          |
 | Choose where an export goes | `showSaveFilePicker`                      | exports go to the downloads                 |

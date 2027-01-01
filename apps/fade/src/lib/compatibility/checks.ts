@@ -8,6 +8,7 @@ import { readKept } from "../ask/accounts";
 import { canChooseDestination } from "../export/export";
 import { canOpenFolders } from "../photos/fs";
 import { listProjects } from "../projects/projects-store";
+import { canWatch } from "../watch/watch";
 
 /**
  * Tries each feature the way Fade uses it. What a browser says of itself is not
@@ -114,6 +115,7 @@ export const checks: Readonly<
 > = {
   edits: checkEdits,
   folders: whether(canOpenFolders, "compat.folders.lacking"),
+  watching: whether(canWatch, "compat.watching.lacking"),
   copies: checkCopies,
   projects: checkProjects,
   saving: whether(canChooseDestination, "compat.saving.lacking"),

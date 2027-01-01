@@ -892,6 +892,25 @@ Colors are matched within a scene, and there only between photos that show the s
 place (`inCommon`). One before a white wall would spoil one before a dark one. A
 photo that a part fails on keeps the other parts, and is counted in the result.
 
+## Watching a folder
+
+`src/lib/watch/watch-atoms.ts` takes in photos that other programs save in the
+folders of the open project:
+
+1. `FileSystemObserver` tells that something changed in a folder. It doesn't say
+   reliably what, so the folder is listed again.
+2. What was there when the switch went on is not new. Neither are files that Fade
+   exported, nor those that aren't photos by their name.
+3. A file is taken once it stayed the same for `PAGE_POLICY.rest.arrival`, as a
+   program may still write in it.
+4. It goes in the project, and on screen, as a photo of a camera on a cable does.
+   Both tell `arrivedAtom`.
+5. `finishNewAtom` gives what arrived its preset and crop, one batch after the
+   other.
+
+A folder that can't be read is tried again every `PAGE_POLICY.round.waiting`, and
+what came meanwhile is still new.
+
 ## A camera on a cable
 
 A browser can't control a camera everywhere: two of them have no WebUSB, and a

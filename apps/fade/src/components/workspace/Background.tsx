@@ -8,6 +8,7 @@ import { sendEffectsAtom } from "../../lib/drive/drive-effects-atoms";
 import { editSessionAtom } from "../../lib/edits/edit-session";
 import { keepBesideAtom } from "../../lib/edits/sidecar-atoms";
 import { editTogetherAtom } from "../../lib/edits/together-atoms";
+import { finishNewAtom } from "../../lib/finish/finish-atoms";
 import { keepOldReleasesAtom } from "../../lib/projects/old-releases-atoms";
 import {
   makeCoverAtom,
@@ -22,6 +23,7 @@ import { CameraStopped } from "../attention/CameraStopped";
 import { DriveStopped } from "../attention/DriveStopped";
 import { LeftOutEffects } from "../attention/LeftOutEffects";
 import { NotInFiles } from "../attention/NotInFiles";
+import { WatchStopped } from "../attention/WatchStopped";
 import { DeviceDoor } from "../devices/DeviceDoor";
 
 /**
@@ -34,6 +36,7 @@ export function Background() {
   useAtomMount(assistantLinkAtom);
   useAtomMount(editSessionAtom);
   useAtomMount(editTogetherAtom);
+  useAtomMount(finishNewAtom);
   useAtomMount(keepBesideAtom);
   useAtomMount(syncBoxAtom);
   useAtomMount(sendWaitingAtom);
@@ -52,6 +55,7 @@ export function Background() {
       <DriveStopped />
       <LeftOutEffects />
       <NotInFiles />
+      <WatchStopped />
       <DeviceDoor />
     </>
   );

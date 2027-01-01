@@ -1,7 +1,9 @@
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { Place } from "../projects/place";
 import type { Project } from "../projects/projects";
 import type { Arrival } from "./camera";
-import { Effect, Option, Stream } from "effect";
+import { Effect, Option, Ref, Stream } from "effect";
+import { keepAlive, make } from "effect/reactivity/Atom";
 import { getResult, toStream } from "effect/reactivity/AtomRegistry";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import {
@@ -10,9 +12,17 @@ import {
   openedProjectAtom,
   refreshOpened,
 } from "../projects/project-atoms";
-import { chosenAtom, selectedNameAtom } from "../ui-atoms";
+import { chosenAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
 
-/** A photo of the camera goes in the project that is open, and on screen. */
+/** A photo that was just taken goes in the project that is open, and on screen. */
+
+/** Files that came by themselves, until something is done to them. */
+export interface Arrived {
+  /** What they are in. Another one may be open by then. */
+  readonly place: Place | null;
+  readonly names: readonly string[];
+}
+export const arrivedAtom = keepAlive(make<readonly Arrived[]>([]));
 
 const isProject = (project: Project | null) => project !== null;
 
@@ -30,7 +40,7 @@ const openedOne = (registry: AtomRegistry) =>
 export const copyOf = ({ name, bytes }: Arrival) =>
   copiesOf([new File([bytes], name)]);
 
-/** Puts that copy in the open project, and says what it is called there. */
+/** Puts that copy in the open project, and says what its files are called there. */
 export const addCopy = Effect.fnUntraced(function* (
   additions: Effect.Success<ReturnType<typeof copyOf>>,
   registry: AtomRegistry,
@@ -41,7 +51,9 @@ export const addCopy = Effect.fnUntraced(function* (
   const copies = new Set(
     additions.flatMap(({ files }) => files.map(({ file }) => file)),
   );
-  return project.photos.find(({ file }) => copies.has(file))?.name ?? null;
+  return project.photos
+    .filter(({ file }) => copies.has(file))
+    .map(({ name }) => name);
 });
 
 /**
@@ -53,7 +65,7 @@ export const isFollowing = (last: string | null, registry: AtomRegistry) =>
   (last === null || registry.get(selectedNameAtom) === last);
 
 /** What a photo is called on screen, unless the filter hides it. */
-export const shownName = Effect.fnUntraced(function* (
+const shownName = Effect.fnUntraced(function* (
   name: string,
   registry: AtomRegistry,
 ) {
@@ -65,4 +77,27 @@ export const shownName = Effect.fnUntraced(function* (
     [file, ...file.sidecars].some((one) => one.name === name),
   );
   return shown?.name ?? null;
+});
+
+/**
+ * Waits until photos are in, and shows the newest to who looks at the one that
+ * came before.
+ */
+export const arrive = Effect.fnUntraced(function* <E, R>(
+  adding: Effect.Effect<readonly string[], E, R>,
+  last: Ref.Ref<string | null>,
+  registry: AtomRegistry,
+) {
+  const follows = isFollowing(yield* Ref.get(last), registry);
+  const names = yield* adding;
+  const newest = names.at(-1);
+  if (newest === undefined) return;
+  const shown = yield* Effect.orElseSucceed(
+    shownName(newest, registry),
+    () => null,
+  );
+  if (shown !== null && follows) registry.set(selectedNameAtom, shown);
+  yield* Ref.set(last, shown ?? newest);
+  const place = registry.get(openPlaceAtom);
+  registry.update(arrivedAtom, (before) => [...before, { place, names }]);
 });

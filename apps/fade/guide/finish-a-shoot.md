@@ -76,6 +76,32 @@ The photos that were kept are chosen after it, so you can look through them. The
 arrow among the actions for the chosen photos takes the edits back on all of
 them.
 
+## While you still take photos
+
+The program of your camera, such as Imaging Edge Desktop or FUJIFILM X
+Acquire, can save each photo in a folder on your computer. Fade can take them in
+from there:
+
+1. Make a project of that folder. It needs at least one photo.
+2. Open **Finish a shoot**. Choose a **Preset**, and switch on **Crop
+   automatically** if you want that.
+3. Switch on **Watch for new photos**, and leave Fade open.
+
+![Three photos of a project, two of which came in by themselves with the preset.](./images/watch.webp)
+
+Each new photo comes into the project a moment after it is saved, with the
+preset and the crop. Look at the newest photo, and the next one takes its place.
+
+Once you are done, press **Finish photos** for the rest. The best photos and the
+colors of a scene can only be told when all of them are there.
+
+- It works in Chrome and Edge on a computer. Elsewhere the switch is greyed.
+- Photos that were in the folder before you switched it on stay as they are. So
+  does what you export there.
+- It is off again when you reload Fade. Each project has a switch of its own.
+- With a [camera on a cable](./connect-a-camera.md), it gives each photo the
+  preset and the crop as well.
+
 ## Give the best ones more time
 
 Open each of your favorites by itself: [crop

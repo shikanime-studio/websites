@@ -151,6 +151,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.projects.lacking":
       "The browser lets Fade save nothing. Leave the private window, or allow this site to store data.",
     "compat.saving.lacking": "Exports go to your downloads instead.",
+    "compat.watching.lacking":
+      "Only Chrome and Edge on a computer can. Here, add the photos once they are in the folder.",
     "compat.webp.lacking":
       "This browser can't make WebP files. Use JPEG or PNG.",
     "compat.noAnswer": "There was no answer. Reload the page to try again.",
@@ -697,6 +699,17 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "match.doneSome":
       "{count, plural, one {Matched # photo} other {Matched # photos}}. {failed, plural, one {# photo} other {# photos}} could not be matched",
     finish: "Finish a shoot",
+    watch: "Watch for new photos",
+    "watch.came":
+      "{count, plural, =0 {New photos in the folder come in by themselves.} one {# new photo came in} other {# new photos came in}}",
+    "watch.result": "New photos",
+    "watch.ended":
+      "The folder can't be watched. It may have been moved, or its disk is not connected.",
+    "watch.stopped": "New photos can't be taken in now. Fade keeps trying.",
+    "watch.cant": "New photos in a folder are not noticed here.",
+    "watch.none": "No folder",
+    "watch.noFolder": "These photos are not in a folder of this computer.",
+    "watch.toFolder": "Make a project of a folder, or connect a camera.",
     "finish.best": "Keep only the best",
     "finish.preset": "Preset",
     "finish.noPreset": "None",
@@ -1673,6 +1686,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.projects.lacking":
       "Le navigateur ne laisse Fade rien enregistrer. Quittez la fenêtre privée, ou autorisez ce site à stocker des données.",
     "compat.saving.lacking": "Les exports vont dans vos téléchargements.",
+    "compat.watching.lacking":
+      "Seuls Chrome et Edge le peuvent, sur un ordinateur. Ici, ajoutez les photos une fois qu'elles sont dans le dossier.",
     "compat.webp.lacking":
       "Ce navigateur ne peut pas créer de fichiers WebP. Utilisez JPEG ou PNG.",
     "compat.noAnswer": "Pas de réponse. Rechargez la page pour réessayer.",
@@ -2233,6 +2248,21 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "match.doneSome":
       "{count, plural, one {# photo harmonisée} other {# photos harmonisées}}. {failed, plural, one {# photo n'a pas pu l'être} other {# photos n'ont pas pu l'être}}",
     finish: "Terminer une séance",
+    watch: "Guetter les nouvelles photos",
+    "watch.came":
+      "{count, plural, =0 {Les nouvelles photos du dossier arrivent toutes seules.} one {# nouvelle photo est arrivée} other {# nouvelles photos sont arrivées}}",
+    "watch.result": "Nouvelles photos",
+    "watch.ended":
+      "Le dossier ne peut pas être surveillé. Il a peut-être été déplacé, ou son disque n'est pas branché.",
+    "watch.stopped":
+      "Les nouvelles photos ne peuvent pas arriver pour l'instant. Fade continue d'essayer.",
+    "watch.cant":
+      "Les nouvelles photos d'un dossier ne sont pas remarquées ici.",
+    "watch.none": "Pas de dossier",
+    "watch.noFolder":
+      "Ces photos ne sont pas dans un dossier de cet ordinateur.",
+    "watch.toFolder":
+      "Créez un projet à partir d'un dossier, ou connectez un appareil photo.",
     "finish.best": "Garder seulement les meilleures",
     "finish.preset": "Préréglage",
     "finish.noPreset": "Aucun",
@@ -3228,6 +3258,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.projects.lacking":
       "ブラウザーが保存を許可していません。プライベートウィンドウを閉じるか、このサイトのデータ保存を許可してください。",
     "compat.saving.lacking": "書き出したファイルはダウンロードに入ります。",
+    "compat.watching.lacking":
+      "パソコンの Chrome と Edge だけができます。ここでは、フォルダーに入った写真を後から追加してください。",
     "compat.webp.lacking":
       "このブラウザーは WebP ファイルを作れません。JPEG か PNG を使ってください。",
     "compat.noAnswer":
@@ -3758,6 +3790,18 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "match.doneSome":
       "写真{count}枚の色を合わせました。{failed}枚は合わせられませんでした",
     finish: "撮影をまとめて仕上げる",
+    watch: "新しい写真を自動で取り込む",
+    "watch.came":
+      "{count, plural, =0 {フォルダーに入った新しい写真は自動で追加されます。} other {新しい写真が#枚届きました}}",
+    "watch.result": "新しい写真",
+    "watch.ended":
+      "フォルダーを確認できません。移動されたか、ディスクが接続されていない可能性があります。",
+    "watch.stopped": "今は新しい写真を取り込めません。自動でやり直します。",
+    "watch.cant": "ここでは、フォルダーの新しい写真に気づけません。",
+    "watch.none": "フォルダーなし",
+    "watch.noFolder": "これらの写真は、このパソコンのフォルダーにありません。",
+    "watch.toFolder":
+      "フォルダーからプロジェクトを作るか、カメラを接続してください。",
     "finish.best": "ベストだけを残す",
     "finish.preset": "プリセット",
     "finish.noPreset": "なし",

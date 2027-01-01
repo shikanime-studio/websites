@@ -45,6 +45,9 @@ Each new photo opens by itself, so leave one open to see it large. When you go
 to another photo, or choose several, Fade stays there. Go back to the newest
 one, and the next photos open by themselves again.
 
+To give each photo a preset as it comes, switch on [Watch for new
+photos](./finish-a-shoot.md#while-you-still-take-photos).
+
 ## Where your photos are
 
 - **On the card of the camera.** Fade never deletes anything there.

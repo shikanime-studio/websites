@@ -12,8 +12,7 @@ import { useCompanionAtom } from "../ask/accounts";
 import { companionAtom } from "../ask/companion";
 import { PAGE_POLICY } from "../config";
 import { openedProjectAtom, projectRuntime } from "../projects/project-atoms";
-import { selectedNameAtom } from "../ui-atoms";
-import { addCopy, copyOf, isFollowing, shownName } from "./arrival";
+import { addCopy, arrive, copyOf } from "./arrival";
 import { Camera } from "./camera";
 
 /**
@@ -52,15 +51,7 @@ const take = Effect.fnUntraced(function* (
 ) {
   const copy = yield* untilDone(copyOf(arrival), tell);
   if (!registry.get(openedProjectAtom)) yield* tell(Camera.NoProject());
-  const follows = isFollowing(yield* Ref.get(last), registry);
-  const name = yield* untilDone(addCopy(copy, registry), tell);
-  if (name === null) return;
-  const shown = yield* Effect.orElseSucceed(
-    shownName(name, registry),
-    () => null,
-  );
-  if (shown !== null && follows) registry.set(selectedNameAtom, shown);
-  yield* Ref.set(last, shown ?? name);
+  yield* arrive(untilDone(addCopy(copy, registry), tell), last, registry);
 });
 
 const shoot = (secret: string) =>
