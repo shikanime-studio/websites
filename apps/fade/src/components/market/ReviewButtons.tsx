@@ -18,14 +18,17 @@ function useReview({ module, number }: WaitingVersion) {
   const sendBack = useAtomSet(Client.mutation("returnModule"), mode);
   const { change, isChanging } = useChange();
   const version = { module, number };
-  const reactivityKeys = Market;
   return {
     isChanging,
     accept: () =>
-      change(() => accept({ payload: version, reactivityKeys }), refusals),
+      change(
+        () => accept({ payload: version, reactivityKeys: Market }),
+        refusals,
+      ),
     sendBack: (note: string) =>
       change(
-        () => sendBack({ payload: { ...version, note }, reactivityKeys }),
+        () =>
+          sendBack({ payload: { ...version, note }, reactivityKeys: Market }),
         refusals,
       ),
   };

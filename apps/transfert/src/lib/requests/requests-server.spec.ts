@@ -336,9 +336,8 @@ describe("a request for files", () => {
 
   it("is made, listed and closed by who is signed in alone, and ended with its key", async () => {
     const { ask } = pageOf(null);
-    const asked = usual;
     const out = Result.fail(new NotSignedIn());
-    expect(await ask((server) => server.make(asked))).toEqual(out);
+    expect(await ask((server) => server.make(usual))).toEqual(out);
     expect(await ask((server) => server.mine())).toEqual(out);
     await fc.assert(
       fc.asyncProperty(

@@ -9,8 +9,8 @@ import { GroupAttribute } from "../../hooks/workspace/useToolDrag";
 import { useTools } from "../../hooks/workspace/useTools";
 import { useWords } from "../../i18n/messages";
 import { soughtGroup } from "../../lib/workspace/sought-atoms";
-import { isOwnGroup } from "../../lib/workspace/tool-groups";
 import { toolsInGroup } from "../../lib/workspace/tools";
+import { isEditGroup } from "../../lib/workspace/workspaces";
 import { Needing } from "../attention/Needing";
 import { toolColumns } from "../workspace/ToolList";
 import { ChangeGroup } from "./ChangeGroup";
@@ -53,7 +53,7 @@ export function GroupTools({
           </div>
         </Needing>
       )}
-      {!isOwnGroup(group.id) && <ChangeGroup group={group} />}
+      {!isEditGroup(group.id) && <ChangeGroup group={group} />}
     </div>
   );
 }

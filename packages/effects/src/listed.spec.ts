@@ -137,19 +137,18 @@ describe("listPlugins", () => {
         const presets = { [fileOf(id, "preset.json")]: anything };
         const abouts = { [path]: about };
         const no = {};
-        const actions = no;
         expect(
           listPlugins({
-            ...{ abouts: { [path]: anything }, actions, effects },
-            presets: no,
+            ...{ abouts: { [path]: anything }, effects },
+            ...{ actions: no, presets: no },
           }),
         ).toEqual([]);
         expect(
-          listPlugins({ abouts, actions, effects: no, presets: no }),
+          listPlugins({ abouts, actions: no, effects: no, presets: no }),
         ).toEqual([]);
-        expect(listPlugins({ abouts, actions, effects: no, presets })).toEqual(
-          [],
-        );
+        expect(
+          listPlugins({ abouts, actions: no, effects: no, presets }),
+        ).toEqual([]);
       }),
     );
   });

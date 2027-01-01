@@ -36,7 +36,6 @@ export interface ShownModule extends ModuleWords {
 }
 
 const PresetIcon = toolIcon("presets");
-const LiveIcon = Blocks;
 const ActionIcon = toolIcon("actions");
 
 /** What a module is called. */
@@ -146,7 +145,7 @@ function useHasUpdate() {
 function iconOf(module: Module): LucideIcon {
   if (module._tag === "part") return module.icon;
   const kind = module._tag === "new" ? module.listed._tag : module._tag;
-  if (kind === "live") return LiveIcon;
+  if (kind === "live") return Blocks;
   if (kind === "action") return ActionIcon;
   return kind === "preset" ? PresetIcon : toolIcon(module.id);
 }

@@ -191,14 +191,13 @@ describe("coverageAt", () => {
   });
 
   it("takes only the colors of a range, of what the mask covers", async () => {
-    const channel = fraction;
     await fc.assert(
       fc.property(
         shaped,
         point,
-        channel,
-        channel,
-        channel,
+        fraction,
+        fraction,
+        fraction,
         (mask, at, r, g, b) => {
           const range = { ...everyColor, hue: 0.6, hueWidth: 0.3 };
           const overlay = { modules: {}, mask, opacity: 0.5, range };

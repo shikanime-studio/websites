@@ -3,7 +3,11 @@ import type { Asker } from "@shikanime-studio/foundation/limits/api-limit";
 import type { Settings } from "@shikanime-studio/std";
 import type { Redacted } from "effect";
 import type { StorePolicy } from "./policy";
-import { App, BoxId, MaySchema } from "@shikanime-studio/boites-sdk/boxes";
+import {
+  AccountsId,
+  BoxId,
+  MaySchema,
+} from "@shikanime-studio/boites-sdk/boxes";
 import { Clock, Duration, Effect, Option, Schema } from "effect";
 import { seal, unseal } from "./sealed";
 
@@ -16,7 +20,7 @@ const PassText = Schema.StringFromBase64Url.pipe(
   Schema.decodeTo(
     Schema.fromJsonString(
       Schema.Struct({
-        app: App,
+        app: AccountsId,
         box: BoxId,
         may: MaySchema,
         /** In milliseconds. */
