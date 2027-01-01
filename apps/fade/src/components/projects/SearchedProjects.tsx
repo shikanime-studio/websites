@@ -16,7 +16,7 @@ export function SearchedProjects({ children }: SearchedProps) {
   const t = useWords();
   const navigate = useNavigate();
   const { open } = useOpenProjects();
-  const projects = getOrElse(useProjectEntries(), () => []);
+  const projects = getOrElse(useProjectEntries().entries, () => []);
   const group = t("fade.projects");
   return children([
     ...projects.map((project) => ({

@@ -114,11 +114,8 @@ catalogs:
     '@fontsource-variable/jetbrains-mono':
       specifier: ^5.2.0
       version: 5.3.1
-    '@fontsource/yuji-boku':
-      specifier: ^5.2.0
-      version: 5.3.2
-    '@fontsource/zen-antique':
-      specifier: ^5.2.0
+    '@fontsource/kaisei-tokumin':
+      specifier: ^5.3.0
       version: 5.3.2
     '@jsquash/avif':
       specifier: ^2.1.1
@@ -808,10 +805,7 @@ importers:
       '@astryxdesign/core':
         specifier: catalog:runtime
         version: 0.5.2(@stylexjs/stylex@0.19.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@fontsource/yuji-boku':
-        specifier: catalog:runtime
-        version: 5.3.2
-      '@fontsource/zen-antique':
+      '@fontsource/kaisei-tokumin':
         specifier: catalog:runtime
         version: 5.3.2
       '@shikanime-studio/design':
@@ -3689,11 +3683,8 @@ packages:
   '@fontsource-variable/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
 
-  '@fontsource/yuji-boku@5.3.2':
-    resolution: {integrity: sha512-ZYQ+oH60z3tpHsFus1NDrua4gdGWYYN5NPXKjd7mCalVEy8tPMJd5L/rwJp774gMl4Dkiatg2S3u8Xl6jOheVg==}
-
-  '@fontsource/zen-antique@5.3.2':
-    resolution: {integrity: sha512-IsqxeUR3QRFv0hux95MynLYikg9jFCRgGuOlB/KQHqUM9LRuMR1OISTxAeaAW1XBfet3p1FdmCYDD+AX0vTXew==}
+  '@fontsource/kaisei-tokumin@5.3.2':
+    resolution: {integrity: sha512-mnyqf8WuCIamEjbCjqqsyHfFn9440fgBLw1RleTnmEP2U+nIvgNSoiAJ0laANDPgWKvR88v66EOCgxpg4eglqQ==}
 
   '@formatjs/fast-memoize@3.1.7':
     resolution: {integrity: sha512-zXfhLpvA6T7+efdt9JLbBwZ00tT7NsBMDVnDu8rpHeNNv8KfRZAMo2gkG0k9lK/Nzc//3kJ9pImsfuJxk3KhUA==}
@@ -7681,9 +7672,7 @@ snapshots:
 
   '@fontsource-variable/jetbrains-mono@5.3.1': {}
 
-  '@fontsource/yuji-boku@5.3.2': {}
-
-  '@fontsource/zen-antique@5.3.2': {}
+  '@fontsource/kaisei-tokumin@5.3.2': {}
 
   '@formatjs/fast-memoize@3.1.7': {}
 

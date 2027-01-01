@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import type { Moment } from "../../lib/sortie/moment";
 import type { Plan, SharedSortie } from "../../lib/types";
-import { StudioContentLoading } from "@shikanime-studio/design";
+import { StudioContentLoading, StudioTogether } from "@shikanime-studio/design";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { useMoment } from "../../hooks/useMoment";
 import { SITE } from "../../lib/config";
@@ -91,16 +91,19 @@ export function SharedParts({
   // No one to it, once they are signed out.
   const isViewerKnown = user === null || (user !== undefined && isKnown);
   // Who someone is decides what is there, and in which order.
-  if (!isViewerKnown) return <StudioContentLoading />;
   const isSignedIn = user !== null;
   const isAnswered = !has.answer;
   return (
-    <PageParts
-      has={has}
-      order={pageOrder({ moment, isUnsent })}
-      parts={partsOf(props, {
-        ...{ isSignedIn, standing, moment, isAnswered, isUnsent },
-      })}
-    />
+    <StudioTogether isRead={isViewerKnown} waiting={<StudioContentLoading />}>
+      {isViewerKnown && (
+        <PageParts
+          has={has}
+          order={pageOrder({ moment, isUnsent })}
+          parts={partsOf(props, {
+            ...{ isSignedIn, standing, moment, isAnswered, isUnsent },
+          })}
+        />
+      )}
+    </StudioTogether>
   );
 }

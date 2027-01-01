@@ -1948,6 +1948,47 @@ body:has(.studio-one-tap[aria-hidden="false"]) .studio-install {
   }
 }
 
+/* What shows once all of it is there. Until then it has its size already, for
+   its pictures to load, and nothing of it is seen or reached. */
+.studio-together,
+.studio-together__content {
+  display: contents;
+}
+
+.studio-together[data-together="waiting"],
+.studio-together:has(> .studio-together__content > .studio-not-yet) {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.studio-together[data-together="waiting"] > .studio-together__content {
+  display: block;
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.studio-together__outline {
+  display: none;
+  height: 100%;
+  animation: studio-arrive var(--duration-medium-min) var(--ease-standard)
+    var(--studio-quiet) backwards;
+}
+
+.studio-together[data-together="waiting"] > .studio-together__outline,
+.studio-together:has(> .studio-together__content > .studio-not-yet)
+  > .studio-together__outline {
+  display: block;
+}
+
+/* It waited already. */
+.studio-together__outline > .studio-waiting,
+.studio-together__outline > .studio-loading {
+  animation: none;
+}
+
 /* A page in outline. It stands where the page will. */
 .studio-waiting {
   display: flex;
@@ -1956,6 +1997,23 @@ body:has(.studio-one-tap[aria-hidden="false"]) .studio-install {
   width: 100%;
   animation: studio-arrive var(--duration-medium-min) var(--ease-standard)
     backwards;
+}
+
+.studio-rows-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.studio-card-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.studio-card-loading__picture {
+  aspect-ratio: var(--studio-card-ratio);
 }
 
 /* A part of a page. What is quick shows nothing at all, rather than a flash. */

@@ -5,7 +5,7 @@ import {
   useAtomSubscribe,
   useAtomValue,
 } from "@effect/atom-react";
-import { PageId, StudioLoading } from "@shikanime-studio/design";
+import { PageId, StudioLoading, StudioWaits } from "@shikanime-studio/design";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { Suspense, use, useEffect } from "react";
@@ -190,7 +190,10 @@ function Editor() {
     // It is the whole page, so the page that failed takes its place.
     // eslint-disable-next-line studio/one-wait
     <Suspense fallback={<Opening />}>
-      <ProjectInAddress />
+      {/* Each photo of a large shoot shows as soon as it is there. */}
+      <StudioWaits patience={0}>
+        <ProjectInAddress />
+      </StudioWaits>
     </Suspense>
   );
 }

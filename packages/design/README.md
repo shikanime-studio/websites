@@ -396,8 +396,10 @@ is signed out, before it is known.
 | ------------------------------- | --------------------------------------- |
 | The next page                   | `StudioPageLoading`, through the router |
 | What stands under a known title | `StudioContentLoading`                  |
-| A list or panel of known shape  | Astryx's `Skeleton` in `StudioWaiting`  |
-| One panel or form               | `StudioBlockLoading`, with its height   |
+| Cards with a picture            | `StudioCardsLoading`, in their own grid |
+| A list                          | `StudioRowsLoading`, with their height  |
+| A form under its title          | `StudioFormLoading`                     |
+| One panel                       | `StudioBlockLoading`, with its height   |
 | A picture with an address       | `StudioPicture`, `StudioAvatar`         |
 | A picture that the app draws    | `StudioPictureLoading`                  |
 | A photo, a tool, an answer      | `StudioLoading`                         |
@@ -414,7 +416,16 @@ is signed out, before it is known.
 ```
 
 - `Part` and `Loaded` of `packages/foundation` show it, and say why when it can't
-  be read, with a way to try again. Lint refuses a `Suspense` with a `fallback`.
+  be read, with a way to try again. Lint refuses a `Suspense` with a `fallback`,
+  a `Skeleton` that an app draws by itself, and an outline that is not given to
+  one of them as `waiting`.
+- They are made of `StudioTogether`: a part shows **all at once**. It waits for
+  what it reads, for the pictures in it that are in sight, and for the smaller
+  parts in it. What takes longer than that comes after it, by itself.
+- What is there within 0.2 s shows no outline before it, and an outline that
+  showed stays for 0.3 s at least. Pictures and smaller parts are waited for
+  during 1 s. `StudioWaits` changes these times for a page: in Fade's editor,
+  each photo shows as soon as it is there.
 - The title stays outside of the `Part`, and what reads the data is a component
   inside of it. A page that suspends as a whole takes its title away,
   or keeps the page before it on the screen.

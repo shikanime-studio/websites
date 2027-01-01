@@ -1,5 +1,9 @@
 import { Button } from "@astryxdesign/core/Button";
-import { StudioBlockLoading, wayIn } from "@shikanime-studio/design";
+import {
+  StudioBlockLoading,
+  StudioTogether,
+  wayIn,
+} from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useWayIn } from "../../auth/use-session";
 
@@ -20,19 +24,22 @@ export function NewsMissing({
   const signIn = useWayIn(signInPage);
   return (
     <div className="studio-news__empty">
-      {state === "reading" ? (
-        <StudioBlockLoading height={48} />
-      ) : (
-        <>
-          <p>{words[reasons[state]]}</p>
-          <Button
-            {...wayIn(signIn)}
-            label={words.signIn}
-            size="sm"
-            variant="secondary"
-          />
-        </>
-      )}
+      <StudioTogether
+        isRead={state !== "reading"}
+        waiting={<StudioBlockLoading height={48} />}
+      >
+        {state !== "reading" && (
+          <>
+            <p>{words[reasons[state]]}</p>
+            <Button
+              {...wayIn(signIn)}
+              label={words.signIn}
+              size="sm"
+              variant="secondary"
+            />
+          </>
+        )}
+      </StudioTogether>
     </div>
   );
 }

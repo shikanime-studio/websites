@@ -1,7 +1,7 @@
 import type { StudioUser } from "@shikanime-studio/sdk/session";
 import type { ReactNode } from "react";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { StudioLoading } from "@shikanime-studio/design";
+import { StudioTogether } from "@shikanime-studio/design";
 import { useStudioUser } from "../../auth/use-session";
 import { SignInButton } from "./SignInButton";
 
@@ -13,7 +13,7 @@ export function SignedIn({
   why,
   icon,
   callbackURL,
-  waiting = <StudioLoading />,
+  waiting,
   children,
 }: {
   /** What signing in is for, as a sentence. */
@@ -26,9 +26,7 @@ export function SignedIn({
   children: (user: StudioUser) => ReactNode;
 }) {
   const user = useStudioUser();
-  if (user === undefined) return waiting;
-  if (user) return children(user);
-  return (
+  const wayIn = (
     <EmptyState
       actions={
         <SignInButton
@@ -40,5 +38,10 @@ export function SignedIn({
       isCompact
       title={why}
     />
+  );
+  return (
+    <StudioTogether isRead={user !== undefined} waiting={waiting}>
+      {user ? children(user) : user === null && wayIn}
+    </StudioTogether>
   );
 }

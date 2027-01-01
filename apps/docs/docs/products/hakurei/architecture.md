@@ -26,12 +26,15 @@ is as in the [studio site](../www/architecture.md): TanStack Start, Tailwind, th
 shared settings, languages, text font and icons, and the worker for reading
 without a connection.
 
-- **The gate.** The page opens under a torii of the shrine, and scrolling walks
-  through it. The land behind it is the game itself.
-- **Names are written with a brush.** In the story, a card without its name does
-  nothing. So the font of the brush is only for names: of cards, places and
-  chapters. Headings are in Zen Antique, and the rest is in the shared font.
-- **Lacquer, paper and night** are the three grounds. Gold is for what counts.
+- **A round window.** The page opens on a place of the game, seen through a round
+  window as in a garden wall. Four places take turns, and each gives the first
+  screen its colour. They are radio buttons that only the styles read, so that
+  they work without scripts.
+- **Daylight.** Pale grounds, white panels with a corner cut off, and the red of
+  the shrine. In the dark theme it's evening in the same places.
+- **One font for names and headings**, Kaisei Tokumin. The rest is in the shared
+  font. In the story, a card without its name does nothing, so the cards on the
+  page start without theirs.
 
 ## The duel
 
@@ -51,8 +54,8 @@ one that fits its screen.
 
 ## The fonts
 
-Yuji Boku and Zen Antique come from Fontsource, in about a hundred slices each,
-as they hold thousands of characters. A browser only gets the slices that a page
+Kaisei Tokumin comes from Fontsource, in about a hundred slices, as it holds
+thousands of characters. A browser only gets the slices that a page
 needs, and the worker keeps those when it first sees them.
 
 ## What it keeps

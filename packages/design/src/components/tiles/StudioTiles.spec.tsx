@@ -210,7 +210,9 @@ describe("the tiles", () => {
           ).toBeLessThanOrEqual(1);
         const own = Array.from(document.querySelectorAll(".studio-tiles__own"));
         const space = spaceOf(grid, id);
-        const isOpen = space !== undefined && !space.isFolded;
+        // What holds the preview stays open, even where it was folded before.
+        const isOpen =
+          space !== undefined && (holdsPreview(space) || !space.isFolded);
         expect(own).toHaveLength(isOpen ? OwnTabs.length : 0);
         for (const tab of own)
           expect(tab.closest("[role=tablist]")).not.toBeNull();

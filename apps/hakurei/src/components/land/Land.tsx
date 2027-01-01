@@ -13,7 +13,7 @@ import netherworld from "../../assets/scenes/netherworld.webp?w=960;1600&format=
 import shrine from "../../assets/scenes/shrine.webp?w=960;1600&format=avif;webp&as=picture";
 import village from "../../assets/scenes/village.webp?w=960;1600&format=avif;webp&as=picture";
 import { useTurns } from "../../hooks/useTurns";
-import { useWords } from "../../i18n/messages";
+import { messages, useWords } from "../../i18n/messages";
 import { places } from "../../lib/places";
 import { Scene } from "../pictures/Scene";
 
@@ -30,7 +30,7 @@ const scenes: Record<Place, Picture> = {
   village,
 };
 
-/** The regions, on a picture scroll that one unrolls to the side. */
+/** The regions, in a row of leaning panes that one moves to the side. */
 export function Land() {
   const words = useWords();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -50,13 +50,11 @@ export function Land() {
         // eslint-disable-next-line a11y/plain-tabindex
         tabIndex={0}
       >
-        <i className="roller" />
         <ol>
           {places.map((place) => (
             <Region key={place} place={place} />
           ))}
         </ol>
-        <i className="roller" />
       </div>
       <Turns {...turns} />
     </section>
@@ -67,16 +65,21 @@ function Region({ place }: { place: Place }) {
   const words = useWords();
   return (
     <li>
+      <Scene picture={scenes[place]} sizes="57rem" />
+      <span aria-hidden="true" className="sign" lang="ja">
+        {messages.ja[`land.${place}`]}
+      </span>
       <div className="slip">
-        <h3 className="written">{words[`land.${place}`]}</h3>
-        <p>{words[`land.${place}.about`]}</p>
+        <div>
+          <h3>{words[`land.${place}`]}</h3>
+          <p>{words[`land.${place}.about`]}</p>
+        </div>
       </div>
-      <Scene picture={scenes[place]} sizes="(max-width: 52rem) 125vw, 107vh" />
     </li>
   );
 }
 
-/** The keys that unroll it, for who does not scroll. */
+/** The keys that move it, for who does not scroll. */
 function Turns({ isFirst, isLast, turn }: ReturnType<typeof useTurns>) {
   const words = useWords();
   return (

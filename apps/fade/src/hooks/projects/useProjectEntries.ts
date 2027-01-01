@@ -10,18 +10,25 @@ import { onlineProjectsAtom } from "../../lib/sharing/sharing-atoms";
 
 const noneAtom = make(null);
 
+interface ProjectEntries {
+  readonly entries: AsyncResult.AsyncResult<readonly ProjectEntry[], Failure>;
+  /** Whether those of other devices may still come. */
+  readonly isAsking: boolean;
+}
+
 /**
- * All projects of a person. Those of this device do not wait for the others,
- * and are there without an account or a network.
+ * All projects of a person. Those of this device are there without the others,
+ * without an account and without a network.
  */
-export function useProjectEntries(): AsyncResult.AsyncResult<
-  readonly ProjectEntry[],
-  Failure
-> {
+export function useProjectEntries(): ProjectEntries {
   const user = useStudioUser();
   const online = useAtomValue(user ? onlineProjectsAtom : noneAtom);
   const known = online ? AsyncResult.getOrElse(online, () => []) : [];
-  return AsyncResult.map(useAtomValue(projectsAtom), (here) =>
-    entriesOf(here, known),
-  );
+  return {
+    entries: AsyncResult.map(useAtomValue(projectsAtom), (here) =>
+      entriesOf(here, known),
+    ),
+    isAsking:
+      user === undefined || (online !== null && AsyncResult.isInitial(online)),
+  };
 }

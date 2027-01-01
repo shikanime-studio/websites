@@ -3,7 +3,7 @@ import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type { Atom } from "effect/reactivity/Atom";
 import type { ReactNode } from "react";
 import { RegistryContext } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
+import { StudioNotYet, StudioTogether } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { CatchBoundary } from "@tanstack/react-router";
 import { Cause, Effect } from "effect";
@@ -38,21 +38,18 @@ const FailingContext = createContext<Failing>({
 const neverReset = () => "part";
 
 /**
- * A part of a page that waits for what is read in it, and fails by itself: the
- * rest of the page stays. The title stays outside of it.
+ * A part of a page that waits until all that is read in it can show, and fails
+ * by itself: the rest of the page stays. The title stays outside of it.
  */
-export function Part({
-  waiting = <StudioLoading />,
-  reads = [],
-  failed,
-  children,
-}: PartProps) {
+export function Part({ waiting, reads = [], failed, children }: PartProps) {
   return (
     <FailingContext value={{ failed, reads }}>
       <CatchBoundary errorComponent={Failed} getResetKey={neverReset}>
-        {/* The one that all others are made of. */}
-        {/* eslint-disable-next-line studio/one-wait */}
-        <Suspense fallback={waiting}>{children}</Suspense>
+        <StudioTogether waiting={waiting}>
+          {/* The one that all others are made of. */}
+          {/* eslint-disable-next-line studio/one-wait */}
+          <Suspense fallback={<StudioNotYet />}>{children}</Suspense>
+        </StudioTogether>
       </CatchBoundary>
     </FailingContext>
   );

@@ -12,23 +12,33 @@ const isRefused = (code: string) =>
   }).length > 0;
 
 const outline = fc.constantFrom(
-  "<Skeleton height={320} />",
-  '<Skeleton height={14} width="40%" />',
+  "<StudioBlockLoading height={320} />",
+  "<StudioContentLoading />",
+  "<StudioFormLoading />",
+  '<StudioCardsLoading ratio="1" />',
+  "<StudioRowsLoading height={48} />",
 );
-const outlines = fc
-  .array(outline, { minLength: 1, maxLength: 4 })
-  .map((all) => all.join(""));
+const part = fc.constantFrom("Loaded", "Part", "StudioTogether");
 const around = fc.constantFrom("div", "ul", "PageShell");
 
 describe("the lint rule for what loads", () => {
-  it("takes outlines only where something says that they load", async () => {
+  it("takes an outline only where it stands for what loads", async () => {
     await fc.assert(
-      fc.property(around, outlines, (element, inside) => {
-        const drawn = `<${element}>${inside}</${element}>`;
+      fc.property(around, outline, part, (element, outline, part) => {
+        const drawn = `<${element}>${outline}</${element}>`;
         expect(isRefused(drawn)).toBe(true);
-        expect(isRefused(`<StudioWaiting>${drawn}</StudioWaiting>`)).toBe(
-          false,
-        );
+        expect(isRefused(`<${part}>${drawn}</${part}>`)).toBe(true);
+        expect(isRefused(`<${part} waiting={${drawn}} />`)).toBe(false);
+      }),
+    );
+  });
+
+  it("refuses an outline that an app draws by itself", async () => {
+    await fc.assert(
+      fc.property(around, (element) => {
+        const drawn = `<${element}><Skeleton height={14} /></${element}>`;
+        expect(isRefused(drawn)).toBe(true);
+        expect(isRefused(`<Part waiting={${drawn}} />`)).toBe(true);
       }),
     );
   });
