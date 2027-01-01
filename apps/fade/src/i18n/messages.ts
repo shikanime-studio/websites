@@ -344,7 +344,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "The drive did not answer. You may be signed out of {drive}.",
     "drive.chooseThis": "Choose this folder",
     "drive.moreNotices": "And {count} more like this",
-    "drive.connected": "Connected",
     "drive.disconnect": "Disconnect drive",
     "drive.why":
       "Synced photos and edits go to Boites, where you can choose your own Google Drive.",
@@ -439,7 +438,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sync.changed": "It changed in the meantime. Fade tries again.",
     "sync.sending":
       "{count, plural, one {Sending # photo} other {Sending # photos}}, {done} done",
-    "sync.done": "Everything is synced",
+    "sync.progress": "Sync progress",
     "sync.busy": "Syncing…",
     "sync.waiting":
       "{count, plural, one {# export waits} other {# exports wait}} in this browser for the drive.",
@@ -681,7 +680,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "match.matching": "Matching photo {at} of {of}",
     watch: "Watch for new photos",
     "watch.came":
-      "{count, plural, =0 {New photos in the folder come in by themselves.} one {# new photo came in} other {# new photos came in}}",
+      "{count, plural, one {# new photo came in} other {# new photos came in}}",
     "watch.result": "New photos",
     "watch.ended":
       "The folder can't be watched. It may have been moved, or its disk is not connected.",
@@ -1363,7 +1362,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "assistant.connectOne": "Connect Claude or another app",
     "ask.signInShort": "Sign in",
     "ask.signIn": "Sign in with {provider}",
-    "ask.signedIn": "You are signed in with {provider}.",
     "ask.signOut": "Sign out",
     "ask.account": "Your access at {provider}",
     "ask.signingIn": "Signing in",
@@ -1823,7 +1821,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Le drive n'a pas répondu. Vous êtes peut-être déconnecté(e) de {drive}.",
     "drive.chooseThis": "Choisir ce dossier",
     "drive.moreNotices": "Et {count} autres du même genre",
-    "drive.connected": "Connecté",
     "drive.disconnect": "Déconnecter le drive",
     "drive.why":
       "Les photos et retouches synchronisées vont dans Boites, où vous pouvez choisir votre propre Google Drive.",
@@ -1924,7 +1921,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sync.changed": "Il y a eu un changement entre-temps. Fade réessaie.",
     "sync.sending":
       "{count, plural, one {Envoi de # photo} other {Envoi de # photos}}, {done} terminé(s)",
-    "sync.done": "Tout est synchronisé",
+    "sync.progress": "Avancement de la synchronisation",
     "sync.busy": "Synchronisation…",
     "sync.waiting":
       "{count, plural, one {# export attend} other {# exports attendent}} le drive dans ce navigateur.",
@@ -2171,7 +2168,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "match.matching": "Harmonisation de la photo {at} sur {of}",
     watch: "Guetter les nouvelles photos",
     "watch.came":
-      "{count, plural, =0 {Les nouvelles photos du dossier arrivent toutes seules.} one {# nouvelle photo est arrivée} other {# nouvelles photos sont arrivées}}",
+      "{count, plural, one {# nouvelle photo est arrivée} other {# nouvelles photos sont arrivées}}",
     "watch.result": "Nouvelles photos",
     "watch.ended":
       "Le dossier ne peut pas être surveillé. Il a peut-être été déplacé, ou son disque n'est pas branché.",
@@ -2873,7 +2870,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "assistant.connectOne": "Connecter Claude ou une autre app",
     "ask.signInShort": "Se connecter",
     "ask.signIn": "Se connecter avec {provider}",
-    "ask.signedIn": "Vous êtes connecté avec {provider}.",
     "ask.signOut": "Se déconnecter",
     "ask.account": "Vos accès chez {provider}",
     "ask.signingIn": "Connexion",
@@ -3328,7 +3324,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "ドライブが応答しませんでした。{drive} からログアウトしている可能性があります。",
     "drive.chooseThis": "このフォルダーを選択",
     "drive.moreNotices": "ほか{count}件",
-    "drive.connected": "接続しています",
     "drive.disconnect": "ドライブの接続を解除",
     "drive.why":
       "同期した写真と編集は Boites に保存されます。保存先にはご自身の Google ドライブも選べます。",
@@ -3428,7 +3423,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "このブラウザーで編集を読み書きできませんでした。",
     "sync.changed": "途中で変更されました。Fade がもう一度試します。",
     "sync.sending": "写真{count}枚を送信中、{done}枚完了",
-    "sync.done": "すべて同期済み",
+    "sync.progress": "同期の進み具合",
     "sync.busy": "同期中…",
     "sync.waiting":
       "書き出した{count}件が、このブラウザーで送信を待っています。",
@@ -3656,8 +3651,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "match.stop": "停止",
     "match.matching": "{of}枚中{at}枚目を調整中",
     watch: "新しい写真を自動で取り込む",
-    "watch.came":
-      "{count, plural, =0 {フォルダーに入った新しい写真は自動で追加されます。} other {新しい写真が#枚届きました}}",
+    "watch.came": "{count, plural, other {新しい写真が#枚届きました}}",
     "watch.result": "新しい写真",
     "watch.ended":
       "フォルダーを確認できません。移動されたか、ディスクが接続されていない可能性があります。",
@@ -4342,7 +4336,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "assistant.connectOne": "Claude などのアプリをつなぐ",
     "ask.signInShort": "ログイン",
     "ask.signIn": "{provider}でログイン",
-    "ask.signedIn": "{provider}でログインしています。",
     "ask.signOut": "ログアウト",
     "ask.account": "{provider}のアクセス管理",
     "ask.signingIn": "ログイン中",

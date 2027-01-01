@@ -43,6 +43,7 @@ import { leaning } from "../testings/leaning";
 import { openModule } from "../testings/live";
 import { playSignIn } from "../testings/provider";
 import { FakeStudio } from "../testings/studio";
+import { expectSynced } from "../testings/sync";
 import { takenAt } from "../testings/taken-at";
 import { drawn, Guide, saveBeside } from "./picture";
 
@@ -171,10 +172,11 @@ test("new photos that come in by themselves", async ({ page }) => {
   await openFolder(page, [fixture("_DSC0385.JPG")]);
   await enter(page, "Color");
   await press(page, "Temperature", "ArrowRight", 20);
-  await enterLibrary(page, "Project");
-  await page.getByRole("switch", { name: "Watch for new photos" }).click();
+  await enterLibrary(page, "Info");
+  const watching = page.getByRole("switch", { name: "Watch for new photos" });
+  await watching.click();
   const came = page.getByRole("status", { name: "New photos" });
-  await expect(came).toContainText("by themselves");
+  await expect(watching).toBeChecked();
   for (const [index, name] of ["_DSC0455.JPG", "_DSC0466.JPG"].entries()) {
     await saveIn(page, "shoot", fixture(name));
     await expect(came).toContainText(`${index + 1} new`);
@@ -182,6 +184,7 @@ test("new photos that come in by themselves", async ({ page }) => {
   // The small pictures are drawn again with the edits.
   await page.waitForTimeout(8000);
   await rest(page);
+  await came.scrollIntoViewIfNeeded();
   await shoot(Guide, page, "watch");
 });
 
@@ -678,13 +681,14 @@ test("Share, with two others in the project", async ({ context, page }) => {
   await enter(page, "Library");
   await button(page, "Share").click();
   await page.getByRole("switch", { name: "Sync with Boites" }).click();
-  await expect(page.getByText("Everything is synced")).toBeVisible();
+  await expectSynced(page);
   studio.join(person("Ren"), "editor");
   studio.join(person("Mina"), "viewer");
   await page.reload();
   await expect(page.getByText("Mina", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Everything is synced")).toBeVisible();
+  await expectSynced(page);
   await page.getByLabel("Email address").fill("sora@example.com");
+  await page.waitForTimeout(8000);
   await page.mouse.move(0, 0);
   await shoot(Guide, page, "share");
 });

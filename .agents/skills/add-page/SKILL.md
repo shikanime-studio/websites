@@ -110,9 +110,11 @@ pages behind a sign-in.
 A page has its titles, its labels and what belongs to the person. A line that
 explains it is left out, unless it is one of a few kinds.
 
-- **Left out** — What the title, the label or a picture says already, what
+- **Left out** — What the title, the label or a picture says already, the state
+  that a switch or a chosen button shows ("Synced" under one that is on), what
   someone finds out by pressing, how to use a gesture, and how good it is
-- **Kept** — What went wrong and what helps, what is lost or sent, who sees it,
+- **Kept** — What went wrong and what helps, what a switch can't show (that
+  something is on its way, or stopped), what is lost or sent, who sees it,
   what it costs or downloads, why something is grey, and what a field takes
 - **Unclear without it** — Change the name, the icon or the order first. What a
   tool is for goes behind its "?" (`StudioExplain`) or in the guide

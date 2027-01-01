@@ -42,6 +42,7 @@ import { playSignIn, signedIn } from "../testings/provider";
 import { slowDown } from "../testings/slow-drawing";
 import { FakeSorties } from "../testings/sorties";
 import { FakeStudio } from "../testings/studio";
+import { expectSynced } from "../testings/sync";
 import { FakeTransfert, linkButton, linkWindow } from "../testings/transfert";
 
 /** The pictures of the news: those of every app, and Fade's own. */
@@ -425,7 +426,7 @@ test("modules that someone added, and one of them synced", async ({
   await expect(page.getByRole("switch")).toHaveCount(3, { timeout: 90_000 });
   await page.getByRole("link", { name: "Duotone", exact: true }).click();
   await page.getByRole("switch", { name: "Sync with Boites" }).click();
-  await expect(page.getByText("Synced", { exact: true })).toBeVisible();
+  await expectSynced(page);
   await page.goBack();
   await expect(page.getByText("Synced", { exact: true })).toBeVisible();
   await page.waitForTimeout(3000);
