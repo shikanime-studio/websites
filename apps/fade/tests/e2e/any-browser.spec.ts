@@ -189,11 +189,12 @@ test("what won't work is said by one sign, with what to do", async ({
   await expect(warningSign(page)).toHaveAccessibleName("Needs attention: 1");
 
   // For who helps, the report says it for every feature.
+  // Only some browsers can watch a folder.
   await page.goto("/settings?section=troubleshooting");
   await expect(async () => {
     await page.getByRole("button", { name: "Copy report" }).click();
     await expect(page.getByRole("textbox", { name: "The report" })).toHaveValue(
-      /edits: no .*\nfolders: no .*\ncopies: yes\nprojects: yes\n/,
+      /edits: no .*\nfolders: no .*\nwatching: .*\ncopies: yes\nprojects: yes\n/,
       { timeout: 1000 },
     );
   }).toPass();
