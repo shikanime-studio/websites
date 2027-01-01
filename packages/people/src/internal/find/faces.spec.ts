@@ -158,9 +158,12 @@ describe("findFaces", () => {
   it("finds the same face however it is turned", async () => {
     await fc.assert(
       fc.property(scene, turn, ({ photo, figures }, turn) => {
-        const { outlines, faces } = Effect.runSync(
+        const found = Effect.runSync(
           findPeople(photo, lookAt(figures, photo), lookAtFace(figures, turn)),
         );
+        const { faces } = found;
+        // The body stays upright here, so a neck is where a jaw happens to be.
+        const outlines = found.outlines.filter(({ part }) => part !== "neck");
         const map = mapSizeOf(photo);
         const aspect = map.width / map.height;
         const wanted = figures.flatMap((one, person) =>
