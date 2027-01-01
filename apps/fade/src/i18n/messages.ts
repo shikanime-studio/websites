@@ -730,6 +730,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "autocrop.failed": "The photos could not be cropped.",
     "autocrop.done":
       "{count, plural, one {Cropped # photo} other {Cropped # photos}}",
+    "autocrop.unclear":
+      "{count, plural, one {No long straight lines to go by} other {# photos have no long straight lines to go by}}",
+    "lens.walls": "Straighten walls",
+    "lens.walls.done":
+      "{count, plural, one {Straightened # photo} other {Straightened # photos}}",
+    "lens.walls.how": "Make walls that lean in upright, by their lines",
     "autocrop.doneSome":
       "{count, plural, one {Cropped # photo} other {Cropped # photos}}. {failed, plural, one {# photo} other {# photos}} could not be cropped",
     copy: "Copy edits",
@@ -2289,6 +2295,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "autocrop.failed": "Les photos n'ont pas pu être recadrées.",
     "autocrop.done":
       "{count, plural, one {# photo recadrée} other {# photos recadrées}}",
+    "autocrop.unclear":
+      "{count, plural, one {Aucune longue ligne droite pour s'y fier} other {# photos n'ont pas de longue ligne droite}}",
+    "lens.walls": "Redresser les murs",
+    "lens.walls.done":
+      "{count, plural, one {# photo redressée} other {# photos redressées}}",
+    "lens.walls.how":
+      "Rendre verticaux les murs qui penchent, d'après leurs lignes",
     "autocrop.doneSome":
       "{count, plural, one {# photo recadrée} other {# photos recadrées}}. {failed, plural, one {# photo n'a pas pu être recadrée} other {# photos n'ont pas pu être recadrées}}",
     copy: "Copier les retouches",
@@ -3836,6 +3849,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "autocrop.result": "トリミングの結果",
     "autocrop.failed": "トリミングできませんでした。",
     "autocrop.done": "写真{count}枚をトリミングしました",
+    "autocrop.unclear":
+      "{count, plural, one {手がかりになる長い直線がありません} other {写真#枚に手がかりになる長い直線がありません}}",
+    "lens.walls": "壁をまっすぐに",
+    "lens.walls.done": "写真{count}枚をまっすぐにしました",
+    "lens.walls.how": "壁の線をもとに、内側へ傾いた壁をまっすぐにします",
     "autocrop.doneSome":
       "写真{count}枚をトリミングしました。{failed}枚はできませんでした",
     copy: "編集をコピー",

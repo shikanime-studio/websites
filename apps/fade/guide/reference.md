@@ -15,7 +15,7 @@ for and how to go about it. On a phone, it is at the end of the row of tools.
 | Tool | Group | What it does |
 | --- | --- | --- |
 | Crop | Crop | sides, shape, straightening, quarter turns, mirroring, and [framing people](./edit-several-photos.md#crop-many-photos-at-once) |
-| Lens | Crop | distortion, dark corners and color fringes, from the RAW file's own data |
+| Lens | Crop | distortion, [walls that lean](./fix-a-photo.md#walls-lean-in), dark corners and color fringes, from the RAW file's own data |
 | Light | Color | exposure, contrast, highlights, shadows, whites, blacks |
 | Color | Color | temperature, tint, vibrance, saturation, hue. **Color tone** in it tints shadows, midtones and highlights, without a change in brightness |
 | Curve | Color | tone curve through points that you add, for all channels, brightness or one, with a strength for each and soft limits for white and black |

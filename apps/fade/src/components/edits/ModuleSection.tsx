@@ -1,6 +1,6 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
 import { useAtomValue } from "@effect/atom-react";
-import { madeControlOf, skin } from "@shikanime-studio/images";
+import { lens, madeControlOf, skin } from "@shikanime-studio/images";
 import { use } from "react";
 import { useUnfolded } from "../../hooks/edits/useUnfolded";
 import { useModuleWords } from "../../i18n/module-words";
@@ -10,6 +10,7 @@ import { effectByIdAtom } from "../../lib/effects/picture-effects";
 import { toolIcon } from "../../lib/icons";
 import { plugins } from "../../lib/plugins/plugins";
 import { Section } from "../controls/CollapsibleSection";
+import { WallStraightener } from "../crop/WallStraightener";
 import { EffectPicture } from "../effects/EffectPicture";
 import { FillControls } from "../fill/FillControls";
 import { BodyToneMatcher } from "../retouch/BodyToneMatcher";
@@ -39,6 +40,7 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
       {own && <EffectPicture effect={own} />}
       <ModuleControls plugin={plugin} {...layer} />
       {plugin === skin && <BodyToneMatcher />}
+      {plugin === lens && <WallStraightener />}
     </div>
   );
   if (isAlone) return controls;

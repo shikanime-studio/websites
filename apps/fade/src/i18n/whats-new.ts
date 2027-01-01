@@ -60,6 +60,23 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Upright walls",
+        text: "Walls that lean in because you took the photo from below become upright with one press: Straighten walls, under Lens in Crop. Two sliders do it by hand, also for a wall that you took from the side.",
+      },
+      fr: {
+        title: "Des murs droits",
+        text: "Les murs qui penchent parce que la photo est prise d'en bas se redressent d'un geste : Redresser les murs, sous Objectif dans Recadrage. Deux curseurs le font à la main, aussi pour un mur pris de côté.",
+      },
+      ja: {
+        title: "まっすぐな壁",
+        text: "見上げて撮って傾いた壁が、ひと押しでまっすぐになります。「切り抜き」の「レンズ」にある「壁をまっすぐに」です。2 本のスライダーで手動でも直せ、横から撮った壁にも使えます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Hands and nails",
         text: "Press Add step, then Retouch people. Smooth hands evens out the skin of bare hands, and Brighten nails cleans up the nails. Fade finds them by itself, on your device.",
       },

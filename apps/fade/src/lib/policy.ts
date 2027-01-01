@@ -243,6 +243,8 @@ const autocropPolicy = Config.all({
   shortestLine: Settings.share("VITE_CROP_SHORTEST_LINE", 0.06),
   /** How much has to speak for it: one line across the photo is 1. */
   leastLines: Settings.share("VITE_CROP_LEAST_LINES", 0.2),
+  /** How much more has to speak for walls that lean in than for none. */
+  leastGain: Settings.share("VITE_CROP_LEAST_GAIN", 0.15),
   /** Who is smaller than so much of the largest person only walks by. */
   leastPerson: Settings.share("VITE_CROP_LEAST_PERSON", 0.25),
   /** Around people, as a part of the longer side of what they take. */

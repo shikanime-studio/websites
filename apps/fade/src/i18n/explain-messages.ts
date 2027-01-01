@@ -63,7 +63,7 @@ export const explainMessages = {
     "explain.pixelSort":
       "A glitch effect: it lines up neighboring pixels by brightness, so that parts of the photo seem to melt.\nRaise Length to see it. From and To brightness say which parts it takes.",
     "explain.lens":
-      "Undoes what the lens did: bent lines, dark corners, and red or blue fringes along edges.\nThe camera's correction does most of it for RAW photos. The rest is by eye.",
+      "Undoes what the lens did: bent lines, dark corners, and red or blue fringes along edges.\nThe camera's correction does most of it for RAW photos. The rest is by eye.\nStraighten walls makes walls upright that lean in, as they do from below.",
     "explain.skin":
       "Evens out skin and keeps its pores.\nPress Add step, Retouch people, then Add skin retouch, so that it changes only skin.",
     "explain.whiten":
@@ -147,7 +147,7 @@ export const explainMessages = {
     "explain.pixelSort":
       "Un effet de glitch : il range des pixels voisins par luminosité, et des parties de la photo semblent fondre.\nMontez la longueur pour le voir. Les deux réglages de luminosité disent quelles parties il prend.",
     "explain.lens":
-      "Annule ce que l'objectif a fait : lignes courbées, coins sombres, franges rouges ou bleues le long des contours.\nLa correction de l'appareil fait l'essentiel pour les photos RAW. Le reste se règle à l'œil.",
+      "Annule ce que l'objectif a fait : lignes courbées, coins sombres, franges rouges ou bleues le long des contours.\nLa correction de l'appareil fait l'essentiel pour les photos RAW. Le reste se règle à l'œil.\nRedresser les murs rend verticaux les murs qui penchent, comme vus d'en bas.",
     "explain.skin":
       "Unifie la peau et garde ses pores.\nAppuyez sur Ajouter une étape, Retoucher les personnes, puis sur Ajouter une retouche de la peau, pour ne changer que la peau.",
     "explain.whiten":
@@ -231,7 +231,7 @@ export const explainMessages = {
     "explain.pixelSort":
       "グリッチ効果です。隣り合うピクセルを明るさの順に並べ、写真の一部が溶けたように見せます。\n長さを上げると現れます。2 つの明るさの設定で、どの部分に効くかを決めます。",
     "explain.lens":
-      "曲がった線、暗い四隅、輪郭の赤や青のにじみなど、レンズの影響を取り除きます。\nRAW 写真では、カメラの補正でほとんど直ります。残りは目で見て調整してください。",
+      "曲がった線、暗い四隅、輪郭の赤や青のにじみなど、レンズの影響を取り除きます。\nRAW 写真では、カメラの補正でほとんど直ります。残りは目で見て調整してください。\n「壁をまっすぐに」は、見上げて撮ったときなどに傾いた壁をまっすぐにします。",
     "explain.skin":
       "毛穴を残したまま、肌を整えます。\n「ステップを追加」の「人物をレタッチ」から「肌補正を追加」を選ぶと、肌だけが変わります。",
     "explain.whiten":

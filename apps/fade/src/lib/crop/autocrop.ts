@@ -1,4 +1,9 @@
-import type { CropParams, FoundPeople, Size } from "@shikanime-studio/images";
+import type {
+  CropParams,
+  FoundPeople,
+  LensCorrection,
+  Size,
+} from "@shikanime-studio/images";
 import type { Blemish } from "@shikanime-studio/people";
 import type { AutocropPolicy } from "../policy";
 import type { Aspect } from "./crop";
@@ -34,6 +39,8 @@ export interface Found {
   readonly people: FoundPeople | null;
   /** How far it leans clockwise, in degrees, if that could be told. */
   readonly tilt: number | null;
+  /** What is undone of what its lens did. */
+  readonly lens?: LensCorrection | undefined;
 }
 
 const Whole = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -69,7 +76,7 @@ export function reshaped(
 /** The crop of a photo that suits what is in it. Its quarter turns stay. */
 export function autocropOf(
   before: CropParams,
-  { photo, people, tilt }: Found,
+  { photo, people, tilt, lens }: Found,
   { shape, close, straightens }: Autocrop,
   limits: AutocropPolicy,
 ): CropParams {
@@ -77,7 +84,7 @@ export function autocropOf(
   const ratio = ratioOf(shape, frameCrop(photo, { ...crop, ...Whole }).size);
   return {
     ...crop,
-    ...framePeople({ people, photo, crop, close, ratio }, limits),
+    ...framePeople({ people, photo, lens, crop, close, ratio }, limits),
   };
 }
 
@@ -98,7 +105,7 @@ const framings = (shapes: readonly Aspect[], first: Closeness) =>
  */
 export const framingIn = (
   crop: CropParams,
-  { photo, people }: Found,
+  { photo, people, lens }: Found,
   { shapes, first }: { shapes: readonly Aspect[]; first: Closeness },
   limits: AutocropPolicy,
 ): PeopleFraming | null =>
@@ -108,7 +115,7 @@ export const framingIn = (
         crop,
         autocropOf(
           crop,
-          { photo, people, tilt: null },
+          { photo, people, lens, tilt: null },
           { ...wanted, straightens: false },
           limits,
         ),
@@ -116,16 +123,25 @@ export const framingIn = (
     )) ??
   null;
 
-/** The crop once the photo is level. Who was framed by it stays so. */
+/**
+ * The crop once the photo is level, and its walls are upright if `lens` is what
+ * does that. Who was framed by it stays so.
+ */
 export function levelCropOf(
   before: CropParams,
   found: Found,
   limits: AutocropPolicy,
+  lens = found.lens,
 ): CropParams {
   // A square crop of an almost square photo could also have the photo's shape.
   const wanted = { shapes: Aspects, first: "body" } as const;
   const framing = framingIn(before, found, wanted, limits);
   return framing
-    ? autocropOf(before, found, { ...framing, straightens: true }, limits)
+    ? autocropOf(
+        before,
+        { ...found, lens },
+        { ...framing, straightens: true },
+        limits,
+      )
     : leveled(before, found.tilt);
 }

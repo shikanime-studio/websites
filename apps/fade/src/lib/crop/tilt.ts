@@ -25,10 +25,10 @@ const Near = 3;
 /** A change of brightness of 1 in so much is an edge, from 0 to 1. */
 const LeastEdge = 0.08;
 
-const Degree = Math.PI / 180;
+export const Degree = Math.PI / 180;
 
 /** A place on an edge, from the middle of the picture. */
-interface Edge {
+export interface Edge {
   readonly x: number;
   readonly y: number;
   /** How far it leans from level, or from upright, in degrees. */
@@ -48,7 +48,7 @@ function brightnessOf({ data, width, height }: Blemish.Picture): Float32Array {
 }
 
 /** Where brightness changes, and along which line. */
-function edgesOf(picture: Blemish.Picture): Edge[] {
+export function edgesOf(picture: Blemish.Picture): Edge[] {
   const { width, height } = picture;
   const light = brightnessOf(picture);
   const isClear = (at: number) => picture.data[at * 4 + 3] === 0;
@@ -89,8 +89,7 @@ function linesAt(
 ): number {
   const [cos, sin] = [Math.cos(angle * Degree), Math.sin(angle * Degree)];
   const rows = [new Uint32Array(2 * long + 1), new Uint32Array(2 * long + 1)];
-  for (const { x, y, lean, isLevel } of edges) {
-    if (Math.abs(lean - angle) > Waver) continue;
+  for (const { x, y, isLevel } of edges) {
     const across = isLevel ? y * cos - x * sin : x * cos + y * sin;
     rows[Number(isLevel)]![Math.round(across) + long]!++;
   }
@@ -98,6 +97,17 @@ function linesAt(
     .flatMap((row) => [...row])
     .filter((count) => count >= shortest * long)
     .reduce((sum, count) => sum + (count / long) ** 2, 0);
+}
+
+/** The first of some edges, sorted by their lean, that leans at least so much. */
+function firstFrom(sorted: readonly Edge[], lean: number): number {
+  let [low, high] = [0, sorted.length];
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (sorted[middle]!.lean < lean) low = middle + 1;
+    else high = middle;
+  }
+  return low;
 }
 
 /**
@@ -114,17 +124,24 @@ export function tiltOf(
       all.filter((edge) => edge.isLevel === isLevel),
       picture,
       limits,
-    );
+    )?.angle ?? null;
   // A wall that goes into the distance has level lines that lean. Its upright
   // ones don't.
   return from(false) ?? from(true);
 }
 
-function leanOf(
+/** An angle that lines share, and how much speaks for it. */
+export interface Shared {
+  readonly angle: number;
+  readonly lines: number;
+}
+
+/** The angle that the most and longest lines share, if enough of them do. */
+export function leanOf(
   edges: readonly Edge[],
   picture: Blemish.Picture,
   { mostTilt, shortestLine, leastLines }: TiltLimits,
-): number | null {
+): Shared | null {
   const long = Math.ceil(Math.hypot(picture.width, picture.height));
   const side = Math.max(picture.width, picture.height);
   const shortest = (shortestLine * side) / long;
@@ -134,7 +151,12 @@ function leanOf(
     { length: 2 * (tries + Near) + 1 },
     (_, i) => (i - tries - Near) * Step,
   );
-  const lines = angles.map((angle) => linesAt(edges, angle, long, shortest));
+  const sorted = [...edges].sort((a, b) => a.lean - b.lean);
+  const lines = angles.map((angle) => {
+    const from = firstFrom(sorted, angle - Waver);
+    const along = sorted.slice(from, firstFrom(sorted, angle + Waver));
+    return linesAt(along, angle, long, shortest);
+  });
   const near = lines.map((_, i) =>
     lines.slice(Math.max(0, i - Near), i + Near + 1).reduce((sum, one, j) => {
       const far = Math.abs(j + Math.max(0, i - Near) - i);
@@ -144,5 +166,5 @@ function leanOf(
   const most = Math.max(...near);
   if (most < leastLines) return null;
   const angle = angles[near.indexOf(most)]!;
-  return Math.abs(angle) > mostTilt ? null : angle;
+  return Math.abs(angle) > mostTilt ? null : { angle, lines: most };
 }
