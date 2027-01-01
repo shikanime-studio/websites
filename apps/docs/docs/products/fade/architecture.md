@@ -1011,6 +1011,18 @@ flowchart LR
   (`looking.ts`), no other photo can be named, and the name of the one on screen
   is taken out of all that is told. The answer is kept with the accounts, for
   each provider, and a switch in the settings takes it back.
+- **Notes** are what the person wants it to remember (`notes.ts`), in
+  `localStorage`. It is told them as a chat begins, and changes them with the tools
+  `remember` and `forget`. It is told never to note what it read in a file or a
+  picture, and the chat shows each note, so that a photo can't plant one unseen.
+- **Skills** are files of the open standard [Agent
+  Skills](https://agentskills.io). Those of Fade are in
+  `src/skills/<name>/SKILL.md`, and a test checks that they name only settings
+  and tools that there are. Those of the person are in `localStorage`. The model
+  knows their names and when to use them, and reads one with `use_skill`. The
+  model of the browser has no room for them.
+- **Long chats** are summed up by the model itself from `PAGE_POLICY.ask.sumsUpAt`
+  tokens on, as each request sends, and bills, all that was said before.
 
 Both sides talk over ACP, in the page or to the worker. The harness can then move
 to a server, or another agent can take its place, without a change in Fade.

@@ -161,6 +161,10 @@ All paths are in
 | `src/lib/ask/conversation-atom.ts` | the conversation with who answers, and its tools |
 | `src/lib/ask/ask-work.ts` | what an ask works on: the versions that the model knows, and what it changed |
 | `src/lib/ask/looking.ts` | asking whether a provider may see the photos |
+| `src/lib/ask/notes.ts` | what the assistant was told to remember |
+| `src/lib/ask/own-skills.ts` | the skills that Fade comes with, from `src/skills` |
+| `src/lib/ask/skills.ts` | the skills that people add: reading, naming and keeping them |
+| `src/lib/ask/skill-atoms.ts` | what the settings change of notes and skills |
 | `src/lib/ask/added-pictures.ts` | making small copies of the images that people add |
 | `src/lib/ask/adding-atoms.ts` | the images that go with the next ask |
 | `src/lib/ask/tool-words.ts` | what a model at a provider is told of Fade's tools |

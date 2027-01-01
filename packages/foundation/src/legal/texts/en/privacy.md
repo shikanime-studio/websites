@@ -133,7 +133,9 @@ and people in a photo happens on your device, and recognises nobody.
 If you sign in at OpenRouter or Hugging Face and use an AI model there, what it
 needs goes from your browser straight to that company, on your own account and
 under its terms, and never to us. When you ask for an edit, that is your words,
-the images that you add to them, and your edits. Previews and names of your
+the images that you add to them, your edits, what you told the assistant to
+remember, and the skills that you gave it. Notes and skills are kept in your
+browser, where you can delete them. Previews and names of your
 photos go there too, but only once you allow it in the chat, and you can take
 that back in the settings. When you change an effect, it is your words and the
 effect. When you fill a part of a photo with AI, it is your words, that part and

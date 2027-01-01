@@ -98,7 +98,9 @@ cost the least. Choose a larger one if it misunderstands you.
 
 Go on with "a bit less" or "but keep the colors": the assistant remembers the
 chat, also when you open another photo. Press **New chat** to begin without what
-was said. Your edits stay. The chat is not kept when you close Fade.
+was said. Your edits stay. When a chat gets long, a model at a provider sums it
+up for itself, so that you don't pay for all of it each time. The chat is not
+kept when you close Fade.
 
 Press the square to stop it. If you move a slider yourself while it works on that
 photo, it stops too, and your change stays.
@@ -116,6 +118,39 @@ name.
 
 The button is gray when the model can't look at images. [Choose another
 one](#choose-the-model) then.
+
+## Let it remember something
+
+Write what it should know every time, such as "remember that I like warm skin".
+It answers with **Noted**, and knows it in each new chat.
+
+Open **Settings** and go to **Assistant** to read what it remembers, and to delete
+what is wrong. The notes stay in this browser. Whichever model answers is told
+them, so with an account at a provider they go there too. Write nothing that it
+should not know.
+
+## Give it skills
+
+A skill is a set of instructions that the assistant reads when it fits what you
+ask. Fade comes with four: retouching a portrait, matching several photos, the
+look of film, and black and white. Just ask, such as "make this look like film",
+and the chat shows **Skill** when it reads one.
+
+To add your own, open **Settings**, go to **Assistant**, and press **Write a
+skill**:
+
+1. Give it a name.
+2. Say when to use it, such as "For photos of cosplayers at a convention". This
+   is how the assistant finds it.
+3. Say what to do, step by step, in any language.
+
+Press **Add a file** for a skill that someone else wrote, as a file `SKILL.md`.
+Other assistants use the [same kind of file](https://agentskills.io). Fade takes
+the text, and no scripts. Only add files from people whom you trust, as the
+assistant does what they say.
+
+The model of the browser has too little room for skills. New notes and skills are
+known from the next chat on.
 
 ## Let it see your photos
 

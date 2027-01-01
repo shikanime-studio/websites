@@ -23,6 +23,7 @@ import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
 import watermark from "../../guide/images/watermark.webp";
 import askChat from "../../whats-new/images/ask-chat.webp";
+import askSkills from "../../whats-new/images/ask-skills.webp";
 import boites from "../../whats-new/images/boites.webp";
 import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
 import drawing from "../../whats-new/images/drawing.webp";
@@ -40,6 +41,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "The assistant remembers, and has skills",
+        text: "Write “remember that I like warm skin”, and the assistant knows it in each new chat. With an account at OpenRouter or Hugging Face, it also has skills, such as the look of film or retouching a portrait. Write your own in the settings, under Assistant.",
+      },
+      fr: {
+        title: "L'assistant retient, et a des compétences",
+        text: "Écrivez « retiens que j'aime une peau aux tons chauds », et l'assistant le sait à chaque nouvelle discussion. Avec un compte chez OpenRouter ou Hugging Face, il a aussi des compétences, comme le rendu argentique ou la retouche d'un portrait. Écrivez les vôtres dans les paramètres, sous Assistant.",
+      },
+      ja: {
+        title: "アシスタントが覚え、スキルを使えるように",
+        text: "「暖かい肌の色が好きだと覚えておいて」と書くと、新しいチャットでも覚えています。OpenRouter または Hugging Face のアカウントがあれば、フィルム風やポートレートのレタッチなどのスキルも使えます。設定の「アシスタント」で自分のスキルも書けます。",
+      },
+    },
+    picture: {
+      src: askSkills,
+      alt: {
+        en: "The chat after “make it look like film”, with the skill and the sliders that it used",
+        fr: "La discussion après une demande de rendu argentique, avec la compétence et les réglages utilisés",
+        ja: "フィルム風にするよう頼んだチャットと、使われたスキルとスライダー",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

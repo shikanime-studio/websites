@@ -218,6 +218,16 @@ const askPolicy = Config.all({
    * look at it, edit it and look again, and each time can cost money.
    */
   mostRounds: Settings.size("VITE_ASK_ROUNDS", 12),
+  /** From how many tokens on a chat is summed up, as each one is paid again. */
+  sumsUpAt: Settings.size("VITE_ASK_SUMS_UP_AT", 60_000),
+  /** What it can note. All of it is told in each new chat. */
+  mostNotes: Settings.size("VITE_ASK_NOTES", 30),
+  /** In signs. */
+  longestNote: Settings.size("VITE_ASK_NOTE_LONGEST", 200),
+  /** Skills that people add themselves. */
+  mostSkills: Settings.size("VITE_ASK_SKILLS", 20),
+  /** In signs. */
+  longestSkill: Settings.size("VITE_ASK_SKILL_LONGEST", 20_000),
 });
 
 /** What the pages follow. It is read when the app is built. */

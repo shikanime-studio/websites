@@ -3,7 +3,9 @@ import type { Step } from "../../lib/ask/chat";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { Skill } from "@shikanime-studio/harness";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useSkillTitle } from "../../hooks/ask/useSkillTitle";
 import { useGoToTool } from "../../hooks/workspace/useGoToTool";
 import { useAmount } from "../../i18n/amounts";
 import { isMessageKey, useWords } from "../../i18n/messages";
@@ -27,11 +29,26 @@ export function AskStep({ step, photo }: AskStepProps) {
   const t = useWords();
   const module = moduleOfTool(step.tool);
   if (module) return <SliderStep module={module} photo={photo} step={step} />;
+  if (step.tool === Skill.toolName) return <SkillStep step={step} />;
   const key = `assistant.tool.${step.tool}`;
-  const { label } = inputOf(step.input);
+  const { label, note } = inputOf(step.input);
+  const noted =
+    step.tool === "remember" && note && t("ask.noted", { text: note });
   return (
     <Text type="supporting">
-      {label ?? (isMessageKey(key) ? t(key) : step.tool)}
+      {noted || (label ?? (isMessageKey(key) ? t(key) : step.tool))}
+    </Text>
+  );
+}
+
+/** Which instructions it read, as the settings call them. */
+function SkillStep({ step }: { step: Step }) {
+  const t = useWords();
+  const titleOf = useSkillTitle();
+  const { skill = "" } = inputOf(step.input);
+  return (
+    <Text type="supporting">
+      {t("ask.usesSkill", { name: titleOf(skill) })}
     </Text>
   );
 }

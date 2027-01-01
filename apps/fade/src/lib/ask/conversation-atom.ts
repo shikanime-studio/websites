@@ -3,6 +3,7 @@ import type { Tool } from "@shikanime-studio/harness";
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { Ability, AssistantTool } from "../assistant/assistant-tools";
 import type { Asker } from "./ask-tools";
+import { Memory, Skill } from "@shikanime-studio/harness";
 import { Effect } from "effect";
 import { family, keepAlive, make } from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../config";
@@ -12,7 +13,11 @@ import { answererAtom, seesPicturesAtom } from "./ask-model";
 import { ownTool, sliderTool } from "./ask-tools";
 import { askable, instructionsFor } from "./ask-words";
 import { OnScreen } from "./ask-work";
+import { notesAtom, notesIn } from "./notes";
 import { loadConversation, openModel, spawn } from "./open-model";
+import { skillsAtom } from "./skills";
+
+const { mostRounds, sumsUpAt } = PAGE_POLICY.ask;
 
 /** The conversation with whoever answers, and the tools that it has. */
 
@@ -84,17 +89,25 @@ export const conversationAtom = family((language: Language) =>
       const answerer = get(answererAtom(language));
       const provider =
         answerer._tag === "Provider" ? answerer.account.provider : null;
+      // A change of these doesn't end a chat. The next one has it.
+      const notes = get.once(notesAtom);
+      const skills = provider ? get.once(skillsAtom) : [];
       const Conversation = yield* Effect.promise(loadConversation);
       const { ask } = yield* Conversation.make({
         model: yield* openModel(answerer, language, seesPictures),
         instructions: instructionsFor({
           ...{ tools: provider ? "all" : "sliders", seesPictures },
+          ...{ notes, skills },
         }),
-        tools: yield* toolsFor(
-          { modules, abilities },
-          { registry: get.registry, provider },
-        ),
-        ...(provider && { spawn, mostRounds: PAGE_POLICY.ask.mostRounds }),
+        tools: [
+          ...(yield* toolsFor(
+            { modules, abilities },
+            { registry: get.registry, provider },
+          )),
+          ...Memory.tools(notesIn(get.registry, PAGE_POLICY.ask)),
+          ...(skills.length > 0 ? [Skill.tool(skills)] : []),
+        ],
+        ...(provider && { spawn, mostRounds, sumsUpAt }),
       });
       return { ask, modules, id: crypto.randomUUID() };
     }),
