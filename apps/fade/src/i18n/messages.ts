@@ -804,10 +804,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "presets.name": "Name",
     "presets.group": "Group",
     "presets.what": "What goes in it",
-    "presets.leftOut": "Without the crop, the lens, masks and retouching.",
+    "presets.leftOut":
+      "Without the crop, the lens, and what you painted or healed.",
     "presets.others": "On your other photos",
     "presets.nothing":
-      "There is nothing to save yet. Change the light or the colors of the whole photo first.",
+      "There is nothing to save yet. Change the whole photo or retouch the people in it first.",
     "preset.punchy": "Punchy",
     "preset.faded": "Faded film",
     "preset.mono": "Black and white",
@@ -1430,9 +1431,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "A photo from the camera could not be saved. Fade keeps trying.",
     "camera.leftOut":
       "“{name}” is too large for Fade. It is still on the card of your camera.",
-    "camera.notYet": "Not ready yet",
-    "camera.none": "No camera can be connected yet.",
-    "camera.noKey": "It comes with the new sign-in of all apps.",
+    "camera.notYet": "Sign in first",
+    "camera.none": "A camera goes to who is signed in.",
+    "camera.noKey": "Press the button to sign in at the top of the page.",
     "camera.cable": "Cameras connect to a computer, with a cable.",
     "camera.onComputer":
       "Open Fade on a computer, and connect the camera there.",
@@ -1448,8 +1449,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.companion.why":
       "Codex with your ChatGPT plan, or Claude with an API key. A small program starts them, and they can use nothing but Fade's tools.",
     "ask.companion.phone": "Only on a computer",
-    "ask.companion.signedOut":
-      "Not ready yet. It comes with the new sign-in of all apps.",
+    "ask.companion.signedOut": "Sign in first.",
     "ask.companion.away":
       "Start this on your computer, and leave it open. Fade connects by itself.",
     "ask.companion.here": "Connected.",
@@ -2318,10 +2318,10 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "presets.group": "Groupe",
     "presets.what": "Ce qu'il contient",
     "presets.leftOut":
-      "Sans le recadrage, l’objectif, les masques et les retouches.",
+      "Sans le recadrage, l’objectif, ni ce que vous avez peint ou corrigé.",
     "presets.others": "Sur vos autres photos",
     "presets.nothing":
-      "Il n’y a encore rien à enregistrer. Modifiez d’abord la lumière ou les couleurs de toute la photo.",
+      "Il n’y a encore rien à enregistrer. Modifiez d’abord toute la photo ou retouchez les personnes.",
     "preset.punchy": "Percutant",
     "preset.faded": "Pellicule délavée",
     "preset.mono": "Noir et blanc",
@@ -2964,10 +2964,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Une photo de l'appareil n'a pas pu être enregistrée. Fade continue d'essayer.",
     "camera.leftOut":
       "« {name} » est trop lourd pour Fade. Le fichier est toujours sur la carte de votre appareil.",
-    "camera.notYet": "Pas encore prêt",
-    "camera.none": "Aucun appareil photo ne peut encore être connecté.",
-    "camera.noKey":
-      "Cela arrive avec la nouvelle connexion commune à toutes les apps.",
+    "camera.notYet": "Connectez-vous d'abord",
+    "camera.none": "Un appareil photo se connecte à un compte.",
+    "camera.noKey": "Appuyez sur le bouton de connexion en haut de la page.",
     "camera.cable":
       "Un appareil photo se connecte à un ordinateur, avec un câble.",
     "camera.onComputer":
@@ -2984,8 +2983,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.companion.why":
       "Codex avec votre abonnement ChatGPT, ou Claude avec une clé d'API. Un petit programme les lance, et ils n'ont accès qu'aux outils de Fade.",
     "ask.companion.phone": "Seulement sur un ordinateur",
-    "ask.companion.signedOut":
-      "Pas encore prêt. Cela arrive avec la nouvelle connexion commune à toutes les apps.",
+    "ask.companion.signedOut": "Connectez-vous d'abord.",
     "ask.companion.away":
       "Lancez ceci sur votre ordinateur, et laissez-le ouvert. Fade se connecte tout seul.",
     "ask.companion.here": "Connecté.",
@@ -3817,10 +3815,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "presets.name": "名前",
     "presets.group": "グループ",
     "presets.what": "含める設定",
-    "presets.leftOut": "切り抜き、レンズ、マスク、レタッチは含まれません。",
+    "presets.leftOut":
+      "切り抜き、レンズ、自分で塗った部分や修復した部分は含まれません。",
     "presets.others": "ほかの写真では",
     "presets.nothing":
-      "保存するものがまだありません。先に写真全体の明るさや色を変えてください。",
+      "保存するものがまだありません。先に写真全体を編集するか、人物をレタッチしてください。",
     "preset.punchy": "くっきり",
     "preset.faded": "色あせたフィルム",
     "preset.mono": "モノクロ",
@@ -4449,10 +4448,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "カメラの写真を保存できませんでした。Fade は再試行を続けます。",
     "camera.leftOut":
       "「{name}」は Fade には大きすぎます。カメラのカードには残っています。",
-    "camera.notYet": "準備中",
-    "camera.none": "カメラはまだ接続できません。",
-    "camera.noKey":
-      "全アプリ共通の新しいログインと一緒に使えるようになります。",
+    "camera.notYet": "先にログインしてください",
+    "camera.none": "カメラはログインしている人につながります。",
+    "camera.noKey": "ページ上部のログインボタンを押してください。",
     "camera.cable": "カメラはケーブルでパソコンにつなぎます。",
     "camera.onComputer":
       "パソコンで Fade を開き、そこでカメラをつないでください。",
@@ -4468,8 +4466,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.companion.why":
       "ChatGPT のプランで Codex、または API キーで Claude を使えます。小さなプログラムが起動し、Fade のツールだけを使わせます。",
     "ask.companion.phone": "パソコンでのみ使えます",
-    "ask.companion.signedOut":
-      "まだ使えません。全アプリ共通の新しいログインと一緒に使えるようになります。",
+    "ask.companion.signedOut": "先にログインしてください。",
     "ask.companion.away":
       "これをパソコンで起動し、開いたままにしてください。Fade が自動で接続します。",
     "ask.companion.here": "接続しています。",

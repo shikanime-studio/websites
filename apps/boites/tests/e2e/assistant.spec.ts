@@ -1,10 +1,10 @@
 import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
 import { expect, test } from "@playwright/test";
-import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
 import {
-  codeIn,
-  startAssistant,
-} from "@shikanime-studio/mcp/testings/assistant";
+  connectAssistant,
+  loseAccounts,
+} from "@shikanime-studio/config/connected-assistant";
+import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
 import { Schema } from "effect";
 import { add, newFiles, newNames } from "../testings/new-files";
 import {
@@ -51,8 +51,7 @@ test("an assistant puts a file in a folder that it makes", async ({
   await expect(filesIn(page)).toHaveCount(1);
   await expect(page.getByText("Waiting to be sent")).toHaveCount(0);
 
-  const away = await assistant.call("list_folder");
-  await connectAssistant(page, codeIn(away), { may: "Look only" });
+  await connectAssistant(page, assistant, { may: "Look only" });
   const answer = await assistant.call("list_folder");
   const [listed] = readList(answer.structuredContent).entries;
   expect(listed).toMatchObject({ name: file.name, kind: "file" });
@@ -72,6 +71,12 @@ test("an assistant puts a file in a folder that it makes", async ({
     });
     expect(moved.isError).toBe(false);
   }).toPass({ timeout: 30_000 });
+
+  // What both have been given stays good without a connection.
+  await loseAccounts(page);
+  await expect(page.getByText("Connected on this computer")).toBeVisible();
+  const { structuredContent } = await assistant.call("list_folder");
+  expect(readList(structuredContent).entries).toMatchObject([{ name: folder }]);
 
   await page.goto("/");
   await expect(filesIn(page)).toHaveCount(0);

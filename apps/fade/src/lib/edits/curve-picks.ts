@@ -7,7 +7,7 @@ import type {
 import type { Graph, Layer } from "./edit-graph";
 import type { AddedPoint, PlotCurve, Values } from "./plot-points";
 import { measureColor, paramValues } from "@shikanime-studio/images";
-import { insertAfter, isSplit, layersIn, mapSteps } from "./edit-graph";
+import { insertAfter, isSplit, mapSteps, placeAmong } from "./edit-graph";
 import { levelCurve } from "./level-points";
 import { Apart } from "./plot-points";
 import { toneCurve } from "./tone-points";
@@ -132,7 +132,7 @@ export function graphAfter(graph: Graph, id: string): Asked {
     ...{ mask: { kind: "all" }, modules: {} },
   };
   const ended = insertAfter(graph, [end], id);
-  const place = layersIn(ended).findIndex((layer) => layer.id === EndId);
+  const place = placeAmong(ended, EndId);
   return { graph: ended, place };
 }
 
@@ -147,7 +147,7 @@ export function graphBefore(
 ): Asked {
   const cut = mapSteps(graph, (step) => {
     if (step.id !== id || isSplit(step)) return step;
-    const { range: _, ...rest } = step;
+    const { range: _range, people: _people, ...rest } = step;
     const modules = Object.fromEntries(
       Object.entries(step.modules).filter(([module]) => isEarlier(module)),
     );

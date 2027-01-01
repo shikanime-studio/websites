@@ -28,6 +28,7 @@ const found = (token: string) =>
 | `./own-handle` | `OwnHandleRpcs`: choosing one's handle from the page of any app |
 | `./news`                    | `NewsRpcs`: the news of every app, for the bell and the settings       |
 | `./newsroom`                | `Newsroom`: how the server of an app tells people something            |
+| `./local-key`               | `LocalKeyRpcs`: the key that someone's programs and open tabs share    |
 | `./one-tap`                 | what the prompt of Accounts and the app around it tell each other      |
 | `./scopes`                  | what an app's own token must allow. Scripts of Node.js read it too     |
 | `./contract`                | `AccountsRpcs`: what the pages of Accounts ask its server              |

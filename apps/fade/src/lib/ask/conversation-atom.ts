@@ -3,7 +3,6 @@ import type { Tool } from "@shikanime-studio/harness";
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { Ability, AssistantTool } from "../assistant/assistant-tools";
 import type { Asker } from "./ask-tools";
-import { localKeyAtom } from "@shikanime-studio/foundation/assistant/local-key";
 import { Skill } from "@shikanime-studio/harness";
 import { instructionsFor } from "@shikanime-studio/mcp/fade";
 import { Effect } from "effect";
@@ -15,6 +14,7 @@ import {
   assistantToolsAtom,
   pluginsAtom,
 } from "../plugins/plugin-atoms";
+import { programKeyAtom } from "../program-key";
 import { makerOf } from "./answerer";
 import { answererAtom, seesPicturesAtom } from "./ask-model";
 import { ownTool, sliderTool } from "./ask-tools";
@@ -105,7 +105,9 @@ export const conversationAtom = family((language: Language) =>
       const Conversation = yield* Effect.promise(loadConversation);
       const { ask } = yield* Conversation.make({
         model: yield* openModel(get.once(answeringAtom), answerer, {
-          ...{ language, seesPictures, secret: get(localKeyAtom) },
+          ...{ language, seesPictures },
+          // A key that comes later ends no chat with anyone else.
+          secret: answerer._tag === "Assistant" ? get(programKeyAtom) : null,
         }),
         // The same as any other assistant is told, and nothing of our own.
         instructions: instructionsFor(tools.map(({ name }) => name)),

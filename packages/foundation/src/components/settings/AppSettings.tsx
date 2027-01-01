@@ -23,19 +23,15 @@ export interface AssistantOfApp {
 }
 
 const assistantEntry = (
-  title: string,
-  { isLookOnly = false, nameOfTool, site, why }: AssistantOfApp,
+  { why, site, nameOfTool, isLookOnly = false }: AssistantOfApp,
+  { title, accountsSite }: { title: string; accountsSite: string },
 ): StudioSettingsEntry => ({
   id: AssistantSection,
   title,
   icon: <AssistantIcon />,
   lede: why,
   content: (
-    <AssistantSettings
-      isLookOnly={isLookOnly}
-      nameOfTool={nameOfTool}
-      site={site}
-    />
+    <AssistantSettings {...{ accountsSite, isLookOnly, nameOfTool, site }} />
   ),
 });
 
@@ -66,7 +62,7 @@ export function AppSettings({
 }) {
   const words = useStudioWords();
   const assistants = assistant
-    ? [assistantEntry(words.assistant, assistant)]
+    ? [assistantEntry(assistant, { title: words.assistant, accountsSite })]
     : [];
   return (
     <StudioSettings

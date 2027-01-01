@@ -30,6 +30,9 @@ export const usualPlanning: Wait = "20 seconds";
 /** So long before its end a pass is renewed, for a request that begins now. */
 export const usualMargin: Wait = "30 seconds";
 
+/** How long the name of an assistant may be. Someone could have made it up. */
+export const usualNameLength = 100;
+
 /** What a search shows. Another word finds the rest. */
 export const usualFound = 50;
 
