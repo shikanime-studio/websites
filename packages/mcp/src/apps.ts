@@ -14,7 +14,7 @@ import { tools as reiya } from "./apps/reiya";
 import { tools as sorties } from "./apps/sorties";
 import { tools as transfert } from "./apps/transfert";
 
-/** The apps that this program speaks for. A new one is an entry here. */
+/** The apps that an assistant can use. A new one is an entry here. */
 
 interface App {
   readonly title: string;
@@ -74,6 +74,9 @@ export const apps: Readonly<Record<ToolApp, App>> = {
     tools: accounts,
   },
 };
+
+/** Where an assistant app reads who makes these tools. */
+export const studioSite = "https://shikanime.studio";
 
 export const appNames = Struct.keys(apps);
 

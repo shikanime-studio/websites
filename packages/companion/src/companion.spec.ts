@@ -11,10 +11,15 @@ describe("the companion", () => {
     withCompanion(["codex"], (port) =>
       Effect.gen(function* () {
         const { assistants } = yield* open({ port, secret });
-        expect(assistants).toEqual([
-          { id: "codex", state: "ready" },
-          { id: "claude", state: "missing" },
-        ]);
+        expect(assistants).toEqual([{ id: "codex", state: "ready" }]);
+      }).pipe(Effect.scoped, Effect.provide(layerPage())),
+    ));
+
+  it("says which are missing", () =>
+    withCompanion([], (port) =>
+      Effect.gen(function* () {
+        const { assistants } = yield* open({ port, secret });
+        expect(assistants).toEqual([{ id: "codex", state: "missing" }]);
       }).pipe(Effect.scoped, Effect.provide(layerPage())),
     ));
 

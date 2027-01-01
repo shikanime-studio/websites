@@ -140,7 +140,7 @@ an app that someone has open. Each app has a permission for that, such as
   `studio-programs`. Its permission is `accounts.local`, for an address of its
   own, `/programs`, that every app takes. `/rpc/local-key` gives it and the tabs
   of the same person a key, by which they know each other without a server. See
-  [what the sign-in gives](../../../../../packages/mcp/README.md#what-the-sign-in-gives).
+  [what the sign-in gives](../../../../../packages/companion/README.md#what-the-sign-in-gives).
 - How the address works is in
   [mcp](../../../../../packages/mcp/README.md#connect-to-an-app-by-its-address).
 

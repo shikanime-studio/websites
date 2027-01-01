@@ -27,6 +27,7 @@
     "@shikanime-studio/config": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/harness": "workspace:*",
+    "@shikanime-studio/sdk": "workspace:*",
     "@types/node": "catalog:types",
     "eslint": "catalog:lint",
     "fast-check": "catalog:test",

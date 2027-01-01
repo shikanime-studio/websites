@@ -67,7 +67,7 @@ in
 runCommand "studio-companion-${manifest.version}"
   {
     meta = {
-      description = "Connects Codex, Claude or a camera on a computer to our apps";
+      description = "Connects Codex or a camera on a computer to our apps";
       license = lib.licenses.asl20;
       mainProgram = "studio-companion";
     };

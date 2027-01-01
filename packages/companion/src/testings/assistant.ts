@@ -1,24 +1,26 @@
-import type { ToolApp } from "../apps";
+import type { ToolApp } from "@shikanime-studio/mcp/apps";
+import type { ChildProcessByStdio } from "node:child_process";
+import type { Readable, Writable } from "node:stream";
 import { Buffer } from "node:buffer";
-import { execFileSync, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { once } from "node:events";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
+import { developmentSite } from "@shikanime-studio/design/ports";
+import { nameOf } from "@shikanime-studio/mcp/names";
 import { Schema } from "effect";
-import { nameOf } from "../names";
-import { keepSignIn } from "./kept";
+import { findProgram, keepSignIn } from "./built";
 
 /** An assistant app, for the browser tests: it starts the program and asks. */
-
-const folder = fileURLToPath(new URL("../..", import.meta.url));
 
 const Said = Schema.fromJsonString(
   Schema.Struct({
     id: Schema.optionalKey(Schema.Finite),
+    method: Schema.optionalKey(Schema.String),
     result: Schema.optionalKey(Schema.Unknown),
   }),
 );
@@ -44,44 +46,59 @@ const Tools = Schema.Struct({
 export interface Assistant {
   /** What the tabs of the same person know too. */
   readonly key: string;
+  /** The file with what it keeps of a sign-in. */
+  readonly kept: string;
   /** Asks for a tool of the app, by the short name that the app has for it. */
   readonly call: (tool: string, input?: object) => Promise<typeof Result.Type>;
+  /** The same for another app. */
+  readonly callIn: (
+    app: ToolApp,
+    tool: string,
+    input?: object,
+  ) => Promise<typeof Result.Type>;
+  /** How often it heard that the tools changed. */
+  readonly changes: () => number;
   /** The names of all tools that the assistant has now. */
   readonly offered: () => Promise<readonly string[]>;
-  readonly stop: () => void;
+  readonly stop: () => Promise<void>;
 }
 
-interface ProgramOptions {
-  /** Who is signed in to it, or null for nobody. */
-  readonly key: string | null;
-}
-
-/** A folder for what the program keeps. */
-function folderWith({ key }: ProgramOptions) {
-  const base = mkdtempSync(join(tmpdir(), "studio-mcp-"));
-  if (key !== null) keepSignIn(base, key);
-  return base;
+export interface AssistantOptions {
+  /** Whether someone has signed in to the program before. */
+  readonly isSignedIn?: boolean;
+  /** Other settings, as `policy.rs` names them. */
+  readonly settings?: Readonly<Record<string, string>>;
 }
 
 /** Starts the program, with the development servers for its apps. */
-function startProgram(options: ProgramOptions) {
-  execFileSync("pnpm", ["run", "build"], { cwd: folder });
-  return spawn(process.execPath, [join(folder, "dist/studio-mcp.js")], {
+function startProgram(key: string, options: AssistantOptions) {
+  const { isSignedIn = true, settings } = options;
+  const base = mkdtempSync(join(tmpdir(), "studio-assistant-"));
+  const kept = keepSignIn(base, key, !isSignedIn);
+  const program = spawn(findProgram(), ["mcp"], {
     stdio: ["pipe", "pipe", "inherit"],
     env: {
       ...process.env,
       STUDIO_DEVELOPMENT: "true",
       STUDIO_OPENS_BROWSER: "false",
-      XDG_CONFIG_HOME: folderWith(options),
+      STUDIO_ACCOUNTS: developmentSite("accounts"),
+      ...settings,
+      XDG_CONFIG_HOME: base,
     },
   });
+  return { kept, program };
 }
 
 /** Talks with the program a line at a time, each question by its number. */
-function talkWith({ stdin, stdout }: ReturnType<typeof startProgram>) {
+function talkWith({
+  stdin,
+  stdout,
+}: ChildProcessByStdio<Writable, Readable, null>) {
   const waiting = new Map<number, (result: unknown) => void>();
+  let changes = 0;
   createInterface({ input: stdout }).on("line", (line) => {
-    const { id, result } = Schema.decodeUnknownSync(Said)(line);
+    const { id, method, result } = Schema.decodeUnknownSync(Said)(line);
+    if (method === "notifications/tools/list_changed") changes++;
     if (id !== undefined) waiting.get(id)?.(result);
   });
   let last = 0;
@@ -95,18 +112,17 @@ function talkWith({ stdin, stdout }: ReturnType<typeof startProgram>) {
       waiting.set(id, resolve);
       say({ id, method, params });
     });
-  return { say, request };
+  return { say, request, changes: () => changes };
 }
 
 /** An assistant that has the program, and may ask for the tools of an app. */
 export async function startAssistant(
   app: ToolApp,
-  /** Whether someone has signed in to it before. */
-  { isSignedIn = true }: { readonly isSignedIn?: boolean } = {},
+  options: AssistantOptions = {},
 ): Promise<Assistant> {
   const key = randomBytes(32).toString("hex");
-  const program = startProgram({ key: isSignedIn ? key : null });
-  const { say, request } = talkWith(program);
+  const { kept, program } = startProgram(key, options);
+  const { say, request, changes } = talkWith(program);
   await request("initialize", {
     protocolVersion: "2025-06-18",
     capabilities: {},
@@ -114,23 +130,30 @@ export async function startAssistant(
   });
   say({ method: "notifications/initialized" });
 
+  const callIn: Assistant["callIn"] = async (app, tool, input = {}) =>
+    Schema.decodeUnknownSync(Result)(
+      await request("tools/call", {
+        name: nameOf(app, tool),
+        arguments: input,
+      }),
+    );
+
   return {
     key,
-    call: async (tool, input = {}) =>
-      Schema.decodeUnknownSync(Result)(
-        await request("tools/call", {
-          name: nameOf(app, tool),
-          arguments: input,
-        }),
-      ),
+    kept,
+    changes,
+    callIn,
+    call: (tool, input) => callIn(app, tool, input),
     offered: async () => {
       const { tools } = Schema.decodeUnknownSync(Tools)(
         await request("tools/list", {}),
       );
       return tools.map(({ name }) => name);
     },
-    stop: () => {
+    stop: async () => {
+      const gone = once(program, "exit");
       program.kill();
+      await gone;
     },
   };
 }

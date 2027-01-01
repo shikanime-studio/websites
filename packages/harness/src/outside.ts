@@ -2,7 +2,7 @@ import type { Effect, Scope } from "effect";
 import type { ModelFailed } from "./model";
 
 /**
- * An assistant that thinks for itself, such as Codex or Claude, in place of the
+ * An assistant that thinks for itself, such as Codex, in place of the
  * harness. It says what ACP has for it, and the tools stay where they are.
  */
 export interface Outside {

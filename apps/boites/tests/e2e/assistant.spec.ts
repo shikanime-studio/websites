@@ -1,10 +1,10 @@
-import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
+import type { Assistant } from "@shikanime-studio/companion/testings/assistant";
 import { expect, test } from "@playwright/test";
+import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
 import {
   connectAssistant,
   loseAccounts,
 } from "@shikanime-studio/config/connected-assistant";
-import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
 import { Schema } from "effect";
 import { add, newFiles, newNames } from "../testings/new-files";
 import {
@@ -23,9 +23,7 @@ let assistant: Assistant;
 test.beforeAll(async () => {
   assistant = await startAssistant("boites");
 });
-test.afterAll(() => {
-  assistant.stop();
-});
+test.afterAll(() => assistant.stop());
 
 const Entry = Schema.Struct({
   path: Schema.String,
