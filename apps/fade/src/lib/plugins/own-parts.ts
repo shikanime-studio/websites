@@ -1,5 +1,5 @@
 import type { PartModule } from "./modules";
-import { Bot, FileDown, Stamp } from "lucide-react";
+import { Bot, FileDown, Keyboard, Stamp } from "lucide-react";
 import { ownAssistantTools } from "../assistant/assistant";
 import { assistantSwitch } from "../assistant/assistant-tools";
 import { exporterSwitch, ownExporters } from "../export/exporters";
@@ -7,6 +7,7 @@ import { LayerIcons } from "../icons";
 import { PeoplePluginId } from "../people/people";
 import { ownViewers } from "../photos/own-viewers";
 import { switchOf } from "../photos/viewer-atoms";
+import { keymaps } from "../shortcuts/keymaps";
 import { WatermarkId } from "../watermark/watermark";
 
 const isOptional = ({ isAlwaysOn }: { readonly isAlwaysOn: boolean }) =>
@@ -14,8 +15,8 @@ const isOptional = ({ isAlwaysOn }: { readonly isAlwaysOn: boolean }) =>
 
 /**
  * What finds people, shows the files that are not photos, marks and writes
- * exports, and answers an assistant, but for those that Fade is of no use
- * without.
+ * exports, answers an assistant, and has the keys of other apps, but for those
+ * that Fade is of no use without.
  */
 export const ownParts: readonly PartModule[] = [
   {
@@ -44,5 +45,9 @@ export const ownParts: readonly PartModule[] = [
     ...{ switchId: assistantSwitch(tool), icon: Bot },
     ...{ title: tool.label, name: tool.id, about: "plugins.aboutAssistant" },
     tags: ["assistant"],
+  })),
+  ...keymaps.map(({ id, name }): PartModule => ({
+    ...{ _tag: "part", id, switchId: id, icon: Keyboard },
+    ...{ title: undefined, name, about: "keymap.about", tags: ["keymap"] },
   })),
 ];

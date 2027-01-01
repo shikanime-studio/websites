@@ -1,5 +1,5 @@
 import { useAtomSet } from "@effect/atom-react";
-import { useHotkey } from "@tanstack/react-hotkeys";
+import { useAppHotkeys, useHotkey } from "@tanstack/react-hotkeys";
 import { zoomActionAtom } from "../../lib/photos/zoom-atoms";
 import { shortcuts } from "../../lib/shortcuts/shortcuts";
 
@@ -11,6 +11,8 @@ export function useZoomSteps() {
   const toggle = () => zoom({ _tag: "toggle" });
   useHotkey(shortcuts.zoomIn, closer);
   useHotkey(shortcuts.zoomOut, further);
-  useHotkey(shortcuts.toggleZoom, toggle);
+  // Space is also for buttons, so what the photo is on listens to that.
+  const isSpace = useAppHotkeys().toggleZoom.hotkey === "Space";
+  useHotkey(shortcuts.toggleZoom, toggle, { enabled: !isSpace });
   return { closer, further, toggle };
 }

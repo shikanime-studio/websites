@@ -34,6 +34,7 @@
     "@shikanime-studio/links-sdk": "workspace:*",
     "@shikanime-studio/mcp": "workspace:*",
     "@shikanime-studio/platform": "workspace:*",
+    "@shikanime-studio/preview": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",
     "@shikanime-studio/sorties-sdk": "workspace:*",
     "@shikanime-studio/std": "workspace:*",

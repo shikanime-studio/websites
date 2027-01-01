@@ -25,17 +25,34 @@ export interface PageSearch {
   readonly open?: PageForm;
   /** The first day of the week that the agenda shows. */
   readonly week?: string;
+  /** What someone sent, whose files are shown. */
+  readonly files?: string;
+  /** Which of them is open, counted from one. */
+  readonly file?: string;
 }
 
 const readForm = Schema.decodeUnknownOption(Schema.Literals(PAGE_FORMS));
 const readDay = Schema.decodeUnknownOption(Day);
+const readFiles = Schema.decodeUnknownOption(Schema.NonEmptyString);
+const readPlace = Schema.decodeUnknownOption(
+  Schema.String.check(Schema.isPattern(/^[1-9]\d?$/)),
+);
 
 /** What it can't read is left out, and the page opens as it does without it. */
 export function readPageSearch(search: {
   open?: unknown;
   week?: unknown;
+  files?: unknown;
+  file?: unknown;
 }): PageSearch {
   const open = Option.getOrUndefined(readForm(search.open));
   const week = Option.getOrUndefined(readDay(search.week));
-  return { ...(open ? { open } : {}), ...(week ? { week } : {}) };
+  const files = Option.getOrUndefined(readFiles(search.files));
+  const file = Option.getOrUndefined(readPlace(search.file));
+  return {
+    ...(open && { open }),
+    ...(week && { week }),
+    ...(files && { files }),
+    ...(files && file && { file }),
+  };
 }

@@ -1029,6 +1029,12 @@ flowchart LR
   (`looking.ts`), no other photo can be named, and the name of the one on screen
   is taken out of all that is told. The answer is kept with the accounts, for
   each provider, and a switch in the settings takes it back.
+- **Skills** are files of the open standard [Agent
+  Skills](https://agentskills.io). Those of Fade are in
+  `src/skills/<name>/SKILL.md`, and a test checks that they name only settings
+  and tools that there are. Those of the person are in `localStorage`. The model
+  knows their names and when to use them, and reads one with `use_skill`. The
+  model of the browser has no room for them.
 
 Both sides talk over ACP, in the page or to the worker. The harness can then move
 to a server, or another agent can take its place, without a change in Fade.

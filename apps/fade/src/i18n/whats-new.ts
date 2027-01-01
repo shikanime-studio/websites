@@ -24,6 +24,7 @@ import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
 import watermark from "../../guide/images/watermark.webp";
 import askChat from "../../whats-new/images/ask-chat.webp";
+import askSkills from "../../whats-new/images/ask-skills.webp";
 import boites from "../../whats-new/images/boites.webp";
 import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
 import drawing from "../../whats-new/images/drawing.webp";
@@ -32,6 +33,7 @@ import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
 import hand from "../../whats-new/images/hand.webp";
+import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
@@ -63,6 +65,56 @@ export const changes: readonly Change[] = [
         en: "The Library with three scenes, each with a name, the number of photos and the time",
         fr: "La bibliothèque avec trois scènes, chacune avec son nom, son nombre de photos et son heure",
         ja: "三つのシーンに分かれたライブラリ。それぞれに名前、写真の枚数、時刻がある",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Use the keys you know from another app",
+        text: "In Settings, under Keyboard shortcuts, choose Lightroom, Capture One, DaVinci Resolve or another app. Keys that you changed yourself stay.",
+      },
+      fr: {
+        title: "Retrouvez les touches d'une autre application",
+        text: "Dans Réglages, sous Raccourcis clavier, choisissez Lightroom, Capture One, DaVinci Resolve ou une autre application. Les touches que vous avez changées restent.",
+      },
+      ja: {
+        title: "使い慣れたアプリと同じキーで操作",
+        text: "設定の「キーボードショートカット」で、Lightroom、Capture One、DaVinci Resolve などを選べます。自分で変えたキーはそのままです。",
+      },
+    },
+    picture: {
+      src: keymaps,
+      alt: {
+        en: "The keyboard shortcuts in the settings, with the keys of Lightroom chosen.",
+        fr: "Les raccourcis clavier dans les réglages, avec les touches de Lightroom.",
+        ja: "設定のキーボードショートカット。Lightroom のキーが選ばれています。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Skills for the assistant",
+        text: "With an account at OpenRouter or Hugging Face, the assistant now has skills, such as the look of film or retouching a portrait. It reads one when it fits what you ask. Write your own in the settings, under Assistant.",
+      },
+      fr: {
+        title: "Des compétences pour l'assistant",
+        text: "Avec un compte chez OpenRouter ou Hugging Face, l'assistant a maintenant des compétences, comme le rendu argentique ou la retouche d'un portrait. Il en lit une quand elle correspond à votre demande. Écrivez les vôtres dans les paramètres, sous Assistant.",
+      },
+      ja: {
+        title: "アシスタントがスキルを使えるように",
+        text: "OpenRouter または Hugging Face のアカウントがあれば、アシスタントがフィルム風やポートレートのレタッチなどのスキルを使えます。頼んだことに合うスキルを読みます。設定の「アシスタント」で自分のスキルも書けます。",
+      },
+    },
+    picture: {
+      src: askSkills,
+      alt: {
+        en: "The chat after “make it look like film”, with the skill and the sliders that it used",
+        fr: "La discussion après une demande de rendu argentique, avec la compétence et les réglages utilisés",
+        ja: "フィルム風にするよう頼んだチャットと、使われたスキルとスライダー",
       },
     },
   },

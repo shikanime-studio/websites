@@ -20,6 +20,7 @@ import {
 import { modulesAtAtom, modulesAtom } from "../../lib/plugins/module-atoms";
 import { placeOf } from "../../lib/plugins/modules";
 import { pluginsOffAtom, stoppedHereAtom } from "../../lib/plugins/off-atoms";
+import { keymapsOffAtom } from "../../lib/shortcuts/keymap-atoms";
 import { useEffectName } from "../effects/useEffectName";
 import { usePresetName } from "../presets/usePresetName";
 
@@ -144,7 +145,10 @@ function iconOf(module: Module): LucideIcon {
 
 /** Whether it is switched off here, or stopped for everyone. */
 function useStandingOf() {
-  const off = useAtomValue(pluginsOffAtom);
+  const off = [
+    ...useAtomValue(pluginsOffAtom),
+    ...useAtomValue(keymapsOffAtom),
+  ];
   const stoppedHere = useAtomValue(stoppedHereAtom);
   return (module: Module): Pick<ShownModule, "isOff" | "stopped"> => {
     const id = module._tag === "new" ? undefined : module.switchId;

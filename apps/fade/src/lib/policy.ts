@@ -234,6 +234,12 @@ const askPolicy = Config.all({
    * look at it, edit it and look again, and each time can cost money.
    */
   mostRounds: Settings.size("VITE_ASK_ROUNDS", 12),
+  /** Skills that people add themselves. */
+  mostSkills: Settings.size("VITE_ASK_SKILLS", 20),
+  /** In signs. */
+  longestSkill: Settings.size("VITE_ASK_SKILL_LONGEST", 20_000),
+  /** In bytes, before it is read: a letter takes up to four. */
+  largestSkillFile: Settings.size("VITE_ASK_SKILL_FILE_LARGEST", 88_000),
 });
 
 /** What the pages follow. It is read when the app is built. */

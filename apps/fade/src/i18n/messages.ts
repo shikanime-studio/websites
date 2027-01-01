@@ -3,6 +3,7 @@ import { defineCatalogs } from "@shikanime-studio/design/i18n";
 import { accessWords } from "@shikanime-studio/foundation/access/words";
 import { planningWords } from "@shikanime-studio/foundation/planning/words";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
+import { askSettingsMessages } from "./ask-settings-messages";
 import { explainMessages } from "./explain-messages";
 import { makingMessages } from "./making-messages";
 import { marketMessages } from "./market-messages";
@@ -18,6 +19,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...moduleMessages.en,
     ...watermarkMessages.en,
     ...marketMessages.en,
+    ...askSettingsMessages.en,
     ...makingMessages.en,
     ...pictureEffectMessages.en,
     ...explainMessages.en,
@@ -61,6 +63,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "shortcuts.why":
       "Press the keys of a shortcut to change them. They are kept in this browser.",
     "shortcuts.reset": "Reset all shortcuts",
+    keymap: "Keys like in",
+    "keymap.own": "Fade",
+    "keymap.about":
+      "Gives Fade the keys of {name}. Only one of these is on at a time, and the keys that you changed stay.",
+    "keymap.changes": "Keys that change",
     "shortcut.first": "First file",
     "shortcut.renameStep": "Rename the chosen step",
     "shortcut.last": "Last file",
@@ -1164,6 +1171,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "tag.preview": "Preview",
     "tag.export": "Export",
     "tag.assistant": "Assistant",
+    "tag.keymap": "Keys",
     "plugins.notFound": "No module matches “{query}” with these tags.",
     "plugins.marketWhy":
       "Those to add were looked at before they were listed. All they can do is change how photos look.",
@@ -1414,6 +1422,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...moduleMessages.fr,
     ...watermarkMessages.fr,
     ...marketMessages.fr,
+    ...askSettingsMessages.fr,
     ...makingMessages.fr,
     ...pictureEffectMessages.fr,
     ...explainMessages.fr,
@@ -1460,6 +1469,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "shortcuts.why":
       "Appuyez sur les touches d’un raccourci pour les changer. Elles sont conservées dans ce navigateur.",
     "shortcuts.reset": "Tout réinitialiser",
+    keymap: "Touches comme dans",
+    "keymap.own": "Fade",
+    "keymap.about":
+      "Donne à Fade les touches de {name}. Un seul de ces modules est activé à la fois, et les touches que vous avez changées restent.",
+    "keymap.changes": "Touches qui changent",
     "shortcut.first": "Premier fichier",
     "shortcut.renameStep": "Renommer l'étape choisie",
     "shortcut.last": "Dernier fichier",
@@ -2589,6 +2603,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "tag.preview": "Aperçu",
     "tag.export": "Export",
     "tag.assistant": "Assistant",
+    "tag.keymap": "Touches",
     "plugins.notFound":
       "Aucun module ne correspond à « {query} » avec ces étiquettes.",
     "plugins.marketWhy":
@@ -2851,6 +2866,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...moduleMessages.ja,
     ...watermarkMessages.ja,
     ...marketMessages.ja,
+    ...askSettingsMessages.ja,
     ...makingMessages.ja,
     ...pictureEffectMessages.ja,
     ...explainMessages.ja,
@@ -2900,6 +2916,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "shortcuts.why":
       "キーの部分を押すと変更できます。設定はこのブラウザに保存されます。",
     "shortcuts.reset": "すべてのショートカットをリセット",
+    keymap: "キーの割り当て",
+    "keymap.own": "Fade",
+    "keymap.about":
+      "Fade を {name} と同じキーで使えます。オンにできるのは一度に 1 つだけで、自分で変えたキーはそのままです。",
+    "keymap.changes": "変わるキー",
     "shortcut.first": "最初のファイル",
     "shortcut.renameStep": "選んだステップの名前を変える",
     "shortcut.last": "最後のファイル",
@@ -3986,6 +4007,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "tag.preview": "プレビュー",
     "tag.export": "書き出し",
     "tag.assistant": "アシスタント",
+    "tag.keymap": "キー",
     "plugins.notFound": "「{query}」とこのタグに合うモジュールはありません。",
     "plugins.marketWhy":
       "追加できるモジュールは、掲載前に確認しています。できるのは写真の見た目を変えることだけです。",

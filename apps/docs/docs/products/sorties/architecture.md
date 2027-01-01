@@ -140,6 +140,11 @@ A transfer is shown to the others when its last file has arrived. The list is
 made for who asks: `membersOf` says who is on the sortie, and nobody else learns
 that there are files.
 
+The page shows and saves the files itself. The browser asks Transfert what is
+behind the link with `LinkRpcs`, and reads the files from there, so none of them
+go through the server of Sorties. Transfert lets the pages of `READING_SITES` do
+this. Only a link that got a password afterwards is opened in Transfert.
+
 Files on a sortie are for a few days, so this is the only way to add one. Photos
 that a sortie kept itself, in `sortie_photo` and the bucket, are only read.
 Everyone on a sortie can send, and takes back only what they sent.

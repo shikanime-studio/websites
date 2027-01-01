@@ -20,4 +20,10 @@ export const ACCOUNTS_SITE = siteOf("accounts", "VITE_ACCOUNTS_SITE");
 export const BOITES_SITE = siteOf("boites", "VITE_BOITES_SITE");
 
 /** Fade takes in the photos behind a link from its own site. */
-export const FADE_SITE = siteOf("fade", "VITE_FADE_SITE");
+const FADE_SITE = siteOf("fade", "VITE_FADE_SITE");
+
+/** Sorties shows the files that its people sent each other. */
+const SORTIES_SITE = siteOf("sorties", "VITE_SORTIES_SITE");
+
+/** The sites whose pages read what is behind a link. */
+export const READING_SITES = [FADE_SITE, SORTIES_SITE];

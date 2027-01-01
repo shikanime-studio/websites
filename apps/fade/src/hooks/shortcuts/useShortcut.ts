@@ -48,7 +48,12 @@ export function useShortcut(id: ShortcutId) {
   const [ownAtom] = useState(troubleAtom);
   const [trouble, setTrouble] = useAtom(ownAtom);
 
-  const ask = (hotkey: Hotkey, recordedWith?: RecordedKeyPresses) => {
+  const remove = () => {
+    setTrouble(NoTrouble);
+    setCustomHotkey(id, null);
+  };
+  const ask = (hotkey: Hotkey | null, recordedWith?: RecordedKeyPresses) => {
+    if (hotkey === null) return remove();
     const by = idsOf(findConflicts(id, hotkey, recordedWith));
     if (by.length > 0) {
       setTrouble(Trouble.Taken({ hotkey, recordedWith, by }));
@@ -56,10 +61,6 @@ export function useShortcut(id: ShortcutId) {
     }
     setTrouble(NoTrouble);
     setCustomHotkey(id, hotkey, recordedWith);
-  };
-  const remove = () => {
-    setTrouble(NoTrouble);
-    setCustomHotkey(id, null);
   };
   const recorder = useHotkeyRecorder({
     onRecord: ask,
@@ -79,7 +80,7 @@ export function useShortcut(id: ShortcutId) {
     },
     ask,
     remove,
-    /** Back to Fade's own keys, unless something else has them by now. */
+    /** Back to the keys of the keymap, unless something else has them by now. */
     reset: () => ask(shortcut.defaultHotkey),
     /** Takes the keys from what has them. */
     takeOver: () => {

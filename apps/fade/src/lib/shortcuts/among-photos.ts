@@ -6,6 +6,10 @@ const Elsewhere =
 export const isOverNothing = (): boolean =>
   !document.activeElement?.closest(Elsewhere);
 
+/** Whether no text of the page is marked, which the keys would be for. */
+export const hasNoTextChosen = (): boolean =>
+  document.getSelection()?.isCollapsed ?? true;
+
 /** Whether one photo is meant, and not several that are put side by side. */
 export const isOnOnePhoto = (): boolean =>
   document.querySelector("[data-judging=together]") === null;

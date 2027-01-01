@@ -31,7 +31,7 @@ The contents of files are too large for a call, and have requests of their own:
 | `POST /api/t/:id/:n` | its owner | the content of file `n` |
 | `GET /api/t/:id/:n` | the link | one file. Takes `Range` |
 | `GET /api/t/:id` | the link | all the files, as a zip |
-| `POST /rpc/links` | the link | its name and files, for the pages of Fade |
+| `POST /rpc/links` | the link | its name and files, for the pages of Fade and Sorties |
 
 `?preview` on a file shows it on the page instead of saving it, and is not
 counted as a download.

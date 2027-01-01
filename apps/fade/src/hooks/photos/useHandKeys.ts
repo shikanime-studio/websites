@@ -1,8 +1,9 @@
 import type { RefObject } from "react";
 import { useAtomSet } from "@effect/atom-react";
-import { useHeldKeys, useHotkey } from "@tanstack/react-hotkeys";
+import { useAppHotkeys, useHeldKeys, useHotkey } from "@tanstack/react-hotkeys";
 import { useEffect, useRef } from "react";
 import { isHandLentAtom, isHandTakenAtom } from "../../lib/photos/tool-atom";
+import { zoomActionAtom } from "../../lib/photos/zoom-atoms";
 import { isAmongPhotos } from "../../lib/shortcuts/among-photos";
 import { shortcuts } from "../../lib/shortcuts/shortcuts";
 
@@ -48,10 +49,9 @@ function useTakingKeys() {
 }
 
 /** While a key is held, a drag moves the photo whatever tool is in use. */
-function useHoldingKey(stageRef: RefObject<Element | null>) {
+function useHoldingKey(isFree: () => boolean) {
   const lend = useAtomSet(isHandLentAtom);
   const heldKeys = useHeldKeys();
-  const isFree = useIsFree(stageRef);
 
   useHotkey(shortcuts.holdHand, () => lend(true), {
     enabled: isFree,
@@ -70,8 +70,27 @@ function useHoldingKey(stageRef: RefObject<Element | null>) {
   useEffect(() => () => lend(false), [lend]);
 }
 
-/** The keys of the hand, over the photo of a stage. */
+/** Some keymaps zoom with Space, which lends no hand then. */
+function useSpaceZoom(isFree: () => boolean) {
+  const zoom = useAtomSet(zoomActionAtom);
+  const isSpace = useAppHotkeys().toggleZoom.hotkey === "Space";
+  const options = {
+    enabled: () => isSpace && isFree(),
+    ...({ ignoreInputs: false, conflictBehavior: "allow" } as const),
+  };
+  useHotkey(shortcuts.toggleZoom, () => zoom({ _tag: "toggle" }), {
+    ...{ ...options, requireReset: true },
+  });
+  // Without it, letting go would still press a button that was clicked.
+  useHotkey(shortcuts.toggleZoom, () => {}, {
+    ...{ ...options, eventType: "keyup" },
+  });
+}
+
+/** The keys of the hand, and Space, over the photo of a stage. */
 export function useHandKeys(stageRef: RefObject<Element | null>) {
   useTakingKeys();
-  useHoldingKey(stageRef);
+  const isFree = useIsFree(stageRef);
+  useHoldingKey(isFree);
+  useSpaceZoom(isFree);
 }

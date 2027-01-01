@@ -133,13 +133,14 @@ and people in a photo happens on your device, and recognises nobody.
 If you sign in at OpenRouter or Hugging Face and use an AI model there, what it
 needs goes from your browser straight to that company, on your own account and
 under its terms, and never to us. When you ask for an edit, that is your words,
-the images that you add to them, and your edits. Previews and names of your
-photos go there too, but only once you allow it in the chat, and you can take
-that back in the settings. When you change an effect, it is your words and the
-effect. When you fill a part of a photo with AI, it is your words, that part and
-some of the photo around it, sent to OpenRouter when you press the button. We
-have it passed on only to companies that say they keep nothing of it. The access
-to your account stays in your browser, encrypted.
+the images that you add to them, your edits, and the skills that you gave the
+assistant. Those are kept in your browser, where you can delete them. Previews
+and names of your photos go there too, but only once you allow it in the chat,
+and you can take that back in the settings. When you change an effect, it is
+your words and the effect. When you fill a part of a photo with AI, it is your
+words, that part and some of the photo around it, sent to OpenRouter when you
+press the button. We have it passed on only to companies that say they keep
+nothing of it. The access to your account stays in your browser, encrypted.
 
 For photos in a folder on your computer, Fade also saves the finished photo and
 your edits in a file beside each photo, if you let it change the folder. Whoever
