@@ -1,5 +1,5 @@
 import type { PhotoEdits, Stamp, Version } from "./edits";
-import { commit, currentFork, open } from "./edits";
+import { commit, currentFork, open, shownVersion } from "./edits";
 import { hasMarks, mergeMarks, sameMarks } from "./marks";
 
 /**
@@ -154,4 +154,18 @@ export function sameHistory(a: PhotoEdits, b: PhotoEdits): boolean {
     }) &&
     sameMarks(a, b)
   );
+}
+
+/**
+ * What to keep of a photo where something is kept already, which another window
+ * may have added to. Mine stay as they are, unless that has more than they do.
+ */
+export function withKept(
+  mine: PhotoEdits,
+  kept: PhotoEdits,
+  stamp: Stamp,
+): PhotoEdits {
+  const { stack } = shownVersion(mine);
+  const all = mergeEdits({ ...mine, draft: stack }, kept, stamp);
+  return sameHistory(all, mine) ? mine : mergeEdits(mine, kept, stamp);
 }

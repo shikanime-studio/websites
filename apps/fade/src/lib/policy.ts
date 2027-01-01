@@ -152,6 +152,11 @@ const effortPolicy = Config.all({
   opened: Settings.size("VITE_OPENED_TOGETHER", 16),
   /** Photos looked at once for stars, each with the files beside it. */
   rated: Settings.size("VITE_RATED_TOGETHER", 8),
+  /**
+   * Bytes of a photo that is changed in its place: it is in memory a few times
+   * over then. What is said of a larger one goes beside it.
+   */
+  written: Settings.size("VITE_WRITTEN_BYTES", 192 * 1024 * 1024),
   /** How often a change is made again that another device overtook. */
   overtaken: Settings.amount("VITE_OVERTAKEN_TRIES", 5),
   /** So many tries of the others that fail are not just a bad moment. */
@@ -317,7 +322,35 @@ const companionPolicy = Config.all({
   ),
 });
 
+/** The list of versions. */
+const versionsPolicy = Config.all({
+  /** Changes under one, before someone wants the others too. */
+  mostChanges: Settings.size("VITE_VERSION_CHANGES", 5),
+});
+
+/** What someone types about a photo. Files have room for a little text only. */
+const detailsPolicy = Config.all({
+  /** The most letters of a title, a name or a place. A link is longer. */
+  line: Settings.size("VITE_DETAIL_LINE_MOST", 1000),
+  /** The same for a description, and all keywords together. */
+  text: Settings.size("VITE_DETAIL_TEXT_MOST", 5000),
+  /** Lines of the field for a description. */
+  lines: Settings.size("VITE_DETAIL_LINES", 4),
+});
+
+/** The map of where a photo was taken, and its search. */
+const mapPolicy = Config.all({
+  /** Close enough to tell one corner of a street from another. */
+  closeZoom: Settings.size("VITE_CLOSE_ZOOM", 15),
+  /** How long someone stops typing before their text is searched. */
+  rest: Settings.span("VITE_PLACES_REST", "350 millis"),
+  /** The fewest letters that are searched. The server takes no less than 3. */
+  fewest: Settings.size("VITE_PLACES_FEWEST", 3),
+});
+
 export const pagePolicy = Config.all({
+  details: detailsPolicy,
+  map: mapPolicy,
   companion: companionPolicy,
   rest: restPolicy,
   round: roundPolicy,
@@ -333,8 +366,19 @@ export const pagePolicy = Config.all({
   ask: askPolicy,
   live: livePolicy,
   camera: cameraPolicy,
+  versions: versionsPolicy,
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;
+
+/** The search of places by their name. */
+export const placesPolicy = Config.all({
+  /** How long the search of places has to answer. */
+  patience: Settings.span("PLACES_PATIENCE", "5 seconds"),
+  /** How many places are offered. */
+  mostOffered: Settings.size("PLACES_MOST", 6),
+  /** How long browsers keep an answer. */
+  keptFor: Settings.span("PLACES_KEPT_FOR", "1 day"),
+});
 
 /** The projects that people share. */
 export const sharingPolicy = Config.all({

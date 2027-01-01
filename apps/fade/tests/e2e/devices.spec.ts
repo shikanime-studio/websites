@@ -1,6 +1,5 @@
 import type { Browser, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { trouble, troubleWith } from "@shikanime-studio/config/attention";
 import * as fc from "fast-check";
 import { answerForAccounts } from "../testings/accounts";
 import {
@@ -115,24 +114,24 @@ test("a phone opens a folder of the computer, and nobody else can", async ({
   await expect(again.getByText("No other device is open")).toBeVisible();
 });
 
-test("the sign tells when the others can't find this one", async ({
+test("the list of devices tells when the others can't find this one", async ({
   browser,
 }) => {
   const [person] = await people();
   const page = await computer(browser, person);
-  const words = "Your other devices can't find this one";
-  await expect(trouble(page, words)).toHaveCount(0);
+  const words = page.getByText("Your other devices can't find this one");
+  await expect(words).toHaveCount(0);
   let isAway = true;
   await page.routeWebSocket(/\/api\/devices/, async (socket) => {
     if (isAway) await socket.close();
     else socket.connectToServer();
   });
   await page.reload();
-  await expect(trouble(page, words)).toBeAttached({ timeout: 40_000 });
-  await troubleWith(page, words);
+  await ask(page);
+  await expect(words).toBeVisible({ timeout: 40_000 });
   // And it is gone by itself.
   isAway = false;
-  await expect(trouble(page, words)).toHaveCount(0, { timeout: 40_000 });
+  await expect(words).toHaveCount(0, { timeout: 40_000 });
 });
 
 test("who is not signed in is asked to", async ({ page }) => {

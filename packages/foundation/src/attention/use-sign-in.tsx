@@ -11,7 +11,6 @@ export function useSignIn(): Lack {
   return user
     ? undefined
     : {
-        kind: "toSetUp",
         label: words.signedOutShort,
         what: words.signedOut,
         remedy: <SignInButton hasMark={false} variant="secondary" />,

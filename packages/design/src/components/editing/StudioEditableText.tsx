@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { StudioInlineFieldProps } from "./StudioInlineField";
+import { StudioEditableMark } from "./StudioEditableMark";
 import { StudioInlineField } from "./StudioInlineField";
 
 interface StudioEditableTextProps extends Omit<
@@ -14,7 +15,8 @@ interface StudioEditableTextProps extends Omit<
 }
 
 /**
- * A text that a double click changes in its place. Not everyone has a mouse, so
+ * A text that a double click changes in its place, with dots under it that say
+ * so. Not everyone has a mouse, so
  * offer the same in a menu.
  */
 export function StudioEditableText({
@@ -37,7 +39,7 @@ export function StudioEditableText({
         onEditingChange(true);
       }}
     >
-      {children ?? field.value}
+      <StudioEditableMark>{children ?? field.value}</StudioEditableMark>
     </span>
   );
 }

@@ -3,15 +3,7 @@ import { LivePositionSchema } from "@shikanime-studio/sorties-sdk/live";
 import { Effect, Option, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  CoordinatesText,
-  NewSortie,
-  PlaceQuery,
-  read,
-  readId,
-  ShareToken,
-  take,
-} from "./inputs";
+import { NewSortie, read, readId, ShareToken, take } from "./inputs";
 
 const space = fc.constantFrom("", " ", "\t", "\n ");
 const word = fc.stringMatching(/^[a-z]{1,8}$/);
@@ -26,18 +18,6 @@ const sortie = {
   guests: [],
 };
 describe("text from outside", () => {
-  it("loses the spaces around it, and is neither too short nor too long", async () => {
-    await fc.assert(
-      fc.property(space, fc.nat(150), space, (before, length, after) => {
-        const text = "x".repeat(length);
-        const input = `${before}${text}${after}`;
-        expect(takes(PlaceQuery, input)).toBe(length >= 3 && length <= 120);
-        if (takes(PlaceQuery, input))
-          expect(read(PlaceQuery, input)).toBe(text);
-      }),
-    );
-  });
-
   it("is the same address in capitals", async () => {
     await fc.assert(
       fc.property(space, word, (before, name) => {
@@ -89,8 +69,6 @@ describe("numbers from outside", () => {
         );
       }),
     );
-    expect(takes(CoordinatesText, "48.85,-2.35")).toBe(true);
-    expect(takes(CoordinatesText, "48.85")).toBe(false);
   });
 });
 
@@ -133,18 +111,6 @@ describe("what cannot be taken", () => {
         );
         expect(unfit).toBeInstanceOf(Unfit);
         expect(unfit.field).toBe(input.field);
-      }),
-    );
-  });
-});
-
-describe("coordinates", () => {
-  it("are the two numbers of the address", async () => {
-    const number = fc.integer({ min: -9e6, max: 9e6 }).map((n) => n / 1e5);
-    await fc.assert(
-      fc.property(number, number, (lat, lon) => {
-        fc.pre(!/e/.test(`${lat}${lon}`));
-        expect(read(CoordinatesText, `${lat},${lon}`)).toEqual([lat, lon]);
       }),
     );
   });

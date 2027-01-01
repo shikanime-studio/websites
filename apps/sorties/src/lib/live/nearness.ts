@@ -1,5 +1,5 @@
+import type { Point } from "@shikanime-studio/foundation/places/place";
 import type { LivePosition } from "@shikanime-studio/sorties-sdk/live";
-import type { Point } from "../place/place";
 import type { PagePolicy } from "../policy";
 
 export type Nearness = Pick<PagePolicy, "nearMeters">;

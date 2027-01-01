@@ -23,7 +23,6 @@ const picture = fc.record<Picture>({
   data: fc.base64String({ minLength: 4 }),
   mimeType: fc.constantFrom("image/jpeg", "image/png"),
 });
-/** Some rounds of work, and then an answer. */
 const work = fc.record({
   rounds: fc.array(fc.record<Reply>({ text: fc.constant(""), calls }), {
     maxLength: 4,

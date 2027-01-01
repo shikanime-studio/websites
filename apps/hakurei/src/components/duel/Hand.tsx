@@ -65,7 +65,6 @@ export function Hand(props: HandProps) {
   );
 }
 
-/** What is left to spend in this turn. */
 function Left({ turn }: { turn: Turn }) {
   const words = useWords();
   return (

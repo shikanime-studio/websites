@@ -2,8 +2,8 @@ import type { PhotoEdits, Stamp, Version } from "./edits";
 import { Equal, Schema } from "effect";
 
 /**
- * What is known of the versions that matter: which are pinned, a note on each,
- * and which were exported. A version is never rewritten, so this stands beside
+ * What is known of the versions that matter: which are pinned, a title and a
+ * note on each, and which were exported. A version is never rewritten, so this stands beside
  * them.
  *
  * Every mark says when it was made, and the latest one of a version counts. So
@@ -24,13 +24,20 @@ export const PinSchema = Schema.Struct({
 /** An empty text is no note. */
 export const NoteSchema = Schema.Struct({ ...markFields, text: Schema.String });
 
+/** What someone called a version. An empty one has the name of its changes. */
+export const TitleSchema = Schema.Struct({
+  ...markFields,
+  text: Schema.String,
+});
+
 /** That a photo was exported with the edits it had then. */
 export const ExportMarkSchema = Schema.Struct(markFields);
 
 type Pin = typeof PinSchema.Type;
 type Note = typeof NoteSchema.Type;
+type Title = typeof TitleSchema.Type;
 type ExportMark = typeof ExportMarkSchema.Type;
-type Mark = Pin | Note | ExportMark;
+type Mark = Pin | Note | Title | ExportMark;
 export type PinState = Pin["state"];
 
 const markOn = <M extends Mark>(
@@ -59,19 +66,23 @@ function merged<M extends Mark>(
   );
 }
 
-type Marks = Pick<PhotoEdits, "pins" | "notes" | "exports">;
+type Marks = Pick<PhotoEdits, "pins" | "notes" | "titles" | "exports">;
 
-export const hasMarks = ({ pins, notes, exports }: Marks): boolean =>
-  pins !== undefined || notes !== undefined || exports !== undefined;
+export const hasMarks = (marks: Marks): boolean =>
+  [marks.pins, marks.notes, marks.titles, marks.exports].some(
+    (all) => all !== undefined,
+  );
 
 /** The marks of both sides. */
 export function mergeMarks(a: Marks, b: Marks): Marks {
   const pins = merged(a.pins, b.pins);
   const notes = merged(a.notes, b.notes);
+  const titles = merged(a.titles, b.titles);
   const exports = merged(a.exports, b.exports);
   return {
     ...(pins.length > 0 && { pins }),
     ...(notes.length > 0 && { notes }),
+    ...(titles.length > 0 && { titles }),
     ...(exports.length > 0 && { exports }),
   };
 }
@@ -89,6 +100,12 @@ export const isPinned = ({ pins }: Marks, version: string): boolean =>
 /** The note on a version, as it was written. */
 export const noteOn = ({ notes }: Marks, version: string): string =>
   markOn(notes, version)?.text ?? "";
+
+/** What someone called a version, or nothing. */
+export const titleOn = (
+  { titles }: Pick<Marks, "titles">,
+  version: string,
+): string => markOn(titles, version)?.text ?? "";
 
 /** When a version was last exported, if it was. */
 export const exportedAt = (
@@ -129,6 +146,23 @@ export function writeNote(
     at: after(markOn(edits.notes, version), stamp),
   };
   return { ...edits, notes: merged(edits.notes, [note]) };
+}
+
+/** Calls a version something else. Without any words, it is as before. */
+export function writeTitle(
+  edits: PhotoEdits,
+  version: string,
+  typed: string,
+  stamp: Stamp,
+): PhotoEdits {
+  const text = typed.trim();
+  if (titleOn(edits, version) === text) return edits;
+  const title = {
+    version,
+    text,
+    at: after(markOn(edits.titles, version), stamp),
+  };
+  return { ...edits, titles: merged(edits.titles, [title]) };
 }
 
 /** The pinned versions of every fork, newest first. */

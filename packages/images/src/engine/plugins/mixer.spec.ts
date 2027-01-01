@@ -18,7 +18,6 @@ const unit = fc.double({ min: -1, max: 1, noNaN: true });
 
 type Rgb = [number, number, number];
 const lumaOf = (rgb: Rgb) => luma(d.vec3f(...rgb));
-/** A strong color of a hue. */
 const colorOf = (hue: number) =>
   [...std.mix(d.vec3f(0.5), hueColor(hue), 0.6)] as Rgb;
 

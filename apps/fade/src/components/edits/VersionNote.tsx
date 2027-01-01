@@ -1,7 +1,7 @@
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
-import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useAtomSet } from "@effect/atom-react";
+import { StudioEditableMark } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { useWords } from "../../i18n/messages";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
@@ -9,7 +9,6 @@ import { editActionAtom } from "../../lib/edits/edits-atoms";
 const styles = stylex.create({
   note: {
     overflowWrap: "anywhere",
-    paddingInline: spacingVars["--spacing-3"],
     whiteSpace: "pre-wrap",
   },
 });
@@ -37,22 +36,24 @@ export function VersionNote({
   const dispatch = useAtomSet(editActionAtom);
   if (noteState === "open") {
     return (
-      <TextArea
-        hasAutoFocus
-        isLabelHidden
-        label={t("version.note", { version: label })}
-        placeholder={t("version.notePlaceholder")}
-        rows={2}
-        value={note}
-        onChange={(text) => dispatch({ _tag: "note", version: id, text })}
-      />
+      <div className="ps-17 pe-2">
+        <TextArea
+          hasAutoFocus
+          isLabelHidden
+          label={t("version.note", { version: label })}
+          placeholder={t("version.notePlaceholder")}
+          rows={2}
+          value={note}
+          onChange={(text) => dispatch({ _tag: "note", version: id, text })}
+        />
+      </div>
     );
   }
   if (note.trim() === "") return null;
   return (
-    <div className="touch-manipulation" onDoubleClick={onEdit}>
+    <div className="touch-manipulation ps-17 pe-2" onDoubleClick={onEdit}>
       <Text type="supporting" xstyle={styles.note}>
-        {note.trim()}
+        <StudioEditableMark>{note.trim()}</StudioEditableMark>
       </Text>
     </div>
   );

@@ -29,9 +29,11 @@ export function AllPhotos() {
           {way === "one" && <OneByOne />}
           {way === "duel" && <HeadToHead />}
           {way === "several" && <SeveralAtOnce />}
-          <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end *:pointer-events-auto">
-            <LibraryDetails />
-            {way === "grid" && <ChosenActions />}
+          <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end">
+            <div className="pointer-events-auto">
+              <LibraryDetails />
+              {way === "grid" && <ChosenActions />}
+            </div>
           </div>
         </div>
       )}

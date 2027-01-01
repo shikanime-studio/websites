@@ -1,24 +1,14 @@
-import type { NewPhoto } from "../projects/projects";
 import type { Rating, RatingChange } from "./ratings";
-import type { DrawSmall } from "./write-files";
 import { contentsOf, Vfs } from "@shikanime-studio/vfs";
 import { Effect, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { memoryPlace } from "../../testings/place";
-import { scanPlace } from "../photos/fs";
-import { makeProjectPlace } from "../projects/project-place";
-import { addPhotos, createProject, sourceOf } from "../projects/projects";
+import { draw, jpeg, projectWith } from "../../testings/project-photos";
 import { findNoted } from "./found";
 import { Flags, NotRated, StarCounts } from "./ratings";
 import { hasFileFor, writeRating } from "./write-files";
 
 const { runPromise } = Effect;
-const stamp = { id: () => crypto.randomUUID(), now: () => 1 };
-
-/** A JPEG as short as can be: a picture, and no notes at all. */
-const jpeg = (picture: readonly number[]) =>
-  new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0, 2, ...picture, 0xff, 0xd9]);
 
 const picture = fc.array(fc.nat(255), { minLength: 12, maxLength: 40 });
 const change = fc.record(
@@ -33,49 +23,14 @@ const kinds = fc.constantFrom(
   ["a.JPG", "a.RAF"],
 );
 
-/** What the engine would draw of any photo. */
-const draw: DrawSmall = () =>
-  Effect.promise(async () => {
-    const canvas = new OffscreenCanvas(3, 2);
-    canvas.getContext("2d")!.fillRect(0, 0, 3, 2);
-    return canvas.convertToBlob();
-  });
-
-async function setUp(
-  names: readonly string[],
-  picture: readonly number[],
-  around: (files: typeof Vfs.Service) => typeof Vfs.Service = (files) => files,
-) {
-  const { vfs: files } = await memoryPlace(
-    names.map((name) => [name, jpeg(picture)] as const),
-  );
-  // Only the name of a real folder: the files are in memory.
-  const folder = await navigator.storage.getDirectory();
-  const source = sourceOf("s", "s", folder);
-  const entries = await runPromise(files.list(files.root));
-  const photos = entries.map(({ id, name }): NewPhoto => ({
-    ...{ file: id, fileName: name, size: 1 },
-  }));
-  const project = addPhotos(
-    createProject("p", stamp),
-    ...([source, photos, stamp] as const),
-  );
-  const place = makeProjectPlace(project, new Map([["s", around(files)]]));
-  const look = () => runPromise(scanPlace(place.vfs, place));
-  const contents = async () => {
-    const all = new Map<string, readonly number[]>();
-    for (const { id, name } of await runPromise(files.list(files.root))) {
-      const file = await runPromise(files.file(id));
-      all.set(name, [...(await file.bytes())]);
-    }
-    return all;
-  };
+async function setUp(...project: Parameters<typeof projectWith>) {
+  const { look, ...rest } = await projectWith(...project);
   const read = async () => {
     const items = await look();
     const { ratings } = await runPromise(findNoted(items));
     return { ...NotRated, ...ratings.get(items[0]!.key) };
   };
-  return { place, look, contents, read };
+  return { ...rest, look, read };
 }
 
 const isRaw = (name: string) => /ra[fw]$|arw$/i.test(name);

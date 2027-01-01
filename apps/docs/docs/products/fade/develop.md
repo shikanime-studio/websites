@@ -60,6 +60,7 @@ does nothing until another is moved has to be named in `Needs`.
 | `VITE_TRANSFERT_SITE`    | build, optional      | the address of Transfert                 |
 | `VITE_BOITES_SITE`       | build, optional      | the address of Boites, where files go    |
 | `VITE_SORTIES_SITE`      | build, optional      | the address of Sorties                   |
+| `VITE_PUBLIC_GOOGLE_MAPS_KEY` | build, optional | the map in Info. Without it, a link leads to Google Maps |
 
 The editor works without the two secrets. Only signing in needs them.
 

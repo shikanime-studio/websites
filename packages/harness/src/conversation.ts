@@ -9,6 +9,7 @@ import type { Run } from "./internal/run";
 import type { Model } from "./model";
 import type { Outside } from "./outside";
 import type { OwnKey } from "./own-key";
+import type { ReplyLimits } from "./reply";
 import type { Picture, Tool } from "./tool";
 import { Effect, FiberSet, Option, Queue, Schema, Stream } from "effect";
 import { connect } from "./internal/acp/app-side";
@@ -16,7 +17,7 @@ import { TextPart, Why } from "./internal/acp/messages";
 import { thinkInWorker } from "./internal/in-worker";
 import { isSignedOut, open, watched } from "./internal/outside";
 import { ModelFailed } from "./model";
-import { usualRemembered, usualRounds } from "./usual";
+import { usualRemembered, usualReply, usualRounds } from "./usual";
 
 /** What happens while an ask is being done, in order. */
 export type Event =
@@ -73,6 +74,8 @@ export interface Options {
   readonly mostRounds?: number;
   /** How many asks a small model remembers, the one at hand included. */
   readonly remembers?: number;
+  /** How far a model at a provider may go for one reply. */
+  readonly reply?: ReplyLimits;
 }
 
 const isTextPart = Schema.is(TextPart);
@@ -184,6 +187,7 @@ const connectOutside = (
 export const make = Effect.fnUntraced(function* ({
   mostRounds = usualRounds,
   remembers = usualRemembered,
+  reply = usualReply,
   model,
   instructions,
   tools,
@@ -195,7 +199,7 @@ export const make = Effect.fnUntraced(function* ({
   const onUpdate = (update: SessionUpdate) => {
     Option.map(eventOf(update), tell);
   };
-  const options = { instructions, mostRounds, remembers };
+  const options = { instructions, mostRounds, remembers, reply };
   const connected = yield* (
     "start" in model
       ? connectOutside(model, { instructions, tools }, { run, tell })

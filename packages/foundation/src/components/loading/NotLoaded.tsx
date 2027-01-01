@@ -6,7 +6,6 @@ import { FailureText } from "../page/FailureText";
 export interface NotLoadedProps<E> extends ComponentProps<
   typeof FailureText<E>
 > {
-  /** Reads it again. */
   again: () => void | Promise<void>;
   /** Whether it is being read again now. */
   isTrying?: boolean;

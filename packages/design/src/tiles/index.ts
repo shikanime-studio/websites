@@ -8,7 +8,7 @@ export {
   PanelAttribute,
   TabAttribute,
 } from "./marks";
-export type { TilePanel, TileRoom } from "./tiles-context";
+export type { TilePanel, TileRoom, TileTrouble } from "./tiles-context";
 export { usePanelDrag } from "./usePanelDrag";
 export {
   anywhere,

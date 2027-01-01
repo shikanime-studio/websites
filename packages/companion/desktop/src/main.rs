@@ -126,13 +126,13 @@ fn main() -> tauri::Result<()> {
             Some(vec![BY_ITSELF]),
         ))
         .plugin(tauri_plugin_opener::init())
-        .setup(|app| {
-            // No icon in the Dock, as there is no window to go to.
-            #[cfg(target_os = "macos")]
-            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
-            set_up(app)
-        });
-    let app = builder.build(tauri::generate_context!())?;
+        .setup(|app| set_up(app));
+    #[cfg_attr(not(target_os = "macos"), expect(unused_mut))]
+    let mut app = builder.build(tauri::generate_context!())?;
+    // No icon in the Dock, as there is no window to go to. It has to be said
+    // before the app runs, or the Dock shows the icon first, and keeps it.
+    #[cfg(target_os = "macos")]
+    app.set_activation_policy(tauri::ActivationPolicy::Accessory);
     app.run(|app: &AppHandle, event| match event {
         // Without a window, it would otherwise end at once.
         RunEvent::ExitRequested {

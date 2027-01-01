@@ -47,8 +47,16 @@ pnpm alchemy deploy --stage prod --include 'builds/*'
 A new app needs its Worker first, so
 [deploy it by hand](../../contributing/deploy-a-web-app.md#deploy-by-hand) once.
 When a build needs a value that Cloudflare doesn't have yet, such as
-`VITE_PUBLIC_GOOGLE_MAPS_KEY` of Sorties, the command says so. Have it in your
-environment that one time.
+`VITE_PUBLIC_GOOGLE_MAPS_KEY`, the command says so. Have it in your environment
+that one time. Fade and Sorties each have their own, so bring them one by one.
+That of Fade is in this repository, encrypted:
+
+```sh
+sops exec-env secrets/fade.enc.yaml \
+  "pnpm alchemy deploy --stage prod --include 'builds/fade' --dry-run"
+```
+
+If it lists only that, run it again without `--dry-run`.
 
 ## Open credit to someone
 

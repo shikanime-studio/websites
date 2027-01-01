@@ -7,7 +7,7 @@ import { frameCrop } from "@shikanime-studio/images";
 import { coverOfPeople } from "@shikanime-studio/images/people";
 import { Schema } from "effect";
 import { onlyWhere } from "../people/only-where";
-import { aspectOf, fitRatio, ratioOf, sameSides } from "./crop";
+import { Aspects, fitRatio, ratioOf, sameSides } from "./crop";
 import { Closenesses, framePeople } from "./frame-people";
 
 /** Crops a photo by itself, by its lines and the people in it. */
@@ -122,9 +122,9 @@ export function levelCropOf(
   found: Found,
   limits: AutocropPolicy,
 ): CropParams {
-  const { size } = frameCrop(found.photo, { ...before, ...Whole });
-  const shapes = ["Free", aspectOf(before, size)] as const;
-  const framing = framingIn(before, found, { shapes, first: "body" }, limits);
+  // A square crop of an almost square photo could also have the photo's shape.
+  const wanted = { shapes: Aspects, first: "body" } as const;
+  const framing = framingIn(before, found, wanted, limits);
   return framing
     ? autocropOf(before, found, { ...framing, straightens: true }, limits)
     : leveled(before, found.tilt);

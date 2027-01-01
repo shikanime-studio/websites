@@ -193,7 +193,6 @@ const readWith =
       }),
     );
 
-/** Makes files and folders, and writes over files. */
 function writesTo(
   { files, uploads }: { readonly files: string; readonly uploads: string },
   calls: Calls,

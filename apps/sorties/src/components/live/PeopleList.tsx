@@ -1,5 +1,5 @@
+import type { Point } from "@shikanime-studio/foundation/places/place";
 import type { LivePerson } from "@shikanime-studio/sorties-sdk/live";
-import type { Point } from "../../lib/place/place";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { StudioLeavingLink } from "@shikanime-studio/design";
 import { Duration } from "effect";

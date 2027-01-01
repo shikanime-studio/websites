@@ -222,6 +222,19 @@ describe("cropping a photo by one thing alone", () => {
           expect(said).not.toBeNull();
         },
       ),
+      {
+        // Almost square, where a square is also the shape of the photo.
+        examples: [
+          [
+            { width: 2000, height: 2016 },
+            { x: 0.25, top: 0.1, wide: 0.15, high: 0.4 },
+            { ...uncropped, turns: 1 },
+            0.157,
+            "body",
+            "1:1",
+          ],
+        ],
+      },
     );
   });
 
