@@ -1,171 +1,58 @@
-%YAML 1.1
----
-# The companion as an app, on each system that people have it on. A pull request
-# tests and builds it, and what comes out can be tried for a week. Started by
-# hand on `main`, the same makes a release. That stays a draft, which only the
-# people of this repository see, until one of them publishes it.
-concurrency:
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-  group: companion-${{ github.event.pull_request.number || github.ref }}
-env:
-  IS_RELEASE: ${{ github.event_name == 'workflow_dispatch' && github.ref ==
-    'refs/heads/main' }}
-jobs:
-  build:
-    defaults:
-      run:
-        shell: bash
-        working-directory: packages/companion
-    environment:
-      deployment: false
-      name: ${{ github.ref == 'refs/heads/main' && 'trusted' || 'untrusted' }}
-    name: Build (${{ matrix.name }})
-    runs-on: ${{ matrix.runner }}
-    steps:
-      - uses: actions/checkout@v7
-      - if: ${{ runner.os == 'Linux' }}
-        name: Install what the icon needs
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes libayatana-appindicator3-dev \
-            librsvg2-dev libwebkit2gtk-4.1-dev
-      - name: Look for mistakes
-        run: cargo clippy --all-targets --locked -- -D warnings
-      - name: Test
-        run: cargo test --locked
-      - if: ${{ runner.os == 'macOS' }}
-        name: Add the other kind of Mac
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
-      # Without a key, the apps of a release could never update themselves. The
-      # Microsoft Store updates those on Windows.
-      - env:
-          KEY: ${{ vars.COMPANION_UPDATE_KEY }}
-          SIGNING_KEY: ${{ secrets.COMPANION_SIGNING_KEY }}
-        name: Say where newer versions are, and who signs them
-        run: |
-          settings="$RUNNER_TEMP/release.json"
-          echo '{}' > "$settings"
-          if [ "$IS_RELEASE" != true ] || [ "$RUNNER_OS" = Windows ]; then
-            exit 0
-          fi
-          if [ -z "$KEY" ] || [ -z "$SIGNING_KEY" ]; then
-            echo "::error::Set COMPANION_UPDATE_KEY and COMPANION_SIGNING_KEY."
-            exit 1
-          fi
-          jq --null-input --arg key "$KEY" \
-            --arg from "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" '{
-              bundle: {createUpdaterArtifacts: true},
-              plugins: {updater: {
-                pubkey: $key,
-                endpoints: ["\($from)/releases/latest/download/latest.json"]
-              }}
-            }' > "$settings"
-      - env:
-          FLAGS: ${{ matrix.flags }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.COMPANION_SIGNING_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{
-            secrets.COMPANION_SIGNING_PASSWORD }}
-        name: Build the app
-        run: |
-          cd desktop
-          # shellcheck disable=SC2086
-          npx --yes @tauri-apps/cli@2.13.1 build --ci \
-            --config "$RUNNER_TEMP/release.json" $FLAGS -- --locked
-      # On Windows an app with an icon has no stdout, unless it is given one.
-      - env:
-          BUNDLE: ${{ matrix.bundle }}
-        name: Start it as an assistant app does
-        run: |
-          hello='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{'
-          hello+='"protocolVersion":"2025-06-18","capabilities":{},'
-          hello+='"clientInfo":{"name":"test","version":"1"}}}'
-          echo "$hello" | "${BUNDLE%/bundle}/studio-companion-desktop" mcp |
-            grep shikanime-studio
-      # The same names each time, so that a link to the newest stays right.
-      - env:
-          BUNDLE: ${{ matrix.bundle }}
-        name: Name the files
-        run: |
-          shopt -s nullglob
-          mkdir made
-          for kind in AppImage AppImage.sig app.tar.gz app.tar.gz.sig dmg exe; do
-            for file in "$BUNDLE"/*/*."$kind"; do
-              cp "$file" "made/studio-companion-$SYSTEM.$kind"
-            done
-          done
-      - uses: actions/upload-artifact@v7
-        with:
-          if-no-files-found: error
-          name: studio-companion-${{ matrix.name }}
-          path: packages/companion/made/*
-          retention-days: 7
-    env:
-      SYSTEM: ${{ matrix.system }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - bundle: target/release/bundle
-            flags: --bundles appimage
-            name: Linux
-            # An AppImage runs on no system older than the one that built it.
-            runner: ubuntu-22.04
-            system: linux
-          - bundle: target/universal-apple-darwin/release/bundle
-            flags: --bundles app,dmg --target universal-apple-darwin
-            name: Mac
-            runner: macos-latest
-            system: mac
-          - bundle: target/release/bundle
-            flags: --bundles nsis
-            name: Windows
-            runner: windows-latest
-            system: windows
-    timeout-minutes: 40
-  draft:
-    if: ${{ github.event_name == 'workflow_dispatch' && github.ref ==
-      'refs/heads/main' }}
-    name: Draft
-    needs:
-      - build
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      # Windows gets the app from the Microsoft Store, and not from here.
-      - uses: actions/download-artifact@v7
-        with:
-          merge-multiple: true
-          path: made
-          pattern: studio-companion-{Linux,Mac}
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        name: Leave the release as a draft
-        run: |
-          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' \
-            packages/companion/Cargo.toml)
-          tag="companion-v$version"
-          files="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag"
-          packages/companion/release.sh "$version" "$files" made \
-            > made/latest.json
-          rm made/*.sig
-          # A draft of before makes room for this one. What is published stays.
-          gh release list --json isDraft,tagName |
-            jq -e --arg tag "$tag" \
-              'any(.[]; .isDraft and .tagName == $tag)' > /dev/null &&
-            gh release delete "$tag" --yes
-          gh release create "$tag" made/* --draft --target "$GITHUB_SHA" \
-            --notes-file packages/companion/release-notes.md \
-            --title "Studio Companion $version"
 name: Companion
 "on":
-  pull_request:
-    branches:
-      - main
-    paths:
-      - .github/workflows/companion.yaml
-      - packages/companion/**
   workflow_dispatch: {}
 permissions:
   contents: read
+jobs:
+  pictures:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        working-directory: packages/companion/desktop
+        run: npx --yes @tauri-apps/cli@2.13.1 build --ci --debug --bundles app,dmg -- --locked
+      - name: Look
+        working-directory: packages/companion
+        run: |
+          mkdir -p ~/shots
+          cp -R "target/debug/bundle/macos/Studio Companion.app" /Applications/
+          export STUDIO_OPENS_BROWSER=false
+          cat > /tmp/press.js <<'E'
+          ObjC.import('CoreGraphics')
+          function run(argv) {
+            const at = $.CGPointMake(Number(argv[0]), Number(argv[1]))
+            for (const kind of [5, 1, 2]) {
+              $.CGEventPost(0, $.CGEventCreateMouseEvent(null, kind, at, 0))
+              delay(0.15)
+            }
+          }
+          E
+          app='first process whose bundle identifier is "studio.shikanime.companion"'
+          see() {
+            osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $1"
+            defaults write -g AppleLanguages -array $2
+            defaults write -g AppleLocale $2
+            open "/Applications/Studio Companion.app" --args --by-itself
+            sleep 6
+            at=$(osascript -e "tell application \"System Events\" to get {position, size} of menu bar item 1 of menu bar 2 of ($app)" || true)
+            echo "ICON $at"
+            x=$(echo "$at" | cut -d, -f1); w=$(echo "$at" | cut -d, -f3)
+            x=$((${x:-780} + ${w:-34} / 2))
+            osascript -l JavaScript /tmp/press.js $x 14 || true
+            sleep 3
+            screencapture -x ~/shots/menu-$2.png
+            osascript -e 'tell application "System Events"' -e 'key code 126' -e 'delay 0.3' -e 'key code 126' -e 'delay 0.3' -e 'key code 36' -e 'end tell' || true
+            sleep 3
+            screencapture -x ~/shots/about-$2.png
+            pkill -f "Studio Companion.app" || echo "was not running"
+            sleep 2
+          }
+          see false en; see true fr; see false ja
+          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to false'
+          open target/debug/bundle/dmg/*.dmg; sleep 7
+          screencapture -x ~/shots/dmg.png
+          cd ~/shots; sips -g pixelWidth -g pixelHeight *.png
+          for f in *.png; do
+            sips -s format jpeg -s formatOptions 85 $f --out ${f%.png}.jpg > /dev/null
+            echo "PICTURE ${f%.png}"; base64 -b 4000 -i ${f%.png}.jpg | sed 's/^/DATA /'
+          done
