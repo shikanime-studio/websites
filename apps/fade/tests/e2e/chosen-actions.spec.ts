@@ -91,3 +91,41 @@ test("the ticked photos take the colors of the first, and give them back", async
   await expect(graph(page)).toContainText("Match colors");
   await expect(versions(page)).toHaveCount(2);
 });
+
+test("photos shown by scene take the colors of one of their own scene", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const darker = "brightness(0.7) sepia(0.3)";
+  const files = [
+    await filtered(page, fixture(names[0]), "1.jpg", "none"),
+    await filtered(page, fixture(names[0]), "2.jpg", darker),
+    await filtered(page, fixture(names[1]), "3.jpg", "none"),
+    await filtered(page, fixture(names[1]), "4.jpg", darker),
+  ];
+  await openFolder(page, files);
+  await enter(page, "Library");
+  // Without what the camera wrote, they were all taken just now: one scene.
+  await tickAll(page, ["3.jpg"]);
+  await withChosen(page, "Start a scene here");
+  await expect(page.getByText("Scene 2", { exact: true })).toBeVisible();
+  await tickAll(page, ["1.jpg", "2.jpg", "4.jpg"]);
+  await withChosen(page, "Match colors");
+  // Each scene keeps one photo as it is, for the other to go by.
+  await expect(changed(page)).toHaveText("2 of 2 photos changed", {
+    timeout: 120_000,
+  });
+  await page.keyboard.press("Escape");
+  const left: string[] = [];
+  for (const { name } of files) {
+    await openPhoto(page, name);
+    await enter(page, "Color");
+    const count = await versions(page).count();
+    if (count === 1) left.push(name);
+    await enter(page, "Library");
+  }
+  expect(left).toHaveLength(2);
+  expect(new Set(left.map((name) => name < "3"))).toEqual(
+    new Set([true, false]),
+  );
+});

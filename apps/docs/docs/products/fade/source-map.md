@@ -131,6 +131,7 @@ All paths are in
 | `src/lib/scenes/scenes.ts`       | where one scene of a shoot ends, and the next starts. Pure |
 | `src/lib/scenes/scene-atoms.ts`  | the scenes of the open photos, and changing them    |
 | `src/lib/scenes/grid-rows.ts`    | the rows of the grid, of photos and of headings. Pure |
+| `src/lib/scenes/series.ts` | which photos of several scenes are to look like which. Pure |
 | `src/lib/crop/tilt.ts` | how far a photo leans, by its long lines. Pure |
 | `src/lib/crop/frame-people.ts` | the frame around the people in a photo. Pure |
 | `src/lib/crop/autocrop.ts` | the crop that suits what was found in a photo. Pure |
@@ -145,9 +146,6 @@ All paths are in
 | `src/lib/library/filter.ts`      | which photos a filter shows. Pure                   |
 | `src/lib/library/shown-atoms.ts` | the photos that are shown, and their order          |
 | `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once, and choosing a kind     |
-| `src/lib/finish/finish.ts` | what finishing a shoot can do, and which photos go by which. Pure |
-| `src/lib/finish/finish-changes.ts` | what it does to the edits of a photo. Pure |
-| `src/lib/finish/finish-atoms.ts` | finishing a shoot: checking, planning, saving, exporting |
 | `src/lib/shoot/match.ts`         | which sliders make a photo, or its backdrop, look like another. Pure |
 | `src/hooks/edits/useLikeOneMenu.ts` | what makes the chosen photos look like one of them, in the menu of their bar |
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |

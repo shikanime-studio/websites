@@ -877,24 +877,6 @@ one change that is taken back at once. For each photo:
 The result is an ordinary crop. All limits are in `src/lib/policy.ts`, and none
 were set by a real shoot yet.
 
-## Finishing a shoot in one go
-
-`src/lib/finish/finish-atoms.ts` runs the parts that are switched on, each by the
-code of its own tool:
-
-1. The folder for the export is asked for first, as a browser opens that window
-   only right after a press.
-2. The photos are checked. The best of them are kept, if that is wanted.
-3. Each part says what it would do to the edits of a photo, and saves nothing.
-   Matching draws photos with what the parts before it are about to do.
-4. All of it is saved as one version for each photo, and as one change that is
-   taken back at once. Until then, stopping leaves no trace.
-5. The photos are exported.
-
-Colors are matched within a scene, and there only between photos that show the same
-place (`inCommon`). One before a white wall would spoil one before a dark one. A
-photo that a part fails on keeps the other parts, and is counted in the result.
-
 ## Watching a folder
 
 `src/lib/watch/watch-atoms.ts` takes in photos that other programs save in the
@@ -1059,6 +1041,10 @@ brightness, contrast and color of the other. What comes out are the sliders'
 values, as one version. To match only the backdrop, it leaves people out of both
 pictures, and the step has a mask of what is behind them. Those pictures are
 drawn without the crop, because people are found in the photo as it was taken.
+
+While the photos are shown by scene, `seriesToMatch` gives each scene a photo of
+its own to go by. Only photos that show the same place are matched (`inCommon`),
+as one before a white wall would spoil one before a dark one.
 
 ## Assistants
 

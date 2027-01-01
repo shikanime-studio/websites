@@ -11,7 +11,6 @@ import { drawnBodies } from "../testings/drawn-body";
 import { drawnPeople } from "../testings/drawn-face";
 import { drawnPicture } from "../testings/drawn-pictures";
 import { FakeDrive } from "../testings/drive";
-import { filtered } from "../testings/filtered";
 import {
   addStep,
   allPhotos,
@@ -163,33 +162,6 @@ test("one backdrop color in all photos", async ({ page }) => {
   await page.waitForTimeout(8000);
   await button(page, "More for the chosen photos").click();
   await shoot(Guide, page, "match-backdrop");
-});
-
-test("a shoot that is finished in one go", async ({ page }) => {
-  test.setTimeout(240_000);
-  await page.goto("/");
-  const drawn = [
-    ["_DSC0385.JPG", "1.jpg", "none", false],
-    ["_DSC0385.JPG", "2.jpg", "blur(4px)", false],
-    ["_DSC0385.JPG", "3.jpg", "brightness(0.7) sepia(0.3)", true],
-    ["_DSC0455.JPG", "4.jpg", "none", false],
-  ] as const;
-  const files = [];
-  for (const [name, as, filter, isMirrored] of drawn) {
-    files.push(await filtered(page, fixture(name), as, filter, isMirrored));
-  }
-  await openFolder(page, files);
-  await enterLibrary(page, "Finish a shoot");
-  await choose(page, "Preset", "Golden hour");
-  await button(page, "Finish 4 photos").click();
-  await expect(page.getByRole("status", { name: "Shoot result" })).toHaveText(
-    "Finished 3 of 4 photos",
-    { timeout: 180_000 },
-  );
-  // The small pictures are drawn again after that.
-  await page.waitForTimeout(8000);
-  await rest(page);
-  await shoot(Guide, page, "finish");
 });
 
 test("new photos that come in by themselves", async ({ page }) => {

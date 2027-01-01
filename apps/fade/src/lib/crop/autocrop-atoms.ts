@@ -82,7 +82,7 @@ export interface FoundFor<A> {
 }
 
 /** Finds the crop of each of these photos, and changes none. */
-export const findCrops = Effect.fnUntraced(function* (
+const findCrops = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   items: readonly FileItem[],
   onProgress: (progress: ExportProgress) => void,
@@ -111,7 +111,7 @@ export const findCrops = Effect.fnUntraced(function* (
 }, Effect.provide(shootJudgeLayer));
 
 /** Crops a photo as it was found. */
-export const cropTo =
+const cropTo =
   (patch: CropParams) =>
   (edits: PhotoEdits): PhotoEdits =>
     Result.getOrElse(
