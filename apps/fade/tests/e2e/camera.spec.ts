@@ -6,7 +6,14 @@ import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { test } from "../testings/companion";
 import { button, listedPhoto, listedPhotos } from "../testings/controls";
-import { createProject, enter, fixture, openFolder } from "../testings/folder";
+import {
+  enter,
+  expectPlace,
+  fixture,
+  newProject,
+  openFolder,
+  sourceItem,
+} from "../testings/folder";
 
 /** A camera on a cable, whose photos come in the open project. */
 
@@ -84,18 +91,10 @@ test("a shoot begins with an empty project", async ({ companion, page }) => {
   camera.plugIn(model);
   await companion.start([], { camera: camera.folder });
   await page.goto("/?new=true");
-  const dialog = page.getByRole("dialog", { name: "New project" });
   await expect(async () => {
-    await dialog.getByRole("button", { name: "Connect a camera" }).click();
-    await expect(dialog).toContainText("Photos come as you take them", {
-      timeout: 2000,
-    });
+    await newProject(page, "Camera");
+    await expectPlace(page, "all");
   }).toPass();
-  await createProject(page, "Shoot");
-  await page
-    .getByRole("button", { name: /^Open / })
-    .first()
-    .click();
   await expect(section(page)).toContainText(`${model} is ready`);
   camera.press(shot, bytes);
   await expect(listedPhoto(page, shot).first()).toBeVisible();
@@ -109,10 +108,9 @@ test("a shoot begins with an empty project", async ({ companion, page }) => {
 test("without a sign-in it is greyed, and says why", async ({ page }) => {
   await shareKey(page, null);
   await page.goto("/?new=true");
-  await expect(button(page, "Connect a camera")).toBeDisabled();
-  await expect(page.getByRole("dialog", { name: "New project" })).toContainText(
-    "Sign in first",
-  );
+  const camera = await sourceItem(page, "Camera");
+  await expect(camera).toBeDisabled();
+  await expect(camera).toContainText("Sign in first");
 });
 
 test.describe("on a phone", () => {
@@ -123,8 +121,8 @@ test.describe("on a phone", () => {
 
   test("it is greyed, and says that it takes a computer", async ({ page }) => {
     await page.goto("/?new=true");
-    const dialog = page.getByRole("dialog", { name: "New project" });
-    await expect(button(page, "Connect a camera")).toBeDisabled();
-    await expect(dialog).toContainText("Only on a computer");
+    const camera = await sourceItem(page, "Camera");
+    await expect(camera).toBeDisabled();
+    await expect(camera).toContainText("Only on a computer");
   });
 });

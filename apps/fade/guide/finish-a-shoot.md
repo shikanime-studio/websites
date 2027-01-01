@@ -11,12 +11,12 @@ shoot, with the guides for each part of it.
 ## Bring the photos in
 
 1. Copy the photos from the card to a folder on your computer.
-2. In Fade, press **New project**, and choose the folder.
+2. In Fade, press **New project** and **Folder**, and choose it.
 
-![The window for a new project, with its name and the ways to add photos.](./images/new-project.webp)
+![The menu under New project, with the places that photos come from.](./images/new-project.webp)
 
 The photos stay in the folder, so a large shoot takes no more room. On a phone,
-or in Safari and Firefox, press **Choose photos** instead.
+or in Safari and Firefox, press **Photos** instead.
 
 ## Keep only the good ones
 

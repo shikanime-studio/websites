@@ -8,9 +8,11 @@ import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { FakeDrive } from "../testings/drive";
 import {
   fixture,
+  newProject,
   openPanel,
   openPhoto,
   slider,
+  sourceItem,
   startProject,
   toAllPhotos,
 } from "../testings/folder";
@@ -76,10 +78,10 @@ const [first, second] = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 const pathOf = (name: string) =>
   new URL(`./fixtures/${name}`, import.meta.url).pathname;
 
-const choose = async (page: Page, button: string, names: readonly string[]) => {
+const choose = async (page: Page, key: Locator, names: readonly string[]) => {
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser", { timeout: 30_000 }),
-    page.getByRole("button", { name: button }).click(),
+    key.click(),
   ]);
   await chooser.setFiles(names.map(pathOf));
 };
@@ -101,8 +103,8 @@ test.beforeEach(async ({ page }) => {
   // A new dev server may reload the page in the middle of the first load.
   await expect(async () => {
     await page.goto("/?new=true");
-    await choose(page, "Choose photos", [first, second]);
-    await startProject(page, "Figures");
+    await choose(page, await sourceItem(page, "Photos"), [first, second]);
+    await startProject(page);
     await expect(picture(page, first)).toBeVisible();
   }).toPass({ timeout: 150_000 });
 });
@@ -162,14 +164,9 @@ test("what this browser can't do is there, but off, with the reason", async ({
   );
 
   await page.goto("/?new=true");
-  const folder = page.getByRole("button", { name: "Choose a folder" });
+  const folder = await sourceItem(page, "Folder");
   await expect(folder).toBeDisabled();
-  await expect(folder).toHaveAccessibleDescription(/can't be opened/);
-  await opensLabel(
-    page.getByRole("dialog", { name: "New project" }),
-    "Folders can't be opened.",
-    /use “Choose photos”/,
-  );
+  await expect(folder).toContainText("Not in this browser");
 });
 
 test("what won't work is said by one sign, with what to do", async ({
@@ -226,12 +223,12 @@ test(
       localStorage.setItem("fade-drive-kind", `"boites"`),
     );
     await page.goto("/?new=true");
-    await page.getByRole("button", { name: "Choose from drive" }).click();
+    await newProject(page, "Drive");
     const dialog = page.getByRole("dialog", { name: "Choose from drive" });
     await dialog.getByRole("button", { name: "shoot" }).click();
     await dialog.getByRole("button", { name: "Choose this folder" }).click();
     await expect(dialog).toBeHidden();
-    await startProject(page, "From the drive");
+    await startProject(page);
     await isDrawn(page, first);
     await page.keyboard.press("ArrowRight");
     await isDrawn(page, second);

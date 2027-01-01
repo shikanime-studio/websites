@@ -13,22 +13,22 @@ import {
   allPhotos,
   answerFolder,
   backToPhotos,
-  createProject,
   enter,
   enterLibrary,
   expectPlace,
   fixture,
+  newProject,
   openFolder,
   openPlugins,
   openSettings,
   photo,
   press,
+  renameProject,
   select,
   slider,
   startProject,
   tick,
   toProjects,
-  unopened,
   versions,
   withChosen,
 } from "../testings/folder";
@@ -74,9 +74,12 @@ async function openCard(page: Page, name: string, on = first.name) {
 
 /** One more project of a folder, from the page of projects. */
 async function make(page: Page, name: string) {
-  await page.getByRole("button", { name: "New project" }).click();
-  await page.getByRole("button", { name: "Choose a folder" }).click();
-  await startProject(page, name);
+  await newProject(page, "Folder");
+  await startProject(page);
+  await expect(photo(page, first.name)).toBeVisible();
+  await toProjects(page);
+  await renameProject(page, "shoot", name);
+  await backToPhotos(page).click();
   await expect(photo(page, first.name)).toBeVisible();
 }
 
@@ -88,29 +91,21 @@ async function brighten(page: Page, steps: number) {
   return exposure(page);
 }
 
-test("a new project waits on the page of projects, one press away", async ({
+test("a new project opens by itself, called after its folder", async ({
   page,
 }) => {
   await openFolder(page, [first]);
   await toProjects(page);
   await answerFolder(page, "second shoot", [second, third]);
-  await page.getByRole("button", { name: "New project" }).click();
-  await page.getByRole("button", { name: "Choose a folder" }).click();
-  await createProject(page, "Portfolio");
-
-  await expect(page).toHaveURL("/");
-  const made = page.getByRole("article").first();
-  await expect(made).toHaveAccessibleName("Portfolio");
-  await expect(made.locator("img")).toHaveCount(2);
-  await expect(unopened(page)).toHaveCount(1);
-  await expect(unopened(page)).toBeFocused();
-  await page.keyboard.press("Enter");
+  await newProject(page, "Folder");
   await expectPlace(page, "all");
   await expect(listedPhotos(page)).toHaveCount(2);
 
   await toProjects(page);
-  await expect(unopened(page)).toHaveCount(0);
-  await openInLibrary(page, "Portfolio", second.name);
+  const made = page.getByRole("article").first();
+  await expect(made).toHaveAccessibleName("second shoot");
+  await expect(made.locator("img")).toHaveCount(2);
+  await openInLibrary(page, "second shoot", second.name);
   await expect(listedPhotos(page)).toHaveCount(2);
 });
 
@@ -265,12 +260,11 @@ test("some photos become a project of their own, with their edits", async ({
     .click({ modifiers: ["ControlOrMeta"] });
   await enter(page, "Library");
   await withChosen(page, "New project of 2 photos");
-  await createProject(page, "Best");
-  // The question is gone, and all photos are still there, with a way over.
+  // Nothing is asked, and all photos are still there, with a way over.
   await expect(listedPhotos(page)).toHaveCount(3);
   // It is there a second time for screen readers.
   await expect(
-    page.getByText("“Best” is with your projects.").first(),
+    page.getByText("“shoot” is with your projects.").first(),
   ).toBeVisible();
   await page
     .getByRole("region", { name: "Notifications" })
@@ -289,11 +283,7 @@ test("a project is renamed, and deleted only after a question", async ({
 }) => {
   await openFolder(page, [first]);
   await toProjects(page);
-  await page.getByRole("button", { name: "More for shoot" }).click();
-  await page.getByRole("menuitem", { name: "Rename" }).click();
-  await page.getByRole("textbox", { name: "Name" }).fill("Autumn");
-  await page.keyboard.press("Enter");
-  await expect(card(page, "Autumn")).toBeVisible();
+  await renameProject(page, "shoot", "Autumn");
 
   await backToPhotos(page).click();
   await expect(photo(page, first.name)).toBeVisible();
@@ -366,11 +356,9 @@ test("a folder from before projects opens, and becomes one with its edits", asyn
 
   await enterLibrary(page, "Project");
   await page.getByRole("button", { name: "Make a project" }).click();
-  await createProject(page);
   // It took the place of the same photos, and is open.
   await expect(sources(page)).toHaveText([/^old\s*1$/]);
   await toProjects(page);
-  await expect(unopened(page)).toHaveCount(0);
   await openCard(page, "old");
   await enter(page, "Color");
   await expect(slider(page, "Exposure")).toHaveAttribute(
@@ -461,13 +449,10 @@ test("a project that can't be kept says why, and what helps", async ({
       throw new DOMException("No room", "QuotaExceededError");
     };
   });
-  await page.getByRole("button", { name: "New project" }).first().click();
-  const form = page.getByRole("dialog");
-  await form.getByRole("button", { name: "Choose a folder" }).click();
-  await form.getByRole("button", { name: "Create" }).click();
-  await expect(form.getByText("The project could not be made.")).toContainText(
-    "This browser could not read or save it. It may be full",
-  );
+  await newProject(page, "Folder");
+  await expect(
+    page.getByText("The project could not be made.").first(),
+  ).toContainText("This browser could not read or save it. It may be full");
 });
 
 /** A browser whose own storage for the site fails in this way. */
@@ -481,7 +466,7 @@ const choosePhotos = async (page: Page) => {
   await page.goto("/?new=true");
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"),
-    page.getByRole("button", { name: "Choose photos" }).click(),
+    newProject(page, "Photos"),
   ]);
   await chooser.setFiles(
     [first, second].map(({ name }) =>
@@ -507,9 +492,7 @@ test("a browser that fails to keep photos does not blame the connection", async 
 }) => {
   await failStorage(page, "InvalidStateError");
   await choosePhotos(page);
-  const form = page.getByRole("dialog");
-  await form.getByRole("button", { name: "Create" }).click();
-  const said = form.getByText("The project could not be made.");
+  const said = page.getByText("The project could not be made.").first();
   await expect(said).toContainText("This browser could not read or save it.");
   await expect(said).not.toContainText("connection");
 });

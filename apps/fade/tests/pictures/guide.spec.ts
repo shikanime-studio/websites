@@ -19,6 +19,7 @@ import {
   enter,
   fixture,
   groupTab,
+  newProject,
   openFolder,
   openPanel,
   openPhoto,
@@ -29,8 +30,8 @@ import {
   press,
   settled,
   slider,
+  sourceItem,
   takeLayout,
-  unopened,
 } from "../testings/folder";
 import { leaning } from "../testings/leaning";
 import { openModule } from "../testings/live";
@@ -232,7 +233,7 @@ test("a phone", async ({ page }) => {
     await page.goto("/?new=true");
     const [chooser] = await Promise.all([
       page.waitForEvent("filechooser", { timeout: 20_000 }),
-      button(page, "Choose photos").click(),
+      newProject(page, "Photos"),
     ]);
     await chooser.setFiles(
       shootOfThree.map(({ name, bytes }) => ({
@@ -241,8 +242,6 @@ test("a phone", async ({ page }) => {
         buffer: Buffer.from(bytes),
       })),
     );
-    await button(page, "Create project").click();
-    await unopened(page).first().click();
     await expect(allPhotos(page)).toBeVisible();
   }).toPass({ timeout: 120_000 });
   const shots = [];
@@ -262,11 +261,10 @@ test("a phone", async ({ page }) => {
 
 test("a new project", async ({ page }) => {
   await page.goto("/?new=true");
-  const dialog = page.getByRole("dialog", { name: "New project" });
-  await dialog.getByRole("textbox", { name: "Name" }).fill("Figures");
+  await sourceItem(page, "Folder");
   await rest(page);
   await page.waitForTimeout(500);
-  await shoot(Guide, page, "new-project", [dialog]);
+  await shoot(Guide, page, "new-project");
 });
 
 test("too dark, and flat", async ({ page }) => {
