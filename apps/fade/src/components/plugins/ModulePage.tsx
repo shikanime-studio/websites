@@ -1,21 +1,16 @@
-import type { ReactNode } from "react";
 import type { ShownModule } from "../../hooks/plugins/useModules";
-import type { Tried } from "../../lib/plugins/tried";
 import type { ModulesAsked } from "./ModuleFrame";
 import { Badge } from "@astryxdesign/core/Badge";
-import { useAtomValue } from "@effect/atom-react";
 import {
   StudioBlockLoading,
   StudioPageHeader,
   StudioTogether,
 } from "@shikanime-studio/design";
-import { make } from "effect/reactivity/Atom";
 import { useDraft } from "../../hooks/making/useMaking";
 import { useModuleAt } from "../../hooks/plugins/useModules";
 import { useTabTitle } from "../../hooks/plugins/useTabTitle";
 import { useWords } from "../../i18n/messages";
 import { triedOf } from "../../lib/plugins/modules";
-import { isMakingAtom } from "../../lib/plugins/tried-atoms";
 import { findKeymap } from "../../lib/shortcuts/keymaps";
 import { EffectPicture } from "../effects/EffectPicture";
 import { ModuleGuide } from "../guide/ModuleGuide";
@@ -25,6 +20,7 @@ import { AddStep } from "./AddStep";
 import { ModuleAbout } from "./ModuleAbout";
 import { ModuleFrame } from "./ModuleFrame";
 import { ModuleSwitch } from "./ModuleSwitch";
+import { OnceMade } from "./OnceMade";
 import { TriedPicture } from "./TriedPicture";
 import { WhatToDo } from "./WhatToDo";
 
@@ -99,28 +95,6 @@ function Shown({ shown, asked, isUnreviewed }: ShownProps) {
       </div>
       <ModuleGuide shown={shown} />
     </article>
-  );
-}
-
-/** For a module that has nothing to try. */
-const neverAtom = make(false);
-
-/** All that its sliders would push down, if they came after it. */
-function OnceMade({
-  tried,
-  children,
-}: {
-  tried: Tried | undefined;
-  children: ReactNode;
-}) {
-  const isMaking = useAtomValue(tried ? isMakingAtom(tried) : neverAtom);
-  return (
-    <StudioTogether
-      isRead={!isMaking}
-      waiting={<StudioBlockLoading height={132} />}
-    >
-      {!isMaking && children}
-    </StudioTogether>
   );
 }
 

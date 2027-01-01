@@ -1,6 +1,7 @@
 import type { NewSortie } from "../../lib/changes";
 import type { SortieList } from "../../lib/types";
 import { useTypedText } from "@shikanime-studio/design";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { useBoardSearch } from "../../hooks/useBoardSearch";
 import { useWords } from "../../i18n/messages";
 import { PAGE_POLICY } from "../../lib/config";
@@ -9,6 +10,33 @@ import { SortieRow } from "../sortie/SortieRow";
 import { BoardFilters } from "./BoardFilters";
 import { NothingFound } from "./NothingFound";
 import { WaitingSorties } from "./WaitingSorties";
+
+function Rows({
+  shown,
+  waiting,
+}: {
+  shown: SortieList;
+  waiting: readonly NewSortie[];
+}) {
+  const t = useWords();
+  return (
+    <div className="border-border border-t">
+      <WaitingSorties sorties={waiting} />
+      <StudioLongList
+        aria-label={t("start.list")}
+        className="flex flex-col"
+        items={shown}
+        keyOf={({ id }) => id}
+      >
+        {(sortie, place) => (
+          <li {...place} className="border-border border-b">
+            <SortieRow sortie={sortie} />
+          </li>
+        )}
+      </StudioLongList>
+    </div>
+  );
+}
 
 /** The list, with a search once there are too many to look over. */
 export function SortieBoard({
@@ -47,14 +75,7 @@ export function SortieBoard({
           }}
         />
       ) : (
-        <ul className="border-border flex flex-col border-t">
-          <WaitingSorties sorties={waiting} />
-          {shown.map((sortie) => (
-            <li className="border-border border-b" key={sortie.id}>
-              <SortieRow sortie={sortie} />
-            </li>
-          ))}
-        </ul>
+        <Rows shown={shown} waiting={waiting} />
       )}
     </section>
   );

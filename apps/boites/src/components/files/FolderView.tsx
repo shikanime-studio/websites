@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Doing } from "../../lib/files/doing";
 import type { Folder, ShownFolder } from "../../lib/files/folder";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { useAddFiles } from "../../hooks/files/useAddFiles";
 import { useDoing } from "../../hooks/files/useDoing";
 import { useWords } from "../../i18n/messages";
@@ -49,19 +50,21 @@ function Folders({
   const t = useWords();
   if (folders.length === 0) return null;
   return (
-    <ul
+    <StudioLongList
       aria-label={t("files.folders")}
       className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2 lg:grid-cols-4"
+      items={folders}
+      keyOf={({ id }) => id}
     >
-      {folders.map((folder) => (
+      {(folder, place) => (
         <FolderRow
           folder={folder}
           href={folderAddress([...way, folder.id])}
-          key={folder.id}
           onDo={onDo}
+          place={place}
         />
-      ))}
-    </ul>
+      )}
+    </StudioLongList>
   );
 }
 

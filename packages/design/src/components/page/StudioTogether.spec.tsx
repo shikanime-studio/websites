@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { cleanup, render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import "../../parts.css";
+import { useIsShown } from "../../together/shown";
 import { StudioPicture } from "../picture/StudioPicture";
 import { StudioPictureLoading } from "../picture/StudioPictureLoading";
 import { StudioNotYet, StudioTogether, StudioWaits } from "./StudioTogether";
@@ -41,6 +42,8 @@ function Shown({
   );
 }
 
+const Says = () => <p>{useIsShown() ? "shown" : "hidden"}</p>;
+
 const words = page.getByText("words");
 const some = fc.subarray([...kinds]);
 
@@ -73,6 +76,30 @@ describe("a part that shows at once", () => {
         const shown = expect.element(words);
         await (lacks.includes("answer") ? shown.not : shown).toBeVisible();
       }),
+      { numRuns: 12 },
+    );
+  });
+
+  it("tells what is in it whether all parts around show", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(fc.boolean(), { minLength: 1, maxLength: 4 }),
+        async (read) => {
+          await cleanup();
+          await render(
+            <StudioWaits patience={0} quiet={long}>
+              {read.reduce<React.ReactNode>(
+                (inner, isRead) => (
+                  <StudioTogether isRead={isRead}>{inner}</StudioTogether>
+                ),
+                <Says />,
+              )}
+            </StudioWaits>,
+          );
+          const said = read.every(Boolean) ? "shown" : "hidden";
+          await expect.element(page.getByText(said)).toBeInTheDocument();
+        },
+      ),
       { numRuns: 12 },
     );
   });

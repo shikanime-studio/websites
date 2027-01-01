@@ -5,6 +5,23 @@ import files from "../../whats-new/images/files.webp";
 /** What changed in Boites, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
   {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Large folders open quickly",
+        text: "A folder with thousands of files scrolls as smoothly as a small one. A search shows everything that it finds, and no longer stops at 100.",
+      },
+      fr: {
+        title: "Les grands dossiers s'ouvrent vite",
+        text: "Un dossier de milliers de fichiers défile aussi bien qu'un petit. Une recherche montre tout ce qu'elle trouve, et ne s'arrête plus à 100.",
+      },
+      ja: {
+        title: "大きなフォルダもすばやく開きます",
+        text: "何千ものファイルがあるフォルダも、小さなフォルダと同じようになめらかにスクロールします。検索は 100 件で止まらず、見つかったものをすべて表示します。",
+      },
+    },
+  },
+  {
     doneOn: "2026-12-30",
     words: {
       en: {

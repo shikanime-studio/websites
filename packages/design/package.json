@@ -14,6 +14,8 @@
     "./i18n": "./src/i18n/index.ts",
     "./i18n/*": "./src/i18n/*.ts",
     "./legal": "./src/legal/legal.ts",
+    "./list": "./src/list/index.ts",
+    "./list/sought": "./src/list/sought.ts",
     "./mark": "./src/mark.ts",
     "./marks": "./src/marks.ts",
     "./palette": "./src/theme/palette.ts",
@@ -52,6 +54,7 @@
     "@fontsource-variable/jetbrains-mono": "catalog:runtime",
     "@stylexjs/unplugin": "catalog:build",
     "@tanstack/react-hotkeys": "catalog:runtime",
+    "@tanstack/react-virtual": "catalog:runtime",
     "effect": "catalog:runtime",
     "lightningcss": "catalog:build"
   },

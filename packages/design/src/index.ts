@@ -128,6 +128,7 @@ export { TroubleText, type TroubleWords } from "./components/state/TroubleText";
 export { markOf, Picture } from "./picture/picture";
 export { usePicture } from "./picture/usePicture";
 export { useWrittenPictures } from "./picture/useWrittenPictures";
+export { useIsShown } from "./together/shown";
 export { useElementSize } from "./useElementSize";
 export { type FilePickerOptions, useFilePicker } from "./useFilePicker";
 export { useIsNarrow } from "./useIsNarrow";
