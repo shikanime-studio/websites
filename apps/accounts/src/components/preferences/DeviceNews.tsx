@@ -4,6 +4,7 @@ import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSetting } from "@shikanime-studio/design/settings";
 import { Off } from "@shikanime-studio/foundation/attention/off";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
+import { useOnlineField } from "@shikanime-studio/foundation/use-online-only";
 import { useThisDevice } from "../../hooks/useThisDevice";
 
 type Words = ReturnType<typeof useStudioWords>;
@@ -72,11 +73,13 @@ function DeviceSwitch({
   onChoose: (isOn: boolean) => Promise<void>;
 }) {
   const words = useStudioWords();
+  const onlineField = useOnlineField();
   return (
     <Switch
       changeAction={onChoose}
       {...(reason === undefined ? {} : { disabledMessage: reason })}
       isDisabled={!canChoose}
+      {...onlineField}
       isLabelHidden
       label={words.newsDevice}
       value={isOn}

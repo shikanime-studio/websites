@@ -14,6 +14,8 @@ export interface Answering {
   about?: string;
   /** Why nothing can be asked here, if that is so. */
   whyNot?: string;
+  /** Whether it is asked over the internet, and not in this browser. */
+  isRemote?: boolean;
 }
 
 interface WithModelProps {
@@ -44,7 +46,7 @@ export function WithModel({ sent, search, children }: WithModelProps) {
       const { name: model } = answerer;
       return (
         <>
-          {children({ about: t(sent, { model, company }) })}
+          {children({ about: t(sent, { model, company }), isRemote: true })}
           <OtherModel search={search} />
         </>
       );

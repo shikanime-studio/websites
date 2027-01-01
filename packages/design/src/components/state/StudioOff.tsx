@@ -23,7 +23,9 @@ export interface OffProps {
 
 /**
  * What can't be used now, in its place: greyed, with a short label that says
- * why and opens what helps. Without a reason it only shows what is in it.
+ * why and opens what helps. Without a reason it only shows what is in it. A
+ * reason may come and go, as a connection does: what is in it stays, with what
+ * was typed there.
  */
 export function StudioOff({
   reason,
@@ -35,18 +37,24 @@ export function StudioOff({
 }) {
   const id = useId();
   const isOne = typeof children === "function";
-  if (!reason) return isOne ? children({}) : children;
+  const label = reason && <OffLabel id={id} reason={reason} />;
   return (
-    <div className="studio-off" data-one={isOne ? "" : undefined}>
-      {isOne ? null : <OffLabel id={id} reason={reason} />}
+    <div
+      className={reason ? "studio-off" : "studio-off-not"}
+      data-one={isOne ? "" : undefined}
+    >
+      {isOne ? null : label}
       {isOne ? (
-        children({ isDisabled: true, "aria-describedby": id })
+        children(reason ? { isDisabled: true, "aria-describedby": id } : {})
       ) : (
-        <div className="studio-off__content" inert>
+        <div
+          className={reason ? "studio-off__content" : "studio-off-not"}
+          inert={reason !== undefined}
+        >
           {children}
         </div>
       )}
-      {isOne ? <OffLabel id={id} reason={reason} /> : null}
+      {isOne ? label : null}
     </div>
   );
 }

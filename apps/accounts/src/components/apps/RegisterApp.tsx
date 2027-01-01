@@ -4,6 +4,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useRegistration } from "../../hooks/useRegistration";
 import { useWords } from "../../i18n/messages";
 
@@ -14,6 +15,7 @@ export function RegisterApp({
   onRegistered: (secret: Secret) => void;
 }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const app = useRegistration(onRegistered);
   return (
     <Card padding={5}>
@@ -42,6 +44,7 @@ export function RegisterApp({
           variant="primary"
           isLoading={app.isSending}
           isDisabled={!app.canSend}
+          {...onlineOnly}
         />
         {app.why !== null ? (
           <Text color="accent" size="sm" weight="semibold" role="alert">

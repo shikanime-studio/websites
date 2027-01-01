@@ -42,6 +42,7 @@ export function ChangeEffect({ module, subject, search }: ChangeEffectProps) {
             <AskForm
               canAsk={answering.whyNot === undefined}
               example={t("making.example")}
+              isRemote={answering.isRemote}
               isWorking={isWorking}
               label={t("making.field")}
               onAsk={ask}

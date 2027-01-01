@@ -3,6 +3,7 @@ import type { MessageKey } from "../../i18n/messages";
 import type { Need } from "../../lib/compatibility/compatibility-atoms";
 import { useAtomValue } from "@effect/atom-react";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { useConnection } from "@shikanime-studio/foundation/attention/connection";
 import { needing } from "@shikanime-studio/foundation/attention/needing";
 import { useWords } from "../../i18n/messages";
 import { lackAtom } from "../../lib/compatibility/compatibility-atoms";
@@ -22,6 +23,7 @@ const useFeature = (need: Need, what: MessageKey): OffReason | undefined => {
  * feature that it can't do without.
  */
 export const Needing = needing({
+  connection: useConnection,
   edits: function useEdits() {
     return useFeature("edits", "compat.edits.broken");
   },

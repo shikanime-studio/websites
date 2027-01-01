@@ -181,6 +181,7 @@ there, and is told once.
 2. Press **Export**, then **A sortie**. The first time, press
    **Connect Sorties**, and allow Fade to send to your sorties.
 3. Choose the sortie. The one nearest to today is chosen already.
+   If you are on none yet, give it a title there and press **Plan the sortie**.
 4. Press **Send**. Closing the window before the end sends nothing.
 
 If Sorties may not use Transfert for you yet, Fade says so. Press **Open the

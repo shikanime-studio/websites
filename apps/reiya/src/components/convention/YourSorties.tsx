@@ -41,7 +41,7 @@ function Yours({ slug }: { slug: string }) {
   if (isFailure(result)) {
     return Cause.squash(result.cause) instanceof NotConnected ? (
       <Section>
-        <ConnectSorties />
+        <ConnectSorties onAllowed={retry} />
       </Section>
     ) : (
       <Section>

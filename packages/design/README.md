@@ -207,9 +207,9 @@ client-only editor or a server-rendered app.
   open before; the browser's own button goes back. No page draws a back link of
   its own. Fade alone has no such line, since it takes room from the photo: a key
   in its header leads back to the open photos.
-- **Without a connection** a toast says so once, in every app: `StudioRoot` of
-  `packages/foundation` brings it, and the header stays as it is. What can't be
-  done then is greyed with the reason. `useIsOnline()` tells a component.
+- **Without a connection** the warning sign of the header says so, in every app:
+  `AppHeader` of `packages/foundation` brings it. What can't be done then is
+  greyed with the reason. `useIsOnline()` tells a component.
 - `useTypedText(kept, keep)` is for a field whose text is in the address, such as
   a search. The field never waits for it.
 - **There is no footer.** The other apps are in the header. The

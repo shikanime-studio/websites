@@ -3,8 +3,9 @@ import { StudioIconButton } from "@shikanime-studio/design";
 import { ArrowUp, Square } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
+import { Needing } from "../attention/Needing";
 
-interface AskFormProps {
+interface AskFieldsProps {
   /** What the field is for, to those who don't see where it is. */
   label: string;
   example: string;
@@ -15,8 +16,26 @@ interface AskFormProps {
   onStop: () => void;
 }
 
-/** A line to ask a model something in, and to stop it. */
-export function AskForm({
+interface AskFormProps extends AskFieldsProps {
+  /** Whether what answers is over the internet. */
+  isRemote?: boolean | undefined;
+}
+
+/**
+ * A line to ask a model something in, and to stop it. What was typed stays when
+ * the connection goes.
+ */
+export function AskForm({ isRemote = false, ...fields }: AskFormProps) {
+  return isRemote ? (
+    <Needing of="connection">
+      <AskFields {...fields} />
+    </Needing>
+  ) : (
+    <AskFields {...fields} />
+  );
+}
+
+function AskFields({
   label,
   example,
   canAsk,
@@ -24,7 +43,7 @@ export function AskForm({
   hasAutoFocus = false,
   onAsk,
   onStop,
-}: AskFormProps) {
+}: AskFieldsProps) {
   const [text, setText] = useState("");
   const wanted = text.trim();
   return (

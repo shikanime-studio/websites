@@ -1,3 +1,4 @@
+import type { OffProps } from "@shikanime-studio/design";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
@@ -14,9 +15,12 @@ import { LinkWindow } from "./LinkWindow";
 export function SendWithLink({
   describedBy,
   isReady,
+  off,
 }: {
   describedBy: string | undefined;
   isReady: boolean;
+  /** Greys it without a connection. */
+  off: OffProps;
 }) {
   const t = useWords();
   const isBusy = useAtomValue(exportProgressAtom) !== null;
@@ -30,6 +34,7 @@ export function SendWithLink({
       <Button
         aria-describedby={describedBy}
         isDisabled={!isReady || isBusy}
+        {...off}
         label={t("export.link")}
         onClick={() => show("link")}
         variant="secondary"

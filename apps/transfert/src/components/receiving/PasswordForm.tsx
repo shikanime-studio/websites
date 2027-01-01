@@ -4,6 +4,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useAtom, useAtomSet } from "@effect/atom-react";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { MAX_PASSWORD_LENGTH } from "@shikanime-studio/transfert-sdk/details";
 import { Exit, Match, Option } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -37,6 +38,7 @@ interface PasswordFormProps {
 /** Asks for the password of a link before anything is said of its files. */
 export function PasswordForm({ id, onOpen }: PasswordFormProps) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const [password, setPassword] = useState("");
   const [unlockAtom] = useState(() => unlockingAtom(id));
   const [answer, unlock] = useAtom(unlockAtom, { mode: "promiseExit" });
@@ -67,6 +69,7 @@ export function PasswordForm({ id, onOpen }: PasswordFormProps) {
       <Button
         clickAction={open}
         isDisabled={!password}
+        {...onlineOnly}
         label={t("receive.open")}
         variant="primary"
         width="100%"

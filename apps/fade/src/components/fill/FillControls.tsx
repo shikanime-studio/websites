@@ -10,6 +10,7 @@ import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { fillStepAtom } from "../../lib/fill/fill-atoms";
 import { LayerIcons } from "../../lib/icons";
 import { NotSetUp } from "../ask/NotSetUp";
+import { Needing } from "../attention/Needing";
 import { MissingPicture } from "../backdrops/PictureControl";
 import { BrushControls } from "../masks/BrushControls";
 import { FillForm } from "./FillForm";
@@ -33,7 +34,9 @@ export function FillControls({ picture }: { picture: string | undefined }) {
       <WithAccount>
         <div className="flex flex-col gap-2 max-md:portrait:gap-4">
           {isPhone && <BrushControls />}
-          <FillForm key={step.id} layer={step.id} hurdle={step.hurdle} />
+          <Needing of="connection">
+            <FillForm key={step.id} layer={step.id} hurdle={step.hurdle} />
+          </Needing>
         </div>
       </WithAccount>
       {step.isFilled && picture !== undefined && (

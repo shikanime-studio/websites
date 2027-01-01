@@ -3,6 +3,7 @@ import type { AppChanges } from "../../hooks/useAppChanges";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Button } from "@astryxdesign/core/Button";
 import { Text } from "@astryxdesign/core/Text";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { nameOf, useAppChanges } from "../../hooks/useAppChanges";
 import { useWords } from "../../i18n/messages";
 import { AskFirst } from "./AskFirst";
@@ -60,6 +61,7 @@ function Actions({
   changes: { asking, isChanging, setAsking, switchTo },
 }: ChangedAppProps) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   return (
     <div className="flex flex-wrap gap-2">
       <Button
@@ -68,6 +70,7 @@ function Actions({
         variant="secondary"
         isDisabled={!isOwn}
         {...(isOwn ? {} : { tooltip: t("apps.notOwn") })}
+        {...onlineOnly}
         onClick={() => setAsking("secret")}
       />
       <Button
@@ -75,6 +78,7 @@ function Actions({
         size="sm"
         variant="secondary"
         isLoading={isChanging && asking === null}
+        {...onlineOnly}
         onClick={() => (isOn ? setAsking("off") : void switchTo(true))}
       />
     </div>

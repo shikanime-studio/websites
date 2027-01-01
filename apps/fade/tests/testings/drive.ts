@@ -13,10 +13,10 @@ import {
 import { developmentSite } from "@shikanime-studio/design/ports";
 import { NotAllowed } from "@shikanime-studio/foundation/access/contract";
 import { BoitesAccessRpcs } from "@shikanime-studio/foundation/boites/contract";
+import { answerCall } from "@shikanime-studio/foundation/testings/calls";
 import { CurrentUser, SignedIn } from "@shikanime-studio/sdk/session";
 import { Changed, Denied, NameTaken, NotFound } from "@shikanime-studio/vfs";
 import { Effect, Layer, Stream } from "effect";
-import { answerCall } from "./calls";
 
 /**
  * The files that someone has in Boites, as far as Fade asks for them, kept by

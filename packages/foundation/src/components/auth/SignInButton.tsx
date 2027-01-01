@@ -1,6 +1,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useDoors } from "../../auth/use-session";
+import { useOnlineOnly } from "../../use-online-only";
 
 /** The studio identity: one button, one Accounts Center, every app. */
 export function SignInButton({
@@ -19,6 +20,7 @@ export function SignInButton({
 }) {
   const words = useStudioWords();
   const { signIn } = useDoors();
+  const onlineOnly = useOnlineOnly();
   return (
     <Button
       clickAction={() => signIn(callbackURL)}
@@ -32,6 +34,7 @@ export function SignInButton({
       label={label ?? words.signIn}
       size={size}
       variant={variant}
+      {...onlineOnly}
     />
   );
 }
