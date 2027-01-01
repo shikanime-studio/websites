@@ -324,6 +324,12 @@ const versionsPolicy = Config.all({
   mostChanges: Settings.size("VITE_VERSION_CHANGES", 5),
 });
 
+/** The page with all modules. */
+const modulesPolicy = Config.all({
+  /** So many are drawn whole, where the browser's own search finds each. */
+  whole: Settings.size("VITE_MODULES_WHOLE", 200),
+});
+
 /** What someone types about a photo. Files have room for a little text only. */
 const detailsPolicy = Config.all({
   /** The most letters of a title, a name or a place. A link is longer. */
@@ -362,6 +368,7 @@ export const pagePolicy = Config.all({
   live: livePolicy,
   camera: cameraPolicy,
   versions: versionsPolicy,
+  modules: modulesPolicy,
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;
 

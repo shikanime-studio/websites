@@ -11,6 +11,7 @@ import { useState } from "react";
 import { useFoundModules } from "../../hooks/plugins/useFoundModules";
 import { useModules } from "../../hooks/plugins/useModules";
 import { useWords } from "../../i18n/messages";
+import { PAGE_POLICY } from "../../lib/config";
 import { lookForModulesAtom } from "../../lib/kept/kept-atoms";
 import { FromPicture } from "../effects/FromPicture";
 import { OpenModule } from "../live/OpenModule";
@@ -100,6 +101,7 @@ function ModuleCards({
     <StudioLongList
       aria-label={t("plugins")}
       className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] items-start gap-3 p-0 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]"
+      drawing={PAGE_POLICY.modules}
       items={found}
       keyOf={({ module }) => module.id}
     >
