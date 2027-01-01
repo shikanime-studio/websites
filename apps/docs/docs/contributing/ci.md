@@ -55,9 +55,11 @@ Skaffold is only in `machines` and `manifests`. Elsewhere it differs a little:
 - **`manifests`** also validates its files on every pull request, drafts
   included, and again in the queue.
 - **`devlib` and `dotfiles`** build their packages on pull requests too.
-- **`websites`** and **`hakurei`** run everything on the pull request too. In
-  `websites`, a new push stops the run before it, and the queue leaves out the
-  browser tests of an app that passed there before with the same sources.
+- **`hakurei`** runs everything on the pull request too.
+- **`websites`** also does, except for the browser tests, which run in the
+  queue. With the label `risk:high`, they run from the next push to the pull
+  request on too. A new push stops the run before it, and the queue leaves out
+  the browser tests of an app that passed there before with the same sources.
 
 > **Note:** A green pull request in `machines` means that every NixOS machine
 > can be worked out, not that it builds. The merge queue builds them, with the
