@@ -1,6 +1,7 @@
 import type { FileItem } from "../../lib/photos/fs";
 import type { PresetFilter, ShownPreset } from "../../lib/presets/preset-list";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
 import { givePresetAtom, presetListAtom } from "../../lib/presets/preset-atoms";
@@ -59,19 +60,26 @@ function PresetCards({
 }: PresetBrowserProps & { presets: readonly ShownPreset[] }) {
   const t = useWords();
   return (
-    <ul
+    <StudioLongList
       aria-label={t("presets.show.all")}
       className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2 p-0"
+      items={["save", "none", ...presets] as const}
+      keyOf={(shown) => (typeof shown === "string" ? shown : shown.id)}
     >
-      <li className="h-32">
-        <SaveTile fileItem={fileItem} onSave={onSave} />
-      </li>
-      <li className="h-32">
-        <NoPresetTile fileItem={fileItem} />
-      </li>
-      {presets.map((preset) => (
-        <PresetCard key={preset.id} fileItem={fileItem} preset={preset} />
-      ))}
-    </ul>
+      {(shown, place) => {
+        if (typeof shown !== "string") {
+          return <PresetCard {...{ fileItem, place }} preset={shown} />;
+        }
+        return (
+          <li {...place} className="h-32">
+            {shown === "save" ? (
+              <SaveTile fileItem={fileItem} onSave={onSave} />
+            ) : (
+              <NoPresetTile fileItem={fileItem} />
+            )}
+          </li>
+        );
+      }}
+    </StudioLongList>
   );
 }

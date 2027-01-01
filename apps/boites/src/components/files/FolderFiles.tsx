@@ -1,12 +1,13 @@
 import type { Doing } from "../../lib/files/doing";
 import type { ShownFile } from "../../lib/files/folder";
 import { useAtomValue } from "@effect/atom-react";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { useWindowInAddress } from "@shikanime-studio/design/router";
 import { PreviewLightbox } from "@shikanime-studio/preview";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useMemo } from "react";
 import { useWords } from "../../i18n/messages";
-import { previewOf } from "../../lib/files/addresses";
+import { EntryAttribute, previewOf } from "../../lib/files/addresses";
 import { heldAtom } from "../../lib/files/files-atoms";
 import { viewAtom } from "../../lib/files/view";
 import { FileLine } from "./FileLine";
@@ -58,21 +59,24 @@ export function FolderFiles({
   if (files.length === 0) return null;
   return (
     <>
-      <ul
+      <StudioLongList
         aria-label={t("files.files")}
         className={`m-0 list-none p-0 ${className}`}
+        items={shown}
+        keyOf={({ file }) => file.id}
+        mark={{ by: EntryAttribute, as: ({ file }) => file.there ?? file.id }}
       >
-        {shown.map(({ file, here, preview }) => (
+        {({ file, here, preview }, place) => (
           <Shown
             file={file}
             held={here}
-            key={file.id}
             onDo={onDo}
             onOpen={() => open(file.id)}
+            place={place}
             preview={preview}
           />
-        ))}
-      </ul>
+        )}
+      </StudioLongList>
       <PreviewLightbox
         files={previews}
         onOpen={(at) => open(at === null ? null : (files[at]?.id ?? null))}

@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Waits } from "../../usual";
 import { createContext, use, useMemo } from "react";
 import { FilledContext, useFills } from "../../together/filling";
+import { ShownContext, useIsShown } from "../../together/shown";
 import { useTogether } from "../../together/useTogether";
 import { usualWaits } from "../../usual";
 import { StudioLoading } from "./StudioLoading";
@@ -46,6 +47,7 @@ export function StudioTogether({
   children,
 }: StudioTogetherProps) {
   const waits = use(WaitsContext);
+  const isAroundShown = useIsShown();
   const { filled, isShown, wasServed } = useTogether(isRead, waits);
   return (
     <div
@@ -57,7 +59,9 @@ export function StudioTogether({
         <div className="studio-together__outline">{waiting}</div>
       )}
       <div className="studio-together__content">
-        <FilledContext value={filled}>{children}</FilledContext>
+        <ShownContext value={isAroundShown && isShown}>
+          <FilledContext value={filled}>{children}</FilledContext>
+        </ShownContext>
       </div>
     </div>
   );

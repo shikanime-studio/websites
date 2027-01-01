@@ -1,3 +1,4 @@
+import type { StudioListPlace } from "@shikanime-studio/design/list";
 import type { OwnItemType } from "@shikanime-studio/reiya-sdk/own-merch";
 import {
   StudioIconButton,
@@ -14,16 +15,18 @@ export function OwnItemRow({
   item,
   onEdit,
   onRemove,
+  place,
 }: {
   item: OwnItemType;
   onEdit: () => void;
   onRemove: () => void;
+  place: StudioListPlace;
 }) {
   const t = useWords();
   const onlineOnly = useOnlineOnly();
   const { name } = item;
   return (
-    <li className="bg-body flex items-center gap-3 p-3">
+    <li {...place} className="bg-body flex items-center gap-3 p-3">
       <Cover item={item} />
       <div className="flex min-w-0 flex-1 flex-col">
         <ItemName item={item} />

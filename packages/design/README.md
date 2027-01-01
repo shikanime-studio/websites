@@ -387,6 +387,13 @@ In an app, Tailwind's `transition-*` has the right speed by itself, so never add
 a `duration-*` in numbers. What comes in takes `animate-fade-in`, and what rises
 from the foot of a phone takes `animate-sheet-in`.
 
+## Lists that can grow
+
+`StudioLongList` of `@shikanime-studio/design/list` draws only what is in sight,
+with TanStack Virtual. Use it for every list that people add to. It is a plain
+list up to 60 things, and takes the same `ul` classes. Docs tells more, under
+"Long list".
+
 ## While something loads
 
 A page never stays blank, and never says that there is nothing, or that someone

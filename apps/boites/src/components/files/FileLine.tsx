@@ -16,6 +16,7 @@ export function FileLine({
   preview,
   onDo,
   onOpen,
+  place,
 }: ShownFileProps) {
   const t = useWords();
   const language = useLanguage();
@@ -26,6 +27,7 @@ export function FileLine({
   });
   return (
     <li
+      {...place}
       className="border-border flex min-w-0 items-center gap-2 border-b py-1"
       {...{ [EntryAttribute]: file.there ?? file.id }}
     >

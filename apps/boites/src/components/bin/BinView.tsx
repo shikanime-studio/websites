@@ -2,6 +2,7 @@ import type { BinItem } from "../../lib/bin/bin-atoms";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { StudioPageHeader } from "@shikanime-studio/design";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { Duration } from "effect";
 import { Trash2 } from "lucide-react";
@@ -39,19 +40,21 @@ export function BinView({ items }: { items: readonly BinItem[] }) {
       {isEmpty ? (
         <EmptyState title={t("bin.nothingTitle")} />
       ) : (
-        <ul
+        <StudioLongList
           aria-label={t("bin.items")}
           className="m-0 flex list-none flex-col gap-2 p-0"
+          items={items}
+          keyOf={({ entry }) => entry.id}
         >
-          {items.map((item) => (
+          {(item, place) => (
             <BinRow
               item={item}
-              key={item.entry.id}
               now={now}
               onErase={() => setErasing(item)}
+              place={place}
             />
-          ))}
-        </ul>
+          )}
+        </StudioLongList>
       )}
       <EraseDialog onDone={() => setErasing(null)} what={erasing} />
     </div>
