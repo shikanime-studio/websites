@@ -151,6 +151,11 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
 - **Something that draws or measures a photo:** take the modules from
   `pluginsAtom`, which has those that are on. Code that reads or changes edits
   takes them from `plugins.ts`, since edits keep the settings of what is off.
+- **The keys of another app:** add a file to `src/lib/shortcuts/keymaps`, with
+  the name of the app, where its keys are written, and only those that differ
+  from Fade's. It is then a module, and a choice in the settings. The name of
+  the file is kept in people's settings, so never change it. A test fails for
+  keys that do two things.
 - **A new kind of file to show:** add a viewer to `own-viewers.tsx`, with the
   files it takes. If Transfert should show it too, write it in
   `packages/preview`, in `viewers.ts`. A type that is told by the name of the

@@ -521,3 +521,16 @@ test("what is greyed without a connection", async ({ page, context }) => {
   ).toContainText("What is greyed needs a connection.");
   await shoot(News, page, "offline");
 });
+
+test("the keys of another app", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await openSettings(page, "shortcuts");
+  const choice = page.getByRole("combobox", { name: "Keys like in" });
+  await choice.click();
+  await page.getByRole("option", { name: "Lightroom", exact: true }).click();
+  await expect(choice).toContainText("Lightroom");
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => scrollTo(0, 180));
+  await shoot(FadeNews, page, "keymaps");
+});

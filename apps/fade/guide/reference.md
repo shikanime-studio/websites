@@ -93,7 +93,8 @@ looks closer.
 
 On a Mac, press `⌘` where it says `Ctrl`. You can
 [change every shortcut](./customize.md#change-the-keyboard-shortcuts)
-but `Escape`.
+but `Escape`, or have
+[those of another app](./customize.md#use-the-keys-of-another-app).
 
 ## Double click and right click
 

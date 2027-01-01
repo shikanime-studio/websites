@@ -23,6 +23,8 @@ export default defineConfig({
       "src/lib/ratings/write-files.spec.ts",
       "src/lib/scopes/scope-atoms.spec.ts",
       "src/lib/settings.spec.ts",
+      "src/lib/shortcuts/keymap-atoms.spec.ts",
+      "src/lib/shortcuts/keymaps.spec.ts",
       "src/lib/shortcuts/saved-shortcuts.spec.ts",
       "src/lib/shortcuts/shortcuts.spec.ts",
       "src/lib/troubleshooting/recorder.spec.ts",
