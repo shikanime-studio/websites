@@ -1,5 +1,6 @@
 import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
 import { StudioPicture } from "@shikanime-studio/design";
+import { RouterLink } from "@shikanime-studio/design/router";
 import { useWords } from "../../i18n/messages";
 
 /** The artists and circles who have a booth there. */
@@ -24,9 +25,12 @@ export function Booths({ booths }: Pick<ConventionType, "booths">) {
                 src={booth.avatar.src}
                 width={32}
               />
-              <span className="min-w-0 flex-1 truncate font-semibold">
+              <RouterLink
+                className="min-w-0 flex-1 truncate font-semibold hover:underline"
+                href={`/artists/${booth.id}`}
+              >
                 {booth.name}
-              </span>
+              </RouterLink>
               <span className="text-secondary font-mono text-xs">
                 {t("convention.items", { count: booth.itemCount })}
               </span>

@@ -16,8 +16,8 @@ test("a convention found in Reiya is where friends go, planned there", async ({
   });
   const { page } = who;
   await enterApp(who, "reiya");
-  await page.goto(`${reiya}/explore`);
-  const links = page.locator('main a[href^="/events/"]');
+  await page.goto(`${reiya}/explore?type=events`);
+  const links = page.locator('main h3 a[href^="/events/"]');
   await links.first().waitFor();
   const addresses = await links.evaluateAll((all) =>
     all.map((link) => link.getAttribute("href") ?? ""),

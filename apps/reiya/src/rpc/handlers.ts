@@ -1,10 +1,13 @@
 import type {
+  ArtistType,
   CardData,
   ConventionType,
+  ItemType,
 } from "@shikanime-studio/reiya-sdk/contract";
 import { NotConnected, ReiyaRpcs } from "@shikanime-studio/reiya-sdk/contract";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { Effect } from "effect";
+import { faceOf, initialsFace, named } from "../lib/card";
 import {
   conventionAddress,
   readDays,
@@ -20,83 +23,52 @@ import {
   getAllMakers,
   getBestKnownCharacters,
   getEvent,
-  getEventItems,
   getEventMakers,
-  getItemsWithMakers,
-  getRecentItems,
-  normalizeImages,
+  getMaker,
+  readLinks,
 } from "../lib/items";
+import {
+  allMerch,
+  conventionsOf,
+  getMerch,
+  itemOf,
+  madeBy,
+  soldAt,
+} from "../lib/merch";
 import { shownPolicy } from "../lib/policy";
-import { readPrice } from "../lib/price";
 import { Sorties, sortiesPermission } from "../lib/sorties";
 import { openDatabase } from "../platform";
 import { categories } from "../schema";
 
 type Card = (typeof CardData)["Type"];
-type ItemWithMaker = Awaited<ReturnType<typeof getItemsWithMakers>>[number];
 type Maker = Awaited<ReturnType<typeof getAllMakers>>[number];
 type Event = Awaited<ReturnType<typeof getAllEvents>>[number];
 type Character = Awaited<ReturnType<typeof getBestKnownCharacters>>[number];
-type RecentItem = Awaited<ReturnType<typeof getRecentItems>>[number];
 
-const fallbackAvatar = (label: string) => ({
-  src: `https://placehold.co/100x100/ccc/FFF?text=${encodeURIComponent(label)}`,
-  width: 100,
-  height: 100,
-});
+const pictureOf = (
+  src: string | null,
+  width: number | null,
+  height: number | null,
+) => (src ? { src, width: width ?? 0, height: height ?? 0 } : null);
 
-const makerAvatar = (maker: ItemWithMaker["maker"]) =>
-  maker?.avatarImageUrl
-    ? {
-        src: maker.avatarImageUrl,
-        width: maker.avatarImageWidth ?? 0,
-        height: maker.avatarImageHeight ?? 0,
-      }
-    : fallbackAvatar(maker?.name ?? "?");
+const portraitOf = (maker: Maker) =>
+  pictureOf(
+    maker.avatarImageUrl,
+    maker.avatarImageWidth,
+    maker.avatarImageHeight,
+  );
 
-const wideFallback = (name: string, palette: string) => ({
-  src: `https://placehold.co/600x400/${palette}?text=${encodeURIComponent(name)}`,
-  width: 600,
-  height: 400,
-});
-
-const named = (
-  name: string | null | undefined,
-  nameless: NonNullable<Card["artist"]["nameless"]>,
-) => (name ? { name } : { name: "", nameless });
-
-const merchCard = (item: ItemWithMaker): Card => ({
-  id: item.id,
-  title: item.name,
-  images: normalizeImages(item.images),
-  artist: {
-    ...named(item.maker?.name, "unknown"),
-    avatar: makerAvatar(item.maker),
-  },
-  status: "OPEN",
-  price: readPrice(item.price) ?? undefined,
-  href: `/items/${item.id}`,
-});
-
-const artistCard = (maker: Maker): Card => ({
-  id: maker.id,
-  title: maker.name,
-  images: [
-    maker.avatarImageUrl
-      ? {
-          src: maker.avatarImageUrl,
-          width: maker.avatarImageWidth ?? 0,
-          height: maker.avatarImageHeight ?? 0,
-        }
-      : wideFallback(maker.name, "ffe4e6/be123c"),
-  ],
-  artist: {
-    name: maker.name,
-    avatar: makerAvatar(maker),
-  },
-  status: "OPEN",
-  href: `/artists/${maker.id}`,
-});
+const artistCard = (maker: Maker): Card => {
+  const portrait = portraitOf(maker);
+  const href = `/artists/${maker.id}`;
+  return {
+    id: maker.id,
+    title: maker.name,
+    images: portrait ? [portrait] : [],
+    artist: { name: maker.name, avatar: faceOf(maker), href },
+    href,
+  };
+};
 
 const eventCard = (event: Event): Card => ({
   id: event.id,
@@ -118,7 +90,6 @@ const eventCard = (event: Event): Card => ({
       height: 100,
     },
   },
-  status: "OPEN",
   startsAt: new Date(event.startsOn).toISOString(),
   href: conventionAddress(event.slug),
 });
@@ -147,24 +118,11 @@ const characterCard = (char: Character): Card => ({
     : [],
   artist: {
     ...named(char.seriesName, char.source.name ? "series" : "original"),
-    avatar: fallbackAvatar(char.seriesName?.slice(0, 2) ?? "OC"),
+    avatar: initialsFace(char.seriesName?.slice(0, 2) ?? "OC"),
   },
   about: char.description ?? undefined,
   source: readSource(char.source),
   href: `/characters/${char.id}`,
-});
-
-const showcaseCard = (item: RecentItem): Card => ({
-  id: item.id,
-  title: item.name,
-  images: normalizeImages(item.images),
-  artist: {
-    ...named(item.maker?.name, "unknown"),
-    avatar: makerAvatar(item.maker),
-  },
-  status: item.availability === "available" ? "OPEN" : "CLOSED",
-  price: readPrice(item.price) ?? undefined,
-  href: `/items/${item.id}`,
 });
 
 export const getCategoriesRows = async () => {
@@ -174,7 +132,43 @@ export const getCategoriesRows = async () => {
 };
 
 export const getMerchCards = async () =>
-  (await getItemsWithMakers(openDatabase())).map(merchCard);
+  (await getMerch(openDatabase(), allMerch, new Date())).map(
+    ({ card }) => card,
+  );
+
+export async function getItem(id: string): Promise<ItemType | null> {
+  const db = openDatabase();
+  const now = new Date();
+  const [found] = await getMerch(db, itemOf(id), now);
+  if (!found) return null;
+  const { card, description, makerId } = found;
+  const made = makerId ? await getMerch(db, madeBy(makerId), now) : [];
+  const others = made.filter((piece) => piece.card.id !== id);
+  return { card, description, more: others.map((piece) => piece.card) };
+}
+
+export async function getArtist(id: string): Promise<ArtistType | null> {
+  const db = openDatabase();
+  const now = new Date();
+  const maker = await getMaker(db, id);
+  if (!maker) return null;
+  const [conventions, made] = await Promise.all([
+    conventionsOf(db, id, now),
+    getMerch(db, madeBy(id), now),
+  ]);
+  return {
+    ...{ id, name: maker.name, description: maker.description },
+    avatar: portraitOf(maker),
+    cover: pictureOf(
+      maker.coverImageUrl,
+      maker.coverImageWidth,
+      maker.coverImageHeight,
+    ),
+    links: readLinks(maker.links).flatMap((link) => readWebsite(link) ?? []),
+    conventions,
+    merch: made.map(({ card }) => card),
+  };
+}
 export const getArtistCards = async () =>
   (await getAllMakers(openDatabase())).map(artistCard);
 export const getEventCards = async () =>
@@ -190,7 +184,7 @@ export const getConvention = async (
   if (!event) return null;
   const [booths, made] = await Promise.all([
     getEventMakers(db, event.id),
-    getEventItems(db, event.id),
+    getMerch(db, soldAt(db, event.id), new Date()),
   ]);
   return {
     slug: event.slug,
@@ -204,10 +198,10 @@ export const getConvention = async (
     booths: booths.map((maker) => ({
       id: maker.id,
       name: maker.name,
-      avatar: makerAvatar(maker),
+      avatar: faceOf(maker),
       itemCount: made.filter((item) => item.makerId === maker.id).length,
     })),
-    merch: made.map(merchCard),
+    merch: made.map(({ card }) => card),
   };
 };
 const shown = decided(shownPolicy);
@@ -225,20 +219,14 @@ const findCharacterCards = Effect.fnUntraced(function* (words: string) {
   );
   return found.map(characterCard);
 });
-const getShowcaseCards = Effect.gen(function* () {
-  const { mostShowcases } = yield* shown;
-  const recent = yield* Effect.promise(() =>
-    getRecentItems(openDatabase(), mostShowcases),
-  );
-  return recent.map(showcaseCard);
-});
-
 export const handlersLayer = ReiyaRpcs.toLayer({
   getCategories: () => Effect.promise(getCategoriesRows),
   getMerchs: () => Effect.promise(getMerchCards),
   getArtists: () => Effect.promise(getArtistCards),
   getEvents: () => Effect.promise(getEventCards),
   getConvention: ({ slug }) => Effect.promise(() => getConvention(slug)),
+  getItem: ({ id }) => Effect.promise(() => getItem(id)),
+  getArtist: ({ id }) => Effect.promise(() => getArtist(id)),
   maySeeSorties: () =>
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
@@ -256,5 +244,4 @@ export const handlersLayer = ReiyaRpcs.toLayer({
     }),
   getCharacters: () => getCharacterCards,
   findCharacters: ({ words }) => findCharacterCards(words),
-  getShowcases: () => getShowcaseCards,
 });

@@ -1,7 +1,9 @@
 import {
+  Artist,
   CardData,
   Category,
   Convention,
+  Item,
   LONGEST_WORDS,
   ReiyaRpcs,
 } from "@shikanime-studio/reiya-sdk/contract";
@@ -66,9 +68,6 @@ export const foundCharactersAtom = family((query: string) =>
     Client.query("findCharacters", { words: query.slice(0, LONGEST_WORDS) }),
   ),
 );
-export const showcasesAtom = revalidated(
-  kept(cards("getShowcases"), (client) => client("getShowcases", undefined)),
-);
 export const categoriesAtom = kept(categories, (client) =>
   client("getCategories", undefined),
 );
@@ -92,3 +91,13 @@ export const conventionCopy = (slug: string) =>
   Copies.device.of(["getConvention", slug], Schema.NullOr(Convention));
 export const getConvention = (slug: string) =>
   runKept(conventionCopy(slug), (client) => client("getConvention", { slug }));
+
+export const itemCopy = (id: string) =>
+  Copies.device.of(["getItem", id], Schema.NullOr(Item));
+export const getItem = (id: string) =>
+  runKept(itemCopy(id), (client) => client("getItem", { id }));
+
+export const artistCopy = (id: string) =>
+  Copies.device.of(["getArtist", id], Schema.NullOr(Artist));
+export const getArtist = (id: string) =>
+  runKept(artistCopy(id), (client) => client("getArtist", { id }));

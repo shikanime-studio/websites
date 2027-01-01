@@ -75,7 +75,7 @@ test("a search finds all that has the words in its title or its maker's name", a
 test("what a search found opens, and leaves the search as it was", async ({
   page,
 }) => {
-  await page.goto("/following");
+  await page.goto("/following?tab=characters");
   const cards = await shownCards(page.getByRole("tabpanel"));
   const { title } = await generated("The item", fc.constantFrom(...cards));
   await search(page, title);
@@ -143,5 +143,7 @@ test("a search that finds nothing says so, and leads back to everything", async 
   await page.getByRole("link", { name: "Clear search" }).click();
   await expect(page).toHaveURL("/explore");
   await expect(field(page)).toHaveValue("");
-  await expect(page.getByRole("tab", { name: "Merch Findings" })).toBeVisible();
+  await expect(
+    page.getByRole("tab", { name: "Merch", exact: true }),
+  ).toBeVisible();
 });
