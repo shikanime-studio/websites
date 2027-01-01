@@ -1387,6 +1387,31 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.unreadable": "The answer of the model made no sense. Try again.",
     "ask.ended.signedOut":
       "The assistant on your computer isn't signed in. Codex needs a ChatGPT account, and Claude an API key.",
+    camera: "Camera",
+    "camera.connect": "Connect a camera",
+    "camera.disconnect": "Disconnect the camera",
+    "camera.away":
+      "Start this on your computer, and leave it open. Fade connects by itself. If your browser wants a permission for that, allow it.",
+    "camera.searching":
+      "No camera found yet. Connect it with a cable, and turn it on.",
+    "camera.busy":
+      "Another app or another tab uses the camera. Close it there.",
+    "camera.wrongMode":
+      "The camera only shows its card. In its menu, set USB to “PC Remote”.",
+    "camera.ready": "{model} is ready. Each photo you take comes here.",
+    "camera.missing": "gPhoto2 is not installed on this computer.",
+    "camera.noProject": "A photo is waiting. Open the project it goes in.",
+    "camera.notKept":
+      "A photo from the camera could not be saved. Fade keeps trying.",
+    "camera.leftOut":
+      "“{name}” is too large for Fade. It is still on the card of your camera.",
+    "camera.notYet": "Not ready yet",
+    "camera.none": "No camera can be connected yet.",
+    "camera.noKey": "It comes with the new sign-in of all apps.",
+    "camera.cable": "Cameras connect to a computer, with a cable.",
+    "camera.onComputer":
+      "Open Fade on a computer, and connect the camera there.",
+    "camera.later": "Photos come as you take them",
     "ask.companion": "Assistants on this computer",
     "ask.companion.title": "Use Codex or Claude",
     "ask.companion.steps":
@@ -2868,6 +2893,35 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "La réponse du modèle n'avait pas de sens. Réessayez.",
     "ask.ended.signedOut":
       "L'assistant de votre ordinateur n'est pas connecté. Codex demande un compte ChatGPT, et Claude une clé d'API.",
+    camera: "Appareil photo",
+    "camera.connect": "Connecter un appareil photo",
+    "camera.disconnect": "Déconnecter l'appareil photo",
+    "camera.away":
+      "Lancez ceci sur votre ordinateur et laissez-le ouvert. Fade se connecte tout seul. Si votre navigateur demande l'accès, autorisez-le.",
+    "camera.searching":
+      "Aucun appareil photo trouvé pour l'instant. Branchez-le avec un câble et allumez-le.",
+    "camera.busy":
+      "Une autre application ou un autre onglet utilise l'appareil photo. Fermez-le là-bas.",
+    "camera.wrongMode":
+      "L'appareil photo ne montre que sa carte. Dans son menu, réglez l'USB sur « PC Remote » (commande à distance).",
+    "camera.ready":
+      "{model} est prêt. Chaque photo que vous prenez arrive ici.",
+    "camera.missing": "gPhoto2 n'est pas installé sur cet ordinateur.",
+    "camera.noProject":
+      "Une photo attend. Ouvrez le projet où elle doit aller.",
+    "camera.notKept":
+      "Une photo de l'appareil n'a pas pu être enregistrée. Fade continue d'essayer.",
+    "camera.leftOut":
+      "« {name} » est trop lourd pour Fade. Le fichier est toujours sur la carte de votre appareil.",
+    "camera.notYet": "Pas encore prêt",
+    "camera.none": "Aucun appareil photo ne peut encore être connecté.",
+    "camera.noKey":
+      "Cela arrive avec la nouvelle connexion commune à toutes les apps.",
+    "camera.cable":
+      "Un appareil photo se connecte à un ordinateur, avec un câble.",
+    "camera.onComputer":
+      "Ouvrez Fade sur un ordinateur et branchez-y l'appareil photo.",
+    "camera.later": "Les photos arrivent quand vous les prenez",
     "ask.companion": "Assistants de cet ordinateur",
     "ask.companion.title": "Utiliser Codex ou Claude",
     "ask.companion.steps":
@@ -4303,6 +4357,33 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "モデルの答えを読み取れませんでした。もう一度お試しください。",
     "ask.ended.signedOut":
       "パソコンのアシスタントがログインしていません。Codex には ChatGPT のアカウント、Claude には API キーが必要です。",
+    camera: "カメラ",
+    "camera.connect": "カメラを接続",
+    "camera.disconnect": "カメラの接続を解除",
+    "camera.away":
+      "パソコンでこれを実行し、開いたままにしてください。Fade が自動で接続します。ブラウザーがアクセスの許可を求めたら、許可してください。",
+    "camera.searching":
+      "カメラがまだ見つかりません。ケーブルでつなぎ、電源を入れてください。",
+    "camera.busy":
+      "ほかのアプリかタブがカメラを使っています。そちらを閉じてください。",
+    "camera.wrongMode":
+      "カメラはカードの中身だけを見せています。カメラのメニューで USB を「PC リモート」にしてください。",
+    "camera.ready": "{model} の準備ができました。撮った写真がここに届きます。",
+    "camera.missing": "このパソコンに gPhoto2 がインストールされていません。",
+    "camera.noProject":
+      "写真が待っています。入れるプロジェクトを開いてください。",
+    "camera.notKept":
+      "カメラの写真を保存できませんでした。Fade は再試行を続けます。",
+    "camera.leftOut":
+      "「{name}」は Fade には大きすぎます。カメラのカードには残っています。",
+    "camera.notYet": "準備中",
+    "camera.none": "カメラはまだ接続できません。",
+    "camera.noKey":
+      "全アプリ共通の新しいログインと一緒に使えるようになります。",
+    "camera.cable": "カメラはケーブルでパソコンにつなぎます。",
+    "camera.onComputer":
+      "パソコンで Fade を開き、そこでカメラをつないでください。",
+    "camera.later": "撮るたびに写真が届きます",
     "ask.companion": "このパソコンのアシスタント",
     "ask.companion.title": "Codex や Claude を使う",
     "ask.companion.steps":
