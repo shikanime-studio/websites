@@ -440,7 +440,7 @@ test("an effect that is changed by asking", async ({ page }) => {
   });
   await openFolder(page, [fixture("_DSC0385.JPG")]);
   await openPlugins(page);
-  await page.getByRole("link", { name: "Duotone" }).click();
+  await page.getByRole("link", { name: "Duotone", exact: true }).click();
   const asking = page.getByRole("region", { name: "Change it by asking" });
   await asking.getByRole("textbox").fill("Keep the colors of the light parts");
   await asking.getByRole("textbox").press("Enter");

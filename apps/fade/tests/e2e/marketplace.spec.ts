@@ -50,7 +50,9 @@ test.beforeEach(({ context }) =>
 
 /** Opens the page of a module, by a press on its name. */
 async function openModule(page: Page, label: string) {
-  await listed(page, label).getByRole("link", { name: label }).click();
+  await listed(page, label)
+    .getByRole("link", { name: label, exact: true })
+    .click();
   const opened = page.getByRole("article", { name: label, exact: true });
   await expect(opened).toBeVisible();
   return opened;
@@ -167,7 +169,11 @@ test("tags narrow the list, and lead nowhere empty", async ({ page }) => {
   await expect(tag(page, "Assistant")).toBeDisabled();
 
   // The way up from a module keeps them, and so does a reload.
-  const label = (await rows(page).first().getByRole("link").textContent())!;
+  const label = (await rows(page)
+    .first()
+    .getByRole("link")
+    .first()
+    .textContent())!;
   await openModule(page, label);
   await page.reload();
   await expect(page.getByRole("article", { name: label })).toBeVisible();
@@ -497,7 +503,7 @@ test.describe("on a phone", () => {
     await expect
       .poll(async () => new Set(await canvases(card.first())).size)
       .toBe(2);
-    const label = (await card.first().getByRole("link").textContent())!;
+    const label = (await card.first().getByRole("link").first().textContent())!;
     await card.first().getByRole("slider").tap();
     await expect(page.getByRole("article", { name: label })).toBeVisible();
   });

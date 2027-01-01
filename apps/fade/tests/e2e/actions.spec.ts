@@ -82,7 +82,7 @@ test("an action is added only once someone lets it change edits", async ({
   // It is still allowed the next time, until someone deletes it.
   await page.reload();
   await expect(entry(page).getByRole("switch")).toBeChecked();
-  await entry(page).getByRole("link", { name: label }).click();
+  await entry(page).getByRole("link", { name: label, exact: true }).click();
   await page.getByRole("button", { name: `Delete ${label}` }).click();
   await expect(page.getByRole("switch")).not.toBeChecked();
 });
