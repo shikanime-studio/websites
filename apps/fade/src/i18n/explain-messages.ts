@@ -5,8 +5,8 @@
 export const explainMessages = {
   en: {
     explain: "About {name}",
-    "explain.sort":
-      "Finds photos that are blurry, where someone has their eyes closed, or that look much alike.\nCheck the photos, then press a kind to choose all of it at once. Nothing is deleted.",
+    "explain.filter":
+      "Shows only some of the photos, in the order that you like.\nCheck the photos to find those that are blurry, where someone has their eyes closed, or that look much alike. Nothing is deleted.",
     "explain.match":
       "Gives other photos the light and the colors of this one, so that a series looks taken in one go.\nEdit one photo until you like it, choose the others, then match them.",
     "explain.copy":
@@ -91,8 +91,8 @@ export const explainMessages = {
   },
   fr: {
     explain: "À propos : {name}",
-    "explain.sort":
-      "Trouve les photos floues, celles où quelqu'un a les yeux fermés et celles qui se ressemblent beaucoup.\nVérifiez les photos, puis appuyez sur une catégorie pour tout y choisir d'un coup. Rien n'est supprimé.",
+    "explain.filter":
+      "Ne montre qu'une partie des photos, dans l'ordre qui vous plaît.\nVérifiez les photos pour trouver celles qui sont floues, celles où quelqu'un a les yeux fermés et celles qui se ressemblent beaucoup. Rien n'est supprimé.",
     "explain.match":
       "Donne à d'autres photos la lumière et les couleurs de celle-ci, pour qu'une série paraisse prise d'un seul coup.\nRetouchez une photo à votre goût, choisissez les autres, puis accordez-les.",
     "explain.copy":
@@ -177,8 +177,8 @@ export const explainMessages = {
   },
   ja: {
     explain: "{name}について",
-    "explain.sort":
-      "ぼけた写真、目を閉じている写真、よく似た写真を見つけます。\n写真を調べてから種類を押すと、その種類をまとめて選べます。何も削除されません。",
+    "explain.filter":
+      "一部の写真だけを、好きな順番で表示します。\n写真を調べると、ぼけた写真、目を閉じている写真、よく似た写真が見つかります。何も削除されません。",
     "explain.match":
       "ほかの写真の明るさと色を、この写真に合わせます。一連の写真に統一感が出ます。\nまず 1 枚を仕上げ、ほかの写真を選んでから合わせてください。",
     "explain.copy":

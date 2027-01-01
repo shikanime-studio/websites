@@ -50,9 +50,7 @@ const brightness = (page: Page, name: string) =>
     });
 
 async function allow(page: Page) {
-  await entry(page)
-    .getByRole("button", { name: `Add ${label}` })
-    .click();
+  await entry(page).getByRole("switch").click();
   await question(page).getByRole("button", { name: "Allow and add" }).click();
   await expect(
     entry(page).getByRole("switch", { name: label, exact: true }),
@@ -74,13 +72,11 @@ test("an action is added only once someone lets it change edits", async ({
   page,
 }) => {
   await page.goto("/modules?tags=%5B%22action%22%5D");
-  await entry(page)
-    .getByRole("button", { name: `Add ${label}` })
-    .click();
+  await entry(page).getByRole("switch").click();
   await expect(question(page)).toContainText("undo");
   await question(page).getByRole("button", { name: "Cancel" }).click();
   await expect(question(page)).toBeHidden();
-  await expect(entry(page).getByRole("switch")).toHaveCount(0);
+  await expect(entry(page).getByRole("switch")).not.toBeChecked();
 
   await allow(page);
   // It is still allowed the next time, until someone deletes it.
@@ -88,9 +84,7 @@ test("an action is added only once someone lets it change edits", async ({
   await expect(entry(page).getByRole("switch")).toBeChecked();
   await entry(page).getByRole("link", { name: label }).click();
   await page.getByRole("button", { name: `Delete ${label}` }).click();
-  await expect(
-    page.getByRole("button", { name: `Add ${label}` }),
-  ).toBeVisible();
+  await expect(page.getByRole("switch")).not.toBeChecked();
 });
 
 test("a row of photos goes from the edits of its first to its last", async ({

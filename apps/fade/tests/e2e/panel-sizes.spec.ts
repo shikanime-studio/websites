@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
-import { fixture, openFolder } from "../testings/folder";
+import { fixture, openFolder, toolButton } from "../testings/folder";
 
 /** Every panel fits in the space that it is given, however people drag it. */
 
@@ -12,9 +12,9 @@ const files = ["a.JPG", "b.JPG", "c.JPG"].map((name) => ({ name, bytes }));
 const ForOne = [
   ...["versions", "steps", "tools"],
   ...["histogram", "waveform", "parade", "vectorscope"],
-  ...["frame", "color", "effects", "export", "watermark"],
+  ...["frame", "color", "people", "retouch", "effects", "export"],
 ];
-const ForAll = ["project", "sort", "copy", "filter"];
+const ForAll = ["info", "match", "copy", "filter"];
 
 /** One panel beside the preview, or under it, and the others folded. */
 const gridWith = (id: string, axis: "row" | "column", size: number) => {
@@ -111,16 +111,14 @@ test("the vectorscope is a whole circle in any panel", async ({ page }) => {
 
 test("the tools of a wide panel go on in columns", async ({ page }) => {
   await arrange(page, gridWith("color", "column", 300));
-  const top = async (label: string) =>
-    (await page
-      .getByRole("slider", { name: label, exact: true })
-      .boundingBox())!;
-  const [first, other] = [await top("Exposure"), await top("Red from red")];
+  const top = async (tool: string) =>
+    (await toolButton(page, tool).boundingBox())!;
+  const [first, other] = [await top("Light"), await top("Color wheels")];
   expect(other.x).toBeGreaterThan(first.x + first.width);
   // A step isn't named again where it is changed: the graph says which it is.
   await arrange(page, gridWith("tools", "row", 300));
   await expect(
-    page.getByRole("button", { name: "Step", exact: true }),
+    page.getByRole("combobox", { name: "Applies to", exact: true }),
   ).toBeVisible();
   await expect(page.getByText(/Step:/)).toHaveCount(0);
 });

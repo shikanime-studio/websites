@@ -64,7 +64,7 @@ test("an effect goes to another computer when both sides say so", async ({
   const drive = new FakeDrive();
   const mine = await start(await browser.newContext(), drive);
   await mine.goto("/modules");
-  await button(mine, "Add Pixelate").click();
+  await mine.getByRole("switch", { name: "Pixelate", exact: true }).click();
   await made(mine, "Pixelate");
   await mine.goto("/modules");
   await expect(mine.getByText("The drive has nothing")).toBeVisible();

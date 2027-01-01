@@ -1,4 +1,3 @@
-import type { Workspace } from "./workspaces";
 import { crop } from "@shikanime-studio/images";
 import { Schema } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
@@ -44,7 +43,11 @@ const currentAtom = keepAlive(make<string | undefined>(undefined));
 export const workspaceAtom = writable(
   (get) => get(currentAtom),
   (ctx, workspace: string | undefined) => {
-    if (workspace !== "frame" && workspace !== "edit")
+    if (
+      workspace !== "frame" &&
+      workspace !== "retouch" &&
+      workspace !== "edit"
+    )
       ctx.set(frameToolAtom, null);
     ctx.set(currentAtom, workspace);
   },
@@ -61,15 +64,3 @@ export const isEditingAtom = make((get) => {
 
 /** Whether what leaves Fade is being set, which is a panel or a phone's sheet. */
 export const isExportingAtom = keepAlive(make(false));
-
-const shownToolsAtom = keepAlive(
-  make<Partial<Readonly<Record<Workspace, string>>>>({}),
-);
-
-/** Which tool of each workspace a phone shows: the last one taken there. */
-export const shownToolAtom = writable(
-  (get) => get(shownToolsAtom),
-  (ctx, { workspace, tool }: { workspace: Workspace; tool: string }) => {
-    ctx.set(shownToolsAtom, { ...ctx.get(shownToolsAtom), [workspace]: tool });
-  },
-);

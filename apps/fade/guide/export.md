@@ -97,9 +97,9 @@ can't do it, choose a smaller size. A TIFF in HDR has no layers.
 A watermark is a text or a logo on every photo that leaves Fade, in any format
 and also when you send a link.
 
-![A name in the corner of a photo, and the panel Watermark beside it.](./images/watermark.webp)
+![A name in the corner of a photo, and the settings of the watermark beside it.](./images/watermark.webp)
 
-1. Press **Export**, and open the tab **Watermark**.
+1. Open **Export**, and in it **Watermark**.
 2. Choose **Text** and write it, or choose **Logo** and a picture. A PNG or an
    SVG without a background looks best.
 3. Drag it on the photo to a side, a corner or the middle, or choose its
@@ -118,7 +118,7 @@ In a TIFF with layers, it is the layer on top. Without that one, whoever gets
 the file has the photo without a watermark.
 
 If you don't need it, turn off the [module](./modules.md#turn-modules-off)
-**Watermark**, and its tab is gone.
+**Watermark**, and it is gone from there.
 
 ## More options
 

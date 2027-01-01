@@ -114,7 +114,7 @@ test("the crop is a step of its own, wherever one is in the graph", async ({
 }) => {
   await openFolder(page, [camera]);
   await press(page, "Exposure", "ArrowRight", 4);
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await button(page, "Turn right").click();
   await hasSteps(page, "Crop");
   // What was chosen stays so, for the edits after it.
@@ -211,7 +211,7 @@ test("each step shows the photo with all before it", async ({ page }) => {
   await openFolder(page, [camera]);
   await addStep(page, "Whole photo");
   await press(page, "Exposure", "ArrowRight", 20);
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await button(page, "Turn right").click();
   await enter(page, "Effects");
   await addStep(page, "Whole photo");
@@ -407,7 +407,7 @@ test("each version shows the photo as it was in it", async ({ page }) => {
   await openFolder(page, [camera]);
   await press(page, "Exposure", "ArrowRight", lit);
   await expect(versions(page)).toHaveCount(2);
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await button(page, "Turn right").click();
   await expect(versions(page)).toHaveCount(3);
   const seen = async () => {
@@ -461,7 +461,7 @@ test.describe("on a phone", () => {
   }) => {
     await openFolder(page, [camera]);
     const tabs = page.getByRole("navigation", { name: "Workspaces" });
-    await tabs.getByRole("button", { name: "Frame" }).tap();
+    await tabs.getByRole("button", { name: "Crop" }).tap();
     // Its place is wide on a phone, so this asks for the picture in it.
     const isTall = () =>
       photo(page, camera.name).evaluate(
@@ -511,7 +511,7 @@ test.describe("on a phone", () => {
     const cut = await generated("a cut", fc.integer({ min: 2, max: 9 }));
     await openFolder(page, [camera]);
     const tabs = page.getByRole("navigation", { name: "Workspaces" });
-    await tabs.getByRole("button", { name: "Frame" }).tap();
+    await tabs.getByRole("button", { name: "Crop" }).tap();
     await press(page, "Straighten", "ArrowRight", cut);
     await hasSteps(page, "Crop");
     await expect(step(page, "Crop")).toBeInViewport({ ratio: 1 });

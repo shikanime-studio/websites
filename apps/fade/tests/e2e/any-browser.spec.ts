@@ -201,7 +201,7 @@ test("what won't work is said by one sign, with what to do", async ({
 
 test("all photos and one open, and the camera is known", async ({ page }) => {
   await toAllPhotos(page);
-  const tools = await openPanel(page, "Camera");
+  const tools = await openPanel(page, "Info");
   await expect(tools.getByText("SONY ILCE-7CM2")).toBeVisible();
   await expect(tools.getByText("1/640s")).toBeVisible();
   await openPhoto(page);
@@ -210,7 +210,7 @@ test("all photos and one open, and the camera is known", async ({ page }) => {
   await slider(page, "Exposure").focus();
   await expect(slider(page, "Exposure")).not.toBeFocused();
   await page.getByRole("tab", { name: "Effects" }).click();
-  await expect(page.getByText("Presence", { exact: true })).toBeVisible();
+  await expect(page.getByText("Detail", { exact: true })).toBeVisible();
 });
 
 test(

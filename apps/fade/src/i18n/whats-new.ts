@@ -52,10 +52,52 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 export const changes: readonly Change[] = [
   {
     doneOn: "2027-01-01",
+    picture: {
+      src: editing,
+      alt: {
+        en: "A photo with its tools in five groups, and Color open.",
+        fr: "Une photo avec ses outils en cinq groupes, Couleur étant ouvert.",
+        ja: "5 つのグループに分かれたツールと写真。カラーが開いています。",
+      },
+    },
+    words: {
+      en: {
+        title: "Fewer tools, in five groups",
+        text: "Crop, Color, People, Repair and Effects: the tools are where you look for them, and those that change the same thing are one. A dot shows what you changed. Export has the watermark, Info all about a photo, and the filter the order and the check for blur.",
+      },
+      fr: {
+        title: "Moins d'outils, en cinq groupes",
+        text: "Cadrage, Couleur, Personnes, Réparer et Effets : les outils sont là où on les cherche, et ceux qui modifient la même chose n'en font qu'un. Un point montre ce que vous avez changé. Export contient le filigrane, Infos tout sur la photo, et le filtre l'ordre et la recherche du flou.",
+      },
+      ja: {
+        title: "ツールを減らし、5 つのグループに",
+        text: "構図、カラー、人物、修復、効果。ツールは探す場所にあり、同じものを変えるツールはひとつになりました。変更したツールには点が付きます。透かしは書き出しに、写真のことは「情報」に、並び順とぼけの確認はフィルターにあります。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Every module has the same switch",
+        text: "In Modules, turn on what you want. One that you have not added yet is off, and comes along when you turn it on.",
+      },
+      fr: {
+        title: "Le même interrupteur pour chaque module",
+        text: "Dans Modules, activez ce que vous voulez. Un module pas encore ajouté est désactivé, et s'ajoute quand vous l'activez.",
+      },
+      ja: {
+        title: "どのモジュールにも同じスイッチ",
+        text: "「モジュール」で使いたいものをオンにするだけです。まだ追加していないモジュールはオフになっていて、オンにすると追加されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
     words: {
       en: {
         title: "One way to crop",
-        text: "Open Frame, and the frame is on the photo. Beside the shape is the framing: the whole person, to the waist, or the face. It always says how the photo is cropped now, and nothing needs to be started or confirmed.",
+        text: "Open Crop, and the frame is on the photo. Beside the shape is the framing: the whole person, to the waist, or the face. It always says how the photo is cropped now, and nothing needs to be started or confirmed.",
       },
       fr: {
         title: "Une seule façon de recadrer",

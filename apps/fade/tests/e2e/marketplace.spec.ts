@@ -58,11 +58,11 @@ async function openModule(page: Page, label: string) {
 
 async function install(page: Page, label: string) {
   const entry = listed(page, label);
-  await entry.getByRole("button", { name: `Add ${label}` }).click();
-  // It stays where it was, with a switch in place of the button.
-  await expect(
-    entry.getByRole("switch", { name: label, exact: true }),
-  ).toBeChecked({ timeout: 40000 });
+  const turn = entry.getByRole("switch", { name: label, exact: true });
+  await expect(turn).not.toBeChecked();
+  await turn.click();
+  // It stays where it was, and so does its switch.
+  await expect(turn).toBeChecked({ timeout: 40000 });
   await expect(page.getByText("Adding…")).toBeHidden({ timeout: 40000 });
 }
 
@@ -140,7 +140,7 @@ test("a module is found, added, used, switched off and deleted", async ({
     .getByRole("button", { name: "Delete Pixelate" })
     .click();
   // Added again right there, it is on, and the photo has it as before.
-  await opened.getByRole("button", { name: "Add Pixelate" }).click();
+  await opened.getByRole("switch").click();
   await expect(opened.getByRole("switch")).toBeChecked({ timeout: 40000 });
   await backToPhotos(page).click();
   await expect.poll(() => picture(page, name)).toBe(large);
@@ -343,7 +343,7 @@ for (const { label, id, slider: moved, isNew } of [
       .poll(async () => Number(await line.inputValue()))
       .toBeGreaterThan(0.7);
     if (isNew) {
-      await opened.getByRole("button", { name: `Add ${label}` }).click();
+      await opened.getByRole("switch").click();
       await expect(opened.getByRole("switch")).toBeChecked({ timeout: 40000 });
     }
     await backToPhotos(page).click();
@@ -388,9 +388,7 @@ test("a preset is added to the presets, used, and deleted", async ({
     .getByRole("alertdialog")
     .getByRole("button", { name: `Delete ${label}` })
     .click();
-  await expect(
-    page.getByRole("button", { name: `Add ${label}` }),
-  ).toBeVisible();
+  await expect(page.getByRole("switch")).not.toBeChecked();
   await backToPhotos(page).click();
   // The photo keeps it.
   expect(await settled(page, name)).toBe(given);

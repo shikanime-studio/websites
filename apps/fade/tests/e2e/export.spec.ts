@@ -103,7 +103,7 @@ test("a photo is exported at full size, with its edits and camera", async ({
 }) => {
   const before = await colorsAt(page, name, middle);
   await press(page, "Saturation", "Home");
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await page.getByRole("button", { name: "Turn right", exact: true }).click();
   await expect
     .poll(() =>
@@ -354,7 +354,7 @@ test("a TIFF has each step as a layer, and they make up the photo", async ({
   await press(page, "Opacity", "ArrowLeft", 5);
   await enter(page, "Effects");
   await press(page, "Clarity", "End");
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await page.getByRole("button", { name: "Turn right", exact: true }).click();
 
   await forgetPicker(page);

@@ -10,6 +10,11 @@ export interface TilePanel extends PanelSpot {
   /** What the tab says, in the language of the person. */
   readonly name: string;
   readonly icon: ReactElement;
+  /**
+   * Tabs of its own, in place of the one with its name, so that no tile has
+   * tabs under tabs. They are told whether the panel is in front.
+   */
+  readonly tabs?: (isFront: boolean) => ReactNode;
 }
 
 /** What a panel is told about the tile that it is in. */

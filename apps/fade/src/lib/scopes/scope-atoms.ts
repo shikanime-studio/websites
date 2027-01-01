@@ -3,20 +3,21 @@ import type { ScopeId } from "./scopes";
 import { frontOf } from "@shikanime-studio/design/tiles/grid";
 import { Equal } from "effect";
 import { keepAlive, make, withEquality } from "effect/reactivity/Atom";
+import { settingsAtom } from "../settings";
 import { placedAtom } from "../workspace/panel-atoms";
-import { shownToolAtom, workspaceAtom } from "../workspace/workspace-atoms";
-import { knownScopes } from "./scopes";
+import { workspaceAtom } from "../workspace/workspace-atoms";
+import { knownScopes, ScopeIds } from "./scopes";
 
 /**
  * The scopes that are on screen, which are all that is counted: the panels that
- * are in front, or without any panels the tool that a phone shows.
+ * are in front, or without any panels those that are open among the tools.
  */
 export const shownScopesAtom = make((get): readonly ScopeId[] => {
   const placed = get(placedAtom);
   if (!placed) {
-    const { color } = get(shownToolAtom);
-    const isOpen = get(workspaceAtom) === "color";
-    return isOpen && color !== undefined ? knownScopes([color]) : [];
+    if (get(workspaceAtom) !== "color") return [];
+    const { openModules = {} } = get(settingsAtom);
+    return ScopeIds.filter((id) => openModules[id] === true);
   }
   return knownScopes(
     placed.spaces

@@ -42,8 +42,8 @@ picture.
 
 ## Add a preset, an effect or an action
 
-Press **Add** in the list or on the module's page. The button turns into a
-switch.
+Turn on its switch, in the list or on the module's page. What you have not added
+yet is off, like a module that you turned off.
 
 - An **effect** has sliders of its own, under **Effects**. It's kept apart from
   your files like [one of your own](./add-effects.md#what-an-effect-can-do).

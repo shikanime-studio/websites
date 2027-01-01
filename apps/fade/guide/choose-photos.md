@@ -38,7 +38,7 @@ grid is there at first.
   one and goes on with the other, and **Neither** rejects both. The last one
   that stays is picked.
 - **Several at once** shows four photos, or up to six that
-  [look alike](./sort-a-shoot.md#choose-the-photos-of-a-kind). Press the weak
+  [look alike](./sort-a-shoot.md#show-the-photos-of-a-kind). Press the weak
   ones, then **Keep** the others. Those are picked, and the next ones come.
 
 ![Two photos side by side, with Neither and Both under them.](./images/head-to-head.webp)
@@ -47,8 +47,8 @@ The magnifier shows all photos on screen up close, at the same spot. Drag one,
 and the others follow. The arrow at the other end takes back your last answer.
 
 Photos that already have a mark don't come up again. To compare only some,
-choose them in the grid first, or press **Picked** to go through your picks once
-more.
+choose them in the grid first, or [show only your picks](#show-only-some-photos)
+to go through your picks once more.
 
 ## Where your ratings go
 
@@ -87,13 +87,13 @@ app. It reads them in JPEG and RAF files.
 
 ## Show only some photos
 
-Over the photos are **All**, **Picked**, **Rejected** and **Edited**, each with
-how many there are. Press one to see only those.
+Over the photos it says which ones show, and how many. Press **All** to see only
+those that you **Picked**, **Rejected** or **Edited**.
 
 For more, press the **Filter** icon and choose what to see: a part of the name,
-stars, what is still to do, what [Sort](./sort-a-shoot.md) found, and the kind of
-file. A photo needs one of what you choose in each group. The number on the icon
-says how many you chose.
+stars, what is still to do, what [the check](./sort-a-shoot.md) found, and the
+kind of file. A photo needs one of what you choose in each group. The number on
+the icon says how many you chose.
 
 The filter stays on when you open a photo. The funnel beside the row of photos
 shows all of them again. So does opening another project.
@@ -103,14 +103,13 @@ To go through a shoot quickly, look at the photos
 
 ## Change the order
 
-The **Order** icon has the photos by name, the date they were taken, stars or
-[quality](./sort-a-shoot.md#how-good-a-photo-is). On a phone it is in the filter.
+At the top of the filter, choose whether the photos are by name, the date they
+were taken, stars or [quality](./sort-a-shoot.md#how-good-a-photo-is).
 
 ## Group a shoot into scenes
 
-Press the **Order** icon, and then **Group by scene**. On a phone it is in the
-filter. Fade puts the photos of each place or outfit together, in the order they
-were taken.
+Press the **Filter** icon, and then **Group by scene**. Fade puts the photos of
+each place or outfit together, in the order they were taken.
 
 ![All photos in scenes, each with its name, how many photos it has and when.](./images/scenes.webp)
 
@@ -132,8 +131,8 @@ device.
 ## Choose many at once
 
 Choose one photo, press the three dots in the bar, and then **Choose all
-photos**. It takes only the photos that you see, so to have all you picked, press
-**Picked** first. **Choose the others instead** is there too.
+photos**. It takes only the photos that you see, so to have all you picked, show
+only those first. **Choose the others instead** is there too.
 
 ## What's next
 

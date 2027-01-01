@@ -25,7 +25,7 @@ test("edits are copied to several photos at once, and can be undone", async ({
   await press(page, "Exposure", "ArrowRight", 4);
   await addStep(page, "Linear gradient");
   await press(page, "Contrast", "End");
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await button(page, "Turn right").click();
   await enterLibrary(page, "Copy edits");
   await expect(button(page, "Paste edits on 1 photo")).toBeDisabled();
@@ -81,7 +81,7 @@ test("the keyboard copies and pastes, with what is asked for", async ({
 }) => {
   await openFolder(page, names.map(fixture));
   await press(page, "Exposure", "ArrowRight", 2);
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await button(page, "Turn right").click();
   await page.keyboard.press("Control+Shift+C");
   await enterLibrary(page, "Copy edits");

@@ -66,7 +66,7 @@ colors](./edit-photos.md#edit-only-some-colors).
 
 ![A photo that is being cropped, with lines over it and the tools beside it.](./images/crop.webp)
 
-1. Open **Frame**. The frame is on the photo.
+1. Open **Crop**. The frame is on the photo.
 2. Drag its edges, or choose a **Shape** such as 1:1.
 3. To crop to the people in the photo, choose a **Framing**, such as **To the
    waist**.
@@ -84,7 +84,7 @@ that step.
 
 ![A cable that hangs into a photo, and the same photo without it.](./images/removed.webp)
 
-1. In **Frame**, press **Heal spots**, then choose **Remove**.
+1. Open **Repair**, and choose **Remove**.
 2. Paint over all of it in one stroke.
 
 It works best in front of something plain. See
@@ -92,10 +92,11 @@ It works best in front of something plain. See
 
 ## It's grainy or a little soft
 
-- **Grainy**, as at night: under **Noise reduction** in **Effects**, raise the
-  sliders until the grain is gone, and stop before hair and cloth look smooth.
-- **A little soft:** under **Sharpening** in **Effects**, look at the photo at
-  full size, and raise it slowly. It can't save a photo that is out of focus.
+- **Grainy**, as at night: under **Detail** in **Effects**, raise the sliders of
+  **Noise reduction** until the grain is gone, and stop before hair and cloth
+  look smooth.
+- **A little soft:** also under **Detail**, look at the photo at full size, and
+  raise **Sharpening** slowly. It can't save a photo that is out of focus.
 
 ## What's next
 

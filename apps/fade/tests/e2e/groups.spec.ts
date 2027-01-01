@@ -16,8 +16,8 @@ import {
 /** Tools in groups of one's own, and out on their own. */
 
 const { name, bytes } = fixture("_DSC0385.JPG");
-const Color = ["Light", "Curve", "Color mixer", "Color tone"];
-const Effects = ["Vignette", "Skin", "Presence", "Sharpening", "Grain"];
+const Color = ["Light", "Curve", "Color mixer", "Color wheels"];
+const Effects = ["Vignette and grain", "Detail", "Backdrop", "Relight"];
 
 const panel = (page: Page, label: string) =>
   page.getByRole("region", { name: label, exact: true }).first();
@@ -76,7 +76,7 @@ test("a group has a name and tools of one's choice, until it is deleted", async 
       }),
     }),
   );
-  await button(page, "New group of tools").click();
+  await search(page, "New group of tools");
   await expect(button(page, "Save group")).toBeDisabled();
   await dialog(page).getByRole("textbox").fill(title);
   for (const tool of chosen) await tick(page, tool).click();
@@ -117,7 +117,7 @@ test("a tool is dragged between others, and into another group", async ({
   await groupTab(page, "Effects").click();
   const [moved, before] = await generated(
     "a tool and the one it goes before",
-    fc.shuffledSubarray(["Face shape", "Vignette", "Whiten", "Skin"], {
+    fc.shuffledSubarray(Effects, {
       minLength: 2,
       maxLength: 2,
     }),
@@ -133,8 +133,8 @@ test("a tool is dragged between others, and into another group", async ({
 
   await dragTool(page, moved!, groupTab(page, "Color"), middle);
   await expect.poll(() => toolsOf(page, "Effects")).toEqual(others);
-  // Frame is for the whole photo, and takes no other tools.
-  await dragTool(page, before!, groupTab(page, "Frame"), middle);
+  // Crop is for the whole photo, and takes no other tools.
+  await dragTool(page, before!, groupTab(page, "Crop"), middle);
   await expect.poll(() => toolsOf(page, "Effects")).toEqual(others);
 
   await openFolder(page, [{ name, bytes }]);
@@ -148,38 +148,46 @@ test("a tool dragged out is a panel of its own, and goes back", async ({
   await groupTab(page, "Effects").click();
   await dragTool(
     page,
-    "Grain",
+    "Detail",
     page.locator("[data-panel-area]"),
     ({ height }) => ({
       ...{ x: 5, y: height - 150 },
     }),
   );
-  const grain = panel(page, "Grain");
-  await expect(grain).toBeVisible();
-  await expect.poll(async () => (await grain.boundingBox())!.x).toBe(0);
+  const detail = panel(page, "Detail");
+  await expect(detail).toBeVisible();
+  await expect.poll(async () => (await detail.boundingBox())!.x).toBe(0);
   // It is open at once, whatever it was in the list.
-  await expect(grain.getByRole("slider").first()).toBeVisible();
-  expect(await toolsOf(page, "Effects")).not.toContain("Grain");
+  await expect(detail.getByRole("slider").first()).toBeVisible();
+  expect(await toolsOf(page, "Effects")).not.toContain("Detail");
 
   // The keyboard does the same through the search, and finds it there.
-  await search(page, "Open Vignette as a panel");
+  await search(page, "Open Relight as a panel");
   await expect(
-    panel(page, "Vignette").getByRole("slider").first(),
+    panel(page, "Relight").getByRole("slider").first(),
   ).toBeVisible();
   await openFolder(page, [{ name, bytes }]);
-  await expect(grain).toBeVisible();
+  await expect(detail).toBeVisible();
 
-  await grain.getByRole("button", { name: "Put back in Effects" }).click();
-  await expect(grain).toHaveCount(0);
+  await detail.getByRole("button", { name: "Put back in Effects" }).click();
+  await expect(detail).toHaveCount(0);
   await groupTab(page, "Effects").click();
-  expect(await toolsOf(page, "Effects")).toContain("Grain");
+  expect(await toolsOf(page, "Effects")).toContain("Detail");
 });
 
 test("a tool let go on the plus starts a group, and Escape leaves all as it was", async ({
   page,
 }) => {
   const tools = await toolsOf(page, "Color");
-  await dragTool(page, "Light", button(page, "New group of tools"), middle);
+  const from = (await toolButton(page, "Light").boundingBox())!;
+  const plus = page.locator("[data-group-tab=new]");
+  await expect(plus).toHaveCount(0);
+  await page.mouse.move(from.x + 40, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 40, from.y - 20, { steps: 3 });
+  const to = (await plus.boundingBox())!;
+  await page.mouse.move(to.x + to.width / 2, to.y + 10, { steps: 5 });
+  await page.mouse.up();
   await expect(tick(page, "Light")).toBeChecked();
   await page.keyboard.press("Escape");
   await expect(dialog(page)).toHaveCount(0);

@@ -4,6 +4,7 @@ import type { Tool } from "./tools";
 import { crop } from "@shikanime-studio/images";
 import { CropSection } from "../../components/crop/CropSection";
 import { CopySection } from "../../components/edits/CopySection";
+import { JoinedSection } from "../../components/edits/JoinedSection";
 import { ModuleSection } from "../../components/edits/ModuleSection";
 import { PresetsSection } from "../../components/edits/PresetsSection";
 import { StepSection } from "../../components/edits/StepSection";
@@ -15,38 +16,43 @@ import { GroupedFilesSection } from "../../components/photos/GroupedFilesSection
 import { ProjectSection } from "../../components/projects/ProjectSection";
 import { ReshapeSection } from "../../components/reshape/ReshapeSection";
 import { RetouchSection } from "../../components/retouch/RetouchSection";
-import { ScopePanel } from "../../components/scopes/ScopePanel";
+import { ScopeSection } from "../../components/scopes/ScopeSection";
 import { MatchSection } from "../../components/shoot/MatchSection";
-import { SortSection } from "../../components/shoot/SortSection";
-import { WatermarkChoices } from "../../components/watermark/WatermarkChoices";
 import { ScopeIds } from "../scopes/scopes";
-import { WatermarkId } from "../watermark/watermark";
-import { ModuleOrder, StepToolId } from "./tools";
-import { workspaceOf } from "./workspaces";
+import { placedModules } from "./module-tools";
+import { StepToolId } from "./tools";
 
-/** The settings of a rendering module. A crop has a tool of its own. */
+/** What sets one module, or some that change the same thing. */
+const moduleTool = ({
+  tool,
+  ...placed
+}: ReturnType<typeof placedModules>[number]): Tool => {
+  if (tool._tag === "joined") {
+    const { joined, parts } = tool;
+    return {
+      ...{ ...placed, label: joined.label, isForLayer: true },
+      render: () => <JoinedSection tool={joined} parts={parts} />,
+    };
+  }
+  const { module } = tool;
+  return {
+    ...{ ...placed, label: module },
+    // The lens is that of the whole photo, whatever is chosen.
+    isForLayer: module.kind !== "lens",
+    render: () => <ModuleSection plugin={module} />,
+  };
+};
+
+/** The settings of the rendering modules. */
 export const moduleTools = (
   modules: readonly RenderPlugin[],
-): readonly Tool[] =>
-  modules
-    .filter(({ kind }) => kind !== "frame")
-    .map((module) => ({
-      ...{ id: module.id, label: module, order: ModuleOrder },
-      workspaces: [workspaceOf(module)],
-      // The lens is that of the whole photo, whatever is chosen.
-      isForLayer: module.kind !== "lens",
-      render: () => <ModuleSection plugin={module} />,
-    }));
+): readonly Tool[] => placedModules(modules).map(moduleTool);
 
 /** One of the scopes. A wide window has a panel for each instead. */
 const scopeTool = (id: ScopeId, index: number): Tool => ({
   ...{ id, label: `scope.${id}`, workspaces: ["color"] },
   ...{ order: 70 + index, isForPhone: true },
-  render: () => (
-    <div className="h-64">
-      <ScopePanel id={id} />
-    </div>
-  ),
+  render: () => <ScopeSection id={id} />,
 });
 
 /** The tools that Fade comes with, each a plugin that adds one. */
@@ -65,15 +71,11 @@ export const ownTools: readonly Tool[] = [
     render: () => <ProjectSection />,
   },
   {
-    ...{ id: "sort", label: "sort", workspaces: ["library"], order: 34 },
-    render: () => <SortSection />,
-  },
-  {
     ...{ id: "match", label: "match", workspaces: ["library"], order: 36 },
     render: () => <MatchSection />,
   },
   {
-    ...{ id: "copy", label: "copy", workspaces: ["library"], order: 40 },
+    ...{ id: "copy", label: "copy.title", workspaces: ["library"], order: 40 },
     render: () => <CopySection />,
   },
   {
@@ -87,16 +89,21 @@ export const ownTools: readonly Tool[] = [
     render: () => <CropSection />,
   },
   {
-    ...{ id: "heal", label: "retouch.heal", workspaces: ["frame"], order: 60 },
+    ...{
+      id: "heal",
+      label: "retouch.heal",
+      workspaces: ["retouch"],
+      order: 10,
+    },
     render: () => <RetouchSection />,
   },
   {
-    ...{ id: "reshape", label: "reshape", workspaces: ["frame"], order: 70 },
+    ...{ id: "reshape", label: "reshape", workspaces: ["retouch"], order: 20 },
     render: () => <ReshapeSection />,
   },
   {
     ...{ id: StepToolId, label: "step", order: 0 },
-    workspaces: ["color", "effects"],
+    workspaces: ["color", "people", "effects"],
     render: () => <StepSection />,
   },
   {
@@ -113,10 +120,5 @@ export const ownTools: readonly Tool[] = [
   {
     ...{ id: "export", label: "export", workspaces: ["export"], order: 10 },
     render: () => <ExportSection />,
-  },
-  {
-    ...{ id: WatermarkId, label: "watermark", workspaces: ["export"] },
-    ...{ order: 20, module: WatermarkId },
-    render: () => <WatermarkChoices />,
   },
 ];

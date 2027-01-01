@@ -62,7 +62,6 @@ test("a folder of the drive opens, is edited, and is downloaded once", async ({
   await openShoot(page);
 
   await page.getByRole("button", { name: "Color", exact: true }).click();
-  await page.getByRole("tab", { name: "Light" }).click();
   await slider(page, "Exposure").press("ArrowRight");
   const value = await slider(page, "Exposure").getAttribute("aria-valuenow");
   expect(value).not.toBe("0");

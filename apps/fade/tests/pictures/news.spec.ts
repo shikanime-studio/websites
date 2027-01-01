@@ -231,7 +231,7 @@ test("Gradual edits, for the chosen photos", async ({ page }) => {
   await slider(page, "Exposure").press("PageUp");
   await slider(page, "Exposure").press("PageUp");
   await openPlugins(page);
-  await page.getByRole("button", { name: "Add Gradual edits" }).click();
+  await page.getByRole("switch", { name: "Gradual edits" }).click();
   await page.getByRole("button", { name: "Allow and add" }).click();
   await expect(
     page.getByRole("switch", { name: "Gradual edits", exact: true }),

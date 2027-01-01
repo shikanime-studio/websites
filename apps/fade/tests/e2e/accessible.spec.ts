@@ -17,8 +17,10 @@ const camera = fixture("_DSC0385.JPG");
 
 for (const workspace of [
   "Library",
-  "Frame",
+  "Crop",
   "Color",
+  "People",
+  "Repair",
   "Effects",
   "Export",
 ] as const) {
@@ -42,7 +44,9 @@ test.describe("on a phone", () => {
   test("every workspace is there for everyone", async ({ page }) => {
     test.slow();
     await openFolder(page, [camera]);
-    for (const workspace of ["Library", "Color", "Effects", "Export"]) {
+    for (const workspace of [
+      ...["Library", "Crop", "Color", "People", "Repair", "Effects", "Export"],
+    ]) {
       await openOnPhone(page, workspace);
       await expectAccessible(page);
     }
@@ -50,8 +54,8 @@ test.describe("on a phone", () => {
 });
 
 test("a spot is healed and moved with the keyboard alone", async ({ page }) => {
-  await openFolder(page, [camera], "frame");
-  await page.getByRole("button", { name: "Heal spots" }).press("Enter");
+  await openFolder(page, [camera]);
+  await page.getByRole("tab", { name: "Repair" }).press("Enter");
   const brush = page.locator('circle[aria-label^="New spot"]');
   const spot = page.locator('circle[aria-label="Spot 1"]');
   const middleOf = async (mark: typeof spot) => {

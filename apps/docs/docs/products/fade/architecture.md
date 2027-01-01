@@ -249,28 +249,46 @@ sequenceDiagram
 A tool is a component that stands on its own: it reads and changes the edits
 through atoms, and does not know where it is shown. Each is a plugin that adds
 itself to a list, and says in which workspaces it is and in which order. A wide
-window shows all tools of a workspace beside the photo, and a phone shows one of
-them at a time under the photo.
+window shows all tools of a workspace beside the photo, and a phone has them in
+one list under it.
 
 There is one place, Photos. Its middle has all photos or the one that is open
-(`middle-address.ts`), and the tools around them stay. Frame, Color and Effects
-are tabs in one panel of a wide window, and with Export a row of buttons under
-the photo on a phone. Which is which is in `workspaces.ts`.
+(`middle-address.ts`), and the tools around them stay. There are five groups:
+Crop, Color, People, Repair and Effects. They are the tabs of one panel in a
+wide window, and with Export a row of buttons under the photo on a phone. Which
+is which is in `workspaces.ts`.
 
 Both are in the address, so a refresh and the back button keep to them.
 `?photos=all` shows all photos, and `?workspace=effects` one, with that group
 open. A wide window and a phone read the same addresses.
 
+### One tool for what changes the same thing
+
+Several modules can change the same thing, such as `skin` and `whiten`. For who
+edits they are one tool, and `joined-tools.ts` says which. A module stays what
+it was: it has its own settings in a step, its own switch and its own page, and
+a tool is there as long as one of its modules is on. `toolOfModule` leads from a
+module to the tool, for the search and the "?".
+
+- An automatic way to do something is a setting of the tool that does it by
+  hand. So the crop around people is **Framing** beside the shape, which reads
+  what the crop is now, and not a tool or a button of its own.
+- Opening a group takes in hand what it works with (`group-frame-tool.ts`): the
+  frame in Crop, the brush in Repair. Nothing has to be started, and nothing is
+  confirmed.
+- A dot beside the name of a tool says that the chosen step changes something
+  with it.
+
 ### Groups of tools
 
-In a wide window people group the tools of Color and Effects themselves, and
+In a wide window people group the tools of all but Crop themselves, and
 `tool-groups.ts` has the rules. A group has an id, a name if it was given one,
 and the ids of its tools in order. The settings keep only that.
 
 - Whatever was stored, every tool is in one group, once. One that is new, such
   as that of a plugin just added, is where it says it starts.
-- Color and Effects are always there, and a group that people made is gone with
-  its last tool. Frame takes no other tools and gives none away, as it is about
+- The five groups are always there, and a group that people made is gone with
+  its last tool. Crop takes no other tools and gives none away, as it is about
   the whole photo.
 - A group that people made is a panel like any other (`group-atoms.ts`), which
   starts within the tools. So a tool on its own is a group of one, without a
@@ -284,16 +302,17 @@ A press opens a photo in place, a tick chooses it. What comes up for the photos
 lies over the grid and takes no room from it, so no photo moves from under a
 finger.
 
-They are in the same panel as the open photo, which has the others in a row under
-it. Nothing around that panel moves when a photo opens, closes or changes: a
-panel that has no use for the photo (`isFor`) says so, and keeps its place. Only
-what people ask for comes and goes (`isNeeded`). Each tool for all
-photos is a panel too (`library-panels.ts`), and so is Export. They
-`startsIn: "asked"`, which is folded in any window until someone opens one. An
-open panel takes its room from the photos, and the first one in sight stays
-there. The filter is `within` the photos, as a menu, until it is made a panel. A
-phone has no panels: there the tools are the details, in the address as
-`details=open`, so back closes them.
+They are in the same panel as the open photo, which has the others in a row
+under it. Nothing around that panel moves when a photo opens, closes or changes:
+a panel that has no use for the photo (`isFor`) says so, and keeps its place.
+Only what people ask for comes and goes (`isNeeded`). Each tool for all photos
+is a panel too (`library-panels.ts`), and so is Export. They `startsIn:
+"asked"`, which is folded in any window until someone opens one. An open panel
+takes its room from the photos, and the first one in sight stays there. The
+filter is `within` the photos, as a menu, until it is made a panel. It has the
+order of the photos and the check for blur and closed eyes too, as all of them
+decide which photos one sees. A phone has no panels: there the tools are the
+details, in the address as `details=open`, so back closes them.
 
 There, as nowhere else, one ticked photo is already a choice: `tickedFilesAtom`
 is what the bar is about. The first that was ticked is the one on screen, which
@@ -356,9 +375,10 @@ ask for a panel by its name to lay it out. The ones that Fade has are in
 `own-panels.tsx`, and `PanelArea.tsx` hands them to the tiles.
 
 Each place has one grid. A grid of an earlier Fade says `photo` where the
-preview is, which `stored-grid.ts` reads. Frame, Color and Effects say that they
-are `within` the tools, so that they can be pulled out of them. The four scopes
-say that they `was` one panel, `scopes`.
+preview is, which `stored-grid.ts` reads. The five groups say that they are
+`within` the tools, so that they can be pulled out of them. The tools give them
+as their own `tabs`, so that there is one row of tabs and none under it. The
+four scopes say that they `was` one panel, `scopes`.
 
 All layouts start from one plan, so that nothing changes sides between them:
 what is worked on is at the left, what changes it at the right, and the photo in

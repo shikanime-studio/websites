@@ -49,7 +49,7 @@ test("chosen photos are straightened and cropped, each in its own way", async ({
   await enter(page, "Library");
   await page.keyboard.press("Control+a");
   // The tools are beside all photos too.
-  await groupTab(page, "Frame").click();
+  await groupTab(page, "Crop").click();
   await button(page, "Level").focus();
   await page.keyboard.press("Enter");
   await expect(section(page)).toHaveText("Cropped 3 photos", {
@@ -58,7 +58,7 @@ test("chosen photos are straightened and cropped, each in its own way", async ({
   // A keyboard isn't left without a place.
   await expect(button(page, "Level")).toBeFocused();
   await choose(page, "Shape", "4:5");
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   // The row of photos shows what is left of each.
   const small = page.getByRole("img", { name: "left.jpg" });
   const ratio = () =>
@@ -84,7 +84,7 @@ test("the framing is what the photo shows, and keeps to a new shape", async ({
   page,
 }) => {
   await openFolder(page, [two]);
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   const framing = page.getByRole("combobox", { name: "Framing" });
   await expect(framing).toHaveText("Whole photo");
   await choose(page, "Framing", "To the waist");
@@ -108,7 +108,7 @@ test("the framing is grey without people, and says why", async ({ page }) => {
   await openPlugins(page);
   await page.getByRole("switch", { name: "People", exact: true }).click();
   await leavePlugins(page);
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   const close = page.getByRole("combobox", { name: "Framing" });
   await expect(close).toBeDisabled();
   await expect(close).toHaveAccessibleDescription(
@@ -124,7 +124,7 @@ test.describe("on a phone", () => {
 
   test("the photo on screen is cropped to its people", async ({ page }) => {
     await openFolder(page, [two]);
-    await openOnPhone(page, "Frame");
+    await openOnPhone(page, "Crop");
     const whole = await shape(page);
     await choose(page, "Framing", "Face");
     await expect

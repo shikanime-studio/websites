@@ -81,11 +81,15 @@ async function keyInHand() {
       )
       .some((spot) => spot && (drawn.contains(spot) || spot.contains(drawn)));
   };
+  // A pointer may pass through what is only for the keyboard.
+  const { pointerEvents } = key.style;
+  key.style.pointerEvents = "auto";
   // The bubble of the key before goes a moment after that is left.
   const leaving = 500;
   if (!isInFront())
     await new Promise((resolve) => setTimeout(resolve, leaving));
   const isSeen = isInFront();
+  key.style.pointerEvents = pointerEvents;
 
   const inHand = look();
   key.blur();

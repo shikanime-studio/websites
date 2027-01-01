@@ -132,7 +132,7 @@ function Heading({ shown, isUnreviewed }: Omit<ShownProps, "asked">) {
           {isUnreviewed && (
             <Badge label={t("market.unreviewed")} variant="warning" />
           )}
-          <ModuleSwitch isMain shown={shown} />
+          <ModuleSwitch shown={shown} />
         </div>
       }
       title={shown.name}

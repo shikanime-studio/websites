@@ -70,6 +70,7 @@ export async function goToPlace(page: Page, workspace: string) {
 }
 
 const anyPhoto = /^Select /;
+const AnyView = /^(All|Picked|Rejected|Edited) \d+$/;
 
 /** All photos in the middle. */
 export const allPhotos = (page: Page) =>
@@ -195,7 +196,14 @@ export async function chooseFile(
   await chooser.setFiles({ name, mimeType, buffer: Buffer.from(bytes) });
 }
 
-export type Workspace = "Library" | "Frame" | "Color" | "Effects" | "Export";
+export type Workspace =
+  | "Library"
+  | "Crop"
+  | "Color"
+  | "People"
+  | "Repair"
+  | "Effects"
+  | "Export";
 
 /**
  * Go to other tools, in a window that is wide enough for panels: those for all
@@ -292,10 +300,31 @@ export const groupTab = (page: Page, name: string) =>
 export const groupTools = (page: Page, name: string) =>
   page.getByRole("group", { name, exact: true }).first();
 
+/** The watermark, in what the export is set with. */
+export async function openWatermark(page: Page) {
+  const title = page
+    .getByRole("group", { name: "Export tools" })
+    .getByRole("button", { name: "Watermark", exact: true });
+  if ((await title.getAttribute("aria-expanded")) === "false")
+    await title.click();
+  await expect(title).toHaveAttribute("aria-expanded", "true");
+}
+
+/** All photos, or only some of them, as the menu over them has it. */
+export async function chooseView(page: Page, name: string) {
+  await page
+    .getByRole("group", { name: "Filter and add" })
+    .getByRole("button", { name: AnyView })
+    .click();
+  await page
+    .getByRole("menuitemradio", { name: new RegExp(`^${name} \\d+$`) })
+    .click();
+}
+
 /** The button that folds and unfolds a tool, which it is dragged by as well. */
 export const toolButton = (page: Page, name: string) =>
   page
-    .locator("[data-tool]")
+    .locator(".group\\/tool")
     .getByRole("button", { name, exact: true })
     .first();
 
@@ -311,10 +340,10 @@ export async function unfold(page: Page, tool: string) {
 async function openGroup(page: Page, name: string) {
   const tools = groupTools(page, name);
   await expect(tools.or(groupTab(page, name)).first()).toBeVisible();
-  if (!(await tools.isVisible())) await groupTab(page, name).click();
+  // One that is open already takes up again what it works with.
+  if (await groupTab(page, name).isVisible())
+    await groupTab(page, name).click();
   await expect(tools).toBeVisible();
-  if (name !== "Effects") return;
-  // They start as a list of names.
   const folded = tools
     .locator("[data-tool]")
     .locator(

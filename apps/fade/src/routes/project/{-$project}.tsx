@@ -36,11 +36,11 @@ import { ownViewers } from "../../lib/photos/own-viewers";
 import { ownViewersAtom } from "../../lib/photos/viewer-atoms";
 import { isOnOnePhoto } from "../../lib/shortcuts/among-photos";
 import { shortcuts } from "../../lib/shortcuts/shortcuts";
-import { WatermarkId } from "../../lib/watermark/watermark";
 import { middleAtom } from "../../lib/workspace/middle-atoms";
 import { ownPanels } from "../../lib/workspace/own-panels";
 import { ownTools } from "../../lib/workspace/own-tools";
 import { ownPanelsAtom } from "../../lib/workspace/panel-atoms";
+import { AsideId } from "../../lib/workspace/panels";
 import { ownToolsAtom } from "../../lib/workspace/tools";
 import {
   frameToolAtom,
@@ -83,7 +83,7 @@ function useWhereOneIs() {
   const current = isPhone ? workspace : place;
   const isExporting = isPhone
     ? workspace === "export"
-    : ["export", WatermarkId].map(panel).some((one) => one && isShown(one));
+    : [panel(AsideId)].some((one) => one && isShown(one));
   const enter = useAtomSet(workspaceAtom);
   const see = useAtomSet(middleAtom);
   const tellExport = useAtomSet(isExportingAtom);

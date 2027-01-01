@@ -2,13 +2,14 @@ import type { Page } from "@playwright/test";
 import type { FolderFile } from "../testings/folder";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
-import { button, listedPhoto } from "../testings/controls";
+import { button, listedPhoto, listedPhotos } from "../testings/controls";
 import {
   colorsAt,
   enter,
   enterLibrary,
   fixture,
   openFolder,
+  openPanel,
   select,
   settled,
   slider,
@@ -53,6 +54,18 @@ const chosen = async (page: Page, files: readonly FolderFile[]) => {
   return files.filter((_, i) => pressed[i] === "true").map(({ name }) => name);
 };
 
+/** What is in the filter, which stays open while the photos are checked. */
+const openFilter = async (page: Page) => {
+  await enter(page, "Library");
+  const open = page
+    .getByRole("group", { name: "Filter and add" })
+    .getByRole("button", { name: /^Filter/ });
+  await open.click();
+  const filter = page.getByRole("dialog", { name: "Filter" });
+  await expect(filter).toBeVisible();
+  return filter;
+};
+
 test("a shoot is sorted into its best photos and those that are spoiled", async ({
   page,
 }) => {
@@ -61,47 +74,43 @@ test("a shoot is sorted into its best photos and those that are spoiled", async 
   const blurred = await filtered(page, street, "_DSC0387.jpg", "blur(4px)");
   const files = [street, again, blurred, other, two];
   await openFolder(page, files);
-  await enterLibrary(page, "Sort");
+  const filter = await openFilter(page);
+  const key = (name: string) =>
+    filter.getByRole("button", { name, exact: true });
+  /** The photos that are left by one of what was found, and then by none. */
+  const shownBy = async (found: string, names: readonly string[]) => {
+    await key(found).click();
+    await expect(listedPhotos(page)).toHaveCount(names.length);
+    for (const name of names)
+      await expect(listedPhoto(page, name)).toBeVisible();
+    await key(found).click();
+    await expect(listedPhotos(page)).toHaveCount(files.length);
+  };
 
-  await button(page, "Check 5 photos").click();
-  await expect(page.getByText("All photos are checked.")).toBeVisible();
+  await expect(key("Blurry")).toBeDisabled();
+  await key("Check 5 photos").click();
+  await expect(filter.getByText("All photos are checked.")).toBeVisible();
 
-  await button(page, "Blurry (1)").click();
-  await expect(listedPhoto(page, blurred.name)).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
+  await shownBy("Blurry", [blurred.name]);
   await expect(listedPhoto(page, blurred.name)).toHaveAccessibleDescription(
     "It may be blurry.",
   );
-  await expect(page.getByRole("group", { name: "This photo" })).toContainText(
-    "2 other photos are nearly the same.",
+  await shownBy(
+    "Similar",
+    [street, again, blurred].map(({ name }) => name),
   );
-  // Their eyes are open.
-  await expect(button(page, "Eyes closed (0)")).toBeDisabled();
-
-  await button(page, "Similar (3, in 1 set)").click();
-  await expect
-    .poll(() => chosen(page, files))
-    .toEqual([street, again, blurred].map(({ name }) => name));
-  await button(page, "Best (3)").click();
-  await expect.poll(async () => (await chosen(page, files)).length).toBe(3);
-  const best = await chosen(page, files);
-  expect(best).toContain(other.name);
-  expect(best).toContain(two.name);
-  expect(best).not.toContain(blurred.name);
+  await key("Best").click();
+  await expect(listedPhotos(page)).toHaveCount(3);
+  await expect(listedPhoto(page, other.name)).toBeVisible();
+  await expect(listedPhoto(page, two.name)).toBeVisible();
+  await expect(listedPhoto(page, blurred.name)).toHaveCount(0);
+  await key("Best").click();
 
   // The best of them come first, and get the most stars.
-  const suggestions = page.getByRole("group", { name: "Suggestions" });
-  await suggestions
-    .getByRole("button", { name: "Choose 2 photos to edit" })
-    .click();
+  await key("Choose 2 photos to edit").click();
   await expect.poll(async () => (await chosen(page, files)).length).toBe(2);
   const first = await chosen(page, files);
-  expect(best).toEqual(expect.arrayContaining(first));
-  await suggestions
-    .getByRole("button", { name: "Give stars to 5 photos" })
-    .click();
+  await key("Give stars to 5 photos").click();
   await expect(listedPhoto(page, blurred.name)).toHaveAccessibleDescription(
     "1 star It may be blurry.",
   );
@@ -110,18 +119,22 @@ test("a shoot is sorted into its best photos and those that are spoiled", async 
       /^[45] stars/,
     );
   }
-  await suggestions
-    .getByRole("button", { name: "Take back the stars (5)" })
-    .click();
+  await key("Take back the stars (5)").click();
   await expect(listedPhoto(page, blurred.name)).toHaveAccessibleDescription(
     "It may be blurry.",
   );
 
-  // Nothing is looked at twice.
+  // Nothing is looked at twice, and a photo says what was found in it.
   await page.reload();
-  await enterLibrary(page, "Sort");
-  await expect(button(page, "Blurry (1)")).toBeEnabled();
-  await expect(page.getByText("All photos are checked.")).toBeVisible();
+  await expect(
+    (await openFilter(page)).getByText("All photos are checked."),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await select(page, blurred.name);
+  await openPanel(page, "Info");
+  await expect(page.getByRole("group", { name: "This photo" })).toContainText(
+    "2 other photos are nearly the same.",
+  );
 });
 
 test("a photo that is there twice is found, whatever its name", async ({
@@ -129,26 +142,23 @@ test("a photo that is there twice is found, whatever its name", async ({
 }) => {
   const copy = { ...street, name: "_DSC0999.JPG" };
   await openFolder(page, [street, other, copy]);
-  await enterLibrary(page, "Sort");
+  await openFilter(page);
   await button(page, "Check 3 photos").click();
-  await button(page, "Exact copies (1)").click();
-  await expect(listedPhoto(page, copy.name)).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
-  await expect(button(page, "Best (2)")).toBeEnabled();
+  await button(page, "Copies").click();
+  await expect(listedPhotos(page)).toHaveCount(1);
+  await expect(listedPhoto(page, copy.name)).toBeVisible();
 });
 
 test("checking stops when asked to, and goes on from there", async ({
   page,
 }) => {
   await openFolder(page, [street, other, two]);
-  await enterLibrary(page, "Sort");
+  await openFilter(page);
   await button(page, "Check 3 photos").click();
   await button(page, "Stop checking").click();
   await button(page, /^Check \d/).click();
   await expect(page.getByText("All photos are checked.")).toBeVisible();
-  await expect(button(page, "Best (3)")).toBeEnabled();
+  await expect(button(page, "Best")).toBeEnabled();
 });
 
 test("a photo takes the light and colors of another, in a step of its own", async ({

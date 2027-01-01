@@ -50,9 +50,7 @@ export function BlemishFinder() {
         value={sensitivity}
         onChange={setSensitivity}
       />
-      <div className="min-h-5">
-        <PeopleMessage id={status} message={said} />
-      </div>
+      <PeopleMessage id={status} message={said} />
     </div>
   );
 }

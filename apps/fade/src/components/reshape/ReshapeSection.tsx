@@ -22,11 +22,10 @@ import { Slider } from "../controls/Slider";
 export function ReshapeSection() {
   const t = useWords();
   const active = useAtomValue(activeEditsAtom);
-  const [frameTool, holdFrameTool] = useAtom(frameToolAtom);
+  const holdFrameTool = useAtomSet(frameToolAtom);
   const strokes = useAtomValue(reshapeStrokesAtom);
   const reshape = useAtomSet(reshapeActionAtom);
   if (!active) return null;
-  const isReshaping = frameTool === "reshape";
 
   return (
     <CollapsibleSection
@@ -34,23 +33,18 @@ export function ReshapeSection() {
       id="sidebarSectionCollapsedReshape"
       icon={toolIcon("reshape")}
     >
-      <div className="flex flex-col gap-3 max-md:portrait:gap-4">
+      <div
+        className="flex flex-col gap-3 max-md:portrait:gap-4"
+        onPointerDownCapture={() => holdFrameTool("reshape")}
+      >
+        <ReshapeSettings />
         <Button
-          label={t(isReshaping ? "reshape.stop" : "reshape.start")}
+          label={t("reshape.clear")}
           size="sm"
-          variant={isReshaping ? "primary" : "secondary"}
-          onClick={() => holdFrameTool(isReshaping ? null : "reshape")}
+          variant="ghost"
+          isDisabled={strokes.length === 0}
+          onClick={() => reshape({ _tag: "clear" })}
         />
-        {isReshaping && <ReshapeSettings />}
-        {(isReshaping || strokes.length > 0) && (
-          <Button
-            label={t("reshape.clear")}
-            size="sm"
-            variant="ghost"
-            isDisabled={strokes.length === 0}
-            onClick={() => reshape({ _tag: "clear" })}
-          />
-        )}
       </div>
     </CollapsibleSection>
   );

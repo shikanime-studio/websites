@@ -112,7 +112,7 @@ test("it says why nothing changes where no face is found", async ({ page }) => {
   const wall = { name: "wall.png", bytes: Uint8Array.from(bytes) };
   await openFolder(page, [wall], "effects");
   await settled(page, wall.name);
-  await unfold(page, "Face shape");
+  await unfold(page, "Face and body");
   await press(page, "Face width", "Home");
   await expect(status(page).filter({ hasText: "No people" })).toBeVisible();
 
@@ -120,7 +120,7 @@ test("it says why nothing changes where no face is found", async ({ page }) => {
   await openPlugins(page);
   await page.getByRole("switch", { name: "People", exact: true }).click();
   await leavePlugins(page);
-  await enter(page, "Effects");
+  await enter(page, "People");
   await expect(slider(page, "Face width")).toHaveAttribute(
     "aria-disabled",
     "true",

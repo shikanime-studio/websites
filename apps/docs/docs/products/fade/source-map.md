@@ -146,7 +146,7 @@ All paths are in
 | `src/lib/ratings/writing-atoms.ts` | which ratings wait to be written, and asking      |
 | `src/lib/library/filter.ts`      | which photos a filter shows. Pure                   |
 | `src/lib/library/shown-atoms.ts` | the photos that are shown, and their order          |
-| `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once, and choosing a kind     |
+| `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once                          |
 | `src/lib/shoot/match.ts`         | which sliders make a photo look like another. Pure  |
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
 | `src/lib/drive/drives.ts`        | what a drive is, and those that Fade comes with     |
@@ -262,6 +262,10 @@ All paths are in
 | `src/lib/settings-sections.ts` | what a section of the settings is, and the list that plugins add them to |
 | `src/lib/own-settings-sections.tsx` | the sections that Fade comes with |
 | `src/lib/workspace/own-tools.tsx` | the tools that Fade comes with |
+| `src/lib/workspace/joined-tools.ts` | which modules are one tool, in which group and in which order. Pure |
+| `src/lib/workspace/module-tools.ts` | the tools of the modules that are on. Pure |
+| `src/lib/workspace/group-frame-tool.ts` | what is in hand once a group is open |
+| `src/lib/workspace/info-tools.ts` | what the panel Info holds. Pure |
 | `src/lib/workspace/places.ts` | what a place is, and the list that plugins add them to |
 | `src/lib/workspace/middle-address.ts` | whether all photos show or one, by the address. Pure |
 | `src/lib/workspace/layout-switch.ts` | stepping through the layouts with a held key. Pure |

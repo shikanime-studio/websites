@@ -1,6 +1,12 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { enter, fixture, openFolder, openPanel } from "../testings/folder";
+import {
+  enter,
+  fixture,
+  openFolder,
+  openPanel,
+  unfold,
+} from "../testings/folder";
 
 /** Finding out what a tool is for, by mouse, keyboard and finger. */
 
@@ -11,8 +17,8 @@ const Plain = ["Info", "Camera", "Files"];
 
 /** A tool of each place, which says that the place has come. */
 const Known = {
-  Frame: "Crop",
-  Effects: "Grain",
+  Crop: "Crop",
+  Effects: "Detail",
   Color: "Curve",
 } as const;
 
@@ -39,7 +45,7 @@ test("every tool and panel that needs it can be asked what it is for", async ({
   page,
 }) => {
   await openFolder(page, [{ name, bytes }]);
-  for (const place of ["Frame", "Effects", "Color"] as const) {
+  for (const place of ["Crop", "Effects", "Color"] as const) {
     await enter(page, place);
     await expect(async () => {
       const tools = await toolsIn(page);
@@ -55,7 +61,7 @@ test("every tool and panel that needs it can be asked what it is for", async ({
     await expect(about(page, panel)).toBeVisible();
   }
   await enter(page, "Library");
-  for (const name of ["Info", "Camera", "Project", "Sort"]) {
+  for (const name of ["Info", "Match colors", "Copy edits"]) {
     const panel = await openPanel(page, name);
     await expect(
       panel.getByRole("button", { name: `About ${name}` }),
@@ -96,7 +102,7 @@ test.describe("on a phone", () => {
       .getByRole("button", { name: "Color" })
       .tap();
     for (const tool of ["Curve", "Vectorscope"]) {
-      await page.getByRole("tab", { name: tool, exact: true }).tap();
+      await unfold(page, tool);
       await about(page, tool).tap();
       const text = page.getByRole("dialog", { name: `About ${tool}` });
       await expect(text).toBeInViewport({ ratio: 1 });

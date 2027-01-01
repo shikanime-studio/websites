@@ -14,7 +14,7 @@ interface ModuleCardProps {
   asked: ModulesAsked;
 }
 
-/** Beside it is a switch, or a button to add it. */
+/** The switch beside them says whether it is on, or here at all. */
 const SaidBySwitch: ReadonlySet<ModuleTag> = new Set(["new", "off"]);
 
 const pageOf = ({ shown, asked }: ModuleCardProps) =>

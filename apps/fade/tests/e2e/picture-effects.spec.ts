@@ -182,7 +182,7 @@ test("an effect with a picture reaches a friend, picture and all", async ({
     const friend = await other.newPage();
     await friend.goto(link);
     await expect(friend.getByRole("slider").first()).toBeVisible();
-    await button(friend, `Add ${file}`).click();
+    await friend.getByRole("switch").click();
     await expect(
       friend.getByRole("img", { name: "The picture of the effect" }),
     ).toBeVisible();

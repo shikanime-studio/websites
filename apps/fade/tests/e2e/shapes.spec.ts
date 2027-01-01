@@ -212,7 +212,7 @@ test("the photo shows what a step covers", async ({ page }) => {
 test("a shape stays under the pointer in a turned, zoomed photo", async ({
   page,
 }) => {
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await button(page, "Turn right").click();
   await enter(page, "Color");
   await expect

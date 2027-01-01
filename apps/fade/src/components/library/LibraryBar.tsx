@@ -13,8 +13,7 @@ import { AddToProject } from "../projects/AddToProject";
 import { ShareProject } from "../sharing/ShareProject";
 import { FilterKey } from "./FilterKey";
 import { FilterMenu } from "./FilterMenu";
-import { OrderMenu } from "./OrderMenu";
-import { ViewTabs } from "./ViewTabs";
+import { ViewMenu } from "./ViewMenu";
 import { WayMenu } from "./WayMenu";
 
 /** The least width in which its buttons have names beside the four views. */
@@ -42,12 +41,12 @@ export function LibraryBar() {
       className="bg-surface border-border flex shrink-0 items-center gap-1 border-b px-2 py-1"
     >
       <div className="min-w-0 flex-1">
-        <ViewTabs />
+        <ViewMenu />
       </div>
       <WayMenu hasName={hasNames} />
       {isPhone ? <FilterMenu /> : <FilterKey />}
       {/* A phone has the order in the filter, and no panels for the details. */}
-      {isPhone ? <DetailsButton /> : <OrderMenu />}
+      {isPhone && <DetailsButton />}
       <ShareProject hasName={hasNames} />
       <AddToProject hasName={hasNames} />
       <span role="status" className="sr-only">

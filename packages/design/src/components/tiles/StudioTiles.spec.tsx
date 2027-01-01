@@ -39,15 +39,32 @@ interface Known {
   placed: Placed | null;
 }
 
+/** What a panel of several parts has in the row, in place of its name. */
+const OwnTabs = ["One", "Two"];
+const ownTabs = (isFront: boolean) =>
+  OwnTabs.map((name, at) => (
+    <button
+      key={name}
+      aria-selected={isFront && at === 0}
+      className="studio-tiles__own"
+      role="tab"
+      type="button"
+    >
+      {name}
+    </button>
+  ));
+
 /** An app that keeps the grid, and tells what it knows. */
 function Arranged({
   start,
   panels,
+  inParts,
   onGrid,
   onPlaced,
 }: {
   start: Part;
   panels: readonly PanelSpot[];
+  inParts: readonly string[];
   onGrid: (grid: Part) => void;
   onPlaced: (placed: Placed | null) => void;
 }) {
@@ -62,6 +79,7 @@ function Arranged({
       <StudioTiles
         panels={panels.map((one) => ({
           ...{ ...one, name: `Panel ${one.id}`, icon: <svg /> },
+          ...(inParts.includes(one.id) && { tabs: ownTabs }),
         }))}
         grid={grid}
         onChange={change}
@@ -72,13 +90,18 @@ function Arranged({
   );
 }
 
-const show = async (grid: Part, panels: readonly PanelSpot[]) => {
+const show = async (
+  grid: Part,
+  panels: readonly PanelSpot[],
+  inParts: readonly string[] = [],
+) => {
   await cleanup();
   const known: Known = { grid, placed: null };
   await render(
     <Arranged
       start={grid}
       panels={panels}
+      inParts={inParts}
       onGrid={(now) => {
         known.grid = now;
       }}
@@ -143,6 +166,26 @@ describe("the tiles", () => {
         expect(inFront()).toEqual(openIn(known));
       }),
       { numRuns: 6, endOnFailure: true },
+    );
+  });
+
+  it("have the tabs of a panel in their own row, and never a second one", async () => {
+    await fc.assert(
+      fc.asyncProperty(arranged, fc.nat(), async ({ grid, panels }, pick) => {
+        const { id } = panels[pick % panels.length] ?? Preview;
+        await show(grid, panels, [id]);
+        for (const tile of Array.from(document.querySelectorAll("section")))
+          expect(
+            tile.querySelectorAll("[role=tablist]").length,
+          ).toBeLessThanOrEqual(1);
+        const own = Array.from(document.querySelectorAll(".studio-tiles__own"));
+        const space = spaceOf(grid, id);
+        const isOpen = space !== undefined && !space.isFolded;
+        expect(own).toHaveLength(isOpen ? OwnTabs.length : 0);
+        for (const tab of own)
+          expect(tab.closest("[role=tablist]")).not.toBeNull();
+      }),
+      { numRuns: 10, endOnFailure: true },
     );
   });
 

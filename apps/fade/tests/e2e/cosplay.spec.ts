@@ -14,6 +14,7 @@ import { DrawnFaces, DrawnSize } from "../testings/drawn-face";
 import {
   addStep,
   colorsAt,
+  enter,
   openFolder,
   openPlugins,
   settled,
@@ -130,7 +131,7 @@ test("who stands in the background is gone with one press, and back with one", a
   page,
 }) => {
   const file = await drawnCrowd(page);
-  await openFolder(page, [file], "frame");
+  await openFolder(page, [file]);
   await settled(page, file.name);
   /** From the middle of the small one, in what they are drawn from. */
   const small = (x: number, y: number): Place => [
@@ -162,7 +163,7 @@ test("who stands in the background is gone with one press, and back with one", a
   expect(await seen()).toBeGreaterThan(60);
   const kept = await colorsAt(page, file.name, front);
 
-  await page.getByRole("button", { name: "Heal spots" }).click();
+  await enter(page, "Repair");
   const remove = page.getByRole("button", {
     name: "Remove people in the background",
   });

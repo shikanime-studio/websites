@@ -3,13 +3,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { bitmapFile } from "../testings/chart";
-import {
-  fixture,
-  goToPlace,
-  openFolder,
-  photo,
-  press,
-} from "../testings/folder";
+import { enter, fixture, openFolder, photo, press } from "../testings/folder";
 
 /** Looking at a photo from closer by, down to its single pixels. */
 
@@ -287,8 +281,7 @@ test("a drag moves a whole photo anywhere, and Fit puts it back", async ({
 test("Space moves the photo while healing, and heals nothing", async ({
   page,
 }) => {
-  await goToPlace(page, "frame");
-  await page.getByRole("button", { name: "Heal spots" }).click();
+  await enter(page, "Repair");
   await expect(level(page)).toBeVisible();
   const spots = page.locator('circle[aria-label^="Spot"]');
   const start = await middleOfPhoto(page);
@@ -308,8 +301,7 @@ test("Space moves the photo while healing, and heals nothing", async ({
 test("the hand is taken over a brush, and the brush is back after it", async ({
   page,
 }) => {
-  await goToPlace(page, "frame");
-  await page.getByRole("button", { name: "Heal spots" }).click();
+  await enter(page, "Repair");
   await expect(level(page)).toBeVisible();
   const spots = page.locator('circle[aria-label^="Spot"]');
   const start = await middleOfPhoto(page);

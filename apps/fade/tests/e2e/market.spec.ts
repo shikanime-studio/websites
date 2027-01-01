@@ -133,8 +133,8 @@ test("an effect is shared, looked at, added by others, and stopped", async ({
         .fill(first);
       await module(other, first).getByRole("link", { name: first }).click();
       await expect(other.getByText(`By ${person.name}`)).toBeVisible();
-      await button(other, `Add ${first}`).click();
       const added = other.getByRole("switch");
+      await added.click();
       await expect(added).toBeChecked();
       label = (await other.getByRole("heading", { level: 1 }).textContent())!;
     });
@@ -270,7 +270,7 @@ test("an effect is given to a friend by its link", async ({
       await expect(opened).toContainText(about);
       await expect(opened).toContainText(`By ${person.name}`);
       await expect(opened.getByRole("slider").first()).toBeVisible();
-      await button(friend, `Add ${first}`).click();
+      await friend.getByRole("switch").click();
       await expect(friend.getByRole("switch")).toBeChecked();
       await friend.reload();
       await expect(friend.getByRole("switch")).toBeChecked();
@@ -404,7 +404,7 @@ test.describe("on a phone", () => {
       await page.goto(`/modules/${presets[1]!.id}`);
       const opened = page.getByRole("article", { name: second });
       await expect(opened).toContainText("Not reviewed");
-      await expect(button(page, `Add ${second}`)).toBeVisible();
+      await expect(opened.getByRole("switch")).not.toBeChecked();
       await expectFitForPhone(page);
 
       // They are no admin, so what others sent is not for them.

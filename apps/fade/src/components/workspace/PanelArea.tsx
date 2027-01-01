@@ -4,22 +4,32 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { StudioTiles } from "@shikanime-studio/design/tiles";
 import { usePanels } from "../../hooks/workspace/usePanels";
+import { useToolGroups } from "../../hooks/workspace/useToolGroups";
 import { useWords } from "../../i18n/messages";
 import { useTitles } from "../../i18n/titles";
 import { heldToolAtom, placedAtom } from "../../lib/workspace/panel-atoms";
+import { ToolsId } from "../../lib/workspace/panels";
 import { Explain } from "../controls/Explain";
+import { GroupTabs } from "../groups/GroupTabs";
+
+const groupTabs = (isFront: boolean) => <GroupTabs isFront={isFront} />;
 
 /** The preview, and the panels around it. */
 export function PanelArea() {
   const titleOf = useTitles();
   const { place, panels, panel, shown, isFolded, change, nameOf, hasUse } =
     usePanels();
+  const { inside } = useToolGroups();
   const t = useWords();
   const heldTool = useAtomValue(heldToolAtom);
   const tell = useAtomSet(placedAtom);
   const tileOf = (one: Panel) => {
     const { title, icon: Icon } = nameOf(one);
-    return { ...one, name: titleOf(title), icon: <Icon aria-hidden /> };
+    return {
+      ...{ ...one, name: titleOf(title), icon: <Icon aria-hidden /> },
+      // Once all groups are pulled out, the step is left under its own name.
+      ...(one.id === ToolsId && inside.length > 0 && { tabs: groupTabs }),
+    };
   };
   return (
     <StudioTiles

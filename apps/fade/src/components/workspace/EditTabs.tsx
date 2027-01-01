@@ -1,17 +1,12 @@
 import type { Workspace } from "../../lib/workspace/workspaces";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtomSet } from "@effect/atom-react";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { GroupTabAttribute } from "../../hooks/workspace/useToolDrag";
-import { useTools } from "../../hooks/workspace/useTools";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { useWords } from "../../i18n/messages";
 import { WorkspaceIcons } from "../../lib/icons";
-import { phoneToolOf } from "../../lib/workspace/tools";
-import {
-  frameToolAtom,
-  isFrameTool,
-  shownToolAtom,
-} from "../../lib/workspace/workspace-atoms";
+import { frameToolOf } from "../../lib/workspace/group-frame-tool";
+import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { Workspaces } from "../../lib/workspace/workspaces";
 
 const ForPhotos = Workspaces.filter((id) => id !== "library");
@@ -26,16 +21,11 @@ export function EditTabs() {
   const { workspace, open } = useWorkspace();
   const { selectedFile } = useGallery();
   const holdFrameTool = useAtomSet(frameToolAtom);
-  const taken = useAtomValue(shownToolAtom);
-  const tools = useTools();
 
   const select = (next: Workspace) => {
     const isOpen = next === workspace;
     open(isOpen ? undefined : next);
-    // There is no room for a button that starts it as well.
-    if (next !== "frame" || isOpen) return;
-    const tool = phoneToolOf(next, tools, taken.frame)?.id;
-    if (isFrameTool(tool)) holdFrameTool(tool);
+    holdFrameTool(isOpen ? null : frameToolOf(next));
   };
 
   return (
@@ -50,7 +40,7 @@ export function EditTabs() {
             key={id}
             {...{ [GroupTabAttribute]: id }}
             aria-expanded={id === workspace}
-            className="text-secondary aria-expanded:text-primary flex h-10 min-w-0 flex-auto cursor-pointer items-center justify-center gap-1.5 font-mono text-xs uppercase -outline-offset-2 select-none focus-visible:outline-2 disabled:cursor-default disabled:opacity-40 aria-expanded:shadow-[inset_0_2px_0_var(--color-accent)]"
+            className="text-secondary aria-expanded:text-primary flex h-12 min-w-0 flex-auto cursor-pointer flex-col items-center justify-center gap-1 font-mono text-xs tracking-tighter uppercase -outline-offset-2 select-none focus-visible:outline-2 disabled:cursor-default disabled:opacity-40 aria-expanded:shadow-[inset_0_2px_0_var(--color-accent)]"
             disabled={!selectedFile}
             onClick={() => select(id)}
             type="button"

@@ -29,7 +29,6 @@ import {
 } from "../../lib/edits/edits-atoms";
 import { chosenStepAtom } from "../../lib/edits/step-atoms";
 import { LayerIcons } from "../../lib/icons";
-import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
 import { useIsPhone } from "../useIsPhone";
 import { useToolGroups } from "../workspace/useToolGroups";
 import { useStepChanges } from "./useStepChanges";
@@ -53,8 +52,7 @@ function useAdd(after: string | undefined) {
   const isDisabled = useAtomValue(isLoadingEditsAtom);
   const dispatch = useAtomSet(editActionAtom);
   const pick = useAtomSet(pickModeAtom);
-  const showTool = useAtomSet(shownToolAtom);
-  const { showTool: showInGroup } = useToolGroups();
+  const { showTool, unfold } = useToolGroups();
   const isPhone = useIsPhone();
   return (kind: NewLayerKind): MenuAction => ({
     ...{ icon: LayerIcons[kind], isDisabled, label: t(`graph.${kind}`) },
@@ -63,11 +61,11 @@ function useAdd(after: string | undefined) {
       // For the whole photo there is no place to choose: the tool in hand stays.
       if (kind === "whole") return;
       if (kind === "range") pick("replace");
-      // Where it goes comes before what it does.
-      showTool({ workspace: "color", tool: "step" });
       const tool = ToolOf[kind];
-      showTool({ workspace: "effects", tool: tool ?? "step" });
-      if (tool !== undefined && !isPhone) showInGroup(tool);
+      if (tool === undefined) return;
+      // A phone stays with the step, and has the tool open for what is next.
+      if (isPhone) unfold(tool);
+      else showTool(tool);
     },
   });
 }

@@ -24,8 +24,9 @@ other guides use.
 3. **The row of photos**, under the open one, has all of them. Press one to go to
    it. **Versions**, at the left, has how the photo was before.
 4. **Steps** shows what you did to the photo, from left to right.
-5. **The tools**, with **Frame**, **Color** and **Effects** as tabs on top.
-   Press one to see its tools. **Export** waits folded under them.
+5. **The tools**, in five groups: **Crop**, **Color**, **People**, **Repair**
+   and **Effects**. Press one to see its tools. **Export** and **Info** wait
+   folded under them.
 6. **Guide** is what you are reading. Press **Photos** to go back to your photo.
 7. **Search** finds any tool, photo or page of this guide by its name. `Ctrl`+`K`,
    or `⌘`+`K` on a Mac, opens it too. On a phone it is behind the name **Fade**.
@@ -39,14 +40,14 @@ Every part is a panel that you can
 ![Fade on a phone: the tools for color, all photos and the export.](./images/phone.webp)
 
 At the foot of the screen are **Projects** and **Photos**, the same on every
-page. Once a photo is open, the row above them has **Frame**, **Color**,
-**Effects** and **Export**. Press one to open it under the photo, and press it
-again to see only the photo. **Photos** leads back to all of them. Two fingers
-zoom the photo, and also move it while you use a brush. One finger moves a photo
-that is zoomed in, and goes to the next one otherwise. The hand is in the bar
-over a photo that is zoomed in or shown alone, and with it one finger only moves
-the photo. The versions are behind the clock at the top. To read this guide,
-press the name **Fade** at the top, then **Guide**.
+page. Once a photo is open, the row above them has **Crop**, **Color**,
+**People**, **Repair**, **Effects** and **Export**. Press one to open it under
+the photo, and press it again to see only the photo. **Photos** leads back to
+all of them. Two fingers zoom the photo, and also move it while you use a brush.
+One finger moves a photo that is zoomed in, and goes to the next one otherwise.
+The hand is in the bar over a photo that is zoomed in or shown alone, and with
+it one finger only moves the photo. The versions are behind the clock at the
+top. To read this guide, press the name **Fade** at the top, then **Guide**.
 
 ## Words to know
 
