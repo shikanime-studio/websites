@@ -1,7 +1,7 @@
-import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
+import type { Assistant } from "@shikanime-studio/companion/testings/assistant";
 import { expect, test } from "@playwright/test";
 import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
-import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
+import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
 import { Schema } from "effect";
 
 /** An assistant that looks things up in Reiya, for anybody. */
@@ -13,9 +13,7 @@ let assistant: Assistant;
 test.beforeAll(async () => {
   assistant = await startAssistant("reiya");
 });
-test.afterAll(() => {
-  assistant.stop();
-});
+test.afterAll(() => assistant.stop());
 
 const Named = Schema.Struct({ id: Schema.String, title: Schema.String });
 const readConventions = Schema.decodeUnknownSync(

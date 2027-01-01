@@ -3,7 +3,7 @@ import { Effect, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { appNames, apps } from "./apps";
-import { PageAway } from "./bridge";
+import { PageAway } from "./asking";
 import { nameOf } from "./names";
 import { answerOnce } from "./once";
 import { protocols } from "./server";

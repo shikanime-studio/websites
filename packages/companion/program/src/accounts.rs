@@ -30,6 +30,8 @@ pub struct Code {
 struct Tokens {
     access_token: String,
     refresh_token: String,
+    /// In seconds.
+    expires_in: f64,
 }
 
 /// The key in the answer to a call, which is a list of messages.
@@ -39,6 +41,48 @@ fn key_in(answer: &str) -> Option<String> {
     let access = &exit["exit"]["value"];
     let key = access["key"].as_str()?;
     (access["_tag"] == "Allowed" && is_key(key)).then(|| key.to_owned())
+}
+
+/// What lets a program in to the apps online, for a few minutes.
+pub struct Pass {
+    pub token: String,
+    pub lasts: Duration,
+    /// Gets the next one, once.
+    pub renewal: String,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum NotRenewed {
+    /// Such as to a sign-in that was taken back.
+    #[error("Accounts says no")]
+    Refused,
+    #[error("Accounts is out of reach: {0}")]
+    Unreached(String),
+}
+
+/// Another pass for the renewal of the last one. It waits for the answer. With a
+/// `scope` or a `resource`, Accounts would keep only those for good.
+pub fn renew(site: &Url, renewal: &str, patience: Duration) -> Result<Pass, NotRenewed> {
+    let lost = |error: &dyn std::fmt::Display| NotRenewed::Unreached(error.to_string());
+    let at = site
+        .join("/api/auth/oauth2/token")
+        .map_err(|error| lost(&error))?;
+    let form = [
+        ("client_id", CLIENT),
+        ("grant_type", "refresh_token"),
+        ("refresh_token", renewal),
+    ];
+    let said = match agent(Some(patience)).post(at.as_str()).send_form(form) {
+        Err(ureq::Error::StatusCode(400 | 401)) => return Err(NotRenewed::Refused),
+        answer => answer.and_then(|mut answer| answer.body_mut().read_to_string()),
+    };
+    let said = said.map_err(|error| lost(&error))?;
+    let tokens: Tokens = serde_json::from_str(&said).map_err(|error| lost(&error))?;
+    Ok(Pass {
+        token: tokens.access_token,
+        lasts: Duration::try_from_secs_f64(tokens.expires_in).unwrap_or_default(),
+        renewal: tokens.refresh_token,
+    })
 }
 
 /// What a program keeps of a sign-in. It waits for the answers.

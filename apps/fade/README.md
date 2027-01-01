@@ -117,5 +117,7 @@ Nothing has to be set up, except for signing in.
 - [`packages/guide`](../../packages/guide/README.md): the guide inside Fade
 - [`packages/vfs`](../../packages/vfs/README.md): reading files, wherever they
   are
-- [`packages/mcp`](../../packages/mcp/README.md): the program that connects an
-  assistant to every app
+- [`packages/mcp`](../../packages/mcp/README.md): what an assistant can ask of
+  every app
+- [`packages/companion`](../../packages/companion/README.md): the program on a
+  computer that connects assistants and cameras

@@ -72,7 +72,7 @@ describe("signing in from the program", () => {
         const back = await step(asking);
         expect(await step(back)).toBe(`${site}/settings?section=ai`);
         const kept: unknown = JSON.parse(readFileSync(program.kept, "utf8"));
-        expect(kept).toEqual({ key, renewal });
+        expect(kept).toEqual({ key, renewal: renewal() });
         expect(await connect(program, key)).toBe("welcome");
         // It was for one sign-in.
         await expect(step(back)).rejects.toThrow();

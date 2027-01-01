@@ -1,11 +1,11 @@
-import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
+import type { Assistant } from "@shikanime-studio/companion/testings/assistant";
 import { expect, test } from "@playwright/test";
 import {
   connectAssistant,
   takeAccessBack,
 } from "@shikanime-studio/config/connected-assistant";
 import { generated } from "@shikanime-studio/config/generated";
-import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
+import { startAssistant } from "@shikanime-studio/companion/testings/assistant";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { dayFromNow, person, plan } from "../testings/people";
@@ -19,9 +19,7 @@ let assistant: Assistant;
 test.beforeAll(async () => {
   assistant = await startAssistant("sorties");
 });
-test.afterAll(() => {
-  assistant.stop();
-});
+test.afterAll(() => assistant.stop());
 
 const words = fc.stringMatching(/^[A-Z][a-zéàü]{2,9} [a-z]{3,9}$/);
 const readMade = Schema.decodeUnknownSync(

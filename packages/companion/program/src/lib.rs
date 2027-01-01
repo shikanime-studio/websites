@@ -15,6 +15,7 @@ mod greeting;
 mod home;
 mod key_file;
 mod local_key;
+mod mcp;
 mod messages;
 mod net;
 mod policy;
@@ -23,4 +24,5 @@ mod sign_in;
 
 pub use companion::{Companion, NotStarted};
 pub use local_key::{LocalKey, Show};
+pub use mcp::serve;
 pub use policy::{Policy, WrongSetting};

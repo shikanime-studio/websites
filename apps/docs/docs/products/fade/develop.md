@@ -192,7 +192,8 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
 - **A new tool for assistants:** describe it in `packages/mcp`, in
   `src/apps/fade.ts`, and answer it in `assistant.ts`, or in `assistant-edits.ts`
   when it edits. It then has a switch of its own on the page of the plugins,
-  named by `assistant.tool.…` in `src/i18n/messages.ts`. One that only a plugin
+  named by `assistant.tool.…` in `src/i18n/messages.ts`. Tell the companion of it
+  too, with `pnpm vitest run told -u` in `packages/companion`. One that only a plugin
   has says what it is in `told`, and needs nothing in `packages/mcp`. The
   sliders of a module are a tool without any of this.
 - **After changing an edit command:** run `pnpm vitest run assistant-edits -u`,

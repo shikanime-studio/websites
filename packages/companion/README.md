@@ -12,8 +12,8 @@ Fade's tab <- WebSocket, 127.0.0.1 -> studio-companion <- ACP, stdio -> Codex
     '-- its tools, as an MCP server inside of ACP --------------------------'
 ```
 
-[mcp](../mcp/README.md) goes the other way: there, the person talks in the
-assistant's own app, and that app uses ours.
+Started with `mcp`, it goes the other way: the person talks in the assistant's
+own app, and that app [uses ours](#use-the-apps-from-an-assistants-own-app).
 
 ## Start it
 
@@ -43,7 +43,82 @@ against those.
 | Claude    | `claude` | an API key, in `ANTHROPIC_API_KEY` of this program       |
 
 Anthropic lets no other app use a plan of claude.ai, so the companion refuses
-one. With a plan, use Claude's own app with [mcp](../mcp/README.md).
+one. With a plan, use [Claude's own
+app](#use-the-apps-from-an-assistants-own-app).
+
+## Use the apps from an assistant's own app
+
+```text
+                                                       .-> Fade's tab
+assistant <- MCP, stdio -> companion <-- WebSocket, ---+-> Sorties' tab
+                                 |       127.0.0.1     '-> ...
+                                 '- no tab here: the address of the app
+```
+
+Have the assistant app run `studio-companion mcp`. In Claude Code, with Nix:
+
+```sh
+claude mcp add studio -- nix run github:shikanime-studio/websites#companion -- mcp
+```
+
+From a copy of the repository, `cargo build --release --package studio-companion`
+in `packages/companion` writes `target/release/studio-companion`. Any assistant
+that knows [MCP](https://modelcontextprotocol.io) can run that, with `mcp` after
+it. In the settings of Claude's desktop app:
+
+```json
+{
+  "mcpServers": {
+    "studio": { "command": "<path>/studio-companion", "args": ["mcp"] }
+  }
+}
+```
+
+Then ask the assistant for something in one of the apps. The browser opens a page
+of Accounts. Sign in and press **Allow**, and it goes on to the app, which
+connects by itself. The browser asks once for each app whether it may reach
+programs on this computer.
+
+The app has to stay open. When it is open nowhere, the assistant says so, and
+gives a link that opens it. Each assistant app starts a program of its own, which
+ends with it, and doesn't need the other way to run.
+
+[mcp](../mcp/README.md#tools) says what the tools are, and has the side of the
+page.
+
+### How it finds the app
+
+1. **A tab in a browser of this computer.** It answers over `127.0.0.1`.
+2. **A tab anywhere else**, such as on a phone, through `/mcp` of the app.
+
+Nobody chooses between them, and the app shows which one it is. A tab that closes
+while it is asked is not asked again online, as it may have made the edit.
+
+A tab looks for programs on its own computer only when a program sent the user
+there, with `#computer` at the end of the link. The browser asks for a permission
+then, which would puzzle people on a phone. It waits online once they have opened
+**Settings**, **Assistant** in that browser.
+
+Online, the program has the tools that it knows by itself. Those that only a tab
+adds, such as `fade_adjust_light`, need a tab on this computer.
+
+## What the sign-in gives
+
+The program signs in with OAuth, as `studio-programs`, and gets two things:
+
+- **A key for this computer.** The open tab gets the same one from Accounts. It
+  is made from the permission that the user gave, and kept in no database.
+- **A token for the addresses** of the apps, for all at once. It lasts ten
+  minutes, and is renewed as long as the permission stands. Each app takes it for
+  the assistant's part of it, and for nothing else.
+
+The key, and what renews the token, are in `shikanime-studio/sign-in.json` in the
+configuration folder of the user, which only they can read. Every program of the
+studio there shares it, so it is read anew each time, and written only when
+nobody else did meanwhile. Name no `scope` and no `resource` when renewing:
+Accounts would keep only those.
+
+To end both, the user removes **Studio on your computer** in Accounts.
 
 ## The app
 
@@ -108,11 +183,15 @@ It was tried with gPhoto2's own virtual camera, and not yet with a real one.
   `STUDIO_FADE`. A browser always says
   which site a connection comes from.
 - Both sides prove that they know a key, and neither sends it. Accounts gives it
-  to both once the person signs in. The program keeps it in
-  `shikanime-studio/sign-in.json`, where the other programs of the studio on the
-  computer find it too. [mcp](../mcp/README.md) says what they agree on.
+  to both once the person signs in. [What the sign-in
+  gives](#what-the-sign-in-gives) says where it is kept.
 - A page of another account is refused, and the program then asks for a new
   sign-in, once for each key. So a person who took the access back can return.
+
+With `mcp`, the same goes for every app, each by its own address, on the first
+free port of 47821 to 47824. Each app has one tab connected: the one that
+connected last. **Look only** is where every new tab starts, and the page keeps
+to it, not the program.
 
 One connection stays open to know what is there. Each conversation has one of
 its own, and its assistant ends with it.
@@ -131,6 +210,9 @@ With variables, when the program starts:
 | `STUDIO_SIGN_IN_TIME`    | for the person to sign in                 | 10 minutes                         |
 | `STUDIO_ACCOUNTS_TIME`   | for Accounts to answer                    | 10 seconds                         |
 | `STUDIO_OPENS_BROWSER`   | whether the page for it opens by itself   | true                               |
+| `STUDIO_ANSWER_TIME`     | with `mcp`, for a tab to answer           | 60 seconds                         |
+| `STUDIO_TOKEN_MARGIN`    | how long before its end a token is renewed | 30 seconds                        |
+| `STUDIO_DEVELOPMENT`     | with `mcp`, whether it takes the apps of the development servers, and not the live ones | false |
 | `STUDIO_CODEX_ADAPTER`   | a program that speaks ACP for Codex       | the one that it fetches            |
 | `STUDIO_CLAUDE_ADAPTER`  | the same for Claude                       | the one that it fetches            |
 | `STUDIO_RUNNER`          | Bun, to run what it fetches               | the one that it fetches            |
@@ -167,6 +249,10 @@ built already. What both sides say to each other is written twice, in
 `src/messages.ts` and `program/src/messages.rs`. Both are tested with the
 samples in `src/messages.json`, so add one for each new message.
 
+`src/testings/assistant.ts` is an assistant app for the browser tests of every
+app. To try `mcp` with the development servers by hand, set
+`STUDIO_DEVELOPMENT=true` and `STUDIO_ACCOUNTS` to the address of Accounts there.
+
 ## Where things are
 
 | Path                        | What it holds                                           |
@@ -179,6 +265,8 @@ samples in `src/messages.json`, so add one for each new message.
 | `program/src/camera.rs`     | hands the photos of the camera on                       |
 | `program/src/companion.rs`  | waits for tabs, and goes along with each                |
 | `program/src/greeting.rs`   | proving the secret                                      |
+| `program/src/mcp`           | what an assistant's own app talks to                    |
+| `program/src/mcp/told.json` | the tools of every app, written by `src/told.spec.ts`   |
 | `program/src/programs.rs`   | what is installed on the computer                       |
 | `program/src/main.rs`       | starts it in a terminal                                 |
 | `desktop/src`               | the icon, its menu, and updates                         |
