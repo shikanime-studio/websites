@@ -53,6 +53,31 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Give stars and flags while you compare photos",
+        text: "Each photo now has its stars, a flag to pick and a sign to reject under it, also head to head and several at once. Pick or reject one of two, and the next takes its place. The keys are the same as everywhere: 1 to 5, P and X.",
+      },
+      fr: {
+        title: "Donnez étoiles et drapeaux en comparant vos photos",
+        text: "Chaque photo a maintenant sous elle ses étoiles, un drapeau pour la retenir et un signe pour la rejeter, même face à face ou à plusieurs. Retenez ou rejetez l'une des deux, et la suivante prend sa place. Les touches sont les mêmes que partout : 1 à 5, P et X.",
+      },
+      ja: {
+        title: "比べながら星とフラグを付ける",
+        text: "対決や複数表示でも、それぞれの写真の下に星、採用のフラグ、不採用のマークが付きました。2 枚のどちらかを採用か不採用にすると、次の写真がその場所に入ります。キーはどこでも同じで、1〜5、P、X です。",
+      },
+    },
+    picture: {
+      src: headToHead,
+      alt: {
+        en: "Two photos side by side, each with stars, a flag and a sign to reject under it",
+        fr: "Deux photos côte à côte, chacune avec des étoiles, un drapeau et un signe pour rejeter en dessous",
+        ja: "2 枚の写真が並び、それぞれの下に星、フラグ、不採用のマークがある",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Choose who may answer",
         text: "The model of your browser, OpenRouter, Hugging Face and the assistants on your computer are now modules. Turn one off in Modules, and it never answers what you ask.",
       },
@@ -703,9 +728,9 @@ export const changes: readonly Change[] = [
     picture: {
       src: headToHead,
       alt: {
-        en: "Two photos side by side in the Library, with Neither and Both under them",
-        fr: "Deux photos côte à côte dans la Galerie, avec Aucune et Les deux en dessous",
-        ja: "ライブラリで 2 枚の写真が並び、その下に「どちらも不採用」と「どちらも採用」がある",
+        en: "Two photos side by side in the Library",
+        fr: "Deux photos côte à côte dans la Galerie",
+        ja: "ライブラリで 2 枚の写真が並んでいる",
       },
     },
   },
