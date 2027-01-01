@@ -9,18 +9,21 @@ jobs:
   browser:
     if: ${{ github.event_name == 'workflow_call' || github.event_name ==
       'workflow_dispatch' || github.event.pull_request.draft == false }}
+    name: Browser
     secrets:
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
     uses: ./.github/workflows/browser.yaml
   javascript:
     if: ${{ github.event_name == 'workflow_call' || github.event_name ==
       'workflow_dispatch' || github.event.pull_request.draft == false }}
+    name: JavaScript
     secrets:
       OPERATOR_PRIVATE_KEY: ${{ secrets.OPERATOR_PRIVATE_KEY }}
     uses: ./.github/workflows/javascript.yaml
   nix:
     if: ${{ github.event_name == 'workflow_call' || github.event_name ==
       'workflow_dispatch' || github.event.pull_request.draft == false }}
+    name: Nix
     permissions:
       contents: read
       packages: write
@@ -33,6 +36,7 @@ jobs:
   unit:
     if: ${{ github.event_name == 'workflow_call' || github.event_name ==
       'workflow_dispatch' || github.event.pull_request.draft == false }}
+    name: Unit
     secrets:
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
     uses: ./.github/workflows/unit.yaml
