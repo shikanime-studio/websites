@@ -19,7 +19,6 @@ const link = Effect.flatMap(Sending, ({ open }) =>
 | --- | --- |
 | `./sending` | `Sending`: a new link, its files, sending it to people, and taking it back |
 | `./links` | `LinkRpcs`: what is behind a link, for whoever has it |
-| `./handover` | `HandoverRpcs`: how an app leaves files with Transfert, in the browser |
 | `./transfer` | what a transfer is, its limits, and its addresses. For pages too |
 | `./details` | what can be said of a link: its name, its end, its password |
 | `./recipients` | whom a link is sent to, by email or by handle, and how that went |
@@ -27,6 +26,6 @@ const link = Effect.flatMap(Sending, ({ open }) =>
 | `./contract` | `TransfertRpcs`: what else the pages of Transfert ask its server |
 
 Other apps leave `./requests` and `./contract` alone. Transfert can change them
-on any day. Both ends of a hand-over are in `packages/foundation`.
+on any day.
 
 When Transfert does not answer, or not with a link, that is an `AppAway`.

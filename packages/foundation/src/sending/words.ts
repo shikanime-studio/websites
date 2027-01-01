@@ -72,8 +72,6 @@ export const {
     "failure.FileNotStored":
       "{name} did not get through. Try again: it goes on from where it stopped.",
     "failure.NotSignedIn": "You are signed out. Sign in and try again.",
-    "failure.NotKept":
-      "This browser has no room for these files. Free some space, or choose fewer.",
     "failure.NoRoom":
       "Your links hold as much as they can. Revoke one in Transfert, or wait for one to expire.",
     "failure.StudioFull":
@@ -147,8 +145,6 @@ export const {
     "failure.FileNotStored":
       "{name} n'est pas arrivé. Réessayez : l'envoi reprend où il s'est arrêté.",
     "failure.NotSignedIn": "Vous êtes déconnecté. Connectez-vous et réessayez.",
-    "failure.NotKept":
-      "Ce navigateur n'a pas la place pour ces fichiers. Libérez de l'espace, ou choisissez-en moins.",
     "failure.NoRoom":
       "Vos liens sont pleins. Révoquez-en un dans Transfert, ou attendez qu'il expire.",
     "failure.StudioFull":
@@ -223,8 +219,6 @@ export const {
       "{name} を送信できませんでした。もう一度お試しください。途中から再開します。",
     "failure.NotSignedIn":
       "サインアウトしています。サインインして、もう一度お試しください。",
-    "failure.NotKept":
-      "このブラウザにはこれらのファイルを置く空きがありません。空きを増やすか、ファイルを減らしてください。",
     "failure.NoRoom":
       "リンクの容量がいっぱいです。Transfert でどれかを無効にするか、期限が切れるまでお待ちください。",
     "failure.StudioFull":

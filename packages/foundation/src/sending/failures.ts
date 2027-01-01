@@ -4,7 +4,6 @@ import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { FileSize } from "@shikanime-studio/std";
 import { capacityIn } from "@shikanime-studio/std/out-of-capacity";
-import { NotKept } from "@shikanime-studio/transfert-sdk/handover";
 import {
   LinkGone,
   NoRoom,
@@ -22,14 +21,6 @@ import { capacityWords } from "../capacity-words";
  * Everything that can keep files from being sent with a link. Each keeps its
  * type from where it happens to the page, which has its own words for it.
  */
-
-/**
- * Transfert does not open in this browser, or does not say what can be read.
- */
-export class TransfertAway extends Schema.TaggedError<TransfertAway>()(
-  "TransfertAway",
-  { cause: Schema.Defect() },
-) {}
 
 /** The app itself gave no answer, as without a connection. */
 export class NoAnswer extends Schema.TaggedError<NoAnswer>()("NoAnswer", {
@@ -70,13 +61,11 @@ export const SendFailure = Schema.Union([
   LinkGone,
   NoAnswer,
   NoRoom,
-  NotKept,
   NotSignedIn,
   OtherFiles,
   StudioFull,
   TooFast,
   TooManyFiles,
-  TransfertAway,
 ]);
 // eslint-disable-next-line ts/no-redeclare
 export type SendFailure = (typeof SendFailure)["Type"];
@@ -112,13 +101,11 @@ export const failureWords = (
       return met === null ? plain(failure) : capacityWords(met, language);
     },
     NoRoom: plain,
-    NotKept: plain,
     NotSignedIn: plain,
     OtherFiles: plain,
     StudioFull: plain,
     TooFast: plain,
     TooManyFiles: ({ _tag, count }) =>
       say(`failure.${_tag}`, { count, most: MaxFiles }),
-    TransfertAway: plain,
   })(failure);
 };
