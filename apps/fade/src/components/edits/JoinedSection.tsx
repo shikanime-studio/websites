@@ -62,7 +62,7 @@ function FoldedPart({ part }: { part: RenderPlugin }) {
         isOpen={isOpen}
         onOpenChange={setIsOpen}
         trigger={
-          <span className="flex items-center gap-2">
+          <span className="flex items-center gap-2 pointer-coarse:min-h-10">
             <Text type="label" color="secondary">
               {name}
             </Text>
@@ -75,7 +75,7 @@ function FoldedPart({ part }: { part: RenderPlugin }) {
         </div>
       </Collapsible>
       {isOpen && (
-        <div className="absolute -top-1 right-6 pointer-coarse:-top-2">
+        <div className="absolute -top-1 right-6 pointer-coarse:top-0">
           <Explain id={part.id} name={name} />
         </div>
       )}

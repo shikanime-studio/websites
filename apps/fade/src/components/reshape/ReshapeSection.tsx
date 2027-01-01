@@ -61,6 +61,7 @@ function ReshapeSettings() {
       <div className="flex flex-col gap-2">
         <SegmentedControl
           label={t("reshape.kind")}
+          className="h-auto! flex-wrap pointer-coarse:[&>button]:min-h-10"
           size="sm"
           value={tool.kind}
           onChange={(kind) => isKind(kind) && setTool({ ...tool, kind })}

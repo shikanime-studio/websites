@@ -44,14 +44,14 @@ export function Section({
   return (
     <div
       ref={ref}
-      className="border-border border-b py-2 group-last/tool:border-b-0"
+      className="border-border border-b py-2 group-last/tool:border-b-0 pointer-coarse:py-0"
     >
       <div className="relative">
         <Collapsible
           isOpen={isOpen}
           onOpenChange={onOpenChange}
           trigger={
-            <div className="text-secondary flex items-center gap-2">
+            <div className="text-secondary flex items-center gap-2 pointer-coarse:min-h-10">
               {Icon && <Icon className="h-4.5 w-4.5 shrink-0" />}
               <span className="studio-label">{title}</span>
               {mark}
@@ -61,7 +61,7 @@ export function Section({
           <div className="pt-2 pb-1">{children}</div>
         </Collapsible>
         {isOpen && tool !== undefined && (
-          <div className="absolute -top-1 right-6 pointer-coarse:-top-2">
+          <div className="absolute -top-1 right-6 pointer-coarse:top-0">
             <Explain id={tool} name={title} />
           </div>
         )}

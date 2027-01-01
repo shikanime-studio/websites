@@ -95,7 +95,6 @@ test("the framing is what the photo shows, and keeps to a new shape", async ({
     await expect(framing).toHaveText("To the waist");
   }
   // By hand it is nobody's framing any more.
-  await button(page, "More settings").click();
   await press(page, "Crop top", "ArrowRight", 1);
   await expect(framing).toHaveText("Custom");
   // The version before says what it was.
