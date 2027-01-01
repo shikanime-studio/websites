@@ -37,6 +37,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
   {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Look at each chosen photo, and keep them all chosen",
+        text: "In Edit, press a chosen photo under Photos to see it large. The others stay chosen. To take one out, press its tick.",
+      },
+      fr: {
+        title: "Regardez chaque photo choisie sans perdre votre choix",
+        text: "Dans Retouche, appuyez sur une photo choisie sous Photos pour la voir en grand. Les autres restent choisies. Pour en retirer une, appuyez sur sa coche.",
+      },
+      ja: {
+        title: "選択したまま、写真を 1 枚ずつ確認",
+        text: "「編集」の「写真」で選択中の写真を押すと、大きく表示されます。ほかの写真の選択はそのままです。選択から外すには、チェックマークを押します。",
+      },
+    },
+    picture: {
+      src: several,
+      alt: {
+        en: "The Library with two of three photos chosen",
+        fr: "La Galerie, avec deux photos choisies sur trois",
+        ja: "3 枚のうち 2 枚を選んだライブラリ",
+      },
+    },
+  },
+  {
     doneOn: "2026-12-31",
     words: {
       en: {

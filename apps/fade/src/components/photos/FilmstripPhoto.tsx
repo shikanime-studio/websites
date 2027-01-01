@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { PickAction } from "../../lib/photos/chosen-atoms";
 import type { FileItem } from "../../lib/photos/fs";
 import { PhotoAttribute } from "../../hooks/photos/usePhotoItems";
-import { howToPick } from "../../lib/photos/chosen-atoms";
+import { howToVisit } from "../../lib/photos/chosen-atoms";
 import { PhotoKey } from "./PhotoKey";
 import { PhotoTick } from "./PhotoTick";
 
@@ -39,7 +39,7 @@ export function FilmstripPhoto({
         {...{ fileItem, isSelected, isChosen }}
         className={`hover:border-secondary/50 cursor-pointer transition ${borderOf(isSelected, isChosen)}`}
         onHold={() => onPick("hold")}
-        onPress={(event) => onPick(howToPick(event).more ?? "visit")}
+        onPress={(event) => onPick(howToVisit(event).more)}
       >
         <div
           className={`pointer-events-none absolute inset-0 ${
