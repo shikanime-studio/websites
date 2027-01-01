@@ -247,6 +247,12 @@ describe("a model at a provider", () => {
     ["unpaid", refusal(402)],
     ["missing", refusal(404)],
     ["tooLong", refusal(413)],
+    [
+      "tooLong",
+      refusal(400, {
+        error: { message: "This endpoint's maximum context length is 8192" },
+      }),
+    ],
     ["busy", refusal(429)],
     ["away", refusal(500)],
     ["away", undefined],

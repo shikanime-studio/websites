@@ -1021,6 +1021,12 @@ flowchart LR
   an edit goes on from, and calls the photo on screen `on-screen`. The model of
   the browser has little room, so it gets the modules with few sliders, and
   `view_photo` if it can look at pictures.
+- **Fade has no prompt of its own.** What an assistant has to know is said by the
+  tools: `instructionsFor` of `@shikanime-studio/mcp/fade`, the same in Ask and
+  over MCP, and the description of each tool. How it talks, and what it
+  remembers, is up to the model. With each ask goes where the sliders are
+  (`ask-words.ts`). When a chat is too long for the model, Ask says so and
+  offers a new one.
 - **Pictures** that people add are drawn anew in the page, as small JPEGs, so
   nothing else of the file goes along. They and `view_photo` are only there for
   models that take pictures.
@@ -1035,6 +1041,12 @@ flowchart LR
   and tools that there are. Those of the person are in `localStorage`. The model
   knows their names and when to use them, and reads one with `use_skill`. The
   model of the browser has no room for them.
+- **What it makes.** With `make_effect` and `make_skill` a model at a provider
+  makes what Fade lacks. An effect is compiled in the seal and drawn once, as one
+  that a person writes, and its mistakes go back to the model. What works is only
+  an offer (`offers.ts`) with a picture in the chat. No tool can keep it: that is
+  `keepOfferAtom`, which only the button calls. It then adds the effect, marked
+  with `madeBy`, and edits the photo with it as one more version.
 
 Both sides talk over ACP, in the page or to the worker. The harness can then move
 to a server, or another agent can take its place, without a change in Fade.

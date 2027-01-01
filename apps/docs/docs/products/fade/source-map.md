@@ -166,6 +166,9 @@ All paths are in
 | `src/lib/ask/looking.ts` | asking whether a provider may see the photos |
 | `src/lib/ask/own-skills.ts` | the skills that Fade comes with, from `src/skills` |
 | `src/lib/ask/skills.ts` | the skills that people add: reading, naming and keeping them |
+| `src/lib/ask/make-tools.ts` | the tools that make an effect or a skill, and offer it |
+| `src/lib/ask/offers.ts` | what the assistant made, until the person decides |
+| `src/lib/ask/offer-atoms.ts` | keeping that, or not. Only the page calls it |
 | `src/lib/ask/skill-atoms.ts` | what the settings change of skills |
 | `src/lib/ask/added-pictures.ts` | making small copies of the images that people add |
 | `src/lib/ask/adding-atoms.ts` | the images that go with the next ask |
@@ -179,7 +182,7 @@ All paths are in
 | `src/lib/making/drafts.ts` | the versions that nobody kept yet. Pure |
 | `src/lib/making/credit.ts` | which effect another one was made from, as a line of its code. Pure |
 | `src/lib/ask/ask-tools.ts` | the tools that the model gets, and what it may learn of the photos |
-| `src/lib/ask/ask-words.ts` | what the model is told, and which modules it may use |
+| `src/lib/ask/ask-words.ts` | what the model is told of the photo, and which modules it may use |
 | `src/lib/ask/accounts.ts` | the providers that one is signed in at, and the model chosen |
 | `src/lib/ask/access-store.ts` | what a sign-in gave, encrypted on the device |
 | `src/lib/ask/sign-in.ts` | signing in at a provider, in a window of its own |

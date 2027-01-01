@@ -43,7 +43,7 @@ const inputOf = ({ inputSchema }: Description): string =>
         .join(", "),
   });
 
-const Format = `Answer with JSON: {"calls": [{"tool": name, "input": {…}}], "say": text}. Put the tools to use in "calls". You are told what came of them, and can go on. When nothing is left to do, leave "calls" empty and say in "say" what you did, in one short sentence.`;
+const Format = `Answer with JSON: {"calls": [{"tool": name, "input": {…}}], "say": text}. Put the tools to use in "calls". You are told what came of them, and can go on. Use only the tools that the request needs, and none when none fits. When nothing is left to do, leave "calls" empty and say in "say" what you did, in one short sentence in the language of the user.`;
 
 const systemOf = ({ instructions, tools }: Turn): string =>
   [

@@ -140,6 +140,26 @@ assistant does what they say.
 The model of the browser has too little room for skills. A new skill is known
 from the next chat on.
 
+## Have it make what is missing
+
+When no tool of Fade does what you ask, the assistant can make an effect for it.
+Ask for the look, such as "give it wavy edges like an old mirror". It writes the
+effect, tries it, and shows it in the chat on your photo:
+
+1. Drag the line on the picture to compare the photo without it and with it.
+2. Press **Keep** to have it on your photo and in your modules, or **Undo** to
+   leave it.
+
+Nothing is added before you press **Keep**. The effect runs sealed off, so it
+can't reach your files, your accounts or the internet. In **Modules** it says
+that the assistant made it, and there you can switch it off or delete it.
+
+The assistant can write a skill for you as well. Ask for it once a photo looks
+right: "remember how we did this as a skill". You see what it wrote, and keep it
+or not.
+
+The model of the browser can't make anything new.
+
 ## Let it see your photos
 
 The model of your browser can look at the photo on screen, if it knows how to

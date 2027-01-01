@@ -11,10 +11,11 @@ import { editsRuntime } from "../edits/edit-session";
 import { commit, shownVersion, systemStamp } from "../edits/edits";
 import { activeEditsAtom, shownUpToAtom } from "../edits/edits-atoms";
 import { galleryViewAtom } from "../photos/gallery-atoms";
-import { AnotherPhoto, situationOf } from "./ask-words";
+import { AnotherPhoto, OnlyShown, situationOf, ThisPhoto } from "./ask-words";
 import { touchedBy, workAtom, workOn } from "./ask-work";
 import { end, Exchange, heard, isWorking, withLast } from "./chat";
 import { conversationAtom, talksAtom } from "./conversation-atom";
+import { exchangeAtom, offersAtom } from "./offers";
 import { endingOf } from "./open-model";
 
 /** Asking for edits in words, one thing after the other. */
@@ -63,14 +64,16 @@ function endOf(
 /** What the model is told beside the words of the person. */
 const situationFor = (
   edits: PhotoEdits,
-  { photo }: Pick<Working, "photo">,
+  { photo, added }: Pick<Working, "photo" | "added">,
   modules: Parameters<typeof situationOf>[1],
   before: Chat,
 ) => {
   const last = before.at(-1);
   return [
     ...(last && last.photo !== photo ? [AnotherPhoto] : []),
+    ThisPhoto,
     situationOf(edits, modules),
+    ...(added.length > 0 ? [OnlyShown] : []),
   ].join(" ");
 };
 
@@ -138,6 +141,7 @@ export const askAtom = editsRuntime.fn(
     const begun = Exchange.Working({
       ...{ id: crypto.randomUUID(), text, added, photo, talk: "", parts: [] },
     });
+    registry.set(exchangeAtom, begun.id);
     yield* answer(asked, { edits, begun }, get);
   }),
 );
@@ -148,6 +152,7 @@ export const newChatAtom = writable(
   (ctx, _: void) => {
     if (ctx.get(isWorkingAtom)) return;
     ctx.set(chatAtom, []);
+    ctx.set(offersAtom, []);
     ctx.set(talksAtom, ctx.get(talksAtom) + 1);
   },
 );

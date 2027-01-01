@@ -75,14 +75,12 @@ export const read = (text: string): Option.Option<Skill> => {
   });
 };
 
-/** What the model is told of them from the start. Nothing when there are none. */
-export const told = (skills: ReadonlyArray<Skill>): string =>
-  skills.length === 0
-    ? ""
-    : [
-        `When one of these skills fits what is asked, read it with ${toolName} before you begin:`,
-        ...skills.map(({ name, description }) => `- ${name}: ${description}`),
-      ].join("\n");
+/** What the tool says of itself, which is all that a model knows from the start. */
+const told = (skills: ReadonlyArray<Skill>): string =>
+  [
+    "Gives you the instructions of a skill. When one of these fits what is asked, read it before you begin:",
+    ...skills.map(({ name, description }) => `- ${name}: ${description}`),
+  ].join("\n");
 
 const readInput = Schema.decodeUnknownEffect(
   Schema.Struct({ name: Schema.String }),
@@ -91,7 +89,7 @@ const readInput = Schema.decodeUnknownEffect(
 /** Gives the model the instructions of the skill that it names. */
 export const tool = (skills: ReadonlyArray<Skill>): Tool => ({
   name: toolName,
-  description: "Gives you the instructions of a skill.",
+  description: told(skills),
   inputSchema: {
     type: "object",
     properties: {
