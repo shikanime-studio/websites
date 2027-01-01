@@ -166,7 +166,11 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
   }
 }
 
-const title = (id: string) => id[0]!.toUpperCase() + id.slice(1);
+/** What the group with each of them is called. */
+const GroupNames = {
+  ...{ library: "Library", frame: "Crop", color: "Color", people: "People" },
+  ...{ retouch: "Repair", effects: "Effects", export: "Export" },
+} as const satisfies Record<(typeof Workspaces)[number], Workspace>;
 
 for (const workspace of Workspaces) {
   for (const plugin of modulesOf(workspace, plugins)) {
@@ -185,7 +189,7 @@ for (const workspace of Workspaces) {
             ? await (plugin.of === "faces" ? drawnPeople : drawnBodies)(page)
             : colorChart;
       await openFolder(page, [file]);
-      await enter(page, title(workspace) as Workspace);
+      await enter(page, GroupNames[workspace]);
       await moves(page, file.name, plugin);
     });
   }
