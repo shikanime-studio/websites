@@ -8,16 +8,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { addedAtom, toolsAtom } from "../plugins/plugin-atoms";
 import { plugins } from "../plugins/plugins";
 import { switchPluginAtom } from "../plugins/switch-atoms";
-import {
-  allToolsOf,
-  compareTools,
-  ownToolsAtom,
-  phoneToolOf,
-  StepToolId,
-  toolsInGroup,
-  toolsOf,
-} from "./tools";
-import { hasSteps, Workspaces } from "./workspaces";
+import { ownToolsAtom, toolsInGroup, toolsOf } from "./tools";
+import { Workspaces } from "./workspaces";
 
 afterEach(() => localStorage.clear());
 
@@ -105,37 +97,6 @@ describe("toolsOf", () => {
               tool.isFor!(file);
             expect(shown.includes(tool)).toBe(isUseful);
           }
-        },
-      ),
-    );
-  });
-});
-
-describe("phoneToolOf", () => {
-  it("opens the one that was taken, or one that changes something", async () => {
-    const withSteps = tools.map((all): readonly Tool[] => [
-      {
-        ...{ id: StepToolId, label: "step", order: -1 },
-        workspaces: Workspaces.filter(hasSteps),
-        render: () => null,
-      },
-      ...all.sort(compareTools),
-    ]);
-    await fc.assert(
-      fc.property(
-        withSteps,
-        fc.constantFrom(...Workspaces),
-        fc.nat(100),
-        (all, workspace, order) => {
-          const there = allToolsOf(workspace, all);
-          const taken = there.find((tool) => tool.order === order);
-          const opened = phoneToolOf(workspace, all, `tool${String(order)}`);
-          if (taken) {
-            expect(opened).toBe(taken);
-            return;
-          }
-          const [first] = there.filter(({ id }) => id !== StepToolId);
-          expect(opened).toBe(first ?? there[0]);
         },
       ),
     );

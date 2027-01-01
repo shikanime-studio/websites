@@ -3,7 +3,9 @@ import type { ModuleTag } from "../../lib/plugins/module-tags";
 import type { ModulesAsked } from "./ModuleFrame";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useWords } from "../../i18n/messages";
-import { triedOf } from "../../lib/plugins/modules";
+import { keyOf, triedOf } from "../../lib/plugins/modules";
+import { ModuleWhere } from "../kept/ModuleWhere";
+import { AddStep } from "./AddStep";
 import { CardPicture } from "./CardPicture";
 import { EffectState } from "./EffectState";
 import { ModuleSwitch } from "./ModuleSwitch";
@@ -14,8 +16,8 @@ interface ModuleCardProps {
   asked: ModulesAsked;
 }
 
-/** Beside it is a switch, or a button to add it. */
-const SaidBySwitch: ReadonlySet<ModuleTag> = new Set(["new", "off"]);
+/** The switch says whether it is on, and where it is that someone added it. */
+const SaidBeside: ReadonlySet<ModuleTag> = new Set(["new", "off", "added"]);
 
 const pageOf = ({ shown, asked }: ModuleCardProps) =>
   ({
@@ -32,6 +34,7 @@ export function ModuleCard({ shown, asked }: ModuleCardProps) {
   const navigate = useNavigate();
   const { module, name } = shown;
   const tried = triedOf(module);
+  const key = keyOf(module);
   return (
     <li
       aria-label={name}
@@ -48,10 +51,12 @@ export function ModuleCard({ shown, asked }: ModuleCardProps) {
         <NameLink shown={shown} asked={asked} />
         <div className="flex min-h-10 items-center sm:min-h-8 justify-between gap-2">
           <Tags tags={shown.tags} />
-          <div className="relative shrink-0">
+          <div className="relative flex shrink-0 items-center gap-1">
+            <AddStep isShort shown={shown} />
             <ModuleSwitch shown={shown} />
           </div>
         </div>
+        {key !== undefined && <ModuleWhere of={key} />}
         {module._tag === "effect" && (
           <div className="relative flex flex-col gap-1 empty:hidden">
             <EffectState effect={module.effect} />
@@ -82,7 +87,7 @@ function Tags({ tags }: Pick<ShownModule, "tags">) {
   return (
     <p className="studio-setting__hint m-0 min-w-0 truncate">
       {tags
-        .filter((tag) => !SaidBySwitch.has(tag))
+        .filter((tag) => !SaidBeside.has(tag))
         .map((tag) => t(`tag.${tag}`))
         .join(" · ")}
     </p>

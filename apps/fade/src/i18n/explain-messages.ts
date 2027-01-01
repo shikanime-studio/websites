@@ -5,18 +5,14 @@
 export const explainMessages = {
   en: {
     explain: "About {name}",
-    "explain.sort":
-      "Finds photos that are blurry, where someone has their eyes closed, or that look much alike.\nCheck the photos, then press a kind to choose all of it at once. Nothing is deleted.",
-    "explain.match":
-      "Gives other photos the light and the colors of this one, so that a series looks taken in one go.\nEdit one photo until you like it, choose the others, then match them. It can also match only the backdrop behind people.",
-    "explain.copy":
-      "Puts the edits of this photo on others.\nPress Copy, choose the other photos, then Paste. The switches say what goes along, such as the crop.",
+    "explain.filter":
+      "Shows only some of the photos, in the order that you like.\nCheck the photos to find those that are blurry, where someone has their eyes closed, or that look much alike. Nothing is deleted.",
     "explain.project":
       "A project is the photos of one shoot, together with their edits.\nYour pictures are never changed: only the stars and flags you give go into your files. Fade writes a new file when you export.",
     "explain.drive":
       "Keeps the project's photos and edits in your drive, so that you find them on your other devices.",
     "explain.crop":
-      "Keeps a part of the photo, and turns or straightens it.\nWhat you cut off is only hidden. Crop again to bring it back.\nFade can also find the crop by itself, for one photo or for all that are chosen.",
+      "Keeps a part of the photo, and turns or straightens it.\nWhat you cut off is only hidden. Crop again to bring it back.\nFraming crops to the people in the photo, or in all that are chosen.",
     "explain.heal":
       "Covers what should not be there with a piece of the same photo: a spot, dust, or a whole object.\nHeal blends the piece in, Copy takes it as it is, and Remove takes away what you paint over.\nWhere people show, it can also find blemishes on skin and lint on clothes.",
     "explain.reshape":
@@ -91,18 +87,14 @@ export const explainMessages = {
   },
   fr: {
     explain: "À propos : {name}",
-    "explain.sort":
-      "Trouve les photos floues, celles où quelqu'un a les yeux fermés et celles qui se ressemblent beaucoup.\nVérifiez les photos, puis appuyez sur une catégorie pour tout y choisir d'un coup. Rien n'est supprimé.",
-    "explain.match":
-      "Donne à d'autres photos la lumière et les couleurs de celle-ci, pour qu'une série paraisse prise d'un seul coup.\nRetouchez une photo à votre goût, choisissez les autres, puis accordez-les. Vous pouvez aussi n'accorder que l'arrière-plan derrière les personnes.",
-    "explain.copy":
-      "Applique les retouches de cette photo à d'autres.\nAppuyez sur Copier, choisissez les autres photos, puis Coller. Les interrupteurs disent ce qui suit, comme le recadrage.",
+    "explain.filter":
+      "Ne montre qu'une partie des photos, dans l'ordre qui vous plaît.\nVérifiez les photos pour trouver celles qui sont floues, celles où quelqu'un a les yeux fermés et celles qui se ressemblent beaucoup. Rien n'est supprimé.",
     "explain.project":
       "Un projet réunit les photos d'une séance et leurs retouches.\nVos images ne sont jamais modifiées : seules les étoiles et les marques que vous donnez vont dans vos fichiers. Fade écrit un nouveau fichier quand vous exportez.",
     "explain.drive":
       "Garde les photos et les retouches du projet dans votre espace de stockage, pour les retrouver sur vos autres appareils.",
     "explain.crop":
-      "Garde une partie de la photo, la tourne ou la redresse.\nCe que vous coupez est seulement caché. Recadrez à nouveau pour le retrouver.\nFade peut aussi trouver le recadrage, pour une photo ou pour toutes celles choisies.",
+      "Garde une partie de la photo, la tourne ou la redresse.\nCe que vous coupez est seulement caché. Recadrez à nouveau pour le retrouver.\nLe cadrage suit les personnes de la photo, ou de toutes celles choisies.",
     "explain.heal":
       "Couvre ce qui gêne avec un morceau de la même photo : une tache, une poussière ou un objet entier.\nCorriger fond le morceau dans l'image, Copier le prend tel quel, et Effacer enlève ce que vous peignez.\nS'il y a des personnes, il cherche aussi les imperfections de la peau et les peluches des vêtements.",
     "explain.reshape":
@@ -177,18 +169,14 @@ export const explainMessages = {
   },
   ja: {
     explain: "{name}について",
-    "explain.sort":
-      "ぼけた写真、目を閉じている写真、よく似た写真を見つけます。\n写真を調べてから種類を押すと、その種類をまとめて選べます。何も削除されません。",
-    "explain.match":
-      "ほかの写真の明るさと色を、この写真に合わせます。一連の写真に統一感が出ます。\nまず 1 枚を仕上げ、ほかの写真を選んでから合わせてください。人物の後ろの背景だけを合わせることもできます。",
-    "explain.copy":
-      "この写真の編集を、ほかの写真にも使います。\nコピーを押し、ほかの写真を選んでから貼り付けます。切り抜きなど、何を含めるかはスイッチで選べます。",
+    "explain.filter":
+      "一部の写真だけを、好きな順番で表示します。\n写真を調べると、ぼけた写真、目を閉じている写真、よく似た写真が見つかります。何も削除されません。",
     "explain.project":
       "プロジェクトは、ひとつの撮影の写真とその編集をまとめたものです。\n画像そのものは変更されません。ファイルに書き込まれるのは、付けた星と印だけです。書き出すと新しいファイルができます。",
     "explain.drive":
       "プロジェクトの写真と編集をドライブに保存し、ほかの端末でも使えるようにします。",
     "explain.crop":
-      "写真の一部を残し、回転や傾きの補正もできます。\n切り取った部分は隠れているだけです。もう一度切り抜けば元に戻せます。\n一枚でも、選んだ写真全部でも、自動でトリミングできます。",
+      "写真の一部を残し、回転や傾きの補正もできます。\n切り取った部分は隠れているだけです。もう一度切り抜けば元に戻せます。\nフレーミングを選ぶと、写真や選んだ写真全部を人物に合わせて切り抜きます。",
     "explain.heal":
       "しみ、ほこり、不要な物を、同じ写真の別の部分で覆います。\n「修正」は周りになじませ、「コピー」はそのまま写し、「消去」は塗った物を取り除きます。\n人物がいる写真では、肌の気になる点や服のほこりも探せます。",
     "explain.reshape":

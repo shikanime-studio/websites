@@ -1,17 +1,22 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { expectTooltips } from "@shikanime-studio/config/icon-tooltips";
-import { enter, enterLibrary, fixture, openFolder } from "../testings/folder";
+import {
+  enter,
+  enterLibrary,
+  fixture,
+  openFolder,
+  toolButton,
+} from "../testings/folder";
 
 /** Telling the features apart at a glance, the same way everywhere. */
 
 const { name, bytes } = fixture("_DSC0385.JPG");
 const Effects = [
-  "Noise reduction",
-  "Presence",
-  "Sharpening",
-  "Vignette",
-  "Grain",
+  "Detail",
+  "Vignette and grain",
+  "Backdrop",
+  "Relight",
   "Pixel sort",
 ];
 
@@ -49,7 +54,7 @@ test("each effect has its own icon, and the same in the search and on a phone", 
     .getByRole("button", { name: "Effects" });
   await tab.click();
   const onPhone = await Promise.all(
-    Effects.map((label) => iconOf(page.getByRole("tab", { name: label }))),
+    Effects.map((label) => iconOf(toolButton(page, label))),
   );
   expect(onPhone).toEqual(inPanel);
 });

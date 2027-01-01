@@ -39,6 +39,7 @@ import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
 import hand from "../../whats-new/images/hand.webp";
+import keptModules from "../../whats-new/images/kept-modules.webp";
 import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
@@ -57,6 +58,90 @@ import versionChanges from "../../whats-new/images/version-changes.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    picture: {
+      src: keptModules,
+      alt: {
+        en: "Modules that someone added, one synced and two on this device.",
+        fr: "Des modules ajoutés, l'un synchronisé et deux sur cet appareil.",
+        ja: "追加したモジュール。1 つは同期済みで、2 つはこの端末にあります。",
+      },
+    },
+    words: {
+      en: {
+        title: "Try a module at once, and sync those you like",
+        text: "Press the key beside the switch of a module to add it to your photo as a step. What you add stays on your device. To have an effect, preset, action or panel on your other devices too, turn on Sync with Boites on its page.",
+      },
+      fr: {
+        title: "Essayez un module, et synchronisez ceux qui vous plaisent",
+        text: "Appuyez sur la touche à côté de l'interrupteur d'un module pour l'ajouter à votre photo comme étape. Vos ajouts restent sur votre appareil. Pour avoir un effet, un préréglage, une action ou un panneau sur vos autres appareils, activez Synchroniser avec Boites sur sa page.",
+      },
+      ja: {
+        title: "モジュールをすぐに試し、気に入ったものを同期",
+        text: "モジュールのスイッチの横のボタンを押すと、写真にステップとして追加されます。追加したものはこの端末に保存されます。効果、プリセット、アクション、パネルをほかの端末でも使うには、そのページで「Boites と同期」をオンにします。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    picture: {
+      src: editing,
+      alt: {
+        en: "A photo with its tools in five groups, and Color open.",
+        fr: "Une photo avec ses outils en cinq groupes, Couleur étant ouvert.",
+        ja: "5 つのグループに分かれたツールと写真。カラーが開いています。",
+      },
+    },
+    words: {
+      en: {
+        title: "Fewer tools, in five groups",
+        text: "Crop, Color, People, Repair and Effects: the tools are where you look for them, and those that change the same thing are one. A dot shows what you changed. Export has the watermark, Info all about a photo, and the filter the order and the check for blur.",
+      },
+      fr: {
+        title: "Moins d'outils, en cinq groupes",
+        text: "Cadrage, Couleur, Personnes, Réparer et Effets : les outils sont là où on les cherche, et ceux qui modifient la même chose n'en font qu'un. Un point montre ce que vous avez changé. Export contient le filigrane, Infos tout sur la photo, et le filtre l'ordre et la recherche du flou.",
+      },
+      ja: {
+        title: "ツールを減らし、5 つのグループに",
+        text: "構図、カラー、人物、修復、効果。ツールは探す場所にあり、同じものを変えるツールはひとつになりました。変更したツールには点が付きます。透かしは書き出しに、写真のことは「情報」に、並び順とぼけの確認はフィルターにあります。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Every module has the same switch",
+        text: "In Modules, turn on what you want. One that you have not added yet is off, and comes along when you turn it on.",
+      },
+      fr: {
+        title: "Le même interrupteur pour chaque module",
+        text: "Dans Modules, activez ce que vous voulez. Un module pas encore ajouté est désactivé, et s'ajoute quand vous l'activez.",
+      },
+      ja: {
+        title: "どのモジュールにも同じスイッチ",
+        text: "「モジュール」で使いたいものをオンにするだけです。まだ追加していないモジュールはオフになっていて、オンにすると追加されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "One way to crop",
+        text: "Open Crop, and the frame is on the photo. Beside the shape is the framing: the whole person, to the waist, or the face. It always says how the photo is cropped now, and nothing needs to be started or confirmed.",
+      },
+      fr: {
+        title: "Une seule façon de recadrer",
+        text: "Ouvrez Cadrage, et le cadre est sur la photo. À côté du format se trouve le cadrage : la personne entière, jusqu'à la taille ou le visage. Il dit toujours comment la photo est recadrée, sans rien à lancer ni à confirmer.",
+      },
+      ja: {
+        title: "切り抜きをひとつに",
+        text: "「構図」を開くと、写真に枠が表示されます。縦横比の横で、全身、腰から上、顔のフレーミングを選べます。今の切り抜きがいつもそのまま表示され、開始や確定の操作はいりません。",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {
@@ -213,15 +298,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "New photos come in while you shoot",
-        text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Project. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
+        text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Info. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
       },
       fr: {
         title: "Les nouvelles photos arrivent pendant la séance",
-        text: "Laissez le logiciel de votre appareil enregistrer dans le dossier d'un projet, puis activez Guetter les nouvelles photos dans Projet. Chaque photo arrive toute seule, avec les retouches de la précédente. Il faut Chrome ou Edge sur un ordinateur.",
+        text: "Laissez le logiciel de votre appareil enregistrer dans le dossier d'un projet, puis activez Guetter les nouvelles photos dans Infos. Chaque photo arrive toute seule, avec les retouches de la précédente. Il faut Chrome ou Edge sur un ordinateur.",
       },
       ja: {
         title: "撮影中に新しい写真が自動で追加",
-        text: "カメラのソフトでプロジェクトのフォルダーに保存し、「プロジェクト」で「新しい写真を自動で取り込む」をオンにします。写真は、直前の写真と同じ編集で自動で追加されます。パソコンの Chrome か Edge が必要です。",
+        text: "カメラのソフトでプロジェクトのフォルダーに保存し、「情報」で「新しい写真を自動で取り込む」をオンにします。写真は、直前の写真と同じ編集で自動で追加されます。パソコンの Chrome か Edge が必要です。",
       },
     },
     picture: {

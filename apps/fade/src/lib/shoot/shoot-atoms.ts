@@ -2,13 +2,12 @@ import type { FnContext, Type } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { ExportProgress } from "../export/export-each";
 import type { FileItem } from "../photos/fs";
-import type { Findings, Kind } from "./shoot";
+import type { Findings } from "./shoot";
 import { PhotoReader } from "@shikanime-studio/images/reader";
 import { PeopleError } from "@shikanime-studio/people";
 import { Effect, Layer } from "effect";
-import { keepAlive, make, runtime, writable } from "effect/reactivity/Atom";
+import { keepAlive, make, runtime } from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../config";
-import { chooseFilesAtom } from "../photos/chosen-atoms";
 import { selectedItemAtom } from "../photos/gallery-atoms";
 import { photoReaderLayer } from "../photos/photo-engine";
 import { peopleFinderAtom } from "../plugins/plugin-atoms";
@@ -163,17 +162,3 @@ export const shownFindingsAtom = make((get) => {
     quality: sorted.by.quality[index],
   };
 });
-
-/** Chooses all photos of a kind. */
-export const chooseKindAtom = writable(
-  () => null,
-  (ctx, kind: Kind) => {
-    const sorted = ctx.get(sortedShootAtom);
-    if (!sorted) return;
-    const { files, by } = sorted;
-    ctx.set(
-      chooseFilesAtom,
-      by[kind].map((index) => files[index]!),
-    );
-  },
-);

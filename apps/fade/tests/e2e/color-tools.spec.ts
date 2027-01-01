@@ -6,6 +6,7 @@ import * as fc from "fast-check";
 import { bitmapFile, grayRamp } from "../testings/chart";
 import {
   colorsAt,
+  enter,
   openFolder,
   photo,
   picture,
@@ -49,6 +50,7 @@ const spread = ([r, g, b]: Color) => Math.max(r, g, b) - Math.min(r, g, b);
 test("a wheel pulls its part of the tones towards a hue", async ({ page }) => {
   const { name } = grayRamp;
   await openFolder(page, [grayRamp]);
+  await enter(page, "Color");
   const plain = await picture(page, name);
   const tones = async () => {
     const [black, middle, white] = await colorsAt(page, name, [
@@ -93,6 +95,7 @@ test("a wheel pulls its part of the tones towards a hue", async ({ page }) => {
 test("the bar under a wheel makes its tones brighter", async ({ page }) => {
   const { name } = grayRamp;
   await openFolder(page, [grayRamp]);
+  await enter(page, "Color");
   // The second wheel is gamma: it leaves both ends alone.
   await drag(page, page.locator("[data-level]").nth(1), 0.75, 0.5);
   await expect(slider(page, "Gamma brightness")).toHaveAttribute(
@@ -116,6 +119,7 @@ test("a point of the curve over hues changes that hue only", async ({
   page,
 }) => {
   await openFolder(page, [bands]);
+  await enter(page, "Color");
   const places = Bands.map((_, i) => [(i + 0.5) / 4, 0.5] as const);
   await page
     .getByRole("radiogroup", { name: "Color mixer group" })
@@ -152,6 +156,7 @@ test("the color under the pointer is marked on the curves", async ({
   page,
 }) => {
   await openFolder(page, [bands]);
+  await enter(page, "Color");
   const plot = page.getByRole("group", { name: "Hue vs Hue", exact: true });
   const mark = plot.locator("[data-mark]");
   const box = (await page
@@ -172,6 +177,7 @@ test("a curve over hues bends at a point put between its colors", async ({
   page,
 }) => {
   await openFolder(page, [bands]);
+  await enter(page, "Color");
   const places = Bands.map((_, i) => [(i + 0.5) / 4, 0.5] as const);
   const plain = await picture(page, bands.name);
   await page
@@ -223,6 +229,7 @@ test("a color picked from the photo gets a point on a curve", async ({
   );
   const places = colors.map((_, i) => [(i + 0.5) / 4, 0.5] as const);
   await openFolder(page, [chart]);
+  await enter(page, "Color");
   const seen = () => colorsAt(page, chart.name, places);
   const pick = async (band: number) => {
     const box = (await photo(page, chart.name).boundingBox())!;
@@ -287,6 +294,7 @@ const groundAt = (plot: Locator, x: number, y: number) =>
 
 test("curves show the colors that their points lead to", async ({ page }) => {
   await openFolder(page, [grayRamp]);
+  await enter(page, "Color");
   const at = fc.integer({ min: 20, max: 80 }).map((value) => value / 100);
   const x = await generated("across", at);
   const tone = page.getByRole("group", { name: "Tone curve", exact: true });

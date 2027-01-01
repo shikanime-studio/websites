@@ -29,6 +29,7 @@ export function KindChoice() {
     <div className="flex flex-col gap-2">
       <SegmentedControl
         label={t("retouch.kind")}
+        className="h-auto! flex-wrap pointer-coarse:[&>button]:min-h-10"
         size="sm"
         value={kind}
         onChange={(value) =>

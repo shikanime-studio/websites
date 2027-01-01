@@ -1,6 +1,5 @@
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
-import type { FoundFor } from "../crop/autocrop-atoms";
 import type { Graph } from "../edits/edit-graph";
 import type { ExportProgress } from "../export/export-each";
 import type { FileItem } from "../photos/fs";
@@ -9,7 +8,7 @@ import type { MatchPart, Places } from "./match";
 import type { Findings } from "./shoot";
 import { crop } from "@shikanime-studio/images";
 import { Data, Effect } from "effect";
-import { keepAlive, make, writable } from "effect/reactivity/Atom";
+import { keepAlive, make } from "effect/reactivity/Atom";
 import { getResult, mount } from "effect/reactivity/AtomRegistry";
 import { PAGE_POLICY } from "../config";
 import { withoutPeople } from "../crop/autocrop";
@@ -23,7 +22,6 @@ import { chosenFilesAtom, isPhoto } from "../photos/chosen-atoms";
 import { editsKeyOf } from "../photos/fs";
 import { selectedItemAtom } from "../photos/gallery-atoms";
 import { openPhotoAtom } from "../photos/photo-atoms";
-import { peopleFinderAtom } from "../plugins/plugin-atoms";
 import { pictureOf } from "../retouch/picture";
 import { sceneOfAtom, showsScenesAtom } from "../scenes/scene-atoms";
 import { inCommon } from "../scenes/scenes";
@@ -45,13 +43,12 @@ export const matchTargetsAtom = make((get): readonly FileItem[] => {
 
 export const matchProgressAtom = keepAlive(make<ExportProgress | null>(null));
 
-/** What is made to look alike. Only all of it, where nothing finds people. */
-const chosenPartAtom = keepAlive(make<MatchPart>("whole"));
-export const matchPartAtom = writable(
-  (get): MatchPart =>
-    get(peopleFinderAtom) === null ? "whole" : get(chosenPartAtom),
-  (ctx, part: MatchPart) => ctx.set(chosenPartAtom, part),
-);
+/** What is found for several photos, and which of them it was found for. */
+interface FoundFor<A> {
+  /** By the key that their edits are kept under. */
+  readonly found: ReadonlyMap<string, A>;
+  readonly items: readonly FileItem[];
+}
 
 /** Nobody was found, so nothing is known to be behind them. */
 class NoBackdrop extends Data.TaggedError("NoBackdrop") {}
@@ -198,12 +195,11 @@ const seriesToMatch = (
 export const matchAtom = keepAlive(
   editsRuntime.fn(
     Effect.fnUntraced(
-      function* (wanted: MatchPart | void, get: FnContext) {
+      function* (part: MatchPart, get: FnContext) {
         const { registry } = get;
         const shown = registry.get(selectedItemAtom);
         const targets = registry.get(matchTargetsAtom);
         if (!shown || targets.length === 0) return { matched: 0, failed: 0 };
-        const part = wanted ?? registry.get(matchPartAtom);
         yield* settleEdits(registry);
         const series = seriesToMatch(registry, shown, targets);
         // Without a single one, none of them had another to go by.

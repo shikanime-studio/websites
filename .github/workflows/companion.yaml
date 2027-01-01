@@ -1,9 +1,5 @@
 %YAML 1.1
 ---
-# The companion as an app, on each system that people have it on. A pull request
-# tests and builds it, and what comes out can be tried for a week. Started by
-# hand on `main`, the same makes a release. That stays a draft, which only the
-# people of this repository see, until one of them publishes it.
 concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
   group: companion-${{ github.event.pull_request.number || github.ref }}
@@ -150,7 +146,6 @@ jobs:
           packages/companion/release.sh "$version" "$files" made \
             > made/latest.json
           rm made/*.sig
-          # A draft of before makes room for this one. What is published stays.
           gh release list --json isDraft,tagName |
             jq -e --arg tag "$tag" \
               'any(.[]; .isDraft and .tagName == $tag)' > /dev/null &&

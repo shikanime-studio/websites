@@ -22,23 +22,20 @@ import { GroupPanel } from "../../components/groups/GroupPanel";
 import { PresetsPanel } from "../../components/presets/PresetsPanel";
 import { ScopePanel } from "../../components/scopes/ScopePanel";
 import { Troubleshooting } from "../../components/troubleshooting/Troubleshooting";
-import { WatermarkChoices } from "../../components/watermark/WatermarkChoices";
 import { PreviewPanel } from "../../components/workspace/PreviewPanel";
 import { ToolPanel } from "../../components/workspace/ToolPanel";
 import { isWritingAtom } from "../effects/write-effects";
-import { ScopeIcons, toolIcon, WorkspaceIcons } from "../icons";
+import { ScopeIcons, WorkspaceIcons } from "../icons";
 import { isTroubleshootingAtom } from "../troubleshooting/troubleshooting-atoms";
-import { WatermarkId } from "../watermark/watermark";
-import { hasWatermarkAtom } from "../watermark/watermark-atoms";
 import { libraryPanels } from "./library-panels";
-import { AsideId, AsideOrder, SideWidth } from "./panels";
+import { AsideOrder, SideWidth, ToolsId } from "./panels";
 
 /** A group of tools: a part of the tools, until it is pulled out of them. */
 const groupPanel = (group: EditGroup, order: number): Panel => ({
   id: group,
   title: `workspace.${group}`,
   icon: WorkspaceIcons[group],
-  within: "tools",
+  within: ToolsId,
   side: "right",
   places: ["edit"],
   order,
@@ -181,7 +178,7 @@ export const ownPanels: readonly Panel[] = [
   scopePanel("parade", { order: 32, tabOf: "histogram" }),
   scopePanel("vectorscope", { order: 33, tabOf: "histogram" }),
   {
-    id: "tools",
+    id: ToolsId,
     title: "place.edit",
     icon: SquarePen,
     side: "right",
@@ -211,27 +208,10 @@ export const ownPanels: readonly Panel[] = [
       </ExportPanel>
     ),
   },
-  {
-    id: WatermarkId,
-    title: "watermark",
-    icon: toolIcon(WatermarkId),
-    tabOf: AsideId,
-    side: "right",
-    places: ["edit"],
-    order: AsideOrder + 2,
-    stretch: 50,
-    width: 280,
-    height: 320,
-    startsIn: "asked",
-    isNeeded: hasWatermarkAtom,
-    Show: () => (
-      <ExportPanel>
-        <WatermarkChoices />
-      </ExportPanel>
-    ),
-  },
   groupPanel("frame", 60),
   groupPanel("effects", 70),
   groupPanel("color", 80),
+  groupPanel("people", 82),
+  groupPanel("retouch", 84),
   ...libraryPanels,
 ];

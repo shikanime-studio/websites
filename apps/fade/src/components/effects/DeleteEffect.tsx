@@ -5,6 +5,7 @@ import { StudioIconButton } from "@shikanime-studio/design";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useEffectName } from "../../hooks/effects/useEffectName";
+import { useDeleteWhy } from "../../hooks/plugins/useDeleteWhy";
 import { useWords } from "../../i18n/messages";
 import { effectActionAtom } from "../../lib/effects/write-effects";
 
@@ -13,6 +14,7 @@ export function DeleteEffect({ effect }: { effect: OwnEffect }) {
   const t = useWords();
   const name = useEffectName()(effect);
   const dispatch = useAtomSet(effectActionAtom);
+  const why = useDeleteWhy(effect.key);
   const [isAsking, setIsAsking] = useState(false);
   return (
     <>
@@ -25,7 +27,7 @@ export function DeleteEffect({ effect }: { effect: OwnEffect }) {
       />
       <AlertDialog
         actionLabel={t("effects.delete", { name })}
-        description={t("effects.deleteWhy")}
+        description={why(t("effects.deleteWhy"))}
         isOpen={isAsking}
         onAction={() => dispatch({ _tag: "remove", key: effect.key })}
         onOpenChange={setIsAsking}

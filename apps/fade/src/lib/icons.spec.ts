@@ -7,6 +7,7 @@ import {
   WorkspaceIcons,
 } from "./icons";
 import { plugins } from "./plugins/plugins";
+import { toolOfModule } from "./workspace/joined-tools";
 
 describe("icons", () => {
   const tools = [...ownToolIds, ...plugins.map(({ id }) => id)];
@@ -22,13 +23,16 @@ describe("icons", () => {
     expect(whole).toBe(ofSteps.all);
   });
 
-  it("tells tools, workspaces and steps apart", () => {
-    const all = [
-      ...tools.map(toolIcon),
-      ...Object.values(WorkspaceIcons),
-      ...Object.values(ofSteps),
-    ];
-    expect(new Set(all).size).toBe(all.length);
+  // A tool of several modules can have the icon of one of them, and a group that
+  // of what it is opened for: only what stands side by side has to differ.
+  const shown = tools.filter((id) => toolOfModule(id) === id);
+
+  it.each([
+    ["tools", shown.map(toolIcon)],
+    ["groups", Object.values(WorkspaceIcons)],
+    ["steps", Object.values(ofSteps)],
+  ])("tells %s apart", (_, icons) => {
+    expect(new Set(icons).size).toBe(icons.length);
   });
 
   it("has one for what it does not know", () => {

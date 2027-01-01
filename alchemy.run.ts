@@ -27,8 +27,8 @@ const repository = {
   repoName: "websites",
 };
 
-/** It follows `main` in rounds: see `.github/workflows/live.yaml`. */
-const branch = "live";
+/** It follows `main` in rounds: see `apps/docs/docs/products/cloudflare.md`. */
+const branch = "release-unstable";
 
 /** It may deploy Workers, and change databases, for their migrations. */
 const buildToken = "Workers Builds - 2025-12-02 20:16";

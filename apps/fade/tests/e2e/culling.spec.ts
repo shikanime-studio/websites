@@ -6,6 +6,7 @@ import * as fc from "fast-check";
 import { button, listedPhoto } from "../testings/controls";
 import {
   allPhotos,
+  chooseView,
   enter,
   fixture,
   openDetails,
@@ -27,9 +28,6 @@ const names = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"] as const;
 
 const listed = (page: Page) => allPhotos(page).getByRole("button");
 const bar = (page: Page) => page.getByRole("group", { name: "Filter and add" });
-/** All photos, or only some of them, with how many there are. */
-const view = (page: Page, name: string) =>
-  bar(page).getByRole("button", { name: new RegExp(`^${name}\\s*\\d+$`) });
 const chosen = (page: Page) =>
   page.getByRole("group", { name: "Chosen photos" });
 
@@ -54,10 +52,13 @@ async function rate(page: Page, name: string, ...keys: string[]) {
   await tick(page, name);
 }
 
-const order = async (page: Page, name: string) => {
-  await bar(page).getByRole("button", { name: "Order" }).click();
-  await page.getByRole("menuitemradio", { name }).click();
-};
+const order = (page: Page, name: string) =>
+  filter(page, (dialog) =>
+    dialog
+      .getByRole("group", { name: "Order" })
+      .getByRole("button", { name, exact: true })
+      .click(),
+  );
 
 test.describe("with keys", () => {
   test("a shoot is rated with one key for each photo, and kept", async ({
@@ -118,12 +119,12 @@ test.describe("with keys", () => {
     await button(page, "Show all photos").click();
     await expect(listed(page)).toHaveCount(3);
 
-    await view(page, "Picked").click();
+    await chooseView(page, "Picked");
     await expect(listed(page)).toHaveCount(2);
     await tick(page, names[0]);
     await withChosen(page, "Choose all photos");
     await expect(chosen(page)).toContainText("2 photos chosen");
-    await view(page, "All").click();
+    await chooseView(page, "All");
     await withChosen(page, "Choose the others instead");
     await expect(listedPhoto(page, names[1])).toHaveAttribute(
       "aria-current",
@@ -141,11 +142,11 @@ test("photos are found by their name and by what was done to them", async ({
   await openFolder(page, names.map(fixture));
   await press(page, "Exposure", "ArrowRight", 4);
   await enter(page, "Library");
-  await expect(view(page, "Edited")).toContainText("1");
-  await view(page, "Edited").click();
+  await chooseView(page, "Edited");
+  await expect(button(page, "Edited 1")).toBeVisible();
   await expect(listed(page)).toHaveCount(1);
   await expect(listedPhoto(page, names[0])).toBeVisible();
-  await view(page, "All").click();
+  await chooseView(page, "All");
   await filter(page, async (dialog) => {
     await dialog.getByRole("button", { name: "Not edited" }).click();
     await expect(listed(page)).toHaveCount(2);
@@ -207,7 +208,7 @@ for (const viewport of [
           details: async () => {
             await openDetails(page);
             await stay();
-            await button(page, "Close the details").click();
+            await button(page, "Details").click();
           },
         }),
         add: async () => {
@@ -268,7 +269,7 @@ test("a panel that opens leaves the photos in sight where they are", async ({
   await expect.poll(inSight).not.toContain(first);
   const order = await generated(
     "the panels, in turn",
-    fc.shuffledSubarray(["Info", "Camera", "Project", "Copy edits", "Sort"], {
+    fc.shuffledSubarray(["Info", "Export"], {
       minLength: 2,
     }),
   );

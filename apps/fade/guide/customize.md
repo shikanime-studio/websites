@@ -23,12 +23,10 @@ At first they are here:
   it. Its steps are under that, and the presets are a tab beside those.
 - **Right:** what changes the photo: the scopes, and under them the tools.
 
-Some wait folded at the right: **Export**, **Watermark**, **Info**, **Camera**,
-**Project**, **Sort**, **Match colors** and **Copy edits**. Press one to open
-it. The filter is a menu over the photos, and **Open Filter as a panel** keeps
-it open.
+**Export** and **Info** wait folded at the right. Press one to open it. The
+filter is a menu over the photos, and **Open Filter as a panel** keeps it open.
 
-![All photos, with the filter on the left, and Info and Sort on the right.](./images/library-panels.webp)
+![All photos, with the filter on the left, and Info on the right.](./images/library-panels.webp)
 
 - **Move:** drag a panel by its tab. A dashed box shows where it goes: next to
   another panel, or along a whole side. The photos move like the others.
@@ -42,12 +40,12 @@ it open.
 - **Fold:** press the **−** beside its tab, press the tab twice, or drag its
   edge all the way. Press what stays, its title or its icon, to unfold it.
   **Photos** doesn't fold: it takes the room that the others leave.
-- **Pull out:** drag Frame, Color or Effects out of the tools by its name. It
-  becomes a panel of its own. To undo this, drag it back onto the middle of the
-  tools.
+- **Pull out:** drag Crop, Color, People, Repair or Effects out of the tools by
+  its name. It becomes a panel of its own. To undo this, drag it back onto the
+  middle of the tools.
 - **Choose a layout:** press **Layouts** in the header, and press the drawing of
   one. **Simple** leaves only the photo and the tools open. **Choosing** is for
-  going through a shoot, with the filter, **Info** and **Sort**. **Color** has
+  going through a shoot, with the filter and **Info**. **Color** has
   two large scopes beside the tools, and **Export** has only what an export
   needs. None of them puts a panel on another side. Only those your window has
   room for are there. **Fade's own** puts the panels back where they started.
@@ -65,25 +63,24 @@ resize, and Enter folds or unfolds.
 
 ## Group the tools your way
 
-In a wide window, every tool of Color and Effects can be where you need it:
+In a wide window, every tool but those of Crop can be where you need it:
 
 - **On its own:** drag a tool by its name out of the panel. It becomes a panel
   of its own, and **Put back** under it undoes that.
 - **In another group:** drag it onto the tab of that group, or between the tools
   of one, where a line shows its place.
-- **In a group of your own:** press **+** beside the tabs, give the group a name
-  and tick its tools. They are in it in the order that you tick them. Letting a
-  tool go on **+** starts a group with it.
+- **In a group of your own:** take hold of a tool by its name. A **+** comes up
+  beside the groups, and letting go on it starts a group with that tool. Give
+  the group a name, and tick what else belongs in it.
 
-![A window to make a group: its name, and all tools of Color and Effects.](./images/group.webp)
+![A window to make a group: its name, and all tools but those of Crop.](./images/group.webp)
 
 A tool is in one group at a time. **Change this group**, under the tools of a
 group you made, renames it, adds or takes away tools, or deletes it. Its tools
-then go back to Color and Effects. Fade remembers your groups in this browser.
+then go back to where they started. Fade remembers your groups in this browser.
 
-On a tablet, use **+** and **Change this group**, as a finger on a tool scrolls.
-Phones keep Frame, Color and Effects as they are. Without a mouse, use the
-search: "open grain as a panel" or "new group of tools".
+On a tablet or without a mouse, use the search: "open makeup as a panel" or "new
+group of tools". Phones keep the five groups as they are.
 
 ## Use the keys of another app
 

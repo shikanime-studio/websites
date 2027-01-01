@@ -157,12 +157,12 @@ test("a tool for all photos is pointed at as the panel that it is", async ({
 }) => {
   await enter(page, "Library");
   await lookFor(page, "camera");
-  const folded = page.locator("[data-folded-panel=camera]");
+  const folded = page.locator("[data-folded-panel=info]");
   await expectPointed(page, folded, "marked");
   await page.keyboard.press("Enter");
   await expectPointed(
     page,
-    page.getByRole("region", { name: "Camera", exact: true }),
+    page.getByRole("region", { name: "Info", exact: true }),
     "chosen",
   );
 });

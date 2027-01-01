@@ -3,6 +3,9 @@ import type { PanelSpot } from "@shikanime-studio/design/tiles/panels";
 /** The filter of all photos, which is a menu until it is made a panel. */
 export const FilterId = "filter";
 
+/** The panel of what changes a photo, whose tabs are the groups of tools. */
+export const ToolsId = "tools";
+
 /** The panel that those share a space with that wait folded at the right. */
 export const AsideId = "export";
 /** Where they stand: under the tools. */

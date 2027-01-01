@@ -18,11 +18,13 @@ export function LayerControls({ layer }: { layer: Layer }) {
   }) => dispatch({ _tag: "patchLayer", id, patch });
   return (
     <>
-      <OpacitySlider
-        value={opacity}
-        onChange={(value) => change({ opacity: value })}
-      />
-      <AreaChoice />
+      <div className="grid grid-cols-[3fr_2fr] items-start gap-4">
+        <AreaChoice />
+        <OpacitySlider
+          value={opacity}
+          onChange={(value) => change({ opacity: value })}
+        />
+      </div>
       <MaskControls mask={mask} onChange={(value) => change({ mask: value })} />
       {range && (
         <RangeSettings

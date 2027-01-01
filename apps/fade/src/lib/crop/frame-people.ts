@@ -246,6 +246,7 @@ export function framePeople(
   const [first, ...others] = boxes;
   // Without anyone to go by, it stays around the middle of what it was.
   if (!first) {
+    if (ratio === null && close === "all") return NoSides;
     const sides = { left, top, right, bottom };
     return ratio === null ? sides : fitRatio(sides, ratio);
   }

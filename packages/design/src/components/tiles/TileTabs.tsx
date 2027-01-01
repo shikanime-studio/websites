@@ -1,4 +1,5 @@
 import type { TilePanel } from "../../tiles/tiles-context";
+import { Fragment } from "react";
 import { hasRoomForNames } from "../../tiles/grid-boxes";
 import { usePanelDrag } from "../../tiles/usePanelDrag";
 import { useTabScroll } from "../../tiles/useTabScroll";
@@ -25,13 +26,19 @@ export function TileTabs({
         data-over={isOver ? "" : undefined}
         {...row}
       >
-        {panels.map((panel) => (
-          <TileTab
-            key={panel.id}
-            panel={panel}
-            look={panel.id === front.id ? "front" : behind}
-          />
-        ))}
+        {panels.map((panel) =>
+          panel.tabs ? (
+            <Fragment key={panel.id}>
+              {panel.tabs(panel.id === front.id)}
+            </Fragment>
+          ) : (
+            <TileTab
+              key={panel.id}
+              panel={panel}
+              look={panel.id === front.id ? "front" : behind}
+            />
+          ),
+        )}
       </div>
       <div
         data-panel-grip
