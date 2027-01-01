@@ -21,7 +21,8 @@ in the header, and at the foot of the screen on a phone.
 
 ## Choose your handle
 
-Your handle is the one name that you have in every app of the studio.
+Your handle is the one name that you have in every app of the studio. Who knows
+it can send you files with Transfert, without knowing your email address.
 
 In **Profile**, under **Handle**, type one and press **Save handle**. It has 2 to
 48 letters without accents, numbers or dashes. Capitals become small letters.
@@ -71,7 +72,9 @@ in, it's the same list in every app. Press an item to open what it's about, or
 **Mark all read**.
 
 - Sorties tells you about requests, dates, photos and files.
-- Transfert tells you when someone first downloads what you sent.
+- Transfert tells you when someone first downloads what you sent, and when
+  someone sends files to your handle. That one comes even if you never used
+  Transfert.
 
 To stop an app from notifying you, open **Settings** in any app, and turn it off
 under **Notifications**. It's then off in all of them. Notifications go away

@@ -9,6 +9,31 @@ import emails from "../../whats-new/images/emails.webp";
 /** What changed in Transfert, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
   {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Send files to a handle or an email address",
+        text: "In Send it to, write the handle that someone chose in Accounts, or an email address, and press Add for each further person. Who has the handle finds your files in the notifications of every app. They don't see your email address, and you don't see theirs.",
+      },
+      fr: {
+        title: "Envoyez des fichiers à un identifiant ou à une adresse e-mail",
+        text: "Dans Envoyer à, écrivez l'identifiant que la personne a choisi dans Accounts, ou une adresse e-mail, puis appuyez sur Ajouter pour chaque personne de plus. Qui a cet identifiant trouve vos fichiers dans les notifications de toutes les apps, sans voir votre adresse e-mail, et vous ne voyez pas la sienne.",
+      },
+      ja: {
+        title: "ユーザー名でもメールアドレスでも送れます",
+        text: "「送る相手」に、相手が Accounts で決めたユーザー名かメールアドレスを入力します。続けて送る人ごとに「追加」を押してください。ユーザー名で送ると、相手はどのアプリの通知からでもファイルを開けます。お互いのメールアドレスは相手に表示されません。",
+      },
+    },
+    picture: {
+      src: emails,
+      alt: {
+        en: "A handle and an email address that get the link, and a third address in the field",
+        fr: "Un identifiant et une adresse e-mail qui reçoivent le lien, et une troisième adresse dans le champ",
+        ja: "リンクが届くユーザー名とメールアドレス、入力中の 3 件目のアドレス",
+      },
+    },
+  },
+  {
     doneOn: "2026-12-31",
     words: {
       en: {
@@ -64,31 +89,6 @@ export const changes: readonly Change[] = [
         en: "Two photos chosen in a folder of Boites, to send with a link",
         fr: "Deux photos choisies dans un dossier de Boites, à envoyer avec un lien",
         ja: "リンクで送るために Boites のフォルダで選んだ 2 枚の写真",
-      },
-    },
-  },
-  {
-    doneOn: "2026-12-31",
-    words: {
-      en: {
-        title: "Add people one by one",
-        text: "To email a link, write an address in Email it to and press Add for each further one. Everyone is listed below, with a cross to take them off. A list that you paste is added at once.",
-      },
-      fr: {
-        title: "Ajoutez les personnes une à une",
-        text: "Pour envoyer un lien par e-mail, écrivez une adresse dans Envoyer par e-mail à, puis appuyez sur Ajouter pour chaque adresse de plus. Toutes s'affichent en dessous, avec une croix pour les retirer. Une liste que vous collez s'ajoute d'un coup.",
-      },
-      ja: {
-        title: "宛先をひとりずつ追加",
-        text: "リンクをメールで送るには、「メールの宛先」にアドレスを入力し、続けて送る人ごとに「追加」を押してください。宛先は下に並び、×で外せます。貼り付けた一覧はまとめて追加されます。",
-      },
-    },
-    picture: {
-      src: emails,
-      alt: {
-        en: "Two people who get the link, and a third address in the field",
-        fr: "Deux personnes qui reçoivent le lien, et une troisième adresse dans le champ",
-        ja: "リンクが届くふたりと、入力中の 3 件目のアドレス",
       },
     },
   },

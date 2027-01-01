@@ -1,3 +1,5 @@
+import type { NewsApp } from "@shikanime-studio/accounts-sdk/news";
+import type { Arrived } from "../lib/news";
 import {
   CallingApp,
   FromApp,
@@ -12,7 +14,14 @@ import { SITE } from "../lib/config";
 import { decided } from "../lib/decided";
 import { emailNews } from "../lib/email/news-email";
 import { unsubscribing } from "../lib/email/unsubscribing";
-import { appOf, newsOf, readNews, switchNews, tellNews } from "../lib/news";
+import {
+  appOf,
+  newsOf,
+  readNews,
+  switchNews,
+  tellHolder,
+  tellNews,
+} from "../lib/news";
 import { emailPolicy, newsPolicy, pushPolicy } from "../lib/policy";
 import { showOnDevices } from "../lib/push/devices";
 import { sender } from "../lib/push/sender";
@@ -34,6 +43,42 @@ const fromApp = Layer.succeed(FromApp, (call, { headers: { authorization } }) =>
   ),
 );
 
+/** When it is, and how long news is kept. */
+const keeping = Effect.gen(function* () {
+  const { keptFor } = yield* decided(newsPolicy);
+  return { now: yield* now, keptFor };
+});
+
+/** Shows new news on people's devices and by email, for who asked for that. */
+const passOn = Effect.fnUntraced(function* (
+  app: NewsApp,
+  arrived: readonly Arrived[],
+) {
+  const db = openDatabase();
+  const at = yield* Clock.currentTimeMillis;
+  const showing = yield* decided(pushPolicy);
+  const mailing = yield* decided(emailPolicy);
+  // The app that tells has its answer first.
+  waitUntil(
+    Effect.runPromise(
+      showOnDevices(db, arrived, {
+        ...showing,
+        sender: sender(),
+        site: SITE,
+        now: at,
+      }).pipe(Effect.provide(telemetry)),
+    ),
+  );
+  const options = { ...mailing, site: SITE, unsubscribing: unsubscribing() };
+  waitUntil(
+    Effect.runPromise(
+      emailNews(db, app, arrived, options).pipe(
+        Effect.provide(Layer.merge(mailer(), telemetry)),
+      ),
+    ),
+  );
+});
+
 const handlers = NewsRpcs.toLayer({
   getNews: () =>
     Effect.gen(function* () {
@@ -54,37 +99,21 @@ const handlers = NewsRpcs.toLayer({
   tellNews: (told) =>
     Effect.gen(function* () {
       const app = yield* CallingApp;
-      const at = yield* now;
-      const db = openDatabase();
-      const { keptFor } = yield* decided(newsPolicy);
-      const showing = yield* decided(pushPolicy);
-      const mailing = yield* decided(emailPolicy);
+      const kept = yield* keeping;
       const arrived = yield* Effect.promise(() =>
-        tellNews(db, app, told, { now: at, keptFor }),
+        tellNews(openDatabase(), app, told, kept),
       );
-      // The app that tells has its answer first.
-      waitUntil(
-        Effect.runPromise(
-          showOnDevices(db, arrived, {
-            ...showing,
-            sender: sender(),
-            site: SITE,
-            now: at.getTime(),
-          }).pipe(Effect.provide(telemetry)),
-        ),
+      yield* passOn(app, arrived);
+    }),
+  tellHolder: (told) =>
+    Effect.gen(function* () {
+      const app = yield* CallingApp;
+      const kept = yield* keeping;
+      const { outcome, arrived } = yield* Effect.promise(() =>
+        tellHolder(openDatabase(), app, told, kept),
       );
-      const options = {
-        ...mailing,
-        site: SITE,
-        unsubscribing: unsubscribing(),
-      };
-      waitUntil(
-        Effect.runPromise(
-          emailNews(db, app, arrived, options).pipe(
-            Effect.provide(Layer.merge(mailer(), telemetry)),
-          ),
-        ),
-      );
+      yield* passOn(app, arrived);
+      return outcome;
     }),
 });
 

@@ -90,7 +90,7 @@ test("the link is emailed, and those who got nothing are tried again", async ({
   await linkWindow(page).getByLabel("Email address").fill(address);
   await press(page, "Send");
   await expect(ready(page)).toBeVisible({ timeout: 60_000 });
-  const emails = linkWindow(page).getByRole("list", { name: "Emails" });
+  const emails = linkWindow(page).getByRole("list", { name: "Sent to" });
   await expect(emails).toContainText("did not answer");
   transfert.outcome = "sent";
   await press(page, "Try again");

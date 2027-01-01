@@ -10,10 +10,11 @@ tells you when someone first downloads a link of yours. To turn it off, see
 [Choose your notifications](https://accounts.shikanime.studio/guide/manage-account#choose-your-notifications).
 
 - **To copy a link again**, press the chain icon.
-- **To email a link**, press the envelope and add the addresses, one by one or as
-  a pasted list. Everyone gets an email of their own, and answers go to you. The
-  list says for each address whether it was sent, and why not. **Try again** goes
-  to those who got nothing.
+- **To send a link to more people**, press the envelope and add their handles or
+  email addresses, one by one or as a pasted list. A handle gets it in the
+  notifications. Everyone else gets an email of their own, and answers go to you.
+  The list says for each whether it was sent, and why not. **Try again** goes to
+  those who got nothing.
 - **To change a link**, press the pencil. You can change its name, its message
   and its password, or give it more days, counted from today. The link stays the
   same, and who had the old password needs the new one.

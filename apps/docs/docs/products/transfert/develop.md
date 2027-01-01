@@ -100,7 +100,7 @@ is built. How much room each person has is no such limit: a flag of
 | `packages/transfert-sdk`          | the API as schemas, for the page and the server      |
 | `src/rpc/handlers.ts`             | what each request does                               |
 | `src/routes/api/t/$.ts`           | sending and receiving file contents                  |
-| `src/lib/emails/`                 | emailing a link, and how that went for each address  |
+| `src/lib/emails/`                 | sending a link by email or to a handle, and how that went |
 | `src/lib/links/`                  | what is said of a link, and who may open it          |
 | `src/lib/waiting/`                | files that wait on the device, and sending them      |
 | `src/lib/boites/picking.ts`       | files that someone keeps in Boites, to send them     |
