@@ -121,6 +121,16 @@ for (const [name, use] of Object.entries(windows)) {
       );
       await expect(shown(page, "b.JPG")).toBeVisible();
       await expectMarks(page, 0, 1);
+      // A second press takes the mark away, and the photo stays.
+      await rate(page, "b.JPG", "Reject").click();
+      await expect(rate(page, "b.JPG", "Reject")).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      );
+      await expect(shown(page, "b.JPG")).toBeVisible();
+      await expectMarks(page, 0, 0);
+      await rate(page, "b.JPG", "Reject").click();
+      await expectMarks(page, 0, 1);
       await button(page, "Keep 3").click();
       await expect(shown(page, "e.JPG")).toBeVisible();
       await expectMarks(page, 3, 1);
