@@ -4,11 +4,13 @@ import type { TilePanel } from "../../tiles/tiles-context";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useStudioWords } from "../../i18n/words";
 import { hasRoomForNames } from "../../tiles/grid-boxes";
+import { inBubble } from "../../tiles/in-bubble";
 import { FoldedAttribute } from "../../tiles/marks";
 import { usePanelsOf, useTiles } from "../../tiles/tiles-context";
 import { usePanelDrag } from "../../tiles/usePanelDrag";
 import { useTabScroll } from "../../tiles/useTabScroll";
 import { StudioIconButton } from "../icons/StudioIconButton";
+import { PanelIcon } from "./PanelIcon";
 
 /** A folded tile: a title in a column, and in a row an icon for each panel. */
 export function FoldedTile({
@@ -66,8 +68,9 @@ function FoldedIcon({ panel }: { panel: TilePanel }) {
       {...handlers}
     >
       <StudioIconButton
-        icon={panel.icon}
+        icon={<PanelIcon isNamed={false} panel={panel} />}
         label={label}
+        tooltip={inBubble(label, panel)}
         variant="ghost"
         onClick={open}
       />
@@ -85,7 +88,10 @@ function FoldedName({
 }) {
   const { label, open, handlers } = useOpening(panel);
   return (
-    <Tooltip content={label} isEnabled={!isNamed}>
+    <Tooltip
+      content={inBubble(label, panel)}
+      isEnabled={!isNamed || panel.trouble !== undefined}
+    >
       <button
         type="button"
         aria-label={label}
@@ -94,7 +100,7 @@ function FoldedName({
         {...handlers}
         onClick={open}
       >
-        {panel.icon}
+        <PanelIcon isNamed={isNamed} panel={panel} />
         {isNamed ? <span>{panel.name}</span> : null}
       </button>
     </Tooltip>

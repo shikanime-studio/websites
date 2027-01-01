@@ -24,7 +24,6 @@
     "./assistant/room": "./src/assistant/room-host.ts",
     "./assistant/server": "./src/assistant/server.ts",
     "./assistant/settings": "./src/components/assistant/AssistantSettings.tsx",
-    "./attention": "./src/attention/use-attention.ts",
     "./attention/connection": "./src/attention/use-connection.ts",
     "./attention/lack": "./src/attention/lack.ts",
     "./attention/needing": "./src/attention/needing.ts",

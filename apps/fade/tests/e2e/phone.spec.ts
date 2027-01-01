@@ -271,7 +271,7 @@ test("a phone that can't open folders is only told where one is asked for", asyn
   await pageTab(page, "Photos").tap();
   const add = button(page, "Add photos");
   await expect(add).toBeVisible();
-  const warning = page.locator("button[aria-label^='Needs attention']");
+  const warning = page.getByText("Not in this browser");
   await expect(warning).toHaveCount(0);
   await add.tap();
   await expect(
@@ -545,7 +545,7 @@ test("a finger picks a brightness from the photo for the curve", async ({
   expect(Math.abs(Number(from) - Number(to))).toBeLessThan(0.02);
 });
 
-test("the header fits any phone beside a photo, whatever is wrong", async ({
+test("the header fits any phone beside a photo, with or without a connection", async ({
   context,
   page,
 }) => {
@@ -566,7 +566,6 @@ test("the header fits any phone beside a photo, whatever is wrong", async ({
   };
   await expectFit();
   await context.setOffline(true);
-  await expect(page.locator(".studio-attention__key")).toBeVisible();
   await expectFit();
 });
 

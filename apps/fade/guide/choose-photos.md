@@ -66,8 +66,9 @@ Fade writes them into your photos, so that other apps show them too.
   small picture.
 
 The first time, your browser wants to know whether Fade may change files in the
-folder. If you say no, your ratings stay in Fade. Press the warning sign and
-then **Allow changes** when you change your mind.
+folder. If you say no, your ratings stay in Fade, and **Only in Fade**
+stands in the bar above the photos. Press it, then **Allow changes**, when you
+change your mind.
 
 Fade writes only the rating. It then reads the whole photo again, and puts the
 old file back if anything else is different. It leaves a photo alone whose notes

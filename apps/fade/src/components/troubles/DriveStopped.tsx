@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { useAttention } from "@shikanime-studio/foundation/attention";
+import { useTrouble } from "../../hooks/troubles/useTrouble";
 import { useWords } from "../../i18n/messages";
 import { waitingAtom } from "../../lib/drive/drive-atoms";
 import { driveProblem, stoppedBy } from "../../lib/drive/drive-message";
@@ -10,10 +10,12 @@ export function DriveStopped() {
   const t = useWords();
   const waiting = useAtomValue(waitingAtom);
   const stopped = stoppedBy(waiting);
-  useAttention(
+  useTrouble(
     stopped
       ? {
           id: "drive",
+          label: t("problem.drive"),
+          spot: "export",
           what: t(driveProblem(stopped.problem, stopped.drive)),
           help: t("sync.waiting", { count: waiting.count }),
           ...(stopped.drive.isRenewed &&
