@@ -8,6 +8,8 @@ import { chosenAtom, openPlaceAtom } from "../ui-atoms";
 import {
   chooseAtom,
   chosenFilesAtom,
+  howToPick,
+  howToVisit,
   isChoosingAtom,
   pickAtom,
   pressInLibrary,
@@ -166,6 +168,47 @@ describe("choosing photos", () => {
     pick(3, "all");
     registry.set(openPlaceAtom, place("other"));
     expect(registry.get(chosenAtom).size).toBe(0);
+  });
+});
+
+describe("a press on a photo beside the one on screen", () => {
+  const noKeys = { ctrlKey: false, metaKey: false, shiftKey: false };
+
+  it("goes to any that is chosen, and leaves all of them chosen", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.subarray(
+          Array.from({ length: Count }, (_, i) => i),
+          { minLength: 2 },
+        ),
+        fc.nat(),
+        async (ticked, at) => {
+          const { names, shown, pick } = await open();
+          for (const index of ticked) pick(index, "tick");
+          const chosen = names();
+          const pressed = ticked[at % ticked.length]!;
+          pick(pressed, howToVisit(noKeys).more);
+          expect(shown()).toBe(`${pressed}.jpg`);
+          expect(names()).toEqual(chosen);
+        },
+      ),
+    );
+  });
+
+  it("chooses with a key held, as anywhere else", async () => {
+    await fc.assert(
+      fc.property(
+        fc.record({
+          ctrlKey: fc.boolean(),
+          metaKey: fc.boolean(),
+          shiftKey: fc.boolean(),
+        }),
+        (keys) => {
+          const { more } = howToPick(keys);
+          expect(howToVisit(keys).more).toBe(more ?? "visit");
+        },
+      ),
+    );
   });
 });
 

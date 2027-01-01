@@ -5,7 +5,6 @@ import { troubles } from "../../testings/trouble";
 import {
   decodeTroubles,
   encodeTroubles,
-  MostTroubles,
   troubleOf,
   uncaught,
   whereOf,
@@ -18,14 +17,17 @@ const errors = fc
   .tuple(fc.constantFrom(Error, TypeError, RangeError), fc.string())
   .map(([Kind, message]) => new Kind(message));
 
-const all = (list: readonly Trouble[]) =>
-  list.reduce<readonly Trouble[]>(withTrouble, []);
+const all = (list: readonly Trouble[], most: number) =>
+  list.reduce<readonly Trouble[]>(
+    (troubles, next) => withTrouble(troubles, next, { troubles: most }),
+    [],
+  );
 
 describe("the list", () => {
   it("counts everything, and lists nothing twice in a row", async () => {
     await fc.assert(
-      fc.property(fc.array(troubles, { maxLength: MostTroubles }), (given) => {
-        const list = all(given);
+      fc.property(fc.array(troubles, { maxLength: 50 }), (given) => {
+        const list = all(given, 50);
         const count = (some: readonly Trouble[]) =>
           some.reduce((sum, { times }) => sum + times, 0);
         expect(count(list)).toBe(count(given));
@@ -41,9 +43,10 @@ describe("the list", () => {
   it("never grows past its end", async () => {
     await fc.assert(
       fc.property(
-        fc.array(troubles, { minLength: MostTroubles, maxLength: 200 }),
-        (given) => {
-          expect(all(given).length).toBeLessThanOrEqual(MostTroubles);
+        fc.integer({ min: 1, max: 50 }),
+        fc.array(troubles, { maxLength: 200 }),
+        (most, given) => {
+          expect(all(given, most).length).toBeLessThanOrEqual(most);
         },
       ),
     );

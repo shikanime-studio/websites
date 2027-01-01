@@ -16,6 +16,7 @@ import {
 } from "effect/reactivity/Atom";
 import { keptPictureAtom } from "../backdrops/picture-atoms";
 import { keepPicture } from "../backdrops/pictures-store";
+import { PAGE_POLICY } from "../config";
 import { shownPlaceAtom } from "../photos/zoom-atoms";
 import { pluginsOffAtom } from "../plugins/off-atoms";
 import { keepStorage } from "../projects/place";
@@ -116,16 +117,13 @@ export const isWatermarkBelowAtom = make(
     get(watermarkChoiceAtom).anchor.down === "bottom",
 );
 
-/** The most pixels to draw it for: a photo up close is far larger. */
-const DrawnLongEdge = 4096;
-
 /** It as a picture, and where it lies on the photo on screen. */
 export const laidWatermarkAtom = make((get) => {
   const draw = get(shownWatermarkAtom);
   const shown = get(shownPlaceAtom);
   if (!draw || !shown) return null;
   const { place, ratio } = shown;
-  const whole = fitSize(place.width, place.height, DrawnLongEdge);
+  const whole = fitSize(place.width, place.height, PAGE_POLICY.edge.watermark);
   const { canvas, area } = draw(whole);
   return {
     ...{ place, ratio, whole, area },

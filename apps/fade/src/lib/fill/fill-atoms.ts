@@ -12,6 +12,7 @@ import { openAccess } from "../ask/access-store";
 import { accountAtom } from "../ask/accounts";
 import { keptPictureAtom } from "../backdrops/picture-atoms";
 import { keepPicture } from "../backdrops/pictures-store";
+import { PAGE_POLICY } from "../config";
 import { layersIn } from "../edits/edit-graph";
 import { globalLayer, hasOtherPicture, isFilled } from "../edits/edits";
 import {
@@ -26,7 +27,6 @@ import { engineRuntime } from "../photos/photo-engine";
 import { keepStorage } from "../projects/place";
 import { settingsAtom } from "../settings";
 import { fitted, picturesFor } from "./pictures";
-import { fillPolicy } from "./policy";
 import { promptFor } from "./prompt";
 import { paintedArea, regionFor, viewOf } from "./region";
 
@@ -60,7 +60,7 @@ export const fillModelsAtom = make((get) => {
 export const fillModelAtom = make((get): PictureModel.PictureChoice | null => {
   const models = AsyncResult.getOrElse(get(fillModelsAtom), () => []);
   const { fillModel } = get(settingsAtom);
-  const wanted = [fillModel, ...fillPolicy.models];
+  const wanted = [fillModel, ...PAGE_POLICY.fill.models];
   return (
     wanted
       .map((id) => models.find((model) => model.id === id))
@@ -75,7 +75,7 @@ export const fillPriceAtom = family((model: string) =>
   make((get) => {
     const account = get(accountAtom(provider));
     if (!account) return Effect.succeed(null);
-    const { longEdge, size } = fillPolicy;
+    const { longEdge, size } = PAGE_POLICY.fill;
     return Effect.flatMap(openAccess(account.access), (access) =>
       PictureModel.priceOf(access, model, {
         // The photo and the mask.
@@ -149,7 +149,7 @@ const partFor = Effect.fnUntraced(function* (
   const { photo } = yield* getResult(get.registry, openPhotoAtom(item));
   const painted = paintedArea(mask, photo);
   if (!painted) return null;
-  const region = regionFor(painted, photo, model.ratios, fillPolicy);
+  const region = regionFor(painted, photo, model.ratios, PAGE_POLICY.fill);
   const { bitmap } = yield* photo.render({
     overlays: photoBefore(layersIn(draft), layer),
     options: {
@@ -199,7 +199,7 @@ const lay = Effect.fnUntraced(function* (
 });
 
 const withPatience = Effect.timeoutOrElse({
-  duration: fillPolicy.patience,
+  duration: PAGE_POLICY.fill.patience,
   orElse: () =>
     Effect.fail(
       new Model.ModelFailed({ reason: "away", message: "It took too long" }),
@@ -223,8 +223,8 @@ export const fillAtom = keepAlive(
         const made = yield* PictureModel.make(access, {
           ...{ model: model.id, prompt: promptFor(text), pictures: sent },
           ratio: region.ratio,
-          size: model.sizes.includes(fillPolicy.size)
-            ? fillPolicy.size
+          size: model.sizes.includes(PAGE_POLICY.fill.size)
+            ? PAGE_POLICY.fill.size
             : undefined,
         }).pipe(withPatience);
         const picture = yield* keepPicture(yield* fitted(made, part));

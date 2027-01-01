@@ -2,6 +2,7 @@ import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import { Effect, Fiber, Option, Stream } from "effect";
 import { runtime } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
+import { PAGE_POLICY } from "../config";
 import { editsKeyOf } from "../photos/fs";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import { editsSavedAtom } from "../ui-atoms";
@@ -9,9 +10,6 @@ import { commit, createEdits, systemStamp } from "./edits";
 import { activeEditsAtom, shownUpToAtom } from "./edits-atoms";
 import { EditsStore } from "./edits-store";
 import { noteStored } from "./stored-atoms";
-
-/** A drag of a slider is one version: it is recorded once it rests this long. */
-export const RestDelay = "500 millis";
 
 /** The edits on screen, if they are those of this photo. */
 const activeOf = (registry: AtomRegistry, key: string) => {
@@ -97,7 +95,7 @@ export const editPhoto = Effect.fnUntraced(function* (
   );
   yield* saveAsPageCloses(save);
   yield* toStream(registry, activeEditsAtom).pipe(
-    Stream.debounce(RestDelay),
+    Stream.debounce(PAGE_POLICY.rest.edits),
     Stream.runForEach(() => save),
   );
 });

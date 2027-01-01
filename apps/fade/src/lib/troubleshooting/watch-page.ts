@@ -1,6 +1,7 @@
 import type { Drag } from "./record";
 import type { Recorder } from "./recorder";
-import { last, MostGaps } from "./record";
+import { PAGE_POLICY } from "../config";
+import { last } from "./record";
 import { uncaught } from "./trouble";
 
 /** Adds up the times between frames. */
@@ -8,7 +9,7 @@ export const withGap = (drag: Drag, gap: number): Drag => ({
   frames: drag.frames + 1,
   lasted: drag.lasted + gap,
   longest: Math.max(drag.longest, gap),
-  gaps: last(drag.gaps, gap, MostGaps),
+  gaps: last(drag.gaps, gap, PAGE_POLICY.record.gaps),
 });
 
 export const noDrag: Drag = { frames: 0, lasted: 0, longest: 0, gaps: [] };

@@ -6,6 +6,7 @@ import { expect, test } from "@playwright/test";
 import { number, save, shoot } from "@shikanime-studio/config/pictures";
 import sharp from "sharp";
 import { takeModel } from "../testings/browser-model";
+import { drawnPicture } from "../testings/drawn-pictures";
 import { FakeDrive } from "../testings/drive";
 import {
   addStep,
@@ -475,6 +476,26 @@ test("a group of one's own", async ({ page }) => {
   await rest(page);
   await page.waitForTimeout(400);
   await shoot(Guide, page, "group", [dialog]);
+});
+
+test("an effect from a picture", async ({ page }) => {
+  await openFolder(page, [dancer]);
+  await enter(page, "Effects");
+  await settled(page, dancer.name);
+  await button(page, "Add effect").click();
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("menuitem", { name: "From a picture" }).click(),
+  ]);
+  const { bytes } = await drawnPicture(page, "leak", "Light leak");
+  await chooser.setFiles({
+    ...{ name: "Light leak.png", mimeType: "image/png" },
+    buffer: Buffer.from(bytes),
+  });
+  await expect(page.getByRole("radio", { name: "Light" })).toBeChecked();
+  await settled(page, dancer.name);
+  await rest(page);
+  await shoot(Guide, page, "picture-effect");
 });
 
 test("the modules for cosplay", async ({ page }) => {

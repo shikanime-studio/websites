@@ -53,6 +53,10 @@ All paths are in
 | `src/lib/effects/own-effect-atoms.ts` | the added effects, and their modules |
 | `src/lib/effects/write-effects.ts` | adding, writing and deleting effects |
 | `src/lib/effects/try-effect.ts` | making an effect, and whether it draws |
+| `src/lib/effects/picture-effects.ts` | effects that are made of a picture, without code |
+| `src/lib/effects/picture-source.ts` | the picture and the blend in the code of one. Pure |
+| `src/lib/effects/read-picture.ts` | a small picture of a file, and what fits it most often |
+| `src/lib/effects/bring-pictures.ts` | the pictures of an effect, from the device or the server |
 | `src/lib/plugins/modules.ts` | every module as one list, on, off or to add, and finding some. Pure |
 | `src/lib/plugins/tool-looks.ts` | the tags of the rendering modules, and what shows best what each does |
 | `src/lib/plugins/marketplace.ts` | what the marketplace has, and what has an update. Pure |
@@ -108,7 +112,7 @@ All paths are in
 | `src/lib/retouch/bystanders.ts` | strokes over the people in the background |
 | `src/lib/retouch/removal-atoms.ts` | removing an object, and covering it with what is around |
 | `src/lib/fill/fill-atoms.ts` | filling a painted part with what a model makes |
-| `src/lib/fill/policy.ts` | how much of the photo is sent, how large, and to which model first |
+| `src/lib/policy.ts` | the times, sizes and limits that Fade decides, each with its variable |
 | `src/lib/fill/region.ts` | which part of the photo that is. Pure |
 | `src/lib/fill/pictures.ts` | the pictures that are sent, and the one that comes back |
 | `src/lib/reshape/reshape.ts`     | strokes that bend a photo, as data. Pure            |

@@ -4,7 +4,8 @@ import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import { useRef, useState } from "react";
 import { useSeen } from "../../hooks/useSeen";
 import { useWords } from "../../i18n/messages";
-import { cardAtom, CardEdge, untriedAtom } from "../../lib/plugins/tried-atoms";
+import { PAGE_POLICY } from "../../lib/config";
+import { cardAtom, untriedAtom } from "../../lib/plugins/tried-atoms";
 import { PluginPicture } from "./PluginPicture";
 
 interface CardPictureProps {
@@ -31,7 +32,7 @@ export function CardPicture(props: CardPictureProps) {
 function Picture({ tried, name, onOpen }: CardPictureProps) {
   const t = useWords();
   const [split, setSplit] = useState(0.5);
-  const before = useAtomValue(untriedAtom(CardEdge));
+  const before = useAtomValue(untriedAtom(PAGE_POLICY.edge.card));
   const after = useAtomValue(cardAtom(tried));
   if (isFailure(before) || isFailure(after)) {
     return (

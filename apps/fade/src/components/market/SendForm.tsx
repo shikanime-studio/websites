@@ -5,11 +5,15 @@ import type { SaidCheck } from "./CheckList";
 import { useAtomValue } from "@effect/atom-react";
 import { NewVersionSchema } from "@shikanime-studio/fade-sdk/shared-module";
 import { Option, Schema } from "effect";
+import { getOrElse } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { useContentChecks } from "../../hooks/market/useContentChecks";
 import { useWords } from "../../i18n/messages";
 import { hasLink, nextAudience } from "../../lib/market/sent";
-import { triedValuesAtom } from "../../lib/plugins/tried-atoms";
+import {
+  triedPicturesAtom,
+  triedValuesAtom,
+} from "../../lib/plugins/tried-atoms";
 import { TriedPicture } from "../plugins/TriedPicture";
 import { TrySliders } from "../plugins/TrySliders";
 import { AudienceChoice } from "./AudienceChoice";
@@ -44,6 +48,10 @@ function useSendForm({
   const [audience, setAudience] = useState(() => nextAudience(before));
   const tried: Tried = { ...content, id };
   const values = useAtomValue(triedValuesAtom(tried));
+  const pictures = getOrElse(
+    useAtomValue(triedPicturesAtom(tried)),
+    () => null,
+  );
   const checks = useContentChecks(content, tried);
   const version = readVersion({
     ...{ module: id, audience, words },
@@ -63,7 +71,16 @@ function useSendForm({
   return {
     ...{ words, setWords, audience, setAudience, tried },
     /** Nothing while something is still wrong with it. */
-    version: isGood ? Option.getOrNull(version) : null,
+    version:
+      isGood && pictures
+        ? Option.getOrNull(
+            Option.map(version, (one) => ({
+              ...one,
+              ...(pictures.length > 0 && { pictures }),
+            })),
+          )
+        : null,
+    hasPictures: pictures !== null && pictures.length > 0,
     checks: [wordsCheck, ...checks],
   };
 }
@@ -72,8 +89,9 @@ function useSendForm({
 export function SendForm({ isSignedIn, ...sent }: SendFormProps) {
   const { sendable, before } = sent;
   const { id, content } = sendable;
-  const { words, setWords, audience, setAudience, tried, checks, version } =
+  const { words, setWords, audience, setAudience, tried, checks, ...ready } =
     useSendForm(sent);
+  const t = useWords();
   return (
     <div className="grid items-start gap-6 md:grid-cols-2">
       <div className="flex min-w-0 flex-col gap-3">
@@ -88,10 +106,13 @@ export function SendForm({ isSignedIn, ...sent }: SendFormProps) {
         />
         <WordsForm audience={audience} words={words} onChange={setWords} />
         <CheckList checks={checks} />
+        {ready.hasPictures && (
+          <p className="m-0">{t("pictureEffect.goesAlong")}</p>
+        )}
         <SendButton
           {...{ isSignedIn, id }}
           audience={audience}
-          version={version}
+          version={ready.version}
         >
           {before && hasLink(before) && (
             <PassModuleOn module={id} name={words.name} />

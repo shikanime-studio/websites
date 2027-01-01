@@ -25,6 +25,34 @@ An effect is kept in this browser, and is not synced. A photo that uses an effec
 which is not here is shown without it. Its settings stay, for when you add the
 effect.
 
+## Make an effect from a picture
+
+Put paper, dust, a light leak or a frame over your photos, without any code.
+
+1. Open a photo, and go to **Your effects**, the last of the tools in
+   **Effects**.
+2. Press **Add effect**, then **From a picture**, and choose the picture. Your
+   photo has it at once.
+3. Choose how the picture goes over the photo. Fade already chose what fits it
+   most often:
+   - **Texture**: what is brighter than gray lightens the photo, and what is
+     darker darkens it. For paper and scratches.
+   - **Light**: only what is bright shows. For dust and light leaks on black.
+   - **Dark**: only what is dark shows. For ink and stains on white.
+   - **Cover**: the picture as it is. For a frame with a clear middle.
+4. Move **Strength**, **Size** and **Turn**.
+
+![A photo with an orange light leak at its top, and the effect with its picture, the four ways to lay it over the photo and its sliders](./images/picture-effect.webp)
+
+A picture stands or lies as your photo does, and covers all of it. **Choose
+another** puts another picture in the same effect, also in photos that use it.
+
+You can also start without a photo: open **Modules**, and press **Effect from a
+picture**.
+
+Fade keeps a smaller copy of the picture in this browser. It's sent nowhere,
+unless you share the effect or keep your effects in your drive.
+
 ## Change an effect by asking
 
 Say what an effect should do differently, and the assistant changes it. You see

@@ -19,6 +19,7 @@ import {
 import { getResult, toStream } from "effect/reactivity/AtomRegistry";
 import { takeOut } from "../box/box-files";
 import { forgetAgreed } from "../box/box-ratings";
+import { PAGE_POLICY } from "../config";
 import { Drives } from "../drive/drives";
 import { commit, systemStamp } from "../edits/edits";
 import { activeEditsAtom } from "../edits/edits-atoms";
@@ -627,9 +628,6 @@ export const deleteProjectAtom = projectRuntime.fn(
   { reactivityKeys: Projects },
 );
 
-/** Changes in a row are kept together. */
-const RestDelay = "1 second";
-
 /** Remembers where the user is in the project, while something mounts this. */
 export const rememberProjectAtom = make((get) =>
   Effect.gen(function* () {
@@ -644,7 +642,7 @@ export const rememberProjectAtom = make((get) =>
       { concurrency: "unbounded" },
     );
     yield* changes.pipe(
-      Stream.debounce(RestDelay),
+      Stream.debounce(PAGE_POLICY.rest.project),
       Stream.runForEach(() =>
         Effect.gen(function* () {
           const opened = registry.get(openedProjectAtom);
@@ -670,8 +668,6 @@ export const rememberProjectAtom = make((get) =>
 
 /** How many photos a card shows, and how large. */
 const CoverPhotos = 3;
-const CoverLongEdge = 720;
-
 /** Another one each time that a cover is made. */
 const coversMadeAtom = keepAlive(make(0));
 
@@ -694,7 +690,7 @@ const makeCover = Effect.fnUntraced(
     const reader = yield* PhotoReader;
     const pictures = yield* Effect.forEach(covers, ({ read, mimeType }) =>
       Effect.flatMap(read, (file) =>
-        reader.thumbnail({ file, mimeType }, CoverLongEdge),
+        reader.thumbnail({ file, mimeType }, PAGE_POLICY.edge.cover),
       ).pipe(Effect.option),
     );
     yield* saveCover(project.id, {

@@ -27,6 +27,17 @@ const own: fc.Arbitrary<OwnEffect> = fc.record(
   { requiredKeys: ["key", "addedAt", "source"] },
 );
 
+const sent = fc.record({
+  name: fc.string(),
+  pictures: fc.array(
+    fc.record({
+      id: fc.constantFrom("0".repeat(32), "f".repeat(32)),
+      contents: fc.uint8Array({ minLength: 1, maxLength: 20 }),
+    }),
+    { maxLength: 2 },
+  ),
+});
+
 /** One computer or phone, with the effects that someone added to it. */
 function device() {
   const effects = new Map<string, OwnEffect>();
@@ -43,6 +54,7 @@ function device() {
       const round = await runPromise(
         syncEffects(drive, [...effects.values()], {
           ...{ isSent, read, nameOf: ({ key }: OwnEffect) => key },
+          picturesOf: () => Effect.succeed([]),
         }),
       );
       for (const [key, source] of round.settled)
@@ -64,15 +76,21 @@ const step = fc.oneof(
 describe("the file of an effect", () => {
   it("reads back as what was written, under its own name only", async () => {
     await fc.assert(
-      fc.property(own, fc.string(), fc.string(), (effect, name, file) => {
-        const text = Option.getOrThrow(writeEffect(effect, name));
-        const { source, addedAt, origin } = effect;
-        const read = Option.getOrNull(readEffect(fileOf(effect.key), text));
-        expect(read).toMatchObject({ key: effect.key, source, addedAt });
-        expect(read?.origin).toEqual(origin);
-        fc.pre(file !== fileOf(effect.key));
-        expect(Option.isNone(readEffect(file, text))).toBe(true);
-      }),
+      fc.property(
+        own,
+        sent,
+        fc.string(),
+        (effect, { name, pictures }, file) => {
+          const text = Option.getOrThrow(writeEffect(effect, name, pictures));
+          const { source, addedAt, origin } = effect;
+          const read = Option.getOrNull(readEffect(fileOf(effect.key), text));
+          expect(read).toMatchObject({ key: effect.key, source, addedAt });
+          expect(read?.origin).toEqual(origin);
+          expect(read?.pictures ?? []).toEqual(pictures);
+          fc.pre(file !== fileOf(effect.key));
+          expect(Option.isNone(readEffect(file, text))).toBe(true);
+        },
+      ),
     );
   });
 

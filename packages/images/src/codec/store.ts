@@ -1,3 +1,5 @@
+import { usualMoved } from "../usual";
+
 /**
  * Synchronous, random-access bytes. The method names and shapes are those of
  * `FileSystemSyncAccessHandle`, so a handle from the origin private file system
@@ -38,17 +40,16 @@ export function createMemoryStore(initial: Uint8Array): ByteStore {
   };
 }
 
-const ChunkSize = 1024 * 1024;
-
 /** `memmove` for a store: overlapping ranges are copied in the safe direction. */
 export function moveBytes(
   store: ByteStore,
   from: number,
   to: number,
   length: number,
+  { chunk: most = usualMoved }: { readonly chunk?: number } = {},
 ): void {
   if (from === to || length <= 0) return;
-  const chunk = new Uint8Array(Math.min(ChunkSize, length));
+  const chunk = new Uint8Array(Math.min(most, length));
   let done = 0;
   while (done < length) {
     const size = Math.min(chunk.length, length - done);

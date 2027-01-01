@@ -1,13 +1,13 @@
 import type { Graph, RenderPlugin } from "@shikanime-studio/images";
 import {
+  isActive,
   madeControlOf,
   overlaysOf,
   paramValues,
   pictureControlOf,
 } from "@shikanime-studio/images";
-import { Digest } from "@shikanime-studio/std";
 import { Effect, Schema } from "effect";
-import { Hex } from "effect/encoding";
+import { idOfContents } from "./picture-contents";
 
 /** Pictures that edits draw with, such as a backdrop. Edits only name them. */
 
@@ -17,14 +17,11 @@ export class PictureMissing extends Schema.TaggedError<PictureMissing>()(
   { id: Schema.String },
 ) {}
 
-/** Bytes of the name: enough that no two pictures ever share one. */
-const IdBytes = 16;
-
 /** The same for the same picture, on every device. */
 export const pictureIdOf = (picture: Blob): Effect.Effect<string> =>
-  Effect.promise(() => picture.arrayBuffer()).pipe(
-    Effect.flatMap(Digest.sha256),
-    Effect.map((hash) => Hex.encode(hash.subarray(0, IdBytes))),
+  Effect.flatMap(
+    Effect.promise(() => picture.arrayBuffer()),
+    idOfContents,
   );
 
 /** The pictures that show when these plugins draw a graph, each once. */
@@ -36,7 +33,8 @@ export function picturesIn(
     const control = pictureControlOf(plugin) ?? madeControlOf(plugin);
     return control ? [{ plugin, amount: control.amount }] : [];
   });
-  const shown = overlaysOf(graph).flatMap(({ modules, picture }) =>
+  const overlays = overlaysOf(graph);
+  const shown = overlays.flatMap(({ modules, picture }) =>
     picture !== undefined &&
     drawing.some(
       ({ plugin, amount }) => paramValues(plugin, modules)[amount]! > 0,
@@ -44,5 +42,13 @@ export function picturesIn(
       ? [picture]
       : [],
   );
-  return [...new Set(shown)];
+  // An effect that people added names its own.
+  const own = plugins.flatMap((plugin) => {
+    const { pictures = [] } = "pictures" in plugin ? plugin : {};
+    const isShown =
+      pictures.length > 0 &&
+      overlays.some(({ modules }) => isActive(plugin, modules));
+    return isShown ? pictures : [];
+  });
+  return [...new Set([...shown, ...own])];
 }

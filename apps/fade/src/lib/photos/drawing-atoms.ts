@@ -4,12 +4,10 @@ import type { FileItem } from "./fs";
 import * as Machine from "@shikanime-studio/std/machine";
 import { Effect, Stream } from "effect";
 import { family, make } from "effect/reactivity/Atom";
+import { PAGE_POLICY } from "../config";
 import { shownEditsAtom } from "../edits/edits-atoms";
 import { neededPeopleAtom } from "../people/people-atoms";
 import { next, Progress, ProgressEvent } from "./drawing";
-
-/** Most drawings are done by then, and a sign for each would flicker. */
-const Unnoticed = "200 millis";
 
 const progressOf = () =>
   family((_item: FileItem) =>
@@ -38,7 +36,7 @@ const isSlowAtom = family(
     const waitAtom = make((get) => {
       const frame = get(frameAtom);
       if (frame === null) return Effect.void;
-      return Effect.sleep(Unnoticed).pipe(
+      return Effect.sleep(PAGE_POLICY.rest.drawing).pipe(
         Effect.andThen(
           Effect.sync(() =>
             get.registry.set(progressAtom, ProgressEvent.Waited({ frame })),

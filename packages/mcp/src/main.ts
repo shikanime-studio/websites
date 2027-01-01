@@ -1,4 +1,5 @@
 import type { SiteOfApp } from "./apps";
+import type { BridgePolicy } from "./lib/policy";
 import {
   NodeRuntime,
   NodeServices,
@@ -11,6 +12,7 @@ import manifest from "../bundle/manifest.json";
 import { appAt, sitesOf } from "./apps";
 import { Bridge } from "./bridge";
 import { loadCode } from "./code-file";
+import { bridgePolicy } from "./lib/policy";
 import { BridgePorts } from "./messages";
 import { instructions, protocols, registrations } from "./server";
 
@@ -21,11 +23,15 @@ const isDevelopment = Config.Boolean("STUDIO_DEVELOPMENT").pipe(
   Config.withDefault(false),
 );
 
-const listenOn = (port: number, siteOfApp: SiteOfApp) =>
+interface ListenOptions extends Pick<BridgePolicy, "message"> {
+  readonly siteOfApp: SiteOfApp;
+}
+
+const listenOn = (port: number, { siteOfApp, message }: ListenOptions) =>
   NodeSocketServer.makeWebSocket({
     host: "127.0.0.1",
     port,
-    maxPayload: 32 * 1024 * 1024,
+    maxPayload: message,
     // A browser always says which site a connection comes from.
     verifyClient: (request: { origin: string }) =>
       appAt(request.origin, siteOfApp) !== undefined,
@@ -33,17 +39,17 @@ const listenOn = (port: number, siteOfApp: SiteOfApp) =>
 
 const [firstPort, ...otherPorts] = BridgePorts;
 
-const listen = (siteOfApp: SiteOfApp) =>
+const listen = (options: ListenOptions) =>
   otherPorts.reduce(
-    (attempt, port) => Effect.catch(attempt, () => listenOn(port, siteOfApp)),
-    listenOn(firstPort, siteOfApp),
+    (attempt, port) => Effect.catch(attempt, () => listenOn(port, options)),
+    listenOn(firstPort, options),
   );
 
-const acceptPages = (siteOfApp: SiteOfApp) =>
+const acceptPages = (options: ListenOptions) =>
   Layer.effectDiscard(
     Effect.gen(function* () {
       const bridge = yield* Bridge;
-      const { run } = yield* listen(siteOfApp);
+      const { run } = yield* listen(options);
       yield* run((socket) =>
         Effect.gen(function* () {
           const request = yield* Effect.serviceOption(
@@ -51,7 +57,7 @@ const acceptPages = (siteOfApp: SiteOfApp) =>
           );
           const app = Option.match(request, {
             onNone: () => undefined,
-            onSome: ({ headers }) => appAt(headers.origin, siteOfApp),
+            onSome: ({ headers }) => appAt(headers.origin, options.siteOfApp),
           });
           if (app) yield* bridge[app].attach(socket);
         }),
@@ -62,6 +68,7 @@ const acceptPages = (siteOfApp: SiteOfApp) =>
 const program = Layer.unwrap(
   Effect.gen(function* () {
     const code = yield* loadCode;
+    const { message, ...patience } = yield* bridgePolicy;
     const siteOfApp = sitesOf(yield* isDevelopment);
     return McpServer.layerStdio({
       name: manifest.name,
@@ -72,8 +79,8 @@ const program = Layer.unwrap(
       protocols,
       registrations: registrations({ code, siteOfApp }),
     }).pipe(
-      Layer.merge(acceptPages(siteOfApp)),
-      Layer.provide(Bridge.layer(code)),
+      Layer.merge(acceptPages({ siteOfApp, message })),
+      Layer.provide(Bridge.layer({ code, ...patience })),
     );
   }),
 ).pipe(

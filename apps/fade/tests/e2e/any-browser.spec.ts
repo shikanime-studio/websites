@@ -135,7 +135,7 @@ test("what this browser can't do is there, but off, with the reason", async ({
   await isDrawn(page, first);
   const zoom = page.getByRole("group", { name: "Zoom" });
   await expect(zoom).toHaveAccessibleDescription(/no WebGPU/);
-  await expect(zoom.getByRole("button")).toHaveCount(3);
+  await expect(zoom.getByRole("button")).toHaveCount(6);
   for (const button of await zoom.getByRole("button").all()) {
     await expect(button).toBeDisabled();
   }

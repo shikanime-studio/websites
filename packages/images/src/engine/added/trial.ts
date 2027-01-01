@@ -1,5 +1,6 @@
 import type { TgpuRoot } from "typegpu";
 import type { AddedEffect } from "./added-effect";
+import { d } from "typegpu";
 import { createWorkingTexture } from "../working-textures";
 import { toRenderPlugin, trialsOf } from "./added-effect";
 
@@ -12,10 +13,13 @@ export function tryEffect(root: TgpuRoot, effect: AddedEffect): void {
   const size = { width: TrialSize, height: TrialSize };
   const input = createWorkingTexture(root, [TrialSize, TrialSize]);
   const output = createWorkingTexture(root, [TrialSize, TrialSize]);
+  // Any picture will do to see whether it draws.
+  const view = input.createView(d.texture2d(d.f32));
   for (const params of trialsOf(effect)) {
     run({
       ...{ input, output, params, scale: 1 },
       ...{ mask: () => input, people: () => input, picture: null },
+      pictureOf: () => ({ ...size, view }),
       ...{ ...size, photo: size, frame: size, origin: { x: 0, y: 0 } },
     });
   }

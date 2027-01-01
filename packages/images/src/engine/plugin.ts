@@ -302,6 +302,8 @@ export interface PassInput<P extends Params> {
   readonly people: () => WorkingTexture;
   /** The one that the overlay names, if it does and it is there. */
   readonly picture: Picture | null;
+  /** Of the `pictures` that the plugin itself names, one that is there. */
+  readonly pictureOf: (id: string) => Picture | null;
 }
 
 /** Sees the whole image, and records whatever GPU work it needs. */
@@ -322,6 +324,8 @@ export interface PassPlugin<P extends Params = Params> extends PluginBase<P> {
   readonly looksAtMask?: true;
   /** Whether it asks for the people. Someone then has to find them. */
   readonly looksAtPeople?: true;
+  /** Ids of the pictures that it always draws with. Who draws has them. */
+  readonly pictures?: readonly string[];
   /** Called once per device, the first time the effect is used. */
   readonly create: (root: TgpuRoot) => (pass: PassInput<P>) => void;
 }

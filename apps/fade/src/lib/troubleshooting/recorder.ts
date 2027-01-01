@@ -1,6 +1,7 @@
 import type { Note, RecordOfFade } from "./record";
 import { Option, Schema } from "effect";
 import { attempt } from "../attempt";
+import { PAGE_POLICY } from "../config";
 import { emptyRecord, note } from "./record";
 import { decodeTroubles, encodeTroubles } from "./trouble";
 
@@ -56,7 +57,7 @@ export function makeRecorder(storage: Storage, now: () => number): Recorder {
 
   const add = (next: Note) => {
     const before = record;
-    record = note(before, next);
+    record = note(before, next, PAGE_POLICY.record);
     if (record.troubles !== before.troubles) {
       attempt(
         () => storage.setItem(TroublesKey, encodeTroubles(record.troubles)),

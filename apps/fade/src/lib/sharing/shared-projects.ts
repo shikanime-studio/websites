@@ -10,6 +10,7 @@ import type {
 import type { Database } from "@shikanime-studio/platform";
 import type { SQL } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
+import type { SharingPolicy } from "../policy";
 import {
   NotAllowedInProject,
   PersonNotFound,
@@ -26,11 +27,6 @@ import { accounts, projectMembers, projects, users } from "../../schema";
  * The projects that people share. Each change says in its own statement who may
  * do it: nobody can lose the right between the question and the change.
  */
-
-/** The most people in one project. */
-export const MostPeople = 100;
-/** The most projects that someone is in. */
-export const MostProjects = 500;
 
 /** Who asks. */
 export interface Asker {
@@ -201,6 +197,7 @@ export const makeProject = Effect.fnUntraced(function* (
   db: Database.Db,
   asker: NamedAsker,
   { id = crypto.randomUUID(), name }: NewProject,
+  { mostProjects }: Pick<SharingPolicy, "mostProjects">,
 ) {
   const [inside] = yield* Effect.promise(() =>
     db
@@ -209,7 +206,7 @@ export const makeProject = Effect.fnUntraced(function* (
       .where(eq(projectMembers.personId, asker.person)),
   );
   const now = new Date();
-  if ((inside?.projects ?? 0) < MostProjects) {
+  if ((inside?.projects ?? 0) < mostProjects) {
     // One that is there already has an owner, and then neither adds anything.
     yield* Effect.promise(() =>
       db.batch([
@@ -230,7 +227,7 @@ export const makeProject = Effect.fnUntraced(function* (
   const made = yield* findProject(db, asker, id).pipe(
     // Of someone else, who is not to be told about it.
     Effect.mapError(() =>
-      (inside?.projects ?? 0) < MostProjects
+      (inside?.projects ?? 0) < mostProjects
         ? new NotAllowedInProject()
         : new TooMany(),
     ),

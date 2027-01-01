@@ -7,6 +7,7 @@ import { PhotoReader } from "@shikanime-studio/images/reader";
 import { Cause, Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, make, setIdleTTL } from "effect/reactivity/Atom";
+import { PAGE_POLICY } from "../config";
 import { isPhoto, isUnreadRaw } from "./fs";
 import { hasNoGpuAtom } from "./gallery-atoms";
 import { openedTroubleAtom } from "./loaded-photo-atom";
@@ -36,9 +37,6 @@ export const troubleKeys: Readonly<Record<FileTrouble, TroubleKeys>> = {
   lens: { what: "raw.lens", help: "raw.lens.help" },
 };
 
-/** As long as thumbnails, which it comes after. */
-const CheckRest = "5 minutes";
-
 /** What the start of a RAW file tells, once its thumbnail is there. */
 const checkedShortfallAtom = family((item: FileItem) =>
   engineRuntime
@@ -51,7 +49,7 @@ const checkedShortfallAtom = family((item: FileItem) =>
         return yield* reader.shortfall({ file, mimeType: item.mimeType });
       }),
     )
-    .pipe(setIdleTTL(CheckRest)),
+    .pipe(setIdleTTL(PAGE_POLICY.kept.thumbnails)),
 );
 
 /** Only of what was read: a drive that is away says nothing of its photos. */

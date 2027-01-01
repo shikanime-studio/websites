@@ -506,8 +506,8 @@ sequenceDiagram
   them only passes it on.
 - Only data leaves the sealed worker. The code of an effect is not needed again
   when a photo is drawn.
-- The shader gets the photo, its sliders and a drawing to write to, and nothing
-  else.
+- The shader gets the photo, its sliders, the pictures that its code names and a
+  drawing to write to, and nothing else.
 - All loops of a pixel have 10,000 rounds together, and then they end. A graphics
   card can't be stopped, and an endless shader would hold up the whole screen.
 - A drawing with added effects may take 20 seconds. Then its effects are switched
@@ -527,6 +527,15 @@ accepts (`src/lib/market`). `listedFrom` makes the same listed plugin of it, so
 the rest of Fade doesn't tell them apart. The device keeps the last list, for
 when there is no connection. A shared module has the id that its author's device
 gave it, a UUID, and that is how `isSharedModule` knows one.
+
+The code of an effect names a picture by the start of its SHA-256, as an edit
+names that of a backdrop, and the file is kept in the same place. So the code
+stays all that is read, reviewed and compared. A picture is made to fit in 600 kB
+when it's chosen, and goes along when the effect is sent or kept in the drive.
+The server checks that it is a picture, that it has that hash and that the code
+names it, and keeps 10 MB for each person. It drops a picture with the last
+version that names it. A device that lacks one asks the server for it by its
+hash before it tries the effect (`bring-pictures.ts`), and checks what came.
 
 An admin can stop a shared module. Every device that has it then counts it as off
 (`off-atoms.ts`), without a change to what the person switched off. The server is

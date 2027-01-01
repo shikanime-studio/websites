@@ -1,6 +1,10 @@
 import { MostSource } from "@shikanime-studio/effects/limits";
 import { LookTags } from "@shikanime-studio/effects/tags";
 import { ModuleSettingsSchema } from "@shikanime-studio/images/module-settings";
+import {
+  MostPictures,
+  PictureIdSchema,
+} from "@shikanime-studio/images/picture-id";
 import { Schema } from "effect";
 
 /**
@@ -70,6 +74,21 @@ export const KeptContentSchema = Schema.Union([
 ]);
 export type KeptContent = typeof KeptContentSchema.Type;
 
+/** Bytes of a picture. The marketplace has little room, and phones load it. */
+export const MostPictureBytes = 600_000;
+
+export const PictureContentsSchema = Schema.Uint8ArrayFromBase64.check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(MostPictureBytes),
+);
+
+/** A picture that an effect draws with, by the id that its source has. */
+export const SentPictureSchema = Schema.Struct({
+  id: PictureIdSchema,
+  contents: PictureContentsSchema,
+});
+export type SentPicture = typeof SentPictureSchema.Type;
+
 /** For whom a version is: who has its link, or everyone once it is accepted. */
 export const Audiences = ["link", "market"] as const;
 export type Audience = (typeof Audiences)[number];
@@ -79,6 +98,10 @@ export const NewVersionSchema = Schema.Struct({
   audience: Schema.Literals(Audiences),
   words: WordsSchema,
   content: ContentSchema,
+  /** Those that the effect draws with, which its source only names. */
+  pictures: Schema.optionalKey(
+    Schema.Array(SentPictureSchema).check(Schema.isMaxLength(MostPictures)),
+  ),
 }).check(
   Schema.makeFilter(
     ({ audience, words }) => audience === "link" || words.tags.length > 0,
@@ -202,6 +225,12 @@ export class AlreadyOnMarket extends Schema.TaggedError<AlreadyOnMarket>()(
 /** Nothing would change with them, or Fade has no such slider. */
 export class UnfitSettings extends Schema.TaggedError<UnfitSettings>()(
   "UnfitSettings",
+  {},
+) {}
+
+/** Its pictures are not what the effect draws with, or no pictures. */
+export class UnfitPictures extends Schema.TaggedError<UnfitPictures>()(
+  "UnfitPictures",
   {},
 ) {}
 

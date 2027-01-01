@@ -1,4 +1,5 @@
 import type { TgpuRoot } from "typegpu";
+import type { PictureLimits } from "../usual";
 import type { Chosen } from "./chosen-plugins";
 import type { Painter } from "./graph/drawing";
 import type { DrawnLayer } from "./graph/layers";
@@ -58,6 +59,7 @@ function createPasses(root: TgpuRoot) {
 export function createStages(
   root: TgpuRoot,
   installed: readonly RenderPlugin[],
+  pictures: PictureLimits,
 ) {
   const reshape = createReshapeStage(root);
   return {
@@ -67,8 +69,8 @@ export function createStages(
     patch: lazily(() => createPatchStage(root, reshape)),
     blend: lazily(() => createBlendStage(root)),
     passOf: createPasses(root),
-    pool: createTexturePool(root),
-    memory: createPictureMemory(),
+    pool: createTexturePool(root, pictures),
+    memory: createPictureMemory(pictures),
     identityOf: createIdentities(),
   };
 }
@@ -120,8 +122,8 @@ const spotsIn = ({ graph }: Chosen) =>
 
 const pictureIn =
   ({ pictures }: LoadedPhoto) =>
-  ({ picture = "" }: Overlay) =>
-    pictures?.get(picture) ?? null;
+  (id = "") =>
+    pictures?.get(id) ?? null;
 
 /** The parts of the photo that a picture covers, with what is loaded of those. */
 function patchesIn({ photo, chosen: { graph, plugins } }: Subject) {
@@ -129,7 +131,7 @@ function patchesIn({ photo, chosen: { graph, plugins } }: Subject) {
   const pictureOf = pictureIn(photo);
   return patchesOf(overlays, plugins).flatMap(({ index, area }) => {
     const overlay = overlays[index]!;
-    const picture = pictureOf(overlay);
+    const picture = pictureOf(overlay.picture);
     return picture ? [{ index, area, picture, overlay }] : [];
   });
 }
@@ -183,7 +185,8 @@ function passWith(
       ...{ photo: drawnPhoto, frame: whole, scale },
       mask: declared<WorkingTexture>(looksAtMask, id, "masks")(mask),
       people: declared<WorkingTexture>(looksAtPeople, id, "people")(people),
-      picture: pictureOf(overlays[index]!),
+      picture: pictureOf(overlays[index]!.picture),
+      pictureOf,
       origin: { x: area.left, y: area.top },
     });
   };
@@ -248,8 +251,8 @@ function begin(stages: Stages, subject: Subject, isKept: boolean) {
     overlays: overlaysOf(chosen.graph),
     memory: isKept ? memory : noMemory<WorkingTexture>(),
     photo: nameOfPhoto(stages, subject),
-    pictureOf: (overlay) => {
-      const picture = pictureOf(overlay);
+    pictureOf: (id) => {
+      const picture = pictureOf(id);
       return picture && identityOf(picture.view);
     },
   });

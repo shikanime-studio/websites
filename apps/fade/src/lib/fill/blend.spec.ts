@@ -1,8 +1,9 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { usual } from "../../testings/policy";
 import { shiftAll, shiftOf } from "./blend";
-import { fillPolicy } from "./policy";
 
+const fillPolicy = usual.page.fill;
 const { mostShift } = fillPolicy;
 // Far enough from both ends for no color to be cut off.
 const level = fc.integer({ min: 60, max: 190 });

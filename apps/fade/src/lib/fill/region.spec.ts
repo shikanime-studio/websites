@@ -1,7 +1,7 @@
 import type { Stroke } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { fillPolicy } from "./policy";
+import { usual } from "../../testings/policy";
 import {
   isOtherShape,
   nearestRatio,
@@ -10,6 +10,7 @@ import {
   viewOf,
 } from "./region";
 
+const fillPolicy = usual.page.fill;
 const share = fc.double({ min: 0, max: 1, noNaN: true });
 const edge = fc.integer({ min: 100, max: 9000 });
 const photo = fc.record({ width: edge, height: edge });

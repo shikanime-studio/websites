@@ -2,6 +2,7 @@ import type { Effect } from "effect/Effect";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { FileItem } from "./fs";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
+import { PAGE_POLICY } from "../config";
 import { makeTurns } from "./turns";
 
 /**
@@ -36,13 +37,7 @@ const distancesAtom = keepAlive(
   make<ReadonlyMap<string, Distances>>(new Map<string, Distances>()),
 );
 
-/**
- * Photos decoded at once. One of 45 megapixels takes 180 MB while it is, so a
- * phone has no room for many.
- */
-const AtOnce = 3;
-
-const turns = makeTurns(AtOnce);
+const turns = makeTurns(PAGE_POLICY.effort.decoded);
 
 /** What a list has near the screen from now on, or nothing once it is gone. */
 export const nearbyAtom = writable(
