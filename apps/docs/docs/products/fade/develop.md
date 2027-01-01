@@ -74,12 +74,15 @@ node scripts/register-client.mjs --id fade --name Fade \
   --redirect $live/accounts \
   --redirect $live/accounts-files \
   --redirect $live/accounts-sorties-files \
+  --redirect $live/accounts-sorties-plan \
   --redirect $live/accounts-transfert \
   --redirect $local/accounts \
   --redirect $local/accounts-files \
   --redirect $local/accounts-sorties-files \
+  --redirect $local/accounts-sorties-plan \
   --redirect $local/accounts-transfert \
-  --uses files --uses sorties-files --uses transfert --own roles
+  --uses files --uses sorties-files --uses sorties-plan \
+  --uses transfert --own roles
 ```
 
 ## Change a limit

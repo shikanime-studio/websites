@@ -85,8 +85,8 @@ const tryEmails = (link: ToEmail) =>
     : Effect.catch(emailLink(link), (cause) =>
         Effect.as(
           Effect.logWarning("The emails of a link did not go out", cause),
-          link.addresses.map((email) => ({
-            email,
+          link.addresses.map((address) => ({
+            address,
             outcome: "unavailable" as const,
           })),
         ),

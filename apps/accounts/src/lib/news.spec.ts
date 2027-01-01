@@ -4,7 +4,7 @@ import { Buffer } from "node:buffer";
 import { newsApps } from "@shikanime-studio/accounts-sdk/news";
 import { newsScope } from "@shikanime-studio/accounts-sdk/scopes";
 import { accessScopes } from "@shikanime-studio/sdk/scopes";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { Duration } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -13,10 +13,18 @@ import {
   oauthAccessTokens,
   oauthClients,
   oauthConsents,
+  users,
 } from "../schema";
 import { openDatabase } from "../testings/database";
 import { addPeople, dates, start as made } from "../testings/people";
-import { appOf, newsOf, readNews, switchNews, tellNews } from "./news";
+import {
+  appOf,
+  newsOf,
+  readNews,
+  switchNews,
+  tellHolder,
+  tellNews,
+} from "./news";
 
 const apps = ["sorties", "transfert"] as const satisfies NewsApp[];
 const people = ["ann", "ben", "cho"] as const;
@@ -274,6 +282,58 @@ describe("the news that Accounts keeps", () => {
         },
       ),
       { numRuns: 20 },
+    );
+  });
+});
+
+describe("news for who has a handle", () => {
+  it("reaches them alone, once, unless they are banned or muted it", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        consents,
+        app,
+        words,
+        fc.constantFrom("mika", "ren", "yu"),
+        fc.record({ isMuted: fc.boolean(), isBanned: fc.boolean() }),
+        async (consents, app, words, handle, { isMuted, isBanned }) => {
+          const db = await accountsWith(consents);
+          await db
+            .update(users)
+            .set({ username: "mika", banned: isBanned })
+            .where(eq(users.id, "ann"));
+          await db
+            .update(users)
+            .set({ username: "ren" })
+            .where(eq(users.id, "ben"));
+          if (isMuted) await switchNews(db, "ann", app, "muted");
+          const said = { words, path: "/t/a", key: "sent/a", replaces: false };
+          const tell = () =>
+            tellHolder(db, app, { ...said, handle }, at(new Date(start)));
+
+          const isAnn = handle === "mika";
+          const outcome =
+            handle === "yu" || (isAnn && isBanned)
+              ? "nobody"
+              : isAnn && isMuted
+                ? "muted"
+                : "told";
+          const first = await tell();
+          expect(first.outcome).toBe(outcome);
+          const holder = isAnn ? "ann" : "ben";
+          expect(first.arrived.map(({ userId }) => userId)).toEqual(
+            outcome === "told" ? [holder] : [],
+          );
+          // Again it says the same, and is no news.
+          expect(await tell()).toEqual({ outcome, arrived: [] });
+          for (const one of people) {
+            const { items } = await newsOf(db, one, at(new Date(start)));
+            expect(items.map(({ path }) => path)).toEqual(
+              outcome === "told" && one === holder ? ["/t/a"] : [],
+            );
+          }
+        },
+      ),
+      { numRuns: 40 },
     );
   });
 });

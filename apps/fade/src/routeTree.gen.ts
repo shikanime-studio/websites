@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from "./routes/__root";
 import { Route as IndexRouteImport } from "./routes/index";
 import { Route as BoitesRouteImport } from "./routes/boites";
+import { Route as PlanRouteImport } from "./routes/plan";
 import { Route as ProjectsRouteImport } from "./routes/projects";
 import { Route as SettingsRouteImport } from "./routes/settings";
 import { Route as SignInFailedRouteImport } from "./routes/sign-in-failed";
@@ -29,6 +30,7 @@ import { Route as ModulesSendRouteImport } from "./routes/modules/send";
 import { Route as ProjectChar123ProjectChar125RouteImport } from "./routes/project/{-$project}";
 import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
 import { Route as RpcBoitesRouteImport } from "./routes/rpc/boites";
+import { Route as RpcPlansRouteImport } from "./routes/rpc/plans";
 import { Route as RpcSortiesRouteImport } from "./routes/rpc/sorties";
 import { Route as RpcTransfertRouteImport } from "./routes/rpc/transfert";
 import { Route as SharedIndexRouteImport } from "./routes/shared/index";
@@ -44,6 +46,11 @@ const IndexRoute = IndexRouteImport.update({
 const BoitesRoute = BoitesRouteImport.update({
   id: "/boites",
   path: "/boites",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const PlanRoute = PlanRouteImport.update({
+  id: "/plan",
+  path: "/plan",
   getParentRoute: () => rootRouteImport,
 } as any);
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -137,6 +144,11 @@ const RpcBoitesRoute = RpcBoitesRouteImport.update({
   path: "/rpc/boites",
   getParentRoute: () => rootRouteImport,
 } as any);
+const RpcPlansRoute = RpcPlansRouteImport.update({
+  id: "/rpc/plans",
+  path: "/rpc/plans",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const RpcSortiesRoute = RpcSortiesRouteImport.update({
   id: "/rpc/sorties",
   path: "/rpc/sorties",
@@ -171,6 +183,7 @@ const ApiModelsIdRoute = ApiModelsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute;
   "/boites": typeof BoitesRoute;
+  "/plan": typeof PlanRoute;
   "/projects": typeof ProjectsRoute;
   "/settings": typeof SettingsRoute;
   "/sign-in-failed": typeof SignInFailedRoute;
@@ -187,6 +200,7 @@ export interface FileRoutesByFullPath {
   "/modules/send": typeof ModulesSendRoute;
   "/project/{-$project}": typeof ProjectChar123ProjectChar125Route;
   "/rpc/boites": typeof RpcBoitesRoute;
+  "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/sorties": typeof RpcSortiesRoute;
   "/rpc/transfert": typeof RpcTransfertRoute;
   "/shared/$project": typeof SharedProjectRoute;
@@ -199,6 +213,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   "/": typeof IndexRoute;
   "/boites": typeof BoitesRoute;
+  "/plan": typeof PlanRoute;
   "/projects": typeof ProjectsRoute;
   "/settings": typeof SettingsRoute;
   "/sign-in-failed": typeof SignInFailedRoute;
@@ -215,6 +230,7 @@ export interface FileRoutesByTo {
   "/modules/send": typeof ModulesSendRoute;
   "/project/{-$project}": typeof ProjectChar123ProjectChar125Route;
   "/rpc/boites": typeof RpcBoitesRoute;
+  "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/sorties": typeof RpcSortiesRoute;
   "/rpc/transfert": typeof RpcTransfertRoute;
   "/shared/$project": typeof SharedProjectRoute;
@@ -228,6 +244,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/": typeof IndexRoute;
   "/boites": typeof BoitesRoute;
+  "/plan": typeof PlanRoute;
   "/projects": typeof ProjectsRoute;
   "/settings": typeof SettingsRoute;
   "/sign-in-failed": typeof SignInFailedRoute;
@@ -244,6 +261,7 @@ export interface FileRoutesById {
   "/modules/send": typeof ModulesSendRoute;
   "/project/{-$project}": typeof ProjectChar123ProjectChar125Route;
   "/rpc/boites": typeof RpcBoitesRoute;
+  "/rpc/plans": typeof RpcPlansRoute;
   "/rpc/sorties": typeof RpcSortiesRoute;
   "/rpc/transfert": typeof RpcTransfertRoute;
   "/shared/$project": typeof SharedProjectRoute;
@@ -258,6 +276,7 @@ export interface FileRouteTypes {
   fullPaths:
     | "/"
     | "/boites"
+    | "/plan"
     | "/projects"
     | "/settings"
     | "/sign-in-failed"
@@ -274,6 +293,7 @@ export interface FileRouteTypes {
     | "/modules/send"
     | "/project/{-$project}"
     | "/rpc/boites"
+    | "/rpc/plans"
     | "/rpc/sorties"
     | "/rpc/transfert"
     | "/shared/$project"
@@ -286,6 +306,7 @@ export interface FileRouteTypes {
   to:
     | "/"
     | "/boites"
+    | "/plan"
     | "/projects"
     | "/settings"
     | "/sign-in-failed"
@@ -302,6 +323,7 @@ export interface FileRouteTypes {
     | "/modules/send"
     | "/project/{-$project}"
     | "/rpc/boites"
+    | "/rpc/plans"
     | "/rpc/sorties"
     | "/rpc/transfert"
     | "/shared/$project"
@@ -314,6 +336,7 @@ export interface FileRouteTypes {
     | "__root__"
     | "/"
     | "/boites"
+    | "/plan"
     | "/projects"
     | "/settings"
     | "/sign-in-failed"
@@ -330,6 +353,7 @@ export interface FileRouteTypes {
     | "/modules/send"
     | "/project/{-$project}"
     | "/rpc/boites"
+    | "/rpc/plans"
     | "/rpc/sorties"
     | "/rpc/transfert"
     | "/shared/$project"
@@ -343,6 +367,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   BoitesRoute: typeof BoitesRoute;
+  PlanRoute: typeof PlanRoute;
   ProjectsRoute: typeof ProjectsRoute;
   SettingsRoute: typeof SettingsRoute;
   SignInFailedRoute: typeof SignInFailedRoute;
@@ -359,6 +384,7 @@ export interface RootRouteChildren {
   ModulesSendRoute: typeof ModulesSendRoute;
   ProjectChar123ProjectChar125Route: typeof ProjectChar123ProjectChar125Route;
   RpcBoitesRoute: typeof RpcBoitesRoute;
+  RpcPlansRoute: typeof RpcPlansRoute;
   RpcSortiesRoute: typeof RpcSortiesRoute;
   RpcTransfertRoute: typeof RpcTransfertRoute;
   SharedProjectRoute: typeof SharedProjectRoute;
@@ -383,6 +409,13 @@ declare module "@tanstack/react-router" {
       path: "/boites";
       fullPath: "/boites";
       preLoaderRoute: typeof BoitesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/plan": {
+      id: "/plan";
+      path: "/plan";
+      fullPath: "/plan";
+      preLoaderRoute: typeof PlanRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/projects": {
@@ -511,6 +544,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof RpcBoitesRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/rpc/plans": {
+      id: "/rpc/plans";
+      path: "/rpc/plans";
+      fullPath: "/rpc/plans";
+      preLoaderRoute: typeof RpcPlansRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/rpc/sorties": {
       id: "/rpc/sorties";
       path: "/rpc/sorties";
@@ -559,6 +599,7 @@ declare module "@tanstack/react-router" {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BoitesRoute: BoitesRoute,
+  PlanRoute: PlanRoute,
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,
   SignInFailedRoute: SignInFailedRoute,
@@ -575,6 +616,7 @@ const rootRouteChildren: RootRouteChildren = {
   ModulesSendRoute: ModulesSendRoute,
   ProjectChar123ProjectChar125Route: ProjectChar123ProjectChar125Route,
   RpcBoitesRoute: RpcBoitesRoute,
+  RpcPlansRoute: RpcPlansRoute,
   RpcSortiesRoute: RpcSortiesRoute,
   RpcTransfertRoute: RpcTransfertRoute,
   SharedProjectRoute: SharedProjectRoute,

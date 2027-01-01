@@ -1,12 +1,10 @@
 import { Text } from "@astryxdesign/core/Text";
-import {
-  StudioBlockLoading,
-  StudioLeavingButton,
-} from "@shikanime-studio/design";
+import { useAtomRefresh } from "@effect/atom-react";
+import { StudioBlockLoading } from "@shikanime-studio/design";
 import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
+import { PlanSortie } from "@shikanime-studio/foundation/planning/plan-sortie";
 import { useSortieWords } from "../../hooks/sortie/useSortieFailure";
 import { useWords } from "../../i18n/messages";
-import { SORTIES_SITE } from "../../lib/config";
 import { sortiesAtom, sortiesPermission } from "../../lib/sorties/sorties";
 import { NotReached } from "../access/NotReached";
 import { ChooseSortie } from "./ChooseSortie";
@@ -15,6 +13,7 @@ import { ChooseSortie } from "./ChooseSortie";
 export function SortieWindow({ count }: { count: number }) {
   const t = useWords();
   const own = useSortieWords();
+  const again = useAtomRefresh(sortiesAtom);
   return (
     <Loaded
       atom={sortiesAtom}
@@ -30,7 +29,7 @@ export function SortieWindow({ count }: { count: number }) {
     >
       {(sorties) =>
         sorties.length === 0 ? (
-          <NoSortie />
+          <NoSortie onPlanned={again} />
         ) : (
           <ChooseSortie count={count} sorties={sorties} />
         )
@@ -39,17 +38,13 @@ export function SortieWindow({ count }: { count: number }) {
   );
 }
 
-function NoSortie() {
+/** The first one is planned here, and is then the one to send to. */
+function NoSortie({ onPlanned }: { onPlanned: () => void }) {
   const t = useWords();
   return (
-    <div className="flex flex-col items-start gap-4">
+    <div className="flex flex-col gap-4">
       <Text>{t("sortie.none")}</Text>
-      <StudioLeavingButton
-        href={SORTIES_SITE}
-        label={t("sortie.plan")}
-        target="_blank"
-        variant="primary"
-      />
+      <PlanSortie app="Fade" onPlanned={onPlanned} />
     </div>
   );
 }

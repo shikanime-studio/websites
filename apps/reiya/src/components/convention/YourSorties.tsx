@@ -27,7 +27,7 @@ function Yours({ slug }: { slug: string }) {
         atom={mySortiesAtom(slug)}
         failed={(unread) =>
           Cause.squash(unread.cause) instanceof NotConnected ? (
-            <ConnectSorties />
+            <ConnectSorties onAllowed={unread.again} />
           ) : (
             <NotLoaded {...unread} own={() => t("sorties.away")} />
           )

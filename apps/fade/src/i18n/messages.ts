@@ -1,6 +1,7 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
 import { accessWords } from "@shikanime-studio/foundation/access/words";
+import { planningWords } from "@shikanime-studio/foundation/planning/words";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { explainMessages } from "./explain-messages";
 import { makingMessages } from "./making-messages";
@@ -11,6 +12,7 @@ import { watermarkMessages } from "./watermark-messages";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    ...planningWords.en,
     ...accessWords.en,
     ...sendingWords.en,
     ...moduleMessages.en,
@@ -499,7 +501,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.open": "Open the sortie",
     "sortie.noDate": "No date yet",
     "sortie.none": "You are on no sortie yet.",
-    "sortie.plan": "Plan a sortie",
     "sortie.notAllowed": "Fade needs your permission to send to your sorties.",
     "sortie.notConnected":
       "Sorties needs your permission to use Transfert. Open the sortie, allow it under its files, then send again.",
@@ -1379,6 +1380,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Saved # photo.} other {Saved # photos.}} {failed, plural, one {# photo could not be saved.} other {# photos could not be saved.}}",
   },
   fr: {
+    ...planningWords.fr,
     ...accessWords.fr,
     ...sendingWords.fr,
     ...moduleMessages.fr,
@@ -1887,7 +1889,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.open": "Ouvrir la sortie",
     "sortie.noDate": "Pas encore de date",
     "sortie.none": "Vous n'êtes encore dans aucune sortie.",
-    "sortie.plan": "Organiser une sortie",
     "sortie.notAllowed":
       "Fade a besoin de votre autorisation pour envoyer à vos sorties.",
     "sortie.notConnected":
@@ -2787,6 +2788,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo enregistrée.} other {# photos enregistrées.}} {failed, plural, one {# photo n'a pas pu être enregistrée.} other {# photos n'ont pas pu être enregistrées.}}",
   },
   ja: {
+    ...planningWords.ja,
     ...accessWords.ja,
     ...sendingWords.ja,
     ...moduleMessages.ja,
@@ -3276,7 +3278,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.open": "予定を開く",
     "sortie.noDate": "日付は未定",
     "sortie.none": "参加している予定はまだありません。",
-    "sortie.plan": "予定を立てる",
     "sortie.notAllowed": "予定に送るには、Fade への許可が必要です。",
     "sortie.notConnected":
       "Sorties が Transfert を使うには許可が必要です。予定を開いてファイル欄で許可してから、もう一度送ってください。",

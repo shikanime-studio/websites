@@ -13,7 +13,10 @@ import { conventionCopy, getConvention } from "../../rpc/client";
 
 export const Route = createFileRoute("/events/$slug")({
   validateSearch: Schema.toStandardSchemaV1(
-    Schema.Struct({ open: Address.orNothing(Address.text) }),
+    Schema.Struct({
+      open: Address.orNothing(Address.text),
+      modal: Address.orNothing(Schema.Literal("plan")),
+    }),
   ),
   loader: async ({ params }) => {
     const slug = readSlug(params.slug);

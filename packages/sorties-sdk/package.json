@@ -9,6 +9,7 @@
     "./files": "./src/files.ts",
     "./invitation": "./src/invitation.ts",
     "./live": "./src/live.ts",
+    "./plans": "./src/plans.ts",
     "./start-text": "./src/start-text.ts"
   },
   "scripts": {

@@ -25,7 +25,7 @@ test("what is done with a link is still open after a refresh, and going back clo
 
   for (const [button, title, param] of [
     [`Change ${name}`, "Change link", "change"],
-    [`Email the link to ${name}`, "Email link", "email"],
+    [`Send the link to ${name}`, "Send link", "email"],
   ] as const) {
     await page.getByRole("button", { name: button }).click();
     const dialog = page.getByRole("dialog", { name: title });

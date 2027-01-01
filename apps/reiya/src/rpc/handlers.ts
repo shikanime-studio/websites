@@ -2,7 +2,7 @@ import type {
   CardData,
   ConventionType,
 } from "@shikanime-studio/reiya-sdk/contract";
-import { ReiyaRpcs } from "@shikanime-studio/reiya-sdk/contract";
+import { NotConnected, ReiyaRpcs } from "@shikanime-studio/reiya-sdk/contract";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { Effect } from "effect";
 import {
@@ -239,6 +239,12 @@ export const handlersLayer = ReiyaRpcs.toLayer({
   getArtists: () => Effect.promise(getArtistCards),
   getEvents: () => Effect.promise(getEventCards),
   getConvention: ({ slug }) => Effect.promise(() => getConvention(slug)),
+  maySeeSorties: () =>
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      const permission = yield* Effect.promise(() => sortiesPermission(id));
+      if (permission === null) return yield* new NotConnected();
+    }),
   getMySorties: ({ slug }) =>
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
