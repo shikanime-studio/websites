@@ -50,6 +50,7 @@ flowchart LR
 | `packages/preview`       | shows files of any kind                                                                      | Fade, Transfert                                                   |
 | `packages/platform` | what an app needs of where it runs: a database, whoever has it | every app with a database |
 | `packages/plugins`       | starts and stops the parts of an app while it runs                                           | Fade, soon                                                        |
+| `packages/modules` | runs modules that people write, sealed off, and asks before they get at something | Fade |
 | `packages/flags`         | turns a feature on or off without a new deployment, and says what the plan of someone allows | every app with an API                                             |
 | `packages/email`         | writes an email and sends it once                                                            | Accounts, Transfert                                               |
 | `packages/telemetry`     | logs, failures and traces of a Worker, without private data                                  | Accounts, Boites, Fade, Links, Reiya, Sorties, Transfert |

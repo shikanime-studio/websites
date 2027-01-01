@@ -4,6 +4,7 @@ import type { Module, ModuleWords } from "../../lib/plugins/modules";
 import { useAtomValue } from "@effect/atom-react";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
+import { Blocks } from "lucide-react";
 import { isMessageKey, useWords } from "../../i18n/messages";
 import { useModuleWords } from "../../i18n/module-words";
 import { effectsInDriveAtom } from "../../lib/drive/drive-effects-atoms";
@@ -35,6 +36,7 @@ export interface ShownModule extends ModuleWords {
 }
 
 const PresetIcon = toolIcon("presets");
+const LiveIcon = Blocks;
 const ActionIcon = toolIcon("actions");
 
 /** What a module is called. */
@@ -55,6 +57,8 @@ function useNameOf() {
         return effectName(module.effect);
       case "action":
         return module.listed?.name ?? module.action.declaration.label;
+      case "live":
+        return module.live.declaration.label;
       case "new":
         return module.listed.name;
     }
@@ -74,6 +78,8 @@ function useAboutOf(nameOf: (module: Module) => string) {
       }
       case "part":
         return t(module.about, { name: nameOf(module) });
+      case "live":
+        return module.live.declaration.hint;
       default:
         return module.listed && aboutIn(module.listed, language);
     }
@@ -96,6 +102,7 @@ function useFromOf() {
     if (module._tag === "effect" && !module.effect.origin) {
       return madeFrom(module.effect.source) ?? t("plugins.yours");
     }
+    if (module._tag === "live") return undefined;
     if (!module.listed) {
       return module.tags.includes("added") ? t("market.fromOthers") : undefined;
     }
@@ -139,6 +146,7 @@ function useHasUpdate() {
 function iconOf(module: Module): LucideIcon {
   if (module._tag === "part") return module.icon;
   const kind = module._tag === "new" ? module.listed._tag : module._tag;
+  if (kind === "live") return LiveIcon;
   if (kind === "action") return ActionIcon;
   return kind === "preset" ? PresetIcon : toolIcon(module.id);
 }

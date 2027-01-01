@@ -7,7 +7,9 @@ import { ownEffectsAtom } from "../effects/own-effect-atoms";
 import { withFreeId } from "../effects/own-effects";
 import { readSource, tryDrawing } from "../effects/try-effect";
 import { idsIn } from "../effects/write-effects";
-import { changeTool } from "../making/change-tool";
+import { idOf, liveModulesAtom } from "../live/live-modules";
+import { tryModule } from "../live/live-trial";
+import { changeTool, withoutFence } from "../making/change-tool";
 import { shownWith } from "../making/drafts";
 import { engineRuntime } from "../photos/photo-engine";
 import { offer, Offered } from "./offers";
@@ -106,5 +108,52 @@ const skillTool = (registry: AtomRegistry): Tool.Tool => ({
   }),
 });
 
+const Coded = Schema.Struct({ code: Schema.String, said: Schema.String });
+
+/** The code under an id of its own, or of the one of the assistant it changes. */
+const freeIn = (registry: AtomRegistry, code: string): string => {
+  const others = registry
+    .get(liveModulesAtom)
+    .filter(({ madeBy }) => madeBy !== "assistant")
+    .map(idOf);
+  return withFreeId(code, (id) => others.includes(id));
+};
+
+const moduleTool = (registry: AtomRegistry): Tool.Tool => ({
+  name: "make_module",
+  description:
+    "Makes a panel with buttons and sliders beside the photo, for something that the person wants to do again and again. It takes the whole code, starts it once, and offers it to the person. Read the skill make-a-module before.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      code: text("All of the code"),
+      said: text("What it is for, in a short sentence for the person"),
+    },
+    required: ["code", "said"],
+    additionalProperties: false,
+  },
+  run: Effect.fnUntraced(function* (input) {
+    const { code, said } = yield* Schema.decodeUnknownEffect(Coded)(input).pipe(
+      Effect.mapError(refusedFor),
+    );
+    const live = yield* tryModule(freeIn(registry, withoutFence(code))).pipe(
+      Effect.mapError(refusedFor),
+    );
+    // It never gets at more than the assistant does.
+    if (live.declaration.needs.some(({ _tag }) => _tag === "network")) {
+      return yield* refusedFor({ message: "It can't use the internet." });
+    }
+    offer(registry, {
+      said,
+      offered: Offered.Module({ live: { ...live, madeBy: "assistant" } }),
+    });
+    return OnOffer;
+  }),
+});
+
 export const makeTools = (registry: AtomRegistry) =>
-  Effect.map(effectTool(registry), (effect) => [effect, skillTool(registry)]);
+  Effect.map(effectTool(registry), (effect) => [
+    effect,
+    skillTool(registry),
+    moduleTool(registry),
+  ]);

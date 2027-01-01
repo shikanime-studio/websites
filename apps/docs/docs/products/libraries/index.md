@@ -30,6 +30,7 @@ published: an app in it lists one as `workspace:*`.
 | [icons](../../../../../packages/icons/README.md)                 | draw its icons from its mark                                              |
 | [platform](../../../../../packages/platform/README.md) | keep its rows, on Cloudflare or in a test |
 | [plugins](../../../../../packages/plugins/README.md)             | make it of parts that start and stop while it runs                        |
+| [modules](../../../../../packages/modules/README.md) | let people add modules in JavaScript, and ask before one gets at something |
 | [std](../../../../../packages/std/README.md)                     | write a file's size, sort names, take a digest                            |
 | [devtools](../../../../../packages/devtools/README.md)           | look inside it while you develop                                          |
 | [guide](../../../../../packages/guide/README.md)                 | give it a guide that opens without a connection                           |

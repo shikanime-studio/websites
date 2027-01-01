@@ -65,6 +65,30 @@ If something is wrong with one that somebody shared, sign in and press **Report*
 on its page. When the studio stops a module, it's switched off on every device,
 and its page says why.
 
+## Add a panel of your own
+
+A module can also be a panel beside your photo, with buttons and sliders for
+something that you do often. There are two ways to get one:
+
+- Ask the [assistant](./ask.md#have-it-make-what-is-missing) for it.
+- Press **Open a module** in **Modules**, and choose the file of one. Fade adds
+  it if it starts.
+
+On a phone, its panel is a tab under the photo.
+
+![A panel that wants to change a photo, and the question above it](./images/module-question.webp)
+
+Such a module runs sealed off. When it needs something of yours for the first
+time, Fade shows you what, and waits for you:
+
+- **Always**: it may from now on.
+- **Only this time**: until it stops, such as when you close Fade.
+- **No**: what needs it turns grey.
+
+The page of the module has all of this under **What it may do**, with a switch
+for each. Turn one off to take it back at once. A module with other code under
+the same name has to be allowed again.
+
 ## Update or remove what you added
 
 A module with the tag **Update** has another version. Open its page.

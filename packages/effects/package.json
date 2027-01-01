@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./limits": "./src/limits.ts",
     "./listed": "./src/listed.ts",
+    "./seal": "./src/seal.ts",
     "./tags": "./src/tags.ts",
     "./vite": "./src/vite.ts"
   },

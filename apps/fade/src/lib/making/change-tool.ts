@@ -36,7 +36,8 @@ const inputSchema = {
 
 /** Some models put code in a fence, also where only code belongs. */
 const Fence = /^\s*```\w*\n([\s\S]*?)\n?```\s*$/;
-const withoutFence = (code: string): string => Fence.exec(code)?.[1] ?? code;
+export const withoutFence = (code: string): string =>
+  Fence.exec(code)?.[1] ?? code;
 
 export interface Made {
   readonly source: string;

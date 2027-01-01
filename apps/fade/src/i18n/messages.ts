@@ -5,6 +5,7 @@ import { planningWords } from "@shikanime-studio/foundation/planning/words";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { askSettingsMessages } from "./ask-settings-messages";
 import { explainMessages } from "./explain-messages";
+import { liveMessages } from "./live-messages";
 import { makingMessages } from "./making-messages";
 import { marketMessages } from "./market-messages";
 import { moduleMessages } from "./module-messages";
@@ -20,6 +21,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...watermarkMessages.en,
     ...marketMessages.en,
     ...askSettingsMessages.en,
+    ...liveMessages.en,
     ...makingMessages.en,
     ...pictureEffectMessages.en,
     ...explainMessages.en,
@@ -1502,6 +1504,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...watermarkMessages.fr,
     ...marketMessages.fr,
     ...askSettingsMessages.fr,
+    ...liveMessages.fr,
     ...makingMessages.fr,
     ...pictureEffectMessages.fr,
     ...explainMessages.fr,
@@ -3031,6 +3034,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     ...watermarkMessages.ja,
     ...marketMessages.ja,
     ...askSettingsMessages.ja,
+    ...liveMessages.ja,
     ...makingMessages.ja,
     ...pictureEffectMessages.ja,
     ...explainMessages.ja,

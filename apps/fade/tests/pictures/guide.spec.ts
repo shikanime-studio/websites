@@ -4,6 +4,7 @@ import type { FolderFile } from "../testings/folder";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { number, save, shoot } from "@shikanime-studio/config/pictures";
+import { Example } from "@shikanime-studio/modules/writing";
 import sharp from "sharp";
 import { takeModel } from "../testings/browser-model";
 import { drawnBodies } from "../testings/drawn-body";
@@ -27,6 +28,7 @@ import {
   unopened,
 } from "../testings/folder";
 import { leaning } from "../testings/leaning";
+import { openModule } from "../testings/live";
 import { playSignIn } from "../testings/provider";
 import { FakeStudio } from "../testings/studio";
 import { takenAt } from "../testings/taken-at";
@@ -578,6 +580,18 @@ test("the modules for cosplay", async ({ page }) => {
   await rest(page);
   await page.waitForTimeout(6000);
   await shoot(Guide, page, "cosplay");
+});
+
+test("a panel that wants to change a photo", async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 600 });
+  await openModule(page, Example);
+  const name = "Warm and cool";
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await openFolder(page, [dancer]);
+  await page.getByRole("button", { name: "Warmer" }).click();
+  await expect(page.getByRole("button", { name: "Always" })).toBeEnabled();
+  await page.mouse.move(0, 0);
+  await shoot(Guide, page, "module-question");
 });
 
 test("the modules", async ({ page }) => {

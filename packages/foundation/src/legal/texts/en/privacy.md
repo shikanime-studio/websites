@@ -147,6 +147,11 @@ send it to OpenAI or Anthropic, on your own account and under their terms, and
 never to us. The sign-in to them stays with their program on your computer. Fade
 doesn't see it.
 
+A module with a panel that you add to Fade is kept in your browser, with what it
+remembers and what you allowed it. It sees or changes your photos, and sends
+something to an address, only once you allow that, and you can take it back on
+its page.
+
 For photos in a folder on your computer, Fade also saves the finished photo and
 your edits in a file beside each photo, if you let it change the folder. Whoever
 you give that file to can read them, with your notes on versions.

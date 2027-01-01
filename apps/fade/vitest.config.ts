@@ -1,10 +1,11 @@
 import { componentTests } from "@shikanime-studio/config/vitest";
 import { sealedEffects } from "@shikanime-studio/effects/vite";
+import { sealedModules } from "@shikanime-studio/modules/vite";
 import typegpu from "unplugin-typegpu/vite";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  plugins: [sealedEffects(), typegpu()],
+  plugins: [sealedEffects(), sealedModules(), typegpu()],
   test: componentTests({
     pages: [
       "src/lib/actions/own-actions.spec.ts",
