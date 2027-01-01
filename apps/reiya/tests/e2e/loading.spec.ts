@@ -34,7 +34,7 @@ test("a slow page shows its outline, under the same header", async ({
   await expect(page.getByText("Browse by category")).toBeHidden();
 
   letGo();
-  await expect(page.getByRole("heading", { name: "Artists" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Merch" })).toBeVisible();
   await expect(loading(page)).toHaveCount(0);
 });
 

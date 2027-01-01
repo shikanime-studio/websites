@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "declaration": {
+    "id": "whiten",
+    "label": "Whiten",
+    "icon": "sparkle",
+    "hint": "Meant for a mask of people, with eyes or teeth.",
+    "workspace": "effects",
+    "sliders": {
+      "whiten": {
+        "label": "Whiten",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      "brighten": {
+        "label": "Brighten",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      }
+    },
+    "apart": true
+  },
+  "code": "@group(0) @binding(3) var target_1: texture_storage_2d<rgba16float, write>;\n\n@group(0) @binding(2) var source: texture_2d<f32>;\n\nvar<private> last: vec2i;\n\nfn begin() {\n  last = (vec2i(textureDimensions(source)) - 1i);\n}\n\nstruct DrawingSchema {\n  size: vec2f,\n  origin: vec2f,\n  unit: f32,\n  round: f32,\n  scale: f32,\n}\n\n@group(0) @binding(0) var<uniform> drawing: DrawingSchema;\n\nfn placeOf(at: vec2f) -> vec2i {\n  let place = vec2i((at - drawing.origin));\n  return clamp(place, vec2i(), last);\n}\n\nfn read_1(at: vec2f) -> vec3f {\n  return textureLoad(source, placeOf(at), 0).xyz;\n}\n\nfn whiteness(color: vec3f) -> f32 {\n  let top = max(max(color.x, color.y), color.z);\n  let bottom = min(min(color.x, color.y), color.z);\n  let red = (2f * (color.x - color.y));\n  let strength = (max((top - bottom), red) / max(top, 1e-3f));\n  let pale = (1f - smoothstep(0.3f, 0.6f, strength));\n  return (pale * smoothstep(0.12f, 0.4f, top));\n}\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nstruct item_3 {\n  slider_whiten: f32,\n  slider_brighten: f32,\n}\n\n@group(0) @binding(1) var<uniform> params: item_3;\n\nfn item_2(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let white = whiteness(color);\n  let plain = mix(color, vec3f(luma(color)), ((white * params.slider_whiten) * 0.85f));\n  let room = saturate((1f - luma(plain)));\n  return (plain * (1f + (((white * params.slider_brighten) * room) * 0.9f)));\n}\n\nfn item_1(at: vec2f) -> vec3f {\n  return item_2(read_1(at), (at / drawing.size));\n}\n\n@compute @workgroup_size(8, 8) fn item(@builtin(global_invocation_id) id: vec3u) {\n  let size = textureDimensions(target_1);\n  if (((id.x >= size.x) || (id.y >= size.y))) {\n    return;\n  }\n  begin();\n  let at = ((vec2f(id.xy) + 0.5f) + drawing.origin);\n  let before = textureLoad(source, id.xy, 0);\n  let darkest = min(before.xyz, vec3f());\n  let color = max(item_1(at), darkest);\n  textureStore(target_1, id.xy, vec4f(color, before.w));\n}",
+  "colors": "struct item {\n  slider_whiten: f32,\n  slider_brighten: f32,\n}\n\nvar<private> now: item;\n\nfn whiteness(color: vec3f) -> f32 {\n  let top = max(max(color.x, color.y), color.z);\n  let bottom = min(min(color.x, color.y), color.z);\n  let red = (2f * (color.x - color.y));\n  let strength = (max((top - bottom), red) / max(top, 1e-3f));\n  let pale = (1f - smoothstep(0.3f, 0.6f, strength));\n  return (pale * smoothstep(0.12f, 0.4f, top));\n}\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nfn item_1(color: vec3f, _arg_1: vec2f) -> vec3f {\n  let white = whiteness(color);\n  let plain = mix(color, vec3f(luma(color)), ((white * now.slider_whiten) * 0.85f));\n  let room = saturate((1f - luma(plain)));\n  return (plain * (1f + (((white * now.slider_brighten) * room) * 0.9f)));\n}\n\nfn inner(before: vec3f, place: vec2f) -> vec3f {\n  return item_1(before, place);\n}\nfn colors_main(color: vec3f, place: vec2f, slider0: f32, slider1: f32) -> vec3f {\n  now = item(slider0, slider1);\n  return inner(color, place);\n}"
+}

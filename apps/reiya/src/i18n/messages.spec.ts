@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { catalogs } from "./messages";
 
 it("says the same in every language", () => {
-  expect(catalogFaults(catalogs, { ofAi: ["filter.ai"] })).toEqual([]);
+  expect(catalogFaults(catalogs)).toEqual([]);
 });
 
 it("has a name for each tool of an assistant", () => {

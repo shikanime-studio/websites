@@ -39,7 +39,11 @@ for each thing, with a `make`. There are whole effects in
 - At the defaults of its sliders, an effect leaves the photo as it is.
 - `reach` says how far from its own place a pixel reads, as a number or as the
   name of a slider. Distances are in `drawing.unit`, a thousandth of the longest
-  side of the photo, so that a screen and an export look alike.
+  side of the photo, so that a screen and an export look alike. An effect that
+  looks at the same few pixels at any size says `reach: { pixels: 5 }`.
+- `drawing.scale` is how many pixels of the drawing one of the photo takes: less
+  than 1 on a screen. It is for what belongs to the pixels of the photo, like
+  sharpening.
 - `read` gives the color at a place. An effect sees the photo as it is after
   the steps before it, and gives one color for each pixel.
 
@@ -84,6 +88,34 @@ export default PhotoEffect.make({
 - There can be 8 passes. An effect draws 64 times at most, with all rounds, and
   needs 3 drawings at once at most, as each is as large as the photo.
   Fade says which of these is broken.
+
+## Only colors
+
+An effect that makes each color from that color alone says so with `makeColor`:
+
+```ts
+import { PhotoEffect, Slider, std } from "fade";
+
+export default PhotoEffect.makeColor({
+  // …
+  color:
+    ({ sliders, brightness }) =>
+    (color, place) => {
+      "use gpu";
+      return std.mix(color, std.saturate(color), sliders.amount);
+    },
+});
+```
+
+- `place` is where the color is in the crop, from 0 to 1 on both sides.
+- It has no `reach`, no passes and no pictures.
+- Those that come with Fade are drawn together with all others like them, in one
+  go. One that someone added is drawn by itself for now.
+- `Color` has what is often done with one: its hue turned, or a tint.
+
+A slider can have a `track`, which is the colors that it leads to. `controls`
+can name a wheel that sets a hue and its strength at once, and with `apart` each
+slider can be an edit of its own.
 
 ## Pictures
 
@@ -165,6 +197,18 @@ sliders and its shader, as data. For an action there are
 wrong is data too (`EffectProblem`): a `kind`, a message, and the line where it
 is known. So a person can read it, and so can a program that writes plugins. For
 a model that writes effects, `EffectWriting` says in few words how.
+
+## The effects that Fade comes with
+
+Some effects of Fade itself are written like this too: those in [`own`](own).
+Nothing about them is special. What came of each is kept as data in
+`packages/images/src/engine/made`, so nobody waits for it, and Fade draws them as
+it does any other. After a change, write it again with the tests, which
+otherwise fail:
+
+```bash
+pnpm -C packages/effects test -u
+```
 
 ## The marketplace
 

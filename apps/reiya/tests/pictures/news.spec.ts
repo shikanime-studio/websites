@@ -8,8 +8,8 @@ import { signInWithSorties } from "../testings/signed-in";
 const News = new URL("../../whats-new/", import.meta.url);
 
 test("a convention", async ({ page }) => {
-  await page.goto("/explore");
-  await page.locator('main a[href^="/events/"]').first().click();
+  await page.goto("/explore?type=events");
+  await page.locator('main h3 a[href^="/events/"]').first().click();
   await expect(page.locator("dl").first().getByText("Where")).toBeVisible();
   await page.waitForLoadState("networkidle");
   await shoot(News, page, "convention");
@@ -33,8 +33,8 @@ test("your sorties to a convention", async ({ page }) => {
       peopleCount: 2,
     },
   ]);
-  await page.goto("/explore");
-  await page.locator('main a[href^="/events/"]').first().click();
+  await page.goto("/explore?type=events");
+  await page.locator('main h3 a[href^="/events/"]').first().click();
   const yours = page.getByRole("region", { name: "Your sorties there" });
   await expect(yours.getByRole("listitem")).toHaveCount(2);
   await yours.evaluate((part) => part.scrollIntoView({ block: "end" }));
@@ -45,8 +45,8 @@ test("your sorties to a convention", async ({ page }) => {
 test("planning a sortie to a convention", async ({ page, context }) => {
   await signInWithSorties(page, []);
   await new FakePlanning().serve(context);
-  await page.goto("/explore");
-  const events = page.locator('main a[href^="/events/"]');
+  await page.goto("/explore?type=events");
+  const events = page.locator('main h3 a[href^="/events/"]');
   await events.first().waitFor();
   const plan = page.getByRole("main").getByRole("button", {
     name: "Plan a sortie",
@@ -62,4 +62,29 @@ test("planning a sortie to a convention", async ({ page, context }) => {
   await plan.click();
   await expect(page.getByLabel("Title")).toBeVisible();
   await shoot(News, page, "plan-sortie");
+});
+
+const Colors = ["#ff4d00", "#1a1a1a", "#d9b44a", "#3e6b64", "#8a3b2a"] as const;
+
+/** A drawing in place of the pictures of the seed, which are of anything. */
+const drawing = (index: number) => {
+  const at = (step: number) => Colors[(index + step) % Colors.length];
+  // Without a size of its own, it fills the place of the picture.
+  return `<svg xmlns="http://www.w3.org/2000/svg">
+    <rect width="100%" height="100%" fill="${at(0)}"/>
+    <circle cx="50%" cy="50%" r="28%" fill="${at(2)}"/></svg>`;
+};
+
+test("finding merch", async ({ page }) => {
+  let drawn = 0;
+  await page.route(/picsum\.photos|placehold\.co/, (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: drawing((drawn += 1)),
+    }),
+  );
+  await page.goto("/explore");
+  await expect(page.getByRole("group", { name: "Category" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await shoot(News, page, "merch");
 });

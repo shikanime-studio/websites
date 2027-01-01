@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "declaration": {
+    "id": "noise",
+    "label": "Noise reduction",
+    "icon": "waves",
+    "hint": "Judge this at 100%. A photo that is scaled down hides fine detail.",
+    "stage": "detail",
+    "sliders": {
+      "brightness": {
+        "label": "Brightness noise",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      "color": {
+        "label": "Color noise",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      }
+    },
+    "reach": {
+      "pixels": 4
+    }
+  },
+  "code": "@group(0) @binding(3) var target_1: texture_storage_2d<rgba16float, write>;\n\n@group(0) @binding(2) var source: texture_2d<f32>;\n\nvar<private> last: vec2i;\n\nfn begin() {\n  last = (vec2i(textureDimensions(source)) - 1i);\n}\n\nstruct DrawingSchema {\n  size: vec2f,\n  origin: vec2f,\n  unit: f32,\n  round: f32,\n  scale: f32,\n}\n\n@group(0) @binding(0) var<uniform> drawing: DrawingSchema;\n\nfn placeOf(at: vec2f) -> vec2i {\n  let place = vec2i((at - drawing.origin));\n  return clamp(place, vec2i(), last);\n}\n\nfn read_1(at: vec2f) -> vec3f {\n  return textureLoad(source, placeOf(at), 0).xyz;\n}\n\nfn luma(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nstruct item_2 {\n  slider_brightness: f32,\n  slider_color: f32,\n}\n\n@group(0) @binding(1) var<uniform> params: item_2;\n\nfn widthOf(strength: f32) -> f32 {\n  return (((2f * strength) * strength) + 1e-7f);\n}\n\nfn item_1(at: vec2f) -> vec3f {\n  let color = read_1(at);\n  let bright = luma(color);\n  let tint = (color - bright);\n  let byBright = widthOf((params.slider_brightness * 0.15f));\n  let byTint = widthOf((params.slider_color * 0.3f));\n  let spread = max(0.1f, (2f * drawing.scale));\n  let byPlace = ((2f * spread) * spread);\n  let far = i32(min(4f, ceil((3f * spread))));\n  var brightSum = vec2f();\n  var tintSum = vec4f();\n  for (var down = -(far); (down <= far); down++) {\n    for (var across = -(far); (across <= far); across++) {\n      let away = vec2f(f32(across), f32(down));\n      let near = exp((-(dot(away, away)) / byPlace));\n      let other = read_1((at + away));\n      let otherBright = luma(other);\n      let otherTint = (other - otherBright);\n      let apart = (otherBright - bright);\n      let weight = (near * exp(((-(apart) * apart) / byBright)));\n      brightSum = (brightSum + vec2f((otherBright * weight), weight));\n      let change = (otherTint - tint);\n      let alike = (exp((-(dot(change, change)) / byTint)) * exp(((-(apart) * apart) / 0.02f)));\n      let tintWeight = (near * alike);\n      tintSum = (tintSum + vec4f((otherTint * tintWeight), tintWeight));\n    }\n  }\n  return ((tintSum.xyz / tintSum.w) + (brightSum.x / brightSum.y));\n}\n\n@compute @workgroup_size(8, 8) fn item(@builtin(global_invocation_id) id: vec3u) {\n  let size = textureDimensions(target_1);\n  if (((id.x >= size.x) || (id.y >= size.y))) {\n    return;\n  }\n  begin();\n  let at = ((vec2f(id.xy) + 0.5f) + drawing.origin);\n  let before = textureLoad(source, id.xy, 0);\n  let darkest = min(before.xyz, vec3f());\n  let color = max(item_1(at), darkest);\n  textureStore(target_1, id.xy, vec4f(color, before.w));\n}"
+}

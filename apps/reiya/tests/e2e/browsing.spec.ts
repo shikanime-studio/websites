@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
@@ -9,11 +10,8 @@ import * as fc from "fast-check";
 import { KINDS } from "../../src/lib/kinds";
 import { shownCards } from "../testings/cards";
 
-/** A convention has a page of its own: conventions.spec.ts looks at those. */
-const IN_A_WINDOW = KINDS.filter((tab) => tab !== "events");
-
 const NAMES = {
-  merchs: "Merchs",
+  merchs: "Merch",
   events: "Events",
   artists: "Artists",
   characters: "Characters",
@@ -46,28 +44,24 @@ test("each kind of thing has its own tab, which can be sent to someone", async (
   }
 });
 
-test("every kind on Explore leads to all of it, which can be sent to someone", async ({
+test("each kind on Explore has all of it, and can be sent to someone", async ({
   page,
 }) => {
   test.slow();
-  const main = page.getByRole("main");
   for (const kind of KINDS) {
     await page.goto(`/following?tab=${kind}`);
     const all = await shownCards(page.getByRole("tabpanel"));
-    await page.goto("/explore");
+    await page.goto("/explore?type=events");
     await page.waitForLoadState("networkidle");
-    await main.locator(`a[href="/explore?type=${kind}"]`).click();
-    await expect(page).toHaveURL(`/explore?type=${kind}`);
-    const title = page.getByRole("heading", { level: 1, name: NAMES[kind] });
-    await expect(title).toBeVisible();
-    expect(await shownCards(main)).toEqual(all);
-
+    const tab = page.getByRole("tab", { name: NAMES[kind], exact: true });
+    await tab.click();
+    // The usual one is not written.
+    const address = kind === "merchs" ? "/explore" : `/explore?type=${kind}`;
+    await expect(page).toHaveURL(address);
+    expect(await shownCards(page.getByRole("tabpanel"))).toEqual(all);
     await page.reload();
-    await expect(title).toBeVisible();
-    expect(await shownCards(main)).toEqual(all);
-    await page.goBack();
-    await expect(page).toHaveURL("/explore");
-    await expect(title).toHaveCount(0);
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    expect(await shownCards(page.getByRole("tabpanel"))).toEqual(all);
   }
 });
 
@@ -84,32 +78,131 @@ test("a tab that does not exist opens the first one", async ({ page }) => {
   await shownCards(page.getByRole("tabpanel"));
 });
 
-test("an item says what it is, who makes it and shows its pictures", async ({
+test("a character says what it is from, and shows its picture", async ({
   page,
 }) => {
-  const tab = await generated("The tab", fc.constantFrom(...IN_A_WINDOW));
-  await page.goto(`/following?tab=${tab}`);
+  await page.goto("/following?tab=characters");
   const panel = page.getByRole("tabpanel");
   const cards = await shownCards(panel);
+  const { title, maker, href } = await generated(
+    "The character",
+    fc.constantFrom(...cards),
+  );
+  await page.waitForLoadState("networkidle");
+  await panel.locator(`h3 a[href="${href}"]`).click();
+  const window = page.getByRole("dialog", { name: title });
+  await expect(window.getByRole("heading", { name: title })).toBeVisible();
+  await expect(window.getByText(maker, { exact: true }).last()).toBeVisible();
+  // The name stands in where there is none.
+  await expect(window.getByRole("img", { name: title })).toHaveCount(1);
+});
+
+test("an item leads to its artist, and the artist back to it", async ({
+  page,
+}) => {
+  await page.goto("/explore");
+  const cards = await shownCards(page.getByRole("tabpanel"));
   const { title, maker, href } = await generated(
     "The item",
     fc.constantFrom(...cards),
   );
   await page.waitForLoadState("networkidle");
-  // The name stands in where there is none.
-  const pictures = await panel
-    .locator(`a[href="${href}"]`)
-    .getByRole("img")
-    .count();
-  await panel.locator(`h3 a[href="${href}"]`).click();
+  await page.locator(`h3 a[href="${href}"]`).click();
+  await expect(page).toHaveURL(href);
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText(title);
+  await page.getByRole("main").getByRole("link", { name: maker }).click();
+  await expect(page).toHaveURL(/\/artists\//);
+  await expect(heading).toHaveText(maker);
+  await page
+    .getByRole("region", { name: "Merch" })
+    .locator(`h3 a[href="${href}"]`)
+    .click();
+  await expect(heading).toHaveText(title);
+});
 
-  const window = page.getByRole("dialog", { name: title });
-  await expect(window.getByRole("heading", { name: title })).toBeVisible();
-  await expect(window.getByText(maker, { exact: true }).last()).toBeVisible();
-  // An artist's own portrait has their name too.
-  await expect(window.getByRole("img", { name: title })).toHaveCount(
-    title === maker ? pictures + 1 : pictures,
+test("an item or an artist that is not there is not found", async ({
+  page,
+}) => {
+  const id = await generated("The id", fc.uuid());
+  for (const kind of ["items", "artists"]) {
+    const response = await page.goto(`/${kind}/${id}`);
+    expect(response?.status()).toBe(404);
+  }
+});
+
+/** What is pressed or chosen on the shelf, and what it finds. */
+const shelf = (page: Page) => page.getByRole("tabpanel");
+
+test("the kinds of merch share all of it between them", async ({ page }) => {
+  await page.goto("/explore");
+  const all = await shownCards(shelf(page));
+  await page.waitForLoadState("networkidle");
+  const kinds = page
+    .getByRole("group", { name: "Category" })
+    .getByRole("button");
+  const found: string[] = [];
+  for (let index = 1; index < (await kinds.count()); index += 1) {
+    await kinds.nth(index).click();
+    await expect(page).toHaveURL(/category=/);
+    const cards = shelf(page).locator("h3 a");
+    const shown = await cards.evaluateAll((links) =>
+      links.map((link) => link.getAttribute("href") ?? ""),
+    );
+    found.push(...shown);
+    // Only what was looked for is there after a refresh.
+    if (index === 1) {
+      await page.reload();
+      await expect(cards).toHaveCount(shown.length);
+    }
+  }
+  expect(found.sort()).toEqual(all.map(({ href }) => href).sort());
+  await kinds.first().click();
+  await expect(page).toHaveURL("/explore");
+});
+
+test("merch of a convention is what its page has too", async ({ page }) => {
+  await page.goto("/explore");
+  await shownCards(shelf(page));
+  await page.waitForLoadState("networkidle");
+  const choice = page.getByRole("combobox", { name: "Convention" });
+  await choice.click();
+  const options = page.getByRole("option");
+  const index = await generated(
+    "The convention",
+    fc.integer({ min: 1, max: (await options.count()) - 1 }),
   );
+  const name = (await options.nth(index).textContent()) ?? "";
+  await options.nth(index).click();
+  await expect(page).toHaveURL(/convention=/);
+  const found = await shownCards(shelf(page));
+  const slug = new URL(page.url()).searchParams.get("convention") ?? "";
+  await page.goto(`/events/${slug}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  expect(
+    await shownCards(page.getByRole("region", { name: "Merch there" })),
+  ).toEqual(found);
+});
+
+test("only what is available stays when that is looked for", async ({
+  page,
+}) => {
+  await page.goto("/explore");
+  const all = await shownCards(shelf(page));
+  await page.waitForLoadState("networkidle");
+  const gone = await shelf(page).getByText("Sold out").count();
+  expect(gone).toBeGreaterThan(0);
+  await shelf(page).getByRole("button", { name: "Available" }).click();
+  await expect(shelf(page).getByText("Sold out")).toHaveCount(0);
+  expect(await shownCards(shelf(page))).toHaveLength(all.length - gone);
+});
+
+test("a filter for what is gone is not looked at", async ({ page }) => {
+  await page.goto("/explore");
+  const all = await shownCards(shelf(page));
+  const id = await generated("The id", fc.uuid());
+  await page.goto(`/explore?category=${id}&convention=${id}&series=${id}`);
+  expect(await shownCards(shelf(page))).toEqual(all);
 });
 
 test("a piece shows its price in its own currency, as each language writes it", async ({
@@ -151,7 +244,9 @@ test("a piece shows its price in its own currency, as each language writes it", 
     await page.goto("/following");
     const cards = await shownCards(page.getByRole("tabpanel"));
     const { href } = await generated("The item", fc.constantFrom(...cards));
-    await page.goto(`/following?open=${encodeURIComponent(href)}`);
+    const piece = page.locator("div", {
+      has: page.locator(`h3 a[href="${href}"]`),
+    });
     // Asked of the browser, which may write one otherwise than Node does.
     const written = await page.evaluate(
       ({ currency, from, to, tag }) => {
@@ -164,7 +259,7 @@ test("a piece shows its price in its own currency, as each language writes it", 
       { ...price, tag: formattingTag[code] },
     );
     await expect(
-      page.getByRole("dialog").getByText(written, { exact: true }),
+      piece.last().getByText(written, { exact: true }),
     ).toBeVisible();
   }
   // Cards are read again behind the page, also as the test ends.
@@ -177,45 +272,30 @@ test("what has no known price shows none", async ({ page }) => {
     fc.constantFrom("artists", "characters"),
   );
   await page.goto(`/following?tab=${tab}`);
-  const cards = await shownCards(page.getByRole("tabpanel"));
-  const { title, href } = await generated(
-    "The card",
-    fc.constantFrom(...cards),
-  );
-  await page.goto(`/following?tab=${tab}&open=${encodeURIComponent(href)}`);
-  const window = page.getByRole("dialog", { name: title });
-  await expect(window.getByRole("heading", { name: title })).toBeVisible();
-  await expect(window.getByText(/\p{Sc}\s?\d|\d\s?\p{Sc}/u)).toHaveCount(0);
+  const panel = page.getByRole("tabpanel");
+  await shownCards(panel);
+  await expect(panel.getByText(/\p{Sc}\s?\d|\d\s?\p{Sc}/u)).toHaveCount(0);
 });
 
-test("the pictures of an item turn both ways, round and round", async ({
+test("each picture of an item is shown large when it is chosen", async ({
   page,
 }) => {
-  await page.goto("/following");
-  await shownCards(page.getByRole("tabpanel"));
+  // The seed gives this one as many as there can be.
+  await page.goto("/items/3");
   await page.waitForLoadState("networkidle");
-  const frames = page
-    .getByRole("tabpanel")
-    .locator(".group")
-    .filter({ has: page.getByRole("button", { name: "Next image" }) });
-  const frame = frames.nth(
-    await generated("The item", fc.nat((await frames.count()) - 1)),
-  );
-  const pictures = frame.getByRole("img");
-  const count = await pictures.count();
+  const small = page.getByRole("button", { name: /^Show image \d+$/ });
+  const count = await small.count();
+  expect(count).toBeGreaterThan(1);
   const turns = await generated(
     "The turns",
-    fc.array(fc.constantFrom("Next image", "Previous image"), {
-      minLength: count,
-      maxLength: 2 * count,
-    }),
+    fc.array(fc.nat(count - 1), { minLength: 1, maxLength: 2 * count }),
   );
-  let shown = 0;
-  await frame.hover();
-  for (const name of turns) {
-    await frame.getByRole("button", { name }).click();
-    shown = (shown + (name === "Next image" ? 1 : count - 1)) % count;
-    await expect(pictures.nth(shown)).toBeInViewport({ ratio: 0.6 });
+  for (const turn of turns) {
+    await small.nth(turn).click();
+    await expect(small.nth(turn)).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByRole("img", { name: `, image ${String(turn + 1)}` }),
+    ).toBeVisible();
   }
 });
 
@@ -230,7 +310,8 @@ test("every category on the first page leads to Explore", async ({ page }) => {
   expect(count).toBeGreaterThan(1);
   for (let index = 0; index < count; index += 1) {
     await categories.nth(index).click();
-    await expect(page).toHaveURL("/explore");
+    // The last link of the row leads to all.
+    await expect(page).toHaveURL(/\/explore(?:\?category=[^&]+)?$/);
     await page.goBack();
   }
 });
@@ -285,6 +366,8 @@ for (const language of ["English", "Français", "日本語"]) {
       "/explore",
       "/explore?q=a",
       "/explore?type=characters",
+      "/items/1",
+      "/artists/1",
       ...KINDS.map((tab) => `/following?tab=${tab}`),
       "/settings",
       "/nothing-here",

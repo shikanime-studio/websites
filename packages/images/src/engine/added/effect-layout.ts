@@ -6,7 +6,10 @@ import tgpu, { d } from "typegpu";
  * into a shader goes by it, and so does what draws with that shader.
  */
 
-/** A change of what is here makes every shader from before it useless. */
+/**
+ * A change of what is here makes every shader from before it useless. Only more
+ * at the end of a struct does not: they don't read it.
+ */
 export const EffectFormat = 1;
 
 /** As every texture that the engine works on. */
@@ -21,10 +24,27 @@ export const DrawingSchema = d.struct({
   unit: d.f32,
   /** How many times the pass was drawn before, for one that is drawn often. */
   round: d.f32,
+  /** How many pixels of the drawing one of the photo takes, along a side. */
+  scale: d.f32,
 });
 
 /** What a shader calls a slider, whose own name may be a word of WGSL. */
 export const paramInShader = (name: string) => `slider_${name}`;
+
+/** The values of the sliders, by what a shader calls them. */
+export const paramsInShader = (
+  names: readonly string[],
+  values: Readonly<Record<string, number>>,
+) =>
+  Object.fromEntries(
+    names.map((name) => [paramInShader(name), values[name] ?? 0]),
+  );
+
+/**
+ * The function of an effect that makes each color from that color alone. It is
+ * given the color, its place from 0 to 1, and one number for each slider.
+ */
+export const ColorsMain = "colors_main";
 
 /** One number for each slider, in their order. */
 export const paramsSchemaOf = (names: readonly string[]) =>

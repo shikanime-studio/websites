@@ -12,15 +12,17 @@ import { signInWithSorties } from "../testings/signed-in";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
+const LIST = "/explore?type=events";
+
 /** Where the list of conventions leads, whatever the seed put in it. */
 async function listed(page: Page) {
-  await page.goto("/explore");
-  const links = page.locator('main a[href^="/events/"]');
+  await page.goto(LIST);
+  const links = page.locator('main h3 a[href^="/events/"]');
   await links.first().waitFor();
   return links.evaluateAll((found) =>
     found.map((link) => ({
       address: link.getAttribute("href") ?? "",
-      name: link.querySelector("h4")?.textContent ?? "",
+      name: link.textContent,
     })),
   );
 }
@@ -51,13 +53,13 @@ test("a convention opens from the list, and the way back leads there", async ({
   const conventions = await listed(page);
   await page.waitForLoadState("networkidle");
   const { address, name } = conventions.at(-1)!;
-  const link = page.locator(`main a[href="${address}"]`);
+  const link = page.locator(`main h3 a[href="${address}"]`);
   await link.scrollIntoViewIfNeeded();
   await link.click();
   await expect(page).toHaveURL(address);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
   await page.goBack();
-  await expect(page).toHaveURL("/explore");
+  await expect(page).toHaveURL(LIST);
 });
 
 test("a convention opens its own page from what one follows and from a search", async ({
@@ -120,7 +122,7 @@ test("the merch of a convention is made by its booths", async ({ page }) => {
   }
 });
 
-test("a piece of merch opens over its convention, and closes back to it", async ({
+test("a piece of merch opens its page, and the way back is its convention", async ({
   page,
 }) => {
   let opened = 0;
@@ -134,10 +136,9 @@ test("a piece of merch opens over its convention, and closes back to it", async 
     if ((await pieces.count()) === 0) continue;
     const title = (await pieces.last().textContent()) ?? "";
     await pieces.last().click();
-    const window = page.getByRole("dialog", { name: title });
-    await expect(window).toBeVisible();
-    await window.getByRole("button", { name: "Close" }).click();
-    await expect(window).toHaveCount(0);
+    await expect(page).toHaveURL(/\/items\//);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await page.goBack();
     await expect(page).toHaveURL(address);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
     opened += 1;
