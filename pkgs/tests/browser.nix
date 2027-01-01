@@ -74,6 +74,9 @@ testers.runNixOSTest (
       # A page without a network card thinks that it is offline. This one leads
       # nowhere. WebKit asks for a way out, and not only for a card.
       networking = {
+        # Two pages that talk without a server between them find each other by
+        # multicast DNS, as Chromium does not tell a page its address.
+        firewall.allowedUDPPorts = [ 5353 ];
         localCommands = ''
           ip link add name nowhere type veth peer name other
           ip address add 192.0.2.1/24 dev nowhere
