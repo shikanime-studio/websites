@@ -1,12 +1,10 @@
 import type { Page } from "@playwright/test";
-import type { Program } from "@shikanime-studio/companion/testings/program";
-import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
-import { startProgram } from "@shikanime-studio/companion/testings/program";
+import { expect } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { answer, ask, bar, field } from "../testings/ask";
 import { giveModel, takeModel } from "../testings/browser-model";
+import { test } from "../testings/companion";
 import {
   fixture,
   openAsk,
@@ -18,22 +16,11 @@ import {
 /** Codex or Claude on the person's computer, in the chat of Fade. */
 
 const camera = fixture("_DSC0385.JPG");
-const secret = randomUUID();
 const exposure = fc.integer({ min: 20, max: 80 }).map((cents) => cents / 100);
 const words = fc.stringMatching(/^[A-Z][a-z]{3,9}( [a-z]{3,9}){1,3}$/);
 
-let program: Program | undefined;
-
 test.beforeEach(async ({ context }) => {
   await takeModel(context);
-  await context.addInitScript((key) => {
-    localStorage.setItem("studio-local-key", JSON.stringify(key));
-  }, secret);
-});
-
-test.afterEach(async () => {
-  await program?.stop();
-  program = undefined;
 });
 
 const openModels = (page: Page) =>
@@ -42,7 +29,10 @@ const openModels = (page: Page) =>
     .or(page.getByRole("combobox", { name: "Model" }))
     .click();
 
-test("Codex edits the photo in Fade, once it may see it", async ({ page }) => {
+test("Codex edits the photo in Fade, once it may see it", async ({
+  companion,
+  page,
+}) => {
   const [value, said] = await generated("Edit", fc.tuple(exposure, words));
   await openFolder(page, [camera]);
   await settled(page, camera.name);
@@ -53,7 +43,7 @@ test("Codex edits the photo in Fade, once it may see it", async ({ page }) => {
   await expect(field(page)).toHaveAttribute("contenteditable", "false");
   await steps.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(steps).toContainText("Start this on your computer");
-  program = await startProgram(["codex"], { secret });
+  await companion.start(["codex"]);
 
   // Nothing is left to choose: it is the only model there.
   await expect(steps).toBeHidden();
@@ -73,18 +63,20 @@ test("Codex edits the photo in Fade, once it may see it", async ({ page }) => {
   await expect.poll(() => picture(page, camera.name)).not.toBe(before);
 
   // Without the program it waits, greyed, and goes on once it is back.
-  await program.stop();
-  program = undefined;
+  await companion.stop();
   await expect(steps).toContainText("Start this on your computer");
   await expect(field(page)).toHaveAttribute("contenteditable", "false");
-  program = await startProgram(["codex"], { secret });
+  await companion.start(["codex"]);
   await expect(field(page)).toHaveAttribute("contenteditable", "true");
 });
 
-test("the list of models has those of this computer", async ({ page }) => {
+test("the list of models has those of this computer", async ({
+  companion,
+  page,
+}) => {
   await page.goto("/settings?section=ai");
   await page.getByRole("button", { name: "Connect", exact: true }).click();
-  program = await startProgram(["codex"], { secret });
+  await companion.start(["codex"]);
   await expect(page.getByText("Connected.")).toBeVisible();
   await openModels(page);
   const options = page.getByRole("option");

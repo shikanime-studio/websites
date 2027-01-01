@@ -37,7 +37,7 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/encoders](packages/encoders)           | JPEG XL and AVIF encoders for exports                              |
 | [@shikanime-studio/images](packages/images)               | Photo codec, byte-level editing and GPU rendering for fade         |
 | [@shikanime-studio/mcp](packages/mcp)                     | Lets an assistant use the apps that are open, on one computer      |
-| [@shikanime-studio/companion](packages/companion)         | Lets Codex or Claude on a computer answer in an app                |
+| [@shikanime-studio/companion](packages/companion)         | Lets Codex or Claude answer in an app, and a camera send photos   |
 | [@shikanime-studio/people](packages/people)               | Finds the people in a photo, and their parts, for fade             |
 | [@shikanime-studio/platform](packages/platform) | What apps need of where they run, whoever that is |
 | [@shikanime-studio/plugins](packages/plugins)             | Starts and stops the parts of an app while it runs                 |

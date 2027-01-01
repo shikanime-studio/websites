@@ -245,6 +245,12 @@ const askPolicy = Config.all({
   largestSkillFile: Settings.size("VITE_ASK_SKILL_FILE_LARGEST", 88_000),
 });
 
+/** The photos that come from a camera on a cable. */
+const cameraPolicy = Config.all({
+  /** The most bytes of one. Each is held in memory, and no RAW is so large. */
+  largest: Settings.size("VITE_CAMERA_LARGEST", 512 * 1024 * 1024),
+});
+
 /** What the pages follow. It is read when the app is built. */
 /** The program that connects the assistants of this computer. */
 const companionPolicy = Config.all({
@@ -268,6 +274,7 @@ export const pagePolicy = Config.all({
   scenes: scenesPolicy,
   fill: fillPolicy,
   ask: askPolicy,
+  camera: cameraPolicy,
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;
 

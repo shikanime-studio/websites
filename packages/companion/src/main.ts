@@ -4,7 +4,7 @@ import {
   NodeSocketServer,
 } from "@effect/platform-node";
 import { siteOf } from "@shikanime-studio/sdk/site";
-import { Config, Console, Effect } from "effect";
+import { Config, Console, Effect, Semaphore } from "effect";
 import { attach } from "./companion";
 import { companionPolicy } from "./lib/policy";
 import { ThisComputer } from "./messages";
@@ -20,9 +20,10 @@ const isDevelopment = Config.Boolean("STUDIO_DEVELOPMENT").pipe(
 );
 
 const program = Effect.gen(function* () {
-  const { greeting, message, port, adapters } = yield* companionPolicy;
+  const { adapters, camera, greeting, message, port } = yield* companionPolicy;
   const site = siteOf("fade", undefined, yield* isDevelopment);
   const secret = yield* localKey;
+  const turn = yield* Semaphore.make(1);
   const { run } = yield* NodeSocketServer.makeWebSocket({
     host: ThisComputer,
     port,
@@ -33,7 +34,9 @@ const program = Effect.gen(function* () {
   yield* Console.log(
     "The companion is running. Leave this open while you use Fade.",
   );
-  yield* run((socket) => attach(socket, { secret, greeting, adapters }));
+  yield* run((socket) =>
+    attach(socket, { secret, greeting, adapters, camera, turn }),
+  );
 });
 
 NodeRuntime.runMain(
