@@ -1,16 +1,24 @@
 %YAML 1.1
 ---
-# The companion as an app, on each system that people have it on. Nothing is
-# published: what comes out can be tried for a week.
+# The companion as an app, on each system that people have it on. A pull request
+# tests and builds it, and what comes out can be tried for a week. Started by
+# hand on `main`, the same makes a release. That stays a draft, which only the
+# people of this repository see, until one of them publishes it.
 concurrency:
-  cancel-in-progress: true
-  group: companion-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: companion-${{ github.event.pull_request.number || github.ref }}
+env:
+  IS_RELEASE: ${{ github.event_name == 'workflow_dispatch' && github.ref ==
+    'refs/heads/main' }}
 jobs:
   build:
     defaults:
       run:
         shell: bash
         working-directory: packages/companion
+    environment:
+      deployment: false
+      name: ${{ github.ref == 'refs/heads/main' && 'trusted' || 'untrusted' }}
     name: Build (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
     steps:
@@ -28,36 +36,112 @@ jobs:
       - if: ${{ runner.os == 'macOS' }}
         name: Add the other kind of Mac
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      # Without a key, the apps of a release could never update themselves. The
+      # Microsoft Store updates those on Windows.
+      - env:
+          KEY: ${{ vars.COMPANION_UPDATE_KEY }}
+          SIGNING_KEY: ${{ secrets.COMPANION_SIGNING_KEY }}
+        name: Say where newer versions are, and who signs them
+        run: |
+          settings="$RUNNER_TEMP/release.json"
+          echo '{}' > "$settings"
+          if [ "$IS_RELEASE" != true ] || [ "$RUNNER_OS" = Windows ]; then
+            exit 0
+          fi
+          if [ -z "$KEY" ] || [ -z "$SIGNING_KEY" ]; then
+            echo "::error::Set COMPANION_UPDATE_KEY and COMPANION_SIGNING_KEY."
+            exit 1
+          fi
+          jq --null-input --arg key "$KEY" \
+            --arg from "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" '{
+              bundle: {createUpdaterArtifacts: true},
+              plugins: {updater: {
+                pubkey: $key,
+                endpoints: ["\($from)/releases/latest/download/latest.json"]
+              }}
+            }' > "$settings"
       - env:
           FLAGS: ${{ matrix.flags }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.COMPANION_SIGNING_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{
+            secrets.COMPANION_SIGNING_PASSWORD }}
         name: Build the app
         run: |
           cd desktop
           # shellcheck disable=SC2086
-          npx --yes @tauri-apps/cli@2.13.1 build --ci $FLAGS -- --locked
+          npx --yes @tauri-apps/cli@2.13.1 build --ci \
+            --config "$RUNNER_TEMP/release.json" $FLAGS -- --locked
+      # The same names each time, so that a link to the newest stays right.
+      - env:
+          BUNDLE: ${{ matrix.bundle }}
+        name: Name the files
+        run: |
+          shopt -s nullglob
+          mkdir made
+          for kind in AppImage AppImage.sig app.tar.gz app.tar.gz.sig dmg exe; do
+            for file in "$BUNDLE"/*/*."$kind"; do
+              cp "$file" "made/studio-companion-$SYSTEM.$kind"
+            done
+          done
       - uses: actions/upload-artifact@v7
         with:
           if-no-files-found: error
           name: studio-companion-${{ matrix.name }}
-          path: packages/companion/${{ matrix.made }}
+          path: packages/companion/made/*
           retention-days: 7
+    env:
+      SYSTEM: ${{ matrix.system }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - flags: --bundles appimage
-            made: target/release/bundle/appimage/*.AppImage
+          - bundle: target/release/bundle
+            flags: --bundles appimage
             name: Linux
-            runner: ubuntu-latest
-          - flags: --bundles dmg --target universal-apple-darwin
-            made: target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            # An AppImage runs on no system older than the one that built it.
+            runner: ubuntu-22.04
+            system: linux
+          - bundle: target/universal-apple-darwin/release/bundle
+            flags: --bundles app,dmg --target universal-apple-darwin
             name: Mac
             runner: macos-latest
-          - flags: --bundles nsis
-            made: target/release/bundle/nsis/*.exe
+            system: mac
+          - bundle: target/release/bundle
+            flags: --bundles nsis
             name: Windows
             runner: windows-latest
+            system: windows
     timeout-minutes: 40
+  draft:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref ==
+      'refs/heads/main' }}
+    name: Draft
+    needs:
+      - build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Windows gets the app from the Microsoft Store, and not from here.
+      - uses: actions/download-artifact@v7
+        with:
+          merge-multiple: true
+          path: made
+          pattern: studio-companion-{Linux,Mac}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        name: Leave the release as a draft
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' \
+            packages/companion/Cargo.toml)
+          tag="companion-v$version"
+          files="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag"
+          packages/companion/release.sh "$version" "$files" made \
+            > made/latest.json
+          rm made/*.sig
+          gh release create "$tag" made/* --draft --target "$GITHUB_SHA" \
+            --title "Studio Companion $version" --generate-notes
 name: Companion
 "on":
   pull_request:
