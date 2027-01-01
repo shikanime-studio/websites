@@ -2,6 +2,7 @@ import type { ESLint, Linter } from "eslint";
 import comments from "@eslint-community/eslint-plugin-eslint-comments";
 import reactHooks from "eslint-plugin-react-hooks";
 import * as ts from "typescript-eslint";
+import { hiddenChoice } from "./hidden-choice";
 import { a11yRules } from "./rules/a11y";
 import { fileName } from "./rules/file-name";
 import { modernRules } from "./rules/modern";
@@ -302,4 +303,15 @@ export const smallFunctionsLint: Linter.Config = {
       { max: LongestFunction, skipBlankLines: true, skipComments: true },
     ],
   },
+};
+
+/**
+ * What an app decides stands in one place. Every workspace takes this: see the
+ * skill `add-setting`.
+ */
+export const choicesLint: Linter.Config = {
+  files: ["src/**/*.{ts,tsx}"],
+  ignores: [...onlyTests, "src/lib/policy.ts", "src/usual.ts"],
+  plugins: { choices: { rules: { "hidden-choice": hiddenChoice } } },
+  rules: { "choices/hidden-choice": "error" },
 };

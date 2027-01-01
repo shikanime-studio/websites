@@ -1,4 +1,4 @@
-import { Option, Predicate, Schema } from "effect";
+import { Duration, Option, Predicate, Schema } from "effect";
 import { findInside } from "./inside";
 
 /**
@@ -27,7 +27,7 @@ const daily = /free tier daily row (?:read|write) limit|daily free allocation/i;
 const lasting = /maximum account storage limit|exceeded maximum DB size/i;
 const own = /service is out of capacity(?: until (\S+))?$/;
 
-const Day = 24 * 60 * 60 * 1000;
+const Day = Duration.toMillis(Duration.days(1));
 
 /** The free limits of Cloudflare all start again at midnight UTC. */
 export const nextDay = (now: number): number =>

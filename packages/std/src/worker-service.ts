@@ -4,6 +4,7 @@ import type { WorkerRunner } from "effect/workers";
 import { BrowserWorker, BrowserWorkerRunner } from "@effect/platform-browser";
 import { Effect, Layer, RcRef, Schema } from "effect";
 import { RpcClient, RpcClientError, RpcServer } from "effect/rpc";
+import { usualRest } from "./usual";
 
 /**
  * A small service in a web worker of its own: one job, one contract, and nothing
@@ -22,7 +23,7 @@ export class ServiceLost extends Schema.TaggedError<ServiceLost>()(
 export interface Options {
   /** Starts a worker that answers with `layer` for the same contract. */
   readonly spawn: () => Worker | MessagePort;
-  /** How long it stays with nothing to do. A minute unless it is said. */
+  /** How long it stays with nothing to do: `usualRest` unless it is said. */
   readonly rest?: Duration.Input;
   /**
    * How many questions it is given at once. One unless it is said: that is all
@@ -58,7 +59,7 @@ export type Ask<Rpcs extends Rpc.Any> = <A, E>(
 /** The page's side: what asks the service of this contract. */
 export const connect = Effect.fnUntraced(function* <Rpcs extends Rpc.Any>(
   group: RpcGroup.RpcGroup<Rpcs>,
-  { rest = "1 minute", ...options }: Options,
+  { rest = usualRest, ...options }: Options,
 ): Effect.fn.Return<
   Ask<Rpcs>,
   never,

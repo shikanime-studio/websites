@@ -2,7 +2,6 @@ import type { Linter } from "eslint";
 import type { Case } from "./rules/file-name";
 import pluginRouter from "@tanstack/eslint-plugin-router";
 import { directSetting } from "./direct-setting";
-import { hiddenChoice } from "./hidden-choice";
 import { hostImport } from "./host-import";
 import { iconTooltip } from "./icon-tooltip";
 import { leavingMarker } from "./leaving-marker";
@@ -10,7 +9,7 @@ import { codeRules, componentRules, onlyTests } from "./lint-rules";
 import { loadingPicture } from "./loading-picture";
 import { namedFailure } from "./named-failure";
 
-export { smallFunctionsLint } from "./lint-rules";
+export { choicesLint, smallFunctionsLint } from "./lint-rules";
 
 type Lint = Linter.Config[];
 
@@ -117,17 +116,6 @@ export const failureLint: Linter.Config = {
   ignores: onlyTests,
   plugins: { failures: { rules: { "named-failure": namedFailure } } },
   rules: { "failures/named-failure": "error" },
-};
-
-/**
- * What an app decides stands in one place. A workspace takes this once it
- * follows: see the skill `add-setting`.
- */
-export const choicesLint: Linter.Config = {
-  files: ["src/**/*.{ts,tsx}"],
-  ignores: [...onlyTests, "src/lib/policy.ts", "src/usual.ts"],
-  plugins: { choices: { rules: { "hidden-choice": hiddenChoice } } },
-  rules: { "choices/hidden-choice": "error" },
 };
 
 /**
