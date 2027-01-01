@@ -60,6 +60,16 @@ const isFindingAtom = family((item: FileItem) =>
   }),
 );
 
+/** Whether the photo on screen is about to change, however soon. */
+export const isBeingDrawnAtom = family((item: FileItem) =>
+  make(
+    (get) =>
+      Object.values(progressAtoms)
+        .map((progressAtom) => get(progressAtom(item))._tag)
+        .some((tag) => tag !== "Rest") || get(isFindingAtom(item)),
+  ),
+);
+
 /** Whether the photo on screen is about to change, and takes its time. */
 export const isStillDrawingAtom = family((item: FileItem) =>
   make((get) => {
