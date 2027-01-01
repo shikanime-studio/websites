@@ -54,6 +54,41 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Let Codex or Claude on your computer edit photos",
+        text: "Open Ask, run the command that it shows, and press Connect. You sign in once. The assistant can use nothing on your computer but Fade's tools.",
+      },
+      fr: {
+        title:
+          "Laissez Codex ou Claude sur votre ordinateur retoucher vos photos",
+        text: "Ouvrez Demander, lancez la commande affichée et appuyez sur Connecter. Vous vous connectez une seule fois. Sur votre ordinateur, l'assistant n'a accès qu'aux outils de Fade.",
+      },
+      ja: {
+        title: "パソコンの Codex や Claude で写真を編集",
+        text: "「頼む」を開き、表示されるコマンドを実行して「接続」を押します。ログインは一度だけです。アシスタントがパソコンの中で使えるのは Fade のツールだけです。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Photos arrive in Fade as your camera takes them",
+        text: "In Photos, press Add photos and Connect a camera, and follow the steps. It works with Sony and Fujifilm cameras, on a computer with macOS or Linux.",
+      },
+      fr: {
+        title: "Vos photos arrivent dans Fade à la prise de vue",
+        text: "Dans Photos, appuyez sur Ajouter des photos puis Connecter un appareil photo, et suivez les étapes. Cela marche avec les appareils Sony et Fujifilm, sur un ordinateur avec macOS ou Linux.",
+      },
+      ja: {
+        title: "撮影した写真がそのまま Fade に届きます",
+        text: "「写真」ページで「写真を追加」、「カメラを接続」の順に押し、手順に従ってください。Sony と Fujifilm のカメラに対応し、macOS か Linux のパソコンで使えます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Save how you retouch people",
         text: "A preset now keeps what you did to people too, such as skin, eyes or hair. Retouch one portrait, save it as a preset, and give it to your other photos. One slider makes all of it weaker.",
       },

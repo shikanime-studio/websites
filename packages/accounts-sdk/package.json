@@ -10,6 +10,7 @@
     "./email-news": "./src/email-news.ts",
     "./handle": "./src/handle.ts",
     "./handles": "./src/handles.ts",
+    "./local-key": "./src/local-key.ts",
     "./news": "./src/news.ts",
     "./news-places": "./src/news-places.ts",
     "./newsroom": "./src/newsroom.ts",

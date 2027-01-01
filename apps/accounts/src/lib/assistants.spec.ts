@@ -1,5 +1,4 @@
 // @vitest-environment node
-import { createHash, randomBytes } from "node:crypto";
 import {
   assistantAddress,
   assistantApps,
@@ -8,7 +7,7 @@ import {
 import { assistantsOf } from "@shikanime-studio/sdk/caller";
 import { ownScopes, signInScopes } from "@shikanime-studio/sdk/scopes";
 import { siteOf } from "@shikanime-studio/sdk/site";
-import { Effect, Schema } from "effect";
+import { Effect } from "effect";
 import * as fc from "fast-check";
 import {
   afterEach,
@@ -20,8 +19,8 @@ import {
   vi,
 } from "vitest";
 import { oauthResources } from "../schema";
-import { cookieOf } from "../testings/cookies";
 import { openDatabase } from "../testings/database";
+import { visitor } from "../testings/visitor";
 import { readPage } from "./assistants";
 import { createAuth } from "./auth";
 import { SITE } from "./config";
@@ -38,7 +37,6 @@ vi.mock("../platform", () => ({
 
 const Page = "https://claude.ai/oauth/claude-code-client-metadata";
 const Back = "http://localhost:4567/callback";
-const person = { email: "ann@example.com", password: "a-long-password" };
 
 /** The page of an assistant, as Claude Code has it. */
 const pageAt = (address: string) => ({
@@ -56,93 +54,15 @@ const web = vi.fn<typeof fetch>((address) =>
   Promise.resolve(Response.json(pageAt(String(address)))),
 );
 
+/** Someone who is signed in, with an assistant that wants to be let in. */
+const visit = () => visitor({ client: Page, back: Back });
+
 beforeEach(() => {
   open.db = openDatabase();
   web.mockClear();
   vi.stubGlobal("fetch", web);
 });
 afterEach(() => vi.unstubAllGlobals());
-
-const proof = () => {
-  const verifier = randomBytes(32).toString("base64url");
-  const challenge = createHash("sha256").update(verifier).digest("base64url");
-  return { verifier, challenge };
-};
-
-const Redirect = Schema.Struct({ url: Schema.String });
-const Tokens = Schema.Struct({
-  access_token: Schema.String,
-  expires_in: Schema.Number,
-  refresh_token: Schema.optionalKey(Schema.String),
-});
-
-interface Asked {
-  readonly page?: string;
-  readonly back?: string;
-  readonly scope: string;
-  readonly resource: string;
-}
-
-/** Someone who is signed in, with an assistant that asks to be let in. */
-async function visit() {
-  const auth = createAuth();
-  const signedUp = await auth.api.signUpEmail({
-    body: { ...person, name: "Ann" },
-    asResponse: true,
-  });
-  const cookie = cookieOf(signedUp.headers);
-  const { verifier, challenge } = proof();
-
-  const ask = ({ page = Page, back = Back, scope, resource }: Asked) => {
-    const query = new URLSearchParams({
-      client_id: page,
-      redirect_uri: back,
-      response_type: "code",
-      code_challenge: challenge,
-      code_challenge_method: "S256",
-      state: "anything",
-      scope,
-      resource,
-    });
-    return auth.handler(
-      new Request(`${SITE}/api/auth/oauth2/authorize?${query}`, {
-        headers: { cookie },
-      }),
-    );
-  };
-
-  /** Says yes on the page that the assistant was sent to. */
-  const allow = async (asked: Response) => {
-    const { search } = new URL(asked.headers.get("location") ?? "", SITE);
-    const answer = await auth.handler(
-      new Request(`${SITE}/api/auth/oauth2/consent`, {
-        method: "POST",
-        headers: { cookie, origin: SITE, "content-type": "application/json" },
-        body: JSON.stringify({ accept: true, oauth_query: search.slice(1) }),
-      }),
-    );
-    const { url } = Schema.decodeUnknownSync(Redirect)(await answer.json());
-    return new URL(url);
-  };
-
-  const exchange = async (code: string, resource: string) => {
-    const answer = await auth.handler(
-      new Request(`${SITE}/api/auth/oauth2/token`, {
-        method: "POST",
-        body: new URLSearchParams({
-          grant_type: "authorization_code",
-          client_id: Page,
-          redirect_uri: Back,
-          code_verifier: verifier,
-          code,
-          resource,
-        }),
-      }),
-    );
-    return Schema.decodeUnknownSync(Tokens)(await answer.json());
-  };
-  return { auth, ask, allow, exchange };
-}
 
 /** Where a refusal shows: in the answer, or on the way back. */
 const refusalIn = async (answer: Response) =>
@@ -218,7 +138,7 @@ describe("any other assistant", () => {
         fc.domain().filter((site) => !site.endsWith("claude.ai")),
         async (site) => {
           const answer = await ask({
-            page: `https://${site}/oauth/client.json`,
+            client: `https://${site}/oauth/client.json`,
             scope: assistantScopes.fade,
             resource: assistantAddress(siteOf("fade", undefined, true)),
           });

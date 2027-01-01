@@ -28,22 +28,30 @@ answers. Once the assistant has asked for something, the header says so.
 
 ## Connect it through your computer
 
-Another assistant on your computer can connect without our server.
+An assistant on your computer can also use a program of ours. You sign in once,
+for every app of the studio.
 
 1. Install the program that connects the two, as [its
    README](https://github.com/shikanime-studio/websites/tree/main/packages/mcp#install-the-program)
    describes. It is one program for every app of the studio.
-2. Ask the assistant about the next convention. It gives you a code.
-3. Enter the code in Reiya, in the same place as above.
+2. Ask the assistant about the next convention. A page opens: sign in, and press
+   **Allow**.
+3. Reiya opens next, and connects by itself. If your browser asks whether Reiya
+   may reach programs on your computer, allow it.
 
-You enter the code once in each app. The first time, allow Reiya in your browser
-to reach programs on your computer.
+While Reiya is open in this browser, what the assistant asks for doesn't pass
+our server. When Reiya is open on another device only, such as your phone, the
+assistant reaches it there, through our server. Under **Settings**,
+**Assistant**, you see which way it is.
+
+In the browser of your phone, open that page once. From then on, assistants find
+the app there too.
 
 ## Disconnect it
 
-Switch off **Let assistants reach this app** in the same place, or close the
-tab. For the program on your computer, press **Stop**.
+Close the tab, and no assistant reaches Reiya there.
 
-To take back what you allowed, open
-[Security](https://accounts.shikanime.studio/settings/security) in Accounts. An
-assistant that is at work may go on for ten minutes.
+To take back what you allowed, open **Settings**, go to **Assistant**, and press
+**Manage access**. In Accounts, press **Remove access** beside the assistant, or
+beside **Studio on your computer** for the program. An assistant that is at work
+may go on for ten minutes.

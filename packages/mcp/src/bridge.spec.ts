@@ -25,15 +25,15 @@ import { describe, expect, it } from "vitest";
 import { appNames } from "./apps";
 import { Bridge } from "./bridge";
 import { bridgePolicy } from "./lib/policy";
-import { ToBridgeSchema, ToPageSchema } from "./messages";
+import { ToBridgeSchema, ToPageSchema, WireVersion } from "./messages";
 import { servePage } from "./page";
-import { makeCode, prove } from "./pairing";
 import { talk } from "./talk";
 import { toldTools } from "./testings/told-tools";
 
 /** Both ends over a real WebSocket, without a browser or an assistant. */
 
-const code = Effect.runSync(makeCode);
+const key = "0123456789abcdef".repeat(4);
+const others = "f".repeat(64);
 const app = "fade";
 const patience = Effect.runSync(Settings.decided({})(bridgePolicy));
 
@@ -61,7 +61,7 @@ const withBridge = <A, E>(
   }).pipe(
     Effect.scoped,
     Effect.provide([
-      Bridge.layer({ code, ...patience, ...options }),
+      Bridge.layer({ key: Effect.succeed(key), ...patience, ...options }),
       layerWebSocketConstructorGlobal,
     ]),
     Effect.runPromise,
@@ -71,13 +71,13 @@ const withBridge = <A, E>(
 const openPage = Effect.fnUntraced(function* (
   port: number,
   answer: (request: Request) => Effect.Effect<Reply>,
-  own = code,
+  own = key,
   tools: Stream.Stream<readonly ToldTool[]> = Stream.empty,
 ) {
   const open = yield* Deferred.make<void>();
   const page = yield* servePage({
     port,
-    code: own,
+    key: own,
     onOpen: Effect.asVoid(Deferred.succeed(open, undefined)),
     answer,
     tools,
@@ -143,21 +143,44 @@ describe("the bridge", () => {
     expect(error).toMatchObject({ message: "No folder is open." });
   });
 
-  it("turns a page with another code away, and never asks it anything", async () => {
+  it("turns the page of another person away, and never asks it anything", async () => {
     const [exit, error] = await withBridge((bridge, port) =>
       Effect.gen(function* () {
-        const page = yield* openPage(port, echo, yield* makeCode);
+        const page = yield* openPage(port, echo, others);
         const asked = yield* Effect.flip(
           bridge.ask({ tool: "t", input: {}, by: "" }),
         );
+        expect(yield* bridge.isOther).toBe(true);
+        // The tab of the same person is welcome all the same.
+        yield* openPage(port, echo);
+        expect(yield* bridge.isOther).toBe(false);
         return [yield* Fiber.await(page), asked] as const;
       }),
     );
-    expect(JSON.stringify(exit)).toContain("wrongCode");
+    expect(JSON.stringify(exit)).toContain("otherPerson");
     expect(error._tag).toBe("PageAway");
   });
 
-  it("is not heard by a page when it does not know the code", async () => {
+  it("says nothing to a page before somebody signed in", async () => {
+    let own: string | null = null;
+    await withBridge(
+      (bridge, port) =>
+        Effect.gen(function* () {
+          const page = yield* openPage(port, echo);
+          expect(JSON.stringify(yield* Fiber.await(page))).not.toContain(
+            "otherPerson",
+          );
+          expect(yield* bridge.isOther).toBe(false);
+          own = key;
+          yield* openPage(port, echo);
+          const { value } = yield* bridge.ask({ tool: "t", input: {}, by: "" });
+          expect(value).toMatchObject({ tool: "t" });
+        }),
+      { key: Effect.sync(() => own) },
+    );
+  });
+
+  it("is not heard by a page when it does not know the key", async () => {
     const asked: Request[] = [];
     const exit = await Effect.gen(function* () {
       const server = yield* NodeSocketServer.makeWebSocket({
@@ -172,7 +195,7 @@ describe("the bridge", () => {
               ToBridgeSchema,
               ToPageSchema,
             );
-            yield* send({ _tag: "hello", version: 1, nonce: "n" });
+            yield* send({ _tag: "hello", version: WireVersion, nonce: "n" });
             yield* receive;
             yield* send({ _tag: "welcome", proof: "00" });
             yield* send({ _tag: "call", id: 1, tool: "t", input: {}, by: "x" });
@@ -194,7 +217,7 @@ describe("the bridge", () => {
       Effect.provide(layerWebSocketConstructorGlobal),
       Effect.runPromise,
     );
-    expect(JSON.stringify(exit)).toContain("wrongCode");
+    expect(JSON.stringify(exit)).toContain("otherPerson");
     expect(asked).toEqual([]);
   });
 
@@ -253,7 +276,7 @@ describe("the bridge", () => {
         fc.assert(
           fc.asyncProperty(lists, (all) =>
             Effect.gen(function* () {
-              yield* openPage(port, echo, code, Stream.fromIterable(all));
+              yield* openPage(port, echo, key, Stream.fromIterable(all));
               const last = all.at(-1)!;
               const heard = yield* SubscriptionRef.changes(bridge.told).pipe(
                 Stream.filter((told) => Equal.equals(told, last)),
@@ -271,52 +294,6 @@ describe("the bridge", () => {
         ),
       ),
     );
-  });
-
-  it("tells an older bridge nothing that it would not understand", async () => {
-    const said = await Effect.gen(function* () {
-      const heard = yield* Deferred.make<string>();
-      const server = yield* NodeSocketServer.makeWebSocket({
-        host: "127.0.0.1",
-        port: 0,
-      });
-      yield* server
-        .run((socket) =>
-          Effect.gen(function* () {
-            const { receive, send } = yield* talk(
-              socket,
-              ToBridgeSchema,
-              ToPageSchema,
-            );
-            yield* send({ _tag: "hello", version: 1, nonce: "n" });
-            const proven = yield* receive;
-            if (proven._tag !== "prove") return;
-            const nonces = { bridge: "n", page: proven.nonce };
-            const proof = yield* prove(code, "bridge", nonces);
-            yield* send({ _tag: "welcome", proof });
-            yield* Effect.sleep("30 millis");
-            yield* send({ _tag: "call", id: 1, tool: "t", input: {}, by: "x" });
-            yield* Deferred.succeed(heard, (yield* receive)._tag);
-          }).pipe(Effect.scoped, Effect.ignore),
-        )
-        .pipe(Effect.forkScoped);
-      const { address } = server;
-      const tools = yield* Effect.promise(() =>
-        fc.sample(toldTools, { numRuns: 1 }),
-      );
-      yield* openPage(
-        "port" in address ? address.port : 0,
-        echo,
-        code,
-        Stream.fromIterable(tools),
-      );
-      return yield* Deferred.await(heard);
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(layerWebSocketConstructorGlobal),
-      Effect.runPromise,
-    );
-    expect(said).toBe("answer");
   });
 
   it("asks each app its own questions, however many are open", async () => {
@@ -340,7 +317,7 @@ describe("the bridge", () => {
     }).pipe(
       Effect.scoped,
       Effect.provide([
-        Bridge.layer({ code, ...patience }),
+        Bridge.layer({ key: Effect.succeed(key), ...patience }),
         layerWebSocketConstructorGlobal,
       ]),
       Effect.runPromise,

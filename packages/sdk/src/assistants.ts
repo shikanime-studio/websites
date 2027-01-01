@@ -31,6 +31,26 @@ export const assistantPath = "/mcp";
 export const assistantAddress = (site: string): string =>
   `${site}${assistantPath}`;
 
+/**
+ * The programs of the studio on someone's computer, which assistants there
+ * start. They sign in together, and once for all apps.
+ */
+export const programsClient = "studio-programs";
+
+/** What someone allows them: to use whichever of the apps they have open. */
+export const programsScope = "accounts.local";
+
+/** What their tokens name, which every app takes as well as its own address. */
+export const programsAddress = (accountsSite: string): string =>
+  `${accountsSite}/programs`;
+
+/**
+ * Says what an assistant is called: from a program to an app, which can't know
+ * it otherwise, and from an app to the room. A header takes no other letters, so
+ * it is encoded as in an address.
+ */
+export const assistantHeader = "x-studio-assistant";
+
 interface KnownAssistant {
   readonly name: string;
   /** What the address of the page that says who it is begins with. */

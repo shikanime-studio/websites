@@ -1,5 +1,8 @@
 import type { MessageKey } from "../i18n/messages";
-import { assistantScopes } from "@shikanime-studio/sdk/assistants";
+import {
+  assistantScopes,
+  programsScope,
+} from "@shikanime-studio/sdk/assistants";
 import { accessScopes } from "@shikanime-studio/sdk/scopes";
 import { Option, Schema } from "effect";
 
@@ -13,6 +16,7 @@ const SCOPE_WORDS: Readonly<Record<string, MessageKey>> = {
   [accessScopes.files]: "scope.boites.files",
   [accessScopes.sorties]: "scope.sorties.about.read",
   [accessScopes["sorties-files"]]: "scope.sorties.files.send",
+  [programsScope]: "scope.accounts.local",
   [assistantScopes.accounts]: "scope.accounts.assistant",
   [assistantScopes.boites]: "scope.boites.assistant",
   [assistantScopes.fade]: "scope.fade.assistant",

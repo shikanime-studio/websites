@@ -8,6 +8,7 @@ import {
   newsPolicy,
   pagePolicy,
   peoplePolicy,
+  programPolicy,
   pushPolicy,
   tokenPolicy,
 } from "./policy";
@@ -18,6 +19,7 @@ const all = Config.all({
   newsPolicy,
   pagePolicy,
   peoplePolicy,
+  programPolicy,
   pushPolicy,
   tokenPolicy,
 });

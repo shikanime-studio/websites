@@ -3,6 +3,7 @@ import type { Signer } from "@shikanime-studio/sdk/testings/signing";
 import {
   assistantAddress,
   assistantApps,
+  assistantHeader,
   assistantScopes,
 } from "@shikanime-studio/sdk/assistants";
 import { inSeconds, makeSigner } from "@shikanime-studio/sdk/testings/signing";
@@ -10,7 +11,7 @@ import { Layer } from "effect";
 import * as fc from "fast-check";
 import { beforeAll, describe, expect, it } from "vitest";
 import { roomPath } from "./room-address";
-import { answerAssistants, AssistantHeader } from "./server";
+import { answerAssistants } from "./server";
 
 const accountsSite = "https://accounts.test";
 const Page = "https://claude.ai/oauth/claude-code-client-metadata";
@@ -76,7 +77,7 @@ describe("the address of an app for assistants", () => {
         expect(reached).toHaveLength(1);
         expect(only?.person).toBe(subject);
         expect(await only?.request.text()).toBe("what it asks");
-        expect(only?.request.headers.get(AssistantHeader)).toBe("Claude");
+        expect(only?.request.headers.get(assistantHeader)).toBe("Claude");
         expect(only?.request.headers.has("authorization")).toBe(false);
         expect(only?.request.headers.has("cookie")).toBe(false);
       }),
