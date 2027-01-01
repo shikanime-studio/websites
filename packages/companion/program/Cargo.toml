@@ -1,0 +1,50 @@
+[package]
+name = "studio-companion"
+description = "Lets our apps use an assistant or a camera of this computer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+base64 = "0.22"
+flate2 = "1"
+futures-util = { version = "0.3", default-features = false, features = [
+  "sink",
+  "std",
+] }
+getrandom = { version = "0.3", features = ["std"] }
+hex = "0.4"
+hmac = "0.12"
+process-wrap = { version = "9", features = ["tokio1"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tar = "0.4"
+tempfile = "3"
+thiserror = "2"
+time = "0.3"
+tokio = { version = "1", features = [
+  "fs",
+  "io-util",
+  "macros",
+  "net",
+  "process",
+  "rt-multi-thread",
+  "signal",
+  "sync",
+  "time",
+] }
+tokio-tungstenite = "0.30"
+ureq = { version = "3", default-features = false, features = [
+  "platform-verifier",
+  "rustls",
+] }
+
+[dev-dependencies]
+proptest = "1"
+
+[lints]
+workspace = true

@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "toPage": [
+    { "_tag": "hello", "version": 2, "nonce": "00ff" },
+    {
+      "_tag": "welcome",
+      "proof": "00ff",
+      "assistants": [
+        { "id": "codex", "state": "ready" },
+        { "id": "claude", "state": "missing" }
+      ]
+    },
+    { "_tag": "refused" },
+    {
+      "_tag": "acp",
+      "message": { "id": 1, "result": { "deep": [null, 0.5] } }
+    },
+    { "_tag": "camera", "state": { "_tag": "missing" } },
+    { "_tag": "camera", "state": { "_tag": "searching" } },
+    { "_tag": "camera", "state": { "_tag": "busy" } },
+    { "_tag": "camera", "state": { "_tag": "wrongMode", "model": "Sony" } },
+    { "_tag": "camera", "state": { "_tag": "ready", "model": "Fuji" } },
+    { "_tag": "shot", "id": "1", "name": "DSCF0001.RAF", "size": 3 },
+    { "_tag": "part", "bytes": "AP8Q" }
+  ],
+  "toCompanion": [
+    { "_tag": "prove", "nonce": "00ff", "proof": "00ff" },
+    { "_tag": "start", "assistant": "codex" },
+    { "_tag": "start", "assistant": "claude" },
+    { "_tag": "acp", "message": { "method": "initialize", "id": "a" } },
+    { "_tag": "shoot" },
+    { "_tag": "kept", "id": "1" }
+  ]
+}

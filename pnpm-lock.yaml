@@ -1482,18 +1482,9 @@ importers:
 
   packages/companion:
     dependencies:
-      '@effect/platform-node':
-        specifier: catalog:runtime
-        version: 4.1.2(effect@4.1.2)(redis@6.3.1)
       '@shikanime-studio/mcp':
         specifier: workspace:*
         version: link:../mcp
-      '@shikanime-studio/sdk':
-        specifier: workspace:*
-        version: link:../sdk
-      '@shikanime-studio/std':
-        specifier: workspace:*
-        version: link:../std
       effect:
         specifier: catalog:runtime
         version: 4.1.2
@@ -1501,9 +1492,15 @@ importers:
       '@agentclientprotocol/sdk':
         specifier: catalog:runtime
         version: 2.16.1(zod@4.6.7)
+      '@effect/platform-node':
+        specifier: catalog:runtime
+        version: 4.1.2(effect@4.1.2)(redis@6.3.1)
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../config
+      '@shikanime-studio/design':
+        specifier: workspace:*
+        version: link:../design
       '@shikanime-studio/harness':
         specifier: workspace:*
         version: link:../harness

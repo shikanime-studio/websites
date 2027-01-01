@@ -1,11 +1,10 @@
 import type { FromCamera } from "./page";
 import { Effect, Exit, Queue, Scope, Stream } from "effect";
-import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { shoot } from "./page";
 import { makeCamera } from "./testings/camera";
-import { secret, withCompanion } from "./testings/companion";
+import { layerPage, secret, withCompanion } from "./testings/companion";
 
 /** Both ends over a real WebSocket, with a stand-in for gPhoto2. */
 
@@ -22,7 +21,7 @@ const listen = Effect.fnUntraced(function* (port: number) {
   const heard = yield* Queue.unbounded<FromCamera>();
   yield* shoot({ port, secret, largest }).pipe(
     Stream.runForEach((one) => Queue.offer(heard, one)),
-    Effect.provide(layerWebSocketConstructorGlobal),
+    Effect.provide(layerPage()),
     Effect.forkScoped,
   );
   const state = Effect.gen(function* () {
