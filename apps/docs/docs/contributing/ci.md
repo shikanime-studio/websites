@@ -36,7 +36,7 @@ request and a release build in the same way.
 | `skaffold.yaml`                  | builds images, or puts the files of a cluster together             |
 | `javascript.yaml`, `unit.yaml`, `browser.yaml` | what a JavaScript repository needs                   |
 | `companion.yaml`                 | tests the companion on Mac, Windows and Linux, and builds the app, when it changes. Started by hand on `main`, it drafts a release |
-| `live.yaml`                      | brings the web apps up to `main` every two hours, or when you start it |
+| `live.yaml`                      | moves `release-unstable` in a quiet time, or when you start it, so that the web apps go live |
 | `kubeconform.yaml`               | asks whether Kubernetes accepts the files. It starts by itself too |
 
 ## What runs when
@@ -166,7 +166,10 @@ start `release.yaml` by hand and choose the tag under **Use workflow from**.
 
 When everything on `main` is green, a last job of `release.yaml`, **Promote**,
 moves the branch `release-unstable` up to that commit. It only ever goes forward.
-Nothing deploys from it yet.
+
+In `websites`, it moves at most every two hours, because Cloudflare builds the
+web apps from it: see
+[Hosting on Cloudflare](../products/cloudflare.md#how-a-merge-goes-live).
 
 ## Shared actions
 
