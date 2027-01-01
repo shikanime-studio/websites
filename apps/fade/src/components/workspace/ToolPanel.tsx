@@ -8,8 +8,8 @@ import { useTools } from "../../hooks/workspace/useTools";
 import { useWords } from "../../i18n/messages";
 import { isLoadingEditsAtom } from "../../lib/edits/edits-atoms";
 import { StepToolId } from "../../lib/workspace/tools";
+import { isForPhoto } from "../../lib/workspace/workspaces";
 import { Needing } from "../attention/Needing";
-import { GroupTabs } from "../groups/GroupTabs";
 import { GroupTools } from "../groups/GroupTools";
 import { ToolList } from "./ToolList";
 
@@ -41,24 +41,21 @@ function PlaceTools() {
   );
 }
 
-/** The groups, and under them the step and the tools of the one that is open. */
+/** The step, and under it the tools of the group that is open. */
 function EditTools({ fileItem }: { fileItem: FileItem }) {
   const all = useTools();
   const { shown } = useToolGroups();
+  const steps = all.filter(({ id }) => id === StepToolId);
   return (
-    <div className="flex h-full flex-col">
-      <GroupTabs />
-      <div className="scrollbar-thin min-h-24 flex-1 overflow-y-auto">
+    <>
+      {(!shown || !isForPhoto(shown.id)) && (
         <div className="px-3">
           <Needing of="edits">
-            <ToolList
-              fileItem={fileItem}
-              tools={all.filter(({ id }) => id === StepToolId)}
-            />
+            <ToolList fileItem={fileItem} tools={steps} />
           </Needing>
         </div>
-        {shown && <GroupTools group={shown} fileItem={fileItem} />}
-      </div>
-    </div>
+      )}
+      {shown && <GroupTools group={shown} fileItem={fileItem} />}
+    </>
   );
 }

@@ -15,6 +15,8 @@ StudioTabs
 - When people switch between a few lists of the same rank.
 - For the pages of an app, use [the header](./header.md). For one choice in a
   form, use Astryx's `SegmentedControl`.
+- Never in something that is behind a tab itself. See [one row of
+  tabs](../foundations/layout.md#one-row-of-tabs).
 
 ## Options
 

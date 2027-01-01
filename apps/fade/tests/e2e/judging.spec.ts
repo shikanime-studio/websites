@@ -7,6 +7,7 @@ import {
   openPhoto,
   photo,
   toAllPhotos,
+  viewsKey,
 } from "../testings/folder";
 
 /** Choosing between photos in the Library, by putting them side by side. */
@@ -38,16 +39,22 @@ async function look(page: Page, way: string) {
   await page.getByRole("menuitemradio", { name: way }).click();
 }
 
-/** How many photos there are of a mark, as the tabs over them say. */
-const expectMarks = async (page: Page, picked: number, rejected: number) => {
-  for (const [name, count] of Object.entries({
-    Picked: picked,
-    Rejected: rejected,
-  }))
+/** How many photos there are of a mark, as the menu over them says. */
+async function expectMarks(page: Page, picked: number, rejected: number) {
+  const views = viewsKey(page);
+  await views.click();
+  for (const name of [`Picked ${picked}`, `Rejected ${rejected}`])
     await expect(
-      page.getByRole("button", { name: new RegExp(`^${name}\\s*${count}$`) }),
+      page.getByRole("menuitemradio", { name, exact: true }),
     ).toBeVisible();
-};
+  // A menu that is still opening does not hear of it.
+  await expect(async () => {
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menuitemradio")).toHaveCount(0, {
+      timeout: 1000,
+    });
+  }).toPass();
+}
 
 const windows = {
   "a computer": { viewport: { width: 1280, height: 800 }, hasTouch: false },

@@ -1,8 +1,14 @@
 import type { GroupAction, Homed, ToolGroup } from "./tool-groups";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { canChange, changeGroups, groupsOf, groupWith } from "./tool-groups";
-import { EditGroups } from "./workspaces";
+import {
+  canChange,
+  changeGroups,
+  groupsOf,
+  groupWith,
+  shownOf,
+} from "./tool-groups";
+import { EditGroups, isForPhoto } from "./workspaces";
 
 const toolId = fc.constantFrom(..."abcdefgh");
 const groupId = fc.constantFrom(...EditGroups, "mine", "yours");
@@ -150,6 +156,21 @@ describe("changeGroups", () => {
         });
         const back = changeGroups(made, { _tag: "delete", id: "mine" });
         expect(groupsOf(back, tools)).toEqual(start);
+      }),
+    );
+  });
+});
+
+describe("shownOf", () => {
+  it("shows the wanted group, or else one that shows the step", async () => {
+    await fc.assert(
+      fc.property(stored, groupId, (inside, wanted) => {
+        const shown = shownOf(inside, wanted);
+        const ids = inside.map(({ id }) => id);
+        if (ids.includes(wanted)) expect(shown?.id).toBe(wanted);
+        else if (!ids.every(isForPhoto))
+          expect(isForPhoto(shown!.id)).toBe(false);
+        else expect(shown).toBe(inside[0]);
       }),
     );
   });

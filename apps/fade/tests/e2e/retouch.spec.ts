@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import {
   colorsAt,
+  enter,
   fixture,
   openFolder,
   photo,
@@ -26,8 +27,6 @@ async function placeOf(page: Page, [x, y]: readonly [number, number]) {
   const box = (await photo(page, name).boundingBox())!;
   return [box.x + x * box.width, box.y + y * box.height] as const;
 }
-const mark = (page: Page, label: string) =>
-  page.getByRole("button", { name: label, exact: true });
 const circle = (page: Page, label: string) =>
   page.locator(`circle[aria-label="${label}"]`);
 
@@ -46,8 +45,8 @@ async function drag(page: Page, label: string, to: readonly [number, number]) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await openFolder(page, [{ name, bytes }], "frame");
-  await page.getByRole("button", { name: "Heal spots" }).click();
+  await openFolder(page, [{ name, bytes }]);
+  await enter(page, "Repair");
 });
 
 test("a spot is covered by a place that can be moved", async ({ page }) => {
@@ -104,7 +103,8 @@ test("spots are added, removed and undone, also up close", async ({ page }) => {
 
   await page.mouse.click(...(await placeOf(page, Spot)));
   await expect(versions(page).filter({ hasText: "Heal" })).not.toHaveCount(0);
-  await mark(page, "Done healing").click();
+  // Another group of tools leaves only the photo.
+  await enter(page, "Color");
   await expect(circle(page, "Spot 1")).toHaveCount(0);
   await page.getByRole("button", { name: "Original", exact: true }).click();
   await expect.poll(() => brightness(page, Spot)).toBe(before);

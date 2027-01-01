@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createEdits, systemStamp } from "../edits/edits";
 import { activeEditsAtom, editActionAtom } from "../edits/edits-atoms";
 import { Aspects } from "./crop";
-import { aspectAtom, cropAtom, turnAtom } from "./crop-atoms";
+import { aspectAtom, cropAtom, cropByHandAtom, turnAtom } from "./crop-atoms";
 
 const turn = fc.constantFrom<Turn[]>(
   ...(["left", "right", "horizontally", "vertically"] as const),
@@ -39,6 +39,23 @@ describe("turnAtom", () => {
           );
         },
       ),
+    );
+  });
+});
+
+describe("cropByHandAtom", () => {
+  it("leaves the shape as it was, and cuts as it is told", async () => {
+    const cut = fc.double({ min: 0, max: 0.4, noNaN: true });
+    await fc.assert(
+      fc.property(cut, fc.constantFrom(...Aspects), (left, aspect) => {
+        const registry = makeRegistry();
+        const edits = createEdits(systemStamp);
+        registry.set(activeEditsAtom, { key: "photo", edits, saved: edits });
+        registry.set(aspectAtom, aspect);
+        registry.set(cropByHandAtom, { left });
+        expect(registry.get(cropAtom).left).toBe(left);
+        expect(registry.get(aspectAtom)).toBe(aspect);
+      }),
     );
   });
 });

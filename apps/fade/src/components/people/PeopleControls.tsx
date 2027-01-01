@@ -45,7 +45,7 @@ export function PeopleControls({ mask, onChange }: PeopleControlsProps) {
   return (
     <div
       role="group"
-      aria-label={t("people")}
+      aria-label={t("people.who")}
       aria-describedby={message === null ? undefined : status}
       className="flex flex-col gap-3 max-md:portrait:gap-4"
     >

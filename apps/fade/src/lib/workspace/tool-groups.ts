@@ -1,6 +1,6 @@
 import type { EditGroup } from "./workspaces";
 import { Schema } from "effect";
-import { EditGroups, isEditGroup } from "./workspaces";
+import { EditGroups, isEditGroup, isForPhoto } from "./workspaces";
 
 /**
  * Which tools are under each other, as data. Color and Effects are groups that
@@ -148,3 +148,15 @@ export const groupWith = (
   groups: readonly ToolGroup[],
   tool: string,
 ): ToolGroup | undefined => groups.find(({ tools }) => tools.includes(tool));
+
+/**
+ * The group that the tools show. In place of one with a panel of its own, it is
+ * one that leaves the settings of the step in sight.
+ */
+export const shownOf = (
+  inside: readonly ToolGroup[],
+  wanted: string,
+): ToolGroup | undefined =>
+  inside.find(({ id }) => id === wanted) ??
+  inside.find(({ id }) => !isForPhoto(id)) ??
+  inside[0];

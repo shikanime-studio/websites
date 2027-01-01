@@ -5,10 +5,10 @@ import { effectExamples, MostSource } from "@shikanime-studio/effects";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { usePictureEffect } from "../../hooks/effects/usePictureEffect";
+import { useToolGroups } from "../../hooks/workspace/useToolGroups";
 import { useWords } from "../../i18n/messages";
 import { effectActionAtom } from "../../lib/effects/write-effects";
 import { soughtAtom } from "../../lib/workspace/sought-atoms";
-import { shownToolAtom } from "../../lib/workspace/workspace-atoms";
 import { PictureFailed } from "./PictureFailed";
 
 /** Bytes of a text that is still read, at most four for each character. */
@@ -18,12 +18,12 @@ const Examples = ["halftone", "colorSplit", "melt"] as const;
 
 /** An effect of a picture on the open photo, with its slider in reach. */
 function useOnPhoto() {
-  const showTool = useAtomSet(shownToolAtom);
+  const { unfold } = useToolGroups();
   const seek = useAtomSet(soughtAtom);
   return usePictureEffect({
     isOnPhoto: true,
     onAdded: ({ id: tool }) => {
-      showTool({ workspace: "effects", tool });
+      unfold(tool);
       seek({ tool, param: "strength" });
     },
   });

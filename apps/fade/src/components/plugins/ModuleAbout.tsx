@@ -3,6 +3,7 @@ import type { Module } from "../../lib/plugins/modules";
 import type { ModulesAsked } from "./ModuleFrame";
 import { Link } from "@tanstack/react-router";
 import { useWords } from "../../i18n/messages";
+import { SyncModule } from "../kept/SyncModule";
 import { LiveMay } from "../live/LiveMay";
 import { SharedUpkeep } from "../market/SharedUpkeep";
 import { EffectState } from "./EffectState";
@@ -56,6 +57,7 @@ export function ModuleAbout({ shown, asked }: ModuleAboutProps) {
           </li>
         ))}
       </ul>
+      <SyncModule module={module} name={shown.name} />
       {module._tag === "live" && <LiveMay live={module.live} />}
       {isFromOthers && <ModuleReach module={module} />}
       <SharedUpkeep shown={shown} />

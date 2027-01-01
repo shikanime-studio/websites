@@ -36,6 +36,15 @@
     border-bottom: 1px solid var(--color-border);
   }
 
+  /* Some of its tabs are those of one panel, with names under their icons. */
+  .studio-tiles__head[data-own] {
+    height: 44px;
+  }
+
+  .studio-tiles__head[data-own] > :not(.studio-tiles__tabs) {
+    align-self: center;
+  }
+
   .studio-tiles__content {
     flex: 1 1 0%;
     min-height: 0;
@@ -152,6 +161,41 @@
 
   .studio-tiles__tab[data-look="icon"] {
     flex-shrink: 0;
+  }
+
+  /* Each is as wide as its name, and all of them take the room there is. */
+  .studio-tiles__own {
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+    border: 0;
+    border-top: 2px solid transparent;
+    background: none;
+    color: var(--color-text-secondary);
+    font-size: 11px;
+  }
+
+  .studio-tiles__own:hover,
+  .studio-tiles__own[aria-selected="true"] {
+    color: var(--color-text-primary);
+  }
+
+  .studio-tiles__own[aria-selected="true"] {
+    border-top-color: var(--color-accent);
+  }
+
+  .studio-tiles__own[data-held] {
+    opacity: 0.5;
+  }
+
+  .studio-tiles__head[data-own] .studio-tiles__row {
+    flex: 1 1 auto;
+  }
+
+  .studio-tiles__head[data-own] .studio-tiles__rest {
+    flex: 0 0 1rem;
   }
 
   .studio-tiles__bar {

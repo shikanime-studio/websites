@@ -3,8 +3,6 @@ import { useAtomValue } from "@effect/atom-react";
 import { useWords } from "../../i18n/messages";
 import { activeEditsAtom, selectedNodeAtom } from "../../lib/edits/edits-atoms";
 import { isPhotoPart } from "../../lib/edits/photo-parts";
-import { toolIcon } from "../../lib/icons";
-import { CollapsibleSection } from "../controls/CollapsibleSection";
 import { LayerControls } from "./LayerControls";
 import { SplitControls } from "./SplitControls";
 
@@ -16,22 +14,16 @@ export function StepSection() {
   if (!active) return null;
 
   return (
-    <CollapsibleSection
-      title={t("step")}
-      id="sidebarSectionCollapsedStep"
-      icon={toolIcon("step")}
-    >
-      <div className="flex flex-col gap-3 max-md:portrait:gap-4">
-        {"steps" in node ? (
-          <Text type="supporting">{t("step.emptyHint")}</Text>
-        ) : "branches" in node ? (
-          <SplitControls split={node} />
-        ) : isPhotoPart(node) ? (
-          <Text type="supporting">{t("step.forPhoto")}</Text>
-        ) : (
-          <LayerControls layer={node} />
-        )}
-      </div>
-    </CollapsibleSection>
+    <div className="border-border border-b py-3 flex flex-col gap-3 max-md:portrait:gap-4">
+      {"steps" in node ? (
+        <Text type="supporting">{t("step.emptyHint")}</Text>
+      ) : "branches" in node ? (
+        <SplitControls split={node} />
+      ) : isPhotoPart(node) ? (
+        <Text type="supporting">{t("step.forPhoto")}</Text>
+      ) : (
+        <LayerControls layer={node} />
+      )}
+    </div>
   );
 }

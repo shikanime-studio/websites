@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { DrawnFaces, drawnPeople, DrawnSize } from "../testings/drawn-face";
-import { colorsAt, openFolder, settled } from "../testings/folder";
+import { colorsAt, enter, openFolder, settled } from "../testings/folder";
 
 /**
  * Lint on the clothes of two people who are only drawn. It is drawn as well, so
@@ -53,10 +53,10 @@ test("lint is found on clothes, and covered with the cloth around it", async ({
   page,
 }) => {
   const file = await withLint(page);
-  await openFolder(page, [file], "frame");
+  await openFolder(page, [file]);
   await settled(page, file.name);
   const before = await colorsAt(page, file.name, Wall);
-  await page.getByRole("button", { name: "Heal spots" }).click();
+  await enter(page, "Repair");
   await page.getByRole("button", { name: "Find lint" }).click();
   await expect(
     page.getByText(`${Lint.length} bits of lint covered`, { exact: true }),

@@ -102,6 +102,10 @@ function faultsInPage(): string[] {
     }
     if (!element.matches(keys) || isInSentence(element)) continue;
     if (isAlsoLarger(element)) continue;
+    const isUnseen = opacityOf(element) === 0;
+    const canBePressed = getComputedStyle(element).pointerEvents !== "none";
+    // It is there for the keyboard, and shows itself once that is on it.
+    if (isUnseen && !canBePressed) continue;
     const isMark = element.matches(marks);
     const height = heightOf(element);
     // Half a pixel is lost to rounding.
@@ -110,8 +114,7 @@ function faultsInPage(): string[] {
         `too small to touch: ${named(element)}, ${String(Math.round(height))}px`,
       );
     }
-    const canBePressed = getComputedStyle(element).pointerEvents !== "none";
-    if (!element.matches("input") && canBePressed && opacityOf(element) === 0) {
+    if (!element.matches("input") && isUnseen) {
       faults.push(`pressed without being seen: ${named(element)}`);
     }
   }

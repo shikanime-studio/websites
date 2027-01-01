@@ -1,12 +1,13 @@
 import type { ListedEffect } from "@shikanime-studio/effects/listed";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
-import type { DriveEffect } from "../drive/drive-effects";
+import type { KeptEffect } from "../kept/kept-file";
 import type { OwnEffect, Trouble } from "./own-effects";
 import { MostSource } from "@shikanime-studio/effects";
 import { Effect } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../config";
+import { agreedAtom } from "../kept/kept-agreed";
 import { engineRuntime } from "../photos/photo-engine";
 import { pluginsOffAtom } from "../plugins/off-atoms";
 import { plugins } from "../plugins/plugins";
@@ -130,11 +131,8 @@ export type EffectAction =
   | ({ readonly _tag: "keep" } & Made)
   | { readonly _tag: "install"; readonly listed: Listed }
   | { readonly _tag: "update"; readonly key: string; readonly listed: Listed }
-  /** From the drive, under the same key as on the other devices. */
-  | { readonly _tag: "bring"; readonly theirs: DriveEffect }
-  | { readonly _tag: "take"; readonly theirs: DriveEffect }
-  /** The drive had this code: what differs here is newer, or the same. */
-  | { readonly _tag: "seen"; readonly key: string; readonly source: string }
+  /** From another device, under the same key as there. */
+  | { readonly _tag: "take"; readonly theirs: KeptEffect }
   /** Makes it again, when something else than its code was in the way. */
   | { readonly _tag: "retry"; readonly key: string };
 
@@ -207,25 +205,25 @@ const updateFrom = Effect.fnUntraced(function* (
 
 const bring = Effect.fnUntraced(function* (
   registry: AtomRegistry,
-  { key, source, addedAt, origin, pictures }: DriveEffect,
+  { key, source, addedAt, origin }: KeptEffect,
 ) {
-  if (ownBy(registry, key)) return;
-  yield* Effect.catch(keepPictures(pictures), logFailure);
   // Its id stays, since the edits of the other device have it.
   yield* put(registry, {
-    ...{ key, source, addedAt, inDrive: source },
+    ...{ key, source, addedAt },
     ...(origin && { origin }),
   });
 });
 
 const take = Effect.fnUntraced(function* (
   registry: AtomRegistry,
-  { key, source, origin, pictures }: DriveEffect,
+  theirs: KeptEffect,
 ) {
+  const { key, source, origin, pictures } = theirs;
   yield* Effect.catch(keepPictures(pictures), logFailure);
+  if (!ownBy(registry, key)) return yield* bring(registry, theirs);
   registry.set(makeEffectAtom(key), { source, isTyped: false });
   yield* update(registry, key, ({ origin: _, ...own }) => ({
-    ...{ ...own, source, inDrive: source },
+    ...{ ...own, source },
     ...(origin && { origin }),
   }));
 });
@@ -266,6 +264,7 @@ const remove = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   key: string,
 ) {
+  registry.set(agreedAtom, { _tag: "deleted", key });
   registry.set(
     changedEffectsAtom,
     registry.get(ownEffectsAtom).filter((own) => own.key !== key),
@@ -292,17 +291,8 @@ export const effectActionAtom = engineRuntime.fn(
         return yield* install(registry, action.listed);
       case "update":
         return yield* updateFrom(registry, action.key, action.listed);
-      case "bring":
-        return yield* bring(registry, action.theirs);
       case "take":
         return yield* take(registry, action.theirs);
-      case "seen": {
-        const { key, source } = action;
-        if (ownBy(registry, key)?.inDrive === source) return;
-        return yield* update(registry, key, (own) => ({
-          ...{ ...own, inDrive: source },
-        }));
-      }
       case "write":
         return yield* write(registry, action, true);
       case "rewrite": {

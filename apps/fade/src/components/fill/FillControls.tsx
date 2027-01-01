@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Eraser } from "lucide-react";
-import { useIsPhone } from "../../hooks/useIsPhone";
 import { useWords } from "../../i18n/messages";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
 import { fillStepAtom } from "../../lib/fill/fill-atoms";
 import { LayerIcons } from "../../lib/icons";
+import { frameToolAtom } from "../../lib/workspace/workspace-atoms";
 import { Needing } from "../attention/Needing";
 import { MissingPicture } from "../backdrops/PictureControl";
 import { BrushControls } from "../masks/BrushControls";
@@ -17,8 +17,7 @@ const Icon = LayerIcons.aifill;
 /** Fills what was painted on the chosen step with what a model makes. */
 export function FillControls({ picture }: { picture: string | undefined }) {
   const step = useAtomValue(fillStepAtom);
-  // Wide windows have the brush beside this, with the step.
-  const isPhone = useIsPhone();
+  const holdFrameTool = useAtomSet(frameToolAtom);
   if (!step) {
     return (
       <WithAccount>
@@ -27,10 +26,14 @@ export function FillControls({ picture }: { picture: string | undefined }) {
     );
   }
   return (
-    <div className="flex flex-col gap-2 max-md:portrait:gap-4">
+    <div
+      className="flex flex-col gap-2 max-md:portrait:gap-4"
+      // The brush of this one goes in place of what heals.
+      onPointerDownCapture={() => holdFrameTool(null)}
+    >
       <WithAccount>
         <div className="flex flex-col gap-2 max-md:portrait:gap-4">
-          {isPhone && <BrushControls />}
+          <BrushControls />
           <Needing of="connection">
             <FillForm key={step.id} layer={step.id} hurdle={step.hurdle} />
           </Needing>
@@ -50,11 +53,16 @@ export function FillControls({ picture }: { picture: string | undefined }) {
 function StartButton() {
   const t = useWords();
   const dispatch = useAtomSet(editActionAtom);
+  const holdFrameTool = useAtomSet(frameToolAtom);
+  const start = () => {
+    dispatch({ _tag: "addLayer", kind: "aifill" });
+    holdFrameTool(null);
+  };
   return (
     <Button
       icon={<Icon aria-hidden className="h-4 w-4" />}
       label={t("fill.start")}
-      onClick={() => dispatch({ _tag: "addLayer", kind: "aifill" })}
+      onClick={start}
       size="sm"
       variant="secondary"
     />

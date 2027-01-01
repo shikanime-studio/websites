@@ -10,7 +10,7 @@ nearly the same, and suggest which to edit first. It changes and deletes nothing
 
 ## Check the photos
 
-1. Open **Sort** beside the photos, or on a phone under **Details**.
+1. Press the **Filter** icon over the photos.
 2. Press **Check photos**. The first time downloads about 32 MB, which finds
    faces. Your photos stay on this device.
 3. Go on with something else, or press **Stop checking**. What was checked stays
@@ -39,31 +39,33 @@ always suggested, and one you rejected never is.
 
 ## How good a photo is
 
-**This photo** gives its quality out of 100. More than half of it is how sharp
-the photo is, on the faces if there are any. The rest is how much is plain black
-or white, how far the darks are from the brights, and how open the eyes are. A
-photo with a fault always has less than one without.
+**Info** gives the quality of a photo out of 100. More than half of it is how
+sharp the photo is, on the faces if there are any. The rest is how much is plain
+black or white, how far the darks are from the brights, and how open the eyes
+are. A photo with a fault always has less than one without.
 
 It says nothing of the moment, the pose or the framing. Those are for you.
 
-## Choose the photos of a kind
+## Show the photos of a kind
 
-Each kind says how many photos are in it. Press one to choose them together:
+Under **Quality**, each kind says how many photos are in it. Press one to see
+only those:
 
 | Kind        | What is in it                                                                |
 | ----------- | ---------------------------------------------------------------------------- |
 | Best        | the photo of the highest quality of each set, and all others that nothing spoils |
 | Similar     | photos that show nearly the same, such as those of one pose                  |
-| Exact copies | the same file again under another name, without the first                  |
+| Copies      | the same file again under another name, without the first                  |
 | Blurry      | photos whose faces are not sharp, or that are not sharp anywhere without one |
 | Eyes closed | photos on which someone has both eyes closed                                 |
 
-The [filter](./choose-photos.md#show-only-some-photos) has the same kinds. Then
-[edit them together](./edit-several-photos.md) or
-[export them](./export.md#export-several-photos).
+To take them all, press the three dots in the bar, then [**Choose all
+photos**](./choose-photos.md#choose-many-at-once). Then [edit them
+together](./edit-several-photos.md) or [export
+them](./export.md#export-several-photos).
 
 Small marks on a photo say that it may be blurry, or that eyes may be closed.
-**This photo** says it in words.
+**Info** says it in words.
 
 ## When Fade is wrong
 

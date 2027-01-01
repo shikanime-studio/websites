@@ -1,6 +1,7 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { Middle } from "./middle-address";
 import { Option, Schema } from "effect";
+import { Homes, joinedWith } from "./joined-tools";
 import { askedMiddle } from "./middle-address";
 
 /**
@@ -11,6 +12,8 @@ export const Workspaces = [
   "library",
   "frame",
   "color",
+  "people",
+  "retouch",
   "effects",
   "export",
 ] as const;
@@ -19,12 +22,14 @@ export type Workspace = (typeof Workspaces)[number];
 export const isWorkspace = Schema.is(Schema.Literals(Workspaces));
 
 /** The place that Fade comes with. Plugins can add more, see `places.ts`. */
-const OwnPlace = "edit";
+export const OwnPlace = "edit";
 
 /** What Edit holds, as groups of tools under each other. */
 export const EditGroups = [
   "frame",
   "color",
+  "people",
+  "retouch",
   "effects",
 ] as const satisfies readonly Workspace[];
 export type EditGroup = (typeof EditGroups)[number];
@@ -97,11 +102,12 @@ export function projectIn(pathname: string): string | undefined {
 
 /** Where the settings of a module are. It is an effect unless it says. */
 export function workspaceOf({
+  id,
   kind,
   workspace = "effects",
-}: Pick<RenderPlugin, "kind" | "workspace">): Workspace {
+}: Pick<RenderPlugin, "id" | "kind" | "workspace">): Workspace {
   if (kind === "frame" || kind === "lens") return "frame";
-  return workspace;
+  return joinedWith(id)?.group ?? Homes[id] ?? workspace;
 }
 
 export const modulesOf = (
@@ -110,6 +116,10 @@ export const modulesOf = (
 ): readonly RenderPlugin[] =>
   plugins.filter((plugin) => workspaceOf(plugin) === workspace);
 
-/** Whether the steps of the edit are shown, to choose which one is changed. */
+/** Whether a step can be worked on there. Crop is of the whole photo. */
 export const hasSteps = (workspace: string | undefined): boolean =>
-  workspace === "edit" || workspace === "color" || workspace === "effects";
+  workspace === OwnPlace || (isEditGroup(workspace) && workspace !== "frame");
+
+/** Whether the tools of a group are for the photo, whatever step is chosen. */
+export const isForPhoto = (group: string | undefined): boolean =>
+  group === "frame" || group === "retouch";
