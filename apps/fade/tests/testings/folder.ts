@@ -471,10 +471,15 @@ export const picture = (page: Page, name: string) =>
     return [canvas.width, canvas.height, ...new Uint8Array(hash)].join(",");
   });
 
-/** Whether a better drawing of a photo, or one for its place, is to follow. */
-const isToFollow = async (canvas: Locator) =>
-  (await largerThanItsPlace(canvas)) >= Rounding ||
-  (await canvas.evaluate((element) => !!element.closest("[data-rough]")));
+/** Whether a photo is being drawn, and a better or smaller one is to follow. */
+async function isToFollow(page: Page, name: string) {
+  const canvas = photo(page, name);
+  return (
+    (await page.locator("[data-drawing]").count()) > 0 ||
+    (await largerThanItsPlace(canvas)) >= Rounding ||
+    (await canvas.evaluate((element) => !!element.closest("[data-rough]")))
+  );
+}
 
 /**
  * What is shown once the frames of the last change have all arrived, and the
@@ -486,10 +491,13 @@ export async function settled(page: Page, name: string) {
     .poll(
       async () => {
         const before = last;
+        // Asked first: a better drawing may come between the two.
+        const isUnfinished = await isToFollow(page, name);
         last = await picture(page, name);
-        return last === before && !(await isToFollow(photo(page, name)));
+        return last === before && !isUnfinished;
       },
-      { intervals: [300] },
+      // People are found first, and a fine drawing comes after a quick one.
+      { intervals: [300], timeout: 120000 },
     )
     .toBe(true);
   return last;
