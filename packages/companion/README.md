@@ -126,6 +126,10 @@ studio there shares it, so it is read anew each time, and written only when
 nobody else did meanwhile. Name no `scope` and no `resource` when renewing:
 Accounts would keep only those.
 
+Once Accounts renews the token no more, the file says so for every program. An
+assistant that finds no open tab then asks for another sign-in, as a page that
+lost the permission gets no key either and stays away.
+
 To end both, the user removes **Studio on your computer** in Accounts.
 
 ## The app

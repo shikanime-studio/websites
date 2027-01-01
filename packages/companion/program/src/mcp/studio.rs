@@ -1,6 +1,8 @@
 //! All apps, side by side: a tab of one never takes the place of another's.
 
-use super::connecting::{no_sign_in, open_page, sign_in_again, sign_in_first, too_slow};
+use super::connecting::{
+    no_sign_in, open_page, sign_in_again, sign_in_ended, sign_in_first, too_slow,
+};
 use super::online::Address;
 use super::tab::{Answer, Request, Seat, Unanswered};
 use super::token::Token;
@@ -123,8 +125,10 @@ impl Studio {
         } = &place.app;
         let page = format!("{site}{settings}?section=assistant{TO_PROGRAM}");
         let say = match self.key.kept() {
-            Some(key) if !place.seat.has_refused(&key) => return open_page(title, &page),
-            Some(_) => sign_in_again,
+            Some(key) if place.seat.has_refused(&key) => sign_in_again,
+            // No page would say so: it has no key any more, and so stays away.
+            Some(_) if self.token.is_ended() => sign_in_ended,
+            Some(_) => return open_page(title, &page),
             None => sign_in_first,
         };
         match self.key.sign_in_for(page).await {

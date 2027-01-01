@@ -18,6 +18,12 @@ pub fn sign_in_again(title: &str, link: &str) -> String {
     )
 }
 
+pub fn sign_in_ended(title: &str, link: &str) -> String {
+    format!(
+        "{title} is not connected, as the sign-in of this program has ended or its access was removed. Ask the user to sign in again, on the page that was opened in their browser, which is at {link} too. It goes on to {title}, which they keep open. Then try again."
+    )
+}
+
 pub fn no_sign_in(title: &str) -> String {
     format!(
         "{title} is not connected, and this program could not open a page to sign in on. Ask the user to start the assistant again."
