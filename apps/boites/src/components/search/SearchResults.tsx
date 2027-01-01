@@ -2,16 +2,14 @@ import type { Placed } from "@shikanime-studio/boites-sdk/boxes";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Text } from "@astryxdesign/core/Text";
 import { StudioContentLoading } from "@shikanime-studio/design";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
 import { useDeferredValue, useMemo } from "react";
 import { useWords } from "../../i18n/messages";
-import { PAGE_POLICY } from "../../lib/config";
 import { find } from "../../lib/search/names";
 import { everythingAtom } from "../../lib/search/names-atoms";
 import { CannotOpen } from "../navigation/CannotOpen";
 import { FoundRow } from "./FoundRow";
-
-const { mostFound } = PAGE_POLICY;
 
 /** What has these words in its name. */
 export function SearchResults({ query }: { query: string }) {
@@ -55,17 +53,14 @@ function Found({
       <Text role="status" size="sm">
         {t("search.count", { count: found.length })}
       </Text>
-      <ul
+      <StudioLongList
         aria-label={t("search.found")}
         className="m-0 flex list-none flex-col gap-2 p-0"
+        items={found}
+        keyOf={({ entry }) => entry.id}
       >
-        {found.slice(0, mostFound).map((one) => (
-          <FoundRow found={one} key={one.entry.id} />
-        ))}
-      </ul>
-      {found.length > mostFound ? (
-        <Text size="sm">{t("search.more", { count: mostFound })}</Text>
-      ) : null}
+        {(one, place) => <FoundRow found={one} place={place} />}
+      </StudioLongList>
     </>
   );
 }

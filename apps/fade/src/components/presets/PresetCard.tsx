@@ -1,3 +1,4 @@
+import type { StudioListPlace } from "@shikanime-studio/design/list";
 import type { FileItem } from "../../lib/photos/fs";
 import type { ShownPreset } from "../../lib/presets/preset-list";
 import { useAtomSet } from "@effect/atom-react";
@@ -18,10 +19,11 @@ import { PresetTile } from "./PresetTile";
 interface PresetCardProps {
   fileItem: FileItem;
   preset: ShownPreset;
+  place: StudioListPlace;
 }
 
 /** A preset among all, with what can be done with it. */
-export function PresetCard({ fileItem, preset }: PresetCardProps) {
+export function PresetCard({ fileItem, preset, place }: PresetCardProps) {
   const t = useWords();
   const name = usePresetName()(preset);
   const [isEditing, setIsEditing] = useState(false);
@@ -30,7 +32,7 @@ export function PresetCard({ fileItem, preset }: PresetCardProps) {
   const { isDisabled: isGiven, run: onGive } = actions.use;
   const isOwn = source === "own";
   return (
-    <li className="relative h-32 min-w-0">
+    <li {...place} className="relative h-32 min-w-0">
       <StudioContextMenu
         label={t("presets.more", { name })}
         items={menuOf(Object.values(actions))}

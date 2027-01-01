@@ -1,7 +1,7 @@
 import type { TransferRow } from "@shikanime-studio/transfert-sdk/contract";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import { Text } from "@astryxdesign/core/Text";
-import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import { useAtomValue } from "@effect/atom-react";
 import { StudioFormLoading, StudioTogether } from "@shikanime-studio/design";
 import { currentLanguage, useLanguage } from "@shikanime-studio/design/i18n";
 import { studioWords } from "@shikanime-studio/design/i18n/studio-words";
@@ -21,10 +21,9 @@ import { useEffect } from "react";
 import { Panel } from "../components/pages/Panel";
 import { AskForFiles } from "../components/requests/AskForFiles";
 import { RequestLists } from "../components/requests/RequestLists";
-import { TransferRowItem } from "../components/sending/TransferRowItem";
+import { TransferList } from "../components/sending/TransferList";
 import { TransfertForm } from "../components/sending/TransfertForm";
 import { WaitingFiles } from "../components/sending/WaitingFiles";
-import { useAttempt } from "../hooks/useAttempt";
 import { useWaitingFiles } from "../hooks/useWaitingFiles";
 import { useWords, wordIn } from "../i18n/messages";
 import { SITE } from "../lib/config";
@@ -104,29 +103,6 @@ function useTransfers(): readonly TransferRow[] | null {
   return transfers;
 }
 
-function LinkList({ rows }: { rows: readonly TransferRow[] }) {
-  const t = useWords();
-  const attempt = useAttempt();
-  const refresh = useAtomRefresh(transfersAtom);
-  async function revoke(linkId: string) {
-    await attempt(client.revokeTransfer(linkId));
-    refresh();
-  }
-  return (
-    <div className="flex w-full flex-col gap-2">
-      <h2 className="studio-label">{t("home.transfers")}</h2>
-      {rows.map((row) => (
-        <TransferRowItem
-          key={row.id}
-          onChanged={refresh}
-          onRevoke={() => revoke(row.id)}
-          row={row}
-        />
-      ))}
-    </div>
-  );
-}
-
 function SignedInArea({ email }: { email: string }) {
   const transfers = useTransfers();
   const hasRequests = !isInitial(useAtomValue(requestsAtom));
@@ -149,7 +125,7 @@ function SignedInArea({ email }: { email: string }) {
               <GuideOffer />
             ) : null}
             <NotRead />
-            {linkRows.length > 0 ? <LinkList rows={linkRows} /> : null}
+            <TransferList rows={linkRows} />
             <Text color="secondary" size="sm">
               {email}
             </Text>

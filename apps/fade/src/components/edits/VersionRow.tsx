@@ -1,3 +1,4 @@
+import type { StudioListPlace } from "@shikanime-studio/design/list";
 import type { ReactNode } from "react";
 import type { SaidChange } from "../../i18n/edit-words";
 import type { Version } from "../../lib/edits/edits";
@@ -18,6 +19,7 @@ import { VersionKey } from "./VersionKey";
 import { VersionNote } from "./VersionNote";
 
 interface VersionRowProps {
+  readonly place: StudioListPlace;
   readonly version: Version;
   /** What it is called, to the reader. */
   readonly name: string;
@@ -41,6 +43,7 @@ export function VersionRow({
   exported,
   isShown,
   isPinned,
+  place,
 }: VersionRowProps) {
   const { id } = version;
   const t = useWords();
@@ -52,13 +55,10 @@ export function VersionRow({
     ...{ id, label, isPinned, noteState },
     onNote: () => setNoteState(noteState === "open" ? "closed" : "open"),
   });
-  const more = useMore({
-    isShown,
-    show,
-    rename: () => setNameState("renamed"),
-  });
+  const rename = () => setNameState("renamed");
+  const more = useMore({ isShown, show, rename });
   return (
-    <li aria-current={isShown} {...{ [VersionAttribute]: id }}>
+    <li {...place} aria-current={isShown} {...{ [VersionAttribute]: id }}>
       <StudioContextMenu
         label={t("version.more", { version: label })}
         items={menuOf([...more, ...actions])}

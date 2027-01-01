@@ -1,3 +1,4 @@
+import type { StudioListPlace } from "@shikanime-studio/design/list";
 import type { PreviewFile } from "@shikanime-studio/preview";
 import type { Doing } from "../../lib/files/doing";
 import type { ShownFile } from "../../lib/files/folder";
@@ -18,6 +19,7 @@ export interface ShownFileProps {
   preview: PreviewFile;
   onDo: (doing: Doing) => void;
   onOpen: () => void;
+  place: StudioListPlace;
 }
 
 /** One file: its picture, which opens it, and what can be done with it. */
@@ -27,6 +29,7 @@ export function FileTile({
   preview,
   onDo,
   onOpen,
+  place,
 }: ShownFileProps) {
   const t = useWords();
   const language = useLanguage();
@@ -34,6 +37,7 @@ export function FileTile({
   const ofAny = useEntryMenu(file, onDo);
   return (
     <li
+      {...place}
       className="border-border bg-body flex min-w-0 flex-col border"
       {...{ [EntryAttribute]: file.there ?? file.id }}
     >

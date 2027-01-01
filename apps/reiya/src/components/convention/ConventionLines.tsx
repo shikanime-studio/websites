@@ -1,5 +1,6 @@
 import type { ConventionOutlineType } from "@shikanime-studio/reiya-sdk/contract";
 import { formattingTag, useLanguage } from "@shikanime-studio/design/i18n";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { MapPin } from "lucide-react";
 import { useId } from "react";
@@ -21,13 +22,18 @@ export function ConventionLines({
       <h2 className="studio-heading text-lg" id={id}>
         {title}
       </h2>
-      <ul className="flex flex-col gap-2">
-        {conventions.map((convention) => (
-          <li key={convention.slug}>
+      <StudioLongList
+        aria-labelledby={id}
+        className="flex flex-col gap-2"
+        items={conventions}
+        keyOf={({ slug }) => slug}
+      >
+        {(convention, place) => (
+          <li {...place}>
             <ConventionLine convention={convention} />
           </li>
-        ))}
-      </ul>
+        )}
+      </StudioLongList>
     </section>
   );
 }

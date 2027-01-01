@@ -1652,6 +1652,9 @@ importers:
       '@tanstack/react-hotkeys':
         specifier: catalog:runtime
         version: 1.1.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@tanstack/react-virtual':
+        specifier: catalog:runtime
+        version: 3.14.10(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       effect:
         specifier: catalog:runtime
         version: 4.1.2

@@ -1,5 +1,6 @@
 import type { ConventionType } from "@shikanime-studio/reiya-sdk/contract";
 import { StudioPicture } from "@shikanime-studio/design";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { useWords } from "../../i18n/messages";
 
@@ -12,11 +13,16 @@ export function Booths({ booths }: Pick<ConventionType, "booths">) {
         {t("convention.booths")}
       </h2>
       {booths.length > 0 ? (
-        <ul className="border-border border-t">
-          {booths.map((booth) => (
+        <StudioLongList
+          aria-labelledby="booths"
+          className="border-border border-t"
+          items={booths}
+          keyOf={({ id }) => id}
+        >
+          {(booth, place) => (
             <li
+              {...place}
               className="border-border flex items-center gap-3 border-b py-3"
-              key={booth.id}
             >
               <StudioPicture
                 alt=""
@@ -35,8 +41,8 @@ export function Booths({ booths }: Pick<ConventionType, "booths">) {
                 {t("convention.items", { count: booth.itemCount })}
               </span>
             </li>
-          ))}
-        </ul>
+          )}
+        </StudioLongList>
       ) : (
         <p className="text-secondary text-sm">{t("convention.noBooths")}</p>
       )}

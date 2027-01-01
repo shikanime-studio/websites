@@ -4,6 +4,7 @@ import type { Entry, FileEntry } from "@shikanime-studio/vfs";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Text } from "@astryxdesign/core/Text";
 import { useLanguage } from "@shikanime-studio/design/i18n";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { Allow } from "@shikanime-studio/foundation/access/allow";
 import { boitesPermission } from "@shikanime-studio/foundation/boites/permission";
 import { FailureText } from "@shikanime-studio/foundation/failure-text";
@@ -67,12 +68,14 @@ function Entries({
     return <Text color="secondary">{t("pick.empty")}</Text>;
   }
   return (
-    <ul
+    <StudioLongList
       aria-label={t("pick.title")}
       className="m-0 flex list-none flex-col p-0"
+      items={entries}
+      keyOf={({ id }) => id}
     >
-      {entries.map((entry) => (
-        <li className="border-border border-b" key={entry.id}>
+      {(entry, place) => (
+        <li {...place} className="border-border border-b">
           {entry.kind === "folder" ? (
             <SubfolderRow
               name={entry.name}
@@ -82,8 +85,8 @@ function Entries({
             <FileRow {...props} file={entry} />
           )}
         </li>
-      ))}
-    </ul>
+      )}
+    </StudioLongList>
   );
 }
 
