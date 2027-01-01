@@ -18,7 +18,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { getOrElse, isFailure, isInitial } from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
-import { HandoverNote } from "../components/handover/HandoverNote";
 import { Panel } from "../components/pages/Panel";
 import { AskForFiles } from "../components/requests/AskForFiles";
 import { RequestLists } from "../components/requests/RequestLists";
@@ -29,7 +28,6 @@ import { useAttempt } from "../hooks/useAttempt";
 import { useWaitingFiles } from "../hooks/useWaitingFiles";
 import { useWords, wordIn } from "../i18n/messages";
 import { SITE } from "../lib/config";
-import { handoverAtom } from "../lib/handover/handover-atoms";
 import { homeSearch } from "../lib/links/home-search";
 import { requestsAtom } from "../lib/requests/requests-atoms";
 import { transfersAtom } from "../lib/transfers-atoms";
@@ -55,19 +53,14 @@ export const Route = createFileRoute("/")({
 function HomePage() {
   const t = useWords();
   const user = useStudioUser();
-  const { handover } = Route.useSearch();
 
   return (
     <Panel label={t("home.label")} title={APP_NAME}>
       {user ? (
-        <SignedInArea email={user.email} handover={handover} />
+        <SignedInArea email={user.email} />
       ) : user === null ? (
         <div className="flex flex-col items-start gap-3">
-          {handover ? (
-            <HandoverNote id={handover} isSignedIn={false} />
-          ) : (
-            <Text color="secondary">{t("home.lead")}</Text>
-          )}
+          <Text color="secondary">{t("home.lead")}</Text>
           <SignInButton size="md" />
           <GuideOffer />
         </div>
@@ -94,17 +87,6 @@ function NotRead() {
       own={(error) => failureWords(error, t, language)}
     />
   ) : null;
-}
-
-/** The form, with what an app handed over once that is read. */
-function HandedForm({ id }: { id: string }) {
-  const read = useAtomValue(handoverAtom(id));
-  return (
-    <>
-      <HandoverNote id={id} isSignedIn />
-      <TransfertForm arrived={getOrElse(read, () => null)} />
-    </>
-  );
 }
 
 /** The links, which count as seen once they show. Null until they are read. */
@@ -143,13 +125,7 @@ function LinkList({ rows }: { rows: readonly TransferRow[] }) {
   );
 }
 
-function SignedInArea({
-  email,
-  handover,
-}: {
-  email: string;
-  handover: string | undefined;
-}) {
+function SignedInArea({ email }: { email: string }) {
   const transfers = useTransfers();
   const hasRequests = !isInitial(useAtomValue(requestsAtom));
   // A link to files that did not all arrive is not one to give to anyone.
@@ -159,11 +135,7 @@ function SignedInArea({
   );
   return (
     <div className="flex w-full flex-col gap-5">
-      {handover ? (
-        <HandedForm id={handover} />
-      ) : (
-        <TransfertForm arrived={null} />
-      )}
+      <TransfertForm />
       <WaitingFiles transfers={waiting} />
       <AskForFiles />
       {/* All at once, or each list would push down those before it. */}

@@ -118,7 +118,6 @@ is built. How much room each person has is no such limit: a flag of
 | `src/lib/usage/uses.ts`           | what someone uses, for the usage page of Accounts    |
 | `src/lib/requests/`               | asking others for files, and answering               |
 | `src/lib/sending/`                | what the studio's other apps may ask                 |
-| `src/lib/handover/`               | files that another app left here to be sent          |
 | `src/lib/news.ts`                 | what the sender is told of a first download          |
 | `src/lib/zip.ts`                  | the zip of a transfer, made while it is sent         |
 | `src/schema.ts`                   | the tables                                           |

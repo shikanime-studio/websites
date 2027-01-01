@@ -1,5 +1,4 @@
 import type { ChosenFile } from "../../lib/boites/picking";
-import type { Handed } from "../../lib/handover/handovers";
 import type { Phase } from "../../lib/phase";
 import { Text } from "@astryxdesign/core/Text";
 import { StudioFilePicker } from "@shikanime-studio/design";
@@ -9,7 +8,6 @@ import { useTransfertForm } from "../../hooks/useTransfertForm";
 import { useWords } from "../../i18n/messages";
 import { FromBoites } from "../boites/FromBoites";
 import { LinkEmails } from "../emailing/LinkEmails";
-import { BackToApp } from "../handover/BackToApp";
 import { ChosenFiles } from "./ChosenFiles";
 import { PickedFiles } from "./PickedFiles";
 import { SendingProgress } from "./SendingProgress";
@@ -49,7 +47,7 @@ function FirstFiles({
 /** The link to what was sent, to give to others. */
 function SentFiles({
   phase: { id, access },
-  form: { again, handed, picked },
+  form: { again, picked },
 }: {
   phase: Extract<Phase, { _tag: "Done" }>;
   form: ReturnType<typeof useTransfertForm>;
@@ -63,7 +61,6 @@ function SentFiles({
         onAgain={again}
         url={`${window.location.origin}/t/${id}`}
       />
-      {handed ? <BackToApp handed={handed} isSent /> : null}
       <LinkEmails id={id} />
       <PickedFiles picked={picked} />
     </div>
@@ -71,14 +68,9 @@ function SentFiles({
 }
 
 /** Picks files, says what they are, sends them, then gives the link to them. */
-export function TransfertForm({
-  arrived,
-}: {
-  /** What another app handed over to be sent. */
-  arrived: Handed | null;
-}) {
-  const form = useTransfertForm(arrived);
-  const { phase, picked, draft, handed, add } = form;
+export function TransfertForm() {
+  const form = useTransfertForm();
+  const { phase, picked, draft, add } = form;
   const isChoosing = phase._tag === "Idle" || phase._tag === "Chosen";
   const isOver = useDroppedFiles((files) => {
     if (isChoosing) add(files);
@@ -99,7 +91,6 @@ export function TransfertForm({
             onSend={() => void form.upload()}
             phase={phase}
           />
-          {handed ? <BackToApp handed={handed} /> : null}
         </div>
       );
     case "Uploading":
