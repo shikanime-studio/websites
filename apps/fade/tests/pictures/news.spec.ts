@@ -37,6 +37,7 @@ import {
   settled,
   slider,
   tick,
+  versions,
   withChosen,
 } from "../testings/folder";
 import { playSignIn, signedIn } from "../testings/provider";
@@ -644,4 +645,19 @@ test("the keys of another app", async ({ page }) => {
   await page.mouse.move(0, 0);
   await page.evaluate(() => scrollTo(0, 180));
   await shoot(FadeNews, page, "keymaps");
+});
+
+test("What changed in a version, under its name", async ({ page }) => {
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await press(page, "Exposure", "ArrowRight", 4);
+  await expect(versions(page)).toHaveCount(2);
+  for (const name of ["Contrast", "Highlights", "Shadows"])
+    await slider(page, name).press("PageUp");
+  const newest = versions(page).first();
+  await newest.getByText("3 changes").dblclick();
+  const field = newest.getByRole("textbox");
+  await field.fill("Warm evening");
+  await field.press("Enter");
+  await settled(page, "_DSC0385.JPG");
+  await shoot(FadeNews, page, "version-changes");
 });

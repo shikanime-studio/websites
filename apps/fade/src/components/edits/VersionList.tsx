@@ -111,11 +111,12 @@ function Rows({ name, versions, edits }: RowsProps) {
   const t = useWords();
   const words = useEditWords();
   const shown = shownVersion(edits);
-  const labelOf = (version: Version) => {
-    const label = words.version(edits, version);
-    return version.author
-      ? t("version.by", { name: version.author.name, version: label })
-      : label;
+  const namesOf = (version: Version) => {
+    const name = words.version(edits, version);
+    const label = version.author
+      ? t("version.by", { name: version.author.name, version: name })
+      : name;
+    return { name, label };
   };
   return (
     <ol
@@ -126,7 +127,8 @@ function Rows({ name, versions, edits }: RowsProps) {
         <VersionRow
           key={version.id}
           version={version}
-          label={labelOf(version)}
+          {...namesOf(version)}
+          changes={words.changes(edits, version)}
           note={noteOn(edits, version.id)}
           exported={exportOf(edits, version)}
           isPinned={isPinned(edits, version.id)}

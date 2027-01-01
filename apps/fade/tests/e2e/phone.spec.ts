@@ -26,6 +26,7 @@ import {
   photo,
   slider,
   toAllPhotos,
+  versions,
 } from "../testings/folder";
 
 /** Editing on a phone held upright, with fingers only. */
@@ -666,4 +667,26 @@ test("the tabs of a project wait until one is open", async ({ page }) => {
   await bar.getByRole("link", { name: "Photos" }).tap();
   await expect(photo(page, camera.name)).toBeVisible();
   await expect(pageTab(page, "Photos")).toHaveAttribute("aria-current", "page");
+});
+
+test("a version gets a name with two taps, in a list of what changed", async ({
+  page,
+}) => {
+  const title = await generated("title", fc.stringMatching(/^[a-z]{3,12}$/));
+  await openFolder(page, [camera]);
+  await tab(page, "Color").tap();
+  await addStep(page, "Radial gradient");
+  await button(page, "Versions").tap();
+  const row = versions(page).first();
+  const name = row.getByText("Add Radial 1");
+  await name.tap();
+  await name.tap();
+  const field = row.getByRole("textbox", { name: "Name of Add Radial 1" });
+  await field.fill(title);
+  await field.press("Enter");
+  await expect(
+    row.getByRole("button", { name: title, exact: true }),
+  ).toBeVisible();
+  await expect(row.getByRole("list")).toHaveText("Add Radial 1");
+  await expectFitForPhone(page);
 });

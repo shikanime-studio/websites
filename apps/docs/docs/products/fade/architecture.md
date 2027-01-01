@@ -1286,7 +1286,7 @@ other app reaches projects.
 - **Synced edits are files beside the photos.** Any place can hold them, so
   another drive needs no server of its own for sync. A file is only replaced
   over the revision that was read: who comes second reads again and merges.
-  Versions never change, so merging keeps them all. Of pins, notes and exports,
+  Versions never change, so merging keeps them all. Of pins, titles, notes and exports,
   which do change, the latest counts.
 - **A synced file says its format.** Fade leaves alone what a newer Fade wrote.
 - **Photos stay on the computer** unless a project is synced or shared, so there

@@ -299,6 +299,12 @@ const companionPolicy = Config.all({
   ),
 });
 
+/** The list of versions. */
+const versionsPolicy = Config.all({
+  /** Changes under one, before someone wants the others too. */
+  mostChanges: Settings.size("VITE_VERSION_CHANGES", 5),
+});
+
 export const pagePolicy = Config.all({
   companion: companionPolicy,
   rest: restPolicy,
@@ -314,6 +320,7 @@ export const pagePolicy = Config.all({
   ask: askPolicy,
   live: livePolicy,
   camera: cameraPolicy,
+  versions: versionsPolicy,
 });
 export type PagePolicy = Config.Success<typeof pagePolicy>;
 

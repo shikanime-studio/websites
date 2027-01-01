@@ -438,7 +438,8 @@ export async function choose(page: Page, name: string, option: string) {
 export const versions = (page: Page) =>
   page
     .getByRole("list", { name: "Versions", exact: true })
-    .getByRole("listitem");
+    // What changed in each is a list too.
+    .locator("> li");
 
 const Parts = [
   ...["Whole photo", "Linear gradient", "Radial gradient", "Brush"],

@@ -4,7 +4,9 @@ position: 19
 
 # Editable text
 
-A name that a double click changes in its place, without a window.
+A name that a double click changes in its place, without a window. Dots under it
+say that it can be changed. Every text that people can change in its place has
+them, and no other text does.
 
 ```example
 StudioEditableText
@@ -24,6 +26,12 @@ StudioEditableText
 StudioEditableText
 ```
 
+The sign alone is for a text with a field of its own, such as one on a key:
+
+```props
+StudioEditableMark
+```
+
 The field alone is for a text that has another part of its own:
 
 ```props
@@ -35,5 +43,7 @@ StudioInlineField
 - Enter or a press elsewhere keeps what was typed, and Escape doesn't.
 - `onKeep` runs only when the text is another one. It may be empty: say there
   what that means.
-- Nobody finds a double click by looking. Offer **Rename** in a menu too, and
+- The dots show without a mouse too, as a phone has nothing to hover with. There,
+  two taps are a double click.
+- A screen reader doesn't tell of the dots. Offer **Rename** in a menu too, and
   open the field with `isEditing`.

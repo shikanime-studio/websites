@@ -22,6 +22,23 @@ Choose a version. The small picture on each is the photo as it was in
 that version. Rest your mouse on it to see that version on the large photo. The
 one you choose is highlighted and shown, and nothing is added.
 
+## See what changed in a version
+
+A version has the name of what you changed. When that is too much for a name, it
+says how many changes there are, and lists them below. Press **more** under a
+long list for the rest.
+
+## Name a version
+
+Double-click its name, type another one, and press `Enter`. What changed is then
+listed under your name. To have the first name back, empty it.
+
+On a phone, tap the name twice. A right click, or a finger that stays, offers
+**Rename** too.
+
+> **Tip:** Dots under a text, anywhere in Fade, mean that you can change it this
+> way.
+
 ## Continue from an earlier version
 
 Choose the version, and edit the photo. This starts a fork there, and the newer
@@ -51,7 +68,7 @@ After an export, the version says when it was exported. If you change the photo
 afterwards, it adds **changed since**: the file you exported is no longer how the
 photo looks.
 
-Pins, notes and these marks go with your edits to a [synced project](./sync-drive.md).
+Names, pins, notes and these marks go with your edits to a [synced project](./sync-drive.md).
 
 ## Where your edits are kept
 

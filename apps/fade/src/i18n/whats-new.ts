@@ -47,9 +47,35 @@ import smallPictures from "../../whats-new/images/small-pictures.webp";
 import sortie from "../../whats-new/images/sortie.webp";
 import stepLayouts from "../../whats-new/images/step-layouts.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
+import versionChanges from "../../whats-new/images/version-changes.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "See what changed in each version, and name it",
+        text: "Under Versions, each version now lists what you changed in it. Double-click its name, or tap it twice, to call it something else. Dots under a text mean that you can change it, everywhere in Fade.",
+      },
+      fr: {
+        title: "Voyez ce qui a changé dans chaque version, et nommez-la",
+        text: "Dans Versions, chaque version liste maintenant ce que vous y avez modifié. Double-cliquez sur son nom, ou touchez-le deux fois, pour lui en donner un autre. Partout dans Fade, des points sous un texte indiquent que vous pouvez le modifier.",
+      },
+      ja: {
+        title: "バージョンごとの変更内容を見て、名前を付ける",
+        text: "「バージョン」で、それぞれの変更内容が一覧で見られるようになりました。名前をダブルクリックするか 2 回タップすると、好きな名前に変えられます。Fade では、点線の付いた文字はどれも書き換えられます。",
+      },
+    },
+    picture: {
+      src: versionChanges,
+      alt: {
+        en: "Versions of a photo on the left, one of them named Warm evening, with the list of what changed in it",
+        fr: "Les versions d'une photo à gauche, dont une nommée Warm evening, avec la liste de ce qui y a changé",
+        ja: "左側に写真のバージョン。「Warm evening」と名付けたものの下に、変更内容の一覧",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

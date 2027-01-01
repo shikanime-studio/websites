@@ -1,12 +1,15 @@
-import type { PhotoEdits, Version } from "../lib/edits/edits";
+import type { Graph } from "../lib/edits/edit-graph";
+import type { Change, PhotoEdits, Version } from "../lib/edits/edits";
 import type { MessageKey, Say } from "./messages";
 import {
   changesBetween,
   describeChange,
+  everyChange,
   isMoved,
   MostNamed,
   nameWith,
 } from "../lib/edits/edits";
+import { titleOn } from "../lib/edits/marks";
 import { findPlugin, plugins } from "../lib/plugins/plugins";
 import { builtinPresets } from "../lib/presets/presets";
 import { MatchLabel } from "../lib/shoot/match";
@@ -154,15 +157,32 @@ const NamedOnPurpose: ReadonlyMap<string, MessageKey> = new Map([
   [MatchLabel, "match"],
 ]);
 
-/** What a version is called, which follows from what changed in it. */
-function versionName(
+type Named = Pick<PhotoEdits, "versions" | "titles">;
+
+/** The steps as they were before a version, unless it is the first. */
+const stackBefore = (
+  { versions }: Named,
+  { parent }: Version,
+): Graph | undefined => versions.find(({ id }) => id === parent)?.stack;
+
+/** A change, with the step that it is in. */
+function changeInStep(t: Say, amount: Amount, change: Change): string {
+  const name = changeName(change, t, amount);
+  return "in" in change && change.in !== undefined
+    ? t("change.at", { step: stepName(t, change.in), change: name })
+    : name;
+}
+
+/** What Fade calls a version, which follows from what changed in it. */
+function automaticName(
   t: Say,
-  amount: (value: number) => string,
-  { versions }: Pick<PhotoEdits, "versions">,
-  { label, parent, stack }: Version,
+  amount: Amount,
+  edits: Named,
+  version: Version,
 ): string {
+  const { label, parent, stack } = version;
   if (parent === null && label === "Original") return t("version.original");
-  const before = versions.find(({ id }) => id === parent)?.stack;
+  const before = stackBefore(edits, version);
   if (!before || label !== describeChange(before, stack)) {
     const [, number] = NumberedRelease.exec(label) ?? [];
     if (number) return t("release.number", { number });
@@ -173,16 +193,50 @@ function versionName(
   if (changes.length > MostNamed) {
     return t("change.many", { count: changes.length });
   }
-  const [first, second] = changes.map((change) => {
-    const name = changeName(change, t, amount);
-    return "in" in change && change.in !== undefined
-      ? t("change.at", { step: stepName(t, change.in), change: name })
-      : name;
-  });
+  const [first, second] = changes.map((change) =>
+    changeInStep(t, amount, change),
+  );
   if (first === undefined) {
     return t(isMoved(before, stack) ? "change.moved" : "change.none");
   }
   return second === undefined ? first : t("change.both", { first, second });
+}
+
+/** What someone called a version, or else what Fade calls it. */
+const versionName = (
+  t: Say,
+  amount: Amount,
+  edits: Named,
+  version: Version,
+): string =>
+  titleOn(edits, version.id) || automaticName(t, amount, edits, version);
+
+/** Whether the name of a version has all that changed in it. */
+const saysAll = (
+  edits: Named,
+  { id, label, stack }: Version,
+  before: Graph,
+): boolean =>
+  titleOn(edits, id) === "" &&
+  label === describeChange(before, stack) &&
+  everyChange(before, stack).length <= MostNamed &&
+  // A new step can do more than its name says.
+  everyChange(before, stack).length === changesBetween(before, stack).length;
+
+/** Each thing that changed in a version, unless its name says it already. */
+function changesIn(
+  t: Say,
+  amount: Amount,
+  edits: Named,
+  version: Version,
+): readonly string[] {
+  const before = stackBefore(edits, version);
+  if (!before || saysAll(edits, version, before)) return [];
+  const changes = everyChange(before, version.stack);
+  if (changes.length === 0) {
+    return isMoved(before, version.stack) ? [t("change.moved")] : [];
+  }
+  return [...new Set(changes.map((change) => changeInStep(t, amount, change)))];
 }
 
 /** How steps, forks and versions are called, to the reader. */
@@ -192,7 +246,9 @@ export function useEditWords() {
   return {
     step: (name: string) => stepName(t, name),
     fork: (name: string) => forkName(t, name),
-    version: (edits: Pick<PhotoEdits, "versions">, version: Version) =>
+    version: (edits: Named, version: Version) =>
       versionName(t, amount, edits, version),
+    changes: (edits: Named, version: Version) =>
+      changesIn(t, amount, edits, version),
   };
 }

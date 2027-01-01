@@ -2532,6 +2532,20 @@ body:has(.studio-one-tap[aria-hidden="false"]) .studio-install {
   touch-action: manipulation;
 }
 
+/* Dots under a text say that it can be changed, also where nothing hovers. */
+.studio-editable-mark {
+  cursor: text;
+  text-decoration: underline dotted var(--color-text-secondary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.studio-editable-mark:hover,
+:focus-visible .studio-editable-mark {
+  text-decoration: underline solid var(--color-accent);
+  text-decoration-thickness: 1px;
+}
+
 .studio-inline-field {
   box-sizing: border-box;
   flex: 1 1 0;

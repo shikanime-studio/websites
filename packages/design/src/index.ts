@@ -11,6 +11,7 @@ export {
   type StudioActionButtonProps,
 } from "./components/action/StudioActionButton";
 export { StudioContextMenu } from "./components/editing/StudioContextMenu";
+export { StudioEditableMark } from "./components/editing/StudioEditableMark";
 export { StudioEditableText } from "./components/editing/StudioEditableText";
 export {
   StudioFilePicker,

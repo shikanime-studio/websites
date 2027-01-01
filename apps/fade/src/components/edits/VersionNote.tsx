@@ -2,6 +2,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { useAtomSet } from "@effect/atom-react";
+import { StudioEditableMark } from "@shikanime-studio/design";
 import * as stylex from "@stylexjs/stylex";
 import { useWords } from "../../i18n/messages";
 import { editActionAtom } from "../../lib/edits/edits-atoms";
@@ -52,7 +53,7 @@ export function VersionNote({
   return (
     <div className="touch-manipulation" onDoubleClick={onEdit}>
       <Text type="supporting" xstyle={styles.note}>
-        {note.trim()}
+        <StudioEditableMark>{note.trim()}</StudioEditableMark>
       </Text>
     </div>
   );

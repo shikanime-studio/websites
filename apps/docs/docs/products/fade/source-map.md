@@ -16,7 +16,7 @@ All paths are in
 | Path                       | What it holds                                       |
 | -------------------------- | --------------------------------------------------- |
 | `src/lib/edits/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
-| `src/lib/edits/marks.ts`         | pins, notes and exports on versions, and merging them. Pure |
+| `src/lib/edits/marks.ts`         | pins, titles, notes and exports on versions, and merging them. Pure |
 | `src/lib/edits/exports.ts` | which version was exported, and whether it changed since. Pure |
 | `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
 | `src/components/edits/StepGraph.tsx` | the steps as a `StudioGraph` of the design system |
