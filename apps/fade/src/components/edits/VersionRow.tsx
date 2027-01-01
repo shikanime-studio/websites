@@ -55,11 +55,8 @@ export function VersionRow({
     ...{ id, label, isPinned, noteState },
     onNote: () => setNoteState(noteState === "open" ? "closed" : "open"),
   });
-  const more = useMore({
-    isShown,
-    show,
-    rename: () => setNameState("renamed"),
-  });
+  const rename = () => setNameState("renamed");
+  const more = useMore({ isShown, show, rename });
   return (
     <li {...place} aria-current={isShown} {...{ [VersionAttribute]: id }}>
       <StudioContextMenu
