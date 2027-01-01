@@ -1,9 +1,5 @@
 %YAML 1.1
 ---
-# Cloudflare deploys what the branch `release-unstable` holds. Release moves it
-# after a merge, in rounds, since a build for each merge would need more than the
-# free minutes. This brings what was merged last before a quiet time. Start it by
-# hand to go live at once.
 concurrency:
   # A round started by hand is not dropped for one that comes after it.
   group: live-${{ github.event_name }}
@@ -33,11 +29,9 @@ jobs:
       - id: status
         uses: shikanime-labs/actions/status@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
-          # Of Release, which needs every check: in the queue, or on `main`.
           names: Promote
 name: Live
 "on":
-  # GitHub can start these hours late, so a merge is what starts most rounds.
   schedule:
     - cron: 23 * * * *
   workflow_dispatch: {}
