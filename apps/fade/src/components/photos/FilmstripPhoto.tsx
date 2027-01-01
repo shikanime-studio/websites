@@ -32,7 +32,7 @@ export function FilmstripPhoto({
   return (
     <div
       {...{ [PhotoAttribute]: name }}
-      className="group absolute top-0.5 left-0"
+      className="group absolute top-0.5"
       style={style}
     >
       <PhotoKey

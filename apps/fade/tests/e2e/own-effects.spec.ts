@@ -391,7 +391,7 @@ test("an effect that is deleted leaves the photo, and its settings stay", async 
     .getByRole("button", { name: "Delete Paint" })
     .click();
   await expect.poll(() => picture(page, name)).toBe(original);
-  await troubleIn(page, "Edit", "This photo uses paint");
+  await troubleIn(page, "Effects", "This photo uses paint");
   await expect(code(page)).toHaveCount(0);
 
   await addFile(page, painting("d.vec3f(0, 1, 0)"));

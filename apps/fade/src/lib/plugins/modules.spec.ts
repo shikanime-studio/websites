@@ -13,7 +13,7 @@ import { LookTags } from "@shikanime-studio/effects/tags";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { ModuleTags } from "./module-tags";
-import { findModules, listModules, triedOf } from "./modules";
+import { findModules, listModules, switchOf, triedOf } from "./modules";
 import { plugins } from "./plugins";
 import { toolLooks } from "./tool-looks";
 import { shownValues, slidersOf } from "./tried";
@@ -159,6 +159,23 @@ describe("listModules", () => {
       expect(tags.length).toBeGreaterThan(0);
       expect(new Set(tags).size).toBe(tags.length);
     }
+  });
+});
+
+describe("switchOf", () => {
+  it("brings along what is not here, and turns what is", async () => {
+    await fc.assert(
+      fc.property(market, (market) => {
+        for (const module of listModules({ market })) {
+          const switched = switchOf(module);
+          expect(switched).toEqual(
+            module._tag === "new"
+              ? { _tag: "new", listed: module.listed }
+              : { _tag: "here", id: module.switchId },
+          );
+        }
+      }),
+    );
   });
 });
 

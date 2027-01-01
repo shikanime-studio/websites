@@ -95,6 +95,21 @@ export type Module =
   | LiveOne
   | NewModule;
 
+/** What the switch of a module turns on and off. */
+type Switched =
+  | { readonly _tag: "here"; readonly id: string }
+  | { readonly _tag: "new"; readonly listed: ListedPlugin }
+  | { readonly _tag: "none" };
+
+/** One that is not here yet has a switch too, which brings it along. */
+export function switchOf(module: Module): Switched {
+  if (module._tag === "new") return { _tag: "new", listed: module.listed };
+  const { switchId } = module;
+  return switchId === undefined
+    ? { _tag: "none" }
+    : { _tag: "here", id: switchId };
+}
+
 const toolModules = plugins.map((plugin): ToolModule => ({
   ...{ _tag: "tool", id: plugin.id, switchId: plugin.id, plugin },
   tags: toolLooks[plugin.id]?.tags ?? [],
@@ -266,6 +281,17 @@ export function triedOf(module: Module): Tried | undefined {
     case "part":
       return undefined;
   }
+}
+
+/** Whether a step can have it. A photo has one lens, whatever its steps. */
+export const isStep = (module: Module): boolean =>
+  module._tag !== "tool" || module.plugin.kind !== "lens";
+
+/** What goes by this key in Boites, for one that someone added. */
+export function keyOf(module: Module): string | undefined {
+  if (module._tag === "effect") return module.effect.key;
+  const isAdded = module.tags.includes("added") && module._tag !== "new";
+  return isAdded ? module.switchId : undefined;
 }
 
 /** The place in the list: what a photo can show first, then other looks. */

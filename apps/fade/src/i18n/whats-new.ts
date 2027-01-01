@@ -39,12 +39,15 @@ import gradualEdits from "../../whats-new/images/gradual-edits.webp";
 import graphs from "../../whats-new/images/graphs.webp";
 import halation from "../../whats-new/images/halation.webp";
 import hand from "../../whats-new/images/hand.webp";
+import keptModules from "../../whats-new/images/kept-modules.webp";
 import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import onePage from "../../whats-new/images/one-page.webp";
+import overlays from "../../whats-new/images/overlays.webp";
 import panelWarning from "../../whats-new/images/panel-warning.webp";
 import photoDetails from "../../whats-new/images/photo-details.webp";
+import sameEverywhere from "../../whats-new/images/same-everywhere.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import smallPictures from "../../whats-new/images/small-pictures.webp";
@@ -55,6 +58,182 @@ import versionChanges from "../../whats-new/images/version-changes.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    picture: {
+      src: keptModules,
+      alt: {
+        en: "Modules that someone added, one synced and two on this device.",
+        fr: "Des modules ajoutés, l'un synchronisé et deux sur cet appareil.",
+        ja: "追加したモジュール。1 つは同期済みで、2 つはこの端末にあります。",
+      },
+    },
+    words: {
+      en: {
+        title: "Try a module at once, and sync those you like",
+        text: "Press the key beside the switch of a module to add it to your photo as a step. What you add stays on your device. To have an effect, preset, action or panel on your other devices too, turn on Sync with Boites on its page.",
+      },
+      fr: {
+        title: "Essayez un module, et synchronisez ceux qui vous plaisent",
+        text: "Appuyez sur la touche à côté de l'interrupteur d'un module pour l'ajouter à votre photo comme étape. Vos ajouts restent sur votre appareil. Pour avoir un effet, un préréglage, une action ou un panneau sur vos autres appareils, activez Synchroniser avec Boites sur sa page.",
+      },
+      ja: {
+        title: "モジュールをすぐに試し、気に入ったものを同期",
+        text: "モジュールのスイッチの横のボタンを押すと、写真にステップとして追加されます。追加したものはこの端末に保存されます。効果、プリセット、アクション、パネルをほかの端末でも使うには、そのページで「Boites と同期」をオンにします。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    picture: {
+      src: editing,
+      alt: {
+        en: "A photo with its tools in five groups, and Color open.",
+        fr: "Une photo avec ses outils en cinq groupes, Couleur étant ouvert.",
+        ja: "5 つのグループに分かれたツールと写真。カラーが開いています。",
+      },
+    },
+    words: {
+      en: {
+        title: "Fewer tools, in five groups",
+        text: "Crop, Color, People, Repair and Effects: the tools are where you look for them, and those that change the same thing are one. A dot shows what you changed. Export has the watermark, Info all about a photo, and the filter the order and the check for blur.",
+      },
+      fr: {
+        title: "Moins d'outils, en cinq groupes",
+        text: "Cadrage, Couleur, Personnes, Réparer et Effets : les outils sont là où on les cherche, et ceux qui modifient la même chose n'en font qu'un. Un point montre ce que vous avez changé. Export contient le filigrane, Infos tout sur la photo, et le filtre l'ordre et la recherche du flou.",
+      },
+      ja: {
+        title: "ツールを減らし、5 つのグループに",
+        text: "構図、カラー、人物、修復、効果。ツールは探す場所にあり、同じものを変えるツールはひとつになりました。変更したツールには点が付きます。透かしは書き出しに、写真のことは「情報」に、並び順とぼけの確認はフィルターにあります。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Every module has the same switch",
+        text: "In Modules, turn on what you want. One that you have not added yet is off, and comes along when you turn it on.",
+      },
+      fr: {
+        title: "Le même interrupteur pour chaque module",
+        text: "Dans Modules, activez ce que vous voulez. Un module pas encore ajouté est désactivé, et s'ajoute quand vous l'activez.",
+      },
+      ja: {
+        title: "どのモジュールにも同じスイッチ",
+        text: "「モジュール」で使いたいものをオンにするだけです。まだ追加していないモジュールはオフになっていて、オンにすると追加されます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "One way to crop",
+        text: "Open Crop, and the frame is on the photo. Beside the shape is the framing: the whole person, to the waist, or the face. It always says how the photo is cropped now, and nothing needs to be started or confirmed.",
+      },
+      fr: {
+        title: "Une seule façon de recadrer",
+        text: "Ouvrez Cadrage, et le cadre est sur la photo. À côté du format se trouve le cadrage : la personne entière, jusqu'à la taille ou le visage. Il dit toujours comment la photo est recadrée, sans rien à lancer ni à confirmer.",
+      },
+      ja: {
+        title: "切り抜きをひとつに",
+        text: "「構図」を開くと、写真に枠が表示されます。縦横比の横で、全身、腰から上、顔のフレーミングを選べます。今の切り抜きがいつもそのまま表示され、開始や確定の操作はいりません。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Begin a project with one choice",
+        text: "Press New project, and choose a folder, photos or your camera. The project opens at once, called after the folder or the day.",
+      },
+      fr: {
+        title: "Commencez un projet en un seul choix",
+        text: "Appuyez sur Nouveau projet, puis choisissez un dossier, des photos ou votre appareil. Le projet s'ouvre aussitôt, avec le nom du dossier ou la date.",
+      },
+      ja: {
+        title: "選ぶだけでプロジェクトを開始",
+        text: "「新規プロジェクト」を押して、フォルダー、写真、カメラから選びます。フォルダー名か日付の名前で、すぐに開きます。",
+      },
+    },
+    picture: {
+      src: newProject,
+      alt: {
+        en: "The menu under New project, with the places that photos come from",
+        fr: "Le menu sous Nouveau projet, avec les endroits d'où viennent les photos",
+        ja: "「新規プロジェクト」の下のメニュー。写真の取り込み元が並んでいます",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Hide all that is drawn over your photo",
+        text: "Press Show overlays in the bar over the photo, or Shift+O, and gradients, healed spots and masks are out of the way. Press again to have them back. Your edits stay.",
+      },
+      fr: {
+        title: "Masquez tout ce qui est dessiné sur la photo",
+        text: "Appuyez sur Afficher les repères dans la barre sur la photo, ou sur Maj+O, et les dégradés, les retouches et les masques ne gênent plus. Appuyez encore pour les retrouver. Vos modifications restent.",
+      },
+      ja: {
+        title: "写真の上の線や印をまとめて隠す",
+        text: "写真の上のバーで「オーバーレイを表示」を押すか、Shift+O を押すと、グラデーションや修復の印、マスクが隠れます。もう一度押すと戻ります。編集はそのままです。",
+      },
+    },
+    picture: {
+      src: overlays,
+      alt: {
+        en: "A photo with a radial gradient and nothing drawn over it, and the button that hides it",
+        fr: "Une photo avec un dégradé radial sans rien de dessiné dessus, et le bouton qui le masque",
+        ja: "円形グラデーションを使った写真。上には何も描かれておらず、隠すボタンが見える",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Names of buttons show right over them",
+        text: "In some browsers, the name of a button in the bar over the photo showed beside the bar. It is where it belongs again.",
+      },
+      fr: {
+        title: "Le nom d'un bouton s'affiche juste au-dessus",
+        text: "Dans certains navigateurs, le nom d'un bouton de la barre sur la photo s'affichait à côté de la barre. Il est de nouveau à sa place.",
+      },
+      ja: {
+        title: "ボタンの名前がボタンの真上に出ます",
+        text: "一部のブラウザーで、写真の上のバーにあるボタンの名前がずれて表示されていました。正しい位置に戻りました。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "What you see is what you export",
+        text: "Pixel sort, grain and sharpening looked stronger in a small window, and stronger still on the small pictures. Now a photo looks the same at any size as in the file you export. The small pictures are sharp too.",
+      },
+      fr: {
+        title: "Ce que vous voyez est ce que vous exportez",
+        text: "Le tri de pixels, le grain et la netteté semblaient plus forts dans une petite fenêtre, et plus encore sur les petites images. Une photo a maintenant le même aspect à toutes les tailles que dans le fichier exporté. Les petites images sont nettes, elles aussi.",
+      },
+      ja: {
+        title: "見たままに書き出し",
+        text: "ピクセルソート、粒子、シャープは、小さなウィンドウや小さな写真では強く見えていました。これからは、どの大きさでも書き出したファイルと同じ見た目になります。小さな写真もくっきり表示されます。",
+      },
+    },
+    picture: {
+      src: sameEverywhere,
+      alt: {
+        en: "A photo with sorted pixels, and its step with the same look",
+        fr: "Une photo aux pixels triés, et son étape avec le même aspect",
+        ja: "ピクセルソートをかけた写真と、同じ見た目のステップ",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {
@@ -76,16 +255,33 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Say on a map where a photo was taken",
+        text: "Under Location in Info, Map opens Google's map. Press it where the photo was taken, or search the place by its name. It goes to all chosen photos at once. Google hears of you only once you open the map, and never gets the photo.",
+      },
+      fr: {
+        title: "Indiquez sur une carte où une photo a été prise",
+        text: "Sous Lieu, dans Infos, Carte ouvre la carte de Google. Appuyez là où la photo a été prise, ou cherchez le lieu par son nom. Toutes les photos choisies le reçoivent à la fois. Google n'apprend rien de vous avant que vous ouvriez la carte, et ne reçoit jamais la photo.",
+      },
+      ja: {
+        title: "撮影場所を地図で指定する",
+        text: "「情報」の「位置情報」にある「地図」を押すと、Google マップが開きます。撮影した場所を地図で押すか、名前で検索してください。選択中のすべての写真にまとめて書き込まれます。地図を開くまで Google には何も伝わらず、写真が送られることもありません。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Change what your photos say about themselves",
-        text: "Info now has the title, description, keywords, author, copyright, date and location of a photo. Press one to change it, for all chosen photos at once. A JPEG gets it inside the file, where other apps find it. For a RAW or a PNG, it goes in the file beside it. Your exports say it too, but the location only if you choose so under More options.",
+        text: "Info now has the title, description, keywords, author, copyright, date and location of a photo. Press one to change it, for all chosen photos at once. It goes into the photo itself, where other apps find it. For a RAW, it goes in the file beside it. Your exports say it too, but the location only if you choose so under More options.",
       },
       fr: {
         title: "Modifiez ce que vos photos disent d'elles-mêmes",
-        text: "Infos contient maintenant le titre, la description, les mots-clés, l'auteur, le copyright, la date et le lieu d'une photo. Appuyez dessus pour les modifier, sur toutes les photos choisies à la fois. Un JPEG les reçoit dans le fichier, où d'autres applis les trouvent. Pour un RAW ou un PNG, ils vont dans le fichier à côté. Vos exports les reprennent aussi, mais le lieu seulement si vous le choisissez dans Plus d'options.",
+        text: "Infos contient maintenant le titre, la description, les mots-clés, l'auteur, le copyright, la date et le lieu d'une photo. Appuyez dessus pour les modifier, sur toutes les photos choisies à la fois. Tout est écrit dans la photo elle-même, où d'autres applis le trouvent. Pour un RAW, c'est dans le fichier à côté. Vos exports les reprennent aussi, mais le lieu seulement si vous le choisissez dans Plus d'options.",
       },
       ja: {
         title: "写真のメタデータを書き換える",
-        text: "「情報」に、写真のタイトル、説明、キーワード、作成者、著作権、撮影日時、位置情報が表示されるようになりました。押すだけで、選択中のすべての写真をまとめて書き換えられます。JPEG ではファイルの中に書き込まれるので、ほかのアプリでも使えます。RAW や PNG では、隣のファイルに保存されます。書き出したファイルにも入りますが、位置情報は「その他のオプション」で選んだときだけです。",
+        text: "「情報」に、写真のタイトル、説明、キーワード、作成者、著作権、撮影日時、位置情報が表示されるようになりました。押すだけで、選択中のすべての写真をまとめて書き換えられます。写真のファイルの中に書き込まれるので、ほかのアプリでも使えます。RAW では、隣のファイルに保存されます。書き出したファイルにも入りますが、位置情報は「その他のオプション」で選んだときだけです。",
       },
     },
     picture: {
@@ -102,15 +298,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "New photos come in while you shoot",
-        text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Project. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
+        text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Info. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
       },
       fr: {
         title: "Les nouvelles photos arrivent pendant la séance",
-        text: "Laissez le logiciel de votre appareil enregistrer dans le dossier d'un projet, puis activez Guetter les nouvelles photos dans Projet. Chaque photo arrive toute seule, avec les retouches de la précédente. Il faut Chrome ou Edge sur un ordinateur.",
+        text: "Laissez le logiciel de votre appareil enregistrer dans le dossier d'un projet, puis activez Guetter les nouvelles photos dans Infos. Chaque photo arrive toute seule, avec les retouches de la précédente. Il faut Chrome ou Edge sur un ordinateur.",
       },
       ja: {
         title: "撮影中に新しい写真が自動で追加",
-        text: "カメラのソフトでプロジェクトのフォルダーに保存し、「プロジェクト」で「新しい写真を自動で取り込む」をオンにします。写真は、直前の写真と同じ編集で自動で追加されます。パソコンの Chrome か Edge が必要です。",
+        text: "カメラのソフトでプロジェクトのフォルダーに保存し、「情報」で「新しい写真を自動で取り込む」をオンにします。写真は、直前の写真と同じ編集で自動で追加されます。パソコンの Chrome か Edge が必要です。",
       },
     },
     picture: {

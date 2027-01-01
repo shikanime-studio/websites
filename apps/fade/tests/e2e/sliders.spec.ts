@@ -104,9 +104,9 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
         .click();
     }
     if (specs.some((spec) => spec.group === group && spec.place === "folded")) {
-      await tools
-        .getByRole("button", { name: "More settings", exact: true })
-        .click();
+      const more = { name: "More settings", exact: true, expanded: false };
+      const folded = tools.getByRole("button", more);
+      if ((await folded.count()) > 0) await folded.first().click();
     }
     const pictured = pictureControlOf(plugin);
     if (pictured && pictured.group === group) {
@@ -165,7 +165,16 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
   }
 }
 
-const title = (id: string) => id[0]!.toUpperCase() + id.slice(1);
+/** What each place is called. */
+const Names = {
+  frame: "Crop",
+  color: "Color",
+  people: "People",
+  retouch: "Repair",
+  effects: "Effects",
+  library: "Library",
+  export: "Export",
+} as const satisfies Record<(typeof Workspaces)[number], Workspace>;
 
 for (const workspace of Workspaces) {
   for (const plugin of modulesOf(workspace, plugins)) {
@@ -184,9 +193,7 @@ for (const workspace of Workspaces) {
             ? await (plugin.of === "faces" ? drawnPeople : drawnBodies)(page)
             : colorChart;
       await openFolder(page, [file]);
-      if (workspace !== "color") {
-        await enter(page, title(workspace) as Workspace);
-      }
+      await enter(page, Names[workspace]);
       await moves(page, file.name, plugin);
     });
   }

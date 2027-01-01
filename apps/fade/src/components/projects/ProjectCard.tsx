@@ -7,7 +7,7 @@ import {
   StudioContextMenu,
   StudioEditableText,
 } from "@shikanime-studio/design";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { useOpenProject } from "../../hooks/projects/useOpenProject";
 import { useProjectMenu } from "../../hooks/projects/useProjectMenu";
 import { useRenameProject } from "../../hooks/projects/useRenameProject";
@@ -27,12 +27,10 @@ const standingOf = ({ online }: ProjectEntry): Standing => {
 
 interface ProjectCardProps {
   project: ProjectEntry;
-  /** Whether it was just made here, so that one press opens it. */
-  takesFocus: boolean;
 }
 
 /** One project: its photos, its name, and what can be done with it. */
-export function ProjectCard({ project, takesFocus }: ProjectCardProps) {
+export function ProjectCard({ project }: ProjectCardProps) {
   const t = useWords();
   const { name } = project;
   const standing = standingOf(project);
@@ -49,7 +47,7 @@ export function ProjectCard({ project, takesFocus }: ProjectCardProps) {
         label={t("project.more", { name })}
         items={[open, ...items]}
       >
-        <OpenKey {...{ project, takesFocus, opening }} />
+        <OpenKey {...{ project, opening }} />
         <div className="mt-3 flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <ProjectName
@@ -82,20 +80,14 @@ export function ProjectCard({ project, takesFocus }: ProjectCardProps) {
 /** Its photos, which open it. */
 function OpenKey({
   project,
-  takesFocus,
   opening: { open, isOpening },
 }: ProjectCardProps & { opening: ReturnType<typeof useOpenProject> }) {
   const t = useWords();
   const { id, name, local } = project;
   const isNew = local === null || isUnopened(local);
   const mark = useId();
-  const ref = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (takesFocus) ref.current?.focus();
-  }, [takesFocus]);
   return (
     <button
-      ref={ref}
       type="button"
       aria-describedby={isNew ? mark : undefined}
       aria-label={t("project.open", { name })}

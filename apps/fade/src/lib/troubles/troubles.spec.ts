@@ -1,6 +1,7 @@
 import type { Trouble } from "./troubles";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { Workspaces } from "../workspace/workspaces";
 import * as Troubles from "./troubles";
 
 const name = fc.constantFrom("a", "b", "c", "d");
@@ -39,9 +40,7 @@ describe("what is wrong", () => {
         const tells = (tile: string) =>
           Troubles.troublesIn(all, tile).includes(one);
         expect(["preview", "tools", "export"].some(tells)).toBe(true);
-        expect(
-          ["preview", "frame", "effects", "color", "export"].some(tells),
-        ).toBe(true);
+        expect(["preview", ...Workspaces].some(tells)).toBe(true);
         expect(tells("steps")).toBe(false);
       }),
     );

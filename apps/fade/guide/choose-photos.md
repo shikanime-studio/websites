@@ -37,7 +37,7 @@ grid is there at first.
   the next photo takes its place beside the one that stays. A photo that you pick
   gives its place to the next as well.
 - **Several at once** shows four photos, or up to six that
-  [look alike](./sort-a-shoot.md#choose-the-photos-of-a-kind). The next ones come
+  [look alike](./sort-a-shoot.md#show-the-photos-of-a-kind). The next ones come
   once each has its mark. Or reject only the weak ones, and press **Keep** to
   pick the others.
 
@@ -52,8 +52,8 @@ The magnifier shows all photos on screen up close, at the same spot. Drag one,
 and the others follow. The arrow at the other end takes back your last answer.
 
 Photos that already have a mark don't come up again. To compare only some,
-choose them in the grid first, or press **Picked** to go through your picks once
-more.
+choose them in the grid first, or [show only your picks](#show-only-some-photos)
+to go through your picks once more.
 
 ## Where your ratings go
 
@@ -99,8 +99,11 @@ can change it. Press it, type, and press `Enter`. `Escape` leaves it as it was.
 
 - **Location** takes two numbers, such as `48.8584, 2.2945`, or the long link of
   a place in Google Maps, Apple Maps or OpenStreetMap. Clear it to take the
-  location out of the photo. **Map** shows it on OpenStreetMap, which then gets
-  these two numbers.
+  location out of the photo.
+- **Map** opens a map under it. Press the map where the photo was taken, or
+  search the place by its name. Each press changes the photo at once. **Google
+  Maps** opens the same place there. Google hears of you only once you open the
+  map, and then gets the place that it shows, but never the photo.
 - **Keywords** have commas between them.
 - **Description** can have several lines: `Shift`+`Enter` starts another one.
 
@@ -108,23 +111,25 @@ While several photos are chosen, a change goes to all of them. Each keeps the
 keywords that you didn't touch. A new date moves the others by as much, so a
 camera whose clock was wrong is put right in one go.
 
-A JPEG gets all this inside the file, where other apps find it. Any other
-photo, such as a RAW, PNG or HEIC, is never changed: it goes in the TIFF beside
-it, such as `DSC1.fade.tif`. What is in there counts more than what is in the
-photo, which still has what it said before. So to share a RAW without its
-location, don't send the RAW itself.
+Fade writes all this into the photo itself, where other apps find it: in a JPEG,
+PNG, TIFF, WebP, HEIC or AVIF. The picture in it stays as it is.
+
+A RAW file is never changed. What you type goes in the TIFF beside it, such as
+`DSC1.fade.tif`, and so it does for a photo that is damaged or very large. What
+is in there counts more than what is in the photo, which still has what it said
+before. So to share a RAW without its location, don't send the RAW itself.
 
 Photos in a drive or on another device only show what they say.
 
 ## Show only some photos
 
-Over the photos are **All**, **Picked**, **Rejected** and **Edited**, each with
-how many there are. Press one to see only those.
+Over the photos it says which ones show, and how many. Press **All** to see only
+those that you **Picked**, **Rejected** or **Edited**.
 
 For more, press the **Filter** icon and choose what to see: a part of the name,
-stars, what is still to do, what [Sort](./sort-a-shoot.md) found, and the kind of
-file. A photo needs one of what you choose in each group. The number on the icon
-says how many you chose.
+stars, what is still to do, what [the check](./sort-a-shoot.md) found, and the
+kind of file. A photo needs one of what you choose in each group. The number on
+the icon says how many you chose.
 
 The filter stays on when you open a photo. The funnel beside the row of photos
 shows all of them again. So does opening another project.
@@ -134,14 +139,13 @@ To go through a shoot quickly, look at the photos
 
 ## Change the order
 
-The **Order** icon has the photos by name, the date they were taken, stars or
-[quality](./sort-a-shoot.md#how-good-a-photo-is). On a phone it is in the filter.
+At the top of the filter, choose whether the photos are by name, the date they
+were taken, stars or [quality](./sort-a-shoot.md#how-good-a-photo-is).
 
 ## Group a shoot into scenes
 
-Press the **Order** icon, and then **Group by scene**. On a phone it is in the
-filter. Fade puts the photos of each place or outfit together, in the order they
-were taken.
+Press the **Filter** icon, and then **Group by scene**. Fade puts the photos of
+each place or outfit together, in the order they were taken.
 
 ![All photos in scenes, each with its name, how many photos it has and when.](./images/scenes.webp)
 
@@ -163,8 +167,8 @@ device.
 ## Choose many at once
 
 Choose one photo, press the three dots in the bar, and then **Choose all
-photos**. It takes only the photos that you see, so to have all you picked, press
-**Picked** first. **Choose the others instead** is there too.
+photos**. It takes only the photos that you see, so to have all you picked, show
+only those first. **Choose the others instead** is there too.
 
 ## What's next
 

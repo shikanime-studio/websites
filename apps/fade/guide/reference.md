@@ -12,50 +12,43 @@ Look up a tool, a scope, a shortcut or a limit.
 The **?** beside a tool, a panel or the steps says in a few sentences what it is
 for and how to go about it. On a phone, it is at the end of the row of tools.
 
-| Tool                                  | Group   | What it does                                                                                                                     |
-| ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Crop                                  | Frame   | sides, shape, straightening, quarter turns, mirroring, and [a crop that Fade finds](./edit-several-photos.md#crop-many-photos-at-once)                                                                            |
-| Lens                                  | Frame   | distortion, dark corners and color fringes, from the RAW file's own data                                                         |
-| Retouch                               | Frame   | heals spots, finds [blemishes](./retouch-people.md#cover-blemishes-and-lint), copies another place over them, or removes [objects](./edit-photos.md#remove-an-object) and [people in the background](./retouch-people.md#remove-people-in-the-background) |
-| Shape                                 | Frame   | [pushes, enlarges or shrinks](./edit-photos.md#change-a-shape-by-hand) what a stroke goes over                            |
-| Light                                 | Color   | exposure, contrast, highlights, shadows, whites, blacks                                                                          |
-| Color wheels                          | Color   | lift, gamma, gain and offset: a hue and a brightness for the blacks, what's between, the whites, and everything                  |
-| RGB mixer                             | Color   | what red, green and blue are made of, also to swap them                                                                          |
-| Curve                                 | Color   | tone curve through points that you add, for all channels, brightness or one, with a strength for each and soft limits for white and black |
-| Color                                 | Color   | temperature, tint, vibrance, saturation, hue                                                                                     |
-| Color mixer                           | Color   | curves over the hues: another hue, saturation or brightness for eight of them                                                    |
-| Saturation curves                     | Color   | saturation by brightness and by saturation, brightness by saturation                                                             |
-| Color tone                            | Color   | tints for shadows, midtones and highlights, without a change in brightness                                                       |
-| Presets                               | Color   | [presets](./presets.md) for a step with a mask. Those for the whole photo are under it                                           |
-| Skin                                  | Effects | [smooths skin](./retouch-people.md#smooth-skin) and keeps its texture, evens out its tone, takes off shine, softens lines |
-| Whiten                                | Effects | [whiter eyes and teeth](./retouch-people.md#change-eyes-teeth-and-makeup)                                                 |
-| Recolor                               | Effects | [another color for hair or clothes](./retouch-people.md#change-the-color-of-hair-and-clothes)                             |
-| Makeup                                | Effects | [a color on lips, cheeks, eyelids or eyebrows](./retouch-people.md#change-eyes-teeth-and-makeup)                          |
-| Wig                                   | Effects | [less plastic shine and fewer loose strands](./retouch-people.md#fix-a-wig)                                                      |
-| Relight                               | Effects | [a lamp in the scene](./retouch-people.md#relight-the-scene), in front of people or behind them                                  |
-| Face shape                            | Effects | [the width of faces, and how large eyes, nose and mouth are](./retouch-people.md#change-the-shape-of-faces)               |
-| Body shape                            | Effects | [the width of shoulders, waist, hips, arms and legs](./retouch-people.md#change-the-shape-of-bodies)                      |
-| Backdrop                              | Effects | [a color, a photo or a blur](./retouch-people.md#change-the-backdrop) behind people                                       |
-| Fill                                    | Effects | puts something else where you paint, or [takes away what is there](./edit-photos.md#fill-a-part), with a model at OpenRouter |
-| Vignette, Grain                       | Effects | effects of a lens and of film                                                                                                    |
-| Noise reduction, Presence, Sharpening | Effects | detail, clarity and dehaze                                                                                                       |
-| Pixel sort                            | Effects | sorts runs of pixels by brightness                                                                                               |
+| Tool | Group | What it does |
+| --- | --- | --- |
+| Crop | Crop | sides, shape, straightening, quarter turns, mirroring, and [framing people](./edit-several-photos.md#crop-many-photos-at-once) |
+| Lens | Crop | distortion, dark corners and color fringes, from the RAW file's own data |
+| Light | Color | exposure, contrast, highlights, shadows, whites, blacks |
+| Color | Color | temperature, tint, vibrance, saturation, hue. **Color tone** in it tints shadows, midtones and highlights, without a change in brightness |
+| Curve | Color | tone curve through points that you add, for all channels, brightness or one, with a strength for each and soft limits for white and black |
+| Color mixer | Color | curves over the hues: another hue, saturation or brightness for eight of them. **Saturation curves** in it go by brightness and by saturation |
+| Color wheels | Color | lift, gamma, gain and offset: a hue and a brightness for the blacks, what's between, the whites, and everything. **RGB mixer** in it is what red, green and blue are made of, also to swap them |
+| Presets | Color | [presets](./presets.md) for a step with a mask. Those for the whole photo are under it |
+| Skin and eyes | People | [smooths skin](./retouch-people.md#smooth-skin) and keeps its texture, evens out its tone, takes off shine, softens lines, and [whitens eyes and teeth](./retouch-people.md#change-eyes-teeth-and-makeup) |
+| Makeup | People | [a color on lips, cheeks, eyelids or eyebrows](./retouch-people.md#change-eyes-teeth-and-makeup) |
+| Hair and clothes | People | [another color](./retouch-people.md#change-the-color-of-hair-and-clothes) for them, and [less shine and fewer loose strands](./retouch-people.md#fix-a-wig) for a wig |
+| Face and body | People | [the width of faces, and how large eyes, nose and mouth are](./retouch-people.md#change-the-shape-of-faces), and [the width of shoulders, waist, hips, arms and legs](./retouch-people.md#change-the-shape-of-bodies) |
+| Heal | Repair | heals spots, finds [blemishes](./retouch-people.md#cover-blemishes-and-lint), copies another place over them, or removes [objects](./edit-photos.md#remove-an-object) and [people in the background](./retouch-people.md#remove-people-in-the-background) |
+| Shape | Repair | [pushes, enlarges or shrinks](./edit-photos.md#change-a-shape-by-hand) what a stroke goes over |
+| Fill | Repair | puts something else where you paint, or [takes away what is there](./edit-photos.md#fill-a-part), with a model at OpenRouter |
+| Detail | Effects | presence, sharpening and noise reduction: detail, clarity and dehaze |
+| Vignette and grain | Effects | effects of a lens and of film |
+| Backdrop | Effects | [a color, a photo or a blur](./retouch-people.md#change-the-backdrop) behind people |
+| Relight | Effects | [a lamp in the scene](./retouch-people.md#relight-the-scene), in front of people or behind them |
+| Pixel sort | Effects | sorts runs of pixels by brightness |
 
 **Step** isn't tied to a group. It says where the chosen step shows and how
 strongly. The crop, the lens, retouching and shaping cover the whole photo, so
 their steps have no such settings.
 
-These are beside the photos, folded at first, or on a phone under **Details**:
-
-- **Info** has what a photo says, such as its title, date and location, [to
-  change there](./choose-photos.md#change-what-a-photo-says).
-- **Sort** is for many photos at once. It finds [blur, closed eyes, copies and
-  similar photos](./sort-a-shoot.md), and suggests which to edit first.
+**Info**, beside the photos or on a phone under **Details**, has what a photo
+says, such as its title, date and location, [to change
+there](./choose-photos.md#change-what-a-photo-says).
 
 Over all photos is [what is shown of them](./choose-photos.md), and **Add
-photos**. Once you choose some, a bar has stars, marks and the rest. Behind its
-three dots, **Copy edits**, **Paste edits** and **Match colors** make them [look
-like one of them](./edit-several-photos.md#copy-edits-from-one-photo).
+photos**. Their filter finds [blur, closed eyes, copies and similar
+photos](./sort-a-shoot.md), and suggests which to edit first. Once you choose
+some, a bar has stars, marks and the rest. Behind its three dots, **Copy
+edits**, **Paste edits** and **Match colors** make them [look like one of
+them](./edit-several-photos.md#copy-edits-from-one-photo).
 
 ## Scopes
 
@@ -82,6 +75,7 @@ looks closer.
 | `h`                        | the hand, which only moves the photo |
 | `Space`, held              | the hand, until you let go          |
 | `o`                        | show what the chosen step covers    |
+| `Shift`+`O`                | hide or show all that is drawn over the photo |
 | `F2`                       | rename the chosen step or version   |
 | `1` to `5`, `0`            | give stars, take them away          |
 | `p` / `x` / `u`            | pick, reject, take the mark away    |

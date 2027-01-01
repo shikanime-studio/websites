@@ -26,6 +26,19 @@ Inside the page, use Tailwind for rows, grids and gaps, on your own elements.
 What an Astryx component lacks goes in its `xstyle`. The [design
 package](../../../../../packages/design/README.md) says more about styling.
 
+## One row of tabs
+
+There are no tabs under tabs. Who looks for something would have to remember two
+places, and a name in the lower row says nothing until the right one is open in
+the upper row. Where a second row seems to be needed:
+
+- **Put it in one list.** Each part folds under its name, as the tools of Fade do
+  beside the photo and on a phone.
+- **Have one row for both.** A panel whose parts are tabs gives them to its
+  [tile](../components/tiles.md), in place of a tab with its own name.
+- **Use a menu** where it is the same list with less in it, such as all photos or
+  only those that were picked.
+
 ## Rules
 
 - Start from a window of 320 pixels, and add columns when there is room.

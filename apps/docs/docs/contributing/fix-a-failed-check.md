@@ -28,7 +28,7 @@ own computer. The shell of the repository has the same tools as GitHub.
 | ---------------- | ------------------------------------------------------------------------- |
 | Formatting       | `nix fmt` repairs it. Run it before you push                              |
 | A unit test of `websites` | `nix build -L .#checks.x86_64-linux.unit-tests` runs all of them as GitHub does, and `pnpm test` those of one folder. Property-based tests try other values each time, so one can fail on a change that didn't cause it. The log has the seed and the values that failed |
-| A browser test of `websites` | Each app is a check of the flake, such as `browser-tests-sorties`, on a machine of its own. One that passed with the same sources isn't run again. Of Fade, a pull request runs only the main stories, listed in `playwright.short.config.ts`. All of its tests run every night on `main`, and when you start `browser.yaml` by hand. Each leaves a report on its run. A test that passes only the second time is listed as flaky, and is still to be fixed |
+| A browser test of `websites` | Each app is a check of the flake, such as `browser-tests-sorties`, on a machine of its own. They run in the merge queue, or on `main` when it's off, and not on a pull request. One that passed with the same sources isn't run again. Of Fade, they run only the main stories, listed in `playwright.short.config.ts`. All of its tests run every night on `main`, and when you start `browser.yaml` by hand. Each leaves a report on its run. A test that passes only the second time is listed as flaky, and is still to be fixed |
 
 ## When it fails only in the merge queue
 

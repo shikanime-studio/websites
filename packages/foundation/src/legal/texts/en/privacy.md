@@ -146,14 +146,22 @@ If you connect Codex on your computer, it gets the same from Fade, and sends it
 to OpenAI, on your own account and under its terms, and never to us. The sign-in
 to it stays with its program on your computer. Fade doesn't see it.
 
-A module with a panel that you add to Fade is kept in your browser, with what it
-remembers and what you allowed it. It sees or changes your photos, and sends
-something to an address, only once you allow that, and you can take it back on
-its page.
+What you add to Fade, such as effects, presets and modules with a panel, is kept
+in your browser. If you sync one of them, it is kept in your [Boites](#boites)
+too, so that your other devices have it. When you delete it or no longer sync it,
+its content is erased there.
+
+What a module with a panel remembers and what you allowed it stays in your
+browser. It sees or changes your photos, and sends something to an address, only
+once you allow that, and you can take it back on its page.
 
 For photos in a folder on your computer, Fade also saves the finished photo and
 your edits in a file beside each photo, if you let it change the folder. Whoever
 you give that file to can read them, with your notes on versions.
+
+When you open the map of a photo's location, Google shows it. When you search a
+place there, our server passes your words on to Photon. Neither gets the photo.
+See [Who else gets it](#who-else-gets-it).
 
 When you are signed in, your own devices find each other by themselves. While
 Fade is open with a project made of a folder, our server knows which browser and
@@ -281,15 +289,16 @@ the law requires it.
   with servers all over the world, certified under the EU-US Data Privacy
   Framework. It also delivers our emails, so it handles your address and what they
   say.
-- **Google** signs you in, gives the calendar and the maps in Sorties, and keeps
-  the files of your drive if you connect your Google Drive. When
-  you look at a map, Google gets your IP address and the place that it shows. It
-  is certified under the same framework.
+- **Google** signs you in, gives the calendar in Sorties and the maps in Sorties
+  and Fade, and keeps the files of your drive if you connect your Google Drive.
+  When you look at a map, Google gets your IP address and the place that it
+  shows. It is certified under the same framework.
 - **The maker of your browser** (Google, Mozilla, Apple or Microsoft) delivers
   notifications to your device, if you turned them on there. It can't read them,
   but it knows that one was sent.
-- **Photon**, a service of the German company komoot, finds places in Sorties by
-  their name or on the map. It gets what you look for, but not your IP address.
+- **Photon**, a service of the German company komoot, finds places in Sorties
+  and Fade by their name, and in Sorties also on the map. It gets what you look
+  for, but not your IP address.
 - **placehold.co** gives Reiya some of its pictures, and gets your IP address.
 - **Mixpanel** no longer gets anything from us. It may still have what it recorded
   [before](#cookies-and-earlier-recordings), in the European Union.

@@ -36,12 +36,12 @@ request and a release build in the same way.
 | `skaffold.yaml`                  | builds images, or puts the files of a cluster together             |
 | `javascript.yaml`, `unit.yaml`, `browser.yaml` | what a JavaScript repository needs                   |
 | `companion.yaml`                 | tests the companion on Mac, Windows and Linux, and builds the app, when it changes. Started by hand on `main`, it drafts a release |
-| `live.yaml`                      | brings the web apps up to `main` every two hours, or when you start it |
+| `live.yaml`                      | moves `release-unstable` in a quiet time, or when you start it, so that the web apps go live |
 | `kubeconform.yaml`               | asks whether Kubernetes accepts the files. It starts by itself too |
 
 ## What runs when
 
-This is how it goes in `machines`, `manifests` and `skills`:
+This is how it goes in `machines` and `manifests`:
 
 | Job          | Draft | Pull request | Merge queue | `main`                          | Tag |
 | ------------ | ----- | ------------ | ----------- | ------------------------------- | --- |
@@ -54,10 +54,14 @@ Skaffold is only in `machines` and `manifests`. Elsewhere it differs a little:
 
 - **`manifests`** also validates its files on every pull request, drafts
   included, and again in the queue.
+- **`actions`, `dashboards`, `skills` and `wharf`** build on a tag only if the
+  queue didn't do it.
 - **`devlib` and `dotfiles`** build their packages on pull requests too.
-- **`websites`** has no merge queue. Everything runs on the pull request, and a
-  new push stops the run before it. `main` runs it again, but for the tests of
-  an app that passed there before with the same sources.
+- **`hakurei`** runs everything on the pull request too.
+- **`websites`** also does, except for the browser tests. They run in the queue,
+  or on `main` when the queue is off. To have them earlier, start `browser.yaml`
+  by hand on your branch. A new push stops the run before it, and an app whose
+  browser tests passed before with the same sources isn't tested again.
 
 > **Note:** A green pull request in `machines` means that every NixOS machine
 > can be worked out, not that it builds. The merge queue builds them, with the
@@ -94,7 +98,8 @@ flowchart TB
 | --------------------- | ---------------------------------------------------------------------- |
 | `devlib`, `dotfiles`, `machines`, `skills` | `Checks` on both systems, and `Integration` |
 | `manifests`           | `Validate`, and `Integration`                                          |
-| `websites`            | `Build`, `Build (Workspace)` and `Result` of the browser tests          |
+| `websites`            | `Build`, `Build (Workspace)`, `Result` of the browser tests, and `Integration` |
+| `hakurei`             | `Checks` on both systems, and `Integration`                            |
 
 A check that isn't in the list can fail without holding the merge back. Read all
 of them.
@@ -105,8 +110,8 @@ out one that fails.
 
 ## Nothing is built twice
 
-- **The queue's commit is the one that lands.** So on `main`, the job **Merge
-  Queue** asks whether `Integration` already passed on that commit. If it did,
+- **The queue's commit is the one that lands.** So on `main`, the job
+  **Status** asks whether `Integration` already passed on that commit. If it did,
   nothing is built again. If it didn't, or the question fails, everything is.
   This also covers a merge that went around the queue.
 - **What was built is kept** in a public Nix cache,
@@ -142,12 +147,29 @@ merge queue, so they are there when it lands. An image runs nowhere until
 
 1. Someone pushes a tag such as `v1.2.3` on a green `main`. Other names are
    refused in many repositories.
-2. **Release** builds everything again for that tag.
+2. **Release** builds that commit only if the queue didn't do it. `machines`
+   always builds it, for the file that its release carries.
 3. It makes a draft on GitHub, adds the files that the build left, and publishes
    it. Until then nobody sees it.
 
+The release lists the pull requests merged since the tag before it. That list is
+the changelog: no repository keeps a `CHANGELOG.md`.
+
+An older version gets a fix only when someone can't move to the newest one. Then
+a branch such as `release-1.2` is made from its tag, and the fix is copied from
+`main`.
+
 Releases of the same tag or branch run one after another. To run one again,
-start `release.yaml` by hand with the name of the tag.
+start `release.yaml` by hand and choose the tag under **Use workflow from**.
+
+## The branch that passed
+
+When everything on `main` is green, a last job of `release.yaml`, **Promote**,
+moves the branch `release-unstable` up to that commit. It only ever goes forward.
+
+In `websites`, it moves at most every two hours, because Cloudflare builds the
+web apps from it: see
+[Hosting on Cloudflare](../products/cloudflare.md#how-a-merge-goes-live).
 
 ## Shared actions
 
@@ -158,9 +180,11 @@ that a fix is made once:
 | --------------------------------------- | ------------------------------------------------------- |
 | `nix/setup`, `direnv`, `checkout`       | prepare a job                                           |
 | `nix/setup-checks-jobs`, `nix/setup-packages-jobs` | list the jobs that a flake needs             |
+| `nix/setup-tests-jobs`, `nix/test`      | list the tests that haven't passed yet, and run one     |
 | `nix/integration`, `pnpm/integration`   | build a package of a Nix or pnpm repository             |
 | `skaffold`, `flux`                      | build images and publish files for a cluster            |
 | `status`                                | tells whether checks already passed on a commit         |
+| `promote`                               | moves a branch up to a commit that passed               |
 | `land`, `rebase`, `backport`, `close`   | what one does with a pull request                       |
 | `release`                               | makes a release on GitHub                               |
 

@@ -46,8 +46,8 @@ test("a shoot is put together by scene, and the scenes can be changed", async ({
   await openFolder(page, shoot);
   await enter(page, "Library");
   await expect.poll(() => order(page)).toEqual(shoot.map(({ name }) => name));
-  await button(page, "Order").click();
-  await page.getByRole("menuitemcheckbox", { name: "Group by scene" }).click();
+  await button(page, "Filter").click();
+  await button(page, "Group by scene").click();
   await page.keyboard.press("Escape");
 
   await expect(scene(page, "Scene 1")).toContainText("3 photos");

@@ -1,7 +1,12 @@
 {
   "compilerOptions": {
     "paths": { "fade": ["../../packages/effects/src/fade.ts"] },
-    "types": ["vite/client", "wicg-file-system-access", "@webgpu/types"]
+    "types": [
+      "google.maps",
+      "vite/client",
+      "wicg-file-system-access",
+      "@webgpu/types"
+    ]
   },
   "extends": "@shikanime-studio/config/tsconfig/app.json"
 }

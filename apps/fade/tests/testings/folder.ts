@@ -37,22 +37,36 @@ export const answerFolder = (
     })),
   });
 
-/** Give what was picked a name. The page under the question stays. */
-export async function createProject(page: Page, name?: string) {
-  const dialog = page.getByRole("dialog", { name: "New project" });
-  if (name !== undefined) {
-    await dialog.getByRole("textbox", { name: "Name" }).fill(name);
-  }
-  await dialog
-    .getByRole("button", { name: "Create project" })
-    .click({ timeout: 20000 });
-  await expect(dialog).toBeHidden();
+type Source = "Folder" | "Photos" | "Drive" | "Another device" | "Camera";
+
+/** A place of the menu under "New project", which may be open already. */
+export async function sourceItem(page: Page, source: Source) {
+  const item = page.getByRole("menuitem", { name: source });
+  const key = page.getByRole("button", { name: "New project" });
+  await expect(key).toBeVisible();
+  if ((await key.getAttribute("aria-expanded")) !== "true") await key.click();
+  await expect(item).toBeVisible();
+  return item;
 }
 
-const openAny = /^Open /;
-/** The projects that were made and not opened yet. */
-export const unopened = (page: Page) =>
-  page.getByRole("button", { name: openAny, description: "New" });
+/** Makes a project of what is there. It opens with all its photos. */
+export const newProject = async (page: Page, source: Source) =>
+  (await sourceItem(page, source)).click({ timeout: 20_000 });
+
+/** Calls a project something else, on the page of projects. */
+export async function renameProject(page: Page, from: string, to: string) {
+  // The one that was worked on last comes first.
+  await page
+    .getByRole("button", { name: `More for ${from}` })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "Rename" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill(to);
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("article", { name: to, exact: true }),
+  ).toBeVisible();
+}
 
 /** What the address says of the project that is open, whichever that is. */
 export const expectPlace = (page: Page, middle: "all" | "one" = "one") =>
@@ -70,16 +84,11 @@ export async function goToPlace(page: Page, workspace: string) {
 }
 
 const anyPhoto = /^Select /;
+const AnyView = /^(All|Picked|Rejected|Edited) \d+$/;
 
 /** All photos in the middle. */
 export const allPhotos = (page: Page) =>
   page.getByRole("group", { name: "All photos" });
-
-/** Open the project that was just made, which shows all its photos. */
-export async function openMade(page: Page) {
-  await unopened(page).first().click();
-  await expect(allPhotos(page)).toBeVisible();
-}
 
 /** The pages of Fade, at the foot of a phone. */
 export const pageTab = (page: Page, name: string) =>
@@ -129,10 +138,9 @@ export async function openOnPhone(page: Page, workspace: string) {
   await tools.click();
 }
 
-/** Make a project of what was picked, and look at its first photo in Edit. */
-export async function startProject(page: Page, name?: string) {
-  await createProject(page, name);
-  await openMade(page);
+/** Looks at the first photo of the project that was just made. */
+export async function startProject(page: Page) {
+  await expectPlace(page, "all");
   await openPhoto(page);
 }
 
@@ -152,9 +160,7 @@ export async function openFolder(
   await expect(async () => {
     await page.goto("/?new=true");
     await answerFolder(page, "shoot", files);
-    await page
-      .getByRole("button", { name: "Choose a folder" })
-      .click({ timeout: 20000 });
+    await newProject(page, "Folder");
     await startProject(page);
     if (workspace !== undefined) await goToPlace(page, workspace);
     await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 60000 });
@@ -223,7 +229,14 @@ export async function chooseFile(
   await chooser.setFiles({ name, mimeType, buffer: Buffer.from(bytes) });
 }
 
-export type Workspace = "Library" | "Frame" | "Color" | "Effects" | "Export";
+export type Workspace =
+  | "Library"
+  | "Crop"
+  | "Color"
+  | "People"
+  | "Repair"
+  | "Effects"
+  | "Export";
 
 /**
  * Go to other tools, in a window that is wide enough for panels: those for all
@@ -320,10 +333,34 @@ export const groupTab = (page: Page, name: string) =>
 export const groupTools = (page: Page, name: string) =>
   page.getByRole("group", { name, exact: true }).first();
 
+/** The watermark, in what the export is set with. */
+export async function openWatermark(page: Page) {
+  const title = page
+    .getByRole("group", { name: "Export tools" })
+    .getByRole("button", { name: "Watermark", exact: true });
+  if ((await title.getAttribute("aria-expanded")) === "false")
+    await title.click();
+  await expect(title).toHaveAttribute("aria-expanded", "true");
+}
+
+/** What opens the menu of all photos, or only some of them. */
+export const viewsKey = (page: Page) =>
+  page
+    .getByRole("group", { name: "Filter and add" })
+    .getByRole("button", { name: AnyView });
+
+/** All photos, or only some of them, as the menu over them has it. */
+export async function chooseView(page: Page, name: string) {
+  await viewsKey(page).click();
+  await page
+    .getByRole("menuitemradio", { name: new RegExp(`^${name} \\d+$`) })
+    .click();
+}
+
 /** The button that folds and unfolds a tool, which it is dragged by as well. */
 export const toolButton = (page: Page, name: string) =>
   page
-    .locator("[data-tool]")
+    .locator(".group\\/tool")
     .getByRole("button", { name, exact: true })
     .first();
 
@@ -339,10 +376,10 @@ export async function unfold(page: Page, tool: string) {
 async function openGroup(page: Page, name: string) {
   const tools = groupTools(page, name);
   await expect(tools.or(groupTab(page, name)).first()).toBeVisible();
-  if (!(await tools.isVisible())) await groupTab(page, name).click();
+  // One that is open already takes up again what it works with.
+  if (await groupTab(page, name).isVisible())
+    await groupTab(page, name).click();
   await expect(tools).toBeVisible();
-  if (name !== "Effects") return;
-  // They start as a list of names.
   const folded = tools
     .locator("[data-tool]")
     .locator(
@@ -630,3 +667,9 @@ export function wav() {
   bytes.writeUInt32LE(samples, 40);
   return bytes;
 }
+
+const NotSync = /^(?!Sync with Boites$)/;
+
+/** What turns a module on, as one that someone added has a switch for its sync. */
+export const moduleSwitch = (of: Page | Locator) =>
+  of.getByRole("switch", { name: NotSync });

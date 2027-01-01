@@ -22,6 +22,15 @@ export const uncropped: CropParams = cropOf({});
 export const isCropped = (values: CropParams): boolean =>
   !Equal.equals(values, uncropped);
 
+/** Less than what a pull at the frame can change. */
+const SmallestPull = 0.002;
+
+/** Whether two crops leave the same part, as far as anyone can see. */
+export const sameSides = (one: Sides, other: Sides): boolean =>
+  (["left", "top", "right", "bottom"] as const).every(
+    (side) => Math.abs(one[side] - other[side]) < SmallestPull,
+  );
+
 /** What to draw while cropping: the photo turned, with all of its sides. */
 export const withoutCut = (graph: Graph): Graph =>
   graph.map((overlay) => {
@@ -81,6 +90,30 @@ export function ratioOf(aspect: Aspect, frame: Size): number | null {
   const [width = 1, height = 1] = aspect.split(":").map(Number);
   return ((width / height) * frame.height) / frame.width;
 }
+
+/** How far a shape may be off for pixels to be whole. */
+const ShapeSlack = 0.01;
+
+/** Whether a crop of a frame of this size has a shape. Any is free. */
+export function hasShape(sides: Sides, frame: Size, aspect: Aspect): boolean {
+  const ratio = ratioOf(aspect, frame);
+  const across = 1 - sides.left - sides.right;
+  const down = 1 - sides.top - sides.bottom;
+  return ratio === null || Math.abs(across / down / ratio - 1) < ShapeSlack;
+}
+
+/** The shape that a crop has by itself. One that has no name is free. */
+export const aspectOf = (sides: Sides, frame: Size): Aspect =>
+  (!sameSides(sides, uncropped) &&
+    Aspects.slice(1).find((aspect) => hasShape(sides, frame, aspect))) ||
+  "Free";
+
+/** Whether a crop is as large as its shape lets it be, wherever it is. */
+export const isWidest = (sides: Sides, ratio: number | null): boolean =>
+  ratio === null
+    ? sameSides(sides, uncropped)
+    : sides.left + sides.right < SmallestPull ||
+      sides.top + sides.bottom < SmallestPull;
 
 const clamp = (value: number, low: number, high: number) =>
   Math.max(low, Math.min(high, value));

@@ -31,7 +31,7 @@ test("the edits of a photo go to the ticked ones, with its crop if wanted", asyn
 }) => {
   await openFolder(page, names.map(fixture));
   await press(page, "Exposure", "ArrowRight", 4);
-  await enter(page, "Frame");
+  await enter(page, "Crop");
   await button(page, "Turn right").click();
   await enter(page, "Library");
   await tickAll(page, names.slice(0, 1));

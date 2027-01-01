@@ -3,13 +3,7 @@ import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { bitmapFile } from "../testings/chart";
-import {
-  fixture,
-  goToPlace,
-  openFolder,
-  photo,
-  press,
-} from "../testings/folder";
+import { enter, fixture, openFolder, photo, press } from "../testings/folder";
 
 /** Looking at a photo from closer by, down to its single pixels. */
 
@@ -67,19 +61,29 @@ async function around(page: Page) {
 const level = (page: Page) => page.getByRole("status", { name: "Zoom level" });
 const controls = (page: Page) => page.getByRole("group", { name: "Zoom" });
 
+/** What is at `places` once each pixel of the screen shows one of the photo. */
+const eachPixel = ([x, y]: Place): Place[] => [
+  [x, y],
+  [x + 1, y],
+  [x, y + 1],
+  [x - 150, y - 90],
+];
+
 /** Each pixel of the screen shows one of the photo, with `at` in the middle. */
 const showsPixels = async (page: Page, at: Place) => {
   const { places } = await around(page);
-  const [x, y] = at;
-  await expect
-    .poll(() => pixelsAt(page, places))
-    .toEqual([
-      [x, y],
-      [x + 1, y],
-      [x, y + 1],
-      [x - 150, y - 90],
-    ]);
+  await expect.poll(() => pixelsAt(page, places)).toEqual(eachPixel(at));
 };
+
+/** The same, whatever is in the middle: until then that is only about right. */
+const showsEachPixel = async (page: Page) => {
+  const { places } = await around(page);
+  await expect(async () => {
+    const shown = await pixelsAt(page, places);
+    expect(shown).toEqual(eachPixel(shown[0]!));
+  }).toPass();
+};
+
 const middle = async (page: Page) => {
   const { places } = await around(page);
   return (await pixelsAt(page, places))[0]!;
@@ -139,7 +143,7 @@ test("the wheel zooms in on what is under the pointer", async ({ page }) => {
   const { x, y } = await around(page);
   const spot = [x + 130, y - 70] as const;
   const under = async () => (await pixelsAt(page, [spot]))[0]!;
-  await showsPixels(page, await middle(page));
+  await showsEachPixel(page);
   const before = await under();
   await page.mouse.move(...spot);
   await page.keyboard.down("Control");
@@ -160,7 +164,7 @@ test("the keyboard zooms and moves, and does not change photo", async ({
   await page.keyboard.press("z");
   await expect(level(page)).toHaveText("100%");
   const { stage } = await around(page);
-  await showsPixels(page, await middle(page));
+  await showsEachPixel(page);
   const start = await middle(page);
   await stage.focus();
   await page.keyboard.press("ArrowRight");
@@ -191,7 +195,7 @@ test("the keyboard zooms and moves, and does not change photo", async ({
 test("edits show up close, over all of the photo", async ({ page }) => {
   await page.keyboard.press("z");
   await expect(level(page)).toHaveText("100%");
-  await showsPixels(page, await middle(page));
+  await showsEachPixel(page);
   const { places } = await around(page);
   await press(page, "Saturation", "Home");
   await expect
@@ -206,7 +210,7 @@ test("edits show up close, over all of the photo", async ({ page }) => {
 test("two fingers pinch the photo, and one moves it", async ({ page }) => {
   await page.keyboard.press("z");
   await expect(level(page)).toHaveText("100%");
-  await showsPixels(page, await middle(page));
+  await showsEachPixel(page);
   const start = await middle(page);
   const { x, y } = await around(page);
   const devtools = await page.context().newCDPSession(page);
@@ -287,8 +291,7 @@ test("a drag moves a whole photo anywhere, and Fit puts it back", async ({
 test("Space moves the photo while healing, and heals nothing", async ({
   page,
 }) => {
-  await goToPlace(page, "frame");
-  await page.getByRole("button", { name: "Heal spots" }).click();
+  await enter(page, "Repair");
   await expect(level(page)).toBeVisible();
   const spots = page.locator('circle[aria-label^="Spot"]');
   const start = await middleOfPhoto(page);
@@ -308,8 +311,7 @@ test("Space moves the photo while healing, and heals nothing", async ({
 test("the hand is taken over a brush, and the brush is back after it", async ({
   page,
 }) => {
-  await goToPlace(page, "frame");
-  await page.getByRole("button", { name: "Heal spots" }).click();
+  await enter(page, "Repair");
   await expect(level(page)).toBeVisible();
   const spots = page.locator('circle[aria-label^="Spot"]');
   const start = await middleOfPhoto(page);

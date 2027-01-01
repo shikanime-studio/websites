@@ -68,7 +68,7 @@ test("a file that can't be shown says so in its place", async ({ page }) => {
     await select(page, name);
     await expect(page.getByRole("heading", { name: why })).toBeVisible();
     // Once is enough, with a sign on the title.
-    await expectWarned(page, "Preview", new RegExp(why.replaceAll(".", "\\.")));
+    await expectWarned(page, "Photos", new RegExp(why.replaceAll(".", "\\.")));
     await expect(anyTrouble(page)).toHaveCount(0);
   }
 });

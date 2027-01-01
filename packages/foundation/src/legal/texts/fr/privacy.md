@@ -167,15 +167,26 @@ l'envoie à OpenAI, avec votre propre compte et selon ses conditions, et jamais 
 nous. La connexion à ce service reste dans son programme, sur votre ordinateur.
 Fade ne la voit pas.
 
-Un module avec un panneau que vous ajoutez à Fade est gardé dans votre
-navigateur, avec ce qu'il retient et ce que vous lui avez permis. Il ne voit ou
-ne modifie vos photos, et n'envoie quelque chose à une adresse, que si vous
-l'autorisez, et vous pouvez revenir là-dessus sur sa page.
+Ce que vous ajoutez à Fade, comme des effets, des préréglages et des modules
+avec un panneau, est gardé dans votre navigateur. Si vous synchronisez l'un de
+ces ajouts, il est aussi gardé dans votre [Boites](#boites), pour que vos autres
+appareils l'aient. Quand vous le supprimez ou arrêtez de le synchroniser, son
+contenu y est effacé.
+
+Ce qu'un module avec un panneau retient et ce que vous lui avez permis restent
+dans votre navigateur. Il ne voit ou ne modifie vos photos, et n'envoie quelque
+chose à une adresse, que si vous l'autorisez, et vous pouvez revenir là-dessus
+sur sa page.
 
 Pour les photos d'un dossier de votre ordinateur, Fade enregistre aussi la photo
 finie et vos retouches dans un fichier à côté de chaque photo, si vous
 l'autorisez à modifier le dossier. La personne à qui vous donnez ce fichier peut
 les lire, avec vos notes sur les versions.
+
+Quand vous ouvrez la carte du lieu d'une photo, c'est Google qui l'affiche.
+Quand vous y cherchez un lieu, notre serveur transmet vos mots à Photon. Aucun
+des deux ne reçoit la photo. Voir
+[Qui d'autre les reçoit](#qui-dautre-les-reçoit).
 
 Quand vous êtes connecté, vos propres appareils se trouvent tout seuls. Tant que
 Fade est ouvert avec un projet fait d'un dossier, notre serveur sait quel
@@ -313,16 +324,16 @@ l'exige.
   titre du cadre de protection des données UE–États-Unis (Data Privacy
   Framework). Elle achemine aussi nos e-mails&nbsp;: elle traite donc votre
   adresse et leur contenu.
-- **Google** vous connecte, fournit l'agenda et les cartes dans Sorties, et
-  conserve les fichiers de votre drive si vous connectez votre Google Drive.
-  Quand vous regardez une carte, Google reçoit votre adresse IP et le lieu
-  affiché. Il est certifié au titre du même cadre.
+- **Google** vous connecte, fournit l'agenda dans Sorties et les cartes dans
+  Sorties et Fade, et conserve les fichiers de votre drive si vous connectez
+  votre Google Drive. Quand vous regardez une carte, Google reçoit votre adresse
+  IP et le lieu affiché. Il est certifié au titre du même cadre.
 - **L'éditeur de votre navigateur** (Google, Mozilla, Apple ou Microsoft)
   achemine les notifications vers votre appareil, si vous les y avez activées. Il
   ne peut pas les lire, mais il sait qu'un message a été envoyé.
 - **Photon**, un service de l'entreprise allemande komoot, trouve des lieux dans
-  Sorties par leur nom ou sur la carte. Il reçoit ce que vous cherchez, mais pas
-  votre adresse IP.
+  Sorties et Fade par leur nom, et aussi sur la carte dans Sorties. Il reçoit
+  ce que vous cherchez, mais pas votre adresse IP.
 - **placehold.co** fournit à Reiya certaines de ses images, et reçoit votre
   adresse IP.
 - **Mixpanel** ne reçoit plus rien de nous. Il peut encore avoir ce qu'il a

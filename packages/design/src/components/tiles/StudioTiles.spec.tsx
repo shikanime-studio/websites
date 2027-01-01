@@ -42,16 +42,33 @@ interface Known {
   placed: Placed | null;
 }
 
+/** What a panel of several parts has in the row, in place of its name. */
+const OwnTabs = ["One", "Two"];
+const ownTabs = (isFront: boolean) =>
+  OwnTabs.map((name, at) => (
+    <button
+      key={name}
+      aria-selected={isFront && at === 0}
+      className="studio-tiles__own"
+      role="tab"
+      type="button"
+    >
+      {name}
+    </button>
+  ));
+
 /** An app that keeps the grid, and tells what it knows. */
 function Arranged({
   start,
   panels,
+  inParts,
   onGrid,
   onPlaced,
   wrongIn,
 }: {
   start: Part;
   panels: readonly PanelSpot[];
+  inParts: readonly string[];
   onGrid: (grid: Part) => void;
   onPlaced: (placed: Placed | null) => void;
   /** The panel that something is wrong in. */
@@ -68,6 +85,7 @@ function Arranged({
       <StudioTiles
         panels={panels.map((one) => ({
           ...{ ...one, name: `Panel ${one.id}`, icon: <svg /> },
+          ...(inParts.includes(one.id) && { tabs: ownTabs }),
           trouble:
             one.id === wrongIn
               ? { said: Notice, notice: <p>{Notice}</p> }
@@ -85,7 +103,10 @@ function Arranged({
 const show = async (
   grid: Part,
   panels: readonly PanelSpot[],
-  wrongIn?: string,
+  {
+    inParts = [],
+    wrongIn,
+  }: { inParts?: readonly string[]; wrongIn?: string } = {},
 ) => {
   await cleanup();
   const known: Known = { grid, placed: null };
@@ -93,6 +114,7 @@ const show = async (
     <Arranged
       start={grid}
       panels={panels}
+      inParts={inParts}
       wrongIn={wrongIn}
       onGrid={(now) => {
         known.grid = now;
@@ -177,12 +199,32 @@ describe("the tiles", () => {
     );
   });
 
+  it("have the tabs of a panel in their own row, and never a second one", async () => {
+    await fc.assert(
+      fc.asyncProperty(arranged, fc.nat(), async ({ grid, panels }, pick) => {
+        const { id } = panels[pick % panels.length] ?? Preview;
+        await show(grid, panels, { inParts: [id] });
+        for (const tile of Array.from(document.querySelectorAll("section")))
+          expect(
+            tile.querySelectorAll("[role=tablist]").length,
+          ).toBeLessThanOrEqual(1);
+        const own = Array.from(document.querySelectorAll(".studio-tiles__own"));
+        const space = spaceOf(grid, id);
+        const isOpen = space !== undefined && !space.isFolded;
+        expect(own).toHaveLength(isOpen ? OwnTabs.length : 0);
+        for (const tab of own)
+          expect(tab.closest("[role=tablist]")).not.toBeNull();
+      }),
+      { numRuns: 10, endOnFailure: true },
+    );
+  });
+
   it("mark the title of a panel in trouble, and say it in the panel", async () => {
     await fc.assert(
       fc.asyncProperty(arranged, fc.nat(), async ({ grid, panels }, pick) => {
         const placed = panels.filter((one) => spaceOf(grid, one.id));
         const { id } = placed[pick % placed.length] ?? Preview;
-        const known = await show(grid, panels, id);
+        const known = await show(grid, panels, { wrongIn: id });
         await expect.poll(() => signs().map(panelOf)).toEqual([id]);
         // In the panel alone: the bubble of a folded title may say it too.
         expect(notices()).toEqual(

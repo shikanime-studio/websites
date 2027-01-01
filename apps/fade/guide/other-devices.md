@@ -23,7 +23,7 @@ is uploaded, and there is no folder to sync first.
 
 There is nothing to turn on. On the device that has the photos:
 
-1. Make a [project](./projects.md#create-a-project) with **Choose a folder**, if
+1. Make a [project](./projects.md#create-a-project) with **Folder**, if
    you have none yet.
 2. Leave Fade open. It can be in a tab behind others, but the computer must not
    go to sleep.
@@ -36,11 +36,10 @@ project, and let Fade read the folder.
 
 On the other device:
 
-1. Press **New project**, then **Choose from another device**.
+1. Press **New project**, then **Another device**.
 2. Choose the device. It is called after its browser and system, such as
    **Chrome, macOS**.
 3. Open a folder, and press **Choose this folder**.
-4. Press **Create project**.
 
 A photo comes over when Fade first shows it, so the first look at a large RAW
 file takes a while. The browser keeps a copy where it can, and shows it again
