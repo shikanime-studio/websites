@@ -37,6 +37,9 @@ jobs:
     with:
       cachix-name: shikanime-studio
   promote:
+    environment:
+      name: trusted
+      deployment: false
     if: ${{ github.ref == 'refs/heads/main' && !failure() && !cancelled() }}
     name: Promote
     needs:
@@ -45,12 +48,18 @@ jobs:
       - nix
       - status
       - unit
-    permissions:
-      contents: write
     runs-on: ubuntu-slim
     steps:
+      - id: createGithubAppToken
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.OPERATOR_APP_CLIENT_ID }}
+          permission-contents: write
+          permission-workflows: write
+          private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
       - uses: shikanime-labs/actions/promote@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
+          github-token: ${{ steps.createGithubAppToken.outputs.token }}
           minutes-between: 120
   release:
     environment:
