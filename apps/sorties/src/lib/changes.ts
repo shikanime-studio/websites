@@ -40,7 +40,6 @@ const lastOf = <Tag extends ChangeType["_tag"]>(
     .filter(isIt)
     .at(-1);
 
-/** Whether a change is about a sortie that the server knows. */
 export function isAboutSortie(
   change: ChangeType,
   { shareToken }: { shareToken: string },

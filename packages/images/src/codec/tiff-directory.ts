@@ -18,6 +18,10 @@ const Rational: NumberType = {
   read: (view, at, isLittle) =>
     view.getUint32(at, isLittle) / view.getUint32(at + 4, isLittle),
 };
+const SignedByte: NumberType = {
+  width: 1,
+  read: (view, at) => view.getInt8(at),
+};
 const SignedShort: NumberType = {
   width: 2,
   read: (view, at, isLittle) => view.getInt16(at, isLittle),
@@ -28,15 +32,24 @@ const SignedRational: NumberType = {
     view.getInt32(at, isLittle) / view.getInt32(at + 4, isLittle),
 };
 
+const Double: NumberType = {
+  width: 8,
+  read: (view, at, isLittle) => view.getFloat64(at, isLittle),
+};
+
 /** The others are read as longs. */
 const NumberTypes: Readonly<Record<number, NumberType>> = {
   1: Byte,
   2: Byte,
   3: Short,
   5: Rational,
+  6: SignedByte,
   7: Byte,
   8: SignedShort,
   10: SignedRational,
+  12: Double,
+  // Text in UTF-8, since EXIF 3.
+  129: Byte,
 };
 
 /** The numbers of a directory, by tag. A text is its bytes. */

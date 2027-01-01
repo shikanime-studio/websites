@@ -2,6 +2,7 @@
 import {
   choicesLint,
   codeRules,
+  commentsLint,
   componentRules,
   smallFunctionsLint,
 } from "../config/src/lint-rules";
@@ -12,5 +13,6 @@ export default [
   ...codeRules,
   ...componentRules,
   choicesLint,
+  commentsLint({ isInDocs: true }),
   smallFunctionsLint,
 ];

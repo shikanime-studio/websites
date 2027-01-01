@@ -15,7 +15,6 @@ const chance = (cell: d.v2f, seed: number): d.v2f => {
   );
 };
 
-/** The color of a hue from 0 to 1. */
 const hueColor = (hue: number): d.v3f => {
   "use gpu";
   const place = std.fract(d.vec3f(hue, hue + 2 / 3, hue + 1 / 3)).mul(6);

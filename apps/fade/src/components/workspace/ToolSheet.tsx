@@ -7,6 +7,7 @@ import { StudioIconButton } from "@shikanime-studio/design";
 import { Part } from "@shikanime-studio/foundation/loading/part";
 import { X } from "lucide-react";
 import { useGallery } from "../../hooks/photos/useGallery";
+import { useTroublesIn } from "../../hooks/troubles/useTroublesIn";
 import { useTools } from "../../hooks/workspace/useTools";
 import { useWords } from "../../i18n/messages";
 import { useTitles } from "../../i18n/titles";
@@ -27,6 +28,7 @@ import { isEditGroup } from "../../lib/workspace/workspaces";
 import { Needing } from "../attention/Needing";
 import { Explain } from "../controls/Explain";
 import { StepGraph } from "../edits/StepGraph";
+import { TroubleList } from "../troubles/TroubleList";
 
 interface ToolSheetProps {
   workspace: Workspace;
@@ -54,6 +56,7 @@ function useSheetTools(workspace: Workspace, file: FileItem | null) {
 export function ToolSheet({ workspace, onClose }: ToolSheetProps) {
   const t = useWords();
   const isLoading = useAtomValue(isLoadingEditsAtom);
+  const told = useTroublesIn()(workspace).filter((one) => !one.isToldThere);
   const sheet = useSheetTools(workspace, useGallery().selectedFile);
   if (!sheet) return null;
   const { file, tools, tool } = sheet;
@@ -77,6 +80,7 @@ export function ToolSheet({ workspace, onClose }: ToolSheetProps) {
         aria-busy={isLoading}
         className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain p-4"
       >
+        {told.length > 0 && <TroubleList troubles={told} />}
         <Part>
           <AloneContext value>
             {isEditGroup(workspace) ? (

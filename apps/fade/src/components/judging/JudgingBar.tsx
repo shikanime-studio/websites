@@ -7,7 +7,7 @@ import { Undo2, ZoomIn } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { closeSpotAtom, Middle } from "../../lib/judging/close-atoms";
 
-/** Under the photos, for a thumb: one step back, the answers, and up close. */
+/** Under the photos, for a thumb: one step back, what goes on, and up close. */
 export function JudgingBar({
   says,
   onUndo,
@@ -16,19 +16,22 @@ export function JudgingBar({
   says: string;
   /** Without it, there is nothing to take back. */
   onUndo: (() => void) | undefined;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const t = useWords();
   const [spot, setSpot] = useAtom(closeSpotAtom);
+  const status = (
+    <div role="status">
+      <Text type="supporting">{says}</Text>
+    </div>
+  );
   return (
     <div
       role="group"
       aria-label={t("judge")}
       className="bg-surface border-border flex shrink-0 flex-col items-center gap-1 border-t px-2 py-2"
     >
-      <div role="status">
-        <Text type="supporting">{says}</Text>
-      </div>
+      {children && status}
       <div className="flex w-full items-center justify-between gap-2">
         <StudioIconButton
           icon={<Undo2 aria-hidden className="h-4 w-4" />}
@@ -37,7 +40,9 @@ export function JudgingBar({
           onClick={() => onUndo?.()}
           variant="ghost"
         />
-        <div className="flex min-w-0 items-center gap-2">{children}</div>
+        <div className="flex min-w-0 items-center gap-2">
+          {children ?? status}
+        </div>
         <ToggleButton
           icon={<ZoomIn aria-hidden className="h-4 w-4" />}
           isIconOnly

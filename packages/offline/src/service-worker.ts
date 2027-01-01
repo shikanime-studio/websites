@@ -1,5 +1,6 @@
 import type { Build } from "./worker";
 import { readNotice } from "./notice";
+import { usualPatience, usualPictures } from "./usual";
 import { studioWorker } from "./worker";
 
 declare const self: ServiceWorkerGlobalScope;
@@ -10,7 +11,8 @@ const worker = studioWorker(__STUDIO_BUILD__, {
   origin: self.location.origin,
   caches: self.caches,
   fetch: (request) => self.fetch(request),
-  patience: 4000,
+  patience: usualPatience,
+  mostPictures: usualPictures,
 });
 
 self.addEventListener("install", (event) => {

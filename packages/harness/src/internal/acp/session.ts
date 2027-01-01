@@ -1,5 +1,6 @@
 import type { AgentEvent, AgentTool } from "@earendil-works/pi-agent-core";
 import type { ModelFailed } from "../../model";
+import type { ReplyLimits } from "../../reply";
 import type { Picture } from "../../tool";
 import type { Thinker } from "../thinker";
 import { Agent } from "@earendil-works/pi-agent-core";
@@ -13,6 +14,8 @@ export interface Options {
   readonly mostRounds: number;
   /** How many asks a model with little room is told, the last one included. */
   readonly remembers: number;
+  /** Only for a model at a provider. */
+  readonly reply: ReplyLimits;
 }
 
 /** How an ask ended, in the words of ACP. */

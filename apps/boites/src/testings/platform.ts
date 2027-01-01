@@ -16,7 +16,6 @@ export async function startPlatform(): Promise<Platform> {
   return platform;
 }
 
-/** The names of all that is in the bucket. */
 export async function objects({ env: { BUCKET } }: Platform) {
   const keys: string[] = [];
   let cursor: string | undefined;

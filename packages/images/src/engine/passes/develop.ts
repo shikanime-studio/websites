@@ -251,7 +251,6 @@ export function createDevelopShaders(plugins: readonly RenderPlugin[]) {
 }
 type Shaders = ReturnType<typeof createDevelopShaders>;
 
-/** The overlays of a stack as the shaders read them. */
 function createOverlayBuffer(root: TgpuRoot, shaders: Shaders) {
   const newOverlays = (count: number) =>
     root

@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { plugins } from "../../src/lib/plugins/plugins";
 import { modulesOf } from "../../src/lib/workspace/workspaces";
 import {
@@ -21,6 +20,7 @@ import {
   versions,
   wav,
 } from "../testings/folder";
+import { anyTrouble, expectNotWarned, troubleIn } from "../testings/troubles";
 
 /** Switching off what Fade is made of, and what that does to a photo. */
 
@@ -69,10 +69,11 @@ test("an effect that is off is not drawn, and is back with its settings", async 
   await page.reload();
   await expect(photo(page, name)).toBeVisible();
   await expect.poll(() => picture(page, name)).toBe(original);
-  const told = await troubleWith(page, "This photo uses Light");
+  const told = await troubleIn(page, "Edit", "This photo uses Light");
   await told.getByRole("button", { name: "Switch on" }).click();
   await expect.poll(() => picture(page, name)).toBe(bright);
-  await expect(warningSign(page)).toHaveCount(0);
+  await expect(anyTrouble(page)).toHaveCount(0);
+  await expectNotWarned(page, "Edit");
   await expect(slider(page, "Exposure")).toHaveAttribute("aria-valuenow", "1");
 });
 
@@ -111,8 +112,7 @@ test("without the crop, a photo is shown and exported whole", async ({
   await expect(page.getByRole("button", { name: "Crop photo" })).toHaveCount(0);
   await enter(page, "Export");
   await expect(exportedSize(page)).toHaveText("584 × 876 pixels");
-  await troubleWith(page, "This photo uses Crop");
-  await page.keyboard.press("Escape");
+  await troubleIn(page, "Edit", "This photo uses Crop");
 
   await page.evaluate(() => {
     Reflect.deleteProperty(window, "showSaveFilePicker");

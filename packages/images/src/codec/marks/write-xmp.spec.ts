@@ -29,6 +29,28 @@ const place = fc
   .tuple(named, fc.constantFrom("attribute", "element"))
   .map(([name, kind]) => ({ ...name, kind }) as const);
 
+/** The same title in two languages, as some apps write it. */
+const inTwo = (first: string, second: string) =>
+  `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">${first}</rdf:li><rdf:li xml:lang="fr">${second}</rdf:li></rdf:Alt></dc:title></rdf:Description></rdf:RDF></x:xmpmeta>`;
+const word = fc.stringMatching(/^[a-z夢]{1,9}$/);
+
+describe("setXmp for a list", () => {
+  it("leaves what a text says in other languages", async () => {
+    const title = {
+      ...{ namespace: "http://purl.org/dc/elements/1.1/", prefix: "dc" },
+      name: "title",
+    };
+    await fc.assert(
+      fc.property(word, word, word, (first, second, typed) => {
+        const after = setXmp(inTwo(first, second), [
+          { ...title, list: "Alt", items: [typed] },
+        ]);
+        expect(Result.getOrThrow(after)).toBe(inTwo(typed, second));
+      }),
+    );
+  });
+});
+
 describe("setXmp", () => {
   it("sets a value, takes it out, and says all else as before", async () => {
     await fc.assert(

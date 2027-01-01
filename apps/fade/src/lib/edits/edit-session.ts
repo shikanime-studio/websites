@@ -8,6 +8,7 @@ import { galleryViewAtom } from "../photos/gallery-atoms";
 import { editsSavedAtom } from "../ui-atoms";
 import { commit, createEdits, systemStamp } from "./edits";
 import { activeEditsAtom, shownUpToAtom } from "./edits-atoms";
+import { mergeEdits, sameHistory, withKept } from "./edits-merge";
 import { EditsStore } from "./edits-store";
 import { noteStored } from "./stored-atoms";
 
@@ -52,6 +53,28 @@ const editsIn = (store: typeof EditsStore.Service, key: string) =>
     Effect.map(Option.getOrElse(() => createEdits(systemStamp))),
   );
 
+/**
+ * Takes in what another window saved of this photo, so that both go on from the
+ * same. What is not saved here yet stays, and is saved with it.
+ */
+const takeSaved = Effect.fnUntraced(function* (
+  store: typeof EditsStore.Service,
+  registry: AtomRegistry,
+  key: string,
+) {
+  const stored = yield* Effect.orElseSucceed(store.load(key), Option.none);
+  const active = activeOf(registry, key);
+  if (!active || Option.isNone(stored)) return;
+  // Nothing new: do not cut short what the user is doing.
+  if (withKept(active.saved, stored.value, systemStamp) === active.saved) {
+    return;
+  }
+  const edits = mergeEdits(active.edits, stored.value, systemStamp);
+  const isKept = sameHistory(edits, stored.value);
+  const saved = isKept ? edits : active.saved;
+  registry.set(activeEditsAtom, { key, edits, saved });
+});
+
 /** Takes the edits off the screen, and waits until they are saved. */
 const leave = Effect.fnUntraced(function* (
   registry: AtomRegistry,
@@ -94,6 +117,11 @@ export const editPhoto = Effect.fnUntraced(function* (
     () => leave(registry, key, save),
   );
   yield* saveAsPageCloses(save);
+  yield* store.savedElsewhere.pipe(
+    Stream.filter((saved) => saved === key),
+    Stream.runForEach(() => takeSaved(store, registry, key)),
+    Effect.forkScoped,
+  );
   yield* toStream(registry, activeEditsAtom).pipe(
     Stream.debounce(PAGE_POLICY.rest.edits),
     Stream.runForEach(() => save),

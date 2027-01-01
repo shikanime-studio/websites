@@ -4,7 +4,6 @@ import { useCopy } from "@shikanime-studio/foundation/use-copy";
 import { Check, Link2 } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 
-/** Copies the address of a link, from its row. */
 export function CopyLinkButton({ id, name }: { id: string; name: string }) {
   const t = useWords();
   const { state, copy } = useCopy();

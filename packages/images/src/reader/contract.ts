@@ -1,6 +1,7 @@
 import { cloned } from "@shikanime-studio/std/cloned";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
+import { SaidDetailsSchema } from "../codec/details/details";
 import { Shortfalls } from "../engine/photo-source";
 import { UnreadablePhoto } from "../errors";
 import { BlobSchema, photoFields } from "../worker/cloned-schemas";
@@ -19,6 +20,12 @@ export class ReaderRpcs extends RpcGroup.make(
   Rpc.make("exif", {
     payload: photoFields,
     success: Tags,
+    error: UnreadablePhoto,
+  }),
+  /** What the file says in words, and when and where the photo was taken. */
+  Rpc.make("details", {
+    payload: photoFields,
+    success: SaidDetailsSchema,
     error: UnreadablePhoto,
   }),
   /** A small WebP. */

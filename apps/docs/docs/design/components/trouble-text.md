@@ -15,13 +15,26 @@ TroubleText
 
 - For a list of what went wrong, such as Fade's troubleshooting. Put a
   `WarningIcon` before each.
-- For something that can't be used now, use [`StudioOff`](./off.md). For the
-  whole app, use [the warning sign](./attention.md). Both have this text inside.
+- For something that can't be used now, use [`StudioOff`](./off.md). For
+  something wrong in [a tile](./tiles.md), give its panel a `trouble`. Both have
+  this text inside.
+
+## A short label
+
+Where the text would cover or move something, show a `TroubleKey` instead: a
+warning sign and three words at most, such as "Not synced". A press opens the
+`TroubleText` over the page. What one press puts right can stand beside it. In a
+bar without room for words, `isShort` leaves only the sign, with the words in
+its bubble.
 
 ## Options
 
 ```props
 TroubleText
+```
+
+```props
+TroubleKey
 ```
 
 ## Good to know
