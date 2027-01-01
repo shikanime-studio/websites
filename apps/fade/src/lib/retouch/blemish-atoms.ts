@@ -3,6 +3,7 @@ import type { FnContext } from "effect/reactivity/Atom";
 import { Effect } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { getResult } from "effect/reactivity/AtomRegistry";
+import { PAGE_POLICY } from "../config";
 import { editActionAtom } from "../edits/edits-atoms";
 import { foundPeopleAtom } from "../people/people-atoms";
 import { selectedItemAtom } from "../photos/gallery-atoms";
@@ -10,9 +11,6 @@ import { loadedPhotoAtom } from "../photos/loaded-photo-atom";
 import { SpotFinder } from "./spot-finder";
 import { spotFinderRuntime } from "./spot-finder-atoms";
 import { spotsAtom } from "./spots-atom";
-
-/** Enough to see a small spot on a face that fills a tenth of the photo. */
-const LookLongEdge = 3072;
 
 /** From 0, only what stands out, to 1. */
 export const sensitivityAtom = keepAlive(make(0.5));
@@ -31,7 +29,7 @@ export const coverBlemishesAtom = spotFinderRuntime.fn(
     const { photo } = yield* getResult(get.registry, loadedPhotoAtom(item));
     const { bitmap } = yield* photo.render({
       overlays: [],
-      options: { longEdge: LookLongEdge, plugins: [] },
+      options: { longEdge: PAGE_POLICY.edge.spots, plugins: [] },
     });
     const { width, height } = photo;
     const finder = yield* SpotFinder;

@@ -2,6 +2,7 @@ import type { FileEntry, ReadError, Vfs } from "@shikanime-studio/vfs";
 import type { Place } from "../projects/place";
 import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { Effect, Schema } from "effect";
+import { PAGE_POLICY } from "../config";
 import { photoKey } from "../edits/edits-store";
 import { typeByFirstBytes } from "./first-bytes";
 
@@ -35,9 +36,6 @@ const RawTypes: Readonly<Record<string, string>> = {
   ...{ dng: "image/x-adobe-dng", orf: "image/x-olympus-orf" },
   rw2: "image/x-panasonic-rw2",
 };
-
-/** Files opened at once to tell their type. */
-const Concurrency = 16;
 
 const byName = (a: FileItem, b: FileItem) => a.name.localeCompare(b.name);
 
@@ -141,7 +139,7 @@ export const scanPlace = Effect.fnUntraced(function* (
         entry.kind === "file" && !entry.name.endsWith(EditsEnding),
     ),
     (entry) => identify(vfs, entry, known),
-    { concurrency: Concurrency },
+    { concurrency: PAGE_POLICY.effort.opened },
   );
   return group(items.flat());
 });

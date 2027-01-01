@@ -1,10 +1,9 @@
 import type { PointerEvent } from "react";
 import { useAtomSet } from "@effect/atom-react";
+import { Duration } from "effect";
 import { useEffect, useRef } from "react";
+import { PAGE_POLICY } from "../../lib/config";
 import { glancedStepAtom, pointedStepAtom } from "../../lib/edits/edits-atoms";
-
-/** A pointer that only passes by, in milliseconds, asks for nothing. */
-const Rest = 200;
 
 /** Shows on the photo where a step works while a mouse rests on something. */
 function usePointed(id: string) {
@@ -23,7 +22,11 @@ function usePointed(id: string) {
   const enter = ({ pointerType }: Pick<PointerEvent, "pointerType">) => {
     if (pointerType !== "mouse") return;
     clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(point, Rest, id);
+    timerRef.current = setTimeout(
+      point,
+      Duration.toMillis(PAGE_POLICY.rest.step),
+      id,
+    );
   };
   return { enter, leave, show: () => point(id) };
 }

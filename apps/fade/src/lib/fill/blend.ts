@@ -1,4 +1,4 @@
-import type { FillPolicy } from "./policy";
+import type { FillPolicy } from "../policy";
 
 /**
  * Models change the colors of a picture a little all over, which would show at

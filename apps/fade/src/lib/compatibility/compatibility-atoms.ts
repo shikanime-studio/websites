@@ -3,6 +3,7 @@ import type { Feature, VitalFeature } from "./features";
 import { Effect } from "effect";
 import { isSuccess } from "effect/reactivity/AsyncResult";
 import { family, keepAlive, make } from "effect/reactivity/Atom";
+import { PAGE_POLICY } from "../config";
 import { canOpenFolders } from "../photos/fs";
 import { hasNoGpuAtom } from "../photos/gallery-atoms";
 import { engineRuntime } from "../photos/photo-engine";
@@ -16,7 +17,7 @@ export const findingAtom = family((feature: Feature) =>
       checks[feature].pipe(
         // Long, as a graphics card can take a while to start.
         Effect.timeoutOrElse({
-          duration: "1 minute",
+          duration: PAGE_POLICY.within.feature,
           orElse: () =>
             Effect.succeed({
               isWorking: false,

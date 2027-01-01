@@ -1,12 +1,10 @@
 import { Effect } from "effect";
+import { PAGE_POLICY } from "../config";
 
 /**
  * What a photo or a video is, by its first bytes. It is asked only when a name
  * says nothing, so it knows what a camera, a phone or a photo app writes.
  */
-
-/** Enough to come to the maker of the camera in a TIFF. */
-const Read = 64 * 1024;
 
 const textAt = (view: DataView, at: number, length: number): string =>
   at + length > view.byteLength
@@ -94,6 +92,6 @@ export function typeOfBytes(view: DataView): string | undefined {
 
 /** Reads only the beginning, however large the file is. */
 export const typeByFirstBytes = (file: Blob) =>
-  Effect.tryPromise(() => file.slice(0, Read).arrayBuffer()).pipe(
-    Effect.map((bytes) => typeOfBytes(new DataView(bytes))),
-  );
+  Effect.tryPromise(() =>
+    file.slice(0, PAGE_POLICY.effort.firstBytes).arrayBuffer(),
+  ).pipe(Effect.map((bytes) => typeOfBytes(new DataView(bytes))));

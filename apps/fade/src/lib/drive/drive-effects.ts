@@ -5,6 +5,7 @@ import { MostSource } from "@shikanime-studio/effects";
 import { SentPictureSchema } from "@shikanime-studio/fade-sdk/shared-module";
 import { contentsOf } from "@shikanime-studio/vfs";
 import { Effect, Option, Schema } from "effect";
+import { PAGE_POLICY } from "../config";
 import { OriginSchema } from "../effects/own-effects";
 import { folderIn, Home, isOvertaken, PluginsFolder } from "./folders";
 
@@ -191,9 +192,6 @@ const put = Effect.fnUntraced(function* (
   yield* drive.create({ folder, name: fileOf(key), ...contents });
 });
 
-/** This often in a row at most. The next round tries again. */
-const Attempts = 5;
-
 /**
  * Looks at what is in the drive and, if `isSent`, sends what changed only here.
  * It never writes over what this device has not seen.
@@ -245,7 +243,7 @@ export const syncEffects = (
     return { offers, changes, settled } satisfies DriveRound;
   }).pipe(
     // Another device was first: look again at what it did.
-    Effect.retry({ times: Attempts, while: isOvertaken }),
+    Effect.retry({ times: PAGE_POLICY.effort.overtaken, while: isOvertaken }),
   );
 
 /** Takes an effect out of the drive. Devices that have it keep it. */

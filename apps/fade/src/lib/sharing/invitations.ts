@@ -3,6 +3,7 @@ import type {
   ProjectAction,
 } from "@shikanime-studio/fade-sdk/roles";
 import type { Database } from "@shikanime-studio/platform";
+import type { SharingPolicy } from "../policy";
 import type { Asker } from "./shared-projects";
 import {
   AlreadyInProject,
@@ -10,7 +11,7 @@ import {
 } from "@shikanime-studio/fade-sdk/contract";
 import { TooMany } from "@shikanime-studio/fade-sdk/project";
 import { and, asc, desc, eq, exists, gt, lt, lte, sql } from "drizzle-orm";
-import { Effect } from "effect";
+import { Duration, Effect } from "effect";
 import {
   accounts,
   projectInvitations,
@@ -18,7 +19,7 @@ import {
   projects,
   users,
 } from "../../schema";
-import { allowed, MostPeople, MostProjects, refusal } from "./shared-projects";
+import { allowed, refusal } from "./shared-projects";
 
 /**
  * Invitations to a project. One is for an address, and only who signs in with
@@ -30,9 +31,8 @@ export interface Guest extends Asker {
   readonly user: string;
 }
 
-/** The most invitations of one project that wait for an answer. */
-const MostInvitations = 100;
-const InvitationMs = 14 * 24 * 60 * 60 * 1000;
+type InvitingPolicy = Pick<SharingPolicy, "mostInvitations" | "invitedFor">;
+type JoiningPolicy = Pick<SharingPolicy, "mostPeople" | "mostProjects">;
 
 const open = () => gt(projectInvitations.expiresAt, new Date());
 
@@ -81,6 +81,7 @@ interface Inviting {
   readonly email: string;
   readonly role: GivenRole;
   readonly now: number;
+  readonly policy: InvitingPolicy;
 }
 
 const mayInvite: ProjectAction = { invitation: ["create"] };
@@ -97,7 +98,10 @@ const dropExpired = (db: Database.Db, { project, now }: Inviting) =>
     );
 
 /** Whether they may, and there are not too many for others already. */
-const hasRoomFor = (db: Database.Db, { guest, project, email }: Inviting) =>
+const hasRoomFor = (
+  db: Database.Db,
+  { guest, project, email, policy }: Inviting,
+) =>
   and(
     eq(projects.id, project),
     allowed(db, guest, project, mayInvite),
@@ -105,12 +109,13 @@ const hasRoomFor = (db: Database.Db, { guest, project, email }: Inviting) =>
       sql`(select count(*) from ${projectInvitations} as waiting
         where waiting.project_id = ${project}
           and waiting.email <> ${email})`,
-      MostInvitations,
+      policy.mostInvitations,
     ),
   );
 
 const insertInvitation = (db: Database.Db, inviting: Inviting) => {
-  const { guest, email, role, now } = inviting;
+  const { guest, email, role, now, policy } = inviting;
+  const until = now + Duration.toMillis(policy.invitedFor);
   return db
     .insert(projectInvitations)
     .select(
@@ -122,7 +127,7 @@ const insertInvitation = (db: Database.Db, inviting: Inviting) => {
           role: sql`${role}`.as("role"),
           invitedBy: sql`${guest.user}`.as("invited_by"),
           createdAt: sql`${seconds(now)}`.as("created_at"),
-          expiresAt: sql`${seconds(now + InvitationMs)}`.as("expires_at"),
+          expiresAt: sql`${seconds(until)}`.as("expires_at"),
         })
         .from(projects)
         .where(hasRoomFor(db, inviting)),
@@ -146,6 +151,7 @@ export const invite = Effect.fnUntraced(function* (
   guest: Guest,
   project: string,
   invited: { readonly email: string; readonly role: GivenRole },
+  policy: InvitingPolicy,
 ) {
   yield* refusal(db, guest, project, mayInvite);
   const email = invited.email.toLowerCase();
@@ -153,7 +159,7 @@ export const invite = Effect.fnUntraced(function* (
     return yield* new AlreadyInProject();
   }
   const { role } = invited;
-  const inviting = { guest, project, email, role, now: Date.now() };
+  const inviting = { guest, project, email, role, now: Date.now(), policy };
   const [, made] = yield* Effect.promise(() =>
     db.batch([dropExpired(db, inviting), insertInvitation(db, inviting)]),
   );
@@ -244,7 +250,12 @@ export const declineInvitation = Effect.fnUntraced(function* (
 });
 
 /** Puts them in the project, if there is room in it and for them. */
-const joinInvited = (db: Database.Db, guest: Guest, invitation: string) =>
+const joinInvited = (
+  db: Database.Db,
+  guest: Guest,
+  invitation: string,
+  { mostPeople, mostProjects }: JoiningPolicy,
+) =>
   db
     .insert(projectMembers)
     .select(
@@ -265,12 +276,12 @@ const joinInvited = (db: Database.Db, guest: Guest, invitation: string) =>
             lt(
               sql`(select count(*) from ${projectMembers} as inside
                 where inside.project_id = ${projectInvitations.projectId})`,
-              MostPeople,
+              mostPeople,
             ),
             lt(
               sql`(select count(*) from ${projectMembers} as inside
                 where inside.person_id = ${guest.person})`,
-              MostProjects,
+              mostProjects,
             ),
           ),
         ),
@@ -299,10 +310,11 @@ export const acceptInvitation = Effect.fnUntraced(function* (
   db: Database.Db,
   guest: Guest,
   invitation: string,
+  policy: JoiningPolicy,
 ) {
   const [, gone] = yield* Effect.promise(() =>
     db.batch([
-      joinInvited(db, guest, invitation),
+      joinInvited(db, guest, invitation, policy),
       removeAccepted(db, guest, invitation),
     ]),
   );

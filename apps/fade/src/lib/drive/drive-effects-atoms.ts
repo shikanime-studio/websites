@@ -6,6 +6,7 @@ import type { DriveChange, DriveEffect, ReadFiles } from "./drive-effects";
 import { Effect, Stream } from "effect";
 import { fn, keepAlive, make, withEquality } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
+import { PAGE_POLICY } from "../config";
 import { picturesToSend } from "../effects/bring-pictures";
 import { effectsLoaded, ownEffectsAtom } from "../effects/own-effect-atoms";
 import { nameOf } from "../effects/own-effects";
@@ -59,11 +60,6 @@ const textsAtom = make((get) =>
   ]),
 ).pipe(withEquality(sameItems));
 
-/** Whoever writes an effect pauses this long before it is sent. */
-const RestDelay = "2 seconds";
-/** For what other devices did. New effects are rare. */
-const RoundDelay = "5 minutes";
-
 const online = Stream.suspend(() => Stream.fromEventListener(window, "online"));
 
 /** One that never was an effect names nothing yet. */
@@ -112,13 +108,13 @@ export const driveEffectsAtom = make((get) => {
       yield* round;
       const changed = toStream(registry, textsAtom).pipe(
         Stream.filter((texts) => texts !== before),
-        Stream.debounce(RestDelay),
+        Stream.debounce(PAGE_POLICY.rest.effects),
         Stream.runHead,
       );
       yield* Effect.raceAllFirst([
         changed,
         Stream.runHead(online),
-        Effect.sleep(RoundDelay),
+        Effect.sleep(PAGE_POLICY.round.effects),
       ]);
     }
   });

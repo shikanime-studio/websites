@@ -1,12 +1,15 @@
 import type { RecordOfFade } from "./record";
+import { Duration } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { usual } from "../../testings/policy";
 import { troubles } from "../../testings/trouble";
 import { emptyRecord } from "./record";
-import { FewestFrames, kindOf, signsOf, StuckAfter } from "./signs";
+import { kindOf, signsOf } from "./signs";
 import { uncaught } from "./trouble";
 
 const time = fc.integer({ min: 0, max: 1e12 });
+const policy = usual.page.record;
 /** A page that was just loaded, for what goes by the clock. */
 const at = (now: number) => ({ now, loaded: 0, restarted: 0 });
 /** Of the pages: what a server logs is not on the device. */
@@ -20,7 +23,7 @@ describe("what is wrong", () => {
   it("is nothing before anything happened", async () => {
     await fc.assert(
       fc.property(time, (now) => {
-        expect(signsOf(emptyRecord, at(now))).toEqual([]);
+        expect(signsOf(emptyRecord, at(now), policy)).toEqual([]);
       }),
     );
   });
@@ -28,7 +31,11 @@ describe("what is wrong", () => {
   it("has each kind of trouble once, with all its times", async () => {
     await fc.assert(
       fc.property(fc.array(troubles), time, (all, now) => {
-        const signs = signsOf({ ...emptyRecord, troubles: all }, at(now));
+        const signs = signsOf(
+          { ...emptyRecord, troubles: all },
+          at(now),
+          policy,
+        );
         const kinds = signs.map(({ kind }) => kind);
         expect(new Set(kinds)).toEqual(new Set(all.map(kindOf)));
         expect(kinds).toHaveLength(new Set(kinds).size);
@@ -49,7 +56,11 @@ describe("what is wrong", () => {
         fc.array(troubles),
         fc.record({ now: time, loaded: time, restarted: time }),
         (all, times) => {
-          const signs = signsOf({ ...emptyRecord, troubles: all }, times);
+          const signs = signsOf(
+            { ...emptyRecord, troubles: all },
+            times,
+            policy,
+          );
           const isOver = all.every(
             (one) =>
               one.at < times.loaded ||
@@ -66,16 +77,18 @@ describe("what is wrong", () => {
       fc.property(
         fc.constantFrom("render", "load", "find", "upload"),
         time,
-        fc.nat({ max: 3 * StuckAfter }),
-        (name, since, lasted) => {
+        fc.integer({ min: 1, max: 60_000 }),
+        fc.nat({ max: 120_000 }),
+        (name, since, patience, lasted) => {
           const running = new Map([["1", { name, since }]]);
           const signs = signsOf(
             { ...emptyRecord, running },
             at(since + lasted),
+            { ...policy, stuckAfter: Duration.millis(patience) },
           );
           const isEngine = name === "render" || name === "load";
           expect(signs).toEqual(
-            isEngine && lasted >= StuckAfter ? [{ kind: "stuck", since }] : [],
+            isEngine && lasted >= patience ? [{ kind: "stuck", since }] : [],
           );
         },
       ),
@@ -86,10 +99,10 @@ describe("what is wrong", () => {
     const drag = (framesPerSecond: number) => ({
       ...{ frames: framesPerSecond, lasted: 1000, longest: 1000, gaps: [] },
     });
-    const slow = fc.integer({ min: 1, max: FewestFrames - 1 }).map(drag);
-    const smooth = fc.integer({ min: FewestFrames, max: 120 }).map(drag);
+    const slow = fc.integer({ min: 1, max: policy.fewestFrames - 1 }).map(drag);
+    const smooth = fc.integer({ min: policy.fewestFrames, max: 120 }).map(drag);
     const said = (drags: RecordOfFade["drags"]) =>
-      signsOf({ ...emptyRecord, drags }, at(0));
+      signsOf({ ...emptyRecord, drags }, at(0), policy);
     await fc.assert(
       fc.property(
         fc.array(slow, { minLength: 3, maxLength: 9 }),

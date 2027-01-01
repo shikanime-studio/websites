@@ -18,10 +18,19 @@ import type { BoxFailure, Local, Problem, Progress } from "./box-round";
 import type { Memory } from "./box-sidecars";
 import { mayInProject } from "@shikanime-studio/fade-sdk/roles";
 import { browserTurn, NotFound } from "@shikanime-studio/vfs";
-import { Clock, Effect, Layer, Option, Semaphore, Stream } from "effect";
+import {
+  Clock,
+  Duration,
+  Effect,
+  Layer,
+  Option,
+  Semaphore,
+  Stream,
+} from "effect";
 import { keepAlive, make, runtime } from "effect/reactivity/Atom";
 import { getResult, toStream } from "effect/reactivity/AtomRegistry";
 import { call } from "../../rpc/client";
+import { PAGE_POLICY } from "../config";
 import { accessAtom, boitesAtom, connectDrive } from "../drive/drive-atoms";
 import { projectDrive } from "../drive/drives";
 import { EditsStore } from "../edits/edits-store";
@@ -90,13 +99,6 @@ const syncedAtom = make((get) => {
     : null;
 });
 
-/** For what others did, since nothing calls this page. */
-const RoundDelay = "30 seconds";
-/** Several changes in a row go together. */
-const Rest = "1 second";
-/** Somebody's role changes seldom. */
-const RoleLasts = 5 * 60_000;
-
 /** Nobody looks at a page that is hidden. */
 const whenVisible = Effect.suspend(() =>
   document.visibilityState === "visible"
@@ -159,14 +161,18 @@ const localOf = (
 /** Waits for a change here, or until it is time to look what others did. */
 const untilNext = (registry: AtomRegistry, edits: number, rated: object) =>
   Effect.raceFirst(
-    Effect.andThen(Effect.sleep(RoundDelay), whenVisible),
+    Effect.andThen(Effect.sleep(PAGE_POLICY.round.box), whenVisible),
     Stream.merge(
       Stream.filter(
         toStream(registry, storedAtom),
         ({ count }) => count !== edits,
       ),
       Stream.filter(toStream(registry, ratingsAtom), (now) => now !== rated),
-    ).pipe(Stream.debounce(Rest), Stream.runHead, Effect.asVoid),
+    ).pipe(
+      Stream.debounce(PAGE_POLICY.rest.box),
+      Stream.runHead,
+      Effect.asVoid,
+    ),
   );
 
 /** Asks Fade's server, which knows more than Boites, why it was refused. */
@@ -191,7 +197,7 @@ const mayChangeIn = (
       if (known && known.until > now) return known.may;
       const { role, name } = yield* askProject(project);
       const may = mayInProject(role, { photo: ["edit"] });
-      known = { may, until: now + RoleLasts };
+      known = { may, until: now + Duration.toMillis(PAGE_POLICY.kept.role) };
       yield* onName(name);
       return may;
     }),

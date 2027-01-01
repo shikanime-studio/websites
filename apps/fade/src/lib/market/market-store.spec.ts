@@ -1,3 +1,4 @@
+// @vitest-environment node
 import type {
   NewVersion,
   SentModule,
@@ -5,7 +6,6 @@ import type {
   SharedContent,
   SharedWords,
 } from "@shikanime-studio/fade-sdk/shared-module";
-// @vitest-environment node
 import type { TestDatabase, TestPerson } from "../../testings/projects";
 import { LookTags } from "@shikanime-studio/effects/tags";
 import {
@@ -18,6 +18,7 @@ import {
 import { Effect, Result, Schema } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { usual } from "../../testings/policy";
 import { openDatabase } from "../../testings/projects";
 import { idOfContents } from "../backdrops/picture-contents";
 import {
@@ -34,8 +35,8 @@ import {
   returnVersion,
   stopModule,
 } from "./market-store";
-import { MostShared, MostVersions, sendVersion } from "./send-version";
-import { MostSharedBytes, openPicture } from "./version-pictures";
+import { sendVersion } from "./send-version";
+import { openPicture } from "./version-pictures";
 
 // Each change goes to a real database, and there are hundreds.
 vi.setConfig({ testTimeout: 180_000 });
@@ -199,9 +200,12 @@ describe("what people share", () => {
                 const { words, sent, audience } = step;
                 const { content } = sent;
                 const answer = await run(
-                  sendVersion(db, people[step.who]!.user, {
-                    ...{ module: id, audience, words, ...sent },
-                  }),
+                  sendVersion(
+                    db,
+                    people[step.who]!.user,
+                    { module: id, audience, words, ...sent },
+                    usual.market,
+                  ),
                 );
                 if (one && one.owner !== step.who) {
                   expect(answer).toEqual(Result.fail("SharedModuleNotFound"));
@@ -437,18 +441,22 @@ describe("what people share", () => {
     const [sample] = await fc.sample(words, { numRuns: 1 });
     const send = (module: string) =>
       run(
-        sendVersion(fade.db, people[0]!.user, {
-          ...{
+        sendVersion(
+          fade.db,
+          people[0]!.user,
+          {
             module,
             audience: "market",
             words: sample!,
             content: { _tag: "effect", source: "x" },
           },
-        }),
+          usual.market,
+        ),
       );
     const first = crypto.randomUUID();
     await send(first);
-    for (let at = 1; at < MostShared; at++) await send(crypto.randomUUID());
+    for (let at = 1; at < usual.market.mostShared; at++)
+      await send(crypto.randomUUID());
     expect(await send(crypto.randomUUID())).toEqual(
       Result.fail("SharesTooMany"),
     );
@@ -456,7 +464,7 @@ describe("what people share", () => {
     expect(await send(first)).toEqual(Result.succeed(2));
     await fade.query(
       "update shared_module_version set number = ? where module_id = ? and number = 1",
-      ...[MostVersions + 5, first],
+      ...[usual.market.mostVersions + 5, first],
     );
     await fade.query(
       `insert into shared_module_version
@@ -465,7 +473,7 @@ describe("what people share", () => {
          select 1000 union all select at + 1 from counting where at < ?
        )
        select ?, at, 'a', 'a', 'a', '[]', 'replaced', 0 from counting`,
-      ...[1000 + MostVersions, first],
+      ...[1000 + usual.market.mostVersions, first],
     );
     expect(await send(first)).toEqual(Result.fail("SharesTooMany"));
   });
@@ -479,9 +487,12 @@ describe("the pictures of an effect", () => {
   ) => {
     const [sample] = await fc.sample(words, { numRuns: 1 });
     return run(
-      sendVersion(fade.db, people[0]!.user, {
-        ...{ module, audience: "link", words: sample!, content, pictures },
-      }),
+      sendVersion(
+        fade.db,
+        people[0]!.user,
+        { module, audience: "link", words: sample!, content, pictures },
+        usual.market,
+      ),
     );
   };
   const naming = (pictures: readonly SentPicture[]): SharedContent => ({
@@ -511,7 +522,7 @@ describe("the pictures of an effect", () => {
   it("take so much room of a person at most", async () => {
     await fade.query("delete from shared_module");
     const size = MostPictureBytes;
-    const most = Math.floor(MostSharedBytes / size);
+    const most = Math.floor(usual.market.mostPictureBytes / size);
     for (let mark = 0; mark < most; mark++) {
       const picture = await pictureOf(mark, size);
       expect(await sending(naming([picture]), [picture])).toEqual(
@@ -564,9 +575,12 @@ describe("what is sent", () => {
         wrong,
         async (module, audience, words, modules) => {
           const content = { _tag: "preset", modules } as const;
-          const sent = sendVersion(fade.db, people[0]!.user, {
-            ...{ module, audience, words, content },
-          });
+          const sent = sendVersion(
+            fade.db,
+            people[0]!.user,
+            { module, audience, words, content },
+            usual.market,
+          );
           expect(await run(sent)).toEqual(Result.fail("UnfitSettings"));
         },
       ),

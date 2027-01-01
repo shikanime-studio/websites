@@ -7,16 +7,11 @@ import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, make, setIdleTTL } from "effect/reactivity/Atom";
 import { getResult } from "effect/reactivity/AtomRegistry";
+import { PAGE_POLICY } from "../config";
 import { loadedPhotoAtom } from "../photos/loaded-photo-atom";
 import { peopleFinderAtom } from "../plugins/plugin-atoms";
 import { watched } from "../troubleshooting/watch";
 import { usesBodies, usesPeople } from "./people";
-
-/** Enough to see people in the back, and a small part of a large photo. */
-const FindLongEdge = 2048;
-
-/** For who comes back to a photo. The maps are small, and take long to make. */
-const PeopleRest = "5 minutes";
 
 type Finder = NonNullable<Type<typeof peopleFinderAtom>>;
 
@@ -29,7 +24,7 @@ const pictureOf = Effect.fnUntraced(function* (
   const { photo } = yield* getResult(registry, loadedPhotoAtom(item));
   const { bitmap } = yield* photo.render({
     overlays: [],
-    options: { longEdge: FindLongEdge, plugins: [] },
+    options: { longEdge: PAGE_POLICY.edge.people, plugins: [] },
   });
   return bitmap;
 });
@@ -49,7 +44,7 @@ export const foundPeopleAtom = family((item: FileItem) =>
       ),
       watched,
     );
-  }).pipe(setIdleTTL(PeopleRest)),
+  }).pipe(setIdleTTL(PAGE_POLICY.kept.people)),
 );
 
 const bodiesOf = (
@@ -77,7 +72,7 @@ export const foundBodiesAtom = family((item: FileItem) =>
       if (!people || people.count === 0) return people;
       return yield* bodiesOf(finder, people, get.registry, item);
     });
-  }).pipe(setIdleTTL(PeopleRest)),
+  }).pipe(setIdleTTL(PAGE_POLICY.kept.people)),
 );
 
 /** Who is in a photo, once whoever draws it knows. */

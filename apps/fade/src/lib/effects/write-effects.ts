@@ -6,6 +6,7 @@ import type { OwnEffect, Trouble } from "./own-effects";
 import { MostSource } from "@shikanime-studio/effects";
 import { Effect } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
+import { PAGE_POLICY } from "../config";
 import { engineRuntime } from "../photos/photo-engine";
 import { pluginsOffAtom } from "../plugins/off-atoms";
 import { plugins } from "../plugins/plugins";
@@ -81,9 +82,6 @@ const makeEffect = Effect.fnUntraced(function* (
   return effect;
 });
 
-/** Whoever is typing pauses this long now and then. */
-const RestDelay = "400 millis";
-
 /** One for each effect: a new text of it stops the work on the last one. */
 export const makeEffectAtom = family((key: string) =>
   engineRuntime.fn(
@@ -91,7 +89,7 @@ export const makeEffectAtom = family((key: string) =>
       { source, isTyped }: { source: string; isTyped: boolean },
       { registry }: FnContext,
     ) {
-      if (isTyped) yield* Effect.sleep(RestDelay);
+      if (isTyped) yield* Effect.sleep(PAGE_POLICY.rest.typing);
       yield* makeEffect(registry, key, source).pipe(
         Effect.matchEffect({
           onFailure: (trouble) =>

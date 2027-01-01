@@ -1,8 +1,6 @@
 import { fitSize } from "@shikanime-studio/images";
 import { Effect, Schema } from "effect";
-
-/** Sharp across a large photo, and small enough to keep. */
-const KeptLongEdge = 2048;
+import { PAGE_POLICY } from "../config";
 
 export class LogoUnreadable extends Schema.TaggedError<LogoUnreadable>()(
   "LogoUnreadable",
@@ -21,8 +19,12 @@ const sizeOf = (
   type: string,
 ) => {
   const longest = Math.max(naturalWidth, naturalHeight);
-  const scale = type === "image/svg+xml" ? KeptLongEdge / longest : 1;
-  return fitSize(naturalWidth * scale, naturalHeight * scale, KeptLongEdge);
+  const scale = type === "image/svg+xml" ? PAGE_POLICY.edge.logo / longest : 1;
+  return fitSize(
+    naturalWidth * scale,
+    naturalHeight * scale,
+    PAGE_POLICY.edge.logo,
+  );
 };
 
 /**

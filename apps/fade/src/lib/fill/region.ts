@@ -1,6 +1,6 @@
 import type { PatchArea, Size, View } from "@shikanime-studio/images";
 import type { BrushMask } from "../masks/brush";
-import type { FillPolicy } from "./policy";
+import type { FillPolicy } from "../policy";
 import { Array, Order } from "effect";
 import { round } from "../masks/brush";
 
@@ -111,7 +111,11 @@ export function regionFor(
   painted: PatchArea,
   photo: Size,
   ratios: readonly string[],
-  { around, leastAround, longEdge }: FillPolicy,
+  {
+    around,
+    leastAround,
+    longEdge,
+  }: Pick<FillPolicy, "around" | "leastAround" | "longEdge">,
 ): Region {
   const aspect = photo.width / photo.height;
   const sides = {
@@ -165,4 +169,4 @@ export const isOtherShape = (
   { otherShape }: Pick<FillPolicy, "otherShape">,
 ): boolean =>
   Math.abs(Math.log((made.width / made.height) * (sent.height / sent.width))) >
-  Math.log(otherShape);
+  Math.log(1 + otherShape);

@@ -2,6 +2,7 @@ import type { Graph, ModuleSettings } from "@shikanime-studio/images";
 import type { FileItem } from "../photos/fs";
 import { Effect, Equal, Semaphore } from "effect";
 import { family, make, withEquality } from "effect/reactivity/Atom";
+import { PAGE_POLICY } from "../config";
 import { drawnGraph } from "../edits/edit-graph";
 import { activeEditsAtom, stackAtom } from "../edits/edits-atoms";
 import { withPreset } from "../edits/preset-step";
@@ -16,12 +17,6 @@ import { presetListAtom } from "./preset-atoms";
 /** The picture without any preset, and the photo as it is now. */
 export const NoPreset = "none";
 export const AsItIs = "now";
-
-/** Covers a third of a phone, on dense screens too. */
-const LongEdge = 400;
-
-/** While a slider is dragged, only the photo itself is drawn. */
-const Rest = "300 millis";
 
 /** The photo on screen goes first, so these never crowd the worker. */
 const oneAtATime = Semaphore.makeUnsafe(1);
@@ -45,11 +40,14 @@ const picturesOf = (item: FileItem) =>
       Effect.gen(function* () {
         const overlays = get(drawnFor(id));
         const activeKey = get(activeKeyAtom);
-        const options = { longEdge: LongEdge, ...get(drawnWithAtom) };
+        const options = {
+          longEdge: PAGE_POLICY.edge.preset,
+          ...get(drawnWithAtom),
+        };
         const { photo, key } = yield* get.result(openPhotoAtom(item));
         // The edits of this photo, once they have loaded.
         if (!overlays || activeKey !== key) return null;
-        yield* Effect.sleep(Rest);
+        yield* Effect.sleep(PAGE_POLICY.rest.previews);
         const drawing = photo.render({ overlays, options });
         return (yield* oneAtATime.withPermits(1)(drawing)).bitmap;
       }).pipe(
@@ -76,7 +74,10 @@ export const lookOnAtom = (item: FileItem, modules: ModuleSettings) =>
     Effect.gen(function* () {
       const { photo } = yield* get.result(loadedPhotoAtom(item));
       const plain = { mask: { kind: "all" as const }, opacity: 1 };
-      const options = { longEdge: LongEdge, ...get(drawnWithAtom) };
+      const options = {
+        longEdge: PAGE_POLICY.edge.preset,
+        ...get(drawnWithAtom),
+      };
       const drawn = (modules: ModuleSettings) =>
         oneAtATime.withPermits(1)(
           photo.render({ overlays: [{ ...plain, modules }], options }),

@@ -1,8 +1,8 @@
 import type { MouseEvent, PointerEvent } from "react";
+import { Duration } from "effect";
 import { useEffect, useRef } from "react";
+import { PAGE_POLICY } from "../../lib/config";
 
-/** How long a finger stays before it means more than a tap. */
-const HoldDelay = 450;
 /** In pixels. Further, and the finger scrolls. */
 const Slack = 10;
 
@@ -23,7 +23,7 @@ export function useHold(onHold: () => void) {
       timerRef.current = setTimeout(() => {
         isHeldRef.current = true;
         onHold();
-      }, HoldDelay);
+      }, Duration.toMillis(PAGE_POLICY.rest.finger));
     },
     onPointerMove: ({ clientX, clientY }: PointerEvent) => {
       const { x, y } = startRef.current;

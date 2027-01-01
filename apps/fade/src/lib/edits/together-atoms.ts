@@ -6,11 +6,12 @@ import type { WaitingEdits } from "./edits-atoms";
 import { Effect, Result, Semaphore, Stream } from "effect";
 import { keepAlive, make } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
+import { PAGE_POLICY } from "../config";
 import { isPhoto } from "../photos/chosen-atoms";
 import { editsKeyOf } from "../photos/fs";
 import { openPlaceAtom } from "../ui-atoms";
 import { changeEdits } from "./change-edits";
-import { editsRuntime, RestDelay } from "./edit-session";
+import { editsRuntime } from "./edit-session";
 import { commit, shownVersion, showVersion, systemStamp } from "./edits";
 import { waitingEditsAtom } from "./edits-atoms";
 import { replay } from "./together";
@@ -250,7 +251,7 @@ export const editTogetherAtom = editsRuntime.atom((get) =>
         ),
     );
     yield* toStream(registry, waitingEditsAtom).pipe(
-      Stream.debounce(RestDelay),
+      Stream.debounce(PAGE_POLICY.rest.edits),
       Stream.filter((waiting) => waiting.length > 0),
       Stream.runForEach(() => takeTurns(registry)(settle(registry))),
     );
