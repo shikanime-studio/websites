@@ -181,6 +181,9 @@ test("new photos that come in by themselves", async ({ page }) => {
   }
   // The small pictures are drawn again with the edits.
   await page.waitForTimeout(8000);
+  await page
+    .getByRole("switch", { name: "Watch for new photos" })
+    .scrollIntoViewIfNeeded();
   await rest(page);
   await shoot(Guide, page, "watch");
 });
