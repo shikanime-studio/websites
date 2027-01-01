@@ -26,6 +26,7 @@ import {
   renameProject,
   select,
   slider,
+  sourceItem,
   startProject,
   tick,
   toProjects,
@@ -463,19 +464,19 @@ const refuseFolder = (name: string) => {
 const failStorage = (page: Page, name: string) =>
   page.addInitScript(refuseFolder, name);
 
-/** Photos for a new project, and what happens before they are chosen. */
-const choosePhotos = async (page: Page, before?: () => Promise<void>) => {
+/** The window of the computer to choose photos in, for a new project. */
+const askForPhotos = async (page: Page) => {
   await page.goto("/?new=true");
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"),
     newProject(page, "Photos"),
   ]);
-  await before?.();
-  await chooser.setFiles(
-    [first, second].map(({ name }) =>
-      fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url)),
-    ),
-  );
+  return () =>
+    chooser.setFiles(
+      [first, second].map(({ name }) =>
+        fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url)),
+      ),
+    );
 };
 
 // As Firefox does: it keeps a database there, and refuses the file system.
@@ -483,7 +484,8 @@ test("a private window keeps a project, also after a refresh", async ({
   page,
 }) => {
   await failStorage(page, "SecurityError");
-  await choosePhotos(page);
+  const choose = await askForPhotos(page);
+  await choose();
   await startProject(page);
   await expect(photo(page, first.name)).toBeVisible();
   await page.reload();
@@ -495,18 +497,18 @@ test("a browser that can't keep photos is not given any, and says why", async ({
 }) => {
   await failStorage(page, "InvalidStateError");
   await page.goto("/?new=true");
-  const photos = page.getByRole("menuitem", { name: /^Photos/ });
+  const photos = await sourceItem(page, "Photos");
   await expect(photos).toBeDisabled();
-  await expect(photos).toContainText("Not in this browser");
+  await expect(photos).toContainText("The browser lets Fade keep no files.");
 });
 
 test("a browser that fails to keep photos does not blame the connection", async ({
   page,
 }) => {
+  const choose = await askForPhotos(page);
   // It worked until then, or none could be chosen.
-  await choosePhotos(page, () =>
-    page.evaluate(refuseFolder, "InvalidStateError"),
-  );
+  await page.evaluate(refuseFolder, "InvalidStateError");
+  await choose();
   const said = page.getByText("The project could not be made.").first();
   await expect(said).toContainText("This browser could not read or save it.");
   await expect(said).not.toContainText("connection");

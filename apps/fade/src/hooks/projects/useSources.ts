@@ -64,7 +64,7 @@ export function useSources(onPick: (picked: Picked) => void) {
     },
     {
       ...{ id: "photos", label: t("new.photos"), icon: ImagePlus },
-      off: noCopies ? words.unsupported : undefined,
+      off: noCopies ? t(noCopies) : undefined,
       pick: () => void pickPhotos(),
     },
     ...(isConnected

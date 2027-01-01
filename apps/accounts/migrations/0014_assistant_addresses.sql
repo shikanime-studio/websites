@@ -8,57 +8,57 @@ INSERT INTO `oauth_resource` (
     `created_at`,
     `updated_at`
 ) VALUES
-(
-    'https://accounts.shikanime.studio/mcp',
-    'https://accounts.shikanime.studio/mcp',
-    'accounts',
-    600,
-    '["openid","profile","email","offline_access","accounts.assistant"]',
-    1798761600,
-    1798761600
-),
-(
-    'https://boites.shikanime.studio/mcp',
-    'https://boites.shikanime.studio/mcp',
-    'boites',
-    600,
-    '["openid","profile","email","offline_access","boites.assistant"]',
-    1798761600,
-    1798761600
-),
-(
-    'https://fade.shikanime.studio/mcp',
-    'https://fade.shikanime.studio/mcp',
-    'fade',
-    600,
-    '["openid","profile","email","offline_access","fade.assistant"]',
-    1798761600,
-    1798761600
-),
-(
-    'https://reiya.shikanime.studio/mcp',
-    'https://reiya.shikanime.studio/mcp',
-    'reiya',
-    600,
-    '["openid","profile","email","offline_access","reiya.assistant"]',
-    1798761600,
-    1798761600
-),
-(
-    'https://sorties.shikanime.studio/mcp',
-    'https://sorties.shikanime.studio/mcp',
-    'sorties',
-    600,
-    '["openid","profile","email","offline_access","sorties.assistant"]',
-    1798761600,
-    1798761600
-),
-(
-    'https://transfert.shikanime.studio/mcp',
-    'https://transfert.shikanime.studio/mcp',
-    'transfert',
-    600,
-    '["openid","profile","email","offline_access","transfert.assistant"]',
-    1798761600,
-    1798761600
-);
+    (
+        'https://accounts.shikanime.studio/mcp',
+        'https://accounts.shikanime.studio/mcp',
+        'accounts',
+        600,
+        '["openid","profile","email","offline_access","accounts.assistant"]',
+        1798761600,
+        1798761600
+    ),
+    (
+        'https://boites.shikanime.studio/mcp',
+        'https://boites.shikanime.studio/mcp',
+        'boites',
+        600,
+        '["openid","profile","email","offline_access","boites.assistant"]',
+        1798761600,
+        1798761600
+    ),
+    (
+        'https://fade.shikanime.studio/mcp',
+        'https://fade.shikanime.studio/mcp',
+        'fade',
+        600,
+        '["openid","profile","email","offline_access","fade.assistant"]',
+        1798761600,
+        1798761600
+    ),
+    (
+        'https://reiya.shikanime.studio/mcp',
+        'https://reiya.shikanime.studio/mcp',
+        'reiya',
+        600,
+        '["openid","profile","email","offline_access","reiya.assistant"]',
+        1798761600,
+        1798761600
+    ),
+    (
+        'https://sorties.shikanime.studio/mcp',
+        'https://sorties.shikanime.studio/mcp',
+        'sorties',
+        600,
+        '["openid","profile","email","offline_access","sorties.assistant"]',
+        1798761600,
+        1798761600
+    ),
+    (
+        'https://transfert.shikanime.studio/mcp',
+        'https://transfert.shikanime.studio/mcp',
+        'transfert',
+        600,
+        '["openid","profile","email","offline_access","transfert.assistant"]',
+        1798761600,
+        1798761600
+    );

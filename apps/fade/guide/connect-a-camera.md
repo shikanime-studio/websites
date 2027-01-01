@@ -53,9 +53,9 @@ ones look like it.
 ## Where your photos are
 
 - **On the card of the camera.** Fade never deletes anything there.
-- **In this browser**, as with **Photos**. They take up room on your
-  computer. If there is none left, a label above the photos says so, and they
-  wait on your computer until Fade can take them.
+- **In this browser**, as with **Photos**. They take up room on your computer.
+  If there is none left, a label above the photos says so, and they wait on your
+  computer until Fade can take them.
 
 ## What your photos are called
 

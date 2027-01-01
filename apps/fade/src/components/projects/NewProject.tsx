@@ -37,7 +37,7 @@ export function NewProject({
               ...{ variant: "primary", isLoading: isMaking },
             }}
             hasChevron={false}
-            isMenuOpen={isOpen}
+            isMenuOpen={isOpen && off.isDisabled !== true}
             items={sources.map(({ icon: Icon, off, pick, ...source }) => ({
               ...source,
               icon: <Icon aria-hidden className="h-4 w-4" />,
