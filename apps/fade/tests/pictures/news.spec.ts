@@ -37,6 +37,7 @@ import {
   settled,
   slider,
   tick,
+  troubleshoot,
   withChosen,
 } from "../testings/folder";
 import { playSignIn, signedIn } from "../testings/provider";
@@ -574,9 +575,19 @@ test("a warning sign on the photos that have a problem", async ({ page }) => {
   await shoot(FadeNews, page, "file-warnings");
 });
 
+test("the module for troubleshooting, with its switch", async ({ page }) => {
+  await page.setViewportSize(Small);
+  await page.goto("/modules/troubleshooting");
+  const turn = page.getByRole("switch", { name: "Troubleshooting" });
+  await turn.click();
+  await expect(turn).toBeChecked();
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "troubleshooting-module");
+});
+
 test("what is wrong in Fade, and what helps", async ({ page }) => {
   await page.setViewportSize(Small);
-  await page.goto("/settings?section=troubleshooting");
+  await troubleshoot(page);
   await expect(
     page.getByRole("region", { name: "Nothing is wrong" }),
   ).toBeVisible();

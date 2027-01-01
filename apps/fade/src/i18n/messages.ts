@@ -155,6 +155,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "This browser can't make WebP files. Use JPEG or PNG.",
     "compat.noAnswer": "There was no answer. Reload the page to try again.",
     trouble: "Troubleshooting",
+    "trouble.about":
+      "Says what is slow or went wrong, and what helps. It is a panel beside your photo, and a section of the settings. What it notes stays on this device.",
     "trouble.fine": "Nothing is wrong",
     "trouble.attention":
       "{count, plural, one {# thing needs attention} other {# things need attention}}",
@@ -204,8 +206,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.errorsNone": "There are none.",
     "trouble.engine": "Photo engine",
     "trouble.reportName": "Report",
-    "trouble.panel": "Show in the editor",
-    "trouble.panelPhone": "It needs a wider window.",
     "trouble.pace": "While you drag",
     "trouble.paceNone": "Drag a slider in the editor",
     "trouble.minute": "The last minute",
@@ -1653,6 +1653,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "Ce navigateur ne peut pas créer de fichiers WebP. Utilisez JPEG ou PNG.",
     "compat.noAnswer": "Pas de réponse. Rechargez la page pour réessayer.",
     trouble: "Dépannage",
+    "trouble.about":
+      "Dit ce qui est lent ou a échoué, et ce qui aide. C'est un panneau à côté de votre photo, et une section des réglages. Ce qui est noté reste sur cet appareil.",
     "trouble.fine": "Tout va bien",
     "trouble.attention":
       "{count, plural, one {# point à vérifier} other {# points à vérifier}}",
@@ -1701,8 +1703,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.errorsNone": "Il n'y en a pas.",
     "trouble.engine": "Moteur photo",
     "trouble.reportName": "Rapport",
-    "trouble.panel": "Afficher dans l'éditeur",
-    "trouble.panelPhone": "Il faut une fenêtre plus large.",
     "trouble.pace": "Pendant que vous faites glisser",
     "trouble.paceNone": "Faites glisser un curseur dans l'éditeur",
     "trouble.minute": "La dernière minute",
@@ -3186,6 +3186,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.noAnswer":
       "応答がありませんでした。ページを再読み込みしてください。",
     trouble: "トラブルシューティング",
+    "trouble.about":
+      "遅いところや失敗したこと、その対処を示します。写真の横のパネルと、設定の項目になります。記録はこのデバイスから出ません。",
     "trouble.fine": "問題はありません",
     "trouble.attention": "確認が必要な項目：{count} 件",
     "trouble.at": "{time} に発生。",
@@ -3233,8 +3235,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.errorsNone": "エラーはありません。",
     "trouble.engine": "写真エンジン",
     "trouble.reportName": "レポート",
-    "trouble.panel": "エディターに表示",
-    "trouble.panelPhone": "より広いウィンドウが必要です。",
     "trouble.pace": "ドラッグ中の動き",
     "trouble.paceNone": "エディターでスライダーをドラッグ",
     "trouble.minute": "直近の 1 分",

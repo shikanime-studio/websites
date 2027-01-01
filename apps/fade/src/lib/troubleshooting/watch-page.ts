@@ -1,3 +1,4 @@
+import type { Telling } from "./doings";
 import type { Drag } from "./record";
 import type { Recorder } from "./recorder";
 import { PAGE_POLICY } from "../config";
@@ -50,8 +51,8 @@ function watchDrags(to: Recorder, signal: AbortSignal) {
   signal.addEventListener("abort", end);
 }
 
-/** Listens to what the page itself tells. Until the result is run. */
-export function watchPage(to: Recorder): () => void {
+/** Notes what nothing in Fade was ready for. Until the result is run. */
+export function watchErrors(to: Pick<Telling, "note">): () => void {
   const watching = new AbortController();
   const { signal } = watching;
   const fail = (error: unknown) =>
@@ -68,10 +69,15 @@ export function watchPage(to: Recorder): () => void {
   addEventListener(
     "unhandledrejection",
     ({ reason }: PromiseRejectionEvent) => fail(reason),
-    {
-      signal,
-    },
+    { signal },
   );
+  return () => watching.abort();
+}
+
+/** Notes drags, and when the tab is put away. Until the result is run. */
+export function watchPage(to: Recorder): () => void {
+  const watching = new AbortController();
+  const { signal } = watching;
   // A phone ends hidden tabs as it likes.
   addEventListener("pagehide", to.rest, { signal });
   document.addEventListener(

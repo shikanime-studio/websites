@@ -38,6 +38,7 @@ export default defineConfig({
       "src/lib/shortcuts/saved-shortcuts.spec.ts",
       "src/lib/shortcuts/shortcuts.spec.ts",
       "src/lib/troubleshooting/recorder.spec.ts",
+      "src/lib/troubleshooting/troubleshooting-plugin.spec.ts",
       "src/lib/troubleshooting/watch-page.spec.ts",
       "src/lib/troubleshooting/watch.spec.ts",
       "src/lib/watermark/watermark-atoms.spec.ts",

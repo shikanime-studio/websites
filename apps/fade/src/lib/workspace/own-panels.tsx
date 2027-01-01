@@ -29,7 +29,8 @@ import { PreviewPanel } from "../../components/workspace/PreviewPanel";
 import { ToolPanel } from "../../components/workspace/ToolPanel";
 import { isWritingAtom } from "../effects/write-effects";
 import { ScopeIcons, toolIcon, WorkspaceIcons } from "../icons";
-import { isTroubleshootingAtom } from "../troubleshooting/troubleshooting-atoms";
+import { TroubleshootingId } from "../troubleshooting/troubleshooting";
+import { isTroubleshootingAtom } from "../troubleshooting/troubleshooting-plugin";
 import { WatermarkId } from "../watermark/watermark";
 import { hasWatermarkAtom } from "../watermark/watermark-atoms";
 import { libraryPanels } from "./library-panels";
@@ -103,7 +104,7 @@ export const ownPanels: readonly Panel[] = [
     Show: () => <EffectCode />,
   },
   {
-    id: "troubleshooting",
+    id: TroubleshootingId,
     title: "trouble",
     icon: Bug,
     side: "left",

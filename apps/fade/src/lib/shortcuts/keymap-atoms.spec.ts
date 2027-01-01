@@ -1,7 +1,7 @@
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { beforeEach, expect, it } from "vitest";
-import { pluginsOffAtom } from "../plugins/off-atoms";
+import { offAtFirst, pluginsOffAtom } from "../plugins/off-atoms";
 import { switchPluginAtom } from "../plugins/switch-atoms";
 import { readSettings } from "../settings";
 import { keymapAtom, keymapsOffAtom, shortcutsAtom } from "./keymap-atoms";
@@ -34,7 +34,7 @@ it("has the one that was switched on last, until that is off", async () => {
       }
       // It is there after a reload, and photos are drawn as before.
       expect(readSettings().keymap).toBe(on);
-      expect(registry.get(pluginsOffAtom)).toEqual([]);
+      expect(registry.get(pluginsOffAtom)).toEqual(offAtFirst);
       registry.dispose();
     }),
   );

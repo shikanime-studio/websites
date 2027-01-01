@@ -4,7 +4,13 @@ import * as fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vitest";
 import { stoppedModulesAtom } from "../market/market-atoms";
 import { presetsAtom, presetSwitch } from "../presets/presets";
-import { pluginsOffAtom, stoppedHereAtom, switchedOffAtom } from "./off-atoms";
+import { readSettings, settingsAtom } from "../settings";
+import {
+  offAtFirst,
+  pluginsOffAtom,
+  stoppedHereAtom,
+  switchedOffAtom,
+} from "./off-atoms";
 import { switchPluginAtom } from "./switch-atoms";
 
 beforeEach(() => localStorage.clear());
@@ -23,6 +29,29 @@ const turns: fc.Arbitrary<readonly Turn[]> = fc.array(
 );
 
 describe("what is off", () => {
+  it("has what is off at first until it is switched on, also after a reload", async () => {
+    const ids = fc.constantFrom(...offAtFirst, "crop", "grain");
+    await fc.assert(
+      fc.property(fc.array(fc.tuple(ids, fc.boolean())), (turns) => {
+        localStorage.clear();
+        const registry = makeRegistry();
+        const off = new Set(offAtFirst);
+        for (const [id, isOn] of turns) {
+          registry.set(switchPluginAtom, { id, isOn });
+          if (isOn) off.delete(id);
+          else off.add(id);
+          expect(new Set(registry.get(switchedOffAtom))).toEqual(off);
+        }
+        registry.dispose();
+        const next = makeRegistry({
+          initialValues: [[settingsAtom, readSettings()]],
+        });
+        expect(new Set(next.get(switchedOffAtom))).toEqual(off);
+        next.dispose();
+      }),
+    );
+  });
+
   it("is what someone switched off, and what an admin stopped until then", async () => {
     const cases = fc
       .uniqueArray(added, { selector: ({ id }) => id, minLength: 1 })
@@ -46,7 +75,7 @@ describe("what is off", () => {
           registry.set(presetsAtom, { _tag: "install", preset });
         }
         const here = registry.get(presetsAtom);
-        const off = new Set<string>();
+        const off = new Set(offAtFirst);
         for (const { at, isOn } of turns) {
           const id = presetSwitch(here[at % here.length]!);
           registry.set(switchPluginAtom, { id, isOn });
