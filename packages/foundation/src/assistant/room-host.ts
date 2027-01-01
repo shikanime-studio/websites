@@ -4,9 +4,9 @@ import type { Duration, Layer } from "effect";
 import { hereText, ToldToolSchema } from "@shikanime-studio/mcp";
 import { answerOnce } from "@shikanime-studio/mcp/once";
 import { makeRoom } from "@shikanime-studio/mcp/room";
+import { assistantHeader } from "@shikanime-studio/sdk/assistants";
 import { Effect, Option, Schema } from "effect";
-import { usualAnswer } from "../usual";
-import { AssistantHeader } from "./server";
+import { usualAnswer, usualNameLength } from "../usual";
 
 /**
  * The room of one person, where assistants and the open tab of an app meet, as
@@ -52,12 +52,22 @@ export interface RoomHostOptions {
   readonly telemetry: Layer.Layer<never>;
   /** How long the tab may take to answer. */
   readonly patience?: Duration.Input;
+  /** How long the name of an assistant may be. */
+  readonly nameLength?: number;
 }
 
 /** A socket that is open, in the numbers of the platform. */
 const Open = 1;
 const ToldKey = "told-tools";
 
+/** Who asks, in the words of our own program. */
+const callerOf = ({ headers }: Request, nameLength = usualNameLength) => {
+  const Name = Schema.StringFromUriComponent.check(
+    Schema.isMaxLength(nameLength),
+  );
+  const name = headers.get(assistantHeader);
+  return Option.getOrNull(Schema.decodeUnknownOption(Name)(name));
+};
 const readTold = Schema.decodeUnknownOption(Schema.Array(ToldToolSchema));
 
 /** What a Durable Object does with each of its calls. */
@@ -72,7 +82,7 @@ export interface RoomHost {
 
 export function hostRoom(
   state: HostState,
-  { app, site, telemetry, patience = usualAnswer }: RoomHostOptions,
+  { app, site, telemetry, patience = usualAnswer, nameLength }: RoomHostOptions,
 ): RoomHost {
   const run = <A>(effect: Effect.Effect<A>) =>
     Effect.runPromise(Effect.provide(effect, telemetry));
@@ -103,7 +113,7 @@ export function hostRoom(
 
   const answer = Effect.fnUntraced(function* (request: Request) {
     const told = yield* Effect.promise(() => state.storage.get(ToldKey));
-    const by = request.headers.get(AssistantHeader);
+    const by = callerOf(request, nameLength);
     return yield* answerOnce(request, {
       ...{ app, site, ask: room.ask },
       told: Option.getOrElse(readTold(told), () => []),

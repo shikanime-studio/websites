@@ -18,6 +18,7 @@ import pictureEffect from "../../guide/images/picture-effect.webp";
 import presetSliders from "../../guide/images/preset-sliders.webp";
 import removed from "../../guide/images/removed.webp";
 import retouchPeople from "../../guide/images/retouch-people.webp";
+import retouchPreset from "../../guide/images/retouch-preset.webp";
 import scenes from "../../guide/images/scenes.webp";
 import scopes from "../../guide/images/scopes.webp";
 import search from "../../guide/images/search.webp";
@@ -49,6 +50,100 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Let Codex or Claude on your computer edit photos",
+        text: "Open Ask, run the command that it shows, and press Connect. You sign in once. The assistant can use nothing on your computer but Fade's tools.",
+      },
+      fr: {
+        title:
+          "Laissez Codex ou Claude sur votre ordinateur retoucher vos photos",
+        text: "Ouvrez Demander, lancez la commande affichée et appuyez sur Connecter. Vous vous connectez une seule fois. Sur votre ordinateur, l'assistant n'a accès qu'aux outils de Fade.",
+      },
+      ja: {
+        title: "パソコンの Codex や Claude で写真を編集",
+        text: "「頼む」を開き、表示されるコマンドを実行して「接続」を押します。ログインは一度だけです。アシスタントがパソコンの中で使えるのは Fade のツールだけです。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Photos arrive in Fade as your camera takes them",
+        text: "In Photos, press Add photos and Connect a camera, and follow the steps. It works with Sony and Fujifilm cameras, on a computer with macOS or Linux.",
+      },
+      fr: {
+        title: "Vos photos arrivent dans Fade à la prise de vue",
+        text: "Dans Photos, appuyez sur Ajouter des photos puis Connecter un appareil photo, et suivez les étapes. Cela marche avec les appareils Sony et Fujifilm, sur un ordinateur avec macOS ou Linux.",
+      },
+      ja: {
+        title: "撮影した写真がそのまま Fade に届きます",
+        text: "「写真」ページで「写真を追加」、「カメラを接続」の順に押し、手順に従ってください。Sony と Fujifilm のカメラに対応し、macOS か Linux のパソコンで使えます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Save how you retouch people",
+        text: "A preset now keeps what you did to people too, such as skin, eyes or hair. Retouch one portrait, save it as a preset, and give it to your other photos. One slider makes all of it weaker.",
+      },
+      fr: {
+        title: "Enregistrez votre façon de retoucher",
+        text: "Un préréglage garde aussi ce que vous avez fait aux personnes, comme la peau, les yeux ou les cheveux. Retouchez un portrait, enregistrez-le comme préréglage et appliquez-le à vos autres photos. Un seul curseur atténue le tout.",
+      },
+      ja: {
+        title: "人物のレタッチを保存する",
+        text: "プリセットに、肌や目、髪など人物への編集も保存できるようになりました。一枚をレタッチしてプリセットにし、ほかの写真にも使えます。スライダー一つで全体を弱められます。",
+      },
+    },
+    picture: {
+      src: retouchPreset,
+      alt: {
+        en: "The window to save a preset, with the color of hair and clothes in its list",
+        fr: "La fenêtre pour enregistrer un préréglage, avec la couleur des cheveux et des vêtements dans la liste",
+        ja: "プリセットを保存する画面。髪と服の色が一覧にある",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Choose who may answer",
+        text: "The model of your browser, OpenRouter, Hugging Face and the assistants on your computer are now modules. Turn one off in Modules, and it never answers what you ask.",
+      },
+      fr: {
+        title: "Choisissez qui peut répondre",
+        text: "Le modèle de votre navigateur, OpenRouter, Hugging Face et les assistants de votre ordinateur sont maintenant des modules. Désactivez-en un dans Modules, et il ne répondra jamais à vos demandes.",
+      },
+      ja: {
+        title: "答えるものを選べます",
+        text: "ブラウザーのモデル、OpenRouter、Hugging Face、パソコンのアシスタントがモジュールになりました。「モジュール」でオフにすると、頼みごとに答えることはありません。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Make a project in a private window of Firefox",
+        text: "Firefox refused the photos you chose there, and Fade wrongly spoke of your connection. They are now kept until you close the private windows. Then the photos, the project and its edits are gone.",
+      },
+      fr: {
+        title: "Créer un projet dans une fenêtre privée de Firefox",
+        text: "Firefox y refusait les photos choisies, et Fade accusait à tort votre connexion. Elles sont maintenant gardées jusqu'à la fermeture des fenêtres privées. Les photos, le projet et ses retouches disparaissent alors.",
+      },
+      ja: {
+        title: "Firefox のプライベートウィンドウでもプロジェクトを作成",
+        text: "これまでは選んだ写真を Firefox が保存できず、Fade は誤って接続の問題だと伝えていました。今後はプライベートウィンドウを閉じるまで保存されます。閉じると、写真もプロジェクトも編集内容も消えます。",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

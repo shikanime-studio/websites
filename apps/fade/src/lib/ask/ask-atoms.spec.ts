@@ -11,11 +11,14 @@ import { editSessionAtom } from "../edits/edit-session";
 import { commit, shownVersion, systemStamp } from "../edits/edits";
 import { activeEditsAtom, editActionAtom } from "../edits/edits-atoms";
 import { findPlugin, plugins } from "../plugins/plugins";
+import { switchPluginAtom } from "../plugins/switch-atoms";
 import { lookOfPhoto } from "../presets/look-of-photo";
 import { openPlaceAtom } from "../ui-atoms";
+import { answeringSwitch } from "./answering";
 import { askAtom, chatAtom, newChatAtom } from "./ask-atoms";
 import { askable } from "./ask-words";
 import { conversationAtom } from "./conversation-atom";
+import { BrowserId } from "./own-answering";
 import { inputOf } from "./step-input";
 import { canUndoAtom, undoAtom } from "./undo-atoms";
 
@@ -225,25 +228,28 @@ describe("an ask", { timeout: 60_000 }, () => {
         fc.integer({ min: 0, max: 3 }),
         fc.integer({ min: 10, max: 400 }).map((cents) => cents / 100),
         async (at, value) => {
-          const { registry, edits, ask, canUndo } = await openPhoto();
+          let editByHand = () => {};
           const others = ["temperature", "tint", "vibrance", "hue"];
           browser(
             others.map((param) => ({
               ...{ tool: "adjust_color", module: "color", param, value: 0.1 },
             })),
             (round) => {
-              if (round !== at) return;
-              registry.set(editActionAtom, {
-                ...{ _tag: "adjust", layer: "global" },
-                ...{ module: "light", param: "exposure", value },
-              });
-              // At rest for long enough, it becomes a version.
-              registry.update(activeEditsAtom, (active) => ({
-                ...active!,
-                edits: commit(active!.edits, systemStamp),
-              }));
+              if (round === at) editByHand();
             },
           );
+          const { registry, edits, ask, canUndo } = await openPhoto();
+          editByHand = () => {
+            registry.set(editActionAtom, {
+              ...{ _tag: "adjust", layer: "global" },
+              ...{ module: "light", param: "exposure", value },
+            });
+            // At rest for long enough, it becomes a version.
+            registry.update(activeEditsAtom, (active) => ({
+              ...active!,
+              edits: commit(active!.edits, systemStamp),
+            }));
+          };
           const asked = await ask("Nicer");
           expect(asked).toMatchObject({ ending: "overtaken" });
           const { light, color = {} } = lookOfPhoto(edits().draft);
@@ -254,6 +260,34 @@ describe("an ask", { timeout: 60_000 }, () => {
         },
       ),
       { numRuns: 12 },
+    ));
+
+  it("ends at once when the one that answers is switched off", () =>
+    fc.assert(
+      fc.asyncProperty(fc.integer({ min: 0, max: 3 }), async (at) => {
+        let switchOff = () => {};
+        const params = ["temperature", "tint", "vibrance", "hue"];
+        browser(
+          params.map((param) => ({
+            ...{ tool: "adjust_color", module: "color", param, value: 0.1 },
+          })),
+          (round) => {
+            if (round === at) switchOff();
+          },
+        );
+        const { registry, edits, ask } = await openPhoto();
+        switchOff = () =>
+          registry.set(switchPluginAtom, {
+            ...{ id: answeringSwitch(BrowserId), isOn: false },
+          });
+        const asked = await ask("Nicer");
+        expect(asked).toMatchObject({ ending: "missing" });
+        // Nothing that it still says does anything.
+        await new Promise((go) => setTimeout(go, 50));
+        const { color = {} } = lookOfPhoto(edits().draft);
+        expect(Object.keys(color)).toHaveLength(at);
+      }),
+      { numRuns: 8 },
     ));
 
   it("goes on with what was said, until a new chat", async () => {

@@ -1,11 +1,11 @@
 import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
 import { expect, test } from "@playwright/test";
-import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
-import { generated } from "@shikanime-studio/config/generated";
 import {
-  codeIn,
-  startAssistant,
-} from "@shikanime-studio/mcp/testings/assistant";
+  connectAssistant,
+  takeAccessBack,
+} from "@shikanime-studio/config/connected-assistant";
+import { generated } from "@shikanime-studio/config/generated";
+import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import { dayFromNow, person, plan } from "../testings/people";
@@ -41,7 +41,7 @@ test("an assistant starts a sortie and fills it in, once it may", async ({
 
   const away = await assistant.call("list_sorties");
   expect(away.isError).toBe(true);
-  await connectAssistant(page, codeIn(away), { may: "Look only" });
+  await connectAssistant(page, assistant, { may: "Look only" });
   const list = await assistant.call("list_sorties");
   expect(list.structuredContent).toMatchObject({ sorties: [{ title: own }] });
   // Whom someone invited is not the assistant's business.
@@ -84,14 +84,13 @@ test("an assistant hears that nobody is signed in", async ({ page }) => {
   const isAway = () =>
     expect
       .poll(async () => (await assistant.call("list_sorties")).content[0]?.text)
-      .toContain("not connected");
+      .toContain("not open");
   // The tab of another test may still be closing.
   await isAway();
-  const away = await assistant.call("list_sorties");
-  await connectAssistant(page, codeIn(away), { may: "Look only" });
+  await connectAssistant(page, assistant, { may: "Look only" });
   const refused = await assistant.call("list_sorties");
   expect(refused.isError).toBe(true);
   expect(refused.content[0]?.text).toContain("not signed in");
-  await page.getByRole("button", { name: "Stop" }).click();
+  await takeAccessBack(page);
   await isAway();
 });

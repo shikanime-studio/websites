@@ -99,6 +99,13 @@
       "when": 1798778806497,
       "tag": "0014_assistant_addresses",
       "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1798782406497,
+      "tag": "0015_studio_programs",
+      "breakpoints": false
     }
   ]
 }

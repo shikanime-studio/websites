@@ -1,5 +1,5 @@
 import type { ModuleSettings } from "@shikanime-studio/images";
-import type { Graph, Layer } from "./edit-graph";
+import type { Graph, Layer, PeopleEdit } from "./edit-graph";
 import type { PhotoEdits } from "./edits";
 import { findPlugin } from "../plugins/plugins";
 import { insertAfter, layersIn, mapSteps } from "./edit-graph";
@@ -28,16 +28,24 @@ export const presetLookOf = (modules: ModuleSettings): ModuleSettings =>
 export const presetStepOf = (graph: Graph): Layer | undefined =>
   layersIn(graph).find(({ preset }) => preset !== undefined);
 
-interface NewPreset {
+/** What a preset does: to the whole photo, and to the people in it. */
+export interface PresetLook {
+  readonly modules: ModuleSettings;
+  readonly people?: readonly PeopleEdit[] | undefined;
+}
+
+interface NewPreset extends PresetLook {
   readonly id: string;
   readonly name: string;
-  readonly modules: ModuleSettings;
 }
 
 /** The step of a preset, in place of the one that was there. */
 function placed(graph: Graph, given: NewPreset, stepId: string): Graph {
-  const { id: preset, name, modules } = given;
-  const own = { name, preset, modules: presetLookOf(modules) };
+  const { id: preset, name, modules, people = [] } = given;
+  const own = {
+    ...{ name, preset, modules: presetLookOf(modules) },
+    ...(people.length > 0 && { people }),
+  };
   const before = presetStepOf(graph);
   if (!before) {
     return insertAfter(
@@ -46,9 +54,10 @@ function placed(graph: Graph, given: NewPreset, stepId: string): Graph {
       GlobalLayerId,
     );
   }
+  const { people: _, ...kept } = before;
   return mapSteps(graph, (step) =>
     step.id === before.id
-      ? { ...step, visible: true, opacity: 1, ...own }
+      ? { ...kept, visible: true, opacity: 1, ...own }
       : step,
   );
 }
@@ -74,13 +83,10 @@ export const givePreset = (
 });
 
 /** What the photo would be with a preset, or without the one it has. */
-export function withPreset(
-  graph: Graph,
-  preset: { readonly modules: ModuleSettings } | null,
-): Graph {
+export function withPreset(graph: Graph, preset: PresetLook | null): Graph {
   if (preset) {
-    const { modules } = preset;
-    const shown = { id: "shown", name: "shown", modules };
+    const { modules, people } = preset;
+    const shown = { id: "shown", name: "shown", modules, people };
     return placed(graph, shown, "shown");
   }
   const id = presetStepOf(graph)?.id;

@@ -2,11 +2,13 @@ import type { Page } from "@playwright/test";
 import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
-import { generated } from "@shikanime-studio/config/generated";
 import {
-  codeIn,
-  startAssistant,
-} from "@shikanime-studio/mcp/testings/assistant";
+  rememberProgram,
+  shareKey,
+  takeAccessBack,
+} from "@shikanime-studio/config/connected-assistant";
+import { generated } from "@shikanime-studio/config/generated";
+import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
 import { Schema } from "effect";
 import * as fc from "fast-check";
 import {
@@ -56,18 +58,20 @@ const detailsOf = ({ structuredContent }: Awaited<ReturnType<typeof call>>) =>
 
 const offered = () => assistant.offered();
 
-/** Tries to look, and enters the code that the assistant shows then. */
+/** Opens photos in a browser that the program of the assistant knows. */
+async function openPhotos(page: Page, files: readonly string[]) {
+  await rememberProgram(page, assistant);
+  await openFolder(page, files.map(fixture));
+}
+
+/** Says what the assistant may do, once it is there. */
 async function connect(page: Page, may: "Look only" | "Look and edit") {
-  const refused = await call("list_photos");
-  expect(refused.isError).toBe(true);
   await openSettings(page, "ai");
   await page
     .getByRole("link", { name: "Connect Claude or another app" })
     .click();
   await page.getByRole("radio", { name: may }).click();
-  await page.getByLabel("Code from the assistant").fill(codeIn(refused));
-  await page.getByRole("button", { name: "Connect", exact: true }).click();
-  await expect(page.getByText("Connected", { exact: true })).toBeVisible();
+  await expect(page.getByText("Connected on this computer")).toBeVisible();
 }
 
 const expose = (value: number) => ({
@@ -75,14 +79,17 @@ const expose = (value: number) => ({
   ...{ param: "exposure", value },
 });
 
-test("an assistant looks at photos once the user lets it, until stopped", async ({
+test("an assistant looks at photos once it is let in, until that is taken back", async ({
   page,
 }) => {
-  await openFolder(page, names.map(fixture));
+  // Before that it only learns what to tell the user.
+  const refused = await call("list_photos");
+  expect(refused.isError).toBe(true);
+  expect(refused.content[0]!.text).toContain("#computer");
+
+  await openPhotos(page, names);
   await press(page, "Exposure", "ArrowRight", 4);
   await expect(versions(page)).toHaveCount(2);
-
-  // Before that it only learns what to tell the user.
   await connect(page, "Look only");
 
   const { structuredContent: list } = await call("list_photos");
@@ -94,7 +101,9 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
       { id: names[1], isEdited: false, isOnScreen: false },
     ],
   });
-  await expect(page.getByText("Connected. Claude: List photos")).toBeVisible();
+  await expect(
+    page.getByText("Claude, on this computer: List photos"),
+  ).toBeVisible();
 
   const { structuredContent: details } = await call("get_photo", {
     photo: names[0],
@@ -141,14 +150,12 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
   await call("show_photo", { photo: names[1] });
   await expect(photo(page, names[1])).toBeVisible();
 
-  // It goes on after a refresh, and not after it is stopped.
+  // It goes on after a refresh, and not once the access is taken back.
   await page.reload();
   const connected = page.getByRole("link", { name: "Assistant connected" });
   await expect(connected).toBeVisible();
   expect((await call("list_photos")).isError).toBe(false);
-  await connected.click();
-  await page.getByRole("button", { name: "Stop" }).click();
-  await leaveSettings(page);
+  await takeAccessBack(page);
   await expect(connected).toBeHidden();
   expect((await call("list_photos")).isError).toBe(true);
 });
@@ -156,7 +163,7 @@ test("an assistant looks at photos once the user lets it, until stopped", async 
 test("an assistant edits, and the user undoes it or saves the result", async ({
   page,
 }) => {
-  await openFolder(page, names.map(fixture));
+  await openPhotos(page, names);
   await press(page, "Exposure", "ArrowRight", 4);
   await expect(versions(page)).toHaveCount(2);
   await connect(page, "Look and edit");
@@ -253,7 +260,7 @@ test("an assistant moves the sliders of a module with its own tool", async ({
     fc.integer({ min: 1, max: 20 }),
   );
   const value = steps / 20;
-  await openFolder(page, names.map(fixture));
+  await openPhotos(page, names);
   await connect(page, "Look and edit");
   await expect.poll(offered).toContain("fade_adjust_light");
 
@@ -262,7 +269,7 @@ test("an assistant moves the sliders of a module with its own tool", async ({
     settings: { exposure: value },
   });
   expect(edited.isError).toBe(false);
-  await expect(page.getByText("Connected. Claude: Light")).toBeVisible();
+  await expect(page.getByText("Claude, on this computer: Light")).toBeVisible();
 
   // One that is off is no longer offered, and says why when it is asked for.
   await page.getByRole("link", { name: "Modules", exact: true }).click();
@@ -284,7 +291,7 @@ test("an assistant moves the sliders of a module with its own tool", async ({
 test("what is switched off is refused, until it is on again", async ({
   page,
 }) => {
-  await openFolder(page, names.map(fixture));
+  await openPhotos(page, names);
   await connect(page, "Look only");
   await page.getByRole("link", { name: "Modules", exact: true }).click();
   const tools = page.getByRole("list", { name: "Modules" });
@@ -307,22 +314,10 @@ test("what is switched off is refused, until it is on again", async ({
   await expect(photo(page, names[1])).toBeVisible();
 });
 
-test("stopping an assistant is not undone by the same press", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await connect(page, "Look only");
-  await page.getByRole("button", { name: "Stop" }).click();
-  await expect(
-    page.getByRole("button", { name: "Connect", exact: true }),
-  ).toBeVisible();
-  expect((await call("list_photos")).isError).toBe(true);
-});
-
 test("on a narrow phone, a connected assistant takes the place of asking", async ({
   page,
 }) => {
-  await openFolder(page, [fixture(names[0])]);
+  await openPhotos(page, [names[0]]);
   await connect(page, "Look only");
   await call("list_photos");
   await leaveSettings(page);
@@ -340,12 +335,25 @@ test("on a narrow phone, a connected assistant takes the place of asking", async
   );
 });
 
-test("another code connects nothing, and the user is told", async ({
+test("the program of another person connects nothing, and the user is told", async ({
   page,
 }) => {
+  const key = await generated(
+    "the key of somebody else",
+    fc.stringMatching(/^[0-9a-f]{64}$/),
+  );
+  await shareKey(page, { key });
+  await page.goto("/settings?section=assistant#computer");
+  await expect(page.getByText("signed in to another account")).toBeVisible();
+  const refused = await call("list_photos");
+  expect(refused.isError).toBe(true);
+  expect(refused.content[0]!.text).toContain("sign in again");
+});
+
+test("without an account, programs on the computer are out of reach", async ({
+  page,
+}) => {
+  await shareKey(page, null);
   await page.goto("/settings?section=assistant");
-  await page.getByLabel("Code from the assistant").fill("0000-0000-0000-0000");
-  await page.getByRole("button", { name: "Connect", exact: true }).click();
-  await expect(page.getByText("The assistant has another code.")).toBeVisible();
-  expect((await call("list_photos")).isError).toBe(true);
+  await expect(page.getByText("Sign in first")).toBeVisible();
 });

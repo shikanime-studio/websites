@@ -55,8 +55,11 @@ function modulesIn(command: DraftCommand): readonly string[] {
     case "crop":
       return [crop.id];
     case "applyModules":
-    case "applyPreset":
       return Object.keys(command.modules);
+    case "applyPreset":
+      return [command, ...(command.people ?? [])].flatMap(({ modules }) =>
+        Object.keys(modules),
+      );
     default:
       return [];
   }

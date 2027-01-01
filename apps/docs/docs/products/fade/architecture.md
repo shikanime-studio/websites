@@ -400,7 +400,11 @@ was moved by hand stays on top, and its strength is the opacity of that step.
   once they're on screen, and only when no slider moved for 300 ms, so the photo
   itself always goes first.
 - What is saved is what was done to the whole photo, added up over its steps.
-  Steps with a mask, the crop, the lens and what was healed stay out.
+  Steps that were painted, the crop, the lens and what was healed stay out.
+- What was done to people is kept as `people` inside the one step of the preset
+  (`src/lib/presets/people-look.ts`), for everyone in a photo. Only `drawnGraph`
+  unfolds it, each as strong as it was times the strength of the step. So giving,
+  taking, undoing and sharing a preset among photos know one step, as before.
 
 ## Viewers are an open list too
 
@@ -1034,7 +1038,7 @@ sequenceDiagram
 The room is a Durable Object. It sleeps while nobody asks, and keeps nothing of
 what is asked or answered. Whole files never go this way.
 
-Through the program, there is no server:
+Through the program, there is no server while Fade is open on the same computer:
 
 ```mermaid
 sequenceDiagram
@@ -1042,12 +1046,16 @@ sequenceDiagram
   participant P as studio-mcp
   participant F as Fade's tab
   F->>P: connect to 127.0.0.1
-  Note over P,F: each proves that it knows the code
+  Note over P,F: each proves that it has the key from Accounts
   A->>P: fade_view_photo, over MCP
   P->>F: view_photo
   F->>P: a preview, drawn by the worker
   P->>A: the preview
 ```
+
+When Fade is not open there, the program calls the address itself, as in the
+first picture. See [how it finds the
+app](https://github.com/shikanime-studio/websites/tree/main/packages/mcp#how-the-program-finds-the-app).
 
 A tool names a photo by an id that only Fade can read. It says nothing of where
 the photo is kept or drawn, so both can move without changing a tool.
@@ -1131,6 +1139,13 @@ flowchart LR
   `localStorage`, which holds nothing secret. If it can't
   answer any more, the model of the browser does, and else the first one of a
   provider.
+- **Each way to a model is a module**, with a switch in **Modules**: the model
+  of the browser, each provider, and the assistants of the computer.
+  `own-answering.ts` has them, and a plugin adds each to a list. To answer, a
+  module only has to open something that talks ACP, and it lives for one
+  conversation. So nothing else in Fade knows where the model is, and it can move
+  to another program or a server. When the chosen one is off, the next answers,
+  and the choice is back once it is on again.
 - **The tools** are those that Fade has for [any other
   assistant](#assistants), with the same answers. The page serves them as an
   MCP server, over the ACP connection. `ask-tools.ts` fills in the version that

@@ -218,10 +218,13 @@ There are two ways to connect one. With the address of an app, you sign in and
 allow the assistant first. What it asks and what the tab answers then pass our
 server, which hands them on and keeps neither. We keep that you allowed it, until
 you take that back in Accounts, and the names of the tools that your tab has.
-With the program on your own computer, nothing passes through us.
+With the program on your own computer, you sign in and allow it once for all
+apps. While the app is open in a browser on that computer, nothing passes through
+us. When it is only open elsewhere, such as on your phone, the program goes
+through our server in the same way.
 
-Nothing is connected until you copy the address or enter the program's code in
-the settings of an app, and you can stop it there.
+Nothing is connected until you allow it in Accounts, and you can take that back
+there.
 
 ### When something breaks
 

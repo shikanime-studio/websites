@@ -243,10 +243,13 @@ connectez et autorisez d'abord l'assistant. Ce qu'il demande et ce que l'onglet
 répond passent alors par notre serveur, qui les transmet sans les garder. Nous
 gardons votre autorisation, jusqu'à ce que vous la retiriez dans Accounts, et les
 noms des outils de votre onglet. Avec le programme sur votre propre ordinateur,
-rien ne passe par nous.
+vous vous connectez et l'autorisez une seule fois pour toutes les apps. Tant que
+l'app est ouverte dans un navigateur de cet ordinateur, rien ne passe par nous.
+Si elle n'est ouverte qu'ailleurs, par exemple sur votre téléphone, le programme
+passe par notre serveur de la même façon.
 
-Rien n'est connecté tant que vous n'avez pas copié l'adresse ou saisi le code du
-programme dans les réglages d'une app, et vous pouvez l'arrêter au même endroit.
+Rien n'est connecté tant que vous ne l'avez pas autorisé dans Accounts, et vous
+pouvez retirer cette autorisation au même endroit.
 
 ### Quand quelque chose casse
 

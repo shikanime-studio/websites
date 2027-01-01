@@ -3,8 +3,10 @@ import { useLanguage } from "@shikanime-studio/design/i18n";
 import { useIsTouchOnly } from "../../hooks/useIsTouchOnly";
 import { useWorkspaceSearch } from "../../hooks/workspace/useWorkspace";
 import { keptAtom } from "../../lib/ask/accounts";
-import { answererAtom, makerOf } from "../../lib/ask/ask-model";
+import { makerOf } from "../../lib/ask/answerer";
+import { answererAtom, answeringIdsAtom } from "../../lib/ask/ask-model";
 import { companionAtom } from "../../lib/ask/companion";
+import { ComputerId } from "../../lib/ask/own-answering";
 import { AskChat } from "./AskChat";
 import { WithModel } from "./WithModel";
 
@@ -14,11 +16,12 @@ export function AskHere() {
   const { lookers } = useAtomValue(keptAtom);
   const isOnPhone = useIsTouchOnly();
   const hasKey = useAtomValue(companionAtom)._tag !== "SignedOut";
+  const isOn = useAtomValue(answeringIdsAtom).includes(ComputerId);
   const maker = makerOf(answerer);
   const isLooking = maker !== null && lookers?.includes(maker);
   return (
     <WithModel
-      canConnect={hasKey && !isOnPhone}
+      canConnect={hasKey && isOn && !isOnPhone}
       search={useWorkspaceSearch()}
       sent={isLooking ? "ask.aboutLooking" : "ask.aboutKey"}
     >

@@ -23,5 +23,6 @@ pnpm -C packages/mcp build        # writes the program to dist
 - The program listens on `127.0.0.1` only. Keep it so.
 - The address and the program offer the same tools. Test a change to `server.ts`
   with `once.spec.ts` too: it has every version of MCP.
+- What is in `sign-in.json` lets a program in everywhere. Never log or show it.
 - Nothing that is asked or answered is kept or logged on our server. The privacy
   page says so.

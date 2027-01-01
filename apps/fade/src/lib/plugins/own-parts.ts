@@ -1,5 +1,7 @@
 import type { PartModule } from "./modules";
 import { Bot, FileDown, Keyboard, Stamp } from "lucide-react";
+import { answeringSwitch } from "../ask/answering";
+import { ownAnswering } from "../ask/own-answering";
 import { ownAssistantTools } from "../assistant/assistant";
 import { assistantSwitch } from "../assistant/assistant-tools";
 import { exporterSwitch, ownExporters } from "../export/exporters";
@@ -15,7 +17,7 @@ const isOptional = ({ isAlwaysOn }: { readonly isAlwaysOn: boolean }) =>
 
 /**
  * What finds people, shows the files that are not photos, marks and writes
- * exports, answers an assistant, and has the keys of other apps, but for those
+ * exports, answers an assistant, answers in Ask, and has the keys of other apps, but for those
  * that Fade is of no use without.
  */
 export const ownParts: readonly PartModule[] = [
@@ -45,6 +47,11 @@ export const ownParts: readonly PartModule[] = [
     ...{ switchId: assistantSwitch(tool), icon: Bot },
     ...{ title: tool.label, name: tool.id, about: "plugins.aboutAssistant" },
     tags: ["assistant"],
+  })),
+  ...ownAnswering.map(({ id, title, name, icon }): PartModule => ({
+    ...{ _tag: "part", id: answeringSwitch(id) },
+    ...{ switchId: answeringSwitch(id), title, name, icon },
+    ...{ about: "ask.aboutAnswering", tags: ["assistant"] },
   })),
   ...keymaps.map(({ id, name }): PartModule => ({
     ...{ _tag: "part", id, switchId: id, icon: Keyboard },

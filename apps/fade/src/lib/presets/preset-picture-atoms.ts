@@ -1,12 +1,13 @@
-import type { Graph, ModuleSettings } from "@shikanime-studio/images";
+import type { Graph } from "@shikanime-studio/images";
+import type { PresetLook } from "../edits/preset-step";
 import type { FileItem } from "../photos/fs";
 import { Effect, Equal, Semaphore } from "effect";
 import { family, make, withEquality } from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../config";
 import { drawnGraph } from "../edits/edit-graph";
+import { globalLayer } from "../edits/edits";
 import { activeEditsAtom, stackAtom } from "../edits/edits-atoms";
 import { withPreset } from "../edits/preset-step";
-import { loadedPhotoAtom } from "../photos/loaded-photo-atom";
 import { openPhotoAtom } from "../photos/photo-atoms";
 import { engineRuntime } from "../photos/photo-engine";
 import { drawnWithAtom } from "../plugins/plugin-atoms";
@@ -69,20 +70,20 @@ export function presetPictureAtom(item: FileItem, id: string) {
 }
 
 /** Another photo as the camera made it, with a look and without. */
-export const lookOnAtom = (item: FileItem, modules: ModuleSettings) =>
+export const lookOnAtom = (item: FileItem, look: PresetLook) =>
   engineRuntime.atom((get) =>
     Effect.gen(function* () {
-      const { photo } = yield* get.result(loadedPhotoAtom(item));
-      const plain = { mask: { kind: "all" as const }, opacity: 1 };
+      // This one waits for the people in it.
+      const { photo } = yield* get.result(openPhotoAtom(item));
       const options = {
         longEdge: PAGE_POLICY.edge.preset,
         ...get(drawnWithAtom),
       };
-      const drawn = (modules: ModuleSettings) =>
-        oneAtATime.withPermits(1)(
-          photo.render({ overlays: [{ ...plain, modules }], options }),
-        );
-      const before = (yield* drawn({})).bitmap;
-      return { before, after: (yield* drawn(modules)).bitmap };
+      const drawn = (look: PresetLook | null) => {
+        const overlays = drawnGraph(withPreset([globalLayer], look));
+        return oneAtATime.withPermits(1)(photo.render({ overlays, options }));
+      };
+      const before = (yield* drawn(null)).bitmap;
+      return { before, after: (yield* drawn(look)).bitmap };
     }),
   );
