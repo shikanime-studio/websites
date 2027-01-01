@@ -1,5 +1,6 @@
 import { Result } from "effect";
 import { XmpDamaged } from "../../errors";
+import { usualPacket } from "../../usual";
 
 /**
  * Reads the simple values of an XMP packet, which is RDF in XML. A packet comes
@@ -10,10 +11,13 @@ import { XmpDamaged } from "../../errors";
 const Rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
 const Xmlns = "http://www.w3.org/2000/xmlns/";
 
-/** Lightroom's masks take some megabytes. More than this is no packet. */
-const Longest = 32 * 1024 * 1024;
 /** Tags within tags. Structures of XMP take about ten. */
 const Deepest = 64;
+
+/** How much is read as a packet. */
+export interface PacketLimits {
+  readonly longest?: number;
+}
 
 type Names = ReadonlyMap<string, string>;
 
@@ -335,8 +339,11 @@ function readClosing(
   say(reading, opened.name, elementBetween(xml, opened.tag, tag));
 }
 
-function read(xml: string): XmpPacket {
-  if (xml.length > Longest) throw damaged("It is too long");
+function read(
+  xml: string,
+  { longest = usualPacket }: PacketLimits = {},
+): XmpPacket {
+  if (xml.length > longest) throw damaged("It is too long");
   const reading: Reading = {
     ...{ written: new Map(), opening: null },
     ...{ holder: null, names: KnownNames },
@@ -365,9 +372,12 @@ function read(xml: string): XmpPacket {
 }
 
 /** All that is needed to change a packet without writing it anew. */
-export const parseXmp = (xml: string): Result.Result<XmpPacket, XmpDamaged> =>
+export const parseXmp = (
+  xml: string,
+  limits?: PacketLimits,
+): Result.Result<XmpPacket, XmpDamaged> =>
   Result.try({
-    try: () => read(xml),
+    try: () => read(xml, limits),
     catch: (cause) =>
       cause instanceof XmpDamaged ? cause : damaged(String(cause)),
   });

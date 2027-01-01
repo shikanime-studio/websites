@@ -1,8 +1,8 @@
 import type { Cause } from "effect";
 import type { ByteStore } from "../codec/store";
+import type { CopyOptions } from "../usual";
 import {
   Context,
-  Duration,
   Effect,
   Exit,
   FiberHandle,
@@ -24,6 +24,7 @@ import {
   PhotoChanged,
   StorageFailed,
 } from "../errors";
+import { usualCopies } from "../usual";
 
 /**
  * Working copies: every edit lands in a private copy of the photo, in the
@@ -80,6 +81,7 @@ interface Session {
   /** A save never interleaves with an edit. */
   readonly oneAtATime: Semaphore.Semaphore;
   readonly flushing: FiberHandle.FiberHandle<void>;
+  readonly options: CopyOptions;
   meta: Meta;
   /** A write failed half way: the copy can no longer be saved. */
   isBroken: boolean;
@@ -91,9 +93,6 @@ type Sessions = Map<string, Session>;
 const RootName = "working-copies";
 const DataName = "data";
 const MetaName = "meta.json";
-const ChunkSize = 4 * 1024 * 1024;
-/** Edits this close together share one flush to disk. */
-const FlushDelay = Duration.millis(250);
 
 const originOf = ({ name, size, lastModified }: File): Origin => ({
   name,
@@ -135,12 +134,14 @@ const readMeta = (directory: FileSystemDirectoryHandle) =>
     return (await handle.getFile()).text();
   }).pipe(Effect.flatMap(Schema.decodeUnknownEffect(MetaJson)), Effect.option);
 
-const copyInto = Effect.fnUntraced(function* (store: ByteStore, file: File) {
+const copyInto = Effect.fnUntraced(function* (
+  store: ByteStore,
+  file: File,
+  { chunk: size }: CopyOptions,
+) {
   yield* storageSync(() => store.truncate(0));
-  for (let at = 0; at < file.size; at += ChunkSize) {
-    const chunk = yield* storage(() =>
-      file.slice(at, at + ChunkSize).arrayBuffer(),
-    );
+  for (let at = 0; at < file.size; at += size) {
+    const chunk = yield* storage(() => file.slice(at, at + size).arrayBuffer());
     yield* storageSync(() => writeExactly(store, new Uint8Array(chunk), at));
   }
 });
@@ -219,14 +220,14 @@ const start = Effect.fnUntraced(function* (
   root: FileSystemDirectoryHandle,
   id: string,
   meta: Meta,
-  file: File,
-  mimeType: string | undefined,
+  { file, mimeType }: Photo,
+  options: CopyOptions,
 ) {
   const directory = yield* storage(() =>
     root.getDirectoryHandle(id, { create: true }),
   );
   const store = yield* access(directory, DataName);
-  yield* copyInto(store, file);
+  yield* copyInto(store, file, options);
   const metaStore = yield* access(directory, MetaName);
   const view = new FileDataView(store);
   yield* storageSync(() => {
@@ -255,18 +256,24 @@ const undoStart = (
     Effect.andThen(Scope.close(scope, Exit.failCause(cause)), remove),
   );
 
+interface Photo {
+  readonly file: File;
+  readonly mimeType: string | undefined;
+}
+
 /** Everyone who works on a copy, and where the copies are. */
 interface Desk {
   readonly files: typeof PrivateFiles.Service;
   readonly scope: Scope.Scope;
   readonly sessions: Sessions;
+  readonly options: CopyOptions;
 }
 
 const isOpen = (sessions: Sessions, origin: Origin) =>
   [...sessions.values()].some(({ meta }) => sameOrigin(meta.origin, origin));
 
 const open = Effect.fnUntraced(function* (
-  { files, scope, sessions }: Desk,
+  { files, scope, sessions, options }: Desk,
   file: File,
   mimeType: string | undefined,
 ): Effect.fn.Return<OpenedCopy, AlreadyOpen | StorageFailed> {
@@ -283,7 +290,13 @@ const open = Effect.fnUntraced(function* (
   const meta = { origin, edits: unsaved?.edits ?? {} };
 
   const sessionScope = yield* Scope.fork(scope);
-  const started = yield* start(root, id, meta, file, mimeType).pipe(
+  const started = yield* start(
+    root,
+    id,
+    meta,
+    { file, mimeType },
+    options,
+  ).pipe(
     Scope.provide(sessionScope),
     Effect.onError((cause) =>
       undoStart(
@@ -294,7 +307,7 @@ const open = Effect.fnUntraced(function* (
     ),
   );
   sessions.set(id, {
-    ...{ id, root, meta, ...started },
+    ...{ id, root, meta, options, ...started },
     ...{ scope: sessionScope, isBroken: false },
   });
   return {
@@ -325,11 +338,11 @@ const writeField = (session: Session, id: string, value: number | string) => {
 };
 
 /** Each edit starts the wait over. */
-const flushSoon = ({ flushing, metaStore }: Session) =>
+const flushSoon = ({ flushing, metaStore, options }: Session) =>
   FiberHandle.run(
     flushing,
     Effect.andThen(
-      Effect.sleep(FlushDelay),
+      Effect.sleep(options.flushAfter),
       Effect.sync(() => metaStore.flush()),
     ),
   );
@@ -360,11 +373,12 @@ const edit = Effect.fnUntraced(function* (
 const writeChanges = Effect.fnUntraced(function* (
   view: FileDataView,
   writable: FileSystemWritableFileStream,
+  { chunk }: CopyOptions,
 ) {
   let bytesWritten = 0;
   for (const { start: from, end } of view.dirty) {
-    for (let at = from; at < end; at += ChunkSize) {
-      const data = view.getBytes(at, Math.min(ChunkSize, end - at));
+    for (let at = from; at < end; at += chunk) {
+      const data = view.getBytes(at, Math.min(chunk, end - at));
       yield* storage(() =>
         writable.write({ type: "write", position: at, data }),
       );
@@ -376,13 +390,13 @@ const writeChanges = Effect.fnUntraced(function* (
 });
 
 /** Replaces the photo with all changes in it, or leaves it as it is. */
-const replace = (view: FileDataView, target: FileSystemFileHandle) =>
+const replace = ({ view, options }: Session, target: FileSystemFileHandle) =>
   Effect.acquireUseRelease(
     storage(() => target.createWritable({ keepExistingData: true })),
     (writable) =>
       // Closing is what replaces the photo: it comes last, or not at all.
       Effect.tap(
-        writeChanges(view, writable),
+        writeChanges(view, writable, options),
         storage(() => writable.close()),
       ),
     (writable, exit) =>
@@ -402,7 +416,7 @@ const save = Effect.fnUntraced(function* (
     return yield* new PhotoChanged();
   }
   if (view.dirty.length === 0) return { bytesWritten: 0 };
-  const bytesWritten = yield* replace(view, target);
+  const bytesWritten = yield* replace(session, target);
   view.clearDirty();
   const saved = yield* storage(() => target.getFile());
   yield* storageSync(() =>
@@ -463,35 +477,35 @@ export class Workspace extends Context.Service<
     ) => Effect.Effect<void, NotOpen | StorageFailed>;
   }
 >()("@shikanime-studio/images/worker/Workspace") {
-  static readonly layerNoDeps = Layer.effect(
-    Workspace,
-    Effect.gen(function* () {
-      const files = yield* PrivateFiles;
-      const scope = yield* Effect.scope;
-      const sessions: Sessions = new Map();
-      // So that two opens of one photo cannot both miss its copy.
-      const opening = yield* Semaphore.make(1);
-      return Workspace.of({
-        open: (file, mimeType) =>
-          open({ files, scope, sessions }, file, mimeType).pipe(
-            Semaphore.withPermit(opening),
-            Effect.uninterruptible,
-          ),
-        edit: (id, field, value) =>
-          withSession(sessions, id, (session) => edit(session, field, value)),
-        save: (id, target) =>
-          withSession(sessions, id, (session) =>
-            Effect.uninterruptible(save(session, target)),
-          ),
-        close: (id, discard) =>
-          withSession(sessions, id, (session) =>
-            Effect.uninterruptible(close(sessions, session, discard)),
-          ),
-      });
-    }),
-  );
+  static readonly layerNoDeps = (options: CopyOptions = usualCopies) =>
+    Layer.effect(
+      Workspace,
+      Effect.gen(function* () {
+        const files = yield* PrivateFiles;
+        const scope = yield* Effect.scope;
+        const sessions: Sessions = new Map();
+        // So that two opens of one photo cannot both miss its copy.
+        const opening = yield* Semaphore.make(1);
+        return Workspace.of({
+          open: (file, mimeType) =>
+            open({ files, scope, sessions, options }, file, mimeType).pipe(
+              Semaphore.withPermit(opening),
+              Effect.uninterruptible,
+            ),
+          edit: (id, field, value) =>
+            withSession(sessions, id, (session) => edit(session, field, value)),
+          save: (id, target) =>
+            withSession(sessions, id, (session) =>
+              Effect.uninterruptible(save(session, target)),
+            ),
+          close: (id, discard) =>
+            withSession(sessions, id, (session) =>
+              Effect.uninterruptible(close(sessions, session, discard)),
+            ),
+        });
+      }),
+    );
 
-  static readonly layer = Workspace.layerNoDeps.pipe(
-    Layer.provide(PrivateFiles.layer),
-  );
+  static readonly layer = (options?: CopyOptions) =>
+    Workspace.layerNoDeps(options).pipe(Layer.provide(PrivateFiles.layer));
 }

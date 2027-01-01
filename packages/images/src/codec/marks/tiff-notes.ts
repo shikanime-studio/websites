@@ -1,7 +1,9 @@
 import type { UnreadablePhoto } from "../../errors";
 import type { Change } from "./write-marks";
+import type { PacketLimits } from "./xmp";
 import { Effect, Result } from "effect";
 import { NotesDamaged } from "../../errors";
+import { usualPacket } from "../../usual";
 import { readBytes } from "../source";
 import { readDirectory } from "../tiff-directory";
 import { changed } from "./write-marks";
@@ -23,8 +25,6 @@ const XmpTag = 700;
 const PacketTypes: ReadonlySet<number> = new Set([1, 7]);
 /** Four or fewer stand in the entry itself. */
 const LeastOutside = 5;
-/** The edits of a photo with much healing take a few megabytes. */
-const Longest = 32 * 1024 * 1024;
 /** For what changes next, without moving anything. */
 const Room = 2048;
 
@@ -72,6 +72,7 @@ interface Packet extends Header {
 /** Nothing in a TIFF that has none. */
 const packetOf = Effect.fnUntraced(function* (
   file: Blob,
+  { longest = usualPacket }: PacketLimits = {},
 ): Effect.fn.Return<Packet | null, UnreadablePhoto | NotesDamaged> {
   const header = yield* headerOf(file);
   const { isLittle, start } = header;
@@ -82,7 +83,7 @@ const packetOf = Effect.fnUntraced(function* (
   const entry = readDirectory(directory, 0, options).entries.get(XmpTag);
   if (!entry) return null;
   if (!PacketTypes.has(entry.type)) return yield* damaged("It is no packet");
-  if (entry.count > Longest) return yield* damaged("The packet is too long");
+  if (entry.count > longest) return yield* damaged("The packet is too long");
   if (entry.count < LeastOutside) return yield* damaged("It is too short");
   const at = entry.valueAt;
   const { buffer } = yield* bytesAt(file, at, entry.count);
@@ -93,10 +94,11 @@ const packetOf = Effect.fnUntraced(function* (
 /** The packet in a TIFF, or nothing when it has none. */
 export const xmpOfTiff = (
   file: Blob,
+  limits?: PacketLimits,
 ): Effect.Effect<
   Uint8Array<ArrayBuffer> | null,
   UnreadablePhoto | NotesDamaged
-> => Effect.map(packetOf(file), (packet) => packet?.bytes ?? null);
+> => Effect.map(packetOf(file, limits), (packet) => packet?.bytes ?? null);
 
 /** A packet with room behind it, as the standard advises. */
 export const withRoom = (packet: Uint8Array<ArrayBuffer>) =>

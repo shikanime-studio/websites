@@ -2,7 +2,7 @@ import { Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { anyMarks, buildXmp, xmpStyle } from "../../testings/marks";
-import { decodeXmp, readXmp } from "./xmp";
+import { decodeXmp, parseXmp, readXmp } from "./xmp";
 
 const Rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
 const within = (inside: string, more = "") =>
@@ -94,6 +94,18 @@ describe("readXmp", () => {
     ["more than a packet can be", within(" ".repeat(33 * 1024 * 1024))],
   ])("refuses %s", (_, xml) => {
     expect(Result.isFailure(readXmp(xml))).toBe(true);
+  });
+});
+
+describe("parseXmp", () => {
+  it("reads no more than it is told to", async () => {
+    const xml = "<a></a>";
+    await fc.assert(
+      fc.property(fc.nat(2 * xml.length), (longest) => {
+        const read = parseXmp(xml, { longest });
+        expect(Result.isSuccess(read)).toBe(xml.length <= longest);
+      }),
+    );
   });
 });
 

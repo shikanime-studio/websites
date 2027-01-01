@@ -1,4 +1,5 @@
 import type { TgpuRoot } from "typegpu";
+import type { PictureLimits } from "../usual";
 import type { Chosen } from "./chosen-plugins";
 import type { Painter } from "./graph/drawing";
 import type { DrawnLayer } from "./graph/layers";
@@ -58,6 +59,7 @@ function createPasses(root: TgpuRoot) {
 export function createStages(
   root: TgpuRoot,
   installed: readonly RenderPlugin[],
+  pictures: PictureLimits,
 ) {
   const reshape = createReshapeStage(root);
   return {
@@ -67,8 +69,8 @@ export function createStages(
     patch: lazily(() => createPatchStage(root, reshape)),
     blend: lazily(() => createBlendStage(root)),
     passOf: createPasses(root),
-    pool: createTexturePool(root),
-    memory: createPictureMemory(),
+    pool: createTexturePool(root, pictures),
+    memory: createPictureMemory(pictures),
     identityOf: createIdentities(),
   };
 }

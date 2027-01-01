@@ -1,10 +1,12 @@
 import type { ByteStore } from "../codec/store";
+import type { CopyOptions } from "../usual";
 import { Effect, Layer, ManagedRuntime } from "effect";
 import { TestClock } from "effect/testing";
 import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { createMemoryStore } from "../codec/store";
 import { buildTiff, wrapJpeg } from "../testings/exif";
+import { usualCopies } from "../usual";
 import { PrivateFiles, Workspace } from "./workspace";
 
 const Jpeg = "image/jpeg";
@@ -102,12 +104,15 @@ function fakePhoto(bytes: Uint8Array<ArrayBuffer>) {
   };
 }
 
-function setup() {
+function setup(options: Partial<CopyOptions> = {}) {
   const root = fakeDirectory();
   const files = Layer.succeed(PrivateFiles, {
     root: Effect.succeed(root as unknown as FileSystemDirectoryHandle),
   });
-  const layer = Workspace.layerNoDeps.pipe(Layer.provide(files));
+  const layer = Workspace.layerNoDeps({
+    ...usualCopies,
+    ...options,
+  }).pipe(Layer.provide(files));
   /** A worker of its own, as each visit has. */
   const create = async () => {
     const worker = ManagedRuntime.make(layer);
@@ -155,11 +160,15 @@ const action: fc.Arbitrary<Action> = fc.oneof(
   },
 );
 
+const steps = fc.array(action, { maxLength: 12 });
+/** The photo may need many of these, or fit in one. */
+const chunk = fc.integer({ min: 16, max: 2048 });
+
 describe("any series of edits, saves, visits and crashes", () => {
   it("behaves as two sets of fields: the shown and the saved", async () => {
     await fc.assert(
-      fc.property(fc.array(action, { maxLength: 12 }), async (actions) => {
-        const { create, copies, disk } = setup();
+      fc.property(steps, chunk, async (actions, chunk) => {
+        const { create, copies, disk } = setup({ chunk });
         const visit = async () => {
           const workspace = await create();
           const file = await disk.target.getFile();
@@ -254,23 +263,28 @@ describe("a working copy", () => {
   });
 
   it("groups the flushes of edits made close together", async () => {
-    const { layer, copies, disk } = setup();
-    const file = await disk.target.getFile();
-    await Effect.gen(function* () {
-      const workspace = yield* Workspace;
-      const { session } = yield* workspace.open(file, Jpeg);
-      const flush = vi.spyOn(copies()[0]!.files.get("meta.json")!, "flush");
-      for (const value of ["a", "ab", "abc"]) {
-        yield* workspace.edit(session, "model", value);
-        yield* TestClock.adjust("200 millis");
-      }
-      expect(flush).not.toHaveBeenCalled();
-      yield* TestClock.adjust("1 second");
-      expect(flush).toHaveBeenCalledTimes(1);
-    }).pipe(
-      Effect.provide([layer, TestClock.layer()]),
-      Effect.scoped,
-      Effect.runPromise,
+    await fc.assert(
+      fc.property(fc.integer({ min: 2, max: 5000 }), async (flushAfter) => {
+        const { layer, copies, disk } = setup({ flushAfter });
+        const file = await disk.target.getFile();
+        await Effect.gen(function* () {
+          const workspace = yield* Workspace;
+          const { session } = yield* workspace.open(file, Jpeg);
+          const flush = vi.spyOn(copies()[0]!.files.get("meta.json")!, "flush");
+          for (const value of ["a", "ab", "abc"]) {
+            yield* workspace.edit(session, "model", value);
+            yield* TestClock.adjust(flushAfter - 1);
+          }
+          expect(flush).not.toHaveBeenCalled();
+          yield* TestClock.adjust(1);
+          expect(flush).toHaveBeenCalledTimes(1);
+        }).pipe(
+          Effect.provide([layer, TestClock.layer()]),
+          Effect.scoped,
+          Effect.runPromise,
+        );
+      }),
+      { numRuns: 20 },
     );
   });
 
