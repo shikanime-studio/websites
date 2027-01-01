@@ -1,11 +1,9 @@
 import type { StudioWord } from "@shikanime-studio/design/i18n";
 import type { Copying } from "../../copying";
 import { Button } from "@astryxdesign/core/Button";
-import { useAtomSet } from "@effect/atom-react";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSetting } from "@shikanime-studio/design/settings";
 import { assistantAddress } from "@shikanime-studio/sdk/assistants";
-import { isAssistantReachingAtom } from "../../assistant/assistant-state";
 import { useCopy } from "../../use-copy";
 
 const copyWords = {
@@ -18,7 +16,6 @@ const copyWords = {
 export function AssistantAddress({ site }: { site: string }) {
   const words = useStudioWords();
   const { state, copy } = useCopy();
-  const setReaching = useAtomSet(isAssistantReachingAtom);
   const address = assistantAddress(site);
   return (
     <StudioSetting
@@ -32,11 +29,7 @@ export function AssistantAddress({ site }: { site: string }) {
     >
       <Button
         label={words[copyWords[state._tag]]}
-        onClick={() => {
-          copy(address);
-          // Who takes the address along wants it to work.
-          setReaching(true);
-        }}
+        onClick={() => copy(address)}
         size="sm"
         variant="secondary"
       />

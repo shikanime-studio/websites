@@ -27,6 +27,7 @@ All paths are in
 | `src/lib/presets/presets.ts`     | the presets of Fade, and those that are saved       |
 | `src/lib/presets/preset-list.ts` | their order, favorites, groups and filters. Pure    |
 | `src/lib/presets/look-of-photo.ts` | what a preset of a photo would hold. Pure         |
+| `src/lib/presets/people-look.ts` | what a preset keeps of people who were retouched. Pure |
 | `src/lib/presets/preset-picture-atoms.ts` | the open photo with each preset            |
 | `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
@@ -313,6 +314,5 @@ All paths are in
 | `fade-export`            | `localStorage` | the last export options            |
 | `fade-export-name`       | `localStorage` | how exported files are named       |
 | `fade-watermark`         | `localStorage` | the watermark that exports get     |
-| `fade-assistant-code`    | `localStorage` | the code of the assistant's program |
-| `fade-assistant`         | `sessionStorage` | whether it may connect, in this tab |
-| `fade-assistant-edits`   | `sessionStorage` | whether it may edit, in this tab |
+| `studio-assistant-reach` | `localStorage` | whether assistants are waited for, and programs on this computer too |
+| `studio-assistant-edits` | `sessionStorage` | whether an assistant may edit, in this tab |

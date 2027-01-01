@@ -1,4 +1,4 @@
-import type { ModuleSettings } from "@shikanime-studio/images";
+import type { PresetLook } from "../../lib/edits/preset-step";
 import type { FileItem } from "../../lib/photos/fs";
 import { useAtomValue } from "@effect/atom-react";
 import { getOrElse, isInitial } from "effect/reactivity/AsyncResult";
@@ -12,7 +12,7 @@ import { PluginPicture } from "../plugins/PluginPicture";
 const Most = 2;
 
 /** The nearest other photos, half of each with a look. */
-export function OnOthers({ look }: { look: ModuleSettings }) {
+export function OnOthers({ look }: { look: PresetLook }) {
   const t = useWords();
   const { files, selectedIndex } = useGallery();
   const others = files
@@ -33,13 +33,7 @@ export function OnOthers({ look }: { look: ModuleSettings }) {
   );
 }
 
-function OnOther({
-  fileItem,
-  look,
-}: {
-  fileItem: FileItem;
-  look: ModuleSettings;
-}) {
+function OnOther({ fileItem, look }: { fileItem: FileItem; look: PresetLook }) {
   const drawing = useMemo(() => lookOnAtom(fileItem, look), [fileItem, look]);
   const drawn = useAtomValue(drawing);
   const none = { before: null, after: null };

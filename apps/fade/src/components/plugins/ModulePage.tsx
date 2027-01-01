@@ -1,13 +1,18 @@
+import type { ReactNode } from "react";
 import type { ShownModule } from "../../hooks/plugins/useModules";
+import type { Tried } from "../../lib/plugins/tried";
 import type { ModulesAsked } from "./ModuleFrame";
 import { Badge } from "@astryxdesign/core/Badge";
+import { useAtomValue } from "@effect/atom-react";
 import { StudioBlockLoading, StudioPageHeader } from "@shikanime-studio/design";
+import { make } from "effect/reactivity/Atom";
 import { useDraft } from "../../hooks/making/useMaking";
 import { useModuleAt } from "../../hooks/plugins/useModules";
 import { useTabTitle } from "../../hooks/plugins/useTabTitle";
 import { useWords } from "../../i18n/messages";
 import { subjectOf } from "../../lib/making/drafts";
 import { triedOf } from "../../lib/plugins/modules";
+import { isMakingAtom } from "../../lib/plugins/tried-atoms";
 import { findKeymap } from "../../lib/shortcuts/keymaps";
 import { searchOf } from "../../lib/workspace/workspaces";
 import { EffectPicture } from "../effects/EffectPicture";
@@ -56,7 +61,8 @@ function Shown({ shown, asked, isUnreviewed }: ShownProps) {
   const { module, name, stopped } = shown;
   useTabTitle(name);
   const draft = useDraft(module.id);
-  const tried = draft?.tried ?? triedOf(module);
+  const own = triedOf(module);
+  const tried = draft?.tried ?? own;
   // Nobody makes more of one that the studio stopped.
   const keymap = findKeymap(module.id);
   const subject = stopped === undefined ? subjectOf(module) : undefined;
@@ -80,24 +86,41 @@ function Shown({ shown, asked, isUnreviewed }: ShownProps) {
           <ModuleAbout asked={asked} shown={shown} />
           {keymap && <KeymapKeys keymap={keymap} />}
           {module._tag === "effect" && <EffectPicture effect={module.effect} />}
-          {tried && (
-            <TrySliders
-              tool={module._tag === "tool" ? module : undefined}
-              tried={tried}
-            />
-          )}
-          {subject && (
-            <ChangeEffect
-              module={module.id}
-              search={searchOf(asked.workspace)}
-              subject={subject}
-            />
-          )}
-          <ModuleUpkeep module={module} />
+          <OnceMade tried={own}>
+            {tried && (
+              <TrySliders
+                tool={module._tag === "tool" ? module : undefined}
+                tried={tried}
+              />
+            )}
+            {subject && (
+              <ChangeEffect
+                module={module.id}
+                search={searchOf(asked.workspace)}
+                subject={subject}
+              />
+            )}
+            <ModuleUpkeep module={module} />
+          </OnceMade>
         </div>
       </div>
     </article>
   );
+}
+
+/** For a module that has nothing to try. */
+const neverAtom = make(false);
+
+/** All that its sliders would push down, if they came after it. */
+function OnceMade({
+  tried,
+  children,
+}: {
+  tried: Tried | undefined;
+  children: ReactNode;
+}) {
+  const isMaking = useAtomValue(tried ? isMakingAtom(tried) : neverAtom);
+  return isMaking ? <StudioBlockLoading height={132} /> : children;
 }
 
 function Heading({ shown, isUnreviewed }: Omit<ShownProps, "asked">) {

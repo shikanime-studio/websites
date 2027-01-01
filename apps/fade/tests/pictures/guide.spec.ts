@@ -8,6 +8,7 @@ import { Example } from "@shikanime-studio/modules/writing";
 import sharp from "sharp";
 import { takeModel } from "../testings/browser-model";
 import { drawnBodies } from "../testings/drawn-body";
+import { drawnPeople } from "../testings/drawn-face";
 import { drawnPicture } from "../testings/drawn-pictures";
 import { FakeDrive } from "../testings/drive";
 import {
@@ -131,6 +132,25 @@ test("a preset that is pointed at, on the sliders", async ({ page }) => {
   );
   await page.waitForTimeout(3000);
   await shoot(Guide, page, "preset-sliders");
+});
+
+test("a preset that retouches people", async ({ page }) => {
+  // Each step looks for people first.
+  test.setTimeout(240_000);
+  const { bytes } = await drawnPeople(page);
+  const files = ["first.png", "second.png"].map((name) => ({ name, bytes }));
+  await openFolder(page, files, "effects");
+  await addStep(page, "Change hair color");
+  await addStep(page, "Change the color of clothes");
+  await page.getByRole("tab", { name: "Presets", exact: true }).click();
+  await button(page, "Save this").click();
+  const window = page.getByRole("dialog", { name: "Save as preset" });
+  await window.getByRole("textbox", { name: "Name" }).fill("My portraits");
+  await expect(window.locator("[aria-busy=true]")).toHaveCount(0, {
+    timeout: 120_000,
+  });
+  await rest(page);
+  await shoot(Guide, page, "retouch-preset");
 });
 
 test("two photos head to head", async ({ page }) => {

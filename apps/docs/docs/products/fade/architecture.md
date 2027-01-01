@@ -400,7 +400,11 @@ was moved by hand stays on top, and its strength is the opacity of that step.
   once they're on screen, and only when no slider moved for 300 ms, so the photo
   itself always goes first.
 - What is saved is what was done to the whole photo, added up over its steps.
-  Steps with a mask, the crop, the lens and what was healed stay out.
+  Steps that were painted, the crop, the lens and what was healed stay out.
+- What was done to people is kept as `people` inside the one step of the preset
+  (`src/lib/presets/people-look.ts`), for everyone in a photo. Only `drawnGraph`
+  unfolds it, each as strong as it was times the strength of the step. So giving,
+  taking, undoing and sharing a preset among photos know one step, as before.
 
 ## Viewers are an open list too
 
@@ -1037,7 +1041,7 @@ sequenceDiagram
 The room is a Durable Object. It sleeps while nobody asks, and keeps nothing of
 what is asked or answered. Whole files never go this way.
 
-Through the program, there is no server:
+Through the program, there is no server while Fade is open on the same computer:
 
 ```mermaid
 sequenceDiagram
@@ -1045,12 +1049,16 @@ sequenceDiagram
   participant P as studio-mcp
   participant F as Fade's tab
   F->>P: connect to 127.0.0.1
-  Note over P,F: each proves that it knows the code
+  Note over P,F: each proves that it has the key from Accounts
   A->>P: fade_view_photo, over MCP
   P->>F: view_photo
   F->>P: a preview, drawn by the worker
   P->>A: the preview
 ```
+
+When Fade is not open there, the program calls the address itself, as in the
+first picture. See [how it finds the
+app](https://github.com/shikanime-studio/websites/tree/main/packages/mcp#how-the-program-finds-the-app).
 
 A tool names a photo by an id that only Fade can read. It says nothing of where
 the photo is kept or drawn, so both can move without changing a tool.

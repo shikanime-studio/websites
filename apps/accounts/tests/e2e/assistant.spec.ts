@@ -1,10 +1,7 @@
 import type { Assistant } from "@shikanime-studio/mcp/testings/assistant";
 import { expect } from "@playwright/test";
 import { connectAssistant } from "@shikanime-studio/config/connected-assistant";
-import {
-  codeIn,
-  startAssistant,
-} from "@shikanime-studio/mcp/testings/assistant";
+import { startAssistant } from "@shikanime-studio/mcp/testings/assistant";
 import { signIn } from "../testings/sign-in";
 import { test } from "../testings/without-google";
 
@@ -27,7 +24,7 @@ test("an assistant sees notifications and apps, and no address", async ({
   const { email } = await signIn(page);
   const away = await assistant.call("list_news");
   expect(away.content[0]?.text).toContain("/preferences?section=assistant");
-  await connectAssistant(page, codeIn(away), { settings: "/preferences" });
+  await connectAssistant(page, assistant, { settings: "/preferences" });
 
   const news = await assistant.call("list_news");
   expect(news.structuredContent).toEqual({ total: 0, news: [] });

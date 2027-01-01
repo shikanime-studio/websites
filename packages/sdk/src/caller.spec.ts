@@ -3,7 +3,14 @@ import type { Signer } from "./testings/signing";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { assistantAddress, assistantScopes } from "./assistants";
+import {
+  assistantAddress,
+  assistantApps,
+  assistantScopes,
+  programsAddress,
+  programsClient,
+  programsScope,
+} from "./assistants";
 import * as Callers from "./caller";
 import { accessScopes, isAccess, ownScopes } from "./scopes";
 import { encoded, inSeconds, makeSigner } from "./testings/signing";
@@ -156,6 +163,32 @@ describe("who asks an app for something", () => {
           { sub: client },
         ]) {
           expect(await read(claims)).toBeUndefined();
+        }
+      }),
+    );
+  });
+
+  it("is a program of the studio with one token for every app", async () => {
+    const app = fc.constantFrom(...assistantApps);
+    await fc.assert(
+      fc.asyncProperty(request, app, async (asked, app) => {
+        const { accountsSite, site, person, client } = asked;
+        const find = Callers.assistantsOf({ accountsSite, site, app });
+        const own = {
+          ...{ aud: programsAddress(accountsSite), scope: programsScope },
+          ...{ client_id: programsClient, azp: programsClient },
+        };
+        const read = async (claims: object) => {
+          const all = { ...claimsOf(asked), ...own, ...claims };
+          return Effect.runPromise(find(bearing(await signed(all))));
+        };
+        expect((await read({}))?.subject).toBe(person);
+        for (const claims of [
+          { aud: assistantAddress(site) },
+          { scope: assistantScopes[app] },
+          { client_id: client, azp: client },
+        ]) {
+          expect(await read(claims)).toBeNull();
         }
       }),
     );
