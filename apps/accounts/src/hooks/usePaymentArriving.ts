@@ -4,6 +4,7 @@ import { getOrElse } from "effect/reactivity/AsyncResult";
 import { map } from "effect/reactivity/Atom";
 import { useEffect } from "react";
 import { creditAtom } from "../lib/atoms";
+import { PAGE_POLICY } from "../lib/config";
 import { Arrival, arrivals } from "../lib/credit/arrival";
 
 const entriesAtom = map(creditAtom, (result) => {
@@ -13,9 +14,8 @@ const entriesAtom = map(creditAtom, (result) => {
 
 const arrivalOf = arrivals({
   entriesAtom,
-  often: "3 seconds",
-  // Stripe mostly needs seconds.
-  patience: "1 minute",
+  often: PAGE_POLICY.paymentAskedEvery,
+  patience: PAGE_POLICY.paymentPatience,
 });
 
 /**

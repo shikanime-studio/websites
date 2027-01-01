@@ -7,10 +7,8 @@ import {
 } from "@shikanime-studio/config/settings-page";
 import { studioApps, studioSite } from "@shikanime-studio/design/apps";
 import { languages } from "@shikanime-studio/design/i18n/languages";
-import {
-  developmentPorts,
-  developmentSite,
-} from "@shikanime-studio/design/ports";
+import { developmentSite } from "@shikanime-studio/design/ports";
+import { startedApps as apps } from "../testings/apps";
 import { leaveGoogleOut } from "../testings/without-google";
 
 /** What someone chooses in one app, and the way from each app to the others. */
@@ -19,10 +17,6 @@ const themes = {
   dark: /^(?:Dark|Sombre|ダーク)$/,
   light: /^(?:Light|Clair|ライト)$/,
 };
-
-const isApp = (name: string): name is AppName =>
-  Object.hasOwn(developmentPorts, name);
-const apps = Object.keys(developmentPorts).filter(isApp);
 
 /** It is written in English only. */
 const isTranslated = (app: AppName) => app !== "docs";
@@ -84,7 +78,6 @@ const withPeople = [
   "links",
   "reiya",
   "sorties",
-  "support",
   "transfert",
 ] as const;
 

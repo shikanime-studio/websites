@@ -1,7 +1,7 @@
 import type { BooleanFlags } from "@shikanime-studio/flags";
 import { resolveFlags } from "@shikanime-studio/flags/server";
-import { env } from "cloudflare:workers";
 import { Effect } from "effect";
+import { flags as provider } from "../../platform";
 
 /**
  * An experiment, so it is closed to who no flag names. A development server
@@ -14,6 +14,6 @@ const flags = {
 /** Whether someone can add credit and pay with it, by their id. */
 export const isOpenTo = (person: string): Effect.Effect<boolean> =>
   Effect.map(
-    resolveFlags({ binding: env.FLAGS, person, flags }),
+    resolveFlags({ provider, person, flags }),
     ({ payAsYouGo }) => payAsYouGo,
   );

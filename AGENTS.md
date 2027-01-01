@@ -15,7 +15,7 @@ folder that you change, and the skill for your task.
 4. Find code that already does something like it, and copy its shape.
 5. Make the smallest change that does the task. Leave the rest as it is.
 6. Run `check`, `lint` and `test` in each folder that you changed.
-7. Finish with [the skill `finish-change`](.claude/skills/finish-change/SKILL.md).
+7. Finish with [the skill `finish-change`](.agents/skills/finish-change/SKILL.md).
 
 If you are not sure what is asked, or a check still fails after three tries, stop
 and say so. Never guess the name of a function, an option or a file: search for
@@ -27,12 +27,12 @@ Run them from the root. Put any app or package after `-C`.
 
 ```sh
 pnpm install                     # once, and after package.json changed
-pnpm -C apps/support dev         # start an app
-pnpm -C apps/support check       # types
-pnpm -C apps/support lint        # rules. lint:fix repairs some
-pnpm -C apps/support test        # unit tests
-pnpm -C apps/support test:e2e    # browser tests, apps only
-pnpm -C apps/support build       # also writes src/routeTree.gen.ts
+pnpm -C apps/links dev         # start an app
+pnpm -C apps/links check       # types
+pnpm -C apps/links lint        # rules. lint:fix repairs some
+pnpm -C apps/links test        # unit tests
+pnpm -C apps/links test:e2e    # browser tests, apps only
+pnpm -C apps/links build       # also writes src/routeTree.gen.ts
 nix fmt                          # formats everything
 ```
 
@@ -47,10 +47,9 @@ With Nix, `nix develop` or `direnv allow` brings the tools.
 | `apps/docs`      | technical documentation, and the design system             |
 | `apps/fade`      | photo editor                                               |
 | `apps/hakurei`   | site of the game Hakurei, with a look of its own           |
-| `apps/links`     | everyone's own page of links                               |
+| `apps/links`     | everyone's own page of links. The example to copy from     |
 | `apps/reiya`     | merch, artists and conventions                             |
 | `apps/sorties`   | going out together, planned on one link                    |
-| `apps/support`   | feedback and tickets. The example to copy from             |
 | `apps/transfert` | sends files with a link that expires                       |
 | `apps/www`       | the studio's site, `shikanime.studio`                      |
 | `packages`       | what apps share. `README.md` lists them                    |
@@ -64,24 +63,25 @@ start.
 
 | Task                                          | Read                              |
 | --------------------------------------------- | --------------------------------- |
-| write any function                            | [write-code](.claude/skills/write-code/SKILL.md) |
-| add or change a page, or its address          | [add-page](.claude/skills/add-page/SKILL.md) |
-| add or change a component, a hook, a style    | [add-component](.claude/skills/add-component/SKILL.md) |
-| hold a state: sending, saving, waiting        | [add-state](.claude/skills/add-state/SKILL.md) |
-| ask the server something                      | [call-the-server](.claude/skills/call-the-server/SKILL.md) |
-| add or change a table                         | [change-database](.claude/skills/change-database/SKILL.md) |
-| add a limit, a time, a secret, a variable     | [add-setting](.claude/skills/add-setting/SKILL.md) |
-| something can fail                            | [handle-errors](.claude/skills/handle-errors/SKILL.md) |
-| write or repair a test                        | [write-tests](.claude/skills/write-tests/SKILL.md) |
-| change a package, or add a dependency         | [write-package](.claude/skills/write-package/SKILL.md) |
-| tell people what is new in an app             | [whats-new](.claude/skills/whats-new/SKILL.md) |
-| check, commit, open a pull request            | [finish-change](.claude/skills/finish-change/SKILL.md) |
+| write any function                            | [write-code](.agents/skills/write-code/SKILL.md) |
+| add or change a page, or its address          | [add-page](.agents/skills/add-page/SKILL.md) |
+| add or change a component, a hook, a style    | [add-component](.agents/skills/add-component/SKILL.md) |
+| hold a state: sending, saving, waiting        | [add-state](.agents/skills/add-state/SKILL.md) |
+| ask the server something                      | [call-the-server](.agents/skills/call-the-server/SKILL.md) |
+| add or change a table                         | [change-database](.agents/skills/change-database/SKILL.md) |
+| add a limit, a time, a secret, a variable     | [add-setting](.agents/skills/add-setting/SKILL.md) |
+| something can fail                            | [handle-errors](.agents/skills/handle-errors/SKILL.md) |
+| write or repair a test                        | [write-tests](.agents/skills/write-tests/SKILL.md) |
+| change a package, or add a dependency         | [write-package](.agents/skills/write-package/SKILL.md) |
+| tell people what is new in an app             | [whats-new](.agents/skills/whats-new/SKILL.md) |
+| check, commit, open a pull request            | [finish-change](.agents/skills/finish-change/SKILL.md) |
 
 ## Always
 
 - **Read data from outside with a Schema** of Effect: a network, a store, a file,
   an address. No `as`, no `any`, no `!`.
-- **Put words in `src/i18n`**, in English, French and Japanese.
+- **Put words in `src/i18n`**, in English, French and Japanese. "Ask" is for the
+  assistant only, and it is never called "AI".
 - **Give each error a type**, and words that say what helps.
 - **Take numbers, times and limits as options.** The app decides them in
   `src/lib/policy.ts`.

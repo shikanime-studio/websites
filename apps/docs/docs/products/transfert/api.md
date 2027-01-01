@@ -19,7 +19,7 @@ The calls are Effect RPC at `/rpc`:
 | `listMyTransfers` | signed in | your live links |
 | `getTransferMeta` | the link | `open` with its files, `locked`, `private` or `gone` |
 | `unlockTransfer` | the link | takes the password, answers a cookie |
-| `emailTransfer` | its owner | emails the link to 20 addresses at most, answers how each went |
+| `emailTransfer` | its owner | sends the link to 20 email addresses or handles at most, answers how each went |
 | `changeTransfer` | its owner | changes the name, message, password or end |
 | `markSeen` | signed in | clears the "new" marks |
 | `revokeTransfer` | its owner | deletes the files |
@@ -47,7 +47,7 @@ Every request below `/api` and `/rpc` counts for the limit that all apps have:
 600 a minute for each person, and 200 for each address of who is not signed in.
 Past it the answer is a 429, and `Retry-After` says when to try again.
 
-## Ask for files
+## Request files
 
 The calls are Effect RPC at `/rpc/requests`:
 
@@ -73,7 +73,7 @@ The calls are Effect RPC at `/rpc/sending`:
 | Call     | What it does                                                                                                                                                      |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `open`   | takes the files' names and sizes, the name of the link and what else is said of it. Answers its id, when it ends, a key to upload with, and which files are there |
-| `email`  | takes the id and addresses, answers how it went for each                                                                                                          |
+| `email`  | takes the id and addresses, which are email addresses or handles such as `@mika`, answers how it went for each                                                                                                          |
 | `revoke` | deletes the files                                                                                                                                                 |
 
 `open` takes an id that the app made too. Asking again with the same one goes on

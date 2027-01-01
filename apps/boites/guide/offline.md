@@ -31,5 +31,5 @@ connection. The same button removes it from the device again.
 
 Renaming, moving, deleting, and all of the bin.
 
-Signing out erases all of this from the device, and asks first when something
-still waits.
+Signing out erases all of this from the device, and warns you first when
+something still waits.

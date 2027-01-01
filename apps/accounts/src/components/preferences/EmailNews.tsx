@@ -6,6 +6,7 @@ import { useLanguage, useStudioWords } from "@shikanime-studio/design/i18n";
 import { StudioSetting } from "@shikanime-studio/design/settings";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { useChange } from "@shikanime-studio/foundation/use-change";
+import { useOnlineField } from "@shikanime-studio/foundation/use-online-only";
 import { Cause, Exit, Match } from "effect";
 import { getOrElse, isFailure } from "effect/reactivity/AsyncResult";
 import { useState } from "react";
@@ -80,12 +81,14 @@ function EmailSwitch({
   reason?: string | undefined;
 }) {
   const words = useStudioWords();
+  const onlineField = useOnlineField();
   return (
     <StudioSetting name={words.newsEmail}>
       <Switch
         changeAction={(isOn) => onChoose?.(isOn)}
         {...(reason === undefined ? {} : { disabledMessage: reason })}
         isDisabled={!onChoose}
+        {...onlineField}
         isLabelHidden
         label={words.newsEmail}
         value={isOn}

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { bitmapFile, grayRamp } from "./chart";
-import { openFolder, photo, press, search } from "./folder";
+import { bitmapFile, grayRamp } from "../testings/chart";
+import { openFolder, photo, press, search } from "../testings/folder";
 
 /** What the scopes tell of a photo of which every pixel is known. */
 

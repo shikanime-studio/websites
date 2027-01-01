@@ -4,8 +4,9 @@ import { Schema, Stream } from "effect";
 
 type Bytes = Uint8Array<ArrayBuffer>;
 
+const MiB = 1024 ** 2;
 /** Bytes in every part but the last. R2 wants at least 5 MiB. */
-export const PartSize = 8 * 1024 * 1024;
+export const PartSize = 8 * MiB;
 
 export const partCount = (size: number): number => Math.ceil(size / PartSize);
 

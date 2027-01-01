@@ -11,13 +11,14 @@ import { describe, expect, it } from "vitest";
 import { openDatabase } from "../../testings/database";
 import { addPeople, addressOf } from "../../testings/people";
 import { readEmailNews, setEmailNews, stopEmailNews } from "./choice";
-import { chooseEmailNews, emailNews, mostEmails } from "./news-email";
+import { chooseEmailNews, emailNews } from "./news-email";
 import { unsubscribeLinks } from "./unsubscribe-link";
 
 const Day = 24 * 60 * 60 * 1000;
 const start = Date.UTC(2027, 0, 1);
 const site = "https://accounts.example";
 const unsubscribing = unsubscribeLinks(Redacted.make("a secret"));
+const options = { site, unsubscribing, mostEmails: 100, emailsTogether: 2 };
 const people = ["ann", "ben", "cleo"] as const;
 
 const language = fc.constantFrom(...languages.map(({ code }) => code));
@@ -55,15 +56,16 @@ async function accounts(choices: Choices) {
 const told = (
   db: Awaited<ReturnType<typeof accounts>>,
   arrived: readonly Arrived[],
-  now = 0,
+  { now = 0, mostEmails = options.mostEmails } = {},
 ) =>
   Effect.runPromise(
     Effect.gen(function* () {
       yield* TestClock.setTime(start + now);
       const sent = yield* Ref.make<readonly Email.Email[]>([]);
-      yield* emailNews(db, "transfert", arrived, { site, unsubscribing }).pipe(
-        Effect.provide(Mailer.layerMemory(sent)),
-      );
+      yield* emailNews(db, "transfert", arrived, {
+        ...options,
+        mostEmails,
+      }).pipe(Effect.provide(Mailer.layerMemory(sent)));
       return yield* Ref.get(sent);
     }).pipe(Effect.provide(TestClock.layer())),
   );
@@ -114,15 +116,16 @@ describe("news by email", () => {
   it("goes once a day for the same news, and stops at the limit", async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.array(fc.nat(30), { maxLength: 40 }),
+        fc.array(fc.nat(10), { maxLength: 15 }),
+        fc.nat(12),
         words,
-        async (ids, words) => {
+        async (ids, mostEmails, words) => {
           const db = await accounts(everyoneOn);
           const once = async (now: number) => {
             let count = 0;
             for (const id of ids) {
               const arrived = { id: String(id), userId: "ann", words };
-              count += (await told(db, [arrived], now)).length;
+              count += (await told(db, [arrived], { now, mostEmails })).length;
             }
             return count;
           };
@@ -180,7 +183,7 @@ describe("news by email", () => {
               db,
               "sorties",
               people.map((userId) => ({ id: userId, userId, words })),
-              { site, unsubscribing },
+              options,
             ).pipe(Effect.provide(service)),
           );
           expect(sent).toHaveLength(people.length - 1);
@@ -216,12 +219,7 @@ describe("news by email", () => {
           });
           const choose = (state: "off" | "on") =>
             Effect.runPromise(
-              chooseEmailNews(
-                db,
-                "ann",
-                { state, language },
-                { site, unsubscribing },
-              ).pipe(
+              chooseEmailNews(db, "ann", { state, language }, options).pipe(
                 Effect.as("done"),
                 Effect.catch(({ _tag }) => Effect.succeed(_tag)),
                 Effect.provide(service),

@@ -17,13 +17,7 @@ export function ReopenFolder({
       title={t("reopen.title", { name })}
       icon={<FolderOpen className="h-16 w-16 opacity-30" />}
       actions={
-        <Button
-          label={t("reopen")}
-          onClick={() => {
-            void reopen();
-          }}
-          variant="primary"
-        />
+        <Button label={t("reopen")} clickAction={reopen} variant="primary" />
       }
     />
   );

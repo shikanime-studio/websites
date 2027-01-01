@@ -1,12 +1,11 @@
 import type { Page } from "@playwright/test";
+import type { SortieLine } from "@shikanime-studio/sorties-sdk/about";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { expectFitForPhone, phone } from "@shikanime-studio/config/phone-page";
+import { FakePlanning } from "@shikanime-studio/foundation/testings/planning";
 import { askApp } from "@shikanime-studio/sdk/ask";
-import {
-  readSubject,
-  SubjectRpcs,
-  subjectsPath,
-} from "@shikanime-studio/sdk/subjects";
+import { SubjectRpcs, subjectsPath } from "@shikanime-studio/sdk/subjects";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { signInWithSorties } from "../testings/signed-in";
@@ -146,24 +145,103 @@ test("a piece of merch opens over its convention, and closes back to it", async 
   expect(opened).toBeGreaterThan(0);
 });
 
-test("a sortie is planned from a convention, unless it is over", async ({
-  page,
-}) => {
+const planButton = (page: Page) =>
+  page.getByRole("main").getByRole("button", { name: "Plan a sortie" });
+const planWindow = (page: Page) =>
+  page.getByRole("dialog", { name: "Plan a sortie" });
+
+/** The first convention that is not over, opened. */
+async function openOneToCome(page: Page) {
+  for (const { address, name } of await listed(page)) {
+    await page.goto(address);
+    await page.waitForLoadState("networkidle");
+    if (await planButton(page).isEnabled()) return { address, name };
+  }
+  throw new Error("Every convention is over");
+}
+
+test("a convention that is over takes no sortie", async ({ page }) => {
   for (const { address } of await listed(page)) {
     await page.goto(address);
-    const slug = address.split("/").at(-1) ?? "";
     const isOver = await page.getByText("This convention is over.").isVisible();
-    const plan = page
-      .locator("main")
-      .getByRole(isOver ? "button" : "link", { name: "Plan a sortie" });
-    await expect(plan).toBeVisible();
-    if (isOver) await expect(plan).toBeDisabled();
-    else {
-      const leads = new URL((await plan.getAttribute("href")) ?? "");
-      expect(leads.searchParams.get("about")).toBe(`reiya:${slug}`);
-      expect(leads.pathname).toBe("/");
-    }
+    await expect(planButton(page)).toBeEnabled({ enabled: !isOver });
   }
+});
+
+for (const [where, use] of Object.entries({
+  "a phone": phone(320),
+  "a computer": { viewport: { width: 1280, height: 800 } },
+})) {
+  test.describe(`on ${where}`, () => {
+    test.use(use);
+    test("a sortie is planned over its convention", async ({
+      page,
+      context,
+      isMobile,
+    }) => {
+      const sorties: SortieLine[] = [];
+      await signInWithSorties(page, sorties);
+      const planning = new FakePlanning((sortie) => sorties.push(sortie));
+      planning.isAllowed = false;
+      await planning.serve(context);
+      const { address, name } = await openOneToCome(page);
+      await planButton(page).click();
+      const window = planWindow(page);
+
+      await test.step("Accounts asks in a window of its own", async () => {
+        const asking = page.waitForEvent("popup");
+        await window.getByRole("button", { name: "Connect Sorties" }).click();
+        const asked = await asking;
+        await expect
+          .poll(() => asked.isClosed(), { timeout: 15_000 })
+          .toBe(true);
+      });
+
+      await test.step("no answer is said, and trying again plans no second one", async () => {
+        await expect(window.getByLabel("Title")).toHaveValue(name);
+        planning.losing = 1;
+        const plan = window.getByRole("button", { name: "Plan the sortie" });
+        await plan.click();
+        await expect(window.getByRole("alert")).toContainText(
+          "Sorties does not answer",
+        );
+        await plan.click();
+        await expect(
+          window.getByRole("button", { name: "Copy link" }),
+        ).toBeVisible();
+      });
+
+      const [planned, ...others] = [...planning.planned.values()];
+      expect(others).toEqual([]);
+      expect(planned).toMatchObject({
+        title: name,
+        about: address.split("/").at(-1),
+      });
+      await expect(
+        window.getByText(`/s/${planned?.token ?? ""}`, { exact: false }),
+      ).toBeVisible();
+      if (isMobile) await expectFitForPhone(page);
+      await window.getByRole("button", { name: "Done" }).click();
+      await expect(window).toBeHidden();
+      await expect(page).toHaveURL(address);
+      await expect(
+        page.getByRole("region", { name: "Your sorties there" }),
+      ).toContainText(name);
+    });
+  });
+}
+
+test("a sortie needs a title", async ({ page, context }) => {
+  await signInWithSorties(page, []);
+  const planning = new FakePlanning();
+  await planning.serve(context);
+  await openOneToCome(page);
+  await planButton(page).click();
+  const window = planWindow(page);
+  await window.getByLabel("Title").fill("  ");
+  await window.getByRole("button", { name: "Plan the sortie" }).click();
+  await expect(window.getByText("Give it a title first.")).toBeVisible();
+  expect(planning.planned.size).toBe(0);
 });
 
 test("a convention nobody knows is not found", async ({ page }) => {
@@ -179,25 +257,13 @@ test("a convention nobody knows is not found", async ({ page }) => {
   }
 });
 
-test("Sorties is sent to the card of the convention that was open", async ({
-  page,
-  baseURL,
-}) => {
+test("Sorties is given the card of a convention", async ({ page, baseURL }) => {
   const conventions = await listed(page);
   const { address, name } = await generated(
     "The convention",
     fc.constantFrom(...conventions),
   );
-  await page.goto(address);
-  const plan = page.getByRole("main").getByRole("link", {
-    name: "Plan a sortie",
-  });
-  // One that is over has a button that does nothing.
-  const about = (await plan.count())
-    ? new URL((await plan.getAttribute("href")) ?? "").searchParams.get("about")
-    : `reiya:${address.split("/").at(-1) ?? ""}`;
-  const subject = readSubject(about);
-  expect(subject).not.toBeNull();
+  const key = address.split("/").at(-1) ?? "";
   for (const [language, kind] of [
     ["en", "Convention"],
     ["ja-JP", "イベント"],
@@ -209,7 +275,7 @@ test("Sorties is sent to the card of the convention that was open", async ({
           url: `${baseURL ?? ""}${subjectsPath}`,
           within: "10 seconds",
         },
-        (reiya) => reiya.card({ key: subject?.key ?? "", language }),
+        (reiya) => reiya.card({ key, language }),
       ),
     );
     expect(card).toMatchObject({ kind, title: name, path: address });
@@ -267,8 +333,7 @@ for (const viewport of [
     await page.goto(address);
     const parts = [
       page.locator("dl").first(),
-      // Not a link any more once the convention is over.
-      page.locator("main").getByText("Plan a sortie", { exact: true }),
+      planButton(page),
       page.getByRole("region", { name: "Booths", exact: true }),
     ];
     const places = () => Promise.all(parts.map((part) => part.boundingBox()));

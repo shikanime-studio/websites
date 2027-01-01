@@ -1,6 +1,7 @@
 import type { NewVersion } from "@shikanime-studio/fade-sdk/shared-module";
+import type { Database } from "@shikanime-studio/platform";
 import type { SQL } from "drizzle-orm";
-import type { Database } from "../../platform";
+import type { MarketPolicy } from "../policy";
 import {
   AlreadyOnMarket,
   SharedModuleNotFound,
@@ -17,18 +18,19 @@ import {
 } from "../../schema";
 import { emptied, hasVersion } from "./market-store";
 import { faultsOfSettings } from "./settings-faults";
+import {
+  addPicture,
+  checkPictures,
+  dropUnnamed,
+  hasRoom,
+} from "./version-pictures";
 
 /**
  * Sending a module, in one step that a second device can't come between. Each
  * statement says itself whether it may be done, so all of them are, or none.
  */
 
-/** The most that one person shares. */
-export const MostShared = 50;
-/** How often one module can be sent. */
-export const MostVersions = 200;
-
-interface Sending extends NewVersion {
+interface Sending extends NewVersion, MarketPolicy {
   readonly user: string;
   /** In seconds. */
   readonly now: number;
@@ -46,10 +48,10 @@ const isTheirs = ({ module, user, content }: Sending) =>
   );
 
 /** Everyone has it from the marketplace, so nobody needs a link to another. */
-const isOffered = (db: Database) =>
+const isOffered = (db: Database.Db) =>
   and(isNull(shared.leftAt), hasVersion(db, ["accepted"]));
 
-const mayGoOn = (db: Database, sending: Sending): SQL => {
+const mayGoOn = (db: Database.Db, sending: Sending): SQL => {
   const times = db
     .select({ count: count() })
     .from(sent)
@@ -58,21 +60,24 @@ const mayGoOn = (db: Database, sending: Sending): SQL => {
     sending.audience === "link" ? sql`not (${isOffered(db)})` : sql`true`;
   return sql`exists (select 1 from ${shared}
       where ${isTheirs(sending)} and ${isFree})
-    and (${times}) < ${MostVersions}`;
+    and (${times}) < ${sending.mostVersions}
+    and ${hasRoom(db, sending)}`;
 };
 
 /** The first time, while they have room for one more. */
-const addModule = (db: Database, { module, user, content, now }: Sending) =>
-  db
+const addModule = (db: Database.Db, sending: Sending) => {
+  const { module, user, content, now } = sending;
+  return db
     .insert(shared)
     .select(
       // The columns come in the order of the table.
       sql`select ${module}, ${user}, ${content._tag}, 0, ${now}, null, null,
           null, null
         where (select count(*) from ${shared} where user_id = ${user})
-          < ${MostShared}`,
+          < ${sending.mostShared} and ${hasRoom(db, sending)}`,
     )
     .onConflictDoNothing();
+};
 
 /** What the new one takes the place of. One that waits goes on without a link. */
 const replaces = {
@@ -80,7 +85,7 @@ const replaces = {
   market: ["waiting", "returned"],
 } as const satisfies Record<NewVersion["audience"], readonly string[]>;
 
-const replaceOlder = (db: Database, sending: Sending) =>
+const replaceOlder = (db: Database.Db, sending: Sending) =>
   db
     .update(versions)
     .set({ ...emptied, state: "replaced" })
@@ -95,7 +100,7 @@ const replaceOlder = (db: Database, sending: Sending) =>
 const settingsOf = (content: NewVersion["content"]) =>
   content._tag === "preset" ? content.modules : content.shown;
 
-const addVersion = (db: Database, sending: Sending) => {
+const addVersion = (db: Database.Db, sending: Sending) => {
   const { module, words, content, audience, now } = sending;
   const source = content._tag === "effect" ? content.source : null;
   const settings = settingsOf(content);
@@ -130,7 +135,7 @@ const addVersion = (db: Database, sending: Sending) => {
 };
 
 /** A link to one that they took away once brings it back, for who has it. */
-const bringBack = (db: Database, module: string) =>
+const bringBack = (db: Database.Db, module: string) =>
   db
     .update(shared)
     .set({ leftAt: null })
@@ -144,7 +149,7 @@ const bringBack = (db: Database, module: string) =>
 
 /** Why nothing was sent. */
 const refusal = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   { module, user, content, audience }: Sending,
 ) {
   const [there] = yield* Effect.promise(() =>
@@ -170,9 +175,10 @@ const refusal = Effect.fnUntraced(function* (
 
 /** Sends a module for the first time, or its next version. */
 export const sendVersion = Effect.fnUntraced(function* (
-  db: Database,
+  db: Database.Db,
   user: string,
   version: NewVersion,
+  policy: MarketPolicy,
 ) {
   const { content, module } = version;
   // They go on the photos of others.
@@ -182,14 +188,17 @@ export const sendVersion = Effect.fnUntraced(function* (
   ) {
     return yield* new UnfitSettings();
   }
+  yield* checkPictures(version);
   const now = Math.floor((yield* Clock.currentTimeMillis) / 1000);
-  const sending = { ...version, user, now };
+  const sending = { ...version, ...policy, user, now };
   const [, , made] = yield* Effect.promise(() =>
     db.batch([
       addModule(db, sending),
       replaceOlder(db, sending),
       addVersion(db, sending),
       bringBack(db, module),
+      ...(version.pictures ?? []).map((one) => addPicture(db, sending, one)),
+      dropUnnamed(db, module),
     ]),
   );
   return made[0]?.number ?? (yield* refusal(db, sending));

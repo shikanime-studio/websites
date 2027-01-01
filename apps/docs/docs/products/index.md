@@ -23,11 +23,6 @@ repository, [`websites`](https://github.com/shikanime-studio/websites).
 | [Links](./links/index.md)         | all your links on one page                 | [Make your page](https://links.shikanime.studio/guide)                |
 | [Docs](./docs/index.md)           | this site                                  | [Find your way](./docs/index.md#find-your-way)                        |
 
-## Behind the apps
-
-[Support](./support/index.md) takes what people say about the apps, and shows it
-to the admins.
-
 ## Game
 
 [Hakurei](./hakurei/index.md) is an online tactical game in the world of Touhou.
@@ -44,6 +39,8 @@ of its own.
   Who comes back on another day is asked once.
 - **Speaks your language.** Press the key with the two sliders in the header for
   the language and the theme. The other apps follow. Docs is in English only.
+- **Signs out with the others.** Signing out of one app signs you out of all of
+  them in that browser. Your other devices stay signed in.
 - **Keeps its own data.** Signing out erases what an app kept on your device.
 
 ## Build the apps

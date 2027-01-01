@@ -12,7 +12,8 @@ order that works, from what is wrong in the photo to what makes it a scene.
 
 1. [Remove the people in the
    background](./retouch-people.md#remove-people-in-the-background), and
-   [cables or signs](./edit-photos.md#remove-an-object) by hand.
+   [cables or signs](./edit-photos.md#remove-an-object) by hand. What was hidden behind them can
+   be [filled](./edit-photos.md#fill-a-part).
 2. [Fix the wig](./retouch-people.md#fix-a-wig): its shine, loose strands and the
    hairline.
 3. [Cover blemishes and lint](./retouch-people.md#cover-blemishes-and-lint) on

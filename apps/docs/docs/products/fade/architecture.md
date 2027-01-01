@@ -459,12 +459,15 @@ there.
 
 A format only decides how its pixels reach the first texture. JPEG is decoded by
 the browser. A RAF (Fujifilm) or an ARW (Sony) has its sensor data read and
-demosaiced, for X-Trans and Bayer, with the colors and the lens correction of its
-camera. If those data are damaged or stored in an unknown way, the JPEG in the
-file stands in, and the warning sign says so. Then every photo goes through the
-same plugins, in this order: crop, lens, light, color wheels, RGB mixer, curve,
-color, color mixer, saturation curves, color tone, vignette, noise reduction,
-presence, sharpening, pixel sort, grain.
+demosaiced, for X-Trans and Bayer, with the colors and the lens correction of
+its camera. If those data are damaged or stored in an unknown way, the JPEG in
+the file stands in, and the warning sign says so. The small photos say it before
+one is opened: `PhotoReader` tells from a few small reads (`raw-check.ts`) how
+the data are stored and whether they are all there. It never warns of a photo
+that can be read, and what only shows once all is read is added then. Then every
+photo goes through the same plugins, in this order: crop, lens, light, color
+wheels, RGB mixer, curve, color, color mixer, saturation curves, color tone,
+vignette, noise reduction, presence, sharpening, pixel sort, grain.
 
 Each of these is a plugin in the page too, which a runner
 ([`packages/plugins`](https://github.com/shikanime-studio/websites/tree/main/packages/plugins))
@@ -503,8 +506,8 @@ sequenceDiagram
   them only passes it on.
 - Only data leaves the sealed worker. The code of an effect is not needed again
   when a photo is drawn.
-- The shader gets the photo, its sliders and a drawing to write to, and nothing
-  else.
+- The shader gets the photo, its sliders, the pictures that its code names and a
+  drawing to write to, and nothing else.
 - All loops of a pixel have 10,000 rounds together, and then they end. A graphics
   card can't be stopped, and an endless shader would hold up the whole screen.
 - A drawing with added effects may take 20 seconds. Then its effects are switched
@@ -524,6 +527,15 @@ accepts (`src/lib/market`). `listedFrom` makes the same listed plugin of it, so
 the rest of Fade doesn't tell them apart. The device keeps the last list, for
 when there is no connection. A shared module has the id that its author's device
 gave it, a UUID, and that is how `isSharedModule` knows one.
+
+The code of an effect names a picture by the start of its SHA-256, as an edit
+names that of a backdrop, and the file is kept in the same place. So the code
+stays all that is read, reviewed and compared. A picture is made to fit in 600 kB
+when it's chosen, and goes along when the effect is sent or kept in the drive.
+The server checks that it is a picture, that it has that hash and that the code
+names it, and keeps 10 MB for each person. It drops a picture with the last
+version that names it. A device that lacks one asks the server for it by its
+hash before it tries the effect (`bring-pictures.ts`), and checks what came.
 
 An admin can stop a shared module. Every device that has it then counts it as off
 (`off-atoms.ts`), without a change to what the person switched off. The server is
@@ -648,6 +660,44 @@ of what the largest person does counts as background, by the map of who is where
   between their legs and a little below their feet, where the shadow is.
 - It keeps away from who stays, and nobody's pixels are copied over a hole. So a
   thin rim can be left of someone right behind the costume.
+
+## Filling a part with a model
+
+What a removal can't make up, a model can. It runs at OpenRouter, on the account
+of the person, so nothing passes through us and the studio pays nothing. The
+code is in `src/lib/fill`.
+
+```mermaid
+sequenceDiagram
+  participant A as Atoms
+  participant I as Image worker
+  participant O as OpenRouter
+  A->>I: draw this part of the photo, before all steps
+  I-->>A: bitmap
+  A->>O: the part, its mask and the words
+  O-->>A: picture
+  A->>A: give it the colors of the photo around it, and keep it
+  A->>I: draw the edits, with the picture on its step
+```
+
+- **It is a patch on the photo itself**, in fractions of the photo as it was
+  taken. The engine lays it on before all steps, so each edit, the crop and the
+  lens apply to it, wherever its step is in the graph. It shows only through the
+  painted mask.
+- **The picture isn't in the edits**, as that of a backdrop isn't. The step has
+  the `picture`, and where it lies in the settings of the module `aifill`.
+- **Little is sent**: the painted part with half as much again on each side, in
+  proportions that the model knows, written anew as a JPEG without what the file
+  says. `policy.ts` has the sizes and the models to begin with.
+- **To companies that keep nothing**: each request says `zdr` and
+  `data_collection: "deny"`. A model that none of them runs is refused by
+  OpenRouter, and the page says to choose another one.
+- **Models shift the colors** of all they return. What was not painted says by
+  how much, for each channel, and that is taken back (`blend.ts`).
+- **A paid picture isn't lost** when someone goes on to another photo: it is
+  laid on once its photo is open again, while this page is open.
+- **No assistant can start it**, as it costs money, and copied edits leave it
+  out, as it fits one photo.
 
 ## Changing a shape
 
@@ -1043,6 +1093,8 @@ other app reaches projects.
 | `/boites`              | the window where someone lets Fade use Boites  |
 | `/rpc/sorties`         | someone's sorties, and sending photos to one  |
 | `/sorties`             | the window where someone lets Fade send to them |
+| `/rpc/transfert`       | making, emailing and ending a link of Transfert |
+| `/transfert`           | the window where someone lets Fade send with it |
 | `/api/devices`         | the room where the devices of a person meet    |
 | `/api/auth/*`          | Better Auth: signing in and out, and the session |
 
@@ -1112,13 +1164,18 @@ other app reaches projects.
   30 days. A pass that is out by then works for ten minutes at most.
 - **The permission is asked for in a window of its own.** The page with the open
   photos stays, as a browser may not give a folder back after a reload. The
-  window is the page `/boites`, or `/sorties`, which signs someone in first where
-  that is needed. Both are a `permissionFor`, in
+  window is the page `/boites`, `/sorties` or `/transfert`, which signs someone
+  in first where that is needed. Each is a `permissionFor`, in
   `packages/foundation/src/access/permission.ts`.
 - **Photos for a sortie go straight to Transfert.** Fade's server asks Sorties,
   which makes the link and hands back a key that only fills that one. The page
   puts the photos there itself, and nobody on the sortie hears of them before the
   last one arrived. The token for Sorties never leaves the server.
+- **A link is made in Fade, and not in Transfert.** Who exports should not have
+  to leave their photos for it. Fade's server asks Transfert for a link and for
+  a key that only fills that one, and the page puts the photos there. A link that
+  was begun and never finished is taken back when its window closes. What a link
+  says is set when it is made, so changing it after a failed try makes a new one.
 - **Fade no longer opens the drive that Transfert had.** A project from then
   keeps its photos and their edits, and says why the photos don't show. It is
   `isFormer`, in `src/lib/projects/projects.ts`, that tells.

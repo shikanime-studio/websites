@@ -1,8 +1,7 @@
 import type { FocusEvent, PointerEvent } from "react";
+import { Duration } from "effect";
 import { useEffect, useEffectEvent, useRef } from "react";
-
-/** So that nothing happens for all that a mouse only passes. */
-const Rest = 150;
+import { PAGE_POLICY } from "../lib/config";
 
 /**
  * Tells when a mouse rests on something, or the keyboard with its focus, and
@@ -16,7 +15,10 @@ export function useRest(onRest: () => void, onLeave: () => void) {
     onLeave();
   };
   const start = () => {
-    timerRef.current ??= setTimeout(onRest, Rest);
+    timerRef.current ??= setTimeout(
+      onRest,
+      Duration.toMillis(PAGE_POLICY.rest.pointer),
+    );
   };
   const leaveLast = useEffectEvent(leave);
   useEffect(() => () => leaveLast(), []);

@@ -5,6 +5,7 @@ import { DeviceRoot, keepDoor } from "@shikanime-studio/vfs/device";
 import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, keepAlive, make, withRefresh } from "effect/reactivity/Atom";
+import { PAGE_POLICY } from "../config";
 import { isHandle } from "../projects/place";
 import { madePlaceAtom } from "../projects/project-atoms";
 import { keptOf } from "../projects/projects";
@@ -46,9 +47,6 @@ const inTurn: <A, E, R>(
     ? BrowserLock.withLock(navigator.locks, "fade-door")(step)
     : step;
 
-/** So many tries in a row that fail are not just a bad moment. */
-const Patience = 4;
-
 /** Whether the others can't find this one, though it keeps trying. */
 export const isDoorStuckAtom = keepAlive(make(false));
 
@@ -67,7 +65,7 @@ export const doorAtom = make((get) => {
   const onState = (state: DoorState) => {
     if (state === "open") failed = 0;
     if (state === "closed") failed += 1;
-    registry.set(isDoorStuckAtom, failed >= Patience);
+    registry.set(isDoorStuckAtom, failed >= PAGE_POLICY.effort.missed);
   };
   return keepDoor({
     ...{ connect: () => new WebSocket(address), place, onState },
@@ -77,9 +75,6 @@ export const doorAtom = make((get) => {
   );
 });
 
-/** Another one can be opened while this one waits for it. */
-const LookAgain = "5 seconds";
-
 /** The others that are open now. Asked by what shows them. */
 export const devicesAtom = withRefresh(
   make(
@@ -88,7 +83,7 @@ export const devicesAtom = withRefresh(
       (devices) => devices.filter(({ id }) => id !== thisDevice().id),
     ),
   ),
-  LookAgain,
+  PAGE_POLICY.round.devices,
 );
 
 /** Connects to one, and tells how many folders it has to show. */

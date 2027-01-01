@@ -1,11 +1,12 @@
 // @vitest-environment node
 import type { ProjectRole } from "@shikanime-studio/fade-sdk/roles";
-import type { TestDatabase, TestPerson } from "./projects-fixture";
+import type { TestDatabase, TestPerson } from "../../testings/projects";
 import { Effect, Result } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { usual } from "../../testings/policy";
+import { openDatabase } from "../../testings/projects";
 import { acceptInvitation, invite, listInvitations } from "./invitations";
-import { openDatabase } from "./projects-fixture";
 import {
   changeRole,
   deleteProject,
@@ -47,9 +48,11 @@ async function letIn(
   guest: TestPerson,
   role: "editor" | "viewer",
 ) {
-  await run(invite(fade.db, host, project, { email: guest.email, role }));
+  await run(
+    invite(fade.db, host, project, { email: guest.email, role }, usual.sharing),
+  );
   for (const { id } of await run(listInvitations(fade.db, guest))) {
-    await run(acceptInvitation(fade.db, guest, id));
+    await run(acceptInvitation(fade.db, guest, id, usual.sharing));
   }
 }
 
@@ -159,7 +162,7 @@ describe("a project that people share", () => {
         async (guests, steps) => {
           const [host] = people;
           const { id } = await run(
-            makeProject(fade.db, host!, { name: "One" }),
+            makeProject(fade.db, host!, { name: "One" }, usual.sharing),
           );
           let model: Model | null = {
             name: "One",
@@ -188,7 +191,7 @@ describe("a project that people share", () => {
       fc.asyncProperty(fc.uuid(), name, name, async (id, name, again) => {
         const [host, other] = people;
         const make = (person: TestPerson, name: string) =>
-          asked(makeProject(fade.db, person, { id, name }));
+          asked(makeProject(fade.db, person, { id, name }, usual.sharing));
         const first = await make(host!, name);
         expect(Result.getOrThrow(first)).toMatchObject({ id });
         expect(await make(host!, again)).toEqual(first);
@@ -204,7 +207,9 @@ describe("a project that people share", () => {
     await fc.assert(
       fc.asyncProperty(fc.uuid(), name, name, async (person, told, own) => {
         const [host] = people;
-        const { id } = await run(makeProject(fade.db, host!, { name: "One" }));
+        const { id } = await run(
+          makeProject(fade.db, host!, { name: "One" }, usual.sharing),
+        );
         await putRow(id, person, told, "viewer");
         const named = async () => {
           const whole = await run(getProject(fade.db, host!, id));
@@ -221,7 +226,9 @@ describe("a project that people share", () => {
 
   it("has one owner, also when the database is asked directly", async () => {
     const [host, other] = people;
-    const { id } = await run(makeProject(fade.db, host!, { name: "One" }));
+    const { id } = await run(
+      makeProject(fade.db, host!, { name: "One" }, usual.sharing),
+    );
     await expect(putRow(id, other!.person, "Else", "owner")).rejects.toThrow(
       "UNIQUE",
     );
@@ -233,7 +240,9 @@ describe("the projects of someone", () => {
     await fc.assert(
       fc.asyncProperty(who, fc.uniqueArray(who), async (owner, guests) => {
         const [host] = people.slice(owner);
-        const { id } = await run(makeProject(fade.db, host!, { name: "One" }));
+        const { id } = await run(
+          makeProject(fade.db, host!, { name: "One" }, usual.sharing),
+        );
         for (const guest of guests.filter((guest) => guest !== owner)) {
           await letIn(id, host!, people[guest]!, "viewer");
         }

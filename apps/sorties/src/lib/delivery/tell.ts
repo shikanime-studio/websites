@@ -1,7 +1,8 @@
+import { Database } from "@shikanime-studio/platform";
 import { eq } from "drizzle-orm";
 import { Effect } from "effect";
 import * as schema from "../../schema";
-import { Database, membersOf } from "../database";
+import { membersOf } from "../database";
 import { sortieNews, Teller } from "../news/news";
 
 /** Tells everyone else on a sortie that there are files. */
@@ -9,7 +10,7 @@ export const tellOthers = Effect.fnUntraced(function* (
   sortieId: string,
   userId: string,
 ) {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const [sortie] = yield* Effect.promise(() =>
     db.select().from(schema.sorties).where(eq(schema.sorties.id, sortieId)),
   );

@@ -3,12 +3,18 @@ import { developmentSite } from "@shikanime-studio/design/ports";
 import { siteConfig } from "@shikanime-studio/sdk/site";
 import { Settings } from "@shikanime-studio/std";
 import { Config, Effect } from "effect";
+import { pagePolicy } from "./policy";
 
 const setting = Settings.from(import.meta.env);
 const siteOf = (...site: Parameters<typeof siteConfig>) =>
   Effect.runSync(setting(siteConfig(...site)));
 
 export const SITE = siteOf("accounts", "VITE_SITE");
+
+/** What the pages follow. */
+export const PAGE_POLICY = Effect.runSync(
+  Settings.decided(import.meta.env)(pagePolicy),
+);
 
 /** Where the projects are that people share. */
 export const FADE_SITE = siteOf("fade", "VITE_FADE_SITE");

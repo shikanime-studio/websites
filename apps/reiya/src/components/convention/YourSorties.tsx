@@ -41,13 +41,14 @@ function Yours({ slug }: { slug: string }) {
   if (isFailure(result)) {
     return Cause.squash(result.cause) instanceof NotConnected ? (
       <Section>
-        <ConnectSorties />
+        <ConnectSorties onAllowed={retry} />
       </Section>
     ) : (
       <Section>
         <p className="text-secondary text-sm">{t("sorties.away")}</p>
         <div>
           <Button
+            isLoading={result.waiting}
             label={t("sorties.retry")}
             onClick={retry}
             size="sm"

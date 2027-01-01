@@ -36,6 +36,7 @@ import {
   startPlatform,
   storesOf,
 } from "../../testings/platform";
+import { usualEmails, usualRequests } from "../../testings/policy";
 import { receiveFile } from "../sending/sending-server";
 import { findTransfer, takeTransfer } from "../transfer-store";
 import { answerRequests } from "./requests-server";
@@ -55,6 +56,8 @@ const storeOf = () => ({
   ...storesOf(platform),
   secret: Redacted.make("a secret"),
   ...plenty,
+  ...usualRequests,
+  emails: usualEmails,
 });
 
 const signedIn = (person: Person | null) =>
@@ -110,7 +113,7 @@ const put = (id: string, at: number, key: string, body: string) =>
       callerOf: () => Effect.succeed(null),
       profileOf: () => Promise.resolve(null),
       site: Site,
-      mailer: Layer.empty,
+      reaching: Layer.empty,
       sized: async (body, size) => {
         const bytes = new Uint8Array(await new Response(body).arrayBuffer());
         if (bytes.length !== size) throw new Error("Not the size");

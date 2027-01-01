@@ -1,6 +1,8 @@
 import type { Review } from "@shikanime-studio/fade-sdk/shared-module";
 import { Button } from "@astryxdesign/core/Button";
 import { useAtomSet } from "@effect/atom-react";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
+import { useState } from "react";
 import { useChange } from "../../hooks/sharing/useChange";
 import { useWords } from "../../i18n/messages";
 import { Market } from "../../lib/market/market-atoms";
@@ -9,10 +11,12 @@ import { Client } from "../../rpc/client";
 /** Those that are off on every device, and the way to give them back. */
 export function StoppedModules({ stopped }: Pick<Review, "stopped">) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const resume = useAtomSet(Client.mutation("resumeModule"), {
     mode: "promiseExit",
   });
   const { change, isChanging } = useChange();
+  const [pressed, setPressed] = useState<string | null>(null);
   if (stopped.length === 0) return null;
   return (
     <section className="flex flex-col gap-1">
@@ -30,14 +34,17 @@ export function StoppedModules({ stopped }: Pick<Review, "stopped">) {
             </div>
             <Button
               isDisabled={isChanging}
+              {...onlineOnly}
+              isLoading={isChanging && pressed === module}
               label={t("market.resume", { name })}
               size="sm"
               variant="secondary"
-              onClick={() =>
+              onClick={() => {
+                setPressed(module);
                 void change(() =>
                   resume({ payload: { module }, reactivityKeys: Market }),
-                )
-              }
+                );
+              }}
             >
               {t("market.resumeShort")}
             </Button>

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import type { SentFile } from "@shikanime-studio/transfert-sdk/transfer";
 import type { Permission } from "./transfert";
+import { Database } from "@shikanime-studio/platform";
 import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import {
   NotConnected,
@@ -12,7 +13,6 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { openDatabase } from "../../testings/database";
-import { Database } from "../database";
 import { Teller } from "../news/news";
 import {
   fillDelivery,
@@ -128,7 +128,7 @@ async function sortieOf({ isConnected = true } = {}) {
   const held = new Held();
   const told: string[][] = [];
   const run = <A, E>(
-    effect: Effect.Effect<A, E, Database | Teller | Transfert>,
+    effect: Effect.Effect<A, E, Database.Database | Teller | Transfert>,
     when = NOW,
   ) =>
     Effect.runPromiseExit(
@@ -138,7 +138,7 @@ async function sortieOf({ isConnected = true } = {}) {
       }).pipe(
         Effect.provide(
           Layer.mergeAll(
-            Layer.succeed(Database, db),
+            Layer.succeed(Database.Database, db),
             Layer.succeed(Teller, (to, { key }) =>
               Effect.sync(() => {
                 told.push(...to.map((who) => [key, who]));
@@ -151,7 +151,7 @@ async function sortieOf({ isConnected = true } = {}) {
       ),
     );
   const ok = async <A, E>(
-    effect: Effect.Effect<A, E, Database | Teller | Transfert>,
+    effect: Effect.Effect<A, E, Database.Database | Teller | Transfert>,
     when?: number,
   ) => {
     const exit = await run(effect, when);
@@ -159,7 +159,7 @@ async function sortieOf({ isConnected = true } = {}) {
     return exit.value;
   };
   const refused = async <A, E>(
-    effect: Effect.Effect<A, E, Database | Teller | Transfert>,
+    effect: Effect.Effect<A, E, Database.Database | Teller | Transfert>,
   ) => {
     const exit = await run(effect);
     return Exit.isFailure(exit) ? Cause.squash(exit.cause) : null;

@@ -1,7 +1,9 @@
+import type { Duration } from "effect";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { Coordinates, Day } from "@shikanime-studio/std";
 import { Context, Effect, Layer, Option, Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
+import { usualPatience } from "./usual";
 
 /**
  * The conventions that Reiya knows, for the other apps. Reiya owns the days, the
@@ -82,13 +84,17 @@ export class Conventions extends Context.Service<
 >()("@shikanime-studio/reiya-sdk/Conventions") {}
 
 /** Asks Reiya, which is at `site`. */
-export const layer = ({ site }: { readonly site: string }) =>
+export const layer = ({
+  site,
+  within = usualPatience,
+}: {
+  readonly site: string;
+  readonly within?: Duration.Input;
+}) =>
   Layer.succeed(Conventions, {
     find: Effect.fn("Conventions.find")((slug: string) =>
-      askApp(
-        ConventionRpcs,
-        { url: `${site}/rpc`, within: "10 seconds" },
-        (reiya) => reiya.getConvention({ slug }),
+      askApp(ConventionRpcs, { url: `${site}/rpc`, within }, (reiya) =>
+        reiya.getConvention({ slug }),
       ).pipe(
         Effect.map(Option.fromNullOr),
         Effect.catchTag("RpcClientError", (cause) =>

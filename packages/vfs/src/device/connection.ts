@@ -1,7 +1,9 @@
 import type { WebSocketLike } from "effect/socket/Socket";
+import type { Dialing } from "../usual";
 import type { Vfs } from "../vfs";
 import type { DataChannel } from "./channel";
 import { Deferred, Effect, Exit, Scope } from "effect";
+import { usualDialing } from "../usual";
 import { answerDevice } from "./answer";
 import { socketOf } from "./channel";
 import { DeviceUnreachable } from "./contract";
@@ -14,11 +16,6 @@ import { DeviceUnreachable } from "./contract";
 
 /** Tells a browser how it is seen from outside. It is free, and sees no file. */
 const iceServers = [{ urls: "stun:stun.cloudflare.com:3478" }];
-
-/** To look for ways to a browser. Those of the same network are there at once. */
-const Looking = "3 seconds";
-/** To try them, after both sides know. */
-const Trying = "15 seconds";
 
 const connection = Effect.acquireRelease(
   Effect.sync(() => new RTCPeerConnection({ iceServers })),
@@ -41,13 +38,16 @@ const until = (
   });
 
 /** What this side says of itself, with all the ways to it that were found. */
-const described = Effect.fnUntraced(function* (peer: RTCPeerConnection) {
+const described = Effect.fnUntraced(function* (
+  peer: RTCPeerConnection,
+  { look }: Pick<Dialing, "look">,
+) {
   yield* Effect.promise(() => peer.setLocalDescription());
   yield* until(
     peer,
     "icegatheringstatechange",
     () => peer.iceGatheringState === "complete",
-  ).pipe(Effect.timeoutOption(Looking));
+  ).pipe(Effect.timeoutOption(look));
   const said = peer.localDescription;
   return said ? said.sdp : yield* Effect.die("Nothing to say");
 });
@@ -63,10 +63,11 @@ const failed = (peer: RTCPeerConnection) =>
 /** Connects to a device. `ring` takes the offer there, and gives its answer. */
 export const dialDevice = Effect.fnUntraced(function* <E>(
   ring: (offer: string) => Effect.Effect<string, E>,
+  dialing: Dialing = usualDialing,
 ) {
   const peer = yield* connection;
   const channel = peer.createDataChannel("files");
-  const sdp = yield* ring(yield* described(peer));
+  const sdp = yield* ring(yield* described(peer, dialing));
   yield* Effect.tryPromise({
     try: () => peer.setRemoteDescription({ type: "answer", sdp }),
     catch: () => new DeviceUnreachable(),
@@ -76,7 +77,7 @@ export const dialDevice = Effect.fnUntraced(function* <E>(
       Effect.andThen(failed(peer), Effect.fail(new DeviceUnreachable())),
     ),
     Effect.timeoutOrElse({
-      duration: Trying,
+      duration: dialing.attempt,
       orElse: () => Effect.fail(new DeviceUnreachable()),
     }),
   );
@@ -90,6 +91,7 @@ export const dialDevice = Effect.fnUntraced(function* <E>(
 export const answerRing = Effect.fnUntraced(function* (
   offer: string,
   place: typeof Vfs.Service,
+  dialing: Dialing = usualDialing,
 ) {
   const around = yield* Effect.scope;
   const scope = yield* Scope.fork(around);
@@ -103,9 +105,9 @@ export const answerRing = Effect.fnUntraced(function* (
     yield* Effect.promise(() =>
       peer.setRemoteDescription({ type: "offer", sdp: offer }),
     );
-    const answer = yield* described(peer);
+    const answer = yield* described(peer, dialing);
     yield* Deferred.await(opened).pipe(
-      Effect.timeout(Trying),
+      Effect.timeout(dialing.attempt),
       Effect.flatMap((socket) => answerDevice(socket, place)),
       Effect.raceFirst(failed(peer)),
       Effect.ignoreCause,

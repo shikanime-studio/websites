@@ -13,7 +13,10 @@ import {
   smallFiles,
 } from "../testings/sending";
 
-/** Sending a link by email. The local server writes the emails to files. */
+/**
+ * Sending a link by email, and by handle. The local server writes the emails to
+ * files, and has no Accounts to ask about handles.
+ */
 
 test.use(phone());
 
@@ -23,10 +26,10 @@ const people = fc.uniqueArray(
   { minLength: 2, maxLength: 4 },
 );
 
-const to = (page: Page) => page.getByRole("textbox", { name: "Email it to" });
+const to = (page: Page) => page.getByRole("textbox", { name: "Send it to" });
 const added = (page: Page) =>
-  page.getByRole("list", { name: "Gets the email" }).getByRole("listitem");
-const emails = (page: Page) => page.getByRole("list", { name: "Emails" });
+  page.getByRole("list", { name: "Gets the link" }).getByRole("listitem");
+const emails = (page: Page) => page.getByRole("list", { name: "Sent to" });
 const send = (page: Page) =>
   page.getByRole("button", { name: "Send", exact: true });
 
@@ -59,9 +62,7 @@ test("a link is emailed as it is made, and the list says to how many", async ({
   // The list of links says it too, also another day.
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(
-    page.getByText(
-      new RegExp(`Emailed to ${String(others.length + 1)} people`),
-    ),
+    page.getByText(new RegExp(`Sent to ${String(others.length + 1)} people`)),
   ).toBeVisible();
 });
 
@@ -69,7 +70,7 @@ test("what is no address is named before anything is sent", async ({
   page,
 }) => {
   const [right] = await generated("The people", people);
-  const wrong = await generated("What is no address", word);
+  const wrong = `${await generated("What is no address", word)}@`;
   await signIn(page);
   await openSending(page);
   await choose(page, await generated("The files", smallFiles(1, 1)));
@@ -79,7 +80,9 @@ test("what is no address is named before anything is sent", async ({
   await expect(page.getByRole("alert")).toHaveCount(0);
   await to(page).press("Enter");
   await expect(
-    page.getByRole("alert").getByText(`${wrong} is not an email address.`),
+    page
+      .getByRole("alert")
+      .getByText(`${wrong} is no email address or @handle.`),
   ).toBeVisible();
   await expect(send(page)).toBeDisabled();
   await expect(added(page)).toHaveText([right!]);
@@ -96,9 +99,9 @@ test("who can't be reached is told, and tried again", async ({ page }) => {
   await sendAsSomeoneNew(page, await generated("The files", smallFiles(1, 1)));
   const got = new Set<string>();
   const outcomes = () =>
-    everyone.map((email) => ({
-      email,
-      outcome: got.has(email) ? "sent" : "unreachable",
+    everyone.map((address) => ({
+      address,
+      outcome: got.has(address) ? "sent" : "unreachable",
     }));
   let asked: string[] = [];
   // A service that takes the first email, and all of them later.
@@ -117,7 +120,7 @@ test("who can't be reached is told, and tried again", async ({ page }) => {
     },
   });
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /^Email the link to / }).click();
+  await page.getByRole("button", { name: /^Send the link to / }).click();
   // A list from elsewhere is pasted, a line for each.
   await to(page).evaluate((field, text) => {
     const clipboardData = new DataTransfer();
@@ -131,7 +134,7 @@ test("who can't be reached is told, and tried again", async ({ page }) => {
     );
   }, everyone.join("\n"));
   await expect(added(page)).toHaveText(everyone);
-  await page.getByRole("button", { name: "Send email" }).click();
+  await send(page).click();
   await expect(emails(page).getByText("Sent.", { exact: true })).toHaveCount(1);
   await expect(
     emails(page).getByText("Not sent: Transfert can't email this address yet."),
@@ -146,16 +149,67 @@ test("who can't be reached is told, and tried again", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
 });
 
+test("a handle stands beside addresses, and each says what went wrong", async ({
+  page,
+}) => {
+  const [someone] = await generated("The people", people);
+  const [there, muted, nobody] = await generated(
+    "The handles",
+    fc.uniqueArray(word, { minLength: 3, maxLength: 3 }),
+  );
+  await sendAsSomeoneNew(page, await generated("The files", smallFiles(1, 1)));
+  const outcomes: Record<string, string> = {
+    [`@${there!}`]: "sent",
+    [`@${muted!}`]: "refused",
+    [`@${nobody!}`]: "nobody",
+    [someone!]: "sent",
+  };
+  let said: object[] = [];
+  await answerCalls(page, {
+    emailTransfer: ({ addresses }: { addresses: string[] }) => {
+      said = addresses.map((address) => ({
+        address,
+        outcome: outcomes[address],
+      }));
+      return said;
+    },
+    listMyTransfers: async (_, real) => {
+      const rows: object[] = await real();
+      return rows.map((row) => ({ ...row, recipients: said }));
+    },
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /^Send the link to / }).click();
+  // With an @ or without, and as the keyboard of a phone writes it.
+  for (const one of [`@${there!}`, `${muted!} `, someone!]) {
+    await to(page).fill(one);
+    await to(page).press("Enter");
+  }
+  await to(page).fill(nobody!);
+  await expect(added(page)).toHaveText([`@${there!}`, `@${muted!}`, someone!]);
+  await expectFitForPhone(page);
+  await send(page).click();
+  const line = (of: string) =>
+    emails(page).getByRole("listitem").filter({ hasText: of });
+  await expect(line(`@${there!}`)).toContainText(
+    "Sent to their notifications.",
+  );
+  await expect(line(`@${muted!}`)).toContainText("they get no notifications");
+  await expect(line(`@${nobody!}`)).toContainText("nobody has this handle");
+  await expect(line(someone!)).toContainText("Sent.");
+  await expectFitForPhone(page);
+});
+
 test("without a connection nothing is lost, and the page says why", async ({
   page,
 }) => {
   const [someone] = await generated("The people", people);
   await sendAsSomeoneNew(page, await generated("The files", smallFiles(1, 1)));
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /^Email the link to / }).click();
+  await page.getByRole("button", { name: /^Send the link to / }).click();
   await to(page).fill(someone!);
   await loseCalls(page, "emailTransfer");
-  await page.getByRole("button", { name: "Send email" }).click();
+  await send(page).click();
   await expect(
     page.locator("[data-toast-id]", { hasText: "Check your connection" }),
   ).toBeVisible();

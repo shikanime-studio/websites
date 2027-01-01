@@ -99,6 +99,10 @@ const secret = randomBytes(32).toString("base64url");
 const hashed = createHash("sha256").update(secret).digest("base64url");
 const now = Math.floor(Date.now() / 1000);
 const postLogout = isPublic ? [] : redirects.map((uri) => new URL(uri).origin);
+// Where Accounts tells the app that a session is over. A program has no address.
+const sessionEnded = isPublic
+  ? undefined
+  : `${postLogout[0]}/api/auth/session-ended`;
 const json = (value) => `'${JSON.stringify(value)}'`;
 const scopes = [...signInScopes, ...uses.map((access) => accessScopes[access])];
 /** What an app does in its own name, with nobody signed in. */
@@ -157,6 +161,8 @@ UPDATE oauth_client SET
   grant_types = ${json(grants)},
   redirect_uris = ${json(redirects)},
   post_logout_redirect_uris = ${json(postLogout)},
+  backchannel_logout_uri = ${text(sessionEnded)},
+  backchannel_logout_session_required = 1,
   updated_at = ${now}
 WHERE client_id = ${text(clientId)};`;
 
@@ -173,7 +179,8 @@ INSERT INTO oauth_client (
   scopes, client_credentials_scopes,
   redirect_uris, post_logout_redirect_uris, created_at, updated_at, name,
   uri, application_type, token_endpoint_auth_method, grant_types,
-  response_types, require_pkce, enable_end_session
+  response_types, require_pkce, enable_end_session,
+  backchannel_logout_uri, backchannel_logout_session_required
 ) VALUES (
   ${text(`client-${clientId}`)}, ${text(clientId)},
   ${isPublic ? "NULL" : text(hashed)}, 0, 0,
@@ -181,7 +188,8 @@ INSERT INTO oauth_client (
   ${json(redirects)}, ${json(postLogout)}, ${now}, ${now}, ${text(name)},
   ${text(`https://${clientId}.shikanime.studio`)}, ${text(isPublic ? "native" : "web")},
   ${text(isPublic ? "none" : "client_secret_post")},
-  ${json(grants)}, ${json(["code"])}, ${isPublic ? 1 : 0}, 1
+  ${json(grants)}, ${json(["code"])}, ${isPublic ? 1 : 0}, 1,
+  ${sessionEnded ? text(sessionEnded) : "NULL"}, ${sessionEnded ? 1 : 0}
 )
 ON CONFLICT(client_id) DO UPDATE SET
   client_secret = excluded.client_secret,
@@ -191,6 +199,8 @@ ON CONFLICT(client_id) DO UPDATE SET
   grant_types = excluded.grant_types,
   enable_end_session = 1,
   post_logout_redirect_uris = excluded.post_logout_redirect_uris,
+  backchannel_logout_uri = excluded.backchannel_logout_uri,
+  backchannel_logout_session_required = excluded.backchannel_logout_session_required,
   updated_at = excluded.updated_at${isPublic ? keepsItsSecret : ""};`;
 
 const sql = `

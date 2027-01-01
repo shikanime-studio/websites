@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { point, position } from "../../testings/places";
-import { isThere, metersBetween, THERE_METERS } from "./nearness";
+import { isThere, metersBetween } from "./nearness";
 
 const HALF_WAY_ROUND = Math.PI * 6_371_000;
 
@@ -41,17 +41,25 @@ describe("isThere", () => {
       fc.double({ min: -9, max: 9, noNaN: true }),
     );
     await fc.assert(
-      fc.property(position, step, step, (where, north, east) => {
-        const place = {
-          lat: Math.max(-90, Math.min(90, where.lat + north)),
-          lng: Math.max(-180, Math.min(180, where.lng + east)),
-        };
-        expect(isThere(where, place)).toBe(
-          where.accuracy <= THERE_METERS &&
-            metersBetween(where, place) <= THERE_METERS,
-        );
-        expect(isThere({ ...where, accuracy: 0 }, where)).toBe(true);
-      }),
+      fc.property(
+        position,
+        step,
+        step,
+        fc.integer({ min: 1, max: 5000 }),
+        (where, north, east, nearMeters) => {
+          const place = {
+            lat: Math.max(-90, Math.min(90, where.lat + north)),
+            lng: Math.max(-180, Math.min(180, where.lng + east)),
+          };
+          expect(isThere(where, place, { nearMeters })).toBe(
+            where.accuracy <= nearMeters &&
+              metersBetween(where, place) <= nearMeters,
+          );
+          expect(
+            isThere({ ...where, accuracy: 0 }, where, { nearMeters }),
+          ).toBe(true);
+        },
+      ),
     );
   });
 });

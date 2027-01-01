@@ -44,7 +44,7 @@ sequenceDiagram
 ```
 
 After that, the app does not ask Accounts again until its own session ends. Each
-app has its own cookie, so signing out of one leaves the others.
+app has its own cookie.
 
 | What          | Lasts      |
 | ------------- | ---------- |
@@ -56,6 +56,41 @@ An app may ask for `openid`, `profile`, `email` and `offline_access`, and for
 the permissions below that it was registered with. The
 discovery document is at `/api/auth/.well-known/openid-configuration`.
 
+## Signing out
+
+Signing out of one app signs out of Accounts, and of every other app that came
+from the same session of Accounts. That is the one of this browser: other devices
+stay signed in.
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant F as Fade
+  participant A as Accounts
+  participant R as Every app of the session
+  B->>F: sign out
+  F->>A: /rpc/session-end, with the session
+  A->>A: ends it, and takes its tokens back
+  A->>R: /api/auth/session-ended, signed
+  R->>R: ends the sessions that came from it
+  A-->>F: done
+  F-->>B: signed out
+```
+
+- An app keeps which session of Accounts each of its own came from, in
+  `session.accounts_session_id`. The identity token says so, as `sid`.
+- What Accounts sends the apps is
+  [OpenID Connect Back-Channel Logout](https://openid.net/specs/openid-connect-backchannel-1_0.html),
+  which the provider of Better Auth does by itself. It goes to the
+  `backchannel_logout_uri` of each client, once, and waits 5 seconds at most. An
+  app that does not answer keeps its session until that ends.
+- Accounts is asked first. When it can't be reached, nothing has ended, and the
+  app says that signing out failed.
+- Signing out in Accounts, on the studio's site, or of another device in
+  `/settings/security` goes the same way.
+
+`oneSession` of `packages/foundation` is the app's side, and `studioAuth` adds it.
+
 ## Using another app for someone
 
 The apps reach each other in the name of a person who allowed it. What an app
@@ -64,11 +99,12 @@ named after the app and what it lets others do.
 
 | Permission             | Lets an app                                          | Used by       |
 | ---------------------- | ---------------------------------------------------- | ------------- |
-| `transfert.send`       | send files, email their link, and revoke those       | Sorties       |
+| `transfert.send`       | send files, email their link, and revoke those       | Fade, Sorties |
 | `boites.files`         | keep files, and open those                           | Fade, Transfert |
 | `accounts.people.find` | find people who agreed to it by name, to invite them | Sorties       |
 | `sorties.about.read` | see the sorties of a person that are about a thing of that app | Reiya |
 | `sorties.files.send` | see which sorties a person is on, and send files to everyone on one | Fade |
+| `sorties.plan` | plan a sortie that is theirs | Fade, Reiya |
 
 - It is asked apart from signing in, when someone first needs it.
 - The token names the one app it is for, and is refused by the others. It lasts
@@ -92,7 +128,7 @@ it [was registered](./guides/register-an-app.md#register-it-with-the-script).
 | ----------------------- | --------------------------------------- | ---------- |
 | `accounts.notify`       | tell people something                   | every app  |
 | `accounts.handles.read` | ask who has a handle                    | every app  |
-| `accounts.roles.read`   | ask what someone is, what their role allows, and who else it allows that | Fade, Support |
+| `accounts.roles.read`   | ask what someone is | Fade |
 | `accounts.credit.take`  | take from the [credit](#credit) of someone | Boites |
 | `boites.own`            | open the boxes that it made, for anyone | no app yet |
 
@@ -136,32 +172,6 @@ sequenceDiagram
   tab.
 - Transfert does not show it to who opens a link to download files.
 
-## Introducing someone to another app
-
-A page of any app can say to Support who is there, without Support having to
-believe the page. Nobody is asked anything for it, and no app has a key more.
-
-```mermaid
-sequenceDiagram
-  participant P as Page of any app
-  participant A as Accounts
-  participant S as Support
-  P->>A: introduce, with the cookies of Accounts
-  A->>A: remember that Support is allowed
-  A-->>P: who they are, signed for Support, for a minute
-  P->>S: the message, with that
-  S->>A: the public keys, now and then
-  S->>S: check it
-```
-
-- What is signed works in Support only, and only for this. No app can ask people
-  for the permission in it, `accounts.introduction`.
-- Someone may be signed in to an app and not to Accounts, or as someone else
-  there. The form then sends the email address that the app knows, as for someone
-  without an account.
-- The calls are in `introduction.ts` of `packages/accounts-sdk`, and
-  `introduced.ts` checks one on a server.
-
 ## Notifications
 
 Accounts keeps the news of every app, so each of them can show all of it.
@@ -185,6 +195,10 @@ sequenceDiagram
 - It names people by their Accounts id. Who never let the app use their account
   is left out without a word, so an app learns nothing from it. Letting Sorties
   send files with Transfert counts as using Transfert too.
+- What one person sends another goes by `tellHolder`, with a handle in place of
+  an id. It reaches who has the handle even if they never used the app, unless they
+  muted it, and answers `told`, `muted` or `nobody`. The app does not learn who
+  that is.
 - News has a key, such as `status/12`. Told again, it takes the place of the
   last and is new again, or is left out, as the app says.
 - The answer to what someone did never waits for this, and never fails with it.

@@ -3,8 +3,9 @@ import { StudioIconButton } from "@shikanime-studio/design";
 import { ArrowUp, Square } from "lucide-react";
 import { useState } from "react";
 import { useWords } from "../../i18n/messages";
+import { Needing } from "../attention/Needing";
 
-interface AskFormProps {
+interface AskFieldsProps {
   /** What the field is for, to those who don't see where it is. */
   label: string;
   example: string;
@@ -15,8 +16,26 @@ interface AskFormProps {
   onStop: () => void;
 }
 
-/** A line to ask a model something in, and to stop it. */
-export function AskForm({
+interface AskFormProps extends AskFieldsProps {
+  /** Whether what answers is over the internet. */
+  isRemote?: boolean | undefined;
+}
+
+/**
+ * A line to ask a model something in, and to stop it. What was typed stays when
+ * the connection goes.
+ */
+export function AskForm({ isRemote = false, ...fields }: AskFormProps) {
+  return isRemote ? (
+    <Needing of="connection">
+      <AskFields {...fields} />
+    </Needing>
+  ) : (
+    <AskFields {...fields} />
+  );
+}
+
+function AskFields({
   label,
   example,
   canAsk,
@@ -24,8 +43,7 @@ export function AskForm({
   hasAutoFocus = false,
   onAsk,
   onStop,
-}: AskFormProps) {
-  const t = useWords();
+}: AskFieldsProps) {
   const [text, setText] = useState("");
   const wanted = text.trim();
   return (
@@ -52,25 +70,37 @@ export function AskForm({
         />
       </div>
       {isWorking ? (
-        <StudioIconButton
-          key="stop"
-          icon={<Square aria-hidden className="h-4 w-4" />}
-          label={t("ask.stop")}
-          onClick={onStop}
-          size="sm"
-          variant="secondary"
-        />
+        <StopKey key="stop" onStop={onStop} />
       ) : (
-        <StudioIconButton
-          key="send"
-          icon={<ArrowUp aria-hidden className="h-4.5 w-4.5" />}
-          isDisabled={!canAsk || wanted === ""}
-          label={t("ask.send")}
-          size="sm"
-          type="submit"
-          variant="primary"
-        />
+        <SendKey key="send" isDisabled={!canAsk || wanted === ""} />
       )}
     </form>
+  );
+}
+
+function StopKey({ onStop }: { onStop: () => void }) {
+  const t = useWords();
+  return (
+    <StudioIconButton
+      icon={<Square aria-hidden className="h-4 w-4" />}
+      label={t("ask.stop")}
+      onClick={onStop}
+      size="sm"
+      variant="secondary"
+    />
+  );
+}
+
+function SendKey({ isDisabled }: { isDisabled: boolean }) {
+  const t = useWords();
+  return (
+    <StudioIconButton
+      icon={<ArrowUp aria-hidden className="h-4.5 w-4.5" />}
+      isDisabled={isDisabled}
+      label={t("ask.send")}
+      size="sm"
+      type="submit"
+      variant="primary"
+    />
   );
 }

@@ -1,10 +1,16 @@
 import type { Graph } from "@shikanime-studio/images";
-import { backdrop, PictureIdSchema } from "@shikanime-studio/images";
-import { Effect, Schema } from "effect";
+import {
+  backdrop,
+  PictureIdSchema,
+  toRenderPlugin,
+} from "@shikanime-studio/images";
+import { Effect, Record, Schema } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { plugins } from "../plugins/plugins";
 import { pictureIdOf, picturesIn } from "./pictures";
+
+const strength = { label: "S", default: 0, min: 0, max: 1, step: 0.1 };
 
 const bytes = fc.uint8Array({ maxLength: 40 });
 const idOf = (list: Uint8Array) =>
@@ -50,6 +56,31 @@ describe("picturesIn", () => {
           expect([...found].sort()).toEqual([...new Set(shown)].sort());
         },
       ),
+    );
+  });
+
+  it("has those of an added effect while one of its sliders is moved", async () => {
+    const ids = fc.uniqueArray(fc.constantFrom("a", "b", "c"));
+    await fc.assert(
+      fc.property(ids, fc.boolean(), (pictures, isMoved) => {
+        const effect = toRenderPlugin({
+          ...{ format: 1, code: "" },
+          declaration: {
+            ...{ id: "leak", label: "Leak" },
+            sliders: { strength },
+            pictures: Record.fromEntries(pictures.map((id) => [id, { id }])),
+          },
+        });
+        const graph: Graph = [
+          {
+            modules: { leak: { strength: isMoved ? 1 : 0 } },
+            ...{ mask: { kind: "all" }, opacity: 1 },
+          },
+        ];
+        expect([...picturesIn(graph, [...plugins, effect])].sort()).toEqual(
+          isMoved ? [...pictures].sort() : [],
+        );
+      }),
     );
   });
 });

@@ -63,6 +63,7 @@ const Reasons: Readonly<Record<Trouble["kind"], string>> = {
   slow: "It takes too long to draw",
   refused: "The graphics card refuses its shader",
   taken: "Another effect has this id",
+  picture: "There is no such picture: keep the ids of pictures as they were",
   unavailable: "The code can't be tried now",
 };
 

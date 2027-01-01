@@ -12,6 +12,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, make, setIdleTTL } from "effect/reactivity/Atom";
 import { getResult } from "effect/reactivity/AtomRegistry";
 import { awaitPictures, readPictures } from "../backdrops/picture-atoms";
+import { PAGE_POLICY } from "../config";
 import { shownEditsAtom } from "../edits/edits-atoms";
 import { noteDrawing, slowEffectsAtom } from "../effects/slow-effects";
 import { neededPeopleAtom, readDrawnPeople } from "../people/people-atoms";
@@ -19,6 +20,7 @@ import { drawnWithAtom } from "../plugins/plugin-atoms";
 import { shownScopesAtom } from "../scopes/scope-atoms";
 import { kindsFor } from "../scopes/scopes";
 import { watched } from "../troubleshooting/watch";
+import { followedBy } from "./drawing-atoms";
 import { scanPlace } from "./fs";
 import { loadedPhotoAtom } from "./loaded-photo-atom";
 import { inTurn } from "./nearby-atoms";
@@ -160,7 +162,7 @@ const drawnAtom = family((item: FileItem) =>
         Stream.tap(({ overlays, options }) =>
           Effect.sync(() => noteDrawing(addedIn(overlays, options.added))),
         ),
-        frames,
+        followedBy(get.registry, item, "whole", frames),
         Stream.tap(() => Effect.sync(() => noteDrawing([]))),
         Stream.tap(
           Result.match({
@@ -215,30 +217,34 @@ const smallPhoto = Effect.fnUntraced(function* (
   );
 });
 
-/** Covers a square of 80 pixels, or a third of a phone, on dense screens too. */
-const ThumbnailLongEdge = 240;
-
-/** For who scrolls back. Thumbnails are small, and take long to make. */
-const ThumbnailRest = "5 minutes";
-
-/** What a photo looks like in a list. The nearest to the screen come first. */
-export const thumbnailAtom = family((item: FileItem) =>
+/**
+ * What a photo looks like in a list, or why that can't be told. The nearest to
+ * the screen come first.
+ */
+export const madeThumbnailAtom = family((item: FileItem) =>
   engineRuntime
     .atom((get) =>
-      smallPhoto(item, ThumbnailLongEdge).pipe(
+      smallPhoto(item, PAGE_POLICY.edge.thumbnail).pipe(
         inTurn(item, get.registry),
-        Effect.orElseSucceed(() => null),
       ),
     )
-    .pipe(setIdleTTL(ThumbnailRest)),
+    .pipe(setIdleTTL(PAGE_POLICY.kept.thumbnails)),
 );
 
-const PlainLongEdge = 2048;
+/** The same, and nothing for a photo that can't be read. */
+export const thumbnailAtom = family((item: FileItem) =>
+  make((get) => {
+    const made = get(madeThumbnailAtom(item));
+    return AsyncResult.isFailure(made) ? AsyncResult.success(null) : made;
+  }),
+);
 
 /** The photo on screen where it can't be drawn. It waits for no other. */
 export const plainPhotoAtom = family((item: FileItem) =>
   engineRuntime.atom(
-    smallPhoto(item, PlainLongEdge).pipe(Effect.orElseSucceed(() => null)),
+    smallPhoto(item, PAGE_POLICY.edge.plain).pipe(
+      Effect.orElseSucceed(() => null),
+    ),
   ),
 );
 

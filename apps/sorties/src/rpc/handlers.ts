@@ -6,6 +6,8 @@ import {
   SubjectAway,
 } from "@shikanime-studio/sorties-sdk/contract";
 import { Effect, Option } from "effect";
+import { PAGE_POLICY } from "../lib/config";
+import { decided } from "../lib/decided";
 import {
   finishDelivery,
   listDeliveries,
@@ -22,6 +24,7 @@ import {
   setPlace,
   setWindow,
 } from "../lib/planner/plan";
+import { calendarPolicy, peoplePolicy } from "../lib/policy";
 import { setGuests } from "../lib/sortie/details";
 import { joinByLink } from "../lib/sortie/joining";
 import { createSortie } from "../lib/sortie/new-sortie";
@@ -32,7 +35,7 @@ import { getShared, listSorties } from "../lib/sortie/shown";
  * The Worker reaches them through the FLAGS binding declared in wrangler.jsonc.
  *
  * Resolution lives in @shikanime-studio/flags and is imported dynamically:
- * OpenFeature and the Flagship SDK pull Node built-ins and `cloudflare:workers`,
+ * OpenFeature and `src/platform.ts` pull Node built-ins and `cloudflare:workers`,
  * neither of which may appear in the client graph.
  */
 const FLAGS = {
@@ -41,11 +44,11 @@ const FLAGS = {
 
 /** The flags one page needs, resolved once on the server. */
 async function implGetFlags() {
-  const [{ resolveFlags }, { env }] = await Promise.all([
+  const [{ resolveFlags }, { flags: provider }] = await Promise.all([
     import("@shikanime-studio/flags/server"),
-    import("cloudflare:workers"),
+    import("../platform"),
   ]);
-  return Effect.runPromise(resolveFlags({ binding: env.FLAGS, flags: FLAGS }));
+  return Effect.runPromise(resolveFlags({ provider, flags: FLAGS }));
 }
 
 export const handlersLayer = SortiesRpcs.toLayer({
@@ -66,7 +69,12 @@ export const handlersLayer = SortiesRpcs.toLayer({
   getPlan: ({ token }) =>
     Effect.flatMap(Visitor, (visitor) => getPlan(token, visitor?.id ?? null)),
   refreshPlan: ({ token, force }) =>
-    Effect.flatMap(CurrentUser, ({ id }) => refreshPlan(token, id, force)),
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      const { freshFor, readTogether } = yield* decided(calendarPolicy);
+      const asked = { token, force, freshFor, readTogether };
+      return yield* refreshPlan(id, asked);
+    }),
   setWindow: (payload) =>
     Effect.flatMap(CurrentUser, ({ id }) => setWindow(id, payload)),
   setPlace: (payload) =>
@@ -74,7 +82,9 @@ export const handlersLayer = SortiesRpcs.toLayer({
   setGuests: (payload) =>
     Effect.flatMap(CurrentUser, ({ id }) => setGuests(id, payload)),
   chooseDate: (payload) =>
-    Effect.flatMap(CurrentUser, ({ id }) => chooseDate(id, payload)),
+    Effect.flatMap(CurrentUser, ({ id }) =>
+      chooseDate(id, { ...payload, ...PAGE_POLICY }),
+    ),
   leaveSortie: ({ token }) =>
     Effect.flatMap(CurrentUser, ({ id }) => leaveSortie(id, token)),
   listDeliveries: ({ token }) =>
@@ -90,9 +100,16 @@ export const handlersLayer = SortiesRpcs.toLayer({
   removeDelivery: ({ id }) =>
     Effect.flatMap(CurrentUser, (user) => removeDelivery(user.id, id)),
   listKnownPeople: () =>
-    Effect.flatMap(CurrentUser, ({ id }) => knownPeople(id)),
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      return yield* knownPeople(id, yield* decided(peoplePolicy));
+    }),
   findPeople: ({ name }) =>
-    Effect.flatMap(CurrentUser, ({ id }) => findPeople(id, name)),
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      const policy = yield* decided(peoplePolicy);
+      return yield* findPeople(id, { name, ...policy });
+    }),
   invitePerson: ({ person }) =>
     Effect.flatMap(CurrentUser, ({ id }) => invitePerson(id, person)),
   getFlags: () => Effect.promise(() => implGetFlags()),

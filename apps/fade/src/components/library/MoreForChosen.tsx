@@ -23,17 +23,61 @@ import { ActionPreview } from "../actions/ActionPreview";
 import { ProjectOfChosen } from "../projects/ProjectOfChosen";
 import { RemovePhotos } from "../projects/RemovePhotos";
 
+const Divider = { type: "divider" } as const;
+
+/** Choosing others than now. */
+function useChoosing() {
+  const t = useWords();
+  const choose = useAtomSet(chooseAtom);
+  const chooseOthers = useAtomSet(chooseOthersAtom);
+  return [
+    {
+      ...{ label: t("chosen.all"), icon: CheckCheck },
+      run: () => choose("all"),
+    },
+    {
+      ...{ label: t("choose.others"), icon: Replace },
+      run: () => chooseOthers(),
+    },
+  ];
+}
+
+/** What is done with the photos, and taking back what was. */
+function useDoing(count: number, onProject: () => void) {
+  const t = useWords();
+  const undo = useAtomSet(undoAllAtom);
+  const canUndo = useAtomValue(lastSharedChangeAtom) !== null;
+  const isChanging = useAtomValue(isChangingAllAtom);
+  return [
+    {
+      ...{ label: t("project.newOf", { count }), icon: FolderPlus },
+      run: onProject,
+    },
+    {
+      ...{ label: t("chosen.undoAll"), icon: Undo2 },
+      isDisabled: !canUndo || isChanging,
+      run: () => undo(),
+    },
+  ];
+}
+
+/** A file in a folder of the user is never Fade's to delete. */
+function useRemoving(count: number, onRemove: () => void) {
+  const t = useWords();
+  const project = useAtomValue(openedProjectAtom);
+  const isOwn = useAtomValue(openPlaceAtom)?.isOwn ?? false;
+  const ofProject = count === 1 ? "remove.one" : "remove.many";
+  return {
+    label: project ? t(ofProject, { count }) : t("remove.copy"),
+    ...{ icon: Trash2, isDisabled: !project && !isOwn },
+    run: onRemove,
+  };
+}
+
 /** What is seldom done, or can't be undone. */
 export function MoreForChosen() {
   const t = useWords();
   const files = useAtomValue(tickedFilesAtom);
-  const choose = useAtomSet(chooseAtom);
-  const chooseOthers = useAtomSet(chooseOthersAtom);
-  const undo = useAtomSet(undoAllAtom);
-  const canUndo = useAtomValue(lastSharedChangeAtom) !== null;
-  const isChanging = useAtomValue(isChangingAllAtom);
-  const project = useAtomValue(openedProjectAtom);
-  const isOwn = useAtomValue(openPlaceAtom)?.isOwn ?? false;
   const [asking, setAsking] = useState<"nothing" | "project" | "remove">(
     "nothing",
   );
@@ -44,11 +88,9 @@ export function MoreForChosen() {
     plan({ action, files });
     setStarted(action);
   });
-  const count = files.length;
-  const removeLabel = () => {
-    if (!project) return t("remove.copy");
-    return t(count === 1 ? "remove.one" : "remove.many", { count });
-  };
+  const choosing = useChoosing();
+  const doing = useDoing(files.length, () => setAsking("project"));
+  const removing = useRemoving(files.length, () => setAsking("remove"));
   return (
     <>
       <MoreMenu
@@ -57,40 +99,12 @@ export function MoreForChosen() {
         placement="above"
         alignment="end"
         items={[
-          ...menuOf([
-            {
-              ...{ label: t("chosen.all"), icon: CheckCheck },
-              run: () => choose("all"),
-            },
-            {
-              ...{ label: t("choose.others"), icon: Replace },
-              run: () => chooseOthers(),
-            },
-          ]),
-          { type: "divider" },
-          ...menuOf([
-            {
-              ...{ label: t("project.newOf", { count }), icon: FolderPlus },
-              run: () => setAsking("project"),
-            },
-            {
-              ...{ label: t("chosen.undoAll"), icon: Undo2 },
-              isDisabled: !canUndo || isChanging,
-              run: () => undo(),
-            },
-          ]),
-          { type: "divider" },
-          ...(actions.length > 0
-            ? [...menuOf(actions), { type: "divider" } as const]
-            : []),
-          ...menuOf([
-            {
-              label: removeLabel(),
-              // A file in a folder of the user is never Fade's to delete.
-              ...{ icon: Trash2, isDisabled: !project && !isOwn },
-              run: () => setAsking("remove"),
-            },
-          ]),
+          ...menuOf(choosing),
+          Divider,
+          ...menuOf(doing),
+          Divider,
+          ...(actions.length > 0 ? [...menuOf(actions), Divider] : []),
+          ...menuOf([removing]),
         ]}
       />
       <ProjectOfChosen

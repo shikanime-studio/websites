@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
-import type { Color } from "./folder";
+import type { Color } from "../testings/folder";
 import { expect, test } from "@playwright/test";
-import { bitmapFile } from "./chart";
+import { bitmapFile } from "../testings/chart";
 import {
   addStep,
   choose,
@@ -11,7 +11,7 @@ import {
   press,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Edits for some colors of a photo only, which are picked from it. */
 

@@ -26,7 +26,7 @@ const asker = "Someone";
 async function askForFiles(page: Page, title: string, message = "") {
   await signIn(page);
   await openSending(page);
-  await page.getByRole("button", { name: "Ask for files" }).click();
+  await page.getByRole("button", { name: "Request files" }).click();
   await field(page, "What for").fill(title);
   await field(page, "Message").fill(message);
   await chooseEnd(page, "They can send files for", "3 days");
@@ -63,7 +63,9 @@ test("someone without an account sends files, and only who asked opens them", as
   await stranger.goto(path, { waitUntil: "networkidle" });
   await expect(stranger.getByRole("heading", { name: title })).toBeVisible();
   await expect(stranger.getByText(message, { exact: true })).toBeVisible();
-  await expect(stranger.getByText(`${asker} asks you for files`)).toBeVisible();
+  await expect(
+    stranger.getByText(`${asker} would like files from you`),
+  ).toBeVisible();
   await choose(stranger, files);
   await expect(sendTo(stranger)).toBeDisabled();
   await field(stranger, "Your name").fill(from);
@@ -162,7 +164,7 @@ test("without a connection a request says why it was not made", async ({
   await signIn(page);
   await openSending(page);
   await page.route("**/rpc/requests/", (route) => route.abort());
-  await page.getByRole("button", { name: "Ask for files" }).click();
+  await page.getByRole("button", { name: "Request files" }).click();
   const title = await generated("What for", words);
   await field(page, "What for").fill(title);
   await getLink(page).click();

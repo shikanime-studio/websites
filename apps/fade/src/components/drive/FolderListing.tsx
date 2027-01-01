@@ -16,6 +16,11 @@ import { ConnectAgain } from "./ConnectAgain";
 const isDenied = (cause: Cause.Cause<unknown>) =>
   Predicate.isTagged(Cause.squash(cause), "Denied");
 
+interface Folder {
+  readonly id: string;
+  readonly name: string;
+}
+
 /** The folders in the open one, and how many photos it has. */
 export function FolderListing({
   drive,
@@ -24,42 +29,16 @@ export function FolderListing({
 }: {
   readonly drive: Drive;
   readonly list: ReturnType<typeof driveFolderListAtom>;
-  readonly onOpen: (folder: {
-    readonly id: string;
-    readonly name: string;
-  }) => void;
+  readonly onOpen: (folder: Folder) => void;
 }) {
   const t = useWords();
   const listing = useAtomValue(list);
   const again = useAtomRefresh(list);
   if (AsyncResult.isFailure(listing)) {
     if (drive.isRenewed && isDenied(listing.cause)) {
-      return (
-        <>
-          <Text>{t(drive.says.signedOut)}</Text>
-          <ConnectAgain
-            drive={drive}
-            label={t("drive.connectNamed", { drive: drive.name })}
-          />
-        </>
-      );
+      return <SignedOut drive={drive} />;
     }
-    if (!listing.waiting) {
-      return (
-        <Banner
-          status="error"
-          title={t("drive.notListed", { drive: drive.name })}
-          endContent={
-            <Button
-              label={t("fade.tryAgain")}
-              onClick={again}
-              size="sm"
-              variant="secondary"
-            />
-          }
-        />
-      );
-    }
+    if (!listing.waiting) return <NotListed drive={drive} onAgain={again} />;
   }
   const found = AsyncResult.getOrElse(listing, () => null);
   if (!found) return <StudioLoading />;
@@ -80,5 +59,42 @@ export function FolderListing({
       )}
       <Text type="supporting">{t("drive.files", { count: found.count })}</Text>
     </>
+  );
+}
+
+function SignedOut({ drive }: { readonly drive: Drive }) {
+  const t = useWords();
+  return (
+    <>
+      <Text>{t(drive.says.signedOut)}</Text>
+      <ConnectAgain
+        drive={drive}
+        label={t("drive.connectNamed", { drive: drive.name })}
+      />
+    </>
+  );
+}
+
+function NotListed({
+  drive,
+  onAgain,
+}: {
+  readonly drive: Drive;
+  readonly onAgain: () => void;
+}) {
+  const t = useWords();
+  return (
+    <Banner
+      status="error"
+      title={t("drive.notListed", { drive: drive.name })}
+      endContent={
+        <Button
+          label={t("fade.tryAgain")}
+          onClick={onAgain}
+          size="sm"
+          variant="secondary"
+        />
+      }
+    />
   );
 }

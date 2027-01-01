@@ -17,8 +17,6 @@ const accounts = (roles: ReadonlyMap<string, Role>, isAway: boolean) =>
       isAway
         ? Effect.fail(new AppAway({ cause: "away" }))
         : Effect.succeed(roles.get(person) ?? "user"),
-    may: () => Effect.die("Fade only asks for the role"),
-    whoMay: () => Effect.die("Fade only asks about one person"),
   });
 
 it("lets only admins in, and nobody while Accounts is away", async () => {

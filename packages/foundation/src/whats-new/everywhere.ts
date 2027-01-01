@@ -4,6 +4,8 @@ import boites from "./images/boites.webp";
 import leaving from "./images/leaving.webp";
 import loading from "./images/loading.webp";
 import look from "./images/look.webp";
+import offline from "./images/offline.webp";
+import pressed from "./images/pressed.webp";
 import reading from "./images/reading.webp";
 import search from "./images/search.webp";
 import settings from "./images/settings.webp";
@@ -11,6 +13,73 @@ import toInstall from "./images/to-install.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "See what needs a connection",
+        text: "When your connection is gone, the warning sign says so, and only what needs it turns grey. Go on with the rest: nothing you typed is lost, and everything comes back with the connection.",
+      },
+      fr: {
+        title: "Voyez ce qui a besoin d'une connexion",
+        text: "Quand la connexion est coupée, le signe d'avertissement l'indique, et seul ce qui en a besoin devient gris. Continuez avec le reste : rien de ce que vous avez écrit n'est perdu, et tout revient avec la connexion.",
+      },
+      ja: {
+        title: "接続が必要なものがわかります",
+        text: "接続が切れると警告マークでお知らせし、接続が必要なものだけがグレーになります。ほかの操作はそのまま続けられます。入力した内容は消えず、接続が戻るとすべて元どおりになります。",
+      },
+    },
+    picture: {
+      src: offline,
+      alt: {
+        en: "The warning sign says that there is no connection, and the two keys that send photos away are grey",
+        fr: "Le signe d'avertissement indique qu'il n'y a pas de connexion, et les deux boutons qui envoient des photos sont gris",
+        ja: "警告マークに接続がないと表示され、写真を送る 2 つのボタンがグレーになっています",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Sign out of every app at once",
+        text: "Press Sign out in any app, and you are signed out of all of them in this browser. Your other devices stay signed in. To begin with, every app needs you to sign in once more.",
+      },
+      fr: {
+        title: "Déconnectez-vous de toutes les apps à la fois",
+        text: "Choisissez Se déconnecter dans une app, et vous l'êtes de toutes dans ce navigateur. Vos autres appareils restent connectés. Pour commencer, chaque app vous demande de vous connecter une fois de plus.",
+      },
+      ja: {
+        title: "すべてのアプリから一度にログアウト",
+        text: "どのアプリでも「ログアウト」を押すと、このブラウザーのすべてのアプリからログアウトします。ほかの端末はログインしたままです。最初に一度だけ、各アプリでログインし直してください。",
+      },
+    },
+  },
+  {
+    doneOn: "2026-12-31",
+    words: {
+      en: {
+        title: "See that your press worked",
+        text: "A button that needs a moment turns a ring until it is done. Then it shows a tick, or an exclamation mark if it didn't work, and you read why.",
+      },
+      fr: {
+        title: "Voyez si votre action a réussi",
+        text: "Un bouton qui a besoin d'un moment affiche un cercle qui tourne jusqu'à la fin. Il montre ensuite une coche, ou un point d'exclamation en cas d'échec, et vous lisez pourquoi.",
+      },
+      ja: {
+        title: "操作の結果がボタンでわかります",
+        text: "時間のかかる操作では、終わるまでボタンの中で輪が回ります。成功するとチェックマーク、失敗すると感嘆符が出て、理由も表示されます。",
+      },
+    },
+    picture: {
+      src: pressed,
+      alt: {
+        en: "A tick in the button that pasted edits on three photos",
+        fr: "Une coche dans le bouton qui a collé des retouches sur trois photos",
+        ja: "3 枚の写真に編集を貼り付けたボタンに、チェックマークが出ています",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {
@@ -58,7 +127,7 @@ export const everywhere: readonly Change[] = [
     words: {
       en: {
         title: "Talk with us on Discord",
-        text: "Ask a question, share an idea or report a fault on our Discord server. The link is on this page, in every app, and takes the place of the feedback form. For your account or your files, write to us by email.",
+        text: "Send a question, share an idea or report a fault on our Discord server. The link is on this page, in every app, and takes the place of the feedback form. For your account or your files, write to us by email.",
       },
       fr: {
         title: "Parlez avec nous sur Discord",
@@ -175,11 +244,11 @@ export const everywhere: readonly Change[] = [
     words: {
       en: {
         title: "Your visits are no longer recorded",
-        text: "Fade, Links and shikanime.studio no longer ask whether they may record your visit, because none of them does. The choice is gone from Settings too.",
+        text: "The question whether Fade, Links and shikanime.studio may record your visit is gone, because none of them does. The choice is gone from Settings too.",
       },
       fr: {
         title: "Vos visites ne sont plus enregistrées",
-        text: "Fade, Links et shikanime.studio ne demandent plus s'ils peuvent enregistrer votre visite, car aucun ne le fait. Le choix a aussi disparu des réglages.",
+        text: "Fade, Links et shikanime.studio ne posent plus de question sur l'enregistrement de votre visite, car aucun ne le fait. Le choix a aussi disparu des réglages.",
       },
       ja: {
         title: "操作の記録をやめました",

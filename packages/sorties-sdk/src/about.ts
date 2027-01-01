@@ -1,8 +1,10 @@
+import type { Duration } from "effect";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { AppPath, SubjectKey } from "@shikanime-studio/sdk/subjects";
 import { Context, Effect, Layer, Schema } from "effect";
 import { Rpc, RpcGroup, RpcMiddleware } from "effect/rpc";
+import { usualAbout } from "./usual";
 
 /**
  * Someone's sorties about a thing in another app, for that app to show them
@@ -70,12 +72,18 @@ export class About extends Context.Service<
 >()("@shikanime-studio/sorties-sdk/About") {}
 
 /** Asks Sorties, which is at `site`. */
-export const layer = ({ site }: { readonly site: string }) =>
+export const layer = ({
+  site,
+  within = usualAbout,
+}: {
+  readonly site: string;
+  readonly within?: Duration.Input;
+}) =>
   Layer.succeed(About, {
     sorties: Effect.fn("About.sorties")(({ token, key }) =>
       askApp(
         AboutRpcs,
-        { url: `${site}${aboutPath}`, token, within: "5 seconds" },
+        { url: `${site}${aboutPath}`, token, within },
         (sorties) => sorties.about({ key }),
       ).pipe(
         Effect.catchTag("RpcClientError", (cause) =>

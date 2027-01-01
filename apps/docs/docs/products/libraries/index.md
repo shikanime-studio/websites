@@ -23,12 +23,12 @@ published: an app in it lists one as `workspace:*`.
 | [links-sdk](../../../../../packages/links-sdk/README.md)         | see what the pages of Links ask its server, and bring it something to add |
 | [sorties-sdk](../../../../../packages/sorties-sdk/README.md)     | see what the pages of Sorties ask its server, and what other apps may     |
 | [boites-sdk](../../../../../packages/boites-sdk/README.md)       | keep files in Boites, for someone or for an app                           |
-| [support-sdk](../../../../../packages/support-sdk/README.md)     | send what someone thinks of an app to Support                             |
 | [reiya-sdk](../../../../../packages/reiya-sdk/README.md)         | ask Reiya about conventions                                               |
 | [design](../../../../../packages/design/README.md)               | give it the studio's look, words and settings                             |
 | [offline](../../../../../packages/offline/README.md)             | open it without a connection                                              |
 | [flags](../../../../../packages/flags/README.md)                 | turn a feature on without a new deployment                                |
 | [icons](../../../../../packages/icons/README.md)                 | draw its icons from its mark                                              |
+| [platform](../../../../../packages/platform/README.md) | keep its rows, on Cloudflare or in a test |
 | [plugins](../../../../../packages/plugins/README.md)             | make it of parts that start and stop while it runs                        |
 | [std](../../../../../packages/std/README.md)                     | write a file's size, sort names, take a digest                            |
 | [devtools](../../../../../packages/devtools/README.md)           | look inside it while you develop                                          |

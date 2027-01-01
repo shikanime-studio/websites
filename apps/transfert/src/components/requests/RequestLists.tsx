@@ -8,6 +8,7 @@ import { useLanguage } from "@shikanime-studio/design/i18n";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { copyLabel } from "@shikanime-studio/foundation/sending/words";
 import { useCopy } from "@shikanime-studio/foundation/use-copy";
+import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { FileSize } from "@shikanime-studio/std";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { Check, Link2, Trash2, X } from "lucide-react";
@@ -40,7 +41,7 @@ export function RequestLists() {
       ) : null}
       {requests.length > 0 ? (
         <div className="flex w-full flex-col gap-2">
-          <h2 className="studio-label">{t("asks.title")}</h2>
+          <h2 className="studio-label">{t("requests.title")}</h2>
           {requests.map((request) => (
             <RequestItem key={request.id} request={request} />
           ))}
@@ -52,6 +53,7 @@ export function RequestLists() {
 
 function ReceivedItem({ row }: { row: ReceivedRow }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const day = useDay();
   const language = useLanguage();
   const attempt = useAttempt();
@@ -82,6 +84,7 @@ function ReceivedItem({ row }: { row: ReceivedRow }) {
           }}
           size="sm"
           tooltip={t("received.deleteHint")}
+          {...onlineOnly}
           variant="ghost"
         />
       }
@@ -99,40 +102,42 @@ function ReceivedItem({ row }: { row: ReceivedRow }) {
 
 function RequestItem({ request }: { request: MyRequest }) {
   const t = useWords();
+  const onlineOnly = useOnlineOnly();
   const day = useDay();
   const attempt = useAttempt();
   const refresh = useAtomRefresh(requestsAtom);
   const { id, title: name } = request;
   const { state, copy } = useCopy();
-  const Icon = state === "copied" ? Check : Link2;
+  const Icon = state._tag === "Copied" ? Check : Link2;
   return (
     <LinkRow
       id={id}
       about={
         <>
           <span>{t("home.ends", { date: day(request.expiresAt) })}</span>
-          <span>{t("asks.answers", { count: request.answerCount })}</span>
+          <span>{t("requests.answers", { count: request.answerCount })}</span>
         </>
       }
       actions={
         <>
           <StudioIconButton
             icon={<Icon className="h-4 w-4" />}
-            label={t("asks.copy", { name })}
+            label={t("requests.copy", { name })}
             onClick={() => copy(requestUrl(id))}
             size="sm"
-            tooltip={t(copyLabel[state])}
+            tooltip={t(copyLabel[state._tag])}
             variant="ghost"
           />
           <StudioIconButton
             icon={<X className="h-4 w-4" />}
-            label={t("asks.close", { name })}
+            label={t("requests.close", { name })}
             onClick={async () => {
               await attempt(requestsClient.close(id));
               refresh();
             }}
             size="sm"
-            tooltip={t("asks.closeHint")}
+            tooltip={t("requests.closeHint")}
+            {...onlineOnly}
             variant="ghost"
           />
         </>

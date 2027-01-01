@@ -192,7 +192,44 @@ be moved or resized: delete it, and paint again.
 It works best on a plain backdrop, a floor or a sky, also right next to a person.
 Fade only knows what the photo shows, so it can't make up what was hidden: a
 pattern, such as tiles, comes out blurred or crooked, and so does an object that
-was in front of several things at once.
+was in front of several things at once. For those,
+[fill the part](#fill-a-part).
+
+## Fill a part
+
+Where [Remove](#remove-an-object) comes out blurred, or you want something else to
+be there, the assistant can make that part of the photo anew. It uses a model at
+[OpenRouter](https://openrouter.ai), and you pay for it there with your own
+account: often one to ten cents each time. Your account needs more than $1 of
+credit.
+
+1. Press **Add step**, then **Fill**.
+2. If **Fill** is gray and says **Not set up**, press **Set up in the
+   settings**, [sign in](./ask.md#sign-in-at-a-provider) at OpenRouter, and go
+   back to your photo.
+3. Paint over what is to change, and a little over its edge.
+4. Say **What should be there**, such as "a paper lantern". Leave it empty to
+   remove what you painted over.
+5. Look at who gets the picture and what it costs, and press **Fill**. It can
+   take a minute.
+
+![A painted part of a photo, and the tool that fills it.](./images/fill.webp)
+
+Not what you wanted? Press **Fill** again, say it in other words, or choose
+another **Model**. Each time is paid for. **Take the fill away** brings back what
+was there, and each fill is a version that you can go back to.
+
+- **What is sent** is the painted part with some of the photo around it, 1024
+  pixels at most on its longer side, and your words. The rest of the photo, its
+  name, and where and when you took it are not. It goes only to companies that
+  say they keep nothing of it. Nothing is sent before you press **Fill**.
+- **Only the painted part changes.** The fill lies under all other edits, so light,
+  color and the crop apply to it as well. Healed spots and removed objects lie
+  under it.
+- **It is less sharp than the photo** where the part is large. Paint a small part
+  for a fine one.
+- **The picture stays on this device**, as a photo for a backdrop does. Another
+  device shows the photo without the fill, and says so.
 
 ## Heal spots with the keyboard
 

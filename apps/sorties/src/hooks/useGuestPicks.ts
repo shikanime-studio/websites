@@ -5,13 +5,11 @@ import { NobodyFound } from "@shikanime-studio/accounts-sdk/people";
 import { Cause, Exit, Option } from "effect";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useWords } from "../i18n/messages";
+import { MostGuests } from "../lib/inputs";
 import { guestsOf, withGuests } from "../lib/people/guests";
 import { parseGuestInput } from "../lib/sortie/sharing";
 import { invitePerson } from "../rpc/client";
 import { useWhy } from "./useWhy";
-
-/** As many as a sortie takes. */
-export const MostGuests = 20;
 
 export interface GuestPicks {
   onChange: (next: (guests: readonly Guest[]) => readonly Guest[]) => void;

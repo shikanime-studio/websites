@@ -8,16 +8,13 @@ import type {
   WaitingFolder,
 } from "./outbox-journal";
 import type { Vfs } from "./vfs";
-import { Effect, Stream } from "effect";
+import { Duration, Effect, Stream } from "effect";
 import { isName } from "./entry";
 import { NameTaken, NotFound } from "./errors";
 import { freeName } from "./free-name";
 import { JournalName } from "./outbox-journal";
 
 type Place = typeof Vfs.Service;
-
-/** Bytes that no journal knows are left by a page that closed as it wrote. */
-const LeftoverAge = 24 * 60 * 60 * 1000;
 
 /** The wanted name first, and then others like it. */
 function* namesFor(name: string): Generator<string> {
@@ -37,6 +34,8 @@ interface Sending {
   /** What a folder of `far` holds now, never as it was last seen. */
   readonly listNow: Place["list"];
   readonly journal: OpenJournal;
+  /** For how long bytes stay that no journal knows. */
+  readonly leftoverAge: Duration.Input;
   /** Removes bytes that nobody needs any more. */
   readonly discard: (content: string) => Effect.Effect<void>;
 }
@@ -277,13 +276,13 @@ function sendOneWith(sending: Sending) {
 }
 
 /** Removes bytes that no journal knows. */
-const sweep = ({ near, journal }: Sending) =>
+const sweep = ({ near, journal, leftoverAge }: Sending) =>
   Effect.gen(function* () {
     const { waiting } = yield* journal.now;
     const known = new Set(
       waiting.flatMap((one) => (one.kind === "file" ? [one.content] : [])),
     );
-    const oldest = Date.now() - LeftoverAge;
+    const oldest = Date.now() - Duration.toMillis(leftoverAge);
     for (const kept of yield* near.list(near.root)) {
       if (kept.kind === "folder" || kept.name === JournalName) continue;
       if (known.has(kept.id) || kept.modifiedAt > oldest) continue;

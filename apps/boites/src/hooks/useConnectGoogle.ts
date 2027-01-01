@@ -1,25 +1,25 @@
-import { useToast } from "@astryxdesign/core/Toast";
-import { useState } from "react";
+import { askAuth } from "@shikanime-studio/foundation/failure";
+import { useLeaving } from "@shikanime-studio/foundation/use-leaving";
+import { Effect } from "effect";
 import { useWords } from "../i18n/messages";
 import { authClient } from "../lib/auth-client";
 import { StorageAddress } from "../lib/storage/storage-address";
 
+/** Whatever went wrong, the way out is the same. */
+const askGoogle = askAuth(() =>
+  authClient.linkSocial({
+    provider: "google",
+    callbackURL: StorageAddress,
+    errorCallbackURL: `${StorageAddress}&google=refused`,
+  }),
+).pipe(Effect.mapError(() => "refused" as const));
+
 /** Asks Google to keep files in someone's drive, and comes back here. */
 export function useConnectGoogle() {
   const t = useWords();
-  const toast = useToast();
-  const [isConnecting, setIsConnecting] = useState(false);
-  const connect = async () => {
-    setIsConnecting(true);
-    const { error } = await authClient.linkSocial({
-      provider: "google",
-      callbackURL: StorageAddress,
-      errorCallbackURL: `${StorageAddress}&google=refused`,
-    });
-    // Otherwise the page is on its way to Google.
-    if (!error) return;
-    setIsConnecting(false);
-    toast({ body: t("storage.refused"), type: "error" });
+  const { isLeaving, leave } = useLeaving();
+  return {
+    connect: () => leave(askGoogle, () => t("storage.refused")),
+    isConnecting: isLeaving,
   };
-  return { connect, isConnecting };
 }

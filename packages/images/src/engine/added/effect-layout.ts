@@ -60,5 +60,26 @@ export const passesLayoutOf = (names: readonly string[]) =>
     )
     .$idx(1);
 
+/** What a shader calls a picture of the effect. */
+export const pictureInShader = (name: string) => `picture_${name}`;
+
+/** The pictures of an effect, in their order. Only there if there are some. */
+export const picturesLayoutOf = (names: readonly string[]) =>
+  tgpu
+    .bindGroupLayout(
+      Object.fromEntries(
+        names.map((name) => [
+          pictureInShader(name),
+          { texture: d.texture2d(d.f32) },
+        ]),
+      ),
+    )
+    .$idx(2);
+
+/** What pictures are read with, between their pixels. There if they are. */
+export const samplerLayout = tgpu
+  .bindGroupLayout({ smooth: { sampler: "filtering" } })
+  .$idx(3);
+
 /** How many pixels one invocation of the shader is for, along a side. */
 export const EffectTile = 8;

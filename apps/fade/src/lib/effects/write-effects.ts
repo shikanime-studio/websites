@@ -6,10 +6,12 @@ import type { OwnEffect, Trouble } from "./own-effects";
 import { MostSource } from "@shikanime-studio/effects";
 import { Effect } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
+import { PAGE_POLICY } from "../config";
 import { engineRuntime } from "../photos/photo-engine";
 import { pluginsOffAtom } from "../plugins/off-atoms";
 import { plugins } from "../plugins/plugins";
 import { switchPluginAtom } from "../plugins/switch-atoms";
+import { keepPictures } from "./bring-pictures";
 import {
   changedEffectsAtom,
   effectsLoaded,
@@ -80,9 +82,6 @@ const makeEffect = Effect.fnUntraced(function* (
   return effect;
 });
 
-/** Whoever is typing pauses this long now and then. */
-const RestDelay = "400 millis";
-
 /** One for each effect: a new text of it stops the work on the last one. */
 export const makeEffectAtom = family((key: string) =>
   engineRuntime.fn(
@@ -90,7 +89,7 @@ export const makeEffectAtom = family((key: string) =>
       { source, isTyped }: { source: string; isTyped: boolean },
       { registry }: FnContext,
     ) {
-      if (isTyped) yield* Effect.sleep(RestDelay);
+      if (isTyped) yield* Effect.sleep(PAGE_POLICY.rest.typing);
       yield* makeEffect(registry, key, source).pipe(
         Effect.matchEffect({
           onFailure: (trouble) =>
@@ -111,14 +110,23 @@ export const makeEffectAtom = family((key: string) =>
   ),
 );
 
+/** An effect that draws, and where its sliders show what it does. */
+type Made = Pick<OwnEffect, "key" | "source"> &
+  Required<Pick<OwnEffect, "effect" | "shown">>;
+
 export type EffectAction =
   | { readonly _tag: "add"; readonly source: string }
   | { readonly _tag: "write"; readonly key: string; readonly source: string }
+  /** Changes a part of its code, whatever that is by now. */
+  | {
+      readonly _tag: "rewrite";
+      readonly key: string;
+      readonly change: (source: string) => string;
+    }
   | { readonly _tag: "open"; readonly key: string }
   | { readonly _tag: "remove"; readonly key: string }
   /** What an ask made: in place of the one with this key, or as a new one. */
-  | ({ readonly _tag: "keep" } & Pick<OwnEffect, "key" | "source"> &
-      Required<Pick<OwnEffect, "effect" | "shown">>)
+  | ({ readonly _tag: "keep" } & Made)
   | { readonly _tag: "install"; readonly listed: Listed }
   | { readonly _tag: "update"; readonly key: string; readonly listed: Listed }
   /** From the drive, under the same key as on the other devices. */
@@ -169,105 +177,146 @@ const add = (
   });
 };
 
+const ownBy = (registry: AtomRegistry, key: string) =>
+  registry.get(ownEffectsAtom).find((own) => own.key === key);
+
+/** Makes an effect of the marketplace one of theirs, if it is not yet. */
+const install = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  { id, source }: Listed,
+) {
+  const isHere = registry
+    .get(ownEffectsAtom)
+    .some(({ origin }) => origin?.id === id);
+  if (!isHere) yield* add(registry, source, { id, source });
+});
+
+const updateFrom = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  key: string,
+  listed: Listed,
+) {
+  const own = ownBy(registry, key);
+  if (!own) return;
+  const source = sourceForUpdate(own, listed.source);
+  const origin = { id: listed.id, source: listed.source };
+  registry.set(makeEffectAtom(key), { source, isTyped: false });
+  yield* update(registry, key, (own) => ({ ...own, source, origin }));
+});
+
+const bring = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  { key, source, addedAt, origin, pictures }: DriveEffect,
+) {
+  if (ownBy(registry, key)) return;
+  yield* Effect.catch(keepPictures(pictures), logFailure);
+  // Its id stays, since the edits of the other device have it.
+  yield* put(registry, {
+    ...{ key, source, addedAt, inDrive: source },
+    ...(origin && { origin }),
+  });
+});
+
+const take = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  { key, source, origin, pictures }: DriveEffect,
+) {
+  yield* Effect.catch(keepPictures(pictures), logFailure);
+  registry.set(makeEffectAtom(key), { source, isTyped: false });
+  yield* update(registry, key, ({ origin: _, ...own }) => ({
+    ...{ ...own, source, inDrive: source },
+    ...(origin && { origin }),
+  }));
+});
+
+/** Keeps one that was made already, in place of the one with its key if any. */
+export const keepMade = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  made: Made,
+) {
+  const { key, source } = made;
+  if (!ownBy(registry, key)) {
+    yield* put(registry, { ...made, addedAt: Date.now() });
+    return;
+  }
+  registry.set(makeEffectAtom(key), { source, isTyped: false });
+  yield* update(registry, key, (own) => ({ ...own, ...made }));
+});
+
+const write = (
+  registry: AtomRegistry,
+  { key, source }: Pick<OwnEffect, "key" | "source">,
+  isTyped: boolean,
+) =>
+  Effect.suspend(() => {
+    registry.set(makeEffectAtom(key), { source, isTyped });
+    return update(registry, key, (own) => ({ ...own, source }));
+  });
+
+/** What is wrong with an effect is not kept, so it is made again. */
+function makeAgain(registry: AtomRegistry, key: string, isToOpen: boolean) {
+  const own = ownBy(registry, key);
+  if (!own) return;
+  if (isToOpen) registry.set(openEffectAtom, key);
+  registry.set(makeEffectAtom(key), { source: own.source, isTyped: false });
+}
+
+const remove = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  key: string,
+) {
+  registry.set(
+    changedEffectsAtom,
+    registry.get(ownEffectsAtom).filter((own) => own.key !== key),
+  );
+  yield* Effect.catch(forgetOwnEffect(key), logFailure);
+});
+
 /** Every change of the effects that people added goes through here. */
 export const effectActionAtom = engineRuntime.fn(
   Effect.fnUntraced(function* (action: EffectAction, { registry }: FnContext) {
     yield* effectsLoaded(registry);
     switch (action._tag) {
       case "add": {
-        const key = yield* add(
-          registry,
-          action.source.slice(0, MostSource + 1),
-        );
-        registry.set(openEffectAtom, key);
+        const source = action.source.slice(0, MostSource + 1);
+        registry.set(openEffectAtom, yield* add(registry, source));
         return;
       }
-      case "keep": {
-        const { _tag, ...made } = action;
-        const { key, source } = made;
-        const isHere = registry
-          .get(ownEffectsAtom)
-          .some((one) => one.key === key);
-        if (!isHere) {
-          yield* put(registry, { ...made, addedAt: Date.now() });
-          return;
-        }
-        registry.set(makeEffectAtom(key), { source, isTyped: false });
-        return yield* update(registry, key, (own) => ({ ...own, ...made }));
-      }
-      case "install": {
-        const { id, source } = action.listed;
-        const isHere = registry
-          .get(ownEffectsAtom)
-          .some(({ origin }) => origin?.id === id);
-        if (!isHere) yield* add(registry, source, { id, source });
-        return;
-      }
-      case "update": {
-        const { key, listed } = action;
-        const own = registry.get(ownEffectsAtom).find((one) => one.key === key);
-        if (!own) return;
-        const source = sourceForUpdate(own, listed.source);
-        const origin = { id: listed.id, source: listed.source };
-        registry.set(makeEffectAtom(key), { source, isTyped: false });
-        return yield* update(registry, key, (own) => ({
-          ...{ ...own, source, origin },
-        }));
-      }
-      case "bring": {
-        const { key, source, addedAt, origin } = action.theirs;
-        const isHere = registry
-          .get(ownEffectsAtom)
-          .some((one) => one.key === key);
-        if (isHere) return;
-        // Its id stays, since the edits of the other device have it.
-        yield* put(registry, {
-          ...{ key, source, addedAt, inDrive: source },
-          ...(origin && { origin }),
+      case "keep":
+        return yield* keepMade(registry, {
+          ...{ key: action.key, source: action.source },
+          ...{ effect: action.effect, shown: action.shown },
         });
-        return;
-      }
-      case "take": {
-        const { key, source, origin } = action.theirs;
-        registry.set(makeEffectAtom(key), { source, isTyped: false });
-        return yield* update(registry, key, ({ origin: _, ...own }) => ({
-          ...{ ...own, source, inDrive: source },
-          ...(origin && { origin }),
-        }));
-      }
+      case "install":
+        return yield* install(registry, action.listed);
+      case "update":
+        return yield* updateFrom(registry, action.key, action.listed);
+      case "bring":
+        return yield* bring(registry, action.theirs);
+      case "take":
+        return yield* take(registry, action.theirs);
       case "seen": {
         const { key, source } = action;
-        const own = registry.get(ownEffectsAtom).find((one) => one.key === key);
-        if (own?.inDrive === source) return;
+        if (ownBy(registry, key)?.inDrive === source) return;
         return yield* update(registry, key, (own) => ({
           ...{ ...own, inDrive: source },
         }));
       }
-      case "write": {
-        const { key, source } = action;
-        registry.set(makeEffectAtom(key), { source, isTyped: true });
-        return yield* update(registry, key, (own) => ({ ...own, source }));
+      case "write":
+        return yield* write(registry, action, true);
+      case "rewrite": {
+        const { key, change } = action;
+        const own = ownBy(registry, key);
+        if (!own) return;
+        const source = change(own.source);
+        return yield* write(registry, { key, source }, false);
       }
       case "open":
-      case "retry": {
-        const { key } = action;
-        const own = registry.get(ownEffectsAtom).find((one) => one.key === key);
-        if (!own) return;
-        if (action._tag === "open") registry.set(openEffectAtom, key);
-        // What is wrong with it is not kept.
-        registry.set(makeEffectAtom(key), {
-          ...{ source: own.source, isTyped: false },
-        });
+      case "retry":
+        makeAgain(registry, action.key, action._tag === "open");
         return;
-      }
-      case "remove": {
-        const { key } = action;
-        registry.set(
-          changedEffectsAtom,
-          registry.get(ownEffectsAtom).filter((own) => own.key !== key),
-        );
-        return yield* Effect.catch(forgetOwnEffect(key), logFailure);
-      }
+      case "remove":
+        return yield* remove(registry, action.key);
     }
   }),
   { concurrent: true },

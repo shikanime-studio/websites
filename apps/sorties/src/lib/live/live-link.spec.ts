@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import * as schema from "../../schema";
 import { openDatabase } from "../../testings/database";
 import { position } from "../../testings/places";
+import { usual } from "../../testings/policy";
 import { socketPair } from "../../testings/sockets";
 import { Teller } from "../news/news";
 import { answerSocket } from "./answer-socket";
@@ -64,7 +65,7 @@ const until = (what: () => boolean) =>
 /** The server of one sortie, and the pages that people open. */
 const world = Effect.gen(function* () {
   const news: { to: readonly string[]; news: ToldNews }[] = [];
-  const room = yield* makeRoom;
+  const room = yield* makeRoom({ ...usual.live, ...usual.room });
   const services = Layer.merge(
     Layer.succeed(LiveRoom, room),
     Layer.succeed(Teller, (to, told) =>
@@ -90,7 +91,7 @@ const world = Effect.gen(function* () {
       let sockets: ReturnType<typeof socketPair>[] = [];
       const page = {
         people: [] as readonly LivePerson[],
-        state: "opening",
+        state: "Opening",
         isRefused: false,
         lose: () => {
           sockets.at(-1)?.page.lose();
@@ -102,16 +103,21 @@ const world = Effect.gen(function* () {
         sockets.push(pair);
         connections += 1;
         Effect.runFork(
-          answerSocket(pair.server, {
-            connection: String(connections),
-            seated: Effect.succeed(seated),
-          }).pipe(Effect.provide(services)),
+          answerSocket(
+            pair.server,
+            {
+              connection: String(connections),
+              seated: Effect.succeed(seated),
+            },
+            { ...usual.room, ...usual.page },
+          ).pipe(Effect.provide(services)),
         );
         return pair.page;
       };
       const mine = yield* SubscriptionRef.make(Option.fromNullOr(first));
       const link = yield* Effect.forkChild(
         keepLive({
+          ...usual.live,
           url: "ws://sorties.example",
           mine: first && mine,
           since,
@@ -120,14 +126,14 @@ const world = Effect.gen(function* () {
             page.people = people;
           },
           onState: (state) => {
-            page.state = state;
+            page.state = state._tag;
           },
           onRefused: () => {
             page.isRefused = true;
           },
         }).pipe(Effect.provide(Layer.succeed(WebSocketConstructor, connect))),
       );
-      yield* until(() => page.state === "live");
+      yield* until(() => page.state === "Live");
       return Object.assign(page, { close: Fiber.interrupt(link) });
     });
   return { news, open };
@@ -177,9 +183,9 @@ describe("the pages of one sortie", () => {
         yield* until(() => visitor.people.length === 1);
         const [before] = visitor.people;
         sharer.lose();
-        yield* until(() => sharer.state === "lost");
+        yield* until(() => sharer.state === "Lost");
         expect(visitor.people).toHaveLength(1);
-        yield* until(() => sharer.state === "live");
+        yield* until(() => sharer.state === "Live");
         yield* until(() => visitor.people[0]?.seat !== before?.seat);
         expect(visitor.people).toHaveLength(1);
       }),
@@ -207,7 +213,7 @@ describe("the pages of one sortie", () => {
         const friend = yield* open("aiko", null);
         const visitor = yield* open(null, { ...place, accuracy: 5 });
         yield* until(() => visitor.isRefused);
-        expect(visitor.state).toBe("live");
+        expect(visitor.state).toBe("Live");
         expect(friend.people).toEqual([]);
         expect(news).toEqual([]);
       }),

@@ -1,5 +1,5 @@
 import type { ArwFixture } from "@shikanime-studio/images/testings/arw";
-import type { FolderFile } from "./folder";
+import type { FolderFile } from "../testings/folder";
 import { expect, test } from "@playwright/test";
 import { trouble } from "@shikanime-studio/config/attention";
 import { buildArw } from "@shikanime-studio/images/testings/arw";
@@ -14,7 +14,7 @@ import {
   openFolder,
   photo,
   select,
-} from "./folder";
+} from "../testings/folder";
 
 /** Photos from the sensors of Sony and Fujifilm, however cameras store them. */
 

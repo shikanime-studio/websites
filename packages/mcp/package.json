@@ -11,7 +11,7 @@
     "./fade": "./src/apps/fade.ts",
     "./reiya": "./src/apps/reiya.ts",
     "./sorties": "./src/apps/sorties.ts",
-    "./testing": "./src/testing.ts",
+    "./testings/*": "./src/testings/*.ts",
     "./transfert": "./src/apps/transfert.ts"
   },
   "scripts": {
@@ -25,6 +25,7 @@
   "dependencies": {
     "@effect/platform-node": "catalog:runtime",
     "@shikanime-studio/sdk": "workspace:*",
+    "@shikanime-studio/std": "workspace:*",
     "effect": "catalog:runtime"
   },
   "devDependencies": {

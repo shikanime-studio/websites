@@ -4,8 +4,8 @@ import { eq } from "drizzle-orm";
 import { identity } from "../../../../lib/auth";
 import { SITE } from "../../../../lib/config";
 import { standingOf } from "../../../../lib/database";
-import { createD1Database } from "../../../../lib/db";
 import { buildIcs, parseGuests } from "../../../../lib/sortie/sharing";
+import { openDatabase } from "../../../../platform";
 import * as schema from "../../../../schema";
 
 export const Route = createFileRoute("/api/share/$token/calendar")({
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/share/$token/calendar")({
         request: Request;
         params: { token: string };
       }) => {
-        const db = createD1Database();
+        const db = openDatabase();
         const rows = await db
           .select()
           .from(schema.sorties)

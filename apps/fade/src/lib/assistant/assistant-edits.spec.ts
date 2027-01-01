@@ -7,17 +7,17 @@ import { Effect, Layer, Option } from "effect";
 import { Tool } from "effect/ai";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { registryWithTools } from "../../testings/assistant";
+import { memoryPlace } from "../../testings/place";
 import { DraftCommandSchema } from "../edits/edit-commands";
 import { createEdits, currentFork, history, systemStamp } from "../edits/edits";
 import { EditsStore } from "../edits/edits-store";
 import { pluginIdsAtom } from "../plugins/plugin-atoms";
 import { switchPluginAtom } from "../plugins/switch-atoms";
-import { memoryPlace } from "../projects/place-fixture";
 import { openPlaceAtom } from "../ui-atoms";
 import { answerAssistant } from "./assistant";
 import { staleness } from "./assistant-edits";
 import { askToExportAtom } from "./assistant-export-atoms";
-import { registryWithTools } from "./assistant-fixture";
 
 /** Enough of a JPEG to be told by its first bytes. */
 const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0]);

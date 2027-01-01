@@ -10,7 +10,7 @@ import {
   press,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 const names = ["_DSC0385.JPG", "_DSC0455.JPG"] as const;
 
@@ -43,8 +43,8 @@ test("each part of Fade has its section, and the way on keeps the place", async 
   const list = page.getByRole("navigation", { name: "Settings" });
   await expect(
     list.getByRole("list", { name: "Fade" }).getByRole("link"),
-  ).toContainText(["Keyboard shortcuts", "Drive", "AI"]);
-  for (const name of ["Keyboard shortcuts", "Drive", "AI"]) {
+  ).toContainText(["Keyboard shortcuts", "Drive", "Assistant"]);
+  for (const name of ["Keyboard shortcuts", "Drive", "Assistant"]) {
     await list.getByRole("link", { name }).click();
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
     await expect(page).toHaveURL(/workspace=library/);
@@ -53,18 +53,18 @@ test("each part of Fade has its section, and the way on keeps the place", async 
   await expect(list.getByRole("link", { name: "Modules" })).toHaveCount(0);
 });
 
-test("connecting another app is found under AI, and leads back there", async ({
+test("connecting another app is found under Assistant, and leads back there", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 700 });
   await page.goto("/settings");
   const list = page.getByRole("navigation", { name: "Settings" });
-  await expect(list.getByText(/Claude|ssistant/)).toHaveCount(0);
-  await list.getByRole("link", { name: "AI" }).click();
+  await expect(list.getByText(/Claude/)).toHaveCount(0);
+  await list.getByRole("link", { name: "Assistant" }).click();
   const way = page.getByRole("link", { name: "Connect Claude or another app" });
   await way.click();
   await expect(page.getByLabel("Code from the assistant")).toBeVisible();
-  await page.getByRole("link", { name: "AI", exact: true }).click();
+  await page.getByRole("link", { name: "Assistant", exact: true }).click();
   await expect(way).toBeVisible();
 });
 

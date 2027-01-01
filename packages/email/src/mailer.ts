@@ -1,6 +1,8 @@
+import type { Duration } from "effect";
 import type { Email } from "./email";
 import { Context, Effect, Layer, Predicate, Ref, Schema } from "effect";
 import { oneLine } from "./internal/one-line";
+import { usualPatience } from "./usual";
 
 /** This address takes no email from us. To try again changes nothing. */
 export class Refused extends Schema.TaggedError<Refused>()("Refused", {
@@ -48,7 +50,10 @@ const codeOf = (error: unknown): string =>
     : "UNKNOWN";
 
 /** Sends with Cloudflare Email Service. */
-export const layerCloudflare = (binding: Binding): Layer.Layer<Mailer> =>
+export const layerCloudflare = (
+  binding: Binding,
+  { patience = usualPatience }: { readonly patience?: Duration.Input } = {},
+): Layer.Layer<Mailer> =>
   Layer.succeed(Mailer, {
     send: Effect.fn("Mailer.send")(function* ({
       to,
@@ -87,7 +92,7 @@ export const layerCloudflare = (binding: Binding): Layer.Layer<Mailer> =>
         },
       }).pipe(
         Effect.timeoutOrElse({
-          duration: "15 seconds",
+          duration: patience,
           orElse: () => Effect.fail(new Unavailable({ code: "TIMEOUT" })),
         }),
       );

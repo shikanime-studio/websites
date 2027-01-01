@@ -17,16 +17,16 @@ Open Transfert at
 | ----------------------------------------- | ------------------------------------------------------------------------------ |
 | Send files with a link                    | [Get started](./get-started.md)                                                |
 | See who downloaded, change or stop a link | [Follow and change links](./manage-links.md)                                   |
-| Get files from others, without an account | [Ask others for files](./ask-for-files.md)                                     |
+| Get files from others, without an account | [Request files from others](./request-files.md)                                     |
 | Keep files that don't expire | [Boites](https://boites.shikanime.studio/guide) |
 | Look after your links with an assistant   | [Connect an assistant](./assistant.md)                                         |
 | Send the files of an outing or a shoot    | [Share files with Sorties](https://sorties.shikanime.studio/guide/share-files) |
 
 ## Receive files
 
-Open the link. If the sender protected it with a password, the page asks for it
-once on each device. The page shows every file it can: images, video, sound, PDF
-and text, and the RAW files of Sony and Fujifilm cameras by the JPEG inside them.
+Open the link. If the sender protected it with a password, you enter it once on
+each device. The page shows every file it can: images, video, sound, PDF and
+text, and the RAW files of Sony and Fujifilm cameras by the JPEG inside them.
 Other files show an icon. Download one file, or all of them as a zip.
 
 ## Find anything

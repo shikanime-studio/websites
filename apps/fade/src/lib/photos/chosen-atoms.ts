@@ -87,6 +87,16 @@ export const howToPick = (keys: {
 };
 
 /**
+ * What a press on a photo beside the one on screen does, in a row or in rows:
+ * without a key it goes there, and keeps those that are chosen.
+ */
+export const howToVisit = (
+  keys: Parameters<typeof howToPick>[0],
+): { readonly more: "one" | "all" | "visit" } => ({
+  more: howToPick(keys).more ?? "visit",
+});
+
+/**
  * What a press on a photo of the Library does: it opens the photo, or chooses it
  * with others once one is ticked or with a key held.
  */

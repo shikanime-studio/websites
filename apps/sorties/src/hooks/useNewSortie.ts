@@ -1,26 +1,26 @@
 import type { SortieDraft } from "../lib/draft";
-import { useToast } from "@astryxdesign/core/Toast";
 import { useAtom } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { Exit, Result } from "effect";
 import { useState, useSyncExternalStore } from "react";
 import { useWords } from "../i18n/messages";
+import { PAGE_POLICY } from "../lib/config";
 import { EMPTY_SORTIE, sortieDraftAtom } from "../lib/draft";
 import { useChange } from "../lib/outbox";
 import { firstWindow } from "../lib/planner/planner";
 import { hasTitle, readDraft } from "../lib/sortie/request";
 import { createShareToken } from "../lib/sortie/sharing";
-import { useWhy } from "./useWhy";
+import { useSettle } from "./useSettle";
 
-const STUDIO_ZONE = "Europe/Paris";
+const { studioZone } = PAGE_POLICY;
 const never = () => () => {};
 
 /** The timezone of the device: a sortie is mostly near who plans it. */
 function useTimeZone(): string {
   return useSyncExternalStore(
     never,
-    () => Intl.DateTimeFormat().resolvedOptions().timeZone || STUDIO_ZONE,
-    () => STUDIO_ZONE,
+    () => Intl.DateTimeFormat().resolvedOptions().timeZone || studioZone,
+    () => studioZone,
   );
 }
 
@@ -37,9 +37,7 @@ function useOpenMade() {
 /** The sortie someone is making on the start page. */
 export function useNewSortie() {
   const t = useWords();
-  const why = useWhy();
   const openMade = useOpenMade();
-  const toast = useToast();
   const perform = useChange();
   const timezone = useTimeZone();
 
@@ -47,9 +45,14 @@ export function useNewSortie() {
   const change = (patch: Partial<SortieDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
   };
-  const [firstDays] = useState(() => firstWindow(STUDIO_ZONE, Date.now()));
+  const [firstDays] = useState(() =>
+    firstWindow(studioZone, {
+      ...PAGE_POLICY,
+      now: Date.now(),
+    }),
+  );
   const [isAttempted, setIsAttempted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { isBusy: isSubmitting, settle } = useSettle();
   /** Said once someone has tried to send it. */
   const titleStatus = isAttempted &&
     !hasTitle(draft) && {
@@ -62,18 +65,11 @@ export function useNewSortie() {
     const asked = readDraft(draft, firstDays, timezone);
     // The field says what is wrong with it.
     if (Result.isFailure(asked)) return;
-    setIsSubmitting(true);
     const shareToken = createShareToken();
-    const exit = await perform({
-      _tag: "createSortie",
-      ...asked.success,
-      shareToken,
-    });
-    setIsSubmitting(false);
-    if (Exit.isFailure(exit)) {
-      toast({ body: why(exit.cause), type: "error" });
-      return;
-    }
+    const exit = await settle(
+      perform({ _tag: "createSortie", ...asked.success, shareToken }),
+    );
+    if (Exit.isFailure(exit)) return;
     setDraft(EMPTY_SORTIE);
     setIsAttempted(false);
     await openMade(shareToken, exit.value === "waiting");

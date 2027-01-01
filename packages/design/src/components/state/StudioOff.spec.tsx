@@ -48,16 +48,56 @@ describe("what is off", () => {
     );
   });
 
-  it("changes nothing without a reason", async () => {
+  it("leads to where it is put right, if there is such a place", async () => {
+    await fc.assert(
+      fc.property(reasons, words, fc.webPath(), (reason, label, path) => {
+        const link = { href: `/settings${path}`, label };
+        const linksIn = (one: Parameters<typeof StudioOff>[0]["reason"]) =>
+          renderToStaticMarkup(<StudioOff reason={one}>{key}</StudioOff>).match(
+            /<a /g,
+          )?.length ?? 0;
+        expect(linksIn(reason)).toBe(0);
+        expect(linksIn({ ...reason, link })).toBe(1);
+      }),
+    );
+  });
+
+  it("shows only what is in it without a reason", async () => {
     await fc.assert(
       fc.property(words, (text) => {
-        const inside = <p>{text}</p>;
-        const off = (children: Parameters<typeof StudioOff>[0]["children"]) =>
-          renderToStaticMarkup(
+        const shown = <p>{text}</p>;
+        for (const children of [shown, () => shown]) {
+          const html = renderToStaticMarkup(
             <StudioOff reason={undefined}>{children}</StudioOff>,
           );
-        expect(off(inside)).toBe(renderToStaticMarkup(inside));
-        expect(off(key)).toBe(renderToStaticMarkup(key({})));
+          // All that is around it takes no part in the layout.
+          expect(
+            html.replace(/<div class="studio-off-not"[^>]*>|<\/div>/g, ""),
+          ).toBe(renderToStaticMarkup(shown));
+          expect(html).not.toContain("inert");
+        }
+      }),
+    );
+  });
+
+  it("keeps everything in its place when a reason comes or goes", async () => {
+    // React keeps what has the same place among the same elements.
+    const placesOf = (html: string) =>
+      html
+        .split("<p>")[0]
+        ?.replace(/<span class="studio-off__label">.*?<\/span><\/span>/s, "")
+        .match(/<div/g)?.length;
+    await fc.assert(
+      fc.property(reasons, words, (reason, text) => {
+        const shown = <p>{text}</p>;
+        for (const children of [shown, () => shown]) {
+          const [on, off] = [undefined, reason].map((one) =>
+            renderToStaticMarkup(
+              <StudioOff reason={one}>{children}</StudioOff>,
+            ),
+          );
+          expect(placesOf(on ?? "")).toBe(placesOf(off ?? ""));
+        }
       }),
     );
   });

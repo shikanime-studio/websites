@@ -21,6 +21,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@shikanime-studio/accounts-sdk": "workspace:*",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/email": "workspace:*",
     "@shikanime-studio/sdk": "workspace:*",

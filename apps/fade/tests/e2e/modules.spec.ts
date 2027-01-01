@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { Color } from "./folder";
+import type { Color } from "../testings/folder";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
@@ -13,7 +13,7 @@ import {
   press,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** What each control does to the photo on screen. */
 

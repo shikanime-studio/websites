@@ -1,22 +1,8 @@
 import type { LivePosition } from "@shikanime-studio/sorties-sdk/live";
+import type { LivePolicy } from "../policy";
+import { Duration } from "effect";
 
-/**
- * How long a position is shown after it was last sent. A phone that loses its
- * network or runs out of battery never says that it stopped, so this is what
- * takes the position away for certain.
- */
-export const LIVE_MS = 5 * 60 * 1000;
-
-/** How often a position is sent again while nobody moves, so that it stays. */
-export const RESEND_MS = 60 * 1000;
-
-/** The least time between two positions of someone who moves. */
-export const SEND_MS = 2000;
-
-/** After this long, people are shown as last seen, and not as there now. */
-export const RECENT_MS = 2 * RESEND_MS;
-
-export interface FollowOptions {
+export interface FollowOptions extends Pick<LivePolicy, "positionAge"> {
   readonly geolocation: Pick<Geolocation, "clearWatch" | "watchPosition">;
   readonly onPosition: (position: LivePosition) => void;
   /** The browser won't tell, and is not asked any more. */
@@ -32,6 +18,7 @@ export function followPosition({
   geolocation,
   onPosition,
   onDenied,
+  positionAge,
 }: FollowOptions): () => void {
   let isOver = false;
   const watch = geolocation.watchPosition(
@@ -48,7 +35,7 @@ export function followPosition({
       end();
       onDenied();
     },
-    { enableHighAccuracy: true, maximumAge: 5000 },
+    { enableHighAccuracy: true, maximumAge: Duration.toMillis(positionAge) },
   );
   function end() {
     if (isOver) return;

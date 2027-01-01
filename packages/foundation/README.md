@@ -13,6 +13,7 @@ and this package puts the rest around it:
 | ------------------ | ------------------------------------------------------------------------------- |
 | `./address`        | `orNothing`, `text`: what the address of a page can say, for `validateSearch`   |
 | `./attention`         | `useAttention`: puts something wrong behind the warning sign of the header      |
+| `./attention/connection`| `useConnection`: the need of a connection, with its words, for `needing`        |
 | `./attention/needing` | `needing`: what the tools of an app can need, and greys those that lack it      |
 | `./attention/off`     | `Off`: greys what lacks something, with a label, and tells the sign             |
 | `./auth/server`    | `studioAuth`: what Better Auth is told. `studioIdentity`: who is asking         |
@@ -37,7 +38,9 @@ and this package puts the rest around it:
 | `./task`           | `Task`: how far something is that someone asked for                             |
 | `./use-task`       | `useTask`: does it, and tells how far it is                                     |
 | `./use-change`     | `useChange`: the same, with a toast when it fails                               |
+| `./copying`        | `Copying`: how a copy went, for as long as the page should say so               |
 | `./use-copy`        | `useCopy`: copies a text, and tells when the browser refuses                  |
+| `./use-leaving`    | `useLeaving`: leads to another site, such as a sign-in, or says why not         |
 | `./use-failure`    | `useFailure`: the same words, for a toast                                       |
 | `./use-keep`       | `useKeep`: keeps what a loader read on the server                               |
 | `./outbox`         | `Outbox.ownedBy`: what waits of someone, for signing out                         |
@@ -47,8 +50,6 @@ and this package puts the rest around it:
 | `./use-online-only` | `useOnlineOnly`: greys the button of what needs the server                     |
 | `./shell`          | `answerShell`: the page that opens at any address without a connection          |
 | `./whats-new`      | `WhatsNew`: the page that says what changed in the app                          |
-| `./feedback`       | `Feedback`: where people say what they think of the app, for Support            |
-| `./feedback/subject` | `subjectOf`: what feedback on an app is about, by name                        |
 | `./studio-pages`   | `forStudioPages`: lets our other apps, and the studio's site, call this one     |
 | `./page-failed`    | `PageFailed`: a page that could not be read, with a way to try again            |
 
@@ -244,6 +245,17 @@ with the label, and the sign tells of it once for all tools on the page:
 </Needing>
 ```
 
+A connection is a need like any other, and its words come with this package:
+
+```tsx
+import { useConnection } from "@shikanime-studio/foundation/attention/connection";
+
+export const Needing = needing({ connection: useConnection });
+```
+
+Where a label has no room, as in a row or a menu, a key takes `useOnlineOnly()`,
+and a switch or a list `useOnlineField()`.
+
 What no tool lacks, such as a change that was refused, goes there with
 `useAttention({ id, what, help, actions })`.
 
@@ -274,7 +286,7 @@ function useLeave(token: string) {
   answer can get lost. What is new gets its key on the device: a sortie brings
   the end of its own link.
 - **What needs an answer does not wait**: a date that may be taken, an
-  invitation, a photo. Its button takes `useOnlineOnly()`.
+  invitation, a photo. It is greyed, as [above](#what-is-wrong).
 - **In order.** One that gets no answer holds up the ones after it. One that is
   refused does not: `SendChanges` puts it behind the warning sign, to try again
   or to discard.
@@ -334,6 +346,10 @@ export const identity = studioIdentity(createAuth);
 - `identity.handlers` answers the route `/api/auth/$`.
 - `identity.userOf(headers)` says who sent a request, for plain routes.
 - `identity.layer` goes with the handlers of the app's calls.
+- Signing out of an app signs out of Accounts and every other app, and the other
+  way around. It is the plugin `oneSession`, which `studioAuth` adds for an app
+  with `accounts`. The app needs the column `accounts_session_id` of
+  `./auth/tables`.
 - An app gives its Better Auth plugins to `studioAuth`, which puts the ones of
   every app before them. A `plugins` next to it would replace those.
 - Every app answers in the reader's language: the one chosen in the
@@ -379,9 +395,10 @@ const refusals = Match.typeTags<NameTaken | Full, string>()({
 });
 
 function useRename() {
-  const { change, isChanging } = useChange();
+  const { action, change } = useChange();
   return {
-    isRenaming: isChanging,
+    // For the `state` of a `StudioActionButton`.
+    action,
     // In "promiseExit" mode. A toast says what went wrong.
     rename: (name: string) =>
       change(() => rename({ payload: { name } }), refusals),
@@ -429,14 +446,13 @@ The changes are in `src/i18n/whats-new.ts` of the app, and end with those of
 `src/i18n/roadmap.ts`, and end with `./whats-new/plan-everywhere`. `changeFaults`
 and `planFaults`, from `./whats-new/faults`, are what the tests beside them ask.
 All are part of the build, so a version never tells of what it does not have.
-How to write one is in `.claude/skills/whats-new/SKILL.md`.
+How to write one is in `.agents/skills/whats-new/SKILL.md`.
 
 ### Talking with the studio
 
 On the same page, `WhatsNew` links to the studio's server on Discord, and says
 where to write in private. The invitation is `studioDiscord` of
-`packages/design`. `./feedback`, the form that opens a ticket, is left for the
-page of Support.
+`packages/design`.
 
 ## The legal pages
 
@@ -593,6 +609,30 @@ window.location.assign(url);
 | ------------------- | ----------------------------------------------------- |
 | `./handover`        | `handOver`, `askOutcomes`: for the app with the files |
 | `./handover/answer` | `answerApp`: for the page of Transfert that takes them |
+
+## Planning a sortie
+
+Any app can plan one in a window of its own, without sending anyone to Sorties:
+
+```tsx
+<PlanSortie app="Reiya" about={slug} title={name} onPlanned={setPlanned} />
+```
+
+- The app `uses` the access `sorties-plan`, answers `/rpc/plans` with
+  `answerPlanning`, and has a page `/plan` that shows `Allowed` with
+  `planningPermission`.
+- The app takes `planningWords`, `accessWords` and `sendingWords` into its own.
+- `about` is a thing that the app answers a card for. Sorties takes the days and
+  the place from it.
+- `SortiePlanned` then shows the link, to copy or share.
+
+| Entry                       | Gives                                          |
+| --------------------------- | ---------------------------------------------- |
+| `./planning`                | the permission, and what the window asks       |
+| `./planning/plan-sortie`    | `PlanSortie`: the form, or what it takes       |
+| `./planning/sortie-planned` | `SortiePlanned`: the link at the end           |
+| `./planning/server`         | `answerPlanning`: for `/rpc/plans` of the app  |
+| `./testings/planning`       | `FakePlanning`: Sorties, for browser tests     |
 
 ## Calls from pages and loaders
 

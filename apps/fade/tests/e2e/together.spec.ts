@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { button, listedPhoto } from "../testings/controls";
 import {
   addStep,
   enter,
@@ -12,15 +13,12 @@ import {
   select,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Choosing several photos, and editing them as one. */
 
 const names = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"] as const;
 
-const button = (page: Page, name: string) =>
-  page.getByRole("button", { name, exact: true });
-const thumbnail = (page: Page, name: string) => button(page, `Select ${name}`);
 const tick = (page: Page, name: string) =>
   page.getByRole("checkbox", { name: `Choose ${name}` });
 const bar = (page: Page) => page.getByRole("group", { name: "Chosen photos" });
@@ -80,7 +78,7 @@ test.describe("with a mouse and keys", () => {
 
     // In the row, a press goes to a photo, and its tick takes it out.
     await enter(page, "Color");
-    await thumbnail(page, names[1]).click();
+    await listedPhoto(page, names[1]).click();
     await expect(photo(page, names[1])).toBeVisible();
     await expect(bar(page)).toContainText("2 photos chosen");
     await tick(page, names[1]).click();
@@ -89,9 +87,9 @@ test.describe("with a mouse and keys", () => {
     await expect(bar(page)).toHaveCount(0);
 
     // There it shows for who points at a photo.
-    await thumbnail(page, names[0]).hover();
+    await listedPhoto(page, names[0]).hover();
     await expect(tick(page, names[0])).toHaveCSS("opacity", "1");
-    await thumbnail(page, names[0]).click();
+    await listedPhoto(page, names[0]).click();
     await expect(photo(page, names[0])).toBeVisible();
     const placeOf = () => photo(page, names[0]).boundingBox();
     const before = await placeOf();
@@ -107,7 +105,7 @@ test.describe("with a mouse and keys", () => {
 
   test("a masked step goes along, and a crop does not", async ({ page }) => {
     await openFolder(page, names.map(fixture));
-    await thumbnail(page, names[1]).click({ modifiers: ["Control"] });
+    await listedPhoto(page, names[1]).click({ modifiers: ["Control"] });
     await expect(bar(page)).toContainText("2 photos chosen");
     await addStep(page, "Linear gradient");
     await press(page, "Contrast", "End");
@@ -139,7 +137,7 @@ test.describe("with a mouse and keys", () => {
     await page.keyboard.press("Escape");
     await expect(bar(page)).toHaveCount(0);
     await press(page, "Exposure", "ArrowRight", 4);
-    await thumbnail(page, names[0]).focus();
+    await listedPhoto(page, names[0]).focus();
     await page.keyboard.press("ArrowRight");
     await expect(photo(page, names[1])).toBeVisible();
     await expect(slider(page, "Exposure")).toHaveAttribute(
@@ -166,12 +164,12 @@ test.describe("on a phone", () => {
     await tick(page, names[2]).tap();
     await expect(bar(page)).toContainText("2 photos chosen");
     // The rest of the photo does the same from then on.
-    await thumbnail(page, names[1]).tap();
+    await listedPhoto(page, names[1]).tap();
     await expect(bar(page)).toContainText("3 photos chosen");
     await tick(page, names[1]).tap();
     await expect(bar(page)).toContainText("2 photos chosen");
     await expect(tick(page, names[1])).not.toBeChecked();
-    await expect(thumbnail(page, names[2])).toHaveAttribute(
+    await expect(listedPhoto(page, names[2])).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -193,7 +191,7 @@ test.describe("on a phone", () => {
     await openOnPhone(page, "Library");
     await tick(page, names[0]).tap();
     await expect(bar(page)).toContainText("1 photo chosen");
-    await thumbnail(page, names[0]).tap();
+    await listedPhoto(page, names[0]).tap();
     await expect(bar(page)).toHaveCount(0);
     await expect(tick(page, names[0])).not.toBeChecked();
   });
@@ -205,7 +203,7 @@ test.describe("on a phone", () => {
     await openOnPhone(page, "Library");
     const client = await page.context().newCDPSession(page);
     const hold = async (name: string) => {
-      const { x, y, width, height } = (await thumbnail(
+      const { x, y, width, height } = (await listedPhoto(
         page,
         name,
       ).boundingBox())!;
@@ -223,7 +221,7 @@ test.describe("on a phone", () => {
     // The next one takes all between them as well.
     await hold(names[2]);
     await expect(bar(page)).toContainText("3 photos chosen");
-    await thumbnail(page, names[0]).tap();
+    await listedPhoto(page, names[0]).tap();
     await expect(bar(page)).toContainText("2 photos chosen");
   });
 });

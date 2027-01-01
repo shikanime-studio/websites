@@ -8,10 +8,16 @@ import {
 import { studioSession } from "@shikanime-studio/foundation/auth/client";
 import { askApp } from "@shikanime-studio/sdk/ask";
 import { siteOf } from "@shikanime-studio/sdk/site";
+import { Settings } from "@shikanime-studio/std";
 import { Effect } from "effect";
 import { FetchHttpClient } from "effect/http";
+import { sessionPolicy } from "./policy";
 
 const accounts = siteOf("accounts");
+
+const { patience } = Effect.runSync(
+  Settings.decided(import.meta.env)(sessionPolicy),
+);
 
 /** With the cookies of Accounts, which is on the same domain. */
 const send: typeof fetch = (input, init) =>
@@ -20,7 +26,7 @@ const send: typeof fetch = (input, init) =>
 const ask = <A, E>(use: Parameters<typeof askApp<Calls, A, E>>[2]) =>
   askApp(
     VisitorRpcs,
-    { url: `${accounts}${visitorPath}`, within: "10 seconds" },
+    { url: `${accounts}${visitorPath}`, within: patience },
     use,
   ).pipe(Effect.provideService(FetchHttpClient.Fetch, send), Effect.runPromise);
 type Calls = RpcGroup.Rpcs<typeof VisitorRpcs>;

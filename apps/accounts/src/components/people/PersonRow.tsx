@@ -5,6 +5,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { askAuth, nothingOwn } from "@shikanime-studio/foundation/failure";
 import { useChange } from "@shikanime-studio/foundation/use-change";
+import { useOnlineField } from "@shikanime-studio/foundation/use-online-only";
 import { Effect, Struct } from "effect";
 import { useWords } from "../../i18n/messages";
 import { authClient } from "../../lib/auth-client";
@@ -23,6 +24,7 @@ interface PersonRowProps {
 /** Someone with an account, and the role they have, which can be changed. */
 export function PersonRow({ person, onChanged }: PersonRowProps) {
   const t = useWords();
+  const onlineField = useOnlineField();
   const me = useStudioUser();
   const { change, isChanging } = useChange();
 
@@ -60,6 +62,7 @@ export function PersonRow({ person, onChanged }: PersonRowProps) {
         isLoading={isChanging}
         isDisabled={person.id === me?.id}
         disabledMessage={t("people.own")}
+        {...onlineField}
         onChange={(role) => void giveRole(roleOf(role))}
       />
     </li>

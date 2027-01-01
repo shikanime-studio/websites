@@ -5,8 +5,8 @@ label: Overview
 
 # Accounts
 
-Accounts is the one sign-in of the studio's apps. Each app asks it who you are,
-so no app keeps your password or talks to Google to sign you in.
+Accounts is the one sign-in of the studio's apps. Each app learns from it who
+you are, so no app keeps your password or talks to Google to sign you in.
 
 Open Accounts at [accounts.shikanime.studio](https://accounts.shikanime.studio).
 
@@ -27,9 +27,9 @@ Open Accounts at [accounts.shikanime.studio](https://accounts.shikanime.studio).
 
 ## What apps can read
 
-An app reads your name, your picture and your email. The first time, Accounts
-asks whether the app may. An app that wants to do something in another one for
-you, such as sending files, asks for that apart.
+An app reads your name, your picture and your email. The first time, you allow
+it in Accounts. An app that wants to do something in another one for you, such
+as sending files, needs your permission for that apart.
 
 ## Find anything
 

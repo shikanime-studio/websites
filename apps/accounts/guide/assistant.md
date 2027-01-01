@@ -19,9 +19,10 @@ you which apps use your account.
    It gives you a code.
 3. In Accounts, open **Settings**, go to **Assistant**, and enter the code.
 
-The code is the same in every app, and each app asks for it once. Your browser
-asks once whether Accounts may reach programs on your computer. Keep the tab
-open: the assistant works through it. While it is connected, the header says so.
+The code is the same in every app, and you enter it once in each app. The first
+time, allow Accounts in your browser to reach programs on your computer. Keep
+the tab open: the assistant works through it. While it is connected, the header
+says so.
 
 ## Disconnect it
 

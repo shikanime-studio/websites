@@ -1,10 +1,13 @@
 import type { AccountsClient } from "@shikanime-studio/sdk/accounts-client";
-import type { NewsWords, ToldNews } from "./news";
-import { askApp } from "@shikanime-studio/sdk/ask";
+import type { AskedApp } from "@shikanime-studio/sdk/ask";
+import type { HolderTold, NewsWords, ToldNews } from "./news";
+import type { Patience } from "./usual";
+import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { ownToken } from "@shikanime-studio/sdk/own-token";
 import { Array, Context, Effect, Layer } from "effect";
 import { longest, mostPeople, newsPath, NewsRpcs } from "./news";
 import { newsScope } from "./scopes";
+import { usualPatience, usualTelling } from "./usual";
 
 type Language = keyof NewsWords;
 
@@ -41,29 +44,50 @@ export class Newsroom extends Context.Service<
       to: readonly string[],
       news: ToldNews,
     ) => Effect.Effect<void>;
+    /**
+     * Tells who has a handle what someone sends them, and says what became of
+     * it: who sends it waits for that.
+     */
+    readonly tellHolder: (
+      handle: string,
+      news: ToldNews,
+    ) => Effect.Effect<HolderTold, AppAway>;
   }
 >()("@shikanime-studio/accounts-sdk/Newsroom") {}
 
 /** Tells Accounts, as the app that it knows as `accounts`. */
-export const layer = (accounts: AccountsClient) => {
+export const layer = (
+  accounts: AccountsClient,
+  patience: Patience = usualTelling,
+  /** For news that someone waits to hear of. */
+  waited: Patience = usualPatience,
+) => {
   const token = ownToken({ accounts, scope: newsScope });
   const url = `${accounts.accountsSite}${newsPath}`;
+
+  /** Asks Accounts, which gets as long for each time as `patience` says. */
+  const asking = <A, E>(
+    { call: within, whole }: Patience,
+    times: number,
+    ask: (app: AskedApp) => Effect.Effect<A, E>,
+  ) =>
+    token.get.pipe(
+      Effect.flatMap((token) => ask({ url, token, within })),
+      // The token may be one that Accounts no longer takes.
+      Effect.tapError(() => token.forget),
+      Effect.timeout(whole),
+      Effect.retry({ times }),
+    );
 
   return Layer.succeed(Newsroom, {
     tell: Effect.fn("Newsroom.tell")((to: readonly string[], news: ToldNews) =>
       Effect.forEach(
         Array.chunksOf(Array.dedupe(to), mostPeople),
         (some) =>
-          token.get.pipe(
-            Effect.flatMap((token) =>
-              askApp(NewsRpcs, { url, token, within: "10 seconds" }, (app) =>
-                app.tellNews({ to: some, ...news }),
-              ),
+          asking(patience, 2, (app) =>
+            askApp(NewsRpcs, app, (accounts) =>
+              accounts.tellNews({ to: some, ...news }),
             ),
-            // The token may be one that Accounts no longer takes.
-            Effect.tapError(() => token.forget),
-            Effect.timeout("10 seconds"),
-            Effect.retry({ times: 2 }),
           ),
         { discard: true },
       ).pipe(
@@ -71,6 +95,14 @@ export const layer = (accounts: AccountsClient) => {
           Effect.logWarning("Nobody was told", news.key, cause),
         ),
       ),
+    ),
+    tellHolder: Effect.fn("Newsroom.tellHolder")(
+      (handle: string, news: ToldNews) =>
+        asking(waited, 1, (app) =>
+          askApp(NewsRpcs, app, (accounts) =>
+            accounts.tellHolder({ handle, ...news }),
+          ),
+        ).pipe(Effect.mapError((cause) => new AppAway({ cause }))),
     ),
   });
 };

@@ -13,6 +13,7 @@ import {
 } from "@shikanime-studio/images";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyGraph } from "../../testings/graph";
 import {
   curveOf,
   graphAfter,
@@ -24,7 +25,6 @@ import {
   plotCurveOf,
 } from "./curve-picks";
 import { layersIn } from "./edit-graph";
-import { anyGraph } from "./graph-fixture";
 import { Apart } from "./plot-points";
 
 interface Known {

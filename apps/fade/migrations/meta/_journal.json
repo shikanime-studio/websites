@@ -43,6 +43,20 @@
       "when": 1798704104847,
       "tag": "0005_one_kind_of_project",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798754846054,
+      "tag": "0006_shared_module_pictures",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798773055520,
+      "tag": "0007_one_session",
+      "breakpoints": false
     }
   ]
 }

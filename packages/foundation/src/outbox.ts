@@ -6,6 +6,7 @@ import { BrowserLock } from "@shikanime-studio/std/browser";
 import { Clock, Effect, Layer, ManagedRuntime, Option, Schema } from "effect";
 import { KeyValueStore, toSchemaStore } from "effect/persistence/KeyValueStore";
 import { ChangeFailed, ChangeLost } from "./failed-change";
+import { usualDelivery } from "./usual";
 
 /** A change that someone made and the server has not taken yet. */
 export interface Waiting<C, R> {
@@ -152,7 +153,7 @@ function entriesIn<C, I, R, RI>({
 function attemptWith<C, E, R, RI>({
   deliver,
   refusal,
-  patience = "15 seconds",
+  patience = usualDelivery,
 }: Pick<Delivery<C, E, R, RI>, "deliver" | "refusal" | "patience">) {
   const isRefusal = Schema.is(refusal);
   return (change: C) =>

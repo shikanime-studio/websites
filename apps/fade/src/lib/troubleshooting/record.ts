@@ -1,3 +1,4 @@
+import type { RecordPolicy } from "../policy";
 import type { Trouble } from "./trouble";
 import { withTrouble } from "./trouble";
 
@@ -72,13 +73,8 @@ export type Note =
   | { readonly _tag: "dragged"; readonly drag: Drag }
   | { readonly _tag: "clear" };
 
-/** Enough for a median, and to forget how it was a while ago. */
-export const MostTimes = 100;
-export const MostDrags = 20;
-/** Of a drag, as many frames as there is room to draw. */
-export const MostGaps = 120;
-/** A folder that opens asks for hundreds in a minute. */
-export const MostPast = 500;
+/** How much of each kind is kept. The oldest is forgotten first. */
+type NotedPolicy = Pick<RecordPolicy, "times" | "drags" | "past" | "troubles">;
 
 export const last = <A>(
   all: readonly A[],
@@ -92,7 +88,11 @@ const without = <V>(map: ReadonlyMap<string, V>, id: string) =>
 const noWork: Work = { count: 0, failed: 0, took: [] };
 
 /** What was stopped says nothing about how long it takes. */
-function addWork(work: Work, took: number, ending: Ending): Work {
+function addWork(
+  work: Work,
+  { took, ending }: { readonly took: number; readonly ending: Ending },
+  { times }: Pick<RecordPolicy, "times">,
+): Work {
   switch (ending._tag) {
     case "stopped":
       return work;
@@ -104,12 +104,16 @@ function addWork(work: Work, took: number, ending: Ending): Work {
     case "done":
       return {
         ...{ ...work, count: work.count + 1 },
-        took: last(work.took, took, MostTimes),
+        took: last(work.took, took, times),
       };
   }
 }
 
-export function note(record: RecordOfFade, next: Note): RecordOfFade {
+export function note(
+  record: RecordOfFade,
+  next: Note,
+  most: NotedPolicy,
+): RecordOfFade {
   switch (next._tag) {
     case "started": {
       const { id, name, since } = next;
@@ -123,14 +127,14 @@ export function note(record: RecordOfFade, next: Note): RecordOfFade {
       const { name, since } = started;
       const until = Math.max(since, at);
       const before = record.work.get(name) ?? noWork;
-      const after = addWork(before, until - since, ending);
+      const after = addWork(before, { took: until - since, ending }, most);
       return {
         ...record,
         running: without(record.running, id),
         past: last(
           record.past,
           { name, since, until, ending: ending._tag },
-          MostPast,
+          most.past,
         ),
         work:
           after === before
@@ -139,11 +143,11 @@ export function note(record: RecordOfFade, next: Note): RecordOfFade {
       };
     }
     case "trouble": {
-      const troubles = withTrouble(record.troubles, next.trouble);
+      const troubles = withTrouble(record.troubles, next.trouble, most);
       return { ...record, troubles };
     }
     case "dragged":
-      return { ...record, drags: last(record.drags, next.drag, MostDrags) };
+      return { ...record, drags: last(record.drags, next.drag, most.drags) };
     case "clear":
       // What runs still ends, and is counted then.
       return { ...emptyRecord, running: record.running };

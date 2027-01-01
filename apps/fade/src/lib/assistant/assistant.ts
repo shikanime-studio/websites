@@ -1,4 +1,4 @@
-import type { ExifTagEntry } from "@shikanime-studio/images";
+import type { ExifTagEntry, Size, View } from "@shikanime-studio/images";
 import type { Reply, Request } from "@shikanime-studio/mcp";
 import type { Answered, CannotDo } from "@shikanime-studio/mcp/answers";
 import type { ToolInput, ToolName } from "@shikanime-studio/mcp/fade";
@@ -144,6 +144,24 @@ type Answers = {
   ) => Effect.Effect<Answered, CannotDo, EditsStore>;
 };
 
+/** A part of a photo at full size, or smaller, and not made up beyond that. */
+function viewOf(
+  area: NonNullable<ToolInput<"view_photo">["area"]>,
+  size: Size,
+  longEdge: number,
+): View {
+  const width = Math.max(1, area.width * size.width);
+  const height = Math.max(1, area.height * size.height);
+  const scale = Math.min(1, longEdge / Math.max(width, height));
+  return {
+    scale,
+    left: area.left * size.width * scale,
+    top: area.top * size.height * scale,
+    width: width * scale,
+    height: height * scale,
+  };
+}
+
 const answers: Answers = {
   ...editingAnswers,
 
@@ -224,28 +242,9 @@ const answers: Answers = {
     const drawn = yield* Effect.gen(function* () {
       const { photo: open } = yield* getResult(registry, openPhotoAtom(item));
       const { size } = framingOf(overlays, registry.get(pluginsAtom), open);
-      const full = area && {
-        width: Math.max(1, area.width * size.width),
-        height: Math.max(1, area.height * size.height),
-      };
-      // A small part is shown at full size, and not made up beyond that.
-      const scale =
-        full && Math.min(1, longEdge / Math.max(full.width, full.height));
       const { bitmap } = yield* open.render({
         overlays,
-        options: {
-          longEdge,
-          view:
-            area && scale
-              ? {
-                  scale,
-                  left: area.left * size.width * scale,
-                  top: area.top * size.height * scale,
-                  width: full!.width * scale,
-                  height: full!.height * scale,
-                }
-              : undefined,
-        },
+        options: { longEdge, view: area && viewOf(area, size, longEdge) },
       });
       return { ...(yield* jpegOf(bitmap)), full: size };
     }).pipe(
@@ -272,6 +271,7 @@ const answers: Answers = {
       value: {
         modules: registry
           .get(pluginsAtom)
+          .filter(({ kind }) => kind !== "patch")
           .map(({ id, label, hint, kind, params }) => ({
             ...{ id, label, hint },
             // These are of the whole photo, whichever step says so.

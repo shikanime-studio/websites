@@ -29,8 +29,8 @@ There is nothing to turn on. On the device that has the photos:
    go to sleep.
 
 Your other devices can open the folders of all your projects that Fade may read
-now. After a restart, the browser can ask for them again: open the project, and
-let Fade read the folder.
+now. After a restart, the browser can need your permission again: open the
+project, and let Fade read the folder.
 
 ## Open a folder
 

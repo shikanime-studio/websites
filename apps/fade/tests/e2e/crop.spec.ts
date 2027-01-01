@@ -1,9 +1,10 @@
 import type { Locator, Page } from "@playwright/test";
-import type { Color } from "./folder";
+import type { Color } from "../testings/folder";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { Aspects } from "../../src/lib/crop/crop";
+import { button } from "../testings/controls";
 import {
   colorsAt,
   enter,
@@ -13,7 +14,7 @@ import {
   press,
   slider,
   versions,
-} from "./folder";
+} from "../testings/folder";
 
 /** Cropping a photo and writing it to a file, as a user does. */
 
@@ -24,8 +25,6 @@ const steps = [0.1, 0.3, 0.5, 0.7, 0.9];
 const grid = steps.flatMap((y) => steps.map((x) => [x, y] as const));
 type Place = readonly [number, number];
 
-const button = (page: Page, label: string) =>
-  page.getByRole("button", { name: label, exact: true });
 /** The crop in the graph, and not in the tools or the versions. */
 const cropStep = (page: Page) =>
   page.getByRole("list", { name: "Graph" }).getByRole("button", {

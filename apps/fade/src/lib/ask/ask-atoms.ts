@@ -1,7 +1,7 @@
 import type { Language } from "@shikanime-studio/design/i18n";
 import type { Exit } from "effect";
 import type { FnContext } from "effect/reactivity/Atom";
-import type { Asked, Ending, Working } from "./asked";
+import type { Ending, Working } from "./asked";
 import { Effect, Stream } from "effect";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
 import { idOf } from "../assistant/assistant-photos";
@@ -17,7 +17,7 @@ import { pluginsAtom } from "../plugins/plugin-atoms";
 import { answererAtom } from "./ask-model";
 import { askTool, workAtom } from "./ask-tools";
 import { askable, Instructions, situationOf } from "./ask-words";
-import { begin, end, heard, NoAsk } from "./asked";
+import { Asked, begin, end, heard } from "./asked";
 import { endingOf, loadConversation, openModel } from "./open-model";
 
 /** Asking for an edit of the photo on screen, in words. */
@@ -26,7 +26,7 @@ import { endingOf, loadConversation, openModel } from "./open-model";
 export const isAskOpenAtom = keepAlive(make(false));
 
 /** The last ask, and what came of it. */
-export const askedAtom = keepAlive(make<Asked>(NoAsk));
+export const askedAtom = keepAlive(make<Asked>(Asked.None()));
 
 /** Which photo is on screen, by what its edits are kept under. */
 const keyAtom = make((get) => get(activeEditsAtom)?.key ?? null);
@@ -127,7 +127,9 @@ export const askAtom = editsRuntime.fn(
 /** The last ask, as long as its photo is on screen. */
 export const shownAskAtom = make((get): Asked => {
   const asked = get(askedAtom);
-  return asked._tag !== "None" && asked.key === get(keyAtom) ? asked : NoAsk;
+  return asked._tag !== "None" && asked.key === get(keyAtom)
+    ? asked
+    : Asked.None();
 });
 
 /** Whether all that the last ask did can be taken back, and nothing else. */
@@ -149,6 +151,6 @@ export const undoAskAtom = writable(
     const asked = ctx.get(askedAtom);
     if (asked._tag !== "Ended" || !ctx.get(canUndoAskAtom)) return;
     ctx.set(editActionAtom, { _tag: "showVersion", version: asked.before });
-    ctx.set(askedAtom, NoAsk);
+    ctx.set(askedAtom, Asked.None());
   },
 );

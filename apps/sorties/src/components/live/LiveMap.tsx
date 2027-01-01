@@ -3,6 +3,7 @@ import type { Point } from "../../lib/place/place";
 import { useEffect, useRef } from "react";
 import { useGoogleMap } from "../../hooks/useGoogleMap";
 import { useWords } from "../../i18n/messages";
+import { LIVE_POLICY } from "../../lib/config";
 import {
   fitEveryone,
   openLiveMap,
@@ -25,7 +26,7 @@ function useFollowed(
   useEffect(() => {
     if (!map) return;
     const at = lat === undefined || lng === undefined ? null : { lat, lng };
-    showEveryone(map, { people, place: at }, now);
+    showEveryone(map, { people, place: at }, { now, ...LIVE_POLICY });
   }, [map, now, people, lat, lng]);
 
   // Not for each step: someone may be looking at one corner of it.

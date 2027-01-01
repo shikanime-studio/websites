@@ -2,10 +2,9 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import { ownBrowser } from "@shikanime-studio/config/own-browser";
-import { developmentSite } from "@shikanime-studio/design/ports";
 import * as fc from "fast-check";
-import { startProject, withoutFolders } from "../testings/fade";
-import { sendFromFade } from "../testings/hand-over";
+import { allowInWindow } from "../testings/allowing";
+import { headerLink, startProject, withoutFolders } from "../testings/fade";
 import { enterApp, person } from "../testings/people";
 
 /**
@@ -21,23 +20,32 @@ test("a photo is sent from Fade with a link", async ({ browser }) => {
   );
   const sender = await person(browser);
   const { page } = sender;
+  const dialog = page.getByRole("dialog", { name: /with a link$/ });
   await withoutFolders(page);
   await enterApp(sender, "fade");
 
   await test.step("they open a photo", () => startProject(page, title));
 
-  const link = await test.step("they send it in Transfert", () =>
-    sendFromFade(sender, title));
-
-  await test.step("they go back to the photo that they sent", async () => {
-    await page.getByRole("link", { name: "Back to Fade" }).click();
-    await page.waitForURL(`${developmentSite("fade")}/**`);
-    await expect(
-      page
+  const link =
+    await test.step("they send it, without leaving Fade", async () => {
+      await headerLink(page, "Export").click();
+      const before = page.url();
+      await page
         .getByRole("button", { name: "A Transfert link", exact: true })
-        .last(),
-    ).toBeVisible({ timeout: 60_000 });
-  });
+        .click();
+      await allowInWindow(dialog, "Transfert");
+      await expect(
+        dialog.getByRole("textbox", { name: "Name", exact: true }),
+      ).toHaveValue(title, { timeout: 30_000 });
+      await dialog.getByRole("button", { name: "Get a link" }).click();
+      await expect(dialog.getByText("Link ready")).toBeVisible({
+        timeout: 180_000,
+      });
+      const address = (await dialog.locator("code").textContent()) ?? "";
+      await dialog.getByRole("button", { name: "Done" }).click();
+      expect(page.url()).toBe(before);
+      return address;
+    });
 
   await test.step("whoever has it gets the photo", async () => {
     const context = await ownBrowser(browser);

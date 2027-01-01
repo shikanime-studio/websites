@@ -21,7 +21,8 @@ in the header, and at the foot of the screen on a phone.
 
 ## Choose your handle
 
-Your handle is the one name that you have in every app of the studio.
+Your handle is the one name that you have in every app of the studio. Who knows
+it can send you files with Transfert, without knowing your email address.
 
 In **Profile**, under **Handle**, type one and press **Save handle**. It has 2 to
 48 letters without accents, numbers or dashes. Capitals become small letters.
@@ -71,7 +72,9 @@ in, it's the same list in every app. Press an item to open what it's about, or
 **Mark all read**.
 
 - Sorties tells you about requests, dates, photos and files.
-- Transfert tells you when someone first downloads what you sent.
+- Transfert tells you when someone first downloads what you sent, and when
+  someone sends files to your handle. That one comes even if you never used
+  Transfert.
 
 To stop an app from notifying you, open **Settings** in any app, and turn it off
 under **Notifications**. It's then off in all of them. Notifications go away
@@ -87,8 +90,8 @@ Notifications can also come from the device itself, while no app is open.
 1. Open
    [Notifications in Accounts](https://accounts.shikanime.studio/preferences?section=notifications)
    in the browser that should show them, and sign in.
-2. Under **Notifications**, turn on **On this device**, and allow it when the
-   browser asks.
+2. Under **Notifications**, turn on **On this device**, and allow it in the
+   browser.
 
 Do this on each device. Press a notification to open what it's about. They come
 in the language that this device uses in Accounts, and only from the apps that
@@ -124,6 +127,6 @@ You don't have to sign in for that.
 
 ## Change the language and the theme
 
-Accounts is in English, French and Japanese. It starts in the language your
-browser asks for. Press the key with the two sliders in the header for the
-language and the theme. The other apps follow.
+Accounts is in English, French and Japanese. It starts in the language of your
+browser. Press the key with the two sliders in the header for the language and
+the theme. The other apps follow.

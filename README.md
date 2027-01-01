@@ -16,7 +16,6 @@ it, and how it is built. This file is the map.
 | [links](apps/links)         | Pages of links                                      | links.shikanime.studio     | [use](apps/docs/docs/products/links/index.md), [develop](apps/docs/docs/products/links/develop.md), [architecture](apps/docs/docs/products/links/architecture.md)       |
 | [reiya](apps/reiya)         | Merch, artists and conventions                      | reiya.shikanime.studio     | [use](apps/reiya/guide/index.md), [develop](apps/docs/docs/products/reiya/develop.md), [architecture](apps/docs/docs/products/reiya/architecture.md)                    |
 | [sorties](apps/sorties)     | Going out together, planned on one link             | sorties.shikanime.studio   | [use](apps/sorties/guide/index.md), [develop](apps/docs/docs/products/sorties/develop.md), [architecture](apps/docs/docs/products/sorties/architecture.md)              |
-| [support](apps/support)     | Where people say what they think of the apps        | support.shikanime.studio   | [use](apps/support/guide/index.md), [develop](apps/docs/docs/products/support/develop.md), [architecture](apps/docs/docs/products/support/architecture.md)              |
 | [transfert](apps/transfert) | Sends files with a link that expires                | transfert.shikanime.studio | [use](apps/transfert/guide/index.md), [develop](apps/docs/docs/products/transfert/develop.md), [architecture](apps/docs/docs/products/transfert/architecture.md)        |
 | [www](apps/www)             | The studio's site                                   | shikanime.studio           | [use](apps/docs/docs/products/www/index.md), [develop](apps/docs/docs/products/www/develop.md), [architecture](apps/docs/docs/products/www/architecture.md)             |
 
@@ -39,6 +38,7 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/images](packages/images)               | Photo codec, byte-level editing and GPU rendering for fade         |
 | [@shikanime-studio/mcp](packages/mcp)                     | Lets an assistant use the apps that are open, on one computer      |
 | [@shikanime-studio/people](packages/people)               | Finds the people in a photo, and their parts, for fade             |
+| [@shikanime-studio/platform](packages/platform) | What apps need of where they run, whoever that is |
 | [@shikanime-studio/plugins](packages/plugins)             | Starts and stops the parts of an app while it runs                 |
 | [@shikanime-studio/preview](packages/preview)             | Shows files of any kind, for fade and transfert                    |
 | [@shikanime-studio/accounts-sdk](packages/accounts-sdk)   | What Accounts answers, for its pages and our other apps            |
@@ -48,7 +48,6 @@ it, and how it is built. This file is the map.
 | [@shikanime-studio/links-sdk](packages/links-sdk)         | What Links answers its pages, and how to bring it something to add |
 | [@shikanime-studio/sorties-sdk](packages/sorties-sdk)     | What Sorties answers its pages                                     |
 | [@shikanime-studio/boites-sdk](packages/boites-sdk)       | What Boites answers its page and other apps                        |
-| [@shikanime-studio/support-sdk](packages/support-sdk)     | How to send feedback, and what Support answers                     |
 | [@shikanime-studio/std](packages/std)                     | General helpers that Effect does not have                          |
 | [@shikanime-studio/telemetry](packages/telemetry)         | Logs, failures and traces of every Worker                          |
 | [@shikanime-studio/vfs](packages/vfs)                     | One way to files: folders, browser storage and drives              |
@@ -61,4 +60,4 @@ pnpm install
 
 direnv users: run `direnv allow` once, the Nix flake dev shell loads on
 every directory change. Conventions live in [AGENTS.md](AGENTS.md),
-and the steps for each kind of change in [`.claude/skills`](.claude/skills).
+and the steps for each kind of change in [`.agents/skills`](.agents/skills).

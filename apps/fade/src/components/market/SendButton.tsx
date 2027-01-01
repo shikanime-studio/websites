@@ -11,6 +11,7 @@ import { useChange } from "../../hooks/sharing/useChange";
 import { useWords } from "../../i18n/messages";
 import { Market } from "../../lib/market/market-atoms";
 import { Client } from "../../rpc/client";
+import { Needing } from "../attention/Needing";
 
 interface SendButtonProps {
   id: string;
@@ -22,14 +23,8 @@ interface SendButtonProps {
   children?: ReactNode;
 }
 
-/** Sends what the form says, for who is signed in. */
-export function SendButton({
-  id,
-  audience,
-  version,
-  isSignedIn,
-  children,
-}: SendButtonProps) {
+/** Sends a version, and says how it went. */
+function useSending() {
   const t = useWords();
   const toast = useToast();
   const send = useAtomSet(Client.mutation("sendModule"), {
@@ -44,23 +39,42 @@ export function SendButton({
         SharesTooMany: "market.tooMany",
         SharedModuleNotFound: "market.notYours",
         SharedModuleStopped: "market.isStopped",
+        UnfitPictures: "market.unfitPictures",
         UnfitSettings: "market.unfit",
       },
     );
-    if (isSent)
-      toast({
-        body: t(payload.audience === "link" ? "market.linked" : "market.sent"),
-      });
+    if (!isSent) return;
+    toast({
+      body: t(payload.audience === "link" ? "market.linked" : "market.sent"),
+    });
   };
+  return { onSend, isChanging };
+}
+
+/** Sends what the form says, for who is signed in. */
+export function SendButton({
+  id,
+  audience,
+  version,
+  isSignedIn,
+  children,
+}: SendButtonProps) {
+  const t = useWords();
+  const { onSend, isChanging } = useSending();
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button
-        isDisabled={!isSignedIn || version === null}
-        isLoading={isChanging}
-        label={t(audience === "link" ? "market.shareNow" : "market.send")}
-        variant="primary"
-        onClick={() => version && void onSend(version)}
-      />
+      <Needing of="connection">
+        {(off) => (
+          <Button
+            isDisabled={!isSignedIn || version === null}
+            {...off}
+            isLoading={isChanging}
+            label={t(audience === "link" ? "market.shareNow" : "market.send")}
+            variant="primary"
+            onClick={() => version && void onSend(version)}
+          />
+        )}
+      </Needing>
       {children}
       {!isSignedIn && (
         <>

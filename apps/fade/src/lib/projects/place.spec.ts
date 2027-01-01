@@ -3,8 +3,8 @@ import { isName } from "@shikanime-studio/vfs";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { memoryPlace } from "../../testings/place";
 import { addFiles } from "./place";
-import { memoryPlace } from "./place-fixture";
 
 describe("addFiles", () => {
   it("keeps every photo, whatever it is called and however often", async () => {

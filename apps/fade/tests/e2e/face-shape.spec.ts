@@ -1,6 +1,11 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { DrawnApart, DrawnFaces, drawnPeople, DrawnSize } from "./drawn-face";
+import {
+  DrawnApart,
+  DrawnFaces,
+  drawnPeople,
+  DrawnSize,
+} from "../testings/drawn-face";
 import {
   addStep,
   colorsAt,
@@ -13,7 +18,7 @@ import {
   settled,
   slider,
   unfold,
-} from "./folder";
+} from "../testings/folder";
 
 /**
  * Changing the shape of faces, on two people who are only drawn. The points of

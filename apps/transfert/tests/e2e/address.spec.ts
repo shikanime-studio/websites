@@ -25,7 +25,7 @@ test("what is done with a link is still open after a refresh, and going back clo
 
   for (const [button, title, param] of [
     [`Change ${name}`, "Change link", "change"],
-    [`Email the link to ${name}`, "Email link", "email"],
+    [`Send the link to ${name}`, "Send link", "email"],
   ] as const) {
     await page.getByRole("button", { name: button }).click();
     const dialog = page.getByRole("dialog", { name: title });
@@ -44,7 +44,7 @@ test("asking for files is still open after a refresh, and going back closes it",
 }) => {
   await signIn(page);
   await openSending(page);
-  await page.getByRole("button", { name: "Ask for files" }).click();
+  await page.getByRole("button", { name: "Request files" }).click();
   await expect(page).toHaveURL("/?new=request");
   await page.reload();
   await expect(field(page, "What for")).toBeVisible();

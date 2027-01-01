@@ -1,3 +1,4 @@
+import type { Duration } from "effect";
 import type {
   SendFilesType,
   SendingProgress,
@@ -9,6 +10,7 @@ import {
 } from "@shikanime-studio/design/i18n/languages";
 import { ChangeLost } from "@shikanime-studio/foundation/failed-change";
 import { studioOutbox } from "@shikanime-studio/foundation/outbox-atoms";
+import { longest } from "@shikanime-studio/foundation/sending/store-file";
 import { upload } from "@shikanime-studio/foundation/sending/upload";
 import { addressesIn } from "@shikanime-studio/transfert-sdk/recipients";
 import { Effect, Layer, SubscriptionRef } from "effect";
@@ -16,16 +18,22 @@ import * as Atom from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";
 import { client } from "../../rpc/client";
 import { session } from "../auth-client";
+import { PAGE_POLICY } from "../config";
 import { transfersKey } from "../transfers-atoms";
 import { eraseFiles, keptFiles } from "./kept-files";
 import { FilesRefused, NoAnswer, SendFiles, sendFiles } from "./send-files";
 
-/** The slowest connection that is waited for, in bytes per second. */
-const crawl = 16 * 1024;
+const slowest = {
+  bytesPerSecond: PAGE_POLICY.slowestUpload,
+  atLeast: PAGE_POLICY.storedWithin,
+};
 
-const answeredIn = <A, E>(ask: Effect.Effect<A, E>, seconds: number) =>
+const answeredIn = <A, E>(
+  ask: Effect.Effect<A, E>,
+  within: Duration.Duration,
+) =>
   Effect.timeoutOrElse(ask, {
-    duration: `${seconds} seconds`,
+    duration: within,
     orElse: () => Effect.fail(new NoAnswer({})),
   });
 
@@ -58,7 +66,7 @@ const server: TransferServer = {
         ),
         ({ arrived }) => arrived,
       ),
-      15,
+      PAGE_POLICY.reservedWithin,
     ),
   // File bodies cannot ride the JSON API envelope; each goes as a plain POST to
   // the bytes route, cookie-authenticated like everything else.
@@ -76,7 +84,7 @@ const server: TransferServer = {
           refusal ? Effect.fail(refusal) : Effect.void,
         ),
       ),
-      15 + Math.ceil(file.size / crawl),
+      longest(file.size, slowest),
     ),
   tell: ({ id, recipients = [], language }) =>
     recipients.length === 0
@@ -86,7 +94,10 @@ const server: TransferServer = {
             addresses: addressesIn(recipients.join(" ")).addresses,
             language: languageOf(language ?? "") ?? defaultLanguage,
           })
-          .pipe(Effect.timeout("30 seconds"), Effect.ignore({ log: true })),
+          .pipe(
+            Effect.timeout(PAGE_POLICY.answersWithin),
+            Effect.ignore({ log: true }),
+          ),
 };
 
 const sending = Effect.runSync(
@@ -108,8 +119,7 @@ export const outbox = studioOutbox({
   refusal: FilesRefused,
   touches: () => [transfersKey],
   release: ({ id }) => eraseFiles(id),
-  // Each request has a time of its own, which goes by the size of the file.
-  patience: "1 day",
+  patience: PAGE_POLICY.sentWithin,
   session,
 });
 

@@ -1,14 +1,18 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { madeControlOf } from "@shikanime-studio/images";
 import { use } from "react";
 import { useModuleWords } from "../../i18n/module-words";
 import { AloneContext } from "../../lib/alone-context";
 import { moduleLayerAtom } from "../../lib/edits/edits-atoms";
+import { effectByIdAtom } from "../../lib/effects/picture-effects";
 import { toolIcon } from "../../lib/icons";
 import { plugins } from "../../lib/plugins/plugins";
 import { settingActionAtom, settingsAtom } from "../../lib/settings";
 import { workspaceOf } from "../../lib/workspace/workspaces";
 import { Section } from "../controls/CollapsibleSection";
+import { EffectPicture } from "../effects/EffectPicture";
+import { FillControls } from "../fill/FillControls";
 import { ModuleControls } from "./ModuleControls";
 
 /**
@@ -24,10 +28,19 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
   const layer = useAtomValue(moduleLayerAtom(plugin.id));
   const { openModules } = useAtomValue(settingsAtom);
   const setSetting = useAtomSet(settingActionAtom);
+  const own = useAtomValue(effectByIdAtom(plugin.id));
   const isAlone = use(AloneContext);
   if (!layer) return null;
 
-  if (isAlone) return <ModuleControls plugin={plugin} {...layer} />;
+  const controls = madeControlOf(plugin) ? (
+    <FillControls picture={layer.picture} />
+  ) : (
+    <div className="flex flex-col gap-2 max-md:portrait:gap-4">
+      {own && <EffectPicture effect={own} />}
+      <ModuleControls plugin={plugin} {...layer} />
+    </div>
+  );
+  if (isAlone) return controls;
   return (
     <Section
       title={modules.label(plugin)}
@@ -41,7 +54,7 @@ export function ModuleSection({ plugin }: { plugin: RenderPlugin }) {
         })
       }
     >
-      <ModuleControls plugin={plugin} {...layer} />
+      {controls}
     </Section>
   );
 }

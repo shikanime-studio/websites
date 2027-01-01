@@ -4,7 +4,7 @@ import type { FnContext } from "effect/reactivity/Atom";
 import type { Answerer } from "../ask/ask-model";
 import type { Values } from "../plugins/tried";
 import type { Made } from "./change-tool";
-import type { Draft, Making, Now, Subject } from "./drafts";
+import type { Draft, Making, Subject } from "./drafts";
 import { Deferred, Effect, Exit, Option, Stream } from "effect";
 import { family, keepAlive, make } from "effect/reactivity/Atom";
 import { answererAtom } from "../ask/ask-model";
@@ -16,7 +16,7 @@ import { idsIn } from "../effects/write-effects";
 import { engineRuntime } from "../photos/photo-engine";
 import { changeTool } from "./change-tool";
 import { withCredit } from "./credit";
-import { drafted, lastDraft, NotMaking, shownWith } from "./drafts";
+import { drafted, lastDraft, NotMaking, Now, shownWith } from "./drafts";
 import { Instructions, situationOf } from "./making-words";
 
 /** Changing an effect by asking for it. */
@@ -89,10 +89,10 @@ const failedAs = (
   { isCutShort, said }: Unmade,
 ): Now => {
   const ending = endingOf(exit);
-  return {
-    ...{ _tag: "Failed", said },
+  return Now.Failed({
+    said,
     ending: ending === "done" && isCutShort ? "cutShort" : ending,
-  };
+  });
 };
 
 /** Asks until there is an effect that works, or the model gives up. */
@@ -137,7 +137,7 @@ export const askChangeAtom = family((module: string) =>
       const start = startOf(before, subject, taken);
       let unmade: Unmade = { isCutShort: false, said: "" };
 
-      show({ ...before, now: { _tag: "Working" } });
+      show({ ...before, now: Now.Working() });
       yield* converse(
         start,
         change,

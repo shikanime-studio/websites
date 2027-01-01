@@ -1,9 +1,10 @@
-import type { Schema } from "effect";
+import type { Duration, Schema } from "effect";
 import { layerIndexedDb } from "@effect/platform-browser/BrowserKeyValueStore";
 import { layerWindow } from "@effect/platform-browser/IndexedDb";
 import { Effect, Layer, ManagedRuntime, Option, Stream } from "effect";
 import { KeyValueStore, toSchemaStore } from "effect/persistence/KeyValueStore";
 import { RpcClientError } from "effect/rpc/RpcClientError";
+import { usualWait } from "./usual";
 
 /** What an app last read of one thing, on the device. */
 export interface Copy<A> {
@@ -118,17 +119,15 @@ export const deviceFirst = <A, E, R>(
   );
 };
 
-/** How long a page waits for a server when it has a copy to show. */
-const patience = "4 seconds";
-
 /**
  * What the server says, or what the device has when no answer comes. For a
- * loader, which can give its page only one thing.
+ * loader, which can give its page only one thing. With a copy to show, it waits
+ * no longer than `patience`.
  */
 export const deviceLast = <A, E, R>(
-  asking: Asking<A, E, R>,
+  asking: Asking<A, E, R> & { readonly patience?: Duration.Input },
 ): Effect.Effect<A, E, R> => {
-  const { copy, away = isAway } = asking;
+  const { copy, away = isAway, patience = usualWait } = asking;
   return Effect.flatMap(
     copy.read,
     Option.match({

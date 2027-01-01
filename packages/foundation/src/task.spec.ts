@@ -2,7 +2,7 @@ import { Cause, Exit } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { Task, taskOf } from "./task";
+import { actionOf, actionOfResult, Task, taskOf } from "./task";
 
 /** How something ended, and what a page then shows. */
 const ending = fc.oneof(
@@ -34,4 +34,19 @@ it("shows only the wait while it goes on, whatever came before", async () => {
   );
   expect(taskOf(AsyncResult.initial())).toEqual(Task.Idle());
   expect(taskOf(AsyncResult.initial(true))).toEqual(Task.Running());
+});
+
+it("shows the same on a button, whether its words are known or not", async () => {
+  const results = fc
+    .tuple(ending, fc.boolean())
+    .map(([{ exit }, isWaiting]) =>
+      AsyncResult.fromExit(exit).pipe((result) =>
+        isWaiting ? AsyncResult.waiting(result) : result,
+      ),
+    );
+  await fc.assert(
+    fc.property(results, (result) => {
+      expect(actionOfResult(result)).toBe(actionOf(taskOf(result)));
+    }),
+  );
 });

@@ -8,6 +8,7 @@ import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, make, setIdleTTL } from "effect/reactivity/Atom";
 import { getResult, mount } from "effect/reactivity/AtomRegistry";
+import { PAGE_POLICY } from "../config";
 import { layersIn } from "../edits/edit-graph";
 import {
   activeEditsAtom,
@@ -20,12 +21,6 @@ import { pluginsAtom } from "../plugins/plugin-atoms";
 import { keepStorage } from "../projects/place";
 import { PictureMissing, picturesIn } from "./pictures";
 import { findPicture, keepPicture } from "./pictures-store";
-
-/** Sharp behind a photo that fills a large screen, and small enough to keep. */
-const KeptLongEdge = 4096;
-
-/** A drawing that is under way still needs those of the one before. */
-const PictureRest = "10 seconds";
 
 /** A picture as it was kept. One that was missing is refreshed when it is back. */
 export const keptPictureAtom = family((id: string) =>
@@ -63,7 +58,7 @@ const openPictureAtom = family((id: string) =>
         ),
       ),
     )
-    .pipe(setIdleTTL(PictureRest)),
+    .pipe(setIdleTTL(PAGE_POLICY.kept.backdrops)),
 );
 
 /** Those of a drawing that are there by now. It is drawn again with others. */
@@ -78,12 +73,11 @@ export const readPictures = (
     }),
   );
 
-/** All of a drawing, which stay until the scope closes, or why one can't. */
-export const awaitPictures = Effect.fnUntraced(function* (
+/** These, which stay until the scope closes, or why one can't. */
+export const openPictures = Effect.fnUntraced(function* (
   registry: AtomRegistry,
-  overlays: Graph,
+  ids: readonly string[],
 ) {
-  const ids = picturesIn(overlays, registry.get(pluginsAtom));
   const opened = yield* Effect.forEach(
     ids,
     Effect.fnUntraced(function* (id) {
@@ -94,6 +88,10 @@ export const awaitPictures = Effect.fnUntraced(function* (
   );
   return Object.fromEntries(opened);
 });
+
+/** The same for all that a drawing is made with. */
+export const awaitPictures = (registry: AtomRegistry, overlays: Graph) =>
+  openPictures(registry, picturesIn(overlays, registry.get(pluginsAtom)));
 
 export interface ChosenPicture {
   readonly plugin: RenderPlugin;
@@ -111,7 +109,10 @@ export const choosePictureAtom = engineRuntime.fn(
     const { key } = registry.get(activeEditsAtom) ?? {};
     const reader = yield* PhotoReader;
     const mimeType = yield* typeOfFile(file);
-    const small = yield* reader.thumbnail({ file, mimeType }, KeptLongEdge);
+    const small = yield* reader.thumbnail(
+      { file, mimeType },
+      PAGE_POLICY.edge.backdrop,
+    );
     const id = yield* keepPicture(small);
     // Firefox asks the user, and nothing here waits for the answer.
     yield* Effect.forkDetach(keepStorage);

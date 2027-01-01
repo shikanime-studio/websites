@@ -4,6 +4,7 @@ import type { FileItem } from "../photos/fs";
 import type { RatingChange, RatingChanges } from "./ratings";
 import { readNoted, readSidecarMarks } from "@shikanime-studio/images";
 import { Effect } from "effect";
+import { PAGE_POLICY } from "../config";
 import { isSidecar } from "../photos/fs";
 
 /** What other apps wrote about photos, in the files or beside them. */
@@ -34,9 +35,6 @@ const orElse = <A, E>(name: string, read: Effect.Effect<A, E>, none: A) =>
     Effect.orElseSucceed(() => none),
   );
 
-/** Photos looked at once, each with the files beside it. */
-const Concurrency = 8;
-
 const notedIn = Effect.fnUntraced(function* (photo: FileItem) {
   const { mimeType, name, read, sidecars } = photo;
   const { marks, takenAt } = yield* orElse<Noted, MarksFailure | ReadError>(
@@ -66,7 +64,7 @@ export const findNoted = (photos: readonly FileItem[]): Effect.Effect<Found> =>
     photos,
     (photo) =>
       Effect.map(notedIn(photo), (noted) => [photo.key, noted] as const),
-    { concurrency: Concurrency },
+    { concurrency: PAGE_POLICY.effort.rated },
   ).pipe(
     Effect.map((all) => ({
       ratings: new Map(all.map(([key, { rating }]) => [key, rating])),

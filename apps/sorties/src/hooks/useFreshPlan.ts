@@ -1,9 +1,12 @@
-import type { CalendarTroubleType } from "@shikanime-studio/sorties-sdk/contract";
 import type { Plan } from "../lib/types";
-import { useAtomSet } from "@effect/atom-react";
-import { Exit } from "effect";
-import { useCallback, useEffect, useState } from "react";
-import { Client } from "../rpc/client";
+import { useAtom } from "@effect/atom-react";
+import { nothingOwn } from "@shikanime-studio/foundation/failure";
+import { Task } from "@shikanime-studio/foundation/task";
+import { useTask } from "@shikanime-studio/foundation/use-task";
+import { Effect, Option } from "effect";
+import { value } from "effect/reactivity/AsyncResult";
+import { useEffect } from "react";
+import { freshPlanAtom } from "../lib/atoms";
 
 /**
  * Has the calendars read when the days change, and again when asked. Says what
@@ -17,31 +20,21 @@ export function useFreshPlan(
     durationMinutes,
   }: Pick<Plan, "windowStartsOn" | "windowDays" | "durationMinutes">,
 ) {
-  const refreshPlan = useAtomSet(Client.mutation("refreshPlan"), {
-    mode: "promiseExit",
-  });
-  const [isReading, setIsReading] = useState(false);
-  const [trouble, setTrouble] = useState<CalendarTroubleType | null>(null);
-  const load = useCallback(
-    (force: boolean) =>
-      refreshPlan({
-        payload: { token, force },
-        reactivityKeys: [{ plan: [token] }],
-      }).then((exit) => {
-        if (Exit.isSuccess(exit)) setTrouble(exit.value.trouble);
-      }),
-    [refreshPlan, token],
-  );
+  const [read, load] = useAtom(freshPlanAtom(token), { mode: "promiseExit" });
+  const { run, task } = useTask();
   useEffect(() => {
     void load(false);
   }, [load, windowStartsOn, windowDays, durationMinutes]);
   return {
-    isReading,
-    trouble,
-    readAgain: async () => {
-      setIsReading(true);
-      await load(true);
-      setIsReading(false);
-    },
+    isReading: Task.$is("Running")(task),
+    trouble: Option.match(value(read), {
+      onNone: () => null,
+      onSome: ({ trouble }) => trouble,
+    }),
+    readAgain: () =>
+      run(
+        Effect.promise(() => load(true)),
+        nothingOwn,
+      ),
   };
 }

@@ -3,9 +3,9 @@ import type {
   CreditReason,
 } from "@shikanime-studio/accounts-sdk/own-credit";
 import type { Meter } from "@shikanime-studio/accounts-sdk/prices";
+import type { Database } from "@shikanime-studio/platform";
 import type { SQL } from "drizzle-orm";
-import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
-import type { Schema as Tables } from "../../schema";
+import type { CreditPolicy } from "../policy";
 import {
   CreditReturned,
   NotEnoughCredit,
@@ -22,17 +22,11 @@ import { creditEntries } from "../../schema";
  * time never spend the same credit.
  */
 
-/** D1, or the database of the tests. */
-export type Db = BaseSQLiteDatabase<"async", unknown, Tables>;
-
 /** Nothing was added for this payment, or not yet. */
 export class UnknownPayment extends Schema.TaggedError<UnknownPayment>()(
   "UnknownPayment",
   {},
 ) {}
-
-/** What a page shows. Older entries are still there. */
-export const mostShown = 20;
 
 const ask = <A>(question: () => Promise<A>) => Effect.promise(question);
 
@@ -56,7 +50,7 @@ const covered = sql`credit_left + amount >= 0`;
  * not when `when` does not hold, when there is one with this id, or when nobody
  * has this account.
  */
-const addRow = Effect.fnUntraced(function* (db: Db, row: Row) {
+const addRow = Effect.fnUntraced(function* (db: Database.Db, row: Row) {
   const now = Math.floor((yield* Clock.currentTimeMillis) / 1000);
   const added = yield* ask(() =>
     db
@@ -83,7 +77,7 @@ const addRow = Effect.fnUntraced(function* (db: Db, row: Row) {
   return added.length > 0;
 });
 
-const findRow = (db: Db, id: string) =>
+const findRow = (db: Database.Db, id: string) =>
   Effect.map(
     ask(() =>
       db
@@ -95,7 +89,10 @@ const findRow = (db: Db, id: string) =>
   );
 
 /** What someone has left. */
-export const leftOf = (db: Db, person: string): Effect.Effect<number> =>
+export const leftOf = (
+  db: Database.Db,
+  person: string,
+): Effect.Effect<number> =>
   Effect.map(
     ask(() =>
       db
@@ -110,8 +107,9 @@ export const leftOf = (db: Db, person: string): Effect.Effect<number> =>
 
 /** The latest of someone, the newest first. */
 export const entriesOf = (
-  db: Db,
+  db: Database.Db,
   person: string,
+  { mostShown }: Pick<CreditPolicy, "mostShown">,
 ): Effect.Effect<readonly CreditEntry[]> =>
   Effect.map(
     ask(() =>
@@ -148,7 +146,7 @@ const idOfReturn = (use: string) => `returned/${use}`;
  * what is left. Without enough credit nothing is taken.
  */
 export const takeCredit = Effect.fnUntraced(function* (
-  db: Db,
+  db: Database.Db,
   { meter, units, ...use }: Use & { meter: Meter; units: number },
 ) {
   const { app, person } = use;
@@ -168,7 +166,10 @@ export const takeCredit = Effect.fnUntraced(function* (
 });
 
 /** Gives back what an app took under a key, once. Nothing, if it took nothing. */
-export const returnCredit = Effect.fnUntraced(function* (db: Db, use: Use) {
+export const returnCredit = Effect.fnUntraced(function* (
+  db: Database.Db,
+  use: Use,
+) {
   const { app, person } = use;
   const id = idOf(use);
   const taken = yield* findRow(db, id);
@@ -182,7 +183,7 @@ export const returnCredit = Effect.fnUntraced(function* (db: Db, use: Use) {
 
 /** Adds what someone paid. Stripe can say so twice, and it counts once. */
 export const addPayment = (
-  db: Db,
+  db: Database.Db,
   paid: {
     readonly session: string;
     readonly payment: string;
@@ -206,7 +207,7 @@ export const addPayment = (
  * before it says that there was a payment: then it fails.
  */
 export const refundPayment = Effect.fnUntraced(function* (
-  db: Db,
+  db: Database.Db,
   {
     payment,
     refundedMicros,

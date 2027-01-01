@@ -10,25 +10,31 @@ import {
 import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
-import { giveModel } from "../e2e/browser-model";
-import { FakeDrive } from "../e2e/drive";
+import { buildArw } from "@shikanime-studio/images/testings/arw";
+import { giveModel } from "../testings/browser-model";
+import { button, listedPhoto } from "../testings/controls";
+import { FakeDrive } from "../testings/drive";
 import {
   addStep,
   choose,
   enter,
+  enterLibrary,
   fixture,
   leavePlugins,
   openFolder,
   openPlugins,
   openSettings,
+  press,
   search,
   select,
   slider,
   tick,
   withChosen,
-} from "../e2e/folder";
-import { FakeSorties } from "../e2e/sorties";
-import { FakeStudio } from "../e2e/studio";
+} from "../testings/folder";
+import { slowDown } from "../testings/slow-drawing";
+import { FakeSorties } from "../testings/sorties";
+import { FakeStudio } from "../testings/studio";
+import { FakeTransfert, linkButton, linkWindow } from "../testings/transfert";
 
 /** The pictures of the news: those of every app, and Fade's own. */
 
@@ -367,6 +373,20 @@ test("which sortie the photos are for", async ({ page, context }) => {
   await shoot(FadeNews, page, "sortie");
 });
 
+test("a link for the chosen photos", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1120, height: 700 });
+  await new FakeTransfert().serve(context);
+  await openFolder(page, ["_DSC0385.JPG", "_DSC0455.JPG"].map(fixture));
+  await enter(page, "Library");
+  await page.keyboard.press("Control+a");
+  await enter(page, "Export");
+  await linkButton(page).click();
+  const name = linkWindow(page).getByRole("textbox", { name: "Name" });
+  await name.fill("Evening by the sea");
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "link");
+});
+
 test("how Fade is doing, in graphs", async ({ page }) => {
   await page.setViewportSize({ width: 1120, height: 700 });
   await openFolder(page, ["_DSC0385.JPG", "_DSC0455.JPG"].map(fixture));
@@ -382,6 +402,24 @@ test("how Fade is doing, in graphs", async ({ page }) => {
   ).toBeVisible();
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "graphs");
+});
+
+test("a warning sign on the photos that have a problem", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  const [fine, other] = ["_DSC0385.JPG", "_DSC0455.JPG"].map(fixture);
+  const [width, height] = [128, 96];
+  const raw = buildArw({
+    ...{ width, height, storage: "uncompressed", jpegs: [other!.bytes] },
+    data: new Uint16Array(width * height).fill(2000),
+  });
+  const cut = { name: "_DSC0456.ARW", bytes: raw.slice(0, -500) };
+  const unread = { name: "_DSC0457.NEF", bytes: new Uint8Array(64) };
+  await openFolder(page, [fine!, other!, cut, unread]);
+  await enter(page, "Library");
+  const marked = page.getByRole("button", { name: `Select ${unread.name}` });
+  await expect(marked).toHaveAccessibleDescription(/of this camera yet/);
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "file-warnings");
 });
 
 test("what is wrong in Fade, and what helps", async ({ page }) => {
@@ -400,4 +438,45 @@ test("what is wrong in Fade, and what helps", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => scrollBy(0, 48));
   await shoot(FadeNews, page, "troubleshooting");
+});
+
+test("a photo that is still being drawn", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  const drawLate = await slowDown(page);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await expect(page.getByRole("img", { name: "_DSC0385.JPG" })).toBeVisible();
+  await drawLate(20_000);
+  await press(page, "Exposure", "ArrowRight", 4);
+  await expect(page.getByLabel("Drawing the photo")).toBeVisible();
+  await shoot(FadeNews, page, "drawing");
+});
+
+test("a button that says that it worked", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [
+    fixture("_DSC0385.JPG"),
+    fixture("_DSC0455.JPG"),
+    fixture("_DSC0466.JPG"),
+  ]);
+  await press(page, "Exposure", "ArrowRight", 4);
+  await enterLibrary(page, "Copy edits");
+  await button(page, "Copy edits").click();
+  await listedPhoto(page, "_DSC0466.JPG").click({ modifiers: ["Shift"] });
+  await button(page, "Paste edits on 3 photos").click();
+  await expect(page.getByText("Done", { exact: true })).toBeVisible();
+  await shoot(News, page, "pressed");
+});
+
+test("what is greyed without a connection", async ({ page, context }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await enter(page, "Export");
+  await expect(button(page, "A sortie")).toBeEnabled();
+  await context.setOffline(true);
+  await expect(button(page, "A sortie")).toBeDisabled();
+  await page.getByRole("button", { name: /^Needs attention/ }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Needs attention" }),
+  ).toContainText("What is greyed needs a connection.");
+  await shoot(News, page, "offline");
 });

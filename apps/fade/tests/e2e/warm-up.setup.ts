@@ -1,5 +1,5 @@
 import { expect, test as setup } from "@playwright/test";
-import { fixture, openFolder } from "./folder";
+import { fixture, openFolder } from "../testings/folder";
 
 /** The first visit to a new dev server, which is slow. No test is about this. */
 setup("the dev server compiles the app", async ({ page }) => {
@@ -10,7 +10,7 @@ setup("the dev server compiles the app", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(
       async (path) => void (await import(path)),
-      "/tests/e2e/harness.ts",
+      "/tests/testings/harness.ts",
     );
   }).toPass();
   // A reload that is still under way would call this visit off.

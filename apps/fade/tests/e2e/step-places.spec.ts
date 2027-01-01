@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
+import { graph } from "../testings/controls";
 import {
   addStep,
   changeStep,
@@ -10,13 +11,12 @@ import {
   openFolder,
   press,
   slider,
-} from "./folder";
+} from "../testings/folder";
 
 /** Steps that change where they work, and where they are in the graph. */
 
 const camera = fixture("_DSC0385.JPG");
 
-const graph = (page: Page) => page.getByRole("list", { name: "Graph" });
 const step = (page: Page, name: string) =>
   graph(page).getByRole("button", { name, exact: true });
 const item = (page: Page, name: string) =>

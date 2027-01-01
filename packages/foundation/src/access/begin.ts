@@ -1,6 +1,8 @@
 import type { Access } from "@shikanime-studio/sdk/scopes";
+import type { Duration } from "effect";
 import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
 import { Effect, Schema } from "effect";
+import { usualBegin } from "../usual";
 
 /** Better Auth of the app did not say where to go. */
 export class BeginFailed extends Schema.TaggedError<BeginFailed>()(
@@ -26,6 +28,7 @@ const doorOf = (wanted: Wanted) =>
 export const beginAt = (
   wanted: Wanted,
   back: string,
+  { within = usualBegin }: { readonly within?: Duration.Input } = {},
 ): Effect.Effect<string, BeginFailed> => {
   const { path, provider } = doorOf(wanted);
   const refused = `${back}${back.includes("?") ? "&" : "?"}error=refused`;
@@ -45,7 +48,7 @@ export const beginAt = (
     return body;
   }).pipe(
     Effect.flatMap(readStarted),
-    Effect.timeout("15 seconds"),
+    Effect.timeout(within),
     Effect.map(({ url }) => url),
     Effect.mapError((cause) => new BeginFailed({ cause })),
   );

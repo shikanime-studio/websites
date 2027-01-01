@@ -1,6 +1,13 @@
 import type { LivePosition } from "@shikanime-studio/sorties-sdk/live";
-import { Clock, Context, Effect, Stream, SubscriptionRef } from "effect";
-import { LIVE_MS } from "./share";
+import type { LivePolicy, RoomPolicy } from "../policy";
+import {
+  Clock,
+  Context,
+  Duration,
+  Effect,
+  Stream,
+  SubscriptionRef,
+} from "effect";
 
 /** A position that someone shares, and the connection it came by. */
 export interface Shared {
@@ -12,10 +19,16 @@ export interface Shared {
 }
 
 type People = readonly Shared[];
+type Keeping = Pick<LivePolicy, "positionKeptFor">;
 
 /** Who is shown at `now`: a connection that got lost does not say goodbye. */
-export const livePeople = (people: People, now: number): People =>
-  people.filter(({ seenAt }) => seenAt > now - LIVE_MS);
+const livePeople = (
+  people: People,
+  { now, positionKeptFor }: { now: number } & Keeping,
+): People =>
+  people.filter(
+    ({ seenAt }) => seenAt > now - Duration.toMillis(positionKeptFor),
+  );
 
 const isSame = (before: People, after: People): boolean =>
   before.length === after.length &&
@@ -40,7 +53,10 @@ export class LiveRoom extends Context.Service<
   }
 >()("@shikanime-studio/sorties/LiveRoom") {}
 
-export const makeRoom = Effect.gen(function* () {
+export const makeRoom = Effect.fnUntraced(function* ({
+  lookedEvery,
+  ...keeping
+}: Keeping & Pick<RoomPolicy, "lookedEvery">) {
   const all = yield* SubscriptionRef.make<People>([]);
   const said = new Set<string>();
 
@@ -53,19 +69,21 @@ export const makeRoom = Effect.gen(function* () {
     people: Stream.merge(
       SubscriptionRef.changes(all),
       // Someone who is no longer heard of changes nothing here by themselves.
-      Stream.mapEffect(Stream.tick("10 seconds"), () =>
+      Stream.mapEffect(Stream.tick(lookedEvery), () =>
         SubscriptionRef.get(all),
       ),
     ).pipe(
       Stream.mapEffect((people) =>
-        Effect.map(Clock.currentTimeMillis, (now) => livePeople(people, now)),
+        Effect.map(Clock.currentTimeMillis, (now) =>
+          livePeople(people, { now, ...keeping }),
+        ),
       ),
       Stream.changesWith(isSame),
     ),
     share: (shared) =>
       Effect.flatMap(Clock.currentTimeMillis, (seenAt) =>
         SubscriptionRef.update(all, (people) => {
-          const others = livePeople(people, seenAt).filter(
+          const others = livePeople(people, { now: seenAt, ...keeping }).filter(
             ({ userId }) => userId !== shared.userId,
           );
           return [...others, { ...shared, seenAt }];

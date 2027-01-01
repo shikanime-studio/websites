@@ -12,7 +12,7 @@ export const visitorPath = "/rpc/visitor";
 export class VisitorRpcs extends RpcGroup.make(
   /** Who is signed in to Accounts, or null. */
   Rpc.make("whoIsHere", { success: Schema.NullOr(StudioUserSchema) }),
-  /** Ends their session in Accounts, and in no other app. */
+  /** Ends their session in Accounts, and in every app that came from it. */
   Rpc.make("signOut", { success: Schema.Void }),
 ).middleware(Visited) {}
 

@@ -16,6 +16,7 @@ import {
 import { Bytes } from "@shikanime-studio/std";
 import { contentsOf } from "@shikanime-studio/vfs";
 import { Effect, Result } from "effect";
+import { PAGE_POLICY } from "../config";
 import { isOvertaken } from "../drive/folders";
 import { isUntouched, sameHistory } from "../edits/edits-merge";
 import { editsInSidecar, notesWith } from "../edits/sidecar-edits";
@@ -91,9 +92,6 @@ export interface Box {
   /** Whether this person may write in it. */
   readonly mayChange: boolean;
 }
-
-/** This often in a row at most. The next round tries again. */
-const Attempts = 5;
 
 export const sidecarName = (base: string): string => `${base}${SidecarEnding}`;
 
@@ -294,6 +292,6 @@ export const syncSidecar = Effect.fnUntraced(function* <R>(
           })
         : Effect.void,
     ),
-    Effect.retry({ times: Attempts, while: isOvertaken }),
+    Effect.retry({ times: PAGE_POLICY.effort.overtaken, while: isOvertaken }),
   );
 });

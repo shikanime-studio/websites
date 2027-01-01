@@ -2,10 +2,11 @@ import type { LivePerson } from "@shikanime-studio/sorties-sdk/live";
 import type { Point } from "../../lib/place/place";
 import { useLocale } from "@astryxdesign/core/i18n";
 import { StudioLeavingLink } from "@shikanime-studio/design";
+import { Duration } from "effect";
 import { useWords } from "../../i18n/messages";
+import { LIVE_POLICY, PAGE_POLICY } from "../../lib/config";
 import { formatDistance, formatRelative } from "../../lib/format";
 import { isThere, metersBetween } from "../../lib/live/nearness";
-import { RECENT_MS } from "../../lib/live/share";
 
 /** Each person who shares, how far they are from the place, and a way there. */
 export function PeopleList({
@@ -41,10 +42,10 @@ function PersonRow({
 }) {
   const t = useWords();
   const lang = useLocale();
-  const isOld = now - seenAt >= RECENT_MS;
+  const isOld = now - seenAt >= Duration.toMillis(LIVE_POLICY.recentFor);
   const facts = [
     place &&
-      (isThere(position, place)
+      (isThere(position, place, PAGE_POLICY)
         ? t("live.there")
         : t("live.away", {
             distance: formatDistance(metersBetween(position, place), lang),

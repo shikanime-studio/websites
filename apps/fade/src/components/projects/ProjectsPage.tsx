@@ -29,7 +29,6 @@ export function ProjectsPage() {
       search: next ? { new: true } : {},
       replace: true,
     });
-  const create = () => setIsCreating(true);
   const [made, setMade] = useState<string>();
 
   return (
@@ -37,14 +36,7 @@ export function ProjectsPage() {
       <PageShell>
         <StudioPageHeader
           title={t("fade.projects")}
-          actions={
-            <Button
-              icon={<Plus className="h-4 w-4" />}
-              label={t("project.new")}
-              onClick={create}
-              variant="primary"
-            />
-          }
+          actions={<NewKey onPress={() => setIsCreating(true)} />}
         />
         <BrokenHere />
         {user && <OpenInvitations />}
@@ -58,5 +50,17 @@ export function ProjectsPage() {
         <ProjectList focused={isCreating ? undefined : made} />
       </PageShell>
     </StudioFrame>
+  );
+}
+
+function NewKey({ onPress }: { onPress: () => void }) {
+  const t = useWords();
+  return (
+    <Button
+      icon={<Plus className="h-4 w-4" />}
+      label={t("project.new")}
+      onClick={onPress}
+      variant="primary"
+    />
   );
 }

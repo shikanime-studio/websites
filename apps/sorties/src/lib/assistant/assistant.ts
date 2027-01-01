@@ -15,7 +15,7 @@ import { keepAlive, make } from "effect/reactivity/Atom";
 import { invalidate } from "effect/reactivity/Reactivity";
 import { Client } from "../../rpc/client";
 import { planAtom, sortiesAtom } from "../atoms";
-import { SITE } from "../config";
+import { PAGE_POLICY, SITE } from "../config";
 import { firstWindow } from "../planner/planner";
 import { createShareToken } from "../sortie/sharing";
 
@@ -121,7 +121,10 @@ const creatingAnswers = (
 ): Pick<Answers, "create_sortie"> => ({
   create_sortie: Effect.fnUntraced(function* (asked) {
     const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
-    const usual = firstWindow(timeZone, yield* Clock.currentTimeMillis);
+    const usual = firstWindow(timeZone, {
+      ...PAGE_POLICY,
+      now: yield* Clock.currentTimeMillis,
+    });
     const client = yield* Client;
     const made = yield* client("createSortie", {
       shareToken: createShareToken(),

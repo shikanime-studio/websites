@@ -60,6 +60,12 @@ export function dayFromNow(days: number): string {
   );
 }
 
+/**
+ * When a sortie of today is, for a test that runs at any hour: a time that has
+ * passed is refused.
+ */
+export const lastMinute = "23:59";
+
 /** Where the page of a sortie is, for whoever has its link. */
 export const SHARED = /\/s\/[0-9a-f]{24}$/;
 

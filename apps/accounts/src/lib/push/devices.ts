@@ -1,9 +1,11 @@
 import type { Device } from "@shikanime-studio/accounts-sdk/devices";
 import type { Language } from "@shikanime-studio/design/i18n/languages";
-import type { Arrived, Db } from "../news";
+import type { Arrived } from "../news";
+import type { PushPolicy } from "../policy";
 import type { PushSender } from "./vapid";
+import { Database } from "@shikanime-studio/platform";
 import { and, eq, inArray } from "drizzle-orm";
-import { Array, Effect } from "effect";
+import { Array, Duration, Effect } from "effect";
 import { pushDevices } from "../../schema";
 import { sealed } from "./sealed";
 
@@ -15,7 +17,7 @@ export interface SignIn {
 
 /** Whether this browser shows news for whoever is signed in there. */
 export async function isKept(
-  db: Db,
+  db: Database.Db,
   { sessionId }: SignIn,
   endpoint: string,
 ): Promise<boolean> {
@@ -33,7 +35,7 @@ export async function isKept(
 
 /** From now on this browser shows news, and only for who is signed in now. */
 export async function keepDevice(
-  db: Db,
+  db: Database.Db,
   owner: SignIn,
   { endpoint, auth, ...device }: Device,
   now: Date,
@@ -55,7 +57,7 @@ export async function keepDevice(
 }
 
 export async function forgetDevice(
-  db: Db,
+  db: Database.Db,
   { userId }: SignIn,
   endpoint: string,
 ): Promise<void> {
@@ -76,26 +78,23 @@ export async function forgetDevice(
 const isGone = (status: number) =>
   status === 403 || status === 404 || status === 410;
 
-/** How long a push service keeps a message for a device that is off. */
-const waitsFor = 24 * 60 * 60;
-
 type PushDevice = typeof pushDevices.$inferSelect;
 
-export interface Showing {
+export interface Showing extends Pick<
+  PushPolicy,
+  "devicesTogether" | "patience" | "waitsFor"
+> {
   readonly sender: PushSender;
   readonly site: string;
   readonly now: number;
   readonly send?: typeof fetch;
 }
 
-const devicesOf = (db: Db, people: readonly string[]) =>
-  Effect.forEach(
-    // D1 takes 100 values in a statement.
-    Array.chunksOf(people, 90),
-    (some) =>
-      Effect.tryPromise(() =>
-        db.select().from(pushDevices).where(inArray(pushDevices.userId, some)),
-      ),
+const devicesOf = (db: Database.Db, people: readonly string[]) =>
+  Effect.forEach(Database.partsOf(people), (some) =>
+    Effect.tryPromise(() =>
+      db.select().from(pushDevices).where(inArray(pushDevices.userId, some)),
+    ),
   ).pipe(Effect.map(Array.flatten));
 
 /** What the device shows, and where a press on it leads. */
@@ -110,7 +109,14 @@ const noticeOf = ({ id, words }: Arrived, language: Language, site: string) =>
 const pushTo = (
   { endpointUrl, publicKey, authSecret, language }: PushDevice,
   one: Arrived,
-  { sender, site, now, send = (input, init) => fetch(input, init) }: Showing,
+  {
+    sender,
+    site,
+    now,
+    patience,
+    waitsFor,
+    send = (input, init) => fetch(input, init),
+  }: Showing,
 ) =>
   Effect.tryPromise(async (signal) =>
     send(endpointUrl, {
@@ -121,18 +127,23 @@ const pushTo = (
         authorization: await sender.authorize(endpointUrl, now),
         "content-encoding": "aes128gcm",
         "content-type": "application/octet-stream",
-        ttl: String(waitsFor),
+        ttl: String(Duration.toSeconds(waitsFor)),
       },
       body: await sealed(noticeOf(one, language, site), {
         publicKey,
         auth: authSecret,
       }),
     }),
-  ).pipe(Effect.timeout("10 seconds"));
+  ).pipe(Effect.timeout(patience));
 
 /** Tells one device, and forgets it when nobody is there any more. */
 const showOn = Effect.fnUntraced(
-  function* (db: Db, device: PushDevice, one: Arrived, showing: Showing) {
+  function* (
+    db: Database.Db,
+    device: PushDevice,
+    one: Arrived,
+    showing: Showing,
+  ) {
     const { ok, status } = yield* pushTo(device, one, showing);
     if (isGone(status)) {
       yield* Effect.tryPromise(() =>
@@ -152,7 +163,7 @@ const showOn = Effect.fnUntraced(
  * It never fails: the news is in the bell anyway.
  */
 export const showOnDevices = Effect.fnUntraced(
-  function* (db: Db, arrived: readonly Arrived[], showing: Showing) {
+  function* (db: Database.Db, arrived: readonly Arrived[], showing: Showing) {
     const news = new Map(arrived.map((one) => [one.userId, one]));
     yield* Effect.forEach(
       yield* devicesOf(db, [...news.keys()]),
@@ -160,7 +171,7 @@ export const showOnDevices = Effect.fnUntraced(
         const one = news.get(device.userId);
         return one ? showOn(db, device, one, showing) : Effect.void;
       },
-      { concurrency: 5, discard: true },
+      { concurrency: showing.devicesTogether, discard: true },
     );
   },
   Effect.catchCause((cause) => Effect.logWarning("No device was told", cause)),

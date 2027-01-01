@@ -4,15 +4,12 @@ import {
   downloadHeaders,
   previewHeaders,
 } from "@shikanime-studio/preview/file-headers";
-import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { createFileRoute } from "@tanstack/react-router";
-import { env } from "cloudflare:workers";
 import { Effect, ErrorReporter } from "effect";
 import { identity } from "../../../lib/auth";
 import { ownBoites } from "../../../lib/boites/boites-server";
 import { addressesIn, isInBoites } from "../../../lib/boites/keeping";
 import { BOITES_SITE, FADE_SITE } from "../../../lib/config";
-import { createD1Database } from "../../../lib/db";
 import { mayOpen } from "../../../lib/links/link-pass";
 import { readableFrom } from "../../../lib/links/linked-files";
 import { downloadedNews } from "../../../lib/news";
@@ -22,10 +19,11 @@ import { tell } from "../../../lib/tell";
 import { countDownload, findTransfer } from "../../../lib/transfer-store";
 import { canZip, MAX_UPLOAD_SIZE } from "../../../lib/transfert";
 import { zipOf } from "../../../lib/zip";
+import { openBucket, openDatabase } from "../../../platform";
 
 /** Where the files of a link that are in Boites can be read from, or null. */
 const askBoites = (transfer: string) =>
-  addressesIn(createD1Database(), BOITES_SITE, transfer).pipe(
+  addressesIn(openDatabase(), BOITES_SITE, transfer).pipe(
     Effect.provide(ownBoites),
     Effect.scoped,
     // Why is in the logs, and not for who opens the link.
@@ -57,7 +55,7 @@ async function openerOf(files: readonly TransferFile[]) {
   if (there && !addressOf) return null;
   return async (file: TransferFile) => {
     if (!addressOf || !isInBoites(file)) {
-      return (await env.BUCKET.get(file.objectKey))?.body ?? null;
+      return openBucket().read(file.objectKey);
     }
     const answer = await fetch(addressOf(file, "save"));
     return answer.ok ? answer.body : null;
@@ -77,15 +75,15 @@ async function sendFile(
     headers.set("content-range", `bytes */${String(sizeBytes)}`);
     return new Response(null, { status: 416, headers });
   }
-  const object = await env.BUCKET.get(objectKey, part ? { range: part } : {});
-  if (!object) return new Response("not found", { status: 404 });
-  if (!part) return new Response(object.body, { headers });
+  const contents = await openBucket().read(objectKey, part ?? undefined);
+  if (!contents) return new Response("not found", { status: 404 });
+  if (!part) return new Response(contents, { headers });
   const { offset, length } = part;
   headers.set(
     "content-range",
     `bytes ${String(offset)}-${String(offset + length - 1)}/${String(sizeBytes)}`,
   );
-  return new Response(object.body, { status: 206, headers });
+  return new Response(contents, { status: 206, headers });
 }
 
 const notFound = () => new Response("not found", { status: 404 });
@@ -97,7 +95,7 @@ const notFound = () => new Response("not found", { status: 404 });
 async function filesAt(splat = "") {
   const [id = "", position, ...rest] = splat.split("/");
   if (rest.length > 0) return null;
-  const found = await findTransfer(createD1Database(), id);
+  const found = await findTransfer(openDatabase(), id);
   if (!found) return null;
   const files = found.files.filter(
     (file) => position === undefined || position === String(file.position),
@@ -135,7 +133,7 @@ async function readFiles(
   // parts of a download that was split are one download.
   const isPreview = new URL(request.url).searchParams.has("preview");
   if (!isPreview && part !== "none" && !part?.offset) {
-    const before = await countDownload(createD1Database(), transfer.id);
+    const before = await countDownload(openDatabase(), transfer.id);
     // Trying one's own link is no news.
     if (
       before === 0 &&
@@ -186,12 +184,7 @@ export const Route = createFileRoute("/api/t/$")({
         if (file.size > MAX_UPLOAD_SIZE || file.size !== row.sizeBytes) {
           return new Response("payload too large", { status: 413 });
         }
-        await env.BUCKET.put(row.objectKey, file, {
-          httpMetadata: {
-            contentType:
-              mediaTypeOf(row.filename) ?? "application/octet-stream",
-          },
-        });
+        await openBucket().put(row, file);
         return new Response("stored", { status: 200 });
       },
       GET: async ({ params, request }) =>

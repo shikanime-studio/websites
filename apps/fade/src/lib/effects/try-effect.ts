@@ -3,6 +3,8 @@ import type { Trouble } from "./own-effects";
 import { compileEffect } from "@shikanime-studio/effects";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect } from "effect";
+import { PAGE_POLICY } from "../config";
+import { bringPictures } from "./bring-pictures";
 
 /** Making an effect, and finding out whether it draws. */
 
@@ -14,16 +16,17 @@ export const readSource = (source: string) =>
     }),
   );
 
-/** As long as the first drawing of a slow GPU may take. */
-const TrialPatience = "20 seconds";
-
 /** Draws a small picture with it, before a photo is drawn with it. */
 export const tryDrawing = Effect.fnUntraced(function* (effect: AddedEffect) {
   const slow: Trouble = { kind: "slow", message: "" };
+  yield* Effect.mapError(bringPictures(effect), (): Trouble => ({
+    kind: "picture",
+    message: "",
+  }));
   const engine = yield* PhotoEngine;
   yield* engine.tryEffect(effect).pipe(
     Effect.timeoutOrElse({
-      duration: TrialPatience,
+      duration: PAGE_POLICY.within.effect,
       orElse: () => Effect.fail(slow),
     }),
     Effect.catchTags({

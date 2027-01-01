@@ -1,10 +1,9 @@
 import type { StorePolicy } from "../lib/policy";
 import type { Storages } from "../lib/storages";
 import type { OpenBox, Store } from "../lib/store";
-import type { Schema } from "../schema";
 import type { Platform } from "./platform";
+import { openD1 } from "@shikanime-studio/platform/cloudflare";
 import { Settings } from "@shikanime-studio/std";
-import { drizzle } from "drizzle-orm/d1";
 import { Effect } from "effect";
 import { openBox } from "../lib/boxes";
 import { pagePolicy, workerPolicy } from "../lib/policy";
@@ -44,7 +43,7 @@ export const storeOf = (
     policy,
   }: Room = {},
 ): Store => ({
-  db: drizzle<Schema>(env.DB),
+  db: openD1(env.DB),
   storages: { studio: r2Storage(env.BUCKET), google, ownOf },
   quotaOf: () => Effect.succeed(quota),
   creditRoomOf: () => Effect.succeed(creditRoom),

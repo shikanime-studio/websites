@@ -5,15 +5,17 @@ import { useLanguage } from "@shikanime-studio/design/i18n";
 import { sectionAddress } from "@shikanime-studio/design/settings";
 import { OwnKey } from "@shikanime-studio/harness";
 import { useWords } from "../../i18n/messages";
-import { answererAtom } from "../../lib/ask/ask-model";
+import { answererAtom, modelProgressAtom } from "../../lib/ask/ask-model";
 import { GetModel } from "./GetModel";
-import { SignInButton } from "./SignInButton";
+import { NotSetUp } from "./NotSetUp";
 
 export interface Answering {
   /** Who answers, and what they are sent. */
   about?: string;
   /** Why nothing can be asked here, if that is so. */
   whyNot?: string;
+  /** Whether it is asked over the internet, and not in this browser. */
+  isRemote?: boolean;
 }
 
 interface WithModelProps {
@@ -24,10 +26,11 @@ interface WithModelProps {
   children: (answering: Answering) => ReactNode;
 }
 
-/** A field to ask a model in, and the ways to get one. */
+/** A field to ask a model in, greyed until there is one. */
 export function WithModel({ sent, search, children }: WithModelProps) {
   const t = useWords();
   const answerer = useAtomValue(answererAtom(useLanguage()));
+  const isGetting = useAtomValue(modelProgressAtom) !== null;
   switch (answerer._tag) {
     case "Waiting":
       return children({ whyNot: "" });
@@ -43,30 +46,22 @@ export function WithModel({ sent, search, children }: WithModelProps) {
       const { name: model } = answerer;
       return (
         <>
-          {children({ about: t(sent, { model, company }) })}
+          {children({ about: t(sent, { model, company }), isRemote: true })}
           <OtherModel search={search} />
         </>
       );
     }
     case "None":
-      return (
-        <>
-          {answerer.canGet ? (
-            <GetModel />
-          ) : (
-            children({ whyNot: t("ask.missing") })
-          )}
-          <div className="flex flex-wrap items-center gap-2">
-            {OwnKey.ProviderId.literals.map((provider, at) => (
-              <SignInButton
-                key={provider}
-                provider={provider}
-                variant={at === 0 ? "primary" : "secondary"}
-              />
-            ))}
-            <OtherModel search={search} />
-          </div>
-        </>
+      return isGetting ? (
+        <GetModel />
+      ) : (
+        <NotSetUp
+          help={t(answerer.canGet ? "ask.toSetUp" : "ask.toSignIn")}
+          search={search}
+          what={t("ask.noModel")}
+        >
+          {children({ whyNot: "" })}
+        </NotSetUp>
       );
   }
 }

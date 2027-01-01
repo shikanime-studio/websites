@@ -37,6 +37,41 @@ come from `seeds/conventions.sql`.
 | `VITE_SITE`              | build, optional      | the address of the site                   |
 | `VITE_ACCOUNTS_SITE`     | build, optional      | the address of Accounts                   |
 
+## Change what Reiya may do
+
+The client `reiya` in Accounts sees sorties and plans them. To change it, run
+this in `apps/accounts`, which replaces its redirects and permissions. Without
+`--local` it changes the live database. Leave out `--out`, so that Reiya keeps
+its secret:
+
+```sh
+live=https://reiya.shikanime.studio/api/auth/callback
+local=http://localhost:3103/api/auth/callback
+node scripts/register-client.mjs --id reiya --name Reiya \
+  --redirect $live/accounts \
+  --redirect $live/accounts-sorties \
+  --redirect $live/accounts-sorties-plan \
+  --redirect $local/accounts \
+  --redirect $local/accounts-sorties \
+  --redirect $local/accounts-sorties-plan \
+  --uses sorties --uses sorties-plan
+```
+
+## Change a limit
+
+How much of a source is read each hour, how many characters a page shows: each
+has a usual value and the name of a variable in `src/lib/policy.ts`. Change the
+usual value there, or set the variable in `vars` of `wrangler.jsonc`:
+
+```jsonc
+"vars": { "FEED_PAGES_AN_HOUR": "2" },
+```
+
+What pages follow has a name that begins with `VITE_`, and is set when the app
+is built. A value that makes no sense fails what needs it, with the name of the
+variable in the log. All apps share what a free database takes in a day, so read
+the note beside `pagesAnHour` first.
+
 ## Stack
 
 | Layer     | Choice                                                        |
@@ -71,6 +106,8 @@ of their reader. What it holds is in `packages/sdk/src/subjects.ts`. See
 | `src/rpc/client.ts`                | one atom per request                                      |
 | `src/rpc/page-data.ts`             | what a page needs before it opens                         |
 | `src/lib/items.ts`                 | reads from the database                                   |
+| `src/platform.ts` | all that comes from Cloudflare |
+| `src/lib/policy.ts`                | the limits and times, each with its variable              |
 | `src/server.ts`                    | answers requests, and reads the sources every hour        |
 | `src/lib/sources/source.ts`        | what a source is, and what it finds                       |
 | `src/lib/sources/wikidata.ts`      | series and characters from Wikidata                       |
@@ -78,6 +115,7 @@ of their reader. What it holds is in `packages/sdk/src/subjects.ts`. See
 | `src/lib/conventions.ts`           | checks what a convention's row holds                      |
 | `src/lib/subject-card.ts` | the card that other apps show of a convention |
 | `src/lib/sorties.ts` | asks Sorties for someone's sorties to a convention |
+| `src/components/convention/PlanWindow.tsx` | plans a sortie over a convention |
 | `src/rpc/subjects.ts` | answers the other apps |
 | `src/lib/price.ts`                 | reads a price, and writes it in a language                |
 | `src/hooks/useCardResult.ts`       | says once that a list could not be loaded                 |

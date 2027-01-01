@@ -20,7 +20,7 @@ import {
   slider,
   versions,
   wav,
-} from "./folder";
+} from "../testings/folder";
 
 /** Switching off what Fade is made of, and what that does to a photo. */
 

@@ -19,9 +19,10 @@ booth there, merch and characters.
    It gives you a code.
 3. In Reiya, open **Settings**, go to **Assistant**, and enter the code.
 
-The code is the same in every app, and each app asks for it once. Your browser
-asks once whether Reiya may reach programs on your computer. Keep the tab
-open: the assistant works through it. While it is connected, the header says so.
+The code is the same in every app, and you enter it once in each app. The first
+time, allow Reiya in your browser to reach programs on your computer. Keep the
+tab open: the assistant works through it. While it is connected, the header says
+so.
 
 ## Disconnect it
 

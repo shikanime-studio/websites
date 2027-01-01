@@ -33,6 +33,18 @@ describe("a cookie of the studio", () => {
     );
   });
 
+  it("is kept for as long as it is told", async () => {
+    await fc.assert(
+      fc.property(name, value, fc.nat(), (mine, held, seconds) => {
+        const cookie = studioCookie(mine, held, {
+          ...{ hostname: "localhost", protocol: "http:" },
+          kept: seconds,
+        });
+        expect(cookie.split("; ")).toContain(`Max-Age=${seconds}`);
+      }),
+    );
+  });
+
   it("is one for all apps, and stays on any other address", async () => {
     const address = fc.oneof(
       fc.constantFrom(studioSite, ...studioApps).map(({ href }) => href),

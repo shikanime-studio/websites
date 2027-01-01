@@ -1,21 +1,25 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
 import { accessWords } from "@shikanime-studio/foundation/access/words";
+import { planningWords } from "@shikanime-studio/foundation/planning/words";
 import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 import { explainMessages } from "./explain-messages";
 import { makingMessages } from "./making-messages";
 import { marketMessages } from "./market-messages";
 import { moduleMessages } from "./module-messages";
+import { pictureEffectMessages } from "./picture-effect-messages";
 import { watermarkMessages } from "./watermark-messages";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    ...planningWords.en,
     ...accessWords.en,
     ...sendingWords.en,
     ...moduleMessages.en,
     ...watermarkMessages.en,
     ...marketMessages.en,
     ...makingMessages.en,
+    ...pictureEffectMessages.en,
     ...explainMessages.en,
     guide: "Guide",
     "app.description": "A photo editor that keeps your photos on your device",
@@ -94,6 +98,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "photos.count": "{count, plural, one {# photo} other {# photos}}",
     "photos.here": "Photos in this browser",
     "photos.loading": "Loading image",
+    "photos.drawing": "Drawing the photo",
     "photos.view": "Photo",
     "photos.viewClose": "Photo, zoomed in",
     "slider.type": "Type a value for {name}",
@@ -207,7 +212,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# frame} other {# frames}} a second",
     "trouble.longest": "stood still for {time} at most",
     "trouble.work": "How long things take",
-    "trouble.workNone": "Nothing was asked of the photo engine yet.",
+    "trouble.workNone": "The photo engine has had nothing to do yet.",
     "trouble.workTimes": "{count, plural, one {# time} other {# times}}",
     "trouble.workMostly": "{time} usually",
     "trouble.workSlowest": "{time} at most",
@@ -287,7 +292,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "They were in the drive that Transfert had, which Fade no longer opens. Their edits are safe.",
     "source.drive":
       "The drive does not answer, or you are signed out of it. Their edits are safe.",
-    "source.asks": "Your browser wants to ask first. Their edits are safe.",
+    "source.asks":
+      "Your browser needs your permission again. Their edits are safe.",
     "source.away": "Not connected. Their edits are safe.",
     "source.allow": "Allow",
     "source.allowOf": "Allow reading {name}",
@@ -392,7 +398,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.locked":
       "This link has a password. Open it in Transfert and give the password, then try again here.",
     "link.private":
-      "Only who asked for these photos can take them in. Open the link in Transfert and sign in, then try again here.",
+      "Only who requested these photos can take them in. Open the link in Transfert and sign in, then try again here.",
     "link.empty": "There are no photos behind this link.",
     "link.silent": "Transfert did not send all the photos. Try again.",
     "link.failed": "The photos could not be taken in.",
@@ -479,6 +485,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.noGpu": "Photos can't be exported.",
     "export.link": "A Transfert link",
     "export.sortie": "A sortie",
+    "transfert.title":
+      "{count, plural, one {Send the photo with a link} other {Send # photos with a link}}",
+    "transfert.get": "Get a link",
+    "transfert.send": "Send",
+    "transfert.done": "Done",
+    "transfert.again": "Try again",
+    "transfert.notAllowed":
+      "Fade needs your permission to send with Transfert.",
     "sortie.title":
       "{count, plural, one {Send the photo to a sortie} other {Send # photos to a sortie}}",
     "sortie.which": "Sortie",
@@ -488,7 +502,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.open": "Open the sortie",
     "sortie.noDate": "No date yet",
     "sortie.none": "You are on no sortie yet.",
-    "sortie.plan": "Plan a sortie",
     "sortie.again": "Try again",
     "sortie.notAllowed": "Fade needs your permission to send to your sorties.",
     "sortie.notConnected":
@@ -673,6 +686,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.crop": "Paste the crop",
     "copy.healing": "Paste healed spots",
     "copy.reshaping": "Paste shaping",
+    "copy.copied": "Copied",
     "copy.result": "Paste result",
     "copy.failed": "The edits could not be pasted.",
     "copy.done":
@@ -809,6 +823,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.wigshine": "Wig shine {number}",
     "step.flyaways": "Loose strands {number}",
     "step.hairline": "Hairline {number}",
+    "step.aifill": "Fill {number}",
     "step.relight": "Relight {number}",
     "step.contour": "Contour {number}",
     "step.faceshape": "Face shape {number}",
@@ -902,6 +917,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.wigshine": "Fix wig shine",
     "graph.flyaways": "Remove loose strands",
     "graph.hairline": "Blend the hairline",
+    "graph.aifill": "Fill",
     "graph.relight": "Relight the scene",
     "graph.contour": "Add contour",
     "graph.faceshape": "Change the shape of faces",
@@ -973,6 +989,39 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.note": "Note on {version}",
     "version.noteDone": "Close the note on {version}",
     "version.notePlaceholder": "What makes it matter?",
+    "fill.start": "Paint a part to fill",
+    "fill.wanted": "What should be there",
+    "fill.example": "Empty: remove it",
+    "fill.do": "Fill",
+    "fill.remove": "Take the fill away",
+    "fill.working": "Filling. This can take a minute.",
+    "fill.sent":
+      "The painted part and what is around it are sent to OpenRouter, for {model}, and only to companies that keep nothing.",
+    "fill.price": "About {price} each time.",
+    "fill.priceUnknown": "OpenRouter says the price after each fill.",
+    "fill.cost": "This one cost {price}.",
+    "fill.noModel": "Fill isn't set up yet.",
+    "fill.signIn":
+      "Sign in to OpenRouter to use a model there. You pay there with your own account, often one to ten cents each time.",
+    "fill.noModels": "OpenRouter did not say which models it has.",
+    "fill.hurdle.unpainted": "Paint over what to replace first.",
+    "fill.hurdle.inverted":
+      "Turn the mask back first: only what is painted can be filled.",
+    "fill.hurdle.otherPicture":
+      "This step already draws with another picture. Add a step for this one.",
+    "fill.missing":
+      "What fills this part isn't on this device. Fill it again here, or open the photo where you made it.",
+    "fill.failed": "The fill could not be drawn or kept on this device.",
+    "fill.ended.unpaid":
+      "OpenRouter wants credit first: more than $1 in your account there.",
+    "fill.ended.missing":
+      "No company that keeps nothing runs this model now. Choose another one.",
+    "fill.ended.unreadable":
+      "What came back does not fit the photo. Try again, or choose another model.",
+    "fill.ended.tooLong":
+      "That was too much for the model. Paint a smaller part, or say less.",
+    "fill.ended.broken":
+      "The model did not take this. Say it in other words, or choose another model.",
     "backdrop.choose": "Choose a photo",
     "backdrop.other": "Choose another",
     "backdrop.remove": "Remove the photo",
@@ -1163,6 +1212,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "People",
     "hint.people":
       "Finds the people in a photo, for masks of them. It downloads about 32 MB the first time, and photos stay on your device.",
+    "file.camera": "Fade can't read the photos of this camera yet: {name}.",
+    "file.camera.help":
+      "Save it as a JPEG with your camera's own app, and open that.",
+    "file.unreadable": "{name} can't be shown.",
+    "file.unreadable.help":
+      "It is damaged, or of a kind that this browser can't open. A JPEG of it opens everywhere.",
     "raw.damaged": "The sensor data of {name} is damaged.",
     "raw.unknown": "Fade can't read the way {name} stores its sensor data yet.",
     "raw.large": "{name} is too large for this device's graphics.",
@@ -1222,11 +1277,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.stop": "Stop",
     "ask.close": "Close",
     "ask.undo": "Undo",
-    "ask.about": "The AI model runs on this device, and nothing is sent.",
-    "ask.missing":
-      "This browser has no AI model of its own. Chrome on a computer can have one.",
+    "ask.about": "The assistant runs on this device, and nothing is sent.",
+    "ask.notSetUp": "Not set up",
+    "ask.setUp": "Set up in the settings",
+    "ask.noModel": "The assistant isn't set up yet.",
+    "ask.toSetUp":
+      "Download a model for this browser, or sign in to a provider.",
+    "ask.toSignIn":
+      "This browser has no assistant of its own. Sign in to a provider to use one.",
     "ask.toGet":
-      "The AI model has to be downloaded once. It takes several gigabytes, and Chrome wants 22 GB of free space for it.",
+      "The assistant has to be downloaded once. It takes several gigabytes, and Chrome wants 22 GB of free space for it.",
     "ask.get": "Download the model",
     "ask.getting": "Downloading the model",
     "ask.notGot": "The model could not be downloaded.",
@@ -1239,7 +1299,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.aboutKey":
       "What you write and where the sliders are is sent to {company}, for {model}. The photo isn't sent.",
     "ask.useKey": "Use another model",
-    ai: "AI",
+    ai: "Assistant",
     "ai.why":
       "The model of your browser sends nothing. Others answer through an account of yours, and may charge you for it.",
     "ai.here": "On this device",
@@ -1255,7 +1315,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.signInWhy.openrouter":
       "Hundreds of models of many companies. Some are free, up to a daily limit.",
     "ask.signInWhy.huggingface":
-      "Open models. An account comes with a small credit each month.",
+      "Open models. Only a paid plan there comes with a small credit each month.",
     "ask.isInBody":
       "Your photos are still open where you began, so you can close this page and ask there.",
     "ask.goOnHere": "Go on here",
@@ -1293,9 +1353,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.unreadable": "The answer of the model made no sense. Try again.",
     "ask.ended.broken": "The model gave no answer. Try again.",
     "compat.asking.lacking":
-      "This browser has no AI model of its own. Chrome on a computer can have one, or you can sign in for one in the settings.",
+      "This browser has no assistant of its own. Chrome on a computer can have one, or you can sign in for one in the settings.",
     "assistant.why":
-      "Let an assistant such as Claude at the photos of the open folder. The previews it asks for, file names and camera details go to the company that runs the assistant. Each of its edits is a version that you can undo, and it can't save a file without asking you.",
+      "Let an assistant such as Claude at the photos of the open folder. The previews it uses, file names and camera details go to the company that runs the assistant. Each of its edits is a version that you can undo, and it can't save a file without your permission.",
     "assistant.tool.list_photos": "List photos",
     "assistant.tool.get_photo": "Get a photo's edits",
     "assistant.tool.view_photo": "Look at a photo",
@@ -1322,12 +1382,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Saved # photo.} other {Saved # photos.}} {failed, plural, one {# photo could not be saved.} other {# photos could not be saved.}}",
   },
   fr: {
+    ...planningWords.fr,
     ...accessWords.fr,
     ...sendingWords.fr,
     ...moduleMessages.fr,
     ...watermarkMessages.fr,
     ...marketMessages.fr,
     ...makingMessages.fr,
+    ...pictureEffectMessages.fr,
     ...explainMessages.fr,
     guide: "Guide",
     "app.description":
@@ -1410,6 +1472,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "photos.count": "{count, plural, one {# photo} other {# photos}}",
     "photos.here": "Photos dans ce navigateur",
     "photos.loading": "Chargement de l'image",
+    "photos.drawing": "Dessin de la photo",
     "photos.view": "Photo",
     "photos.viewClose": "Photo, agrandie",
     "slider.type": "Saisir une valeur pour {name}",
@@ -1429,7 +1492,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "noEdits.gpu":
       "Les retouches ne peuvent pas être affichées, et le zoom est désactivé.",
     "noEdits.memory":
-      "Les retouches ne sont pas affichées : la photo demande plus de mémoire graphique qu'il n'y en a.",
+      "Les retouches ne sont pas affichées : la photo a besoin de plus de mémoire graphique qu'il n'y en a.",
     "noEdits.said":
       "Les retouches ne sont pas affichées : la photo n'a pas pu être dessinée ({said}).",
     "noEdits.draw":
@@ -1527,7 +1590,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# image} other {# images}} par seconde",
     "trouble.longest": "arrêt de {time} au plus",
     "trouble.work": "Temps de travail",
-    "trouble.workNone": "Rien n'a encore été demandé au moteur photo.",
+    "trouble.workNone": "Le moteur photo n'a encore rien eu à faire.",
     "trouble.workTimes": "{count, plural, one {une fois} other {# fois}}",
     "trouble.workMostly": "{time} en général",
     "trouble.workSlowest": "{time} au plus",
@@ -1634,7 +1697,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "C'est la copie de Fade. La photo d'origine reste où elle est.",
     "remove.failed": "La photo n'a pas pu être retirée.",
     drive: "Drive",
-    "drive.signedOut.boites": "Boites vous demande de vous reconnecter.",
+    "drive.signedOut.boites": "Reconnectez-vous à Boites.",
     "drive.silent.boites":
       "Vérifiez votre connexion internet, et que Boites est toujours connecté.",
     "drive.noAnswer": "Le drive n'a pas répondu. Réessayez.",
@@ -1720,7 +1783,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.locked":
       "Ce lien a un mot de passe. Ouvrez-le dans Transfert et donnez le mot de passe, puis réessayez ici.",
     "link.private":
-      "Seule la personne qui a demandé ces photos peut les importer. Ouvrez le lien dans Transfert et connectez-vous, puis réessayez ici.",
+      "Seule la personne à qui ces photos sont destinées peut les importer. Ouvrez le lien dans Transfert et connectez-vous, puis réessayez ici.",
     "link.empty": "Il n'y a pas de photos derrière ce lien.",
     "link.silent": "Transfert n'a pas envoyé toutes les photos. Réessayez.",
     "link.failed": "Impossible d'importer les photos.",
@@ -1812,6 +1875,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.noGpu": "Les photos ne peuvent pas être exportées.",
     "export.link": "Un lien Transfert",
     "export.sortie": "Une sortie",
+    "transfert.title":
+      "{count, plural, one {Envoyer la photo avec un lien} other {Envoyer # photos avec un lien}}",
+    "transfert.get": "Obtenir un lien",
+    "transfert.send": "Envoyer",
+    "transfert.done": "Terminé",
+    "transfert.again": "Réessayer",
+    "transfert.notAllowed":
+      "Fade a besoin de votre autorisation pour envoyer avec Transfert.",
     "sortie.title":
       "{count, plural, one {Envoyer la photo à une sortie} other {Envoyer # photos à une sortie}}",
     "sortie.which": "Sortie",
@@ -1821,7 +1892,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.open": "Ouvrir la sortie",
     "sortie.noDate": "Pas encore de date",
     "sortie.none": "Vous n'êtes encore dans aucune sortie.",
-    "sortie.plan": "Organiser une sortie",
     "sortie.again": "Réessayer",
     "sortie.notAllowed":
       "Fade a besoin de votre autorisation pour envoyer à vos sorties.",
@@ -2008,6 +2078,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.crop": "Coller le recadrage",
     "copy.healing": "Coller les corrections",
     "copy.reshaping": "Coller le remodelage",
+    "copy.copied": "Copié",
     "copy.result": "Résultat du collage",
     "copy.failed": "Les retouches n'ont pas pu être collées.",
     "copy.done":
@@ -2146,6 +2217,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.wigshine": "Brillant de la perruque {number}",
     "step.flyaways": "Mèches folles {number}",
     "step.hairline": "Lisière {number}",
+    "step.aifill": "Remplissage {number}",
     "step.relight": "Rééclairage {number}",
     "step.contour": "Contouring {number}",
     "step.faceshape": "Forme du visage {number}",
@@ -2239,6 +2311,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.wigshine": "Corriger le brillant de la perruque",
     "graph.flyaways": "Enlever les mèches folles",
     "graph.hairline": "Fondre la lisière de la perruque",
+    "graph.aifill": "Remplir",
     "graph.relight": "Rééclairer la scène",
     "graph.contour": "Ajouter un contouring",
     "graph.faceshape": "Changer la forme des visages",
@@ -2313,6 +2386,40 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.note": "Note sur {version}",
     "version.noteDone": "Fermer la note sur {version}",
     "version.notePlaceholder": "Pourquoi compte-t-elle ?",
+    "fill.start": "Peindre une partie à remplir",
+    "fill.wanted": "Ce qui doit s'y trouver",
+    "fill.example": "Vide : l'enlever",
+    "fill.do": "Remplir",
+    "fill.remove": "Retirer le remplissage",
+    "fill.working": "Remplissage en cours. Cela peut prendre une minute.",
+    "fill.sent":
+      "La partie peinte et ce qui l'entoure sont envoyés à OpenRouter, pour {model}, et seulement à des entreprises qui ne gardent rien.",
+    "fill.price": "Environ {price} à chaque fois.",
+    "fill.priceUnknown": "OpenRouter donne le prix après chaque remplissage.",
+    "fill.cost": "Celui-ci a coûté {price}.",
+    "fill.noModel": "Remplir n'est pas encore configuré.",
+    "fill.signIn":
+      "Connectez-vous à OpenRouter pour y utiliser un modèle. Vous le payez là-bas avec votre propre compte, souvent entre un et dix centimes à chaque fois.",
+    "fill.noModels": "OpenRouter n'a pas dit quels modèles il propose.",
+    "fill.hurdle.unpainted": "Peignez d'abord sur ce qu'il faut remplacer.",
+    "fill.hurdle.inverted":
+      "Remettez d'abord le masque à l'endroit : seul ce qui est peint peut être rempli.",
+    "fill.hurdle.otherPicture":
+      "Cette étape dessine déjà avec une autre image. Ajoutez une étape pour celle-ci.",
+    "fill.missing":
+      "Ce qui remplit cette partie n'est pas sur cet appareil. Remplissez-la à nouveau ici, ou ouvrez la photo là où vous l'avez fait.",
+    "fill.failed":
+      "Le remplissage n'a pas pu être dessiné ou gardé sur cet appareil.",
+    "fill.ended.unpaid":
+      "OpenRouter demande d'abord du crédit : plus de 1 $ sur votre compte là-bas.",
+    "fill.ended.missing":
+      "Aucune entreprise qui ne garde rien ne propose ce modèle en ce moment. Choisissez-en un autre.",
+    "fill.ended.unreadable":
+      "Ce qui est revenu ne correspond pas à la photo. Réessayez, ou choisissez un autre modèle.",
+    "fill.ended.tooLong":
+      "C'était trop pour le modèle. Peignez une partie plus petite, ou dites-en moins.",
+    "fill.ended.broken":
+      "Le modèle n'a pas accepté cette demande. Dites-le autrement, ou choisissez un autre modèle.",
     "backdrop.choose": "Choisir une photo",
     "backdrop.other": "En choisir une autre",
     "backdrop.remove": "Retirer la photo",
@@ -2414,7 +2521,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "plugins.inDrive": "Dans votre drive",
     "plugins.sendToDrive": "Garder mes ajouts dans mon drive",
     "plugins.sendWhy":
-      "Envoie le code de vos effets sur {drive}. Un autre appareil les affiche ici, et n'en ajoute un que si vous le demandez.",
+      "Envoie le code de vos effets sur {drive}. Un autre appareil les affiche ici, et n'en ajoute un que si vous le voulez.",
     "plugins.sendNoDrive": "Connectez d'abord un drive dans les réglages.",
     "plugins.driveNone": "Le drive n'a rien de plus que cet appareil.",
     "plugins.removeFromDrive": "Retirer {name} du drive",
@@ -2504,6 +2611,13 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "Personnes",
     "hint.people":
       "Trouve les personnes d'une photo, pour les masquer. Environ 32 Mo sont téléchargés la première fois, et les photos restent sur votre appareil.",
+    "file.camera":
+      "Fade ne sait pas encore lire les photos de cet appareil : {name}.",
+    "file.camera.help":
+      "Enregistrez-la en JPEG dans l'application de votre appareil photo, puis ouvrez ce fichier.",
+    "file.unreadable": "{name} ne peut pas être affiché.",
+    "file.unreadable.help":
+      "Le fichier est abîmé, ou d'un type que ce navigateur ne sait pas ouvrir. En JPEG, il s'ouvre partout.",
     "raw.damaged": "Les données du capteur de {name} sont abîmées.",
     "raw.unknown":
       "Fade ne sait pas encore lire les données du capteur de {name}.",
@@ -2568,11 +2682,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.close": "Fermer",
     "ask.undo": "Annuler",
     "ask.about":
-      "Le modèle d'IA fonctionne sur cet appareil, et rien n'est envoyé.",
-    "ask.missing":
-      "Ce navigateur n'a pas de modèle d'IA. Chrome sur ordinateur peut en avoir un.",
+      "L'assistant fonctionne sur cet appareil, et rien n'est envoyé.",
+    "ask.notSetUp": "À configurer",
+    "ask.setUp": "Configurer dans les paramètres",
+    "ask.noModel": "L'assistant n'est pas encore configuré.",
+    "ask.toSetUp":
+      "Téléchargez un modèle pour ce navigateur, ou connectez-vous à un fournisseur.",
+    "ask.toSignIn":
+      "Ce navigateur n'a pas d'assistant. Connectez-vous à un fournisseur pour en utiliser un.",
     "ask.toGet":
-      "Le modèle d'IA doit être téléchargé une fois. Il fait plusieurs gigaoctets, et Chrome demande 22 Go d'espace libre.",
+      "L'assistant doit être téléchargé une fois. Il fait plusieurs gigaoctets, et Chrome a besoin de 22 Go d'espace libre.",
     "ask.get": "Télécharger le modèle",
     "ask.getting": "Téléchargement du modèle",
     "ask.notGot": "Le modèle n'a pas pu être téléchargé.",
@@ -2585,7 +2704,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.aboutKey":
       "Ce que vous écrivez et la position des curseurs sont envoyés à {company}, pour {model}. La photo n'est pas envoyée.",
     "ask.useKey": "Utiliser un autre modèle",
-    ai: "IA",
+    ai: "Assistant",
     "ai.why":
       "Celui de votre navigateur n'envoie rien. Les autres répondent avec un compte à vous, et peuvent être payants.",
     "ai.here": "Sur cet appareil",
@@ -2601,7 +2720,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.signInWhy.openrouter":
       "Des centaines de modèles de nombreuses entreprises. Certains sont gratuits, jusqu'à une limite par jour.",
     "ask.signInWhy.huggingface":
-      "Des modèles ouverts. Un compte donne un petit crédit chaque mois.",
+      "Des modèles ouverts. Seul un abonnement payant donne un petit crédit chaque mois.",
     "ask.isInBody":
       "Vos photos sont toujours ouvertes là où vous avez commencé : vous pouvez fermer cette page et continuer là-bas.",
     "ask.goOnHere": "Continuer ici",
@@ -2628,7 +2747,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.refused":
       "Vous n'y êtes plus connecté. Reconnectez-vous dans les paramètres.",
     "ask.ended.unpaid":
-      "Le fournisseur demande d'abord un paiement. Regardez votre compte chez lui.",
+      "Le fournisseur veut d'abord un paiement. Regardez votre compte chez lui.",
     "ask.ended.busy":
       "La limite de la clé est atteinte. Réessayez plus tard, ou regardez votre compte chez le fournisseur.",
     "ask.ended.away": "Le fournisseur est injoignable. Réessayez plus tard.",
@@ -2643,9 +2762,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "La réponse du modèle n'avait pas de sens. Réessayez.",
     "ask.ended.broken": "Le modèle n'a pas répondu. Réessayez.",
     "compat.asking.lacking":
-      "Ce navigateur n'a pas de modèle d'IA. Chrome sur ordinateur peut en avoir un, ou vous pouvez vous connecter à un autre dans les paramètres.",
+      "Ce navigateur n'a pas d'assistant. Chrome sur ordinateur peut en avoir un, ou vous pouvez vous connecter à un autre dans les paramètres.",
     "assistant.why":
-      "Laissez un assistant comme Claude accéder aux photos du dossier ouvert. Les aperçus qu'il demande, les noms de fichiers et les données de prise de vue sont envoyés à l'entreprise qui gère l'assistant. Chacune de ses retouches est une version que vous pouvez annuler, et il ne peut enregistrer aucun fichier sans vous demander.",
+      "Laissez un assistant comme Claude accéder aux photos du dossier ouvert. Les aperçus qu'il utilise, les noms de fichiers et les données de prise de vue sont envoyés à l'entreprise qui gère l'assistant. Chacune de ses retouches est une version que vous pouvez annuler, et il ne peut enregistrer aucun fichier sans votre accord.",
     "assistant.tool.list_photos": "Lister les photos",
     "assistant.tool.get_photo": "Lire les retouches d'une photo",
     "assistant.tool.view_photo": "Regarder une photo",
@@ -2673,12 +2792,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo enregistrée.} other {# photos enregistrées.}} {failed, plural, one {# photo n'a pas pu être enregistrée.} other {# photos n'ont pas pu être enregistrées.}}",
   },
   ja: {
+    ...planningWords.ja,
     ...accessWords.ja,
     ...sendingWords.ja,
     ...moduleMessages.ja,
     ...watermarkMessages.ja,
     ...marketMessages.ja,
     ...makingMessages.ja,
+    ...pictureEffectMessages.ja,
     ...explainMessages.ja,
     guide: "ガイド",
     "app.description":
@@ -2763,6 +2884,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "photos.count": "写真{count}枚",
     "photos.here": "このブラウザー内の写真",
     "photos.loading": "画像を読み込み中",
+    "photos.drawing": "写真を描画中",
     "photos.view": "写真",
     "photos.viewClose": "写真 (拡大中)",
     "slider.type": "「{name}」の値を入力",
@@ -2839,7 +2961,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "trouble.findWhy":
       "人物の検出か写真の確認ができませんでした。写真を開き直してください。",
     "trouble.assistant": "アシスタントに応答できませんでした",
-    "trouble.assistantWhy": "もう一度依頼してください。",
+    "trouble.assistantWhy": "もう一度頼んでください。",
     "trouble.ended": "処理の途中で Fade が終了しました",
     "trouble.endedWhy":
       "端末のメモリーが不足した可能性があります。ほかのタブやアプリを閉じてください。",
@@ -3058,7 +3180,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "link.locked":
       "このリンクにはパスワードがあります。Transfert で開いてパスワードを入力してから、ここでもう一度お試しください。",
     "link.private":
-      "この写真を取り込めるのは、写真を頼んだ本人だけです。Transfert でリンクを開いてサインインしてから、ここでもう一度お試しください。",
+      "この写真を取り込めるのは、写真を依頼した本人だけです。Transfert でリンクを開いてサインインしてから、ここでもう一度お試しください。",
     "link.empty": "このリンクには写真がありません。",
     "link.silent":
       "Transfert から写真をすべて受け取れませんでした。もう一度お試しください。",
@@ -3147,6 +3269,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.noGpu": "写真を書き出せません。",
     "export.link": "Transfert のリンク",
     "export.sortie": "Sorties の予定",
+    "transfert.title": "写真{count}枚をリンクで送る",
+    "transfert.get": "リンクを作る",
+    "transfert.send": "送る",
+    "transfert.done": "完了",
+    "transfert.again": "もう一度試す",
+    "transfert.notAllowed": "Transfert で送るには、Fade への許可が必要です。",
     "sortie.title": "写真{count}枚を予定に送る",
     "sortie.which": "予定",
     "sortie.send": "送る",
@@ -3155,7 +3283,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sortie.open": "予定を開く",
     "sortie.noDate": "日付は未定",
     "sortie.none": "参加している予定はまだありません。",
-    "sortie.plan": "予定を立てる",
     "sortie.again": "もう一度試す",
     "sortie.notAllowed": "予定に送るには、Fade への許可が必要です。",
     "sortie.notConnected":
@@ -3328,6 +3455,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.crop": "切り抜きを貼り付け",
     "copy.healing": "スポット修正を貼り付け",
     "copy.reshaping": "変形を貼り付け",
+    "copy.copied": "コピーしました",
     "copy.result": "貼り付けの結果",
     "copy.failed": "編集を貼り付けられませんでした。",
     "copy.done": "写真{count}枚に貼り付けました",
@@ -3463,6 +3591,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "step.wigshine": "ウィッグのテカリ {number}",
     "step.flyaways": "はみ出た毛 {number}",
     "step.hairline": "生え際 {number}",
+    "step.aifill": "塗りつぶし {number}",
     "step.relight": "ライティング {number}",
     "step.contour": "シェーディング {number}",
     "step.faceshape": "顔の形 {number}",
@@ -3556,6 +3685,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "graph.wigshine": "ウィッグのテカリを抑える",
     "graph.flyaways": "はみ出た毛を消す",
     "graph.hairline": "生え際をなじませる",
+    "graph.aifill": "塗りつぶす",
     "graph.relight": "シーンの光を作り直す",
     "graph.contour": "シェーディングを追加",
     "graph.faceshape": "顔の形を変える",
@@ -3627,6 +3757,39 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "version.note": "{version}のメモ",
     "version.noteDone": "{version}のメモを閉じる",
     "version.notePlaceholder": "このバージョンのポイントは？",
+    "fill.start": "塗りつぶす部分を塗る",
+    "fill.wanted": "そこに置くもの",
+    "fill.example": "空欄なら消します",
+    "fill.do": "塗りつぶす",
+    "fill.remove": "塗りつぶしを外す",
+    "fill.working": "塗りつぶしています。1 分ほどかかることがあります。",
+    "fill.sent":
+      "塗った部分とその周りは、{model} のために OpenRouter に送られ、何も保存しない会社だけに渡ります。",
+    "fill.price": "1 回およそ {price} です。",
+    "fill.priceUnknown": "料金は塗りつぶすたびに OpenRouter から知らされます。",
+    "fill.cost": "今回の料金は {price} でした。",
+    "fill.noModel": "「塗りつぶす」はまだ設定されていません。",
+    "fill.signIn":
+      "OpenRouter にログインすると、そこのモデルを使えます。料金はご自分のアカウントでそちらに支払い、1 回 1 〜 10 セントほどです。",
+    "fill.noModels": "OpenRouter からモデルの一覧を取得できませんでした。",
+    "fill.hurdle.unpainted": "先に、置き換える部分を塗ってください。",
+    "fill.hurdle.inverted":
+      "先にマスクの反転を戻してください。塗りつぶせるのは塗った部分だけです。",
+    "fill.hurdle.otherPicture":
+      "このステップは別の画像を使っています。新しいステップを追加してください。",
+    "fill.missing":
+      "この部分の画像はこの端末にありません。ここでもう一度塗りつぶすか、作った端末で写真を開いてください。",
+    "fill.failed": "この端末で塗りつぶしを描画または保存できませんでした。",
+    "fill.ended.unpaid":
+      "先に OpenRouter のアカウントに 1 ドルを超えるクレジットが必要です。",
+    "fill.ended.missing":
+      "何も保存しない会社で、今このモデルを動かしているところはありません。別のモデルを選んでください。",
+    "fill.ended.unreadable":
+      "届いた画像が写真に合いません。もう一度試すか、別のモデルを選んでください。",
+    "fill.ended.tooLong":
+      "モデルには多すぎました。塗る部分を小さくするか、言葉を短くしてください。",
+    "fill.ended.broken":
+      "モデルが受け付けませんでした。別の言葉にするか、別のモデルを選んでください。",
     "backdrop.choose": "写真を選ぶ",
     "backdrop.other": "別の写真を選ぶ",
     "backdrop.remove": "写真を外す",
@@ -3689,7 +3852,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "groups.name": "名前（例：ポートレート）",
     "groups.delete": "グループを削除",
     "groups.save": "グループを保存",
-    "panel.ask": "依頼",
+    "panel.ask": "頼む",
     "panel.nothing": "ここで変更できるものはありません",
     "panel.move.top": "{panel}を上へ移動",
     layouts: "レイアウト",
@@ -3818,6 +3981,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "module.people": "人物",
     "hint.people":
       "写真の中の人物を見つけて、マスクにします。初回のみ約 32MB をダウンロードします。写真は端末の外に出ません。",
+    "file.camera": "このカメラの写真はまだ読み込めません：{name}",
+    "file.camera.help":
+      "カメラのアプリで JPEG として保存し、それを開いてください。",
+    "file.unreadable": "{name}を表示できません。",
+    "file.unreadable.help":
+      "壊れているか、このブラウザーでは開けない形式です。JPEG にすると、どこでも開けます。",
     "raw.damaged": "{name}のセンサーデータが壊れています。",
     "raw.unknown": "{name}のセンサーデータの形式は、まだ読み込めません。",
     "raw.large": "{name}は、この端末のグラフィックスには大きすぎます。",
@@ -3878,11 +4047,16 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.stop": "停止",
     "ask.close": "閉じる",
     "ask.undo": "元に戻す",
-    "ask.about": "AI モデルはこの端末で動き、何も送信されません。",
-    "ask.missing":
-      "このブラウザーには AI モデルがありません。パソコンの Chrome なら使えることがあります。",
+    "ask.about": "アシスタントはこの端末で動き、何も送信されません。",
+    "ask.notSetUp": "未設定",
+    "ask.setUp": "設定を開く",
+    "ask.noModel": "アシスタントはまだ設定されていません。",
+    "ask.toSetUp":
+      "このブラウザー用のモデルをダウンロードするか、プロバイダーにログインしてください。",
+    "ask.toSignIn":
+      "このブラウザーにはアシスタントがありません。使うにはプロバイダーにログインしてください。",
     "ask.toGet":
-      "AI モデルを一度だけダウンロードします。数 GB あり、Chrome は 22 GB の空き容量を必要とします。",
+      "アシスタントを一度だけダウンロードします。数 GB あり、Chrome は 22 GB の空き容量を必要とします。",
     "ask.get": "モデルをダウンロード",
     "ask.getting": "モデルをダウンロード中",
     "ask.notGot": "モデルをダウンロードできませんでした。",
@@ -3895,7 +4069,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.aboutKey":
       "入力した言葉とスライダーの位置が、{model}のために{company}に送信されます。写真は送信されません。",
     "ask.useKey": "別のモデルを使う",
-    ai: "AI",
+    ai: "アシスタント",
     "ai.why":
       "ブラウザーのモデルは何も送信しません。ほかのモデルはあなたのアカウントで答え、料金がかかることがあります。",
     "ai.here": "この端末",
@@ -3911,7 +4085,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.signInWhy.openrouter":
       "多くの会社の数百のモデル。1 日の上限まで無料のモデルもあります。",
     "ask.signInWhy.huggingface":
-      "公開されているモデル。アカウントには毎月少額のクレジットが付きます。",
+      "公開されているモデル。毎月少額のクレジットが付くのは有料プランだけです。",
     "ask.isInBody":
       "写真は元の画面で開いたままです。このページを閉じて、そちらで続けられます。",
     "ask.goOnHere": "ここで続ける",
@@ -3953,7 +4127,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.ended.broken":
       "モデルから答えがありませんでした。もう一度お試しください。",
     "compat.asking.lacking":
-      "このブラウザーには AI モデルがありません。パソコンの Chrome なら使えることがあります。設定でログインして、別のモデルを使うこともできます。",
+      "このブラウザーにはアシスタントがありません。パソコンの Chrome なら使えることがあります。設定でログインして、別のモデルを使うこともできます。",
     "assistant.why":
       "Claude などのアシスタントに、開いているフォルダーの写真を見せられます。アシスタントが求めたプレビュー、ファイル名、撮影情報は、アシスタントの運営会社に送られます。アシスタントの編集はバージョンとして残るので取り消せます。確認なしにファイルを保存することはありません。",
     "assistant.tool.list_photos": "写真を一覧表示",

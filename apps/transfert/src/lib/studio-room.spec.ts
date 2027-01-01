@@ -80,8 +80,11 @@ describe("the room of the whole studio", () => {
       "select object_key as key from transfer_file",
     ).all<{ key: string }>();
     await platform.env.DB.exec("update transfer set expires_at = 0");
-    await store.bucket.put(results[0]!.key, "old");
+    await store.bucket.put(
+      { objectKey: results[0]!.key, filename: "a.txt" },
+      "old",
+    );
     expect(await sendAs(person, 100, 100)).toBe("kept");
-    expect(await store.bucket.head(results[0]!.key)).toBeNull();
+    expect(await store.bucket.read(results[0]!.key)).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
+import type { ProfileType } from "@shikanime-studio/foundation/auth/person";
 import type { FindCaller } from "@shikanime-studio/sdk/caller";
 import type { RpcGroup } from "effect/rpc";
 import type { Platform } from "../../testings/platform";
-import type { ProfileType } from "./person";
 import type { SendingOptions } from "./sending-server";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
@@ -24,6 +24,7 @@ import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { plenty, startPlatform, storesOf } from "../../testings/platform";
+import { usualEmails } from "../../testings/policy";
 import { answerSending, receiveFile } from "./sending-server";
 
 // Each request goes to a real database, and there are hundreds.
@@ -66,8 +67,9 @@ const optionsWith = (options: Partial<SendingOptions>): SendingOptions => ({
   ...storesOf(platform),
   ...plenty,
   site: Site,
+  emails: usualEmails,
   secret: Redacted.make("secret"),
-  mailer: Layer.empty,
+  reaching: Layer.empty,
   callerOf,
   profileOf: ({ subject }) => Promise.resolve(profileFor(subject)),
   sized: async (body, size) => {
@@ -394,7 +396,7 @@ describe("a link that an app opens with an id of its own", () => {
           );
         expect(await email(who)).toEqual(
           Result.succeed(
-            addresses.map((email) => ({ email, outcome: "unreachable" })),
+            addresses.map((address) => ({ address, outcome: "unreachable" })),
           ),
         );
         expect(await email(other)).toEqual(Result.fail(new LinkGone()));

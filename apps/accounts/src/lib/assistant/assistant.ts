@@ -12,7 +12,7 @@ import { answering } from "@shikanime-studio/mcp/answers";
 import { siteOf } from "@shikanime-studio/sdk/site";
 import { Effect } from "effect";
 import { authorizedClientsAtom } from "../atoms";
-import { SITE } from "../config";
+import { PAGE_POLICY, SITE } from "../config";
 
 /**
  * What Accounts answers an assistant. Never add how someone signs in, their
@@ -21,13 +21,10 @@ import { SITE } from "../config";
 
 const failed = failedIn("Accounts");
 
-/** As many as fit in an answer when none are asked for. */
-const Usual = 30;
-
 export const answersFor = (
   registry: AtomRegistry,
 ): AnswersOf<typeof tools> => ({
-  list_news: ({ limit = Usual }) =>
+  list_news: ({ limit = PAGE_POLICY.usualNews }) =>
     readNow(registry, newsAtomAt(SITE)).pipe(
       Effect.mapError(failed),
       Effect.map(({ items }) => ({

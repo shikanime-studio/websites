@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 // @vitest-environment node
-import { Redacted } from "effect";
+import { Duration, Redacted } from "effect";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
 import { pushSender } from "./vapid";
@@ -13,13 +13,15 @@ it("proves to each push service who sends, with the key a page asked with", asyn
       fc.string({ minLength: 1 }),
       fc.webUrl({ validSchemes: ["https"], withFragments: false }),
       fc.integer({ min: 0, max: 4e12 }),
-      async (secret, endpoint, now) => {
+      fc.integer({ min: 1, max: 24 * 60 * 60 }),
+      async (secret, endpoint, now, holds) => {
+        const options = { site, headerHoldsFor: Duration.seconds(holds) };
         const { publicKey, authorize } = pushSender(
           Redacted.make(secret),
-          site,
+          options,
         );
         // The same secret always gives the same sender.
-        expect(pushSender(Redacted.make(secret), site).publicKey).toBe(
+        expect(pushSender(Redacted.make(secret), options).publicKey).toBe(
           publicKey,
         );
         const header = await authorize(endpoint, now);
@@ -32,9 +34,7 @@ it("proves to each push service who sends, with the key a page asked with", asyn
         );
         expect(aud).toBe(new URL(endpoint).origin);
         expect(sub).toBe(site);
-        // A push service refuses more than a day.
-        expect(exp * 1000).toBeGreaterThan(now);
-        expect(exp * 1000).toBeLessThan(now + 24 * 60 * 60 * 1000);
+        expect(exp).toBe(Math.floor(now / 1000) + holds);
         const algorithm = { name: "ECDSA", namedCurve: "P-256" };
         const known = await crypto.subtle.importKey(
           "raw",

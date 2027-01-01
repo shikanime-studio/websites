@@ -1,12 +1,8 @@
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
+import { Duration } from "effect";
 import { useEffect, useEffectEvent, useRef } from "react";
+import { PAGE_POLICY } from "../lib/config";
 import { follow, notFollowing } from "../lib/following";
-
-/**
- * In milliseconds, between two changes of the address. Browsers refuse them
- * when there are too many, as while an arrow key is held.
- */
-const Rest = 250;
 
 interface Followed {
   /** Where it is in the address of the editor. */
@@ -45,7 +41,12 @@ export function useFollowed({ part, shown, isKnown, show }: Followed) {
           ...{ replace: true, resetScroll: false, state: true },
         });
       },
-      Math.max(0, wroteAtRef.current + Rest - performance.now()),
+      Math.max(
+        0,
+        wroteAtRef.current +
+          Duration.toMillis(PAGE_POLICY.rest.address) -
+          performance.now(),
+      ),
     );
   };
   const isThere = asked !== undefined && isKnown(asked);

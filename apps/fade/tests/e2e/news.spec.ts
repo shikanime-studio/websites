@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { developmentSite } from "@shikanime-studio/design/ports";
 import { Schema } from "effect";
 import * as fc from "fast-check";
-import { fixture, openFolder } from "./folder";
+import { fixture, openFolder } from "../testings/folder";
 
 /** The news of the other apps, in the editor. The test answers as Accounts. */
 

@@ -1,5 +1,6 @@
 import type { Scope } from "effect";
 import type { DrawFailed } from "../errors";
+import type { PictureLimits } from "../usual";
 import type { AddedEffect } from "./added/added-effect";
 import type { KeptDrawing } from "./file-drawing";
 import type { Graph } from "./graph/graph";
@@ -15,6 +16,7 @@ import type {
 import { Effect } from "effect";
 import tgpu from "typegpu";
 import { EffectRefused, NoGpu } from "../errors";
+import { usualPictures } from "../usual";
 import { addedIn } from "./added/added-effect";
 import { tryEffect } from "./added/trial";
 import { createFileDrawing } from "./file-drawing";
@@ -26,9 +28,11 @@ import {
   drawingOf,
   withErrors,
 } from "./gpu-work";
+import { overlaysOf } from "./graph/graph";
 import { layersOf } from "./graph/layers";
 import { createStages } from "./painting";
 import { framingOf } from "./passes/framing";
+import { patchesOf } from "./passes/patch";
 import { createChooser, planOf } from "./planner";
 import { checkPlugins } from "./plugin";
 import { createUpload } from "./upload";
@@ -48,9 +52,13 @@ function createFinished(device: GPUDevice) {
 }
 
 /** What draws photos, as one engine keeps it on the GPU. */
-function buildEngine(device: GPUDevice, installed: readonly RenderPlugin[]) {
+function buildEngine(
+  device: GPUDevice,
+  installed: readonly RenderPlugin[],
+  pictures: PictureLimits,
+) {
   const root = tgpu.initFromDevice({ device });
-  const stages = createStages(root, installed);
+  const stages = createStages(root, installed, pictures);
   const { pool, memory } = stages;
   /** Gives back what is only kept to be faster, if there is any. */
   const makeRoom = () => {
@@ -120,7 +128,9 @@ const layers =
     return layersOf(
       graph,
       plugins,
-      (steps) => framingOf(steps, plugins, photo).bent?.moves.length ?? 0,
+      (steps) =>
+        (framingOf(steps, plugins, photo).bent?.moves.length ?? 0) +
+        patchesOf(overlaysOf(steps), plugins).length,
     );
   };
 
@@ -174,11 +184,12 @@ function delivering(
 export const makeRenderEngine = Effect.fnUntraced(function* (
   device: GPUDevice,
   plugins: readonly RenderPlugin[],
+  pictures: PictureLimits = usualPictures,
 ): Effect.fn.Return<RenderEngine, DrawFailed, Scope.Scope> {
   checkPlugins(plugins);
   const engine = yield* Effect.acquireRelease(
     Effect.try({
-      try: () => buildEngine(device, plugins),
+      try: () => buildEngine(device, plugins, pictures),
       catch: drawFailed,
     }),
     ({ destroy }) => Effect.sync(destroy),

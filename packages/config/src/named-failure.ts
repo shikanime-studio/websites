@@ -29,7 +29,7 @@ export const namedFailure: Rule.RuleModule = {
     schema: [],
     messages: {
       dropped:
-        "Take what went wrong: tell the person with useFailure, or log it. See .claude/skills/handle-errors/SKILL.md.",
+        "Take what went wrong: tell the person with useFailure, or log it. See .agents/skills/handle-errors/SKILL.md.",
       silent: "Say what is ignored in the log: Effect.ignore({ log: true }).",
     },
   },

@@ -1,9 +1,13 @@
 import type { AppUsageType } from "@shikanime-studio/accounts-sdk/usage";
+import type { TokenPolicy } from "../policy";
 import { askApp } from "@shikanime-studio/sdk/ask";
 import { usagePath, UsageRpcs, usageScope } from "@shikanime-studio/sdk/usage";
-import { Effect, Record } from "effect";
+import { Duration, Effect, Record } from "effect";
 
-interface UsageOptions {
+interface UsageOptions extends Pick<
+  TokenPolicy,
+  "usageHoldsFor" | "usagePatience"
+> {
   /** Where the apps are that say what people use of them. */
   readonly sites: Readonly<Record<AppUsageType["app"], string>>;
   /** Signs what an app can check to be from Accounts. */
@@ -13,7 +17,7 @@ interface UsageOptions {
 /** What someone uses of each app. One that does not answer holds up no other. */
 export const usageOf = (
   person: string,
-  { sites, sign }: UsageOptions,
+  { sites, sign, usageHoldsFor, usagePatience }: UsageOptions,
 ): Effect.Effect<readonly AppUsageType[]> =>
   Effect.forEach(
     Record.toEntries(sites),
@@ -28,12 +32,12 @@ export const usageOf = (
             scope: usageScope,
             iat: now,
             // Only for the call that it is made for.
-            exp: now + 60,
+            exp: now + Duration.toSeconds(usageHoldsFor),
           }),
         );
         return yield* askApp(
           UsageRpcs,
-          { url: `${site}${usagePath}`, token, within: "5 seconds" },
+          { url: `${site}${usagePath}`, token, within: usagePatience },
           (asked) => asked.usage(),
         );
       }).pipe(

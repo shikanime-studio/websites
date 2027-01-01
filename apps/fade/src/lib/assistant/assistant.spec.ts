@@ -6,13 +6,13 @@ import type { PhotoEdits } from "../edits/edits";
 import { Effect, Layer, Option } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { registryWithTools } from "../../testings/assistant";
+import { memoryPlace } from "../../testings/place";
 import { globalLayer } from "../edits/edits";
 import { activeEditsAtom } from "../edits/edits-atoms";
 import { EditsStore } from "../edits/edits-store";
-import { memoryPlace } from "../projects/place-fixture";
 import { openPlaceAtom } from "../ui-atoms";
 import { answerAssistant, outlineOf, tonesOf } from "./assistant";
-import { registryWithTools } from "./assistant-fixture";
 
 /** Enough of a JPEG to be told by its first bytes. */
 const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0]);

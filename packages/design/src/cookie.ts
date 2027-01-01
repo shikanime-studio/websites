@@ -1,6 +1,6 @@
 import { studioSite } from "./apps";
+import { usualChoiceKept } from "./usual";
 
-const year = 60 * 60 * 24 * 365;
 const studioHost = new URL(studioSite.href).hostname;
 
 /** The value a cookie has in a `Cookie` header. */
@@ -25,12 +25,21 @@ const isStudioHost = (hostname: string) =>
 export function studioCookie(
   name: string,
   value: string,
-  { hostname, protocol }: { hostname: string; protocol: string },
+  {
+    hostname,
+    protocol,
+    kept = usualChoiceKept,
+  }: {
+    hostname: string;
+    protocol: string;
+    /** For how many seconds. */
+    kept?: number;
+  },
 ): string {
   return [
     `${name}=${value}`,
     "Path=/",
-    `Max-Age=${String(year)}`,
+    `Max-Age=${String(kept)}`,
     "SameSite=Lax",
     ...(isStudioHost(hostname) ? [`Domain=${studioHost}`] : []),
     ...(protocol === "https:" ? ["Secure"] : []),

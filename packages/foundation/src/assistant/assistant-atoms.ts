@@ -4,6 +4,7 @@ import type {
   ToldTool,
   TurnedAway,
 } from "@shikanime-studio/mcp";
+import type { Duration } from "effect";
 import type { Atom, AtomContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import { BrowserKeyValueStore } from "@effect/platform-browser";
@@ -12,6 +13,7 @@ import { Effect, Schema, Stream } from "effect";
 import { keepAlive, kvs, make, runtime } from "effect/reactivity/Atom";
 import { toStream } from "effect/reactivity/AtomRegistry";
 import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
+import { usualRetryDelay } from "../usual";
 
 /** Letting an assistant on this computer use the app that is open. */
 
@@ -61,9 +63,6 @@ const NoAssistant: AssistantState = {
 
 export const assistantStateAtom = keepAlive(make(NoAssistant));
 
-/** The program may start after the app, and start again. */
-const RetryDelay = "5 seconds";
-
 export interface AssistantOptions<R> {
   readonly answer: (
     request: Request,
@@ -72,7 +71,71 @@ export interface AssistantOptions<R> {
   ) => Effect.Effect<Reply, never, R>;
   /** What the app answers besides the tools that the program knows. */
   readonly tools?: Atom<readonly ToldTool[]>;
+  /** Before a program is looked for again that is not there. */
+  readonly retryDelay?: Duration.Input;
 }
+
+type Change = (state: AssistantState) => Partial<AssistantState>;
+
+const changeState = (registry: AtomRegistry, change: Change) =>
+  Effect.sync(() =>
+    registry.update(assistantStateAtom, (state) => ({
+      ...state,
+      ...change(state),
+    })),
+  );
+
+const setConnected = (
+  registry: AtomRegistry,
+  port: number,
+  isConnected: boolean,
+) =>
+  changeState(registry, ({ connected }) => {
+    const others = [...connected].filter((one) => one !== port);
+    return { connected: new Set(isConnected ? [...others, port] : others) };
+  });
+
+/** Tells why the program sent the app away. */
+const tellTurnedAway = (
+  registry: AtomRegistry,
+  { reason }: Pick<TurnedAway, "reason">,
+) =>
+  Effect.andThen(
+    changeState(registry, () => ({ problem: reason })),
+    Effect.sync(() => {
+      // Taking it back would have two tabs fight over it.
+      if (reason === "replaced") registry.set(isAssistantAllowedAtom, false);
+    }),
+  );
+
+/** Serves the program on a port, whenever there is one. */
+const serveOn =
+  <R>(
+    registry: AtomRegistry,
+    code: string,
+    { answer, tools, retryDelay = usualRetryDelay }: AssistantOptions<R>,
+  ) =>
+  (port: number) =>
+    servePage({
+      ...{ port, code },
+      tools: tools ? toStream(registry, tools) : Stream.empty,
+      onOpen: Effect.andThen(
+        changeState(registry, () => ({ problem: null })),
+        setConnected(registry, port, true),
+      ),
+      answer: (request) =>
+        Effect.andThen(
+          changeState(registry, () => ({ last: request })),
+          answer(request, registry.get(isAssistantEditingAtom), registry),
+        ),
+    }).pipe(
+      Effect.catchTag("TurnedAway", (away) => tellTurnedAway(registry, away)),
+      // Nothing listens there, or it stopped.
+      Effect.ignore({ log: true }),
+      Effect.ensuring(setConnected(registry, port, false)),
+      Effect.andThen(Effect.sleep(retryDelay)),
+      Effect.forever,
+    );
 
 /**
  * Connects the app, for as long as something mounts the atom that this is in
@@ -80,60 +143,14 @@ export interface AssistantOptions<R> {
  */
 export function linkAssistant<R>(
   get: AtomContext,
-  { answer, tools }: AssistantOptions<R>,
+  options: AssistantOptions<R>,
 ): Effect.Effect<void, never, R> {
   const code = get(assistantCodeAtom);
   if (!get(isAssistantAllowedAtom) || !code) return Effect.void;
   const { registry } = get;
-  const change = (update: (state: AssistantState) => Partial<AssistantState>) =>
-    Effect.sync(() =>
-      registry.update(assistantStateAtom, (state) => ({
-        ...state,
-        ...update(state),
-      })),
-    );
-  const setConnected = (port: number, isConnected: boolean) =>
-    change(({ connected }) => {
-      const others = [...connected].filter((one) => one !== port);
-      return { connected: new Set(isConnected ? [...others, port] : others) };
-    });
-
-  const serve = (port: number) =>
-    servePage({
-      port,
-      code,
-      tools: tools ? toStream(registry, tools) : Stream.empty,
-      onOpen: Effect.andThen(
-        change(() => ({ problem: null })),
-        setConnected(port, true),
-      ),
-      answer: (request) =>
-        Effect.andThen(
-          change(() => ({ last: request })),
-          answer(request, registry.get(isAssistantEditingAtom), registry),
-        ),
-    }).pipe(
-      Effect.catchTag("TurnedAway", ({ reason }) =>
-        Effect.andThen(
-          change(() => ({ problem: reason })),
-          Effect.sync(() => {
-            // Taking it back would have two tabs fight over it.
-            if (reason === "replaced") {
-              registry.set(isAssistantAllowedAtom, false);
-            }
-          }),
-        ),
-      ),
-      // Nothing listens there, or it stopped.
-      Effect.ignore({ log: true }),
-      Effect.ensuring(setConnected(port, false)),
-      Effect.andThen(Effect.sleep(RetryDelay)),
-      Effect.forever,
-    );
-
   return Effect.andThen(
-    change(() => NoAssistant),
-    Effect.forEach(BridgePorts, serve, {
+    changeState(registry, () => NoAssistant),
+    Effect.forEach(BridgePorts, serveOn(registry, code, options), {
       concurrency: "unbounded",
       discard: true,
     }),

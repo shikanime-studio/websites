@@ -3,10 +3,10 @@ import { connectPorts } from "@shikanime-studio/images/testings/port";
 import { Effect, Fiber, Layer, Result } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { anyTiles, drawPicture } from "../../testings/picture";
+import { shoots } from "../../testings/shoot";
 import { digestOf, findingsOf } from "./findings";
-import { anyTiles, drawPicture } from "./picture-fixture";
 import { sortShoot } from "./shoot";
-import { shoots } from "./shoot-fixture";
 import * as ShootJudge from "./shoot-judge";
 import { shootJudgeLayer } from "./shoot-judge-server";
 

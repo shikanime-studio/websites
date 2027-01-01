@@ -1,14 +1,10 @@
-import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
-import type { Schema as Tables } from "../schema";
+import type { Database } from "@shikanime-studio/platform";
 import { Digest } from "@shikanime-studio/std";
 import { and, eq, gt, isNull, or } from "drizzle-orm";
 import { Effect } from "effect";
 import { Base64Url } from "effect/encoding";
 import { oauthAccessTokens, oauthClients } from "../schema";
 import { normalizeScopes } from "./scopes";
-
-/** D1, or the database of the tests. */
-type Db = BaseSQLiteDatabase<"async", unknown, Tables>;
 
 /** What the provider keeps of a token. */
 const storedToken = (token: string) =>
@@ -21,7 +17,7 @@ const bearer = /^Bearer (\S+)$/i;
  * name and `scope` is among what it may do so for.
  */
 export async function speakingApp(
-  db: Db,
+  db: Database.Db,
   authorization: string | null | undefined,
   scope: string,
   now: Date,

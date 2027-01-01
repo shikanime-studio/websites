@@ -1,17 +1,10 @@
+import type { RecordPolicy } from "../policy";
 import type { Ending, Note, RecordOfFade } from "./record";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  emptyRecord,
-  MostDrags,
-  MostPast,
-  MostTimes,
-  note,
-  oldestOf,
-  paceOf,
-  spreadOf,
-} from "./record";
-import { troubles } from "./trouble-fixture";
+import { usual } from "../../testings/policy";
+import { troubles } from "../../testings/trouble";
+import { emptyRecord, note, oldestOf, paceOf, spreadOf } from "./record";
 
 const names = fc.constantFrom("render", "load", "thumbnail");
 const time = fc.integer({ min: 0, max: 1e6 });
@@ -32,8 +25,17 @@ const drags = fc
     gaps,
   }));
 
-const run = (notes: readonly Note[], from = emptyRecord): RecordOfFade =>
-  notes.reduce(note, from);
+const run = (
+  notes: readonly Note[],
+  from = emptyRecord,
+  most = usual.page.record,
+): RecordOfFade =>
+  notes.reduce((record, next) => note(record, next, most), from);
+
+/** Kept with a limit of its own. */
+const runWith = (most: Partial<RecordPolicy>, notes: readonly Note[]) =>
+  run(notes, emptyRecord, { ...usual.page.record, ...most });
+const limit = fc.integer({ min: 1, max: 30 });
 
 const requests = fc.array(
   fc.record({
@@ -90,8 +92,9 @@ describe("work", () => {
 
   it("keeps the last times only", async () => {
     await fc.assert(
-      fc.property(fc.array(time, { maxLength: MostTimes * 2 }), (times) => {
-        const { work } = run(
+      fc.property(limit, fc.array(time, { maxLength: 60 }), (most, times) => {
+        const { work } = runWith(
+          { times: most },
           times.flatMap((took, id): Note[] => [
             { _tag: "started", id: String(id), name: "render", since: 0 },
             {
@@ -100,7 +103,7 @@ describe("work", () => {
             },
           ]),
         );
-        expect(work.get("render")?.took ?? []).toEqual(times.slice(-MostTimes));
+        expect(work.get("render")?.took ?? []).toEqual(times.slice(-most));
       }),
     );
   });
@@ -108,11 +111,11 @@ describe("work", () => {
   it("remembers when the last ones were, however they ended", async () => {
     await fc.assert(
       fc.property(
-        fc.array(fc.tuple(names, time, time, endings), {
-          maxLength: MostPast + 10,
-        }),
-        (all) => {
-          const { past } = run(
+        limit,
+        fc.array(fc.tuple(names, time, time, endings), { maxLength: 60 }),
+        (most, all) => {
+          const { past } = runWith(
+            { past: most },
             all.flatMap(([name, since, took, ending], index): Note[] => {
               const id = String(index);
               return [
@@ -122,22 +125,25 @@ describe("work", () => {
             }),
           );
           expect(past).toEqual(
-            all.slice(-MostPast).map(([name, since, took, ending]) => ({
+            all.slice(-most).map(([name, since, took, ending]) => ({
               ...{ name, since, until: since + took, ending: ending._tag },
             })),
           );
         },
       ),
-      { numRuns: 20 },
     );
   });
 
   it("ignores an end without a start", async () => {
     await fc.assert(
       fc.property(fc.string(), time, endings, (id, at, ending) => {
-        expect(note(emptyRecord, { _tag: "ended", id, at, ending })).toBe(
-          emptyRecord,
-        );
+        expect(
+          note(
+            emptyRecord,
+            { _tag: "ended", id, at, ending },
+            usual.page.record,
+          ),
+        ).toBe(emptyRecord);
       }),
     );
   });
@@ -178,15 +184,26 @@ it("has a median that half are over and half are under", async () => {
 
 it("finds the pace of the last drags between their slowest and fastest", async () => {
   await fc.assert(
-    fc.property(fc.array(drags, { minLength: 1, maxLength: 40 }), (all) => {
-      const kept = run(all.map((drag) => ({ _tag: "dragged", drag }))).drags;
-      expect(kept).toEqual(all.slice(-MostDrags));
-      const { framesPerSecond, longest } = paceOf(kept)!;
-      const paces = kept.map(({ frames, lasted }) => (frames * 1000) / lasted);
-      expect(framesPerSecond).toBeGreaterThanOrEqual(Math.min(...paces) - 1e-6);
-      expect(framesPerSecond).toBeLessThanOrEqual(Math.max(...paces) + 1e-6);
-      expect(longest).toBe(Math.max(...kept.map((drag) => drag.longest)));
-    }),
+    fc.property(
+      limit,
+      fc.array(drags, { minLength: 1, maxLength: 40 }),
+      (most, all) => {
+        const kept = runWith(
+          { drags: most },
+          all.map((drag) => ({ _tag: "dragged", drag })),
+        ).drags;
+        expect(kept).toEqual(all.slice(-most));
+        const { framesPerSecond, longest } = paceOf(kept)!;
+        const paces = kept.map(
+          ({ frames, lasted }) => (frames * 1000) / lasted,
+        );
+        expect(framesPerSecond).toBeGreaterThanOrEqual(
+          Math.min(...paces) - 1e-6,
+        );
+        expect(framesPerSecond).toBeLessThanOrEqual(Math.max(...paces) + 1e-6);
+        expect(longest).toBe(Math.max(...kept.map((drag) => drag.longest)));
+      },
+    ),
   );
   expect(paceOf([])).toBeNull();
 });

@@ -1,6 +1,6 @@
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtom, useAtomValue } from "@effect/atom-react";
 import { StudioLeavingLink } from "@shikanime-studio/design";
 import { StudioSetting } from "@shikanime-studio/design/settings";
 import { OwnKey } from "@shikanime-studio/harness";
@@ -16,7 +16,7 @@ export function Account({ provider }: { provider: OwnKey.ProviderId }) {
   const t = useWords();
   const account = useAtomValue(accountAtom(provider));
   const address = useAtomValue(signInAddressAtom(provider));
-  const signOut = useAtomSet(signOutAtom);
+  const [leaving, signOut] = useAtom(signOutAtom);
   const { name, keysAt } = OwnKey.providers[provider];
   if (!account) {
     return (
@@ -50,6 +50,7 @@ export function Account({ provider }: { provider: OwnKey.ProviderId }) {
       name={name}
     >
       <Button
+        isLoading={leaving.waiting}
         label={t("ask.signOut")}
         onClick={() => signOut(provider)}
         size="sm"

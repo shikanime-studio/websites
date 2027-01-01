@@ -48,7 +48,8 @@ const decode = (
     catch: (cause) => new UnreadablePhoto({ message: messageOf(cause) }),
   }).pipe(Effect.map((bitmap) => ({ kind: "bitmap", bitmap, shortfall })));
 
-const shortfallOf: Readonly<Record<SensorProblem, Shortfall>> = {
+/** What a problem with the sensor data comes down to for who looks at it. */
+export const shortfallOf: Readonly<Record<SensorProblem, Shortfall>> = {
   malformed: "damaged",
   ...{ compressed: "unknown", diagonal: "unknown" },
 };

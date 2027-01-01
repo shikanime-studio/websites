@@ -1,9 +1,10 @@
 import type { Facts } from "./report";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
+import { usual } from "../../testings/policy";
+import { troubles } from "../../testings/trouble";
 import { emptyRecord, note } from "./record";
 import { troubleReport } from "./report";
-import { troubles } from "./trouble-fixture";
 
 const size = fc.integer({ min: 0, max: 1e9 });
 const facts: fc.Arbitrary<Facts> = fc.record({
@@ -34,7 +35,7 @@ const reportOf = (
 ) =>
   troubleReport({
     ...{ about: "Browser", facts: open, names, now: 0 },
-    record: note(emptyRecord, trouble),
+    record: note(emptyRecord, trouble, usual.page.record),
   });
 
 it("never has what an error says that could quote anything", async () => {

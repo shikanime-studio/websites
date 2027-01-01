@@ -20,7 +20,20 @@ import { limitFor, sendingRules } from "./plan-limits";
 vi.setConfig({ testTimeout: 60_000 });
 
 const env = vi.hoisted((): Partial<Cloudflare.Env> => ({}));
-vi.mock("cloudflare:workers", () => ({ env }));
+vi.mock("../platform", async () => {
+  const { flagshipProvider } =
+    await import("@shikanime-studio/flags/cloudflare");
+  const { openD1 } = await import("@shikanime-studio/platform/cloudflare");
+  return {
+    openDatabase: () => openD1(env.DB!),
+    get flags() {
+      return flagshipProvider(env.FLAGS!);
+    },
+    get paces() {
+      return { sending: env.SENDING_PACE };
+    },
+  };
+});
 
 const run = Effect.runPromise;
 const App = "022a4cc6-d6d3-4e4a-b8e6-0271836f3c64";

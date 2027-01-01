@@ -1,7 +1,7 @@
 // @vitest-environment node
 import type { PaidSession } from "../../testings/stripe";
 import { microsPerEuro } from "@shikanime-studio/accounts-sdk/prices";
-import { Effect, Redacted } from "effect";
+import { Duration, Effect, Redacted } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { openDatabase } from "../../testings/database";
@@ -13,12 +13,12 @@ import {
   webhookSecret,
 } from "../../testings/stripe";
 import { leftOf } from "./ledger";
-import { tolerance } from "./stripe-event";
 import { answerStripe } from "./webhook";
 
 beforeAll(() => void vi.spyOn(console, "error").mockImplementation(() => {}));
 afterAll(() => vi.restoreAllMocks());
 
+const stripeClocksApart = Duration.minutes(2);
 const secret = Effect.succeed(Redacted.make(webhookSecret));
 
 async function opened() {
@@ -31,7 +31,7 @@ async function opened() {
       ...{ method: "POST", headers, body },
     });
     const answer = await Effect.runPromise(
-      answerStripe(request, { db, secret }),
+      answerStripe(request, { db, secret, stripeClocksApart }),
     );
     return answer.status;
   };
@@ -100,7 +100,7 @@ it("believes only what Stripe signed just now, in its test mode", async () => {
   await fc.assert(
     fc.asyncProperty(
       paid,
-      fc.integer({ min: tolerance + 5, max: 1e6 }),
+      fc.integer({ min: Duration.toSeconds(stripeClocksApart) + 5, max: 1e6 }),
       fc.boolean(),
       async (session, late, isLate) => {
         const body = paidEvent(session);

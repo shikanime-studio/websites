@@ -1,38 +1,34 @@
 import type {
+  HolderTold,
   News,
   NewsApp,
   NewsSwitch,
   NewsWords,
-  TellingApp,
 } from "@shikanime-studio/accounts-sdk/news";
-import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
-import type { Schema as Tables } from "../schema";
+import type { NewsPolicy } from "./policy";
 import {
   NewsAppSchema,
   NewsWordsSchema,
-  TellingAppSchema,
 } from "@shikanime-studio/accounts-sdk/news";
 import { newsScope } from "@shikanime-studio/accounts-sdk/scopes";
+import { Database } from "@shikanime-studio/platform";
 import { accessScopes } from "@shikanime-studio/sdk/scopes";
 import { siteOf } from "@shikanime-studio/sdk/site";
-import { and, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
-import { Array, Option, Schema } from "effect";
+import { and, desc, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { Duration, Option, Schema } from "effect";
 import { mutedApps, news, oauthConsents, users } from "../schema";
 import { speakingApp } from "./own-name";
 
-/** D1, or the database of the tests. */
-export type Db = BaseSQLiteDatabase<"async", unknown, Tables>;
+/** When it is, and how long news is kept. */
+interface Keeping extends Pick<NewsPolicy, "keptFor"> {
+  readonly now: Date;
+}
 
-/** What a page shows. Older news is still there, and is left out. */
-export const mostShown = 50;
-
-/** News is dropped after three months, read or not. */
-export const keptFor = 90 * 24 * 60 * 60 * 1000;
-const oldestAt = (now: Date) => new Date(now.getTime() - keptFor);
+const oldestAt = ({ now, keptFor }: Keeping) =>
+  new Date(now.getTime() - Duration.toMillis(keptFor));
 
 const isWords = Schema.is(NewsWordsSchema);
-const isApp = Schema.is(TellingAppSchema);
-const hasSwitch = Schema.is(NewsAppSchema);
+const isApp = Schema.is(NewsAppSchema);
 
 /** The provider writes its lists as text, which the database then quotes. */
 const decodeScopes = Schema.decodeUnknownOption(
@@ -51,17 +47,17 @@ const access: Readonly<Partial<Record<string, string>>> = accessScopes;
  * Whether these scopes let an app use `app` in someone's name. Who sends files
  * from Sorties uses Transfert, even if they never opened it.
  */
-const opens = (app: TellingApp, scopes: unknown): boolean => {
+const opens = (app: NewsApp, scopes: unknown): boolean => {
   const scope = access[app];
   return scope !== undefined && readScopes(scopes).includes(scope);
 };
 
 /** The app that an `Authorization` header stands for, if it may tell news. */
 export async function appOf(
-  db: Db,
+  db: Database.Db,
   authorization: string | undefined,
   now: Date,
-): Promise<TellingApp | null> {
+): Promise<NewsApp | null> {
   const app = await speakingApp(db, authorization, newsScope, now);
   return isApp(app) ? app : null;
 }
@@ -73,18 +69,22 @@ export interface Arrived {
   words: NewsWords;
 }
 
-export interface Told {
-  to: readonly string[];
+/** What an app tells, whoever it is for. */
+export interface Said {
   words: NewsWords;
   path: string;
   key: string;
   replaces: boolean;
 }
 
+export interface Told extends Said {
+  to: readonly string[];
+}
+
 /** Who let `app` use their account, or let another app use it for them. */
 async function allowing(
-  db: Db,
-  app: TellingApp,
+  db: Database.Db,
+  app: NewsApp,
   people: readonly string[],
 ): Promise<Set<string>> {
   const consents = await db
@@ -104,8 +104,8 @@ async function allowing(
 
 /** Who wants to hear nothing from `app`. */
 async function muting(
-  db: Db,
-  app: TellingApp,
+  db: Database.Db,
+  app: NewsApp,
   people: readonly string[],
 ): Promise<Set<string>> {
   const muted = await db
@@ -118,8 +118,8 @@ async function muting(
 }
 
 async function listening(
-  db: Db,
-  app: TellingApp,
+  db: Database.Db,
+  app: NewsApp,
   people: readonly string[],
 ): Promise<string[]> {
   const [allowed, muted] = await Promise.all([
@@ -130,12 +130,12 @@ async function listening(
 }
 
 /** Everyone's, or it would stay for who is never told anything again. */
-const dropOldNews = (db: Db, now: Date) =>
-  db.delete(news).where(lt(news.toldAt, oldestAt(now)));
+const dropOldNews = (db: Database.Db, keeping: Keeping) =>
+  db.delete(news).where(lt(news.toldAt, oldestAt(keeping)));
 
 /** Writes news down, and gives the rows that are new or told again. */
 function writeNews(
-  db: Db,
+  db: Database.Db,
   rows: Array<typeof news.$inferInsert>,
   replaces: boolean,
 ) {
@@ -155,18 +155,14 @@ function writeNews(
   return kept.returning({ id: news.id, userId: news.userId });
 }
 
-/**
- * Keeps what `app` tells, for those who let it use their account, or let
- * another app use it for them, and did not mute it. Says who has something new.
- */
-export async function tellNews(
-  db: Db,
-  app: TellingApp,
-  { to, words, path, key, replaces }: Told,
-  now: Date,
+/** Keeps what `app` tells for these people. Says who has something new. */
+async function keepNews(
+  db: Database.Db,
+  app: NewsApp,
+  people: readonly string[],
+  { words, path, key, replaces }: Said,
+  keeping: Keeping,
 ): Promise<Arrived[]> {
-  if (to.length === 0) return [];
-  const people = await listening(db, app, to);
   const rows = people.map((userId) => ({
     id: crypto.randomUUID(),
     userId,
@@ -174,25 +170,78 @@ export async function tellNews(
     topic: key,
     words,
     path,
-    toldAt: now,
+    toldAt: keeping.now,
   }));
-  await dropOldNews(db, now);
+  await dropOldNews(db, keeping);
   const arrived: Arrived[] = [];
-  // D1 takes 100 values in a statement, and a row has seven.
-  for (const some of Array.chunksOf(rows, 10)) {
+  for (const some of Database.rowsFor(news, rows)) {
     const kept = await writeNews(db, some, replaces);
     arrived.push(...kept.map((row) => ({ ...row, words })));
   }
   return arrived;
 }
 
+/**
+ * Keeps what `app` tells, for those who let it use their account, or let
+ * another app use it for them, and did not mute it. Says who has something new.
+ */
+export async function tellNews(
+  db: Database.Db,
+  app: NewsApp,
+  { to, ...said }: Told,
+  keeping: Keeping,
+): Promise<Arrived[]> {
+  if (to.length === 0) return [];
+  const people = await listening(db, app, to);
+  return keepNews(db, app, people, said, keeping);
+}
+
+/** Whose handle it is, unless they are banned. */
+async function holderOf(
+  db: Database.Db,
+  handle: string,
+): Promise<string | undefined> {
+  const [holder] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(
+      and(
+        eq(users.username, handle),
+        or(isNull(users.banned), eq(users.banned, false)),
+      ),
+    );
+  return holder?.id;
+}
+
+/**
+ * Keeps what someone sends by `app` to who has a handle. They chose it to be
+ * reached by it, so they need not have used the app. Muting it still counts.
+ */
+export async function tellHolder(
+  db: Database.Db,
+  app: NewsApp,
+  { handle, ...said }: Said & { handle: string },
+  keeping: Keeping,
+): Promise<{ outcome: HolderTold; arrived: Arrived[] }> {
+  const holder = await holderOf(db, handle);
+  if (holder === undefined) return { outcome: "nobody", arrived: [] };
+  const muted = await muting(db, app, [holder]);
+  if (muted.has(holder)) return { outcome: "muted", arrived: [] };
+  const arrived = await keepNews(db, app, [holder], said, keeping);
+  return { outcome: "told", arrived };
+}
+
 /** What every app told someone, the newest first. */
-export async function newsOf(db: Db, userId: string, now: Date): Promise<News> {
+export async function newsOf(
+  db: Database.Db,
+  userId: string,
+  { mostShown, ...keeping }: Keeping & Pick<NewsPolicy, "mostShown">,
+): Promise<News> {
   const [rows, muted, [owner]] = await Promise.all([
     db
       .select()
       .from(news)
-      .where(and(eq(news.userId, userId), gte(news.toldAt, oldestAt(now))))
+      .where(and(eq(news.userId, userId), gte(news.toldAt, oldestAt(keeping))))
       .orderBy(desc(news.toldAt), desc(news.id))
       .limit(mostShown),
     db
@@ -218,13 +267,13 @@ export async function newsOf(db: Db, userId: string, now: Date): Promise<News> {
           ]
         : [],
     ),
-    muted: muted.map(({ app }) => app).filter(hasSwitch),
+    muted: muted.map(({ app }) => app).filter(isApp),
   };
 }
 
 /** Someone read these. The ids of someone else's news change nothing. */
 export async function readNews(
-  db: Db,
+  db: Database.Db,
   userId: string,
   ids: readonly string[],
   now: Date,
@@ -244,7 +293,7 @@ export async function readNews(
 
 /** Where a notice of the device leads. It is read then. Null for no news of theirs. */
 export async function openNews(
-  db: Db,
+  db: Database.Db,
   userId: string,
   id: string,
   now: Date,
@@ -260,7 +309,7 @@ export async function openNews(
 
 /** Whether someone wants to hear from an app, from now on. */
 export async function switchNews(
-  db: Db,
+  db: Database.Db,
   userId: string,
   app: NewsApp,
   state: NewsSwitch,

@@ -2,6 +2,7 @@
  * Wall time and instants. A sortie keeps the time on the clock where it takes
  * place, "YYYY-MM-DD" or "YYYY-MM-DDTHH:mm", and its timezone.
  */
+import { Duration } from "effect";
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -62,6 +63,8 @@ export function instantAt(wall: string, timeZone: string): number {
 export function dateRange(start: string, count: number): string[] {
   const first = Date.parse(`${start}T00:00:00Z`);
   return Array.from({ length: count }, (_, index) =>
-    new Date(first + index * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+    new Date(first + index * Duration.toMillis(Duration.days(1)))
+      .toISOString()
+      .slice(0, 10),
   );
 }

@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test as base, expect } from "@playwright/test";
 import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
-import { FakeDrive } from "./drive";
-import { fixture, openPanel, slider, startProject } from "./folder";
+import { FakeDrive } from "../testings/drive";
+import { fixture, openPanel, slider, startProject } from "../testings/folder";
 
 /**
  * What Fade does in every browser, also one that opens no folder and has no
@@ -135,7 +135,7 @@ test("what this browser can't do is there, but off, with the reason", async ({
   await isDrawn(page, first);
   const zoom = page.getByRole("group", { name: "Zoom" });
   await expect(zoom).toHaveAccessibleDescription(/no WebGPU/);
-  await expect(zoom.getByRole("button")).toHaveCount(3);
+  await expect(zoom.getByRole("button")).toHaveCount(6);
   for (const button of await zoom.getByRole("button").all()) {
     await expect(button).toBeDisabled();
   }

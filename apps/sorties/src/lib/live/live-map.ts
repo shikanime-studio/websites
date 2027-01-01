@@ -1,7 +1,9 @@
 import type { LivePerson } from "@shikanime-studio/sorties-sdk/live";
 import type { Point } from "../place/place";
-import { CLOSE, newMap, PIN } from "../place/google-map";
-import { RECENT_MS } from "./share";
+import type { LivePolicy } from "../policy";
+import { Duration } from "effect";
+import { PAGE_POLICY } from "../config";
+import { newMap, PIN } from "../place/google-map";
 
 export interface OnMap {
   readonly people: readonly LivePerson[];
@@ -88,7 +90,7 @@ function put(
 export function showEveryone(
   map: google.maps.Map,
   { people, place }: OnMap,
-  now: number,
+  { now, recentFor }: { now: number } & Pick<LivePolicy, "recentFor">,
 ): void {
   const shown = new Set(people.map(({ seat }) => seat));
   if (place) {
@@ -104,7 +106,7 @@ export function showEveryone(
       {
         whose,
         initial: initialOf(name),
-        isRecent: now - seenAt < RECENT_MS,
+        isRecent: now - seenAt < Duration.toMillis(recentFor),
       },
     );
   }
@@ -130,5 +132,5 @@ export function fitEveryone(
     return;
   }
   map.setCenter({ lat: first.lat, lng: first.lng });
-  map.setZoom(CLOSE);
+  map.setZoom(PAGE_POLICY.closeZoom);
 }

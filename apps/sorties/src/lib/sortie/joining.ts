@@ -1,6 +1,7 @@
+import { Database } from "@shikanime-studio/platform";
 import { Clock, Effect } from "effect";
 import * as schema from "../../schema";
-import { query, sortieBy } from "./find";
+import { sortieBy } from "./find";
 
 interface Person {
   readonly id: string;
@@ -14,7 +15,7 @@ export const joinByLink = Effect.fnUntraced(function* (
 ) {
   const { id: sortieId } = yield* sortieBy(token);
   const createdAt = new Date(yield* Clock.currentTimeMillis);
-  yield* query(async (db) => {
+  yield* Database.query(async (db) => {
     await db
       .insert(schema.sortieAttendees)
       .values({ sortieId, userId, createdAt })

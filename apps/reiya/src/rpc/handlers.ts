@@ -2,7 +2,7 @@ import type {
   CardData,
   ConventionType,
 } from "@shikanime-studio/reiya-sdk/contract";
-import { ReiyaRpcs } from "@shikanime-studio/reiya-sdk/contract";
+import { NotConnected, ReiyaRpcs } from "@shikanime-studio/reiya-sdk/contract";
 import { CurrentUser } from "@shikanime-studio/sdk/session";
 import { Effect } from "effect";
 import {
@@ -13,7 +13,7 @@ import {
   readWebsite,
   soonestFirst,
 } from "../lib/conventions";
-import { createD1Database } from "../lib/db";
+import { decided } from "../lib/decided";
 import {
   findCharacters,
   getAllEvents,
@@ -26,8 +26,10 @@ import {
   getRecentItems,
   normalizeImages,
 } from "../lib/items";
+import { shownPolicy } from "../lib/policy";
 import { readPrice } from "../lib/price";
 import { Sorties, sortiesPermission } from "../lib/sorties";
+import { openDatabase } from "../platform";
 import { categories } from "../schema";
 
 type Card = (typeof CardData)["Type"];
@@ -166,24 +168,24 @@ const showcaseCard = (item: RecentItem): Card => ({
 });
 
 export const getCategoriesRows = async () => {
-  const db = createD1Database();
+  const db = openDatabase();
   const rows = await db.select().from(categories);
   return rows.slice(0, 8);
 };
 
 export const getMerchCards = async () =>
-  (await getItemsWithMakers(createD1Database())).map(merchCard);
+  (await getItemsWithMakers(openDatabase())).map(merchCard);
 export const getArtistCards = async () =>
-  (await getAllMakers(createD1Database())).map(artistCard);
+  (await getAllMakers(openDatabase())).map(artistCard);
 export const getEventCards = async () =>
   soonestFirst(
-    await getAllEvents(createD1Database()),
+    await getAllEvents(openDatabase()),
     new Date().toISOString().slice(0, 10),
   ).map(eventCard);
 export const getConvention = async (
   slug: string,
 ): Promise<ConventionType | null> => {
-  const db = createD1Database();
+  const db = openDatabase();
   const event = await getEvent(db, slug);
   if (!event) return null;
   const [booths, made] = await Promise.all([
@@ -208,12 +210,28 @@ export const getConvention = async (
     merch: made.map(merchCard),
   };
 };
-export const getCharacterCards = async () =>
-  (await getBestKnownCharacters(createD1Database())).map(characterCard);
-export const findCharacterCards = async (words: string) =>
-  (await findCharacters(createD1Database(), words)).map(characterCard);
-export const getShowcaseCards = async () =>
-  (await getRecentItems(createD1Database(), 20)).map(showcaseCard);
+const shown = decided(shownPolicy);
+const getCharacterCards = Effect.gen(function* () {
+  const policy = yield* shown;
+  const found = yield* Effect.promise(() =>
+    getBestKnownCharacters(openDatabase(), policy),
+  );
+  return found.map(characterCard);
+});
+const findCharacterCards = Effect.fnUntraced(function* (words: string) {
+  const policy = yield* shown;
+  const found = yield* Effect.promise(() =>
+    findCharacters(openDatabase(), { words, ...policy }),
+  );
+  return found.map(characterCard);
+});
+const getShowcaseCards = Effect.gen(function* () {
+  const { mostShowcases } = yield* shown;
+  const recent = yield* Effect.promise(() =>
+    getRecentItems(openDatabase(), mostShowcases),
+  );
+  return recent.map(showcaseCard);
+});
 
 export const handlersLayer = ReiyaRpcs.toLayer({
   getCategories: () => Effect.promise(getCategoriesRows),
@@ -221,6 +239,12 @@ export const handlersLayer = ReiyaRpcs.toLayer({
   getArtists: () => Effect.promise(getArtistCards),
   getEvents: () => Effect.promise(getEventCards),
   getConvention: ({ slug }) => Effect.promise(() => getConvention(slug)),
+  maySeeSorties: () =>
+    Effect.gen(function* () {
+      const { id } = yield* CurrentUser;
+      const permission = yield* Effect.promise(() => sortiesPermission(id));
+      if (permission === null) return yield* new NotConnected();
+    }),
   getMySorties: ({ slug }) =>
     Effect.gen(function* () {
       const { id } = yield* CurrentUser;
@@ -230,8 +254,7 @@ export const handlersLayer = ReiyaRpcs.toLayer({
         slug,
       );
     }),
-  getCharacters: () => Effect.promise(getCharacterCards),
-  findCharacters: ({ words }) =>
-    Effect.promise(() => findCharacterCards(words)),
-  getShowcases: () => Effect.promise(getShowcaseCards),
+  getCharacters: () => getCharacterCards,
+  findCharacters: ({ words }) => findCharacterCards(words),
+  getShowcases: () => getShowcaseCards,
 });

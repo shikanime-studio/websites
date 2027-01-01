@@ -13,12 +13,13 @@ import {
   getSessionFromCtx,
 } from "better-auth/api";
 import { admin, jwt, oneTap } from "better-auth/plugins";
+import { openDatabase } from "../platform";
 import * as schema from "../schema";
 import { GOOGLE_CLIENT_ID, SITE } from "./config";
-import { createD1Database } from "./db";
 import { closedHandlePaths, handlePlugin } from "./handles/handle-plugin";
 import { access, may, roleOf, roles, STUDIO } from "./roles";
 import { authSecret, googleSecret } from "./secrets";
+import { sessionEndPlugin } from "./session-end";
 
 const roleOfUser = (user: Record<string, unknown> | undefined) => {
   const { role } = user ?? {};
@@ -75,7 +76,7 @@ const signer = () => jwt({ jwt: { issuer: `${SITE}/api/auth` } });
 
 const studio = () =>
   studioAuth({
-    db: createD1Database(),
+    db: openDatabase(),
     schema: {
       ...schema,
       // usePlural pluralizes the jwt plugin's "jwks" model to "jwkss";
@@ -90,6 +91,7 @@ const studio = () =>
       signer(),
       provider(),
       handlePlugin(),
+      sessionEndPlugin(),
     ],
   });
 

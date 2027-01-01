@@ -10,7 +10,7 @@ import { askAtom, shownAskAtom } from "../../lib/ask/ask-atoms";
 import { AskForm } from "./AskForm";
 import { AskResult } from "./AskResult";
 
-export function AskField({ about, whyNot }: Answering) {
+export function AskField({ about, whyNot, isRemote }: Answering) {
   const t = useWords();
   const language = useLanguage();
   // On the next visit it may be there already, and must not take the keys.
@@ -27,6 +27,7 @@ export function AskField({ about, whyNot }: Answering) {
         canAsk={whyNot === undefined}
         example={t("ask.example")}
         hasAutoFocus={isAskedFor}
+        isRemote={isRemote}
         isWorking={asked._tag === "Working"}
         label={t("ask")}
         onAsk={(text) => ask({ text, language })}

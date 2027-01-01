@@ -3,7 +3,7 @@ import type { Place } from "../projects/place";
 import { Effect, Stream } from "effect";
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { memoryPlace } from "../projects/place-fixture";
+import { memoryPlace } from "../../testings/place";
 import { pickDirectory, scanPlace } from "./fs";
 
 /** The first bytes of a PNG, which is how a type is told. */

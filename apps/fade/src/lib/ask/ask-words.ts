@@ -27,8 +27,10 @@ export const askable = (
   modules: ReadonlyArray<RenderPlugin>,
 ): ReadonlyArray<RenderPlugin> =>
   modules.filter(
-    ({ id, params }) =>
-      !ForParts.has(id) && Object.keys(params).length <= MostSliders,
+    ({ id, kind, params }) =>
+      kind !== "patch" &&
+      !ForParts.has(id) &&
+      Object.keys(params).length <= MostSliders,
   );
 
 /** Where the sliders of the whole photo are, as far as they were moved. */

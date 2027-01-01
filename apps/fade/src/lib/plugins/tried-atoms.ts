@@ -3,6 +3,7 @@ import type { MutableHashMap } from "effect/MutableHashMap";
 import type { AtomContext } from "effect/reactivity/Atom";
 import type { FileItem } from "../photos/fs";
 import type { Tried, Values } from "./tried";
+import { picturesOf } from "@shikanime-studio/images";
 import { Effect, Semaphore, Stream } from "effect";
 import {
   empty as emptyCards,
@@ -12,6 +13,9 @@ import {
 import { isSome } from "effect/Option";
 import { getOrElse, isInitial, isSuccess } from "effect/reactivity/AsyncResult";
 import { family, keepAlive, make, writable } from "effect/reactivity/Atom";
+import { openPictures } from "../backdrops/picture-atoms";
+import { PAGE_POLICY } from "../config";
+import { picturesToSend } from "../effects/bring-pictures";
 import { readSource, tryDrawing } from "../effects/try-effect";
 import { galleryViewAtom } from "../photos/gallery-atoms";
 import { loadedPhotoAtom } from "../photos/loaded-photo-atom";
@@ -52,6 +56,15 @@ export const triedEffectAtom = family((tried: Tried) =>
   keepAlive(engineRuntime.atom(makeTried(tried))),
 );
 
+/** The pictures that it draws with, once they are on this device. */
+export const triedPicturesAtom = family((tried: Tried) =>
+  engineRuntime.atom((get) =>
+    Effect.flatMap(get.result(triedEffectAtom(tried)), (effect) =>
+      effect ? picturesToSend(effect) : Effect.succeed([]),
+    ),
+  ),
+);
+
 const movedAtom = family((_: Tried) => make<Values>({}));
 
 /** Where its sliders are. Nothing keeps that once it is not looked at. */
@@ -67,23 +80,23 @@ export const triedValuesAtom = family((tried: Tried) =>
   ),
 );
 
-/** As wide as a card or the page of a module has room for, on dense screens. */
-export const CardEdge = 640;
-export const PageEdge = 1600;
-
-type Edge = typeof CardEdge | typeof PageEdge;
-
 /** The photo, and what it is drawn with. */
 const shownOn = Effect.fnUntraced(function* (get: AtomContext) {
   const item = get(triedOnAtom);
   if (!item) return yield* Effect.never;
   return (yield* get.result(loadedPhotoAtom(item))).photo;
 });
-const drawnWith = (effect: AddedEffect | null) =>
-  effect ? { added: [effect] } : {};
+const drawnWith = Effect.fnUntraced(function* (
+  { registry }: AtomContext,
+  effect: AddedEffect | null,
+) {
+  if (!effect) return {};
+  const pictures = yield* openPictures(registry, picturesOf(effect));
+  return { added: [effect], pictures };
+});
 
 /** The photo as it is without any plugin. */
-export const untriedAtom = family((longEdge: Edge) =>
+export const untriedAtom = family((longEdge: number) =>
   engineRuntime.atom((get) =>
     Effect.gen(function* () {
       const photo = yield* shownOn(get);
@@ -95,9 +108,6 @@ export const untriedAtom = family((longEdge: Edge) =>
 
 /** A list has many, and what is opened next must not wait for them all. */
 const drawingCards = Semaphore.makeUnsafe(1);
-
-/** Who only passes by, to switch something, doesn't wait for a drawing. */
-const Glance = "300 millis";
 
 /** The cards of a photo, for who opens a module and comes back to the list. */
 const drawnCards = new WeakMap<object, MutableHashMap<Tried, ImageBitmap>>();
@@ -115,11 +125,12 @@ export const cardAtom = family((tried: Tried) =>
       const cards = cardsOf(photo);
       const drawn = getCard(cards, tried);
       if (isSome(drawn)) return drawn.value;
-      yield* Effect.sleep(Glance);
+      yield* Effect.sleep(PAGE_POLICY.rest.cards);
       return yield* Effect.gen(function* () {
         const effect = yield* get.result(triedEffectAtom(tried));
         const values = shownValues(tried, slidersOf(tried, effect));
-        const options = { longEdge: CardEdge, ...drawnWith(effect) };
+        const using = yield* drawnWith(get, effect);
+        const options = { longEdge: PAGE_POLICY.edge.card, ...using };
         const overlays = triedGraph(tried, values);
         const { bitmap } = yield* photo.render({ overlays, options });
         setCard(cards, tried, bitmap);
@@ -135,7 +146,8 @@ export const triedAtom = family((tried: Tried) =>
     Effect.gen(function* () {
       const photo = yield* shownOn(get);
       const effect = yield* get.result(triedEffectAtom(tried));
-      const options = { longEdge: PageEdge, ...drawnWith(effect) };
+      const using = yield* drawnWith(get, effect);
+      const options = { longEdge: PAGE_POLICY.edge.page, ...using };
       return get.stream(triedValuesAtom(tried)).pipe(
         Stream.map((values) => ({
           overlays: triedGraph(tried, values, effect),

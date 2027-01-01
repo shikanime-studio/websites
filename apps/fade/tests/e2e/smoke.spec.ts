@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fixture, openFolder } from "./folder";
+import { fixture, openFolder } from "../testings/folder";
 
 test("the photo editor boots", async ({ page }) => {
   const response = await page.goto("/");

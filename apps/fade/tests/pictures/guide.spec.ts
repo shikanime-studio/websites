@@ -1,11 +1,13 @@
 import type { Page } from "@playwright/test";
 import type { Sharp } from "sharp";
-import type { FolderFile } from "../e2e/folder";
+import type { FolderFile } from "../testings/folder";
 import { Buffer } from "node:buffer";
 import { expect, test } from "@playwright/test";
 import { number, save, shoot } from "@shikanime-studio/config/pictures";
 import sharp from "sharp";
-import { FakeDrive } from "../e2e/drive";
+import { takeModel } from "../testings/browser-model";
+import { drawnPicture } from "../testings/drawn-pictures";
+import { FakeDrive } from "../testings/drive";
 import {
   addStep,
   changeStep,
@@ -21,8 +23,9 @@ import {
   settled,
   slider,
   unopened,
-} from "../e2e/folder";
-import { FakeStudio } from "../e2e/studio";
+} from "../testings/folder";
+import { playSignIn } from "../testings/provider";
+import { FakeStudio } from "../testings/studio";
 import { drawn, Guide, saveBeside } from "./picture";
 
 /** Every picture of the guide, each taken from Fade itself. */
@@ -362,6 +365,51 @@ test("retouching people", async ({ page }) => {
   ]);
 });
 
+test("a part to fill", async ({ context, page }) => {
+  await takeModel(context);
+  await playSignIn(context, "OpenRouter", {
+    ...{
+      key: `sk-or-v1-${"0".repeat(64)}`,
+      code: "guide-".repeat(4),
+      answers: [],
+    },
+    pictures: {
+      names: ["Some image model"],
+      make: () => Promise.resolve({ status: 503 }),
+    },
+  });
+  await openFolder(page, [dancer], "effects");
+  await settled(page, dancer.name);
+  await addStep(page, "Fill");
+  await page.getByRole("link", { name: "Set up in the settings" }).click();
+  const opened = page.waitForEvent("popup");
+  await page.getByRole("link", { name: "Sign in with OpenRouter" }).click();
+  const other = await opened;
+  if (!other.isClosed()) await other.waitForEvent("close");
+  await page.goBack();
+  const wanted = page.getByRole("textbox", { name: "What should be there" });
+  await wanted.fill("a paper lantern");
+  const places = [
+    [0.16, 0.2],
+    [0.17, 0.26],
+    [0.16, 0.32],
+  ] as const;
+  for (const [at, place] of places.entries()) {
+    await page.mouse.move(...(await placeOf(page, dancer.name, place)), {
+      steps: 5,
+    });
+    if (at === 0) await page.mouse.down();
+  }
+  await page.mouse.up();
+  await page
+    .locator("form")
+    .getByRole("button", { name: "Fill", exact: true })
+    .scrollIntoViewIfNeeded();
+  await rest(page);
+  await settled(page, dancer.name);
+  await shoot(Guide, page, "fill");
+});
+
 test("the export", async ({ page }) => {
   await openFolder(page, shootOfThree);
   await settled(page, dancer.name);
@@ -428,6 +476,26 @@ test("a group of one's own", async ({ page }) => {
   await rest(page);
   await page.waitForTimeout(400);
   await shoot(Guide, page, "group", [dialog]);
+});
+
+test("an effect from a picture", async ({ page }) => {
+  await openFolder(page, [dancer]);
+  await enter(page, "Effects");
+  await settled(page, dancer.name);
+  await button(page, "Add effect").click();
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("menuitem", { name: "From a picture" }).click(),
+  ]);
+  const { bytes } = await drawnPicture(page, "leak", "Light leak");
+  await chooser.setFiles({
+    ...{ name: "Light leak.png", mimeType: "image/png" },
+    buffer: Buffer.from(bytes),
+  });
+  await expect(page.getByRole("radio", { name: "Light" })).toBeChecked();
+  await settled(page, dancer.name);
+  await rest(page);
+  await shoot(Guide, page, "picture-effect");
 });
 
 test("the modules for cosplay", async ({ page }) => {

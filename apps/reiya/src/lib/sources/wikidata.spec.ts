@@ -1,9 +1,13 @@
-import { Effect, Layer, Option, Stream } from "effect";
+import { Duration, Effect, Layer, Option, Stream } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
 import { pages } from "./source";
-import { PAGE_SIZE, wikidata } from "./wikidata";
+import { wikidata } from "./wikidata";
+
+/** Small, so that a few things already fill pages. */
+const pageSize = 20;
+const source = wikidata({ pageSize, patience: Duration.seconds(55) });
 
 const ENTITY = "http://www.wikidata.org/entity/";
 
@@ -46,7 +50,7 @@ function answer(things: readonly Thing[], query: string) {
       .sort((a, b) =>
         `${a.changed} ${a.entity}` < `${b.changed} ${b.entity}` ? -1 : 1,
       )
-      .slice(0, PAGE_SIZE)
+      .slice(0, pageSize)
       .map(({ entity, changed }) => ({
         item: cell(entity),
         changed: cell(changed),
@@ -91,10 +95,7 @@ const over = (things: readonly Thing[]) =>
 
 const readAll = (things: readonly Thing[], since: Option.Option<string>) =>
   Effect.runPromise(
-    pages(wikidata, since).pipe(
-      Stream.runCollect,
-      Effect.provide(over(things)),
-    ),
+    pages(source, since).pipe(Stream.runCollect, Effect.provide(over(things))),
   );
 
 const nameOf = ({ english, japanese }: Thing) =>
@@ -109,7 +110,7 @@ const some = (minLength: number, maxLength: number) =>
 
 it("finds everything that has a name once", async () => {
   await fc.assert(
-    fc.asyncProperty(some(0, 2.5 * PAGE_SIZE), async (things) => {
+    fc.asyncProperty(some(0, 2.5 * pageSize), async (things) => {
       const found = (await readAll(things, Option.none())).flatMap(
         (page) => page.found,
       );
@@ -133,7 +134,7 @@ it("finds everything that has a name once", async () => {
 
 it("brings each kind in turn, however many there are of the other", async () => {
   await fc.assert(
-    fc.asyncProperty(some(0, 5 * PAGE_SIZE), async (things) => {
+    fc.asyncProperty(some(0, 5 * pageSize), async (things) => {
       const found = (await readAll(things, Option.none())).map((page) =>
         page.found.map((one) => one._tag),
       );
@@ -153,7 +154,7 @@ it("brings each kind in turn, however many there are of the other", async () => 
 it("reads only what changed since, wherever it stopped", async () => {
   await fc.assert(
     fc.asyncProperty(
-      some(1, 2 * PAGE_SIZE),
+      some(1, 2 * pageSize),
       fc.uniqueArray(fc.nat(), { maxLength: 5 }),
       async (things, picked) => {
         const cursor = (await readAll(things, Option.none())).at(-1)?.cursor;
@@ -185,7 +186,7 @@ it("fails when Wikidata is away or says something else", async () => {
   await fc.assert(
     fc.asyncProperty(response, async ({ status, body }) => {
       const failure = await Effect.runPromise(
-        wikidata
+        source
           .read(Option.none())
           .pipe(
             Effect.provide(answering(() => new Response(body, { status }))),

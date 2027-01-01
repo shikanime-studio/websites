@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { usePresetName } from "../../hooks/presets/usePresetName";
 import { useWords } from "../../i18n/messages";
 import { givePresetAtom, presetListAtom } from "../../lib/presets/preset-atoms";
-import { NoPreset } from "../../lib/presets/preset-picture-atoms";
+import { NoPresetTile } from "./NoPresetTile";
 import { PresetTile } from "./PresetTile";
 import { SaveTile } from "./SaveTile";
 
@@ -41,14 +41,7 @@ export function PresetStrip({ fileItem, onSave, onAll }: PresetStripProps) {
         <SaveTile fileItem={fileItem} onSave={onSave} />
       </li>
       <li className={itemClass}>
-        <PresetTile
-          fileItem={fileItem}
-          id={NoPreset}
-          name={t("presets.none")}
-          look="none"
-          isGiven={given === null}
-          onGive={() => give(null)}
-        />
+        <NoPresetTile fileItem={fileItem} />
       </li>
       {presets.map((preset) => (
         <li key={preset.id} className={itemClass}>
@@ -63,15 +56,22 @@ export function PresetStrip({ fileItem, onSave, onAll }: PresetStripProps) {
         </li>
       ))}
       <li className={itemClass}>
-        <button
-          type="button"
-          className="border-border-strong text-primary flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 border bg-transparent p-0 text-xs"
-          onClick={onAll}
-        >
-          <LayoutGrid aria-hidden className="h-5 w-5" />
-          {t("presets.all")}
-        </button>
+        <AllKey onAll={onAll} />
       </li>
     </ul>
+  );
+}
+
+function AllKey({ onAll }: Pick<PresetStripProps, "onAll">) {
+  const t = useWords();
+  return (
+    <button
+      type="button"
+      className="border-border-strong text-primary flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 border bg-transparent p-0 text-xs"
+      onClick={onAll}
+    >
+      <LayoutGrid aria-hidden className="h-5 w-5" />
+      {t("presets.all")}
+    </button>
   );
 }

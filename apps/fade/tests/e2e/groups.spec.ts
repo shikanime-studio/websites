@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
+import { button } from "../testings/controls";
 import {
   fixture,
   groupTab,
@@ -10,7 +11,7 @@ import {
   search,
   slider,
   toolButton,
-} from "./folder";
+} from "../testings/folder";
 
 /** Tools in groups of one's own, and out on their own. */
 
@@ -18,8 +19,6 @@ const { name, bytes } = fixture("_DSC0385.JPG");
 const Color = ["Light", "Curve", "Color mixer", "Color tone"];
 const Effects = ["Vignette", "Skin", "Presence", "Sharpening", "Grain"];
 
-const button = (page: Page, label: string) =>
-  page.getByRole("button", { name: label, exact: true });
 const panel = (page: Page, label: string) =>
   page.getByRole("region", { name: label, exact: true }).first();
 

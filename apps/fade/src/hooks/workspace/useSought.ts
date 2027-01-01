@@ -1,6 +1,8 @@
 import type { RefObject } from "react";
 import { useAtom } from "@effect/atom-react";
+import { Duration } from "effect";
 import { useEffect } from "react";
+import { PAGE_POLICY } from "../../lib/config";
 import { soughtAtom } from "../../lib/workspace/sought-atoms";
 
 /** Bring this into view, and the focus to it, once it is searched for. */
@@ -22,7 +24,7 @@ export function useSought(
       ref.current?.scrollIntoView({ block: "nearest" });
       ref.current?.querySelector<HTMLElement>(wanted)?.focus();
       seek(null);
-    }, 50);
+    }, Duration.toMillis(PAGE_POLICY.rest.search));
     return () => clearTimeout(timer);
   }, [isSought, param, ref, seek]);
 }

@@ -49,7 +49,7 @@ how many pixels it will have.
 
 **Color space** says which colors the file has room for. **sRGB** is right for
 the web and for whatever you are not sure of. **Display P3** has the stronger
-colors of new screens and phones. **Adobe RGB** is what many printers ask for.
+colors of new screens and phones. **Adobe RGB** is what many printers want.
 **Rec. 2020** and **ProPhoto RGB** have the most room, for more editing: take 16
 bits with them, or skies get steps.
 
@@ -159,18 +159,18 @@ fails is counted, and the others go on.
 ## Send photos with a link
 
 1. Choose the photos, or leave it at the one on screen.
-2. Press **Export**, then **A Transfert link**.
-   [Transfert](https://transfert.shikanime.studio/guide) opens, with your photos
-   in place.
-3. Sign in there if you have to. Your photos wait.
-4. Change the name, or add a message, a password or an end if you want to.
-5. Write addresses to email it to, or press **Get a link** and copy it.
-6. Press **Back to Fade** to go on where you were.
+2. Press **Export**, then **A Transfert link**. The first time, press **Connect
+   Transfert**, and allow Fade to send for you.
+3. Change the name, or add a message, a password or an end if you want to.
+4. Write handles or email addresses to send it to and press **Send**, or press
+   **Get a link**.
+5. Copy the link, or share it from your phone. Press **Done** to go on where you
+   were.
 
-Anyone with the link can download the photos until it ends. In Transfert you can
-[change or delete it](https://transfert.shikanime.studio/guide/manage-links).
-All the files of one link can be 100 MB together, and at most 50. Photos that you
-don't send are gone from Transfert after a day.
+Anyone with the link can download the photos until it ends. In
+[Transfert](https://transfert.shikanime.studio/guide/manage-links) you can change
+or delete it. All the files of one link can be 100 MB together, and at most 50.
+Closing the window before the link is ready sends nothing.
 
 ## Send photos to a sortie
 
@@ -179,8 +179,9 @@ there, and is told once.
 
 1. Choose the photos, or leave it at the one on screen.
 2. Press **Export**, then **A sortie**. The first time, press
-   **Connect Sorties**: a window asks whether Fade may send to your sorties.
+   **Connect Sorties**, and allow Fade to send to your sorties.
 3. Choose the sortie. The one nearest to today is chosen already.
+   If you are on none yet, give it a title there and press **Plan the sortie**.
 4. Press **Send**. Closing the window before the end sends nothing.
 
 If Sorties may not use Transfert for you yet, Fade says so. Press **Open the
@@ -198,9 +199,9 @@ it out, and export it again from there. To find it faster later,
 
 ## Export to Boites
 
-Press **Boites**. The first time, a window asks whether Fade may keep files
-there. If you use another [drive](./sync-drive.md), the button has its name. The
-photo goes in the folder `Fade/Exports`. It never replaces an earlier export.
+Press **Boites**. The first time, allow Fade to keep files there. If you use
+another [drive](./sync-drive.md), the button has its name. The photo goes in the
+folder `Fade/Exports`. It never replaces an earlier export.
 
 When the drive doesn't answer, the export is kept in this browser, and Fade
 sends it once the drive is back and Fade is open. Until then, don't clear the

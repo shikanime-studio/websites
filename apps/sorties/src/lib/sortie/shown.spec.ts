@@ -121,4 +121,29 @@ describe("the sorties of someone", () => {
       few,
     );
   });
+
+  it("are all of them, however many they joined", async () => {
+    const { db, run } = await planned();
+    const ids = Array.from({ length: 150 }, (_, at) => `many-${String(at)}`);
+    for (const id of ids) {
+      await db.insert(schema.sorties).values({
+        id,
+        title: id,
+        ledBy: "owner",
+        requestedBy: "owner",
+        timezone: "Europe/Paris",
+        shareToken: id,
+        guests: [],
+        createdAt: NOW,
+        updatedAt: NOW,
+      });
+      await db
+        .insert(schema.sortieAttendees)
+        .values({ sortieId: id, userId: "guest", createdAt: NOW });
+    }
+    const listed = valueOf(await run(listSorties("guest")));
+    expect(listed.map(({ id }) => id).toSorted()).toEqual(
+      ["1", ...ids].toSorted(),
+    );
+  });
 });

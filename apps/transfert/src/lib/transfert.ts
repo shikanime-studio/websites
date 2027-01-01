@@ -8,7 +8,7 @@ import {
   MaxFileBytes,
   MaxFiles,
 } from "@shikanime-studio/transfert-sdk/transfer";
-import { Schema } from "effect";
+import { Duration, Schema } from "effect";
 
 /** Hard cap per upload (bytes), for this site as for the other apps. */
 export const MAX_UPLOAD_SIZE = MaxFileBytes;
@@ -19,7 +19,7 @@ export const TransferIdSchema = Schema.String.check(
 );
 
 export function expiryDate(now: Date, days: Lifetime = USUAL_LIFETIME): Date {
-  return new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+  return new Date(now.getTime() + Duration.toMillis(Duration.days(days)));
 }
 
 /** A file that comes from the device, or that stays in Boites. */

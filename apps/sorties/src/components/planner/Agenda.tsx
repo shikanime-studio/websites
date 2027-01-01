@@ -2,6 +2,7 @@ import type { Plan } from "../../lib/types";
 import { useState } from "react";
 import { useWeekInAddress } from "../../hooks/useWeekInAddress";
 import { useWords } from "../../i18n/messages";
+import { PAGE_POLICY } from "../../lib/config";
 import {
   agendaWeek,
   firstDayOf,
@@ -25,7 +26,10 @@ function useShownWeek(plan: Plan, start: string, now: number) {
   const { week: asked, showWeek } = useWeekInAddress();
   const today = wallTime(now, plan.timezone).slice(0, 10);
   const window = { start, days: plan.windowDays };
-  const weeks = weeksOf(window, today, plan.viewer === "owner");
+  const weeks = weeksOf(window, today, {
+    ...PAGE_POLICY,
+    canChoose: plan.viewer === "owner",
+  });
   const week =
     asked === null
       ? openingWeek(window, today, plan.startsLocal?.slice(0, 10) ?? null)
@@ -58,7 +62,7 @@ export function Agenda({
     return <p className="text-secondary text-sm">{t("plan.noneRead")}</p>;
   }
   const window = { start: windowStartsOn, days: plan.windowDays };
-  const days = agendaWeek(window, week, plan.timezone, people);
+  const days = agendaWeek(window, week, plan.timezone, people, PAGE_POLICY);
   const chosen = chosenInterval(plan);
   return (
     <section aria-label={t("plan.agenda")} className="flex flex-col gap-3">
@@ -97,7 +101,10 @@ function Read({
   if (people.length === 0) return null;
   const { windowDays, timezone: timeZone, durationMinutes } = plan;
   const openings = findOpenings({
-    days: buildDays({ start, days: windowDays, timeZone, people }),
+    days: buildDays({
+      ...{ start, days: windowDays, timeZone, people },
+      hours: PAGE_POLICY,
+    }),
     people,
     durationMinutes,
     notBefore: now,

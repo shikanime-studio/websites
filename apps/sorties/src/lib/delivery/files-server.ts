@@ -2,6 +2,7 @@ import type { FindCaller } from "@shikanime-studio/sdk/caller";
 import type { SortieChoice } from "@shikanime-studio/sorties-sdk/files";
 import type { Teller } from "../news/news";
 import type { Transfert } from "./transfert";
+import { Database } from "@shikanime-studio/platform";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { NotAllowed } from "@shikanime-studio/sorties-sdk/contract";
@@ -12,7 +13,6 @@ import {
   MostChoices,
 } from "@shikanime-studio/sorties-sdk/files";
 import { Clock, Effect, Layer } from "effect";
-import { Database } from "../database";
 import { userOf } from "../people/user-of";
 import { listSorties } from "../sortie/shown";
 import { finishDelivery, startDelivery } from "./delivery";
@@ -20,12 +20,12 @@ import { finishDelivery, startDelivery } from "./delivery";
 export interface FilesServerOptions {
   /** Which app asks and for whom, if it may send to their sorties. */
   readonly callerOf: FindCaller;
-  readonly services: Layer.Layer<Database | Teller | Transfert>;
+  readonly services: Layer.Layer<Database.Database | Teller | Transfert>;
 }
 
 /** Who the app asks for, or null for someone who never came to Sorties. */
 const caller = Effect.gen(function* () {
-  const db = yield* Database;
+  const db = yield* Database.Database;
   const { person } = yield* FilesCaller;
   return yield* Effect.promise(() => userOf(db, person));
 });

@@ -1,4 +1,5 @@
 import type { CalendarTroubleType } from "@shikanime-studio/sorties-sdk/contract";
+import type { CalendarPolicy } from "../policy";
 import type { Interval } from "./planner";
 import { CalendarTrouble } from "@shikanime-studio/sorties-sdk/contract";
 import { Context, Effect, Layer, Schema } from "effect";
@@ -109,14 +110,14 @@ const Created = Schema.Struct({
 
 const iso = (instant: number) => new Date(instant).toISOString();
 
-interface GoogleOptions {
+interface GoogleOptions extends Pick<CalendarPolicy, "patience"> {
   readonly api: string;
   readonly tokenOf: (account: LinkedAccount) => Promise<string>;
 }
 
 /** Asks Google something in the name of `account`, and reads the answer. */
 const posting =
-  ({ api, tokenOf }: GoogleOptions, client: HttpClient.HttpClient) =>
+  ({ api, tokenOf, patience }: GoogleOptions, client: HttpClient.HttpClient) =>
   <S extends Schema.Top>(
     account: LinkedAccount,
     path: string,
@@ -140,7 +141,7 @@ const posting =
       }
       return yield* HttpClientResponse.schemaBodyJson(answer)(response);
     }).pipe(
-      Effect.timeout("10 seconds"),
+      Effect.timeout(patience),
       Effect.mapError((cause) =>
         cause instanceof CalendarUnavailable
           ? cause

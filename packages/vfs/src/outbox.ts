@@ -1,3 +1,4 @@
+import type { Duration } from "effect";
 import type { Entry, FileEntry, FolderEntry } from "./entry";
 import type { ReadError, WriteError } from "./errors";
 import type {
@@ -30,6 +31,7 @@ import {
 } from "./outbox-journal";
 import { makeSend } from "./outbox-send";
 import { pageTurn } from "./turns";
+import { usualLeftoverAge } from "./usual";
 import { Vfs } from "./vfs";
 
 type Place = typeof Vfs.Service;
@@ -50,6 +52,8 @@ export interface OutboxOptions {
   readonly sendTurn?: Turn;
   /** For a `far` that may list from memory: how to hear it from the place. */
   readonly listNow?: Place["list"];
+  /** For how long bytes stay that a page left which closed as it wrote. */
+  readonly leftoverAge?: Duration.Input;
 }
 
 export interface Outbox {
@@ -441,6 +445,7 @@ export function makeOutbox(
     journalTurn = pageTurn(),
     sendTurn = pageTurn(),
     listNow = far.list,
+    leftoverAge = usualLeftoverAge,
   }: OutboxOptions = {},
 ): Outbox {
   const journal = openJournal(near, journalTurn);
@@ -462,7 +467,9 @@ export function makeOutbox(
       replace: replaceWith(around),
       remove: removeWith(around),
     }),
-    send: sendTurn(makeSend({ far, near, listNow, journal, discard })),
+    send: sendTurn(
+      makeSend({ far, near, listNow, journal, discard, leftoverAge }),
+    ),
     waiting: waitingIn(near, journalTurn),
     real: Effect.map(journal.nowOrEmpty, ({ real }) => real),
   };

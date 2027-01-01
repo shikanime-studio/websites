@@ -53,8 +53,14 @@ export const Span = Schema.Duration.check(
   ),
 );
 
+/** A part of a whole: from 0 to 1. */
+export const Share = Schema.Finite.check(
+  Schema.isBetween({ minimum: 0, maximum: 1 }),
+);
+
 const AmountFromText = Schema.NumberFromString.pipe(Schema.decodeTo(Amount));
 const SizeFromText = Schema.NumberFromString.pipe(Schema.decodeTo(Size));
+const ShareFromText = Schema.NumberFromString.pipe(Schema.decodeTo(Share));
 const SpanFromText = Schema.DurationFromString.pipe(Schema.decodeTo(Span));
 
 /** How many of something, `usual` unless the variable `name` says more. */
@@ -66,6 +72,12 @@ export const amount = (name: string, usual: number) =>
 /** How large something is, `usual` unless the variable `name` says more. */
 export const size = (name: string, usual: number) =>
   Config.schema(SizeFromText, name).pipe(Config.withDefault(Size.make(usual)));
+
+/** A part of a whole, `usual` unless the variable `name` says more. */
+export const share = (name: string, usual: number) =>
+  Config.schema(ShareFromText, name).pipe(
+    Config.withDefault(Share.make(usual)),
+  );
 
 /**
  * How long something lasts, `usual` unless the variable `name` says more. Both

@@ -4,8 +4,8 @@ position: 11
 
 # Sign in
 
-You sign in once to Accounts with Google, and each app then asks Accounts who
-you are.
+You sign in once to Accounts with Google, and each app then learns from Accounts
+who you are.
 
 ## Sign in from an app
 
@@ -27,6 +27,14 @@ When you're signed out of an app, it shows a small prompt over its page:
 
 The prompt says what the app will read. Close it, and no app shows it for a
 week.
+
+## Sign out
+
+Press your photo in the header of any app, then **Sign out**. You're signed out
+of Accounts and of every app in this browser. Your other devices stay signed in.
+
+To sign those out, open
+[`/settings/security`](https://accounts.shikanime.studio/settings/security).
 
 ## What's next
 
