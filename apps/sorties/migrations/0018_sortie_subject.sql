@@ -13,9 +13,10 @@ CREATE TABLE `sortie_subject` (
 CREATE INDEX `sortie_subject_key` ON `sortie_subject` (
     `client_id`, `subject_key`
 );
-INSERT INTO `sortie_subject` (
-    `sortie_id`, `client_id`, `subject_key`, `created_at`
-)
+INSERT INTO
+    `sortie_subject` (
+        `sortie_id`, `client_id`, `subject_key`, `created_at`
+    )
 SELECT
     `id` AS `sortie_id`,
     'reiya' AS `client_id`,
