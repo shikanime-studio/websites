@@ -52,6 +52,7 @@ export function useSources(onPick: (picked: Picked) => void) {
   const { pickFolder, pickPhotos, pickDrive } = usePhotoPicker(onPick);
   const isConnected = useAtomValue(isDriveConnectedAtom);
   const noFolders = useAtomValue(lackAtom("folders"));
+  const noCopies = useAtomValue(lackAtom("copies"));
   const offline = useConnection();
   const cameraOff = useCameraOff();
   const [browser, setBrowser] = useState<Browser | null>(null);
@@ -63,6 +64,7 @@ export function useSources(onPick: (picked: Picked) => void) {
     },
     {
       ...{ id: "photos", label: t("new.photos"), icon: ImagePlus },
+      off: noCopies ? t(noCopies) : undefined,
       pick: () => void pickPhotos(),
     },
     ...(isConnected

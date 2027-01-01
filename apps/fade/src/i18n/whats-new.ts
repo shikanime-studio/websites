@@ -43,12 +43,16 @@ import keymaps from "../../whats-new/images/keymaps.webp";
 import layers from "../../whats-new/images/layers.webp";
 import link from "../../whats-new/images/link.webp";
 import onePage from "../../whats-new/images/one-page.webp";
+import overlays from "../../whats-new/images/overlays.webp";
+import panelWarning from "../../whats-new/images/panel-warning.webp";
+import photoDetails from "../../whats-new/images/photo-details.webp";
 import sharedByLink from "../../whats-new/images/shared-by-link.webp";
 import size from "../../whats-new/images/size.webp";
 import smallPictures from "../../whats-new/images/small-pictures.webp";
 import sortie from "../../whats-new/images/sortie.webp";
 import stepLayouts from "../../whats-new/images/step-layouts.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
+import versionChanges from "../../whats-new/images/version-changes.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
@@ -157,16 +161,117 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Hide all that is drawn over your photo",
+        text: "Press Show overlays in the bar over the photo, or Shift+O, and gradients, healed spots and masks are out of the way. Press again to have them back. Your edits stay.",
+      },
+      fr: {
+        title: "Masquez tout ce qui est dessiné sur la photo",
+        text: "Appuyez sur Afficher les repères dans la barre sur la photo, ou sur Maj+O, et les dégradés, les retouches et les masques ne gênent plus. Appuyez encore pour les retrouver. Vos modifications restent.",
+      },
+      ja: {
+        title: "写真の上の線や印をまとめて隠す",
+        text: "写真の上のバーで「オーバーレイを表示」を押すか、Shift+O を押すと、グラデーションや修復の印、マスクが隠れます。もう一度押すと戻ります。編集はそのままです。",
+      },
+    },
+    picture: {
+      src: overlays,
+      alt: {
+        en: "A photo with a radial gradient and nothing drawn over it, and the button that hides it",
+        fr: "Une photo avec un dégradé radial sans rien de dessiné dessus, et le bouton qui le masque",
+        ja: "円形グラデーションを使った写真。上には何も描かれておらず、隠すボタンが見える",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Names of buttons show right over them",
+        text: "In some browsers, the name of a button in the bar over the photo showed beside the bar. It is where it belongs again.",
+      },
+      fr: {
+        title: "Le nom d'un bouton s'affiche juste au-dessus",
+        text: "Dans certains navigateurs, le nom d'un bouton de la barre sur la photo s'affichait à côté de la barre. Il est de nouveau à sa place.",
+      },
+      ja: {
+        title: "ボタンの名前がボタンの真上に出ます",
+        text: "一部のブラウザーで、写真の上のバーにあるボタンの名前がずれて表示されていました。正しい位置に戻りました。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Work on a photo in two windows",
+        text: "Open Fade in two windows, one on each screen. What you change in one shows in the other, and the edits of both are kept.",
+      },
+      fr: {
+        title: "Travailler sur une photo dans deux fenêtres",
+        text: "Ouvrez Fade dans deux fenêtres, une par écran. Ce que vous changez dans l'une apparaît dans l'autre, et les modifications des deux sont gardées.",
+      },
+      ja: {
+        title: "2 つのウィンドウで 1 枚の写真を編集",
+        text: "Fade を 2 つのウィンドウで開き、画面ごとに並べられます。片方での変更はもう片方にも表示され、両方の編集が残ります。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Say on a map where a photo was taken",
+        text: "Under Location in Info, Map opens Google's map. Press it where the photo was taken, or search the place by its name. It goes to all chosen photos at once. Google hears of you only once you open the map, and never gets the photo.",
+      },
+      fr: {
+        title: "Indiquez sur une carte où une photo a été prise",
+        text: "Sous Lieu, dans Infos, Carte ouvre la carte de Google. Appuyez là où la photo a été prise, ou cherchez le lieu par son nom. Toutes les photos choisies le reçoivent à la fois. Google n'apprend rien de vous avant que vous ouvriez la carte, et ne reçoit jamais la photo.",
+      },
+      ja: {
+        title: "撮影場所を地図で指定する",
+        text: "「情報」の「位置情報」にある「地図」を押すと、Google マップが開きます。撮影した場所を地図で押すか、名前で検索してください。選択中のすべての写真にまとめて書き込まれます。地図を開くまで Google には何も伝わらず、写真が送られることもありません。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Change what your photos say about themselves",
+        text: "Info now has the title, description, keywords, author, copyright, date and location of a photo. Press one to change it, for all chosen photos at once. It goes into the photo itself, where other apps find it. For a RAW, it goes in the file beside it. Your exports say it too, but the location only if you choose so under More options.",
+      },
+      fr: {
+        title: "Modifiez ce que vos photos disent d'elles-mêmes",
+        text: "Infos contient maintenant le titre, la description, les mots-clés, l'auteur, le copyright, la date et le lieu d'une photo. Appuyez dessus pour les modifier, sur toutes les photos choisies à la fois. Tout est écrit dans la photo elle-même, où d'autres applis le trouvent. Pour un RAW, c'est dans le fichier à côté. Vos exports les reprennent aussi, mais le lieu seulement si vous le choisissez dans Plus d'options.",
+      },
+      ja: {
+        title: "写真のメタデータを書き換える",
+        text: "「情報」に、写真のタイトル、説明、キーワード、作成者、著作権、撮影日時、位置情報が表示されるようになりました。押すだけで、選択中のすべての写真をまとめて書き換えられます。写真のファイルの中に書き込まれるので、ほかのアプリでも使えます。RAW では、隣のファイルに保存されます。書き出したファイルにも入りますが、位置情報は「その他のオプション」で選んだときだけです。",
+      },
+    },
+    picture: {
+      src: photoDetails,
+      alt: {
+        en: "A photo with Info beside it: its title, keywords, date, location and author",
+        fr: "Une photo avec Infos à côté : son titre, ses mots-clés, sa date, son lieu et son auteur",
+        ja: "写真の横に「情報」。タイトル、キーワード、撮影日時、位置情報、作成者が並ぶ",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "New photos come in while you shoot",
-        text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Project. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
+        text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Info. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
       },
       fr: {
         title: "Les nouvelles photos arrivent pendant la séance",
-        text: "Laissez le logiciel de votre appareil enregistrer dans le dossier d'un projet, puis activez Guetter les nouvelles photos dans Projet. Chaque photo arrive toute seule, avec les retouches de la précédente. Il faut Chrome ou Edge sur un ordinateur.",
+        text: "Laissez le logiciel de votre appareil enregistrer dans le dossier d'un projet, puis activez Guetter les nouvelles photos dans Infos. Chaque photo arrive toute seule, avec les retouches de la précédente. Il faut Chrome ou Edge sur un ordinateur.",
       },
       ja: {
         title: "撮影中に新しい写真が自動で追加",
-        text: "カメラのソフトでプロジェクトのフォルダーに保存し、「プロジェクト」で「新しい写真を自動で取り込む」をオンにします。写真は、直前の写真と同じ編集で自動で追加されます。パソコンの Chrome か Edge が必要です。",
+        text: "カメラのソフトでプロジェクトのフォルダーに保存し、「情報」で「新しい写真を自動で取り込む」をオンにします。写真は、直前の写真と同じ編集で自動で追加されます。パソコンの Chrome か Edge が必要です。",
       },
     },
     picture: {
@@ -175,6 +280,31 @@ export const changes: readonly Change[] = [
         en: "Three photos, and the switch that takes in new ones",
         fr: "Trois photos, et l'interrupteur qui fait venir les nouvelles",
         ja: "3 枚の写真と、新しい写真を取り込むスイッチ",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "See what changed in each version, and name it",
+        text: "Under Versions, each version now lists what you changed in it. Double-click its name, or tap it twice, to call it something else. Dots under a text mean that you can change it, everywhere in Fade.",
+      },
+      fr: {
+        title: "Voyez ce qui a changé dans chaque version, et nommez-la",
+        text: "Dans Versions, chaque version liste maintenant ce que vous y avez modifié. Double-cliquez sur son nom, ou touchez-le deux fois, pour lui en donner un autre. Partout dans Fade, des points sous un texte indiquent que vous pouvez le modifier.",
+      },
+      ja: {
+        title: "バージョンごとの変更内容を見て、名前を付ける",
+        text: "「バージョン」で、それぞれの変更内容が一覧で見られるようになりました。名前をダブルクリックするか 2 回タップすると、好きな名前に変えられます。Fade では、点線の付いた文字はどれも書き換えられます。",
+      },
+    },
+    picture: {
+      src: versionChanges,
+      alt: {
+        en: "Versions of a photo on the left, one of them named Warm evening, with the list of what changed in it",
+        fr: "Les versions d'une photo à gauche, dont une nommée Warm evening, avec la liste de ce qui y a changé",
+        ja: "左側に写真のバージョン。「Warm evening」と名付けたものの下に、変更内容の一覧",
       },
     },
   },
@@ -200,6 +330,31 @@ export const changes: readonly Change[] = [
         en: "Three photos of the same people side by side, all before the same grey wall",
         fr: "Trois photos des mêmes personnes côte à côte, toutes devant le même mur gris",
         ja: "並んだ 3 枚の写真。同じ人物が同じ灰色の壁の前にいる",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Give stars and flags while you compare photos",
+        text: "Each photo now has its stars, a flag to pick and a sign to reject under it, also head to head and several at once. Pick or reject one of two, and the next takes its place. The keys are the same as everywhere: 1 to 5, P and X.",
+      },
+      fr: {
+        title: "Donnez étoiles et drapeaux en comparant vos photos",
+        text: "Chaque photo a maintenant sous elle ses étoiles, un drapeau pour la retenir et un signe pour la rejeter, même face à face ou à plusieurs. Retenez ou rejetez l'une des deux, et la suivante prend sa place. Les touches sont les mêmes que partout : 1 à 5, P et X.",
+      },
+      ja: {
+        title: "比べながら星とフラグを付ける",
+        text: "対決や複数表示でも、それぞれの写真の下に星、採用のフラグ、不採用のマークが付きました。2 枚のどちらかを採用か不採用にすると、次の写真がその場所に入ります。キーはどこでも同じで、1〜5、P、X です。",
+      },
+    },
+    picture: {
+      src: headToHead,
+      alt: {
+        en: "Two photos side by side, each with stars, a flag and a sign to reject under it",
+        fr: "Deux photos côte à côte, chacune avec des étoiles, un drapeau et un signe pour rejeter en dessous",
+        ja: "2 枚の写真が並び、それぞれの下に星、フラグ、不採用のマークがある",
       },
     },
   },
@@ -259,6 +414,31 @@ export const changes: readonly Change[] = [
         en: "The window to save a preset, with the color of hair and clothes in its list",
         fr: "La fenêtre pour enregistrer un préréglage, avec la couleur des cheveux et des vêtements dans la liste",
         ja: "プリセットを保存する画面。髪と服の色が一覧にある",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "See which panel has a problem",
+        text: "A panel with a problem has a yellow triangle beside its name, also while it is folded. In it, a short label says what is wrong. Press it for more, and for what helps. On a phone, the assistant now has its tab, Ask, beside Export.",
+      },
+      fr: {
+        title: "Voyez quel panneau a un problème",
+        text: "Un panneau qui a un problème porte un triangle jaune à côté de son nom, même replié. Dedans, une courte étiquette dit ce qui ne va pas. Touchez-la pour en savoir plus et voir ce qui aide. Sur téléphone, l'assistant a maintenant son onglet, Demander, à côté d'Exporter.",
+      },
+      ja: {
+        title: "問題のあるパネルがひと目でわかります",
+        text: "問題があるパネルは、たたんでいても名前の横に黄色い三角が出ます。パネルの中では短いラベルが内容を伝え、押すと詳しい説明と対処方法が読めます。スマートフォンでは、アシスタントのタブ「頼む」が「書き出し」の横にあります。",
+      },
+    },
+    picture: {
+      src: panelWarning,
+      alt: {
+        en: "Fade with a yellow triangle beside the name of the photo's panel, and a short label above the photo that says what is wrong",
+        fr: "Fade avec un triangle jaune à côté du nom du panneau de la photo, et une courte étiquette au-dessus de la photo qui dit ce qui ne va pas",
+        ja: "写真のパネル名の横に黄色い三角があり、写真の上のバーに問題を知らせる短いラベルが出ている Fade の画面",
       },
     },
   },
@@ -916,9 +1096,9 @@ export const changes: readonly Change[] = [
     picture: {
       src: headToHead,
       alt: {
-        en: "Two photos side by side in the Library, with Neither and Both under them",
-        fr: "Deux photos côte à côte dans la Galerie, avec Aucune et Les deux en dessous",
-        ja: "ライブラリで 2 枚の写真が並び、その下に「どちらも不採用」と「どちらも採用」がある",
+        en: "Two photos side by side in the Library",
+        fr: "Deux photos côte à côte dans la Galerie",
+        ja: "ライブラリで 2 枚の写真が並んでいる",
       },
     },
   },

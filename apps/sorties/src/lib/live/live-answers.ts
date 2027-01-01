@@ -58,7 +58,6 @@ export const personFor =
     seenAt: shared.seenAt,
   });
 
-/** Answers one connection. */
 export const liveAnswers = (nearness: Nearness) =>
   LiveRpcs.toLayer(
     Effect.gen(function* () {

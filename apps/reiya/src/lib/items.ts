@@ -81,7 +81,6 @@ const charactersWhere = (
     .groupBy(characters.id)
     .orderBy(desc(characters.articleCount), desc(characters.id));
 
-/** The best known characters. */
 export const getBestKnownCharacters = (db: Database.Db, shown: Shown) =>
   charactersWhere(db, shown);
 
@@ -128,7 +127,6 @@ export function getEvent(db: Database.Db, slug: string) {
   return db.select().from(events).where(eq(events.slug, slug)).get();
 }
 
-/** Who has a booth at an event. */
 export function getEventMakers(db: Database.Db, id: string) {
   return db
     .select({

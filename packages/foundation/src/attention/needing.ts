@@ -1,6 +1,7 @@
+import type { OffReason } from "@shikanime-studio/design";
 import type { ReactElement } from "react";
 import type { NeededProps } from "../components/attention/Needed";
-import type { Lack, Lacking } from "./lack";
+import type { Lack } from "./lack";
 import { createElement } from "react";
 import { Needed } from "../components/attention/Needed";
 import { useConnection } from "./use-connection";
@@ -23,13 +24,13 @@ export interface NeedingProps<Need extends string> extends Pick<
    */
   of: Need | readonly [Need, ...Need[]];
   /** What this tool says of a need, where it has better words. */
-  say?: Partial<Record<Need, Partial<Lacking>>>;
+  say?: Partial<Record<Need, Partial<OffReason>>>;
 }
 
 /**
  * The one place where an app says what its tools can need, next to a connection
  * and a sign-in, which all apps have. A tool names its needs once, and the
- * greyed look, the label and the line behind the warning sign all follow.
+ * greyed look and the label follow.
  */
 export const needing = <Own extends string = never>(own: Needs<Own>) => {
   type Need = Own | Shared;
@@ -43,7 +44,7 @@ export const needing = <Own extends string = never>(own: Needs<Own>) => {
     return createElement(Needed, {
       // Other needs are another component, as each has hooks of its own.
       key: named.join(" "),
-      needs: named.map((id) => ({ id, useLack: needs[id], words: say[id] })),
+      needs: named.map((id) => ({ useLack: needs[id], words: say[id] })),
       children,
     });
   };

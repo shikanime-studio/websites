@@ -67,7 +67,7 @@ const layersFor = (
 /** The file of a photo, with what its camera wrote about it. */
 export const exportPhoto = Effect.fnUntraced(function* (asked: Asked) {
   const { engine, photo, source, graph, options } = asked;
-  const { plugins, added, named, packet } = options;
+  const { plugins, added, named, packet, details } = options;
   const tags = yield* readExif(source);
   const settled = settleOptions(options);
   const how = { longEdge: settled.longEdge, plugins, added };
@@ -79,7 +79,7 @@ export const exportPhoto = Effect.fnUntraced(function* (asked: Asked) {
       ? layersFor(asked, named, how, drawing)
       : undefined;
   return yield* encodeDrawing(drawing, settled, {
-    ...{ tags, layers, packet },
+    ...{ tags, layers, packet, details },
     hasOpacity: canHaveOpacity(source),
   });
 });

@@ -28,9 +28,6 @@ export function AddPhotos({ onPick, isDisabled = false }: AddPhotosProps) {
   const isConnected = useAtomValue(isDriveConnectedAtom);
   const [open, setOpen] = useState<Browser | null>(null);
   const { pickFolder, pickPhotos, pickDrive } = usePhotoPicker(onPick);
-  const keyOf = (label: string, icon: LucideIcon, onClick: () => void) => (
-    <AddKey {...{ label, icon, onClick, isDisabled }} />
-  );
   const browserOf = (browser: Browser) => ({
     isOpen: open === browser,
     onClose: () => setOpen(null),
@@ -38,30 +35,35 @@ export function AddPhotos({ onPick, isDisabled = false }: AddPhotosProps) {
   });
   return (
     <div className="flex flex-wrap gap-2">
-      <Needing of="folders">
-        {(off) => (
-          <AddKey
-            {...off}
-            icon={FolderOpen}
-            isDisabled={isDisabled || off.isDisabled === true}
-            label={t("add.folder")}
-            onClick={() => void pickFolder()}
-          />
-        )}
-      </Needing>
-      {keyOf(t("add.photos"), ImagePlus, () => void pickPhotos())}
-      {isConnected && keyOf(t("add.drive"), Cloud, () => setOpen("drive"))}
-      <Needing of="connection">
-        {(off) => (
-          <AddKey
-            {...off}
-            icon={MonitorSmartphone}
-            isDisabled={isDisabled || off.isDisabled === true}
-            label={t("add.device")}
-            onClick={() => setOpen("devices")}
-          />
-        )}
-      </Needing>
+      <NeedingKey
+        of="folders"
+        icon={FolderOpen}
+        isDisabled={isDisabled}
+        label={t("add.folder")}
+        onClick={() => void pickFolder()}
+      />
+      <NeedingKey
+        of="copies"
+        icon={ImagePlus}
+        isDisabled={isDisabled}
+        label={t("add.photos")}
+        onClick={() => void pickPhotos()}
+      />
+      {isConnected && (
+        <AddKey
+          icon={Cloud}
+          isDisabled={isDisabled}
+          label={t("add.drive")}
+          onClick={() => setOpen("drive")}
+        />
+      )}
+      <NeedingKey
+        of="connection"
+        icon={MonitorSmartphone}
+        isDisabled={isDisabled}
+        label={t("add.device")}
+        onClick={() => setOpen("devices")}
+      />
       <DeviceBrowser {...browserOf("devices")} />
       <DriveBrowser
         {...browserOf("drive")}
@@ -71,10 +73,30 @@ export function AddPhotos({ onPick, isDisabled = false }: AddPhotosProps) {
   );
 }
 
-function AddKey({
-  icon: Icon,
+type AddKeyProps = Omit<ComponentProps<typeof Button>, "icon"> & {
+  icon: LucideIcon;
+};
+
+/** One that is greyed while what it needs is not there. */
+function NeedingKey({
+  of,
+  isDisabled = false,
   ...key
-}: Omit<ComponentProps<typeof Button>, "icon"> & { icon: LucideIcon }) {
+}: AddKeyProps & Pick<ComponentProps<typeof Needing>, "of">) {
+  return (
+    <Needing of={of}>
+      {(off) => (
+        <AddKey
+          {...key}
+          {...off}
+          isDisabled={isDisabled || off.isDisabled === true}
+        />
+      )}
+    </Needing>
+  );
+}
+
+function AddKey({ icon: Icon, ...key }: AddKeyProps) {
   return (
     <Button
       {...key}

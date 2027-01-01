@@ -9,7 +9,6 @@ import { useEffect, useState } from "react";
 import { useNewProject } from "../../hooks/projects/useNewProject";
 import { useOpenProjects } from "../../hooks/projects/useOpenProject";
 import { useWords } from "../../i18n/messages";
-import { BrokenHere } from "../attention/BrokenHere";
 import { Navbar } from "../navigation/Navbar";
 import { TabBar } from "../navigation/TabBar";
 import { OpenInvitations } from "../sharing/OpenInvitations";
@@ -66,7 +65,6 @@ export function ProjectsPage() {
             />
           }
         />
-        <BrokenHere />
         {user && <OpenInvitations />}
         {link !== undefined && <TakeLink key={link} link={link} />}
         <ProjectList />

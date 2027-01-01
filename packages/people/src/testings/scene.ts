@@ -12,7 +12,6 @@ export interface Figure {
   /** The middle of the face. */
   readonly x: number;
   readonly y: number;
-  /** The size of the head. */
   readonly head: number;
 }
 

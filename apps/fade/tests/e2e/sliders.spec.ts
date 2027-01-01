@@ -105,9 +105,9 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
         .click();
     }
     if (specs.some((spec) => spec.group === group && spec.place === "folded")) {
-      await tools
-        .getByRole("button", { name: "More settings", exact: true })
-        .click();
+      const more = { name: "More settings", exact: true, expanded: false };
+      const folded = tools.getByRole("button", more);
+      if ((await folded.count()) > 0) await folded.first().click();
     }
     const pictured = pictureControlOf(plugin);
     if (pictured && pictured.group === group) {
@@ -185,9 +185,7 @@ for (const workspace of Workspaces) {
             ? await (plugin.of === "faces" ? drawnPeople : drawnBodies)(page)
             : colorChart;
       await openFolder(page, [file]);
-      if (workspace !== "color") {
-        await enter(page, title(workspace) as Workspace);
-      }
+      await enter(page, title(workspace) as Workspace);
       await moves(page, file.name, plugin);
     });
   }

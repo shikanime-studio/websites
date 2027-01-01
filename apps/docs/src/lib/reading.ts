@@ -21,7 +21,6 @@ const listed = (page: DocsPage, current: string): ReadingPage => ({
       : [],
 });
 
-/** The pages of the section that a page is in. */
 export function sectionPages(current: string): ReadingGroup[] {
   const section = sectionOf(current);
   return [
@@ -34,7 +33,6 @@ export function sectionPages(current: string): ReadingGroup[] {
   ];
 }
 
-/** The pages to read before and after one, in its section. */
 export function around(current: string) {
   const order = readingOrder(docsPages, sectionOf(current));
   const { before, after } = besides(order, current);

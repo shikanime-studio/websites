@@ -23,7 +23,7 @@ import { emailLink } from "../lib/emails/link-email";
 import { mayOpen, passFor } from "../lib/links/link-pass";
 import { newsroom } from "../lib/newsroom";
 import { isGuessing, sendingRules } from "../lib/plan-limits";
-import { emailPolicy } from "../lib/policy";
+import { emailPolicy, zipPolicy } from "../lib/policy";
 import { removeTransfers } from "../lib/remove-transfers";
 import { authSecret } from "../lib/secrets";
 import {
@@ -66,7 +66,6 @@ const keepOrRemove = Effect.fnUntraced(function* (stores: Stores, id: string) {
 
 const readIntent = Schema.decodeUnknownOption(UploadIntentSchema);
 
-/** The browser that asks. */
 export class Browser extends Context.Service<
   Browser,
   {
@@ -124,7 +123,7 @@ export const handlersLayer = TransfertRpcs.toLayer({
           title: transfer.title ?? "",
           message: transfer.message ?? "",
           expiresAt: transfer.expiresAt.toISOString(),
-          zip: canZip(files),
+          zip: canZip(files, Effect.runSync(decided(zipPolicy))),
           files: files.map(({ position, filename, sizeBytes }) => ({
             id: fileId(transfer.id, position),
             filename,

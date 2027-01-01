@@ -9,3 +9,8 @@ export const usualSignStays: Duration.Input = "2 seconds";
  * A plain number, as the smallest page reads it and has no `Duration`.
  */
 export const usualChoiceKept = 60 * 60 * 24 * 365;
+/**
+ * In milliseconds: how long typing pauses before a text is handed over. A plain
+ * number, as above.
+ */
+export const usualTypingPause = 250;
