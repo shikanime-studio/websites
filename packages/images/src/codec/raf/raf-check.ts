@@ -7,7 +7,10 @@ import { plainLengthOf, readBlock, readLayout } from "./raf-sensor";
 
 /** Up to the last offset in the header of a RAF. */
 const HeaderLength = CfaLength + 4;
-/** Has the small TIFF file in front of the pixels. */
+/**
+ * Has the small TIFF file in front of the pixels, and what is looked up in the
+ * header. Files say how long these are, and damaged ones say anything.
+ */
 const BlockLength = 1 << 16;
 
 /** A `RangeError` means that more than what was read would have to be known. */
@@ -36,16 +39,17 @@ export const checkRaf = Effect.fnUntraced(function* <E>(
   if (!isThere(headerAt, headerLength) || !isThere(cfaAt, cfaLength)) {
     return "malformed";
   }
-  const header = yield* read({ start: headerAt, end: headerAt + headerLength });
-  const cfa = yield* read({
-    start: cfaAt,
-    end: cfaAt + Math.min(cfaLength, BlockLength),
-  });
+  const startOf = (start: number, length: number) =>
+    read({ start, end: start + Math.min(length, BlockLength) });
+  const header = yield* startOf(headerAt, headerLength);
+  const cfa = yield* startOf(cfaAt, cfaLength);
   const found = known(() => ({
     block: readBlock(cfa, header, cfaLength),
     isStraight: readLayout(header) !== null,
   }));
-  if (!found?.block) return null;
+  if (!found) return null;
+  // The rest of the header may say what the start of it doesn't.
+  if (!found.block) return headerLength > BlockLength ? null : "malformed";
   if (!found.isStraight) return "diagonal";
   const { block } = found;
   const { offset } = block;
@@ -54,7 +58,9 @@ export const checkRaf = Effect.fnUntraced(function* <E>(
   const start = cfaAt + offset;
   const end = start + CompressedHeaderLength;
   if (end > fileLength) return "malformed";
-  return readCompressedHeader(yield* read({ start, end }))
-    ? null
-    : "compressed";
+  const compressed = readCompressedHeader(yield* read({ start, end }));
+  if (!compressed) return "compressed";
+  const isSameSize =
+    compressed.width === block.width && compressed.height === block.height;
+  return isSameSize ? null : "malformed";
 });

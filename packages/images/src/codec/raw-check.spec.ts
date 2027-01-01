@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { buildArw } from "../testings/arw";
 import { buildRaf, XTrans } from "../testings/raf";
 import { compressPixels } from "../testings/raf-compressed";
+import { checkRaf } from "./raf/raf-check";
 import { openRawImage } from "./raw";
 import { checkRaw } from "./raw-check";
 
@@ -13,6 +14,9 @@ const crop = { x: 0, y: 0, width, height };
 const data = new Uint16Array(width * height).fill(900);
 const Arw = "image/x-sony-arw";
 const Raf = "image/x-fujifilm-raf";
+
+/** Where a RAF says where its header and its sensor data are. */
+const [HeaderAt, CfaAt] = [92, 100];
 
 const raf = { width, height, crop, data, black: 512 } as const;
 const whiteBalance = [300, 300, 300] as const;
@@ -96,6 +100,52 @@ describe("checkRaw", () => {
     const { told, read } = await both({ mimeType: Raf, bytes });
     expect(told).toBe("diagonal");
     expect(read).toEqual(Result.fail("diagonal"));
+  });
+
+  it("finds that a RAF doesn't say what is needed of its pixels", async () => {
+    // Where the tags of the directory, width, height, place and length are.
+    const needed = fc.constantFrom(10, 34, 46, 82, 94);
+    await fc.assert(
+      fc.asyncProperty(needed, async (tagAt) => {
+        const bytes = buildRaf({ ...raf, whiteBalance });
+        const view = new DataView(bytes.buffer);
+        view.setUint16(view.getUint32(CfaAt) + tagAt, 0);
+        const { told, read } = await both({ mimeType: Raf, bytes });
+        expect(told).toBe("malformed");
+        expect(read).toEqual(Result.fail("malformed"));
+      }),
+    );
+  });
+
+  it("finds compressed pixels of another size than the file says", async () => {
+    const compressed = compressPixels({ ...pixels, isXTrans: true });
+    const wider = fc.integer({ min: width + 1, max: 0xffff });
+    await fc.assert(
+      fc.asyncProperty(wider, async (other) => {
+        const options = { whiteBalance, pattern: XTrans, compressed };
+        const bytes = buildRaf({ ...raf, ...options, width: other });
+        const { told, read } = await both({ mimeType: Raf, bytes });
+        expect(told).toBe("malformed");
+        expect(read).toEqual(Result.fail("malformed"));
+      }),
+    );
+  });
+
+  it("reads little of a RAF, however long it says its parts are", async () => {
+    const long = fc.integer({ min: 1, max: 0xffffffff });
+    await fc.assert(
+      fc.asyncProperty(long, long, async (headerLength, cfaLength) => {
+        const bytes = buildRaf({ ...raf, whiteBalance });
+        const view = new DataView(bytes.buffer);
+        view.setUint32(HeaderAt + 4, headerLength);
+        view.setUint32(CfaAt + 4, cfaLength);
+        const read = ({ start, end }: { start: number; end: number }) => {
+          expect(end - start).toBeLessThanOrEqual(1 << 16);
+          return Effect.succeed(new DataView(bytes.slice(start, end).buffer));
+        };
+        await Effect.runPromise(checkRaf(read, 2 ** 40));
+      }),
+    );
   });
 
   it("never warns of a photo that can be read, whatever the damage", async () => {

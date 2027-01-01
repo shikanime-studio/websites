@@ -12,6 +12,10 @@ const whole = buildArw({
   ...{ width, height, storage: "uncompressed", jpegs: [camera.bytes] },
   data: new Uint16Array(width * height).fill(2000),
 });
+const bare = buildArw({
+  ...{ width, height, storage: "uncompressed" },
+  data: new Uint16Array(width * height).fill(2000),
+});
 const text = new TextEncoder().encode("Not a photo at all");
 
 const files = [
@@ -20,11 +24,13 @@ const files = [
   { name: "3-cut.ARW", bytes: whole.slice(0, -500) },
   { name: "4-broken.JPG", bytes: text },
   { name: "5-other.NEF", bytes: text },
+  { name: "6-empty.ARW", bytes: bare.slice(0, -500) },
 ];
 const told = [
   ["3-cut.ARW", "The sensor data of 3-cut.ARW is damaged."],
   ["4-broken.JPG", "4-broken.JPG can't be shown."],
   ["5-other.NEF", "photos of this camera yet: 5-other.NEF."],
+  ["6-empty.ARW", "6-empty.ARW can't be shown."],
 ] as const;
 
 const inList = (page: Page, name: string) =>

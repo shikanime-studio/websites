@@ -8,7 +8,8 @@ import { Cause, Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { family, make, setIdleTTL } from "effect/reactivity/Atom";
 import { isPhoto, isUnreadRaw } from "./fs";
-import { openedShortfallAtom } from "./loaded-photo-atom";
+import { hasNoGpuAtom } from "./gallery-atoms";
+import { openedTroubleAtom } from "./loaded-photo-atom";
 import { madeThumbnailAtom } from "./photo-atoms";
 import { engineRuntime } from "./photo-engine";
 
@@ -58,19 +59,45 @@ const isUnreadable = <A, E>(made: AsyncResult.AsyncResult<A, E>): boolean =>
   AsyncResult.isFailure(made) &&
   Cause.squash(made.cause) instanceof UnreadablePhoto;
 
+/** What is known of a RAW photo. */
+export interface RawSigns {
+  /** What came of opening it. */
+  readonly opened: Shortfall | "unreadable" | null;
+  /** What the start of its file tells. */
+  readonly checked: Shortfall | "unreadable" | null;
+  /** Whether the JPEG in it can't be shown. */
+  readonly isPreviewLost: boolean;
+  /** Without a GPU, nothing shows but that JPEG. */
+  readonly hasNoGpu: boolean;
+}
+
+/** Without its JPEG, a photo still shows if its sensor data can be used. */
+export const rawTrouble = ({
+  opened,
+  checked,
+  isPreviewLost,
+  hasNoGpu,
+}: RawSigns): FileTrouble | null => {
+  if (opened) return opened;
+  return isPreviewLost && (checked || hasNoGpu) ? "unreadable" : checked;
+};
+
 /** What is wrong with a photo, as far as it is known by now. */
 export const fileTroubleAtom = family((item: FileItem) =>
   make((get): FileTrouble | null => {
     if (!isPhoto(item)) return null;
-    // Without a picture to show, the sensor may still have one.
+    const isPreviewLost = isUnreadable(get(madeThumbnailAtom(item)));
     if (isRawType(item.mimeType)) {
       const checked = get(checkedShortfallAtom(item));
-      return (
-        get(openedShortfallAtom(item.key)) ??
-        AsyncResult.getOrElse(checked, () => null)
-      );
+      return rawTrouble({
+        opened: get(openedTroubleAtom(item.key)),
+        checked: isUnreadable(checked)
+          ? "unreadable"
+          : AsyncResult.getOrElse(checked, () => null),
+        ...{ isPreviewLost, hasNoGpu: get(hasNoGpuAtom) },
+      });
     }
-    if (!isUnreadable(get(madeThumbnailAtom(item)))) return null;
+    if (!isPreviewLost) return null;
     return isUnreadRaw(item) ? "camera" : "unreadable";
   }),
 );
