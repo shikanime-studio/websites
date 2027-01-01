@@ -35,7 +35,8 @@ export function usePresetActions(preset: ShownPreset, onRename: () => void) {
       ...{ isDisabled, run: onRename },
     },
     share: {
-      ...{ label: t("market.share"), icon: Share2, isDisabled },
+      ...{ label: t("market.share"), icon: Share2 },
+      isDisabled: isDisabled || preset.people !== undefined,
       run: () => void navigate({ to: "/modules/send", search: { module: id } }),
     },
     remove: {
