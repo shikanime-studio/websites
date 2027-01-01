@@ -35,8 +35,8 @@ address, `/`, `/fr/` and `/ja/`, so a link to one stays in it.
 
 The last key in the header is **Sign in**, or your photo once you are signed in
 to Accounts. Signing in leads to Accounts and back to the page you were on. Your
-photo opens your account and **Sign out**, which signs you out of Accounts. The
-other apps stay open.
+photo opens your account and **Sign out**, which signs you out of Accounts and
+of every app.
 
 ## Legal pages
 
