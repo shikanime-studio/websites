@@ -3,6 +3,7 @@ import type { Color } from "../testings/folder";
 import { expect, test } from "@playwright/test";
 import { button, listedPhoto } from "../testings/controls";
 import { DrawnFaces, drawnPeople, DrawnSize } from "../testings/drawn-face";
+import { drawnPicture } from "../testings/drawn-pictures";
 import {
   choose,
   colorsAt,
@@ -86,4 +87,25 @@ test("the backdrop of one photo is given to others, and nobody changes", async (
     .toBeLessThan(far / 3);
   const { skin } = await colorsOf(page, two);
   expect(apart(skin, before.skin)).toBeLessThan(4);
+});
+
+test("a photo without people has no backdrop to give", async ({ page }) => {
+  test.setTimeout(300_000);
+  const people = await drawnPeople(page);
+  const empty = await drawnPicture(page, "paper", "empty.png");
+  const two = "two.png";
+  await openFolder(
+    page,
+    [empty, { name: two, bytes: people.bytes }],
+    "effects",
+  );
+  await select(page, empty.name);
+  await enterLibrary(page, "Match colors");
+  await listedPhoto(page, two).click({ modifiers: ["Shift"] });
+  await choose(page, "What to match", "Backdrop");
+  await button(page, "Match 1 other photo").click();
+  await expect(page.getByRole("status", { name: "Match result" })).toHaveText(
+    "Matched 0 photos. 1 photo could not be matched",
+    { timeout: 120_000 },
+  );
 });

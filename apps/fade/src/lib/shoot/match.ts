@@ -3,7 +3,7 @@ import type { Blemish } from "@shikanime-studio/people";
 import type { Graph, Layer } from "../edits/edit-graph";
 import type { PhotoEdits, Stamp } from "../edits/edits";
 import { color, light, paramValues } from "@shikanime-studio/images";
-import { Effect } from "effect";
+import { Effect, Equal } from "effect";
 import { isSplit } from "../edits/edit-graph";
 import {
   freeName,
@@ -45,18 +45,22 @@ export const MatchLabels = {
   backdrop: "Match backdrop",
 } as const satisfies Record<MatchPart, string>;
 
-/** The step that an earlier match left, and nobody gave another name. */
+/**
+ * The step that an earlier match left. It is someone's own once they gave it
+ * another name, or other places or colors to work on.
+ */
 function matchStepOf(graph: Graph, part: MatchPart): Layer | undefined {
-  const { kind } = newMaskOf(part);
+  const meant = newMaskOf(part);
   return graph
     .filter((step): step is Layer => !isSplit(step))
     .reverse()
     .find(
-      ({ id, name, mask, preset }) =>
+      ({ id, name, mask, range, preset }) =>
         id !== GlobalLayerId &&
         preset === undefined &&
         name === MatchLabels[part] &&
-        mask.kind === kind,
+        range === undefined &&
+        Equal.equals(mask, meant),
     );
 }
 
