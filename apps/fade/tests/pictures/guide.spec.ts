@@ -99,7 +99,7 @@ test("the window", async ({ page }) => {
   const marked = [
     page.getByRole("banner").getByRole("link", { name: "Photos" }),
     page.getByRole("group", { name: /^Photo/ }).first(),
-    panel(page, "Photos"),
+    page.getByRole("group", { name: "Filmstrip", exact: true }),
     panel(page, "Steps"),
     panel(page, "Edit"),
     page.getByRole("banner").getByRole("link", { name: "Guide" }),
@@ -315,7 +315,7 @@ test("a part of the photo", async ({ page }) => {
   await page.locator('[data-part="center"]').hover();
   await page.waitForTimeout(2000);
   await shoot(Guide, page, "gradient", [
-    panel(page, "Preview"),
+    panel(page, "Photos"),
     panel(page, "Steps"),
   ]);
   await page.getByRole("switch", { name: "Invert mask" }).click();
@@ -494,7 +494,7 @@ test("the export", async ({ page }) => {
   await rest(page);
   await page.waitForTimeout(800);
   await shoot(Guide, page, "export", [
-    panel(page, "Preview"),
+    panel(page, "Photos"),
     panel(page, "Export"),
   ]);
 });
@@ -515,7 +515,7 @@ test("the watermark", async ({ page }) => {
   ).toBeVisible();
   await rest(page);
   await shoot(Guide, page, "watermark", [
-    panel(page, "Preview"),
+    panel(page, "Photos"),
     panel(page, "Watermark"),
   ]);
 });

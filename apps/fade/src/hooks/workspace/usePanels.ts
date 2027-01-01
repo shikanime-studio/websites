@@ -19,7 +19,7 @@ import { useWorkspace } from "./useWorkspace";
 /** The panels of the place, where they are, and a way to change that. */
 export function usePanels() {
   const all = useAtomValue(allPanelsAtom);
-  const { place, middle } = useWorkspace();
+  const { place } = useWorkspace();
   const { selectedFile } = useGallery();
   const [layouts, change] = useAtom(layoutAtom);
   const isWide = useIsWide();
@@ -42,13 +42,11 @@ export function usePanels() {
       !space.panels.some((id) => starts[panel(id)?.startsIn ?? "wide"]));
 
   const grid = layouts[place] ?? previewPart;
-  const isAmongAll = middle === "all";
-  const seen = panels
-    .filter(({ isForOne }) => !isForOne || !isAmongAll)
-    .filter(({ isFor }) => isFor?.(selectedFile) ?? true);
-  /** What a panel is called here, by what the middle shows. */
-  const nameOf = (one: Panel): PanelName =>
-    (isAmongAll ? one.nameAmongAll : undefined) ?? nameIn(one, place);
+  // Whatever photo is open, and whether one is: nothing around it may move.
+  const seen = panels;
+  const hasUse = ({ isFor }: Panel): boolean => isFor?.(selectedFile) ?? true;
+  /** What a panel is called here, in this place. */
+  const nameOf = (one: Panel): PanelName => nameIn(one, place);
   /** What there is to see of a grid for this photo. */
   const seenIn = (of: Part) => only(of, new Set(seen.map(({ id }) => id)));
   const shown = seenIn(grid);
@@ -59,6 +57,6 @@ export function usePanels() {
 
   return {
     ...{ place, panels, seen, panel, grid, shown, isShown, isFolded, change },
-    ...{ seenIn, hasRoomFor, nameOf },
+    ...{ seenIn, hasRoomFor, nameOf, hasUse },
   };
 }

@@ -139,23 +139,23 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Library, Edit and Export are one page",
-        text: "It is called Photos. Press a photo and it opens in place, with the same tools around it, and “All photos” leads back. Export is a panel beside the tools, folded until you need it.",
+        text: "It is called Photos. Press a photo and it opens in place, with the others in a row under it, and “All photos” leads back. Nothing around it moves. Export is a panel beside the tools, folded until you need it.",
       },
       fr: {
         title: "Galerie, retouche et export sur une seule page",
-        text: "Elle s'appelle Photos. Touchez une photo : elle s'ouvre sur place, avec les mêmes outils autour, et « Toutes les photos » ramène à l'ensemble. L'export est un panneau à côté des outils, replié tant que vous n'en avez pas besoin.",
+        text: "Elle s'appelle Photos. Touchez une photo : elle s'ouvre sur place, avec les autres en rangée dessous, et « Toutes les photos » ramène à l'ensemble. Rien ne bouge autour. L'export est un panneau à côté des outils, replié tant que vous n'en avez pas besoin.",
       },
       ja: {
         title: "ライブラリ、編集、書き出しが 1 ページに",
-        text: "名前は「写真」です。写真を押すとその場で開き、まわりのツールはそのまま。「すべての写真」で一覧に戻ります。書き出しはツールの横のパネルで、使うまでたたまれています。",
+        text: "名前は「写真」です。写真を押すとその場で開き、ほかの写真はその下に並びます。「すべての写真」で一覧に戻り、まわりは何も動きません。書き出しはツールの横のパネルで、使うまでたたまれています。",
       },
     },
     picture: {
       src: onePage,
       alt: {
-        en: "One photo open between the row of photos and the tools, with the export open under them",
-        fr: "Une photo ouverte entre la rangée de photos et les outils, avec l'export ouvert en dessous",
-        ja: "写真の列とツールの間に開いた 1 枚の写真と、その下に開いた書き出し",
+        en: "One photo open over the row of the others, beside the tools, with the export open under them",
+        fr: "Une photo ouverte au-dessus de la rangée des autres, à côté des outils, avec l'export ouvert en dessous",
+        ja: "ほかの写真の列の上に開いた 1 枚の写真と、その横のツール、その下に開いた書き出し",
       },
     },
   },
