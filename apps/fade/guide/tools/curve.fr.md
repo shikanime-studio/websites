@@ -22,7 +22,8 @@ contraste.
 | **Rouge**, **Vert**, **Bleu** | une couleur chacune, pour teinter les parties sombres ou claires |
 
 La pipette, **Prélever sur la photo**, met un point là où se trouve une couleur
-de la photo.
+de la photo. Appuyez sur cette couleur et faites glisser vers le haut ou le bas
+pour [la modifier sur la photo](../edit-photos.md#grade-on-the-photo).
 
 Sous **Plus de réglages**, vous dites avec quelle force chaque courbe agit.
 **Limite des blancs** et **Limite des noirs** éloignent la photo du blanc et du

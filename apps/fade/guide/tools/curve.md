@@ -21,7 +21,7 @@ A soft S, with the dark side lowered and the bright side lifted, adds contrast.
 | **Red**, **Green**, **Blue** | one color each, to tint dark or bright parts |
 
 The pipette, **Pick from the photo**, puts a point where a color of the photo
-is.
+is. Press that color and drag up or down to [change it on the photo](../edit-photos.md#grade-on-the-photo).
 
 Under **More settings** is how strongly each curve works. **White limit** and
 **Black limit** hold the photo back from pure white or black, and **White
