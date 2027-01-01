@@ -3,11 +3,10 @@ import { NodeServices } from "@effect/platform-node";
 import { Model, Tool } from "@shikanime-studio/harness";
 import * as Conversation from "@shikanime-studio/harness/conversation";
 import { Effect, Stream } from "effect";
-import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { start } from "./page";
-import { secret, withCompanion } from "./testings/companion";
+import { layerPage, secret, withCompanion } from "./testings/companion";
 
 /** A whole ask of an app, done by an assistant on the same computer. */
 
@@ -36,7 +35,7 @@ const ask = (
     const talk = yield* Conversation.make({
       model: {
         start: start(by, { port, secret }).pipe(
-          Effect.provide(layerWebSocketConstructorGlobal),
+          Effect.provide(layerPage()),
           Effect.mapError(
             ({ message }) => new Model.ModelFailed({ reason: "away", message }),
           ),

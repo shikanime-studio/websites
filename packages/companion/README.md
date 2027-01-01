@@ -1,7 +1,8 @@
 # @shikanime-studio/companion
 
 Lets an assistant that is on a person's computer answer in one of our apps, and
-a camera on a cable put its photos there. It is one small program. It starts
+a camera on a cable put its photos there. It is one small
+program, written in Rust, for Mac, Windows and Linux. It starts
 Codex or Claude when the app asks for it, and carries what they say over the
 [Agent Client Protocol](https://agentclientprotocol.com). Fade is the first to
 use it.
@@ -20,17 +21,20 @@ assistant's own app, and that app uses ours.
 nix run github:shikanime-studio/websites#companion
 ```
 
-From a copy of the repository, with Node 22 or newer:
+From a copy of the repository, with Rust:
 
 ```sh
-pnpm --filter @shikanime-studio/companion build
-node packages/companion/dist/studio-companion.js
+cd packages/companion
+cargo run
 ```
 
 Leave it open, and press **Connect** in Fade, under **Ask**.
 
-The assistants have to be installed. What makes each speak ACP is fetched from
-npm the first time, in the version that `src/lib/policy.ts` names.
+The assistants have to be installed. What makes each speak ACP is
+JavaScript. It is fetched from npm the first time, with
+[Bun](https://bun.sh) to run it (about 80 MB), so nobody has to install Node.
+`adapters` holds the version and checksum of every part. What came is checked
+against those.
 
 | Assistant | Program  | Who pays                                                 |
 | --------- | -------- | -------------------------------------------------------- |
@@ -40,16 +44,37 @@ npm the first time, in the version that `src/lib/policy.ts` names.
 Anthropic lets no other app use a plan of claude.ai, so the companion refuses
 one. With a plan, use Claude's own app with [mcp](../mcp/README.md).
 
+## The app
+
+`desktop` is the same program with an icon near the clock, built with
+[Tauri](https://tauri.app). Its menu says how it is, opens Fade, and can start it
+with the computer. It has no window.
+
+```sh
+cd packages/companion
+cargo run -p studio-companion-desktop
+```
+
+On Linux this takes `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev` and
+`librsvg2-dev`. `.github/workflows/companion.yaml` tests and builds it on all
+three systems. The app is not published yet.
+
+- **Programs.** An app that is opened with its icon isn't told of the folders
+  that a terminal knows. So it asks the person's shell for them once.
+- **Updates.** A build with the `updater` plugin in its Tauri settings looks for
+  a newer version every six hours, and takes only one that was signed with the
+  studio's key. Without it, as now, it never looks.
+
 ## What an assistant can do
 
 These assistants are made for code. By themselves they read files and run
 commands. Here they have the tools of the app and nothing else:
 
-- `src/assistants.ts` switches off what they bring, and leaves out what the
-  person set up for code: servers, rules and hooks.
-- `src/gate.ts` reads every message. A page can't name a folder, a server or a
-  setting, or hand over a file. Nothing that it says is taken for a command. An
-  assistant gets a yes only for a tool of the page, each time anew.
+- `program/src/assistants.rs` switches off what they bring, and leaves out what
+  the person set up for code: servers, rules and hooks.
+- `program/src/gate.rs` reads every message. A page can't name a folder, a server
+  or a setting, or hand over a file. Nothing that it says is taken for a command.
+  An assistant gets a yes only for a tool of the page, each time anew.
 - Each stands in an empty folder, which goes when it ends. Codex may write
   nowhere.
 - Codex still lists a tool that changes files. It is refused.
@@ -70,12 +95,13 @@ its own (GPL), and comes with the one from Nix. Without Nix, install `gphoto2`.
 - Cameras of Sony tell no names, so their photos are called after the time.
 
 It was tried with gPhoto2's own virtual camera, and not yet with a real one.
-`src/lib/policy.ts` has the variables, such as `STUDIO_CAMERA_PROGRAM`.
+`program/src/policy.rs` has the variables, such as `STUDIO_CAMERA_PROGRAM`.
 
 ## Who can connect
 
 - The program listens on `127.0.0.1` only. That can't be changed.
-- It takes connections from the address of Fade only. A browser always says
+- It takes connections from the address of Fade only, or from that in
+  `STUDIO_FADE`. A browser always says
   which site a connection comes from.
 - Both sides prove that they know a secret, and neither sends it. Until Accounts
   gives it to them, the program reads it from `STUDIO_LOCAL_KEY`.
@@ -92,8 +118,11 @@ With variables, when the program starts:
 | `STUDIO_COMPANION_PORT`  | where it listens                          | 47831                              |
 | `STUDIO_GREETING_TIME`   | for a tab to prove that it knows the key  | 10 seconds                         |
 | `STUDIO_LARGEST_MESSAGE` | the bytes of the largest message of a tab | 32 MiB                             |
-| `STUDIO_CODEX_ADAPTER`   | what speaks ACP for Codex, from npm       | the version in `src/lib/policy.ts` |
-| `STUDIO_CLAUDE_ADAPTER`  | the same for Claude                       | the version in `src/lib/policy.ts` |
+| `STUDIO_FADE`            | the address of Fade                       | <https://fade.shikanime.studio>      |
+| `STUDIO_CODEX_ADAPTER`   | a program that speaks ACP for Codex       | the one that it fetches            |
+| `STUDIO_CLAUDE_ADAPTER`  | the same for Claude                       | the one that it fetches            |
+| `STUDIO_RUNNER`          | Bun, to run what it fetches               | the one that it fetches            |
+| `STUDIO_REGISTRY`        | where it fetches from                     | <https://registry.npmjs.org>         |
 
 An app that is to find another port has to be built with it. Fade takes
 `VITE_COMPANION_PORT`.
@@ -114,27 +143,50 @@ const fromCamera = Companion.shoot({ port, secret, largest });
 The streams of `start` go in `Conversation.make` of
 [harness](../harness/README.md#an-assistant-of-its-own), as `model`.
 
+## Test it
+
+```sh
+cargo test     # the rules of the program, each by itself
+pnpm test      # a page and the program, with stand-ins for the rest
+```
+
+The second builds the program first. `STUDIO_COMPANION_PROGRAM` names one that is
+built already. What both sides say to each other is written twice, in
+`src/messages.ts` and `program/src/messages.rs`. Both are tested with the
+samples in `src/messages.json`, so add one for each new message.
+
 ## Where things are
 
-| Path                 | What it holds                                          |
-| -------------------- | ------------------------------------------------------ |
-| `src/assistants.ts`  | how each assistant is started, and what is switched off |
-| `src/gate.ts`        | what may pass between the page and an assistant        |
-| `src/messages.ts`    | what goes over the WebSocket                           |
-| `src/greeting.ts`    | proving the secret, on both sides                      |
-| `src/page.ts`        | the side that runs in an app                           |
-| `src/programs.ts`    | what is installed on the computer                      |
-| `src/agent.ts`       | starts an assistant, and carries what is said          |
-| `src/cameras.ts`     | what gPhoto2 says, and which camera is taken           |
-| `src/camera.ts`      | hands the photos of the camera on                      |
-| `src/main.ts`        | starts the program                                     |
-| `src/testings/`      | stand-ins for the assistants and the camera            |
+| Path                        | What it holds                                           |
+| --------------------------- | ------------------------------------------------------- |
+| `program/src/assistants.rs` | how each assistant is started, and what is switched off |
+| `program/src/gate.rs`       | what may pass between the page and an assistant         |
+| `program/src/adapters.rs`   | fetches what makes an assistant speak ACP               |
+| `program/src/agent.rs`      | starts an assistant, and carries what is said           |
+| `program/src/cameras.rs`    | what gPhoto2 says, and which camera is taken            |
+| `program/src/camera.rs`     | hands the photos of the camera on                       |
+| `program/src/companion.rs`  | waits for tabs, and goes along with each                |
+| `program/src/greeting.rs`   | proving the secret                                      |
+| `program/src/programs.rs`   | what is installed on the computer                       |
+| `program/src/main.rs`       | starts it in a terminal                                 |
+| `desktop/src`               | the icon, its menu, and updates                         |
+| `adapters`                  | versions and checksums of what is fetched               |
+| `src/messages.ts`           | what goes over the WebSocket                            |
+| `src/greeting.ts`           | proving the secret, for the page                        |
+| `src/page.ts`               | the side that runs in an app                            |
+| `src/testings`              | stand-ins for the assistants and the camera             |
 
 ## Add an assistant
 
-1. Add its name to `AssistantId` in `src/messages.ts`. The types then ask for
-   the rest in `src/assistants.ts`.
+1. Add its name to `AssistantId` in `src/messages.ts` and `messages.rs`. The
+   types then ask for the rest in `assistants.rs` and `adapters.rs`.
 2. Look at what its tools are once all is switched off, with a model that only
    writes down what it is asked.
-3. Say in `gate.ts` how it tells that it uses a tool of the page.
+3. Say in `gate.rs` how it tells that it uses a tool of the page.
 4. Name it in the app.
+
+## Change the version of an adapter
+
+Write it in the `package.json` in its folder of `adapters`, and run
+`bun install --omit optional --lockfile-only` there. Try it with the real
+assistant.
