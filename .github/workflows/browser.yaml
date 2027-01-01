@@ -28,7 +28,7 @@ jobs:
             ' > checks.json
           left=()
           while IFS=$'\t' read -r name path; do
-            if nix path-info --store https://shikanime-studio.cachix.org \
+            if nix path-info --store https://shikanime-labs.cachix.org \
               "$path" > /dev/null 2>&1; then
               echo "$name has passed with the same sources."
             else
@@ -40,6 +40,10 @@ jobs:
             --args "${left[@]}" >> "$GITHUB_OUTPUT"
         shell: bash
   app:
+    environment:
+      deployment: false
+      name: ${{ (github.event_name == 'push' || github.ref ==
+        'refs/heads/main') && 'trusted' || 'untrusted' }}
     if: ${{ needs.apps.outputs.checks != '[]' }}
     name: ${{ matrix.check }}
     needs:
@@ -59,7 +63,8 @@ jobs:
         check: ${{ fromJSON(needs.apps.outputs.checks) }}
   # Every test of Fade in every browser: once a day, and when started by hand.
   fade:
-    if: ${{ github.event_name != 'pull_request' }}
+    if: ${{ github.event_name == 'schedule' || github.event_name ==
+      'workflow_dispatch' }}
     name: Fade (${{ matrix.shard }}/6)
     runs-on: ubuntu-latest
     timeout-minutes: 90
