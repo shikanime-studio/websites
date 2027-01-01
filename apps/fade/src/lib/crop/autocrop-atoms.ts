@@ -18,9 +18,8 @@ import { partIn } from "../edits/photo-parts";
 import { changeAll, settleEdits } from "../edits/together-atoms";
 import { editsOfPhoto } from "../export/draw-photo";
 import { foundPeopleAtom } from "../people/people-atoms";
-import { chosenFilesAtom, isPhoto } from "../photos/chosen-atoms";
+import { targetFilesAtom } from "../photos/chosen-atoms";
 import { editsKeyOf } from "../photos/fs";
-import { selectedItemAtom } from "../photos/gallery-atoms";
 import { loadedPhotoAtom } from "../photos/loaded-photo-atom";
 import { pictureOf } from "../retouch/picture";
 import { settingActionAtom, settingsAtom } from "../settings";
@@ -43,14 +42,6 @@ export const wantedCropAtom = writable(
   (ctx, value: AutocropChoice) =>
     ctx.set(settingActionAtom, { _tag: "set", id: "autocrop", value }),
 );
-
-/** The photos that are chosen, or only the one on screen. */
-export const autocropTargetsAtom = make((get): readonly FileItem[] => {
-  const shown = get(selectedItemAtom);
-  const chosen = get(chosenFilesAtom);
-  const files = chosen.length > 1 || !shown ? chosen : [shown];
-  return files.filter(isPhoto);
-});
 
 export const autocropProgressAtom = keepAlive(
   make<ExportProgress | null>(null),
@@ -187,7 +178,7 @@ const oneAtATime = Semaphore.makeUnsafe(1);
 export const autocropAtom = keepAlive(
   editsRuntime.fn(
     (finding: Finding, { registry }: FnContext) =>
-      cropAll(registry, registry.get(autocropTargetsAtom), finding).pipe(
+      cropAll(registry, registry.get(targetFilesAtom), finding).pipe(
         Effect.ensuring(
           Effect.sync(() => registry.set(autocropProgressAtom, null)),
         ),

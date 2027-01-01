@@ -3,8 +3,10 @@ import type { Blemish } from "@shikanime-studio/people";
 import type { AutocropPolicy } from "../policy";
 import type { Aspect } from "./crop";
 import type { Closeness } from "./frame-people";
-import { frameCrop, PhotoParts } from "@shikanime-studio/images";
+import { frameCrop } from "@shikanime-studio/images";
+import { coverOfPeople } from "@shikanime-studio/images/people";
 import { Schema } from "effect";
+import { onlyWhere } from "../people/only-where";
 import { aspectOf, fitRatio, ratioOf, sameSides } from "./crop";
 import { Closenesses, framePeople } from "./frame-people";
 
@@ -37,23 +39,16 @@ export interface Found {
 const Whole = { left: 0, top: 0, right: 0, bottom: 0 };
 
 /** Makes people transparent: what stands or leans on purpose says nothing. */
-export function withoutPeople(
-  { width, height, data }: Blemish.Picture,
+export const withoutPeople = (
+  picture: Blemish.Picture,
   people: FoundPeople | null,
-): Blemish.Picture {
-  const left = new Uint8ClampedArray(data);
-  if (!people || people.count === 0) return { width, height, data: left };
-  const backdrop = PhotoParts.indexOf("backdrop") * people.people.length;
-  for (let y = 0; y < height; y++) {
-    const row = Math.floor((y / height) * people.height) * people.width;
-    for (let x = 0; x < width; x++) {
-      const column = Math.floor((x / width) * people.width);
-      if (people.parts[backdrop + row + column]! > 127) continue;
-      left[(y * width + x) * 4 + 3] = 0;
-    }
-  }
-  return { width, height, data: left };
-}
+): Blemish.Picture =>
+  !people || people.count === 0
+    ? picture
+    : onlyWhere(picture, {
+        ...{ width: people.width, height: people.height },
+        cover: coverOfPeople(people, { person: null, parts: ["backdrop"] }),
+      });
 
 /** The crop turned against how the photo leans. What it cuts off stays. */
 export function leveled(before: CropParams, tilt: number | null): CropParams {

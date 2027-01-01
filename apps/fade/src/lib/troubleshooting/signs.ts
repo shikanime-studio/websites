@@ -27,6 +27,7 @@ const Told = {
   "Could not keep the effect": "save",
   "Could not list the folder": "folder",
   "Could not load the edits": "load",
+  "Could not match a body to its face": "change",
   "Could not match a photo": "change",
   "Could not open the picture of a backdrop": "draw",
   "Could not read the colors of the photo": "draw",

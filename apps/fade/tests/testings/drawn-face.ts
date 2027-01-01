@@ -19,14 +19,18 @@ export const DrawnApart = 110;
 /** What is behind them, from the top to the bottom. */
 const GreyWall = ["#9aa7b0", "#6d7a84"] as const;
 
+/** The skin below the jaw, in the light of the face. */
+const DrawnNeck = "#c08f74";
+
 /** As a file that Fade can open. */
 export async function drawnPeople(
   page: Page,
   wall: readonly [string, string] = GreyWall,
+  neck = DrawnNeck,
 ) {
   await page.goto("/");
   const bytes = await page.evaluate(
-    async ({ size, faces, colors }) => {
+    async ({ size, faces, colors, neck }) => {
       const canvas = new OffscreenCanvas(size.width, size.height);
       const context = canvas.getContext("2d")!;
       const wall = context.createLinearGradient(0, 0, 0, size.height);
@@ -63,7 +67,7 @@ export async function drawnPeople(
           context.lineTo(70, 270);
           context.quadraticCurveTo(240, 300, 250, 580);
         });
-        shape("#c08f74", 2, () => {
+        shape(neck, 2, () => {
           context.moveTo(-52, 130);
           context.lineTo(-60, 275);
           context.quadraticCurveTo(0, 330, 60, 275);
@@ -143,7 +147,7 @@ export async function drawnPeople(
       const blob = await canvas.convertToBlob({ type: "image/png" });
       return [...new Uint8Array(await blob.arrayBuffer())];
     },
-    { size: DrawnSize, faces: DrawnFaces, colors: wall },
+    { size: DrawnSize, faces: DrawnFaces, colors: wall, neck },
   );
   return { name: "drawn.png", bytes: Uint8Array.from(bytes) };
 }

@@ -4,11 +4,11 @@ import type { Closeness } from "./frame-people";
 import { actionOfResult } from "@shikanime-studio/foundation/task";
 import { make, writable } from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../config";
+import { targetFilesAtom } from "../photos/chosen-atoms";
 import { selectedDrawingAtom, selectedItemAtom } from "../photos/gallery-atoms";
 import { framingIn } from "./autocrop";
 import {
   autocropAtom,
-  autocropTargetsAtom,
   Finding,
   knownPeopleAtom,
   lastFindingAtom,
@@ -74,7 +74,7 @@ export const shapeAtom = writable(
   (ctx, shape: Aspect) => {
     const framing = ctx.get(framingAtom);
     const isOfPeople = framing !== "all" && framing !== "custom";
-    const isForMany = ctx.get(autocropTargetsAtom).length > 1;
+    const isForMany = ctx.get(targetFilesAtom).length > 1;
     if (shape === "Free" || (!isOfPeople && !isForMany)) {
       ctx.set(aspectAtom, shape);
       return;

@@ -49,6 +49,25 @@ another photo looks for the people there, so you can
 | **Even tone**      | brings redness and patches closer to the color around them            |
 | **Less shine**     | takes the glare off a forehead or a nose                              |
 
+## Match the skin of a body to the face
+
+Arms, hands or a neck can have another color than the face: a tan line, makeup
+that ends at the jaw, or a colder light.
+
+1. Under **Skin and eyes** in **People**, press **Match body to face**. Each
+   person gets a step **Match body to face** for their own body skin.
+2. Optional: choose the step, and adjust **Exposure**, **Temperature** and
+   **Tint**, or the strength of the step.
+
+The body stays a little darker than the face, as in most light. Edits that came
+before stay. Press it again after you change the face, and it starts anew from
+there. With several photos chosen, each is matched by its own faces.
+
+It is one correction for all of a person's body skin. It doesn't tell one warm
+patch from a cold one. It needs a photo that shows both the face and some skin of
+the body. Skin with
+body paint changes too, so lower the strength there.
+
 ## Cover blemishes and lint
 
 1. Open **Repair**, and press **Find blemishes** for skin, or

@@ -9,6 +9,7 @@ import {
 } from "../lib/edits/edits";
 import { findPlugin, plugins } from "../lib/plugins/plugins";
 import { builtinPresets } from "../lib/presets/presets";
+import { BodyToneLabel } from "../lib/retouch/body-tone";
 import { MatchLabels } from "../lib/shoot/match";
 import { useAmount } from "./amounts";
 import { useWords } from "./messages";
@@ -82,6 +83,7 @@ const ToolNames: ReadonlyMap<string, (t: Say) => string> = new Map([
   ["Shape", (t: Say) => t("change.reshape")] as const,
   [MatchLabels.whole, (t: Say) => t("match")] as const,
   [MatchLabels.backdrop, (t: Say) => t("match.step")] as const,
+  [BodyToneLabel, (t: Say) => t("bodyTone")] as const,
 ]);
 const Numbered = /^(.+?)( \d+)?$/;
 
@@ -158,6 +160,7 @@ const NamedOnPurpose: ReadonlyMap<string, MessageKey> = new Map([
   ["Paste edits", "copy.pasteEdits"],
   [MatchLabels.whole, "match"],
   [MatchLabels.backdrop, "match.step"],
+  [BodyToneLabel, "bodyTone"],
 ]);
 
 /** What a version is called, which follows from what changed in it. */

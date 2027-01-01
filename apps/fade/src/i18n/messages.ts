@@ -731,6 +731,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.bystanders": "Remove people in the background",
     "retouch.removedPeople":
       "{count, plural, =0 {No other people found in the background} one {# person removed} other {# people removed}}",
+    bodyTone: "Match body to face",
+    "bodyTone.done":
+      "{count, plural, =0 {No face with skin of the body was found} one {# person matched} other {# people matched}}",
     "retouch.sensitivity": "How much to find",
     "retouch.found":
       "{count, plural, =0 {No other blemishes found} one {# blemish covered} other {# blemishes covered}}",
@@ -2233,6 +2236,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.bystanders": "Effacer les personnes à l'arrière-plan",
     "retouch.removedPeople":
       "{count, plural, =0 {Aucune autre personne trouvée à l'arrière-plan} one {# personne effacée} other {# personnes effacées}}",
+    bodyTone: "Accorder le corps au visage",
+    "bodyTone.done":
+      "{count, plural, =0 {Aucun visage avec la peau du corps n'a été trouvé} one {# personne accordée} other {# personnes accordées}}",
     "retouch.sensitivity": "Quantité à trouver",
     "retouch.found":
       "{count, plural, =0 {Aucune autre imperfection trouvée} one {# imperfection couverte} other {# imperfections couvertes}}",
@@ -3724,6 +3730,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "retouch.bystanders": "背景の人物を消す",
     "retouch.removedPeople":
       "{count, plural, =0 {背景にほかの人物は見つかりませんでした} other {#人を消しました}}",
+    bodyTone: "体の肌色を顔に合わせる",
+    "bodyTone.done":
+      "{count, plural, =0 {顔と体の肌が写っている人は見つかりませんでした} other {#人の肌色を合わせました}}",
     "retouch.sensitivity": "検出の強さ",
     "retouch.found":
       "{count, plural, =0 {ほかに気になる点は見つかりませんでした} other {#か所を補正しました}}",

@@ -131,6 +131,8 @@ const edgePolicy = Config.all({
   spots: Settings.size("VITE_SPOTS_EDGE", 3072),
   /** Large enough to tell colors apart, and small to even out noise. */
   colors: Settings.size("VITE_COLORS_EDGE", 1024),
+  /** Enough to see the color of a face that is small in the photo. */
+  skin: Settings.size("VITE_SKIN_EDGE", 512),
   /** Enough to see along which lines walls and horizons go. */
   lines: Settings.size("VITE_LINES_EDGE", 640),
   /** Light is the same in a small picture, and it is drawn many times. */
@@ -245,6 +247,20 @@ const autocropPolicy = Config.all({
 });
 export type AutocropPolicy = Config.Success<typeof autocropPolicy>;
 
+/** Bringing the skin of a body to the color of its face. */
+const bodyTonePolicy = Config.all({
+  /** Less skin than so much of the photo says too little of its color. */
+  leastSkin: Settings.share("VITE_BODY_TONE_LEAST_SKIN", 0.001),
+  /**
+   * How far its brightness goes to that of the face. A body is a little darker
+   * in most light, and would look cut out without it.
+   */
+  brightness: Settings.share("VITE_BODY_TONE_BRIGHTNESS", 0.7),
+  /** A difference that no one sees. */
+  nearEnough: Settings.share("VITE_BODY_TONE_NEAR_ENOUGH", 0.01),
+});
+export type BodyTonePolicy = Config.Success<typeof bodyTonePolicy>;
+
 /** What the assistant in the page may do for one ask. */
 const askPolicy = Config.all({
   /** Longest side of a picture that people add, in pixels. */
@@ -312,6 +328,7 @@ export const pagePolicy = Config.all({
   record: recordPolicy,
   scenes: scenesPolicy,
   autocrop: autocropPolicy,
+  bodyTone: bodyTonePolicy,
   fill: fillPolicy,
   ask: askPolicy,
   live: livePolicy,

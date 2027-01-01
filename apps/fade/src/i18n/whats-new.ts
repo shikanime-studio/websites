@@ -56,6 +56,23 @@ export const changes: readonly Change[] = [
     doneOn: "2027-01-01",
     words: {
       en: {
+        title: "Skin of the body like the face",
+        text: "In People, open Skin and eyes and press Match body to face. Necks, arms and hands take the color of each person's own face, also in several chosen photos.",
+      },
+      fr: {
+        title: "La peau du corps comme celle du visage",
+        text: "Dans Personnes, ouvrez Peau et yeux et appuyez sur Accorder le corps au visage. Le cou, les bras et les mains prennent la couleur du visage de chaque personne, aussi sur plusieurs photos choisies.",
+      },
+      ja: {
+        title: "体の肌色を顔に合わせる",
+        text: "「人物」の「肌と目」で「体の肌色を顔に合わせる」を押します。首、腕、手の色が、それぞれの人の顔の色に近づきます。複数の写真を選んでいれば、まとめて合わせます。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
         title: "Creases, moiré, neck lines and red eyes",
         text: "Press Add step. Under Cosplay, soften creases in clothes and backdrops. It also takes out the false colors of fine fabric. Under Retouch people, soften lines on the neck, and take the red of a flash out of eyes.",
       },
