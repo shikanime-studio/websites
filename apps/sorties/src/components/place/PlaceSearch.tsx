@@ -2,14 +2,14 @@ import type {
   SearchableItem,
   SearchSource,
 } from "@astryxdesign/core/Typeahead";
-import type { PlaceType } from "../../lib/place/place";
+import type { PlaceType } from "@shikanime-studio/foundation/places/place";
 import { Typeahead, TypeaheadItem } from "@astryxdesign/core/Typeahead";
+import { findPlaces } from "@shikanime-studio/foundation/places/ask";
+import { typedPlace } from "@shikanime-studio/foundation/places/place";
 import { Duration } from "effect";
 import { useRef } from "react";
 import { useWords } from "../../i18n/messages";
 import { PAGE_POLICY } from "../../lib/config";
-import { findPlaces } from "../../lib/place/ask-places";
-import { typedPlace } from "../../lib/place/place";
 
 const SAMPLE = "Parc de Bercy, Paris";
 

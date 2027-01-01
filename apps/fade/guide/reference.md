@@ -75,6 +75,7 @@ looks closer.
 | `h`                        | the hand, which only moves the photo |
 | `Space`, held              | the hand, until you let go          |
 | `o`                        | show what the chosen step covers    |
+| `Shift`+`O`                | hide or show all that is drawn over the photo |
 | `F2`                       | rename the chosen step or version   |
 | `1` to `5`, `0`            | give stars, take them away          |
 | `p` / `x` / `u`            | pick, reject, take the mark away    |

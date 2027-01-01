@@ -41,8 +41,8 @@ export function PlannedRow({ planned, isAfter }: PlannedRowProps) {
                 aria-label={photo.item.name}
                 aria-posinset={index + 1}
                 aria-setsize={planned.length}
-                className="absolute top-0 left-0 h-full"
-                style={{ width: Width, transform: `translateX(${start}px)` }}
+                className="absolute top-0 h-full"
+                style={{ width: Width, left: start }}
               >
                 <PlannedPhoto planned={photo} isAfter={isAfter} />
               </li>

@@ -1,3 +1,4 @@
+import type { Point } from "@shikanime-studio/foundation/places/place";
 import type { Place } from "@shikanime-studio/images";
 import { degreesOf, placeAt } from "@shikanime-studio/images";
 import { Result } from "effect";
@@ -73,6 +74,18 @@ export function placeOf(typed: string): Place | null {
 export const textOfPlace = ({ latitude, longitude }: Place): string =>
   `${latitude}, ${longitude}`;
 
-/** Where anyone can see it on a map. */
+/** Where Google Maps shows it, in its app on a phone that has it. */
 export const mapOf = ({ latitude, longitude }: Place): string =>
-  `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=15/${latitude}/${longitude}`;
+  `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+
+/** The pin of a place on a map. */
+export const pinOf = ({ latitude, longitude }: Place): Point => ({
+  ...{ lat: latitude, lng: longitude },
+});
+
+/** About a decimeter, which no one puts a pin closer than. */
+const PinDigits = 6;
+
+/** Where a pin was put, as someone would type it. */
+export const textOfPin = ({ lat, lng }: Point): string =>
+  `${lat.toFixed(PinDigits)}, ${lng.toFixed(PinDigits)}`;

@@ -99,8 +99,11 @@ can change it. Press it, type, and press `Enter`. `Escape` leaves it as it was.
 
 - **Location** takes two numbers, such as `48.8584, 2.2945`, or the long link of
   a place in Google Maps, Apple Maps or OpenStreetMap. Clear it to take the
-  location out of the photo. **Map** shows it on OpenStreetMap, which then gets
-  these two numbers.
+  location out of the photo.
+- **Map** opens a map under it. Press the map where the photo was taken, or
+  search the place by its name. Each press changes the photo at once. **Google
+  Maps** opens the same place there. Google hears of you only once you open the
+  map, and then gets the place that it shows, but never the photo.
 - **Keywords** have commas between them.
 - **Description** can have several lines: `Shift`+`Enter` starts another one.
 
@@ -108,11 +111,13 @@ While several photos are chosen, a change goes to all of them. Each keeps the
 keywords that you didn't touch. A new date moves the others by as much, so a
 camera whose clock was wrong is put right in one go.
 
-A JPEG gets all this inside the file, where other apps find it. Any other
-photo, such as a RAW, PNG or HEIC, is never changed: it goes in the TIFF beside
-it, such as `DSC1.fade.tif`. What is in there counts more than what is in the
-photo, which still has what it said before. So to share a RAW without its
-location, don't send the RAW itself.
+Fade writes all this into the photo itself, where other apps find it: in a JPEG,
+PNG, TIFF, WebP, HEIC or AVIF. The picture in it stays as it is.
+
+A RAW file is never changed. What you type goes in the TIFF beside it, such as
+`DSC1.fade.tif`, and so it does for a photo that is damaged or very large. What
+is in there counts more than what is in the photo, which still has what it said
+before. So to share a RAW without its location, don't send the RAW itself.
 
 Photos in a drive or on another device only show what they say.
 

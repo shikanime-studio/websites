@@ -1,11 +1,11 @@
-import { readEach } from "@shikanime-studio/foundation/read-each";
 import { Coordinates } from "@shikanime-studio/std";
 import { Option, Schema } from "effect";
+import { readEach } from "../read-each";
 
-/** What a sortie keeps of a name. */
+/** The most letters of a name. */
 const LONGEST = 200;
 
-/** Where a sortie can be. One that was only typed has no position. */
+/** Somewhere with a name. One that was only typed has no position. */
 export const Place = Schema.Struct({
   label: Schema.String,
   lat: Schema.NullOr(Coordinates.Latitude),
@@ -13,6 +13,7 @@ export const Place = Schema.Struct({
 });
 export type PlaceType = typeof Place.Type;
 
+/** A position, as Google has it. */
 export interface Point {
   readonly lat: number;
   readonly lng: number;
