@@ -31,7 +31,6 @@ const areas: fc.Arbitrary<Box> = fc.record({
   width: fc.integer({ min: 700, max: 4000 }),
   height: fc.integer({ min: 500, max: 3000 }),
 });
-/** A grid of the panels that there are, as it is on screen. */
 const screens = fc
   .tuple(grids, panelLists, areas, fc.boolean())
   .map(([stored, panels, area, isFoldedAtFirst]) => {

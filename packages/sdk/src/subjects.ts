@@ -81,7 +81,6 @@ export const SubjectCardSchema = Schema.Struct({
   /** What kind of thing it is: "Convention". */
   kind: Schema.String,
   title: Schema.String,
-  /** Its page in the app. */
   path: AppPath,
   /** The first and the last day it can be gone to. Null if it has none yet. */
   days: Schema.NullOr(Schema.Struct({ from: Day.Text, to: Day.Text })),

@@ -56,7 +56,6 @@ export interface LastAsked extends Request {
 export interface AssistantState {
   /** Each assistant app has a program of its own, on a port of its own. */
   readonly connected: ReadonlySet<AssistantWay>;
-  /** What it asked last. */
   readonly last: LastAsked | null;
   /** Another tab that took over is none: the one used last answers. */
   readonly problem: Exclude<TurnedAway["reason"], "replaced"> | null;

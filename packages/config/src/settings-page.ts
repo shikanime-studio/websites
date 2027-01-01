@@ -12,7 +12,6 @@ const mismatch = /hydrat/i;
 export const settingsKey = (page: Page) =>
   page.getByRole("banner").getByRole("button", { name: settingsName });
 
-/** What that key has opened. */
 const panel = (page: Page) =>
   page.locator(".studio-settings-panel:popover-open");
 

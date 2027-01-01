@@ -2,6 +2,7 @@ import { cloned } from "@shikanime-studio/std/cloned";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { OwnKey } from "../own-key";
+import { ReplyLimits } from "../reply";
 import { isMessage } from "./acp/messages";
 
 /**
@@ -20,6 +21,7 @@ export class ThinkingRpcs extends RpcGroup.make(
       instructions: Schema.String,
       mostRounds: Schema.Int,
       remembers: Schema.Int,
+      reply: ReplyLimits,
     },
     success: Message,
     stream: true,

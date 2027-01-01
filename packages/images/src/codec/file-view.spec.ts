@@ -15,7 +15,6 @@ type Accessors = Record<
 
 const contents = (view: FileDataView) => view.getBytes(0, view.byteLength);
 
-/** The offsets a list of ranges covers. */
 const covered = (ranges: readonly ByteRange[]) =>
   new Set(
     ranges.flatMap(({ start, end }) =>
