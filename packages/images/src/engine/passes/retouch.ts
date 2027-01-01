@@ -17,6 +17,7 @@ import { coverOf, PieceSchema, piecesOf } from "./brush";
 import { frameUvOf, FramingSchema, placeIn, toShaderFraming } from "./framing";
 import { createLensReader, LensSchema } from "./lens";
 import { shownBoxOf, takenPointOf } from "./reshape";
+import { createShrunkReader } from "./shrink";
 
 /**
  * Covers spots of the photo with a clean place of it, before anything else is
@@ -318,10 +319,7 @@ const readCopy = createLensReader((uv) => {
   );
 });
 
-const readSource = createLensReader((uv) => {
-  "use gpu";
-  return std.textureSample(photoLayout.$.photo, photoLayout.$.linear, uv);
-});
+const readSource = createLensReader(createShrunkReader(photoLayout));
 
 const CompareGroup = 64;
 

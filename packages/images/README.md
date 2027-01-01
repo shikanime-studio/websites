@@ -351,8 +351,11 @@ shown is the average of those it covers (`engine/fine.ts`).
 - `photo.frames` stays quick while the edits change: it draws no larger than is
   shown, and that frame `isRough`. The one a file will show follows once nothing
   newer has come for `patience.rest`, 150 ms.
-- An effect that only changes colors is drawn at the size that is shown. Strong
-  contrast can then differ from the file by a level or two of 255.
+- An effect that only changes colors is drawn at the size that is shown, on a
+  photo that is made smaller in the same way (`engine/passes/shrink.ts`). So it
+  stays the same when an effect that goes by pixels is added. Strong contrast
+  still differs from the file by two or three levels of 255 on average, and by
+  more in fine detail that it turns black or white.
 - `within` takes the room there is, and the photo is drawn to fit in it. A
   browser that scales a picture itself makes a fine pattern of it.
 
