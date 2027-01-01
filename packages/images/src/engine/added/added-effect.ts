@@ -46,7 +46,7 @@ import {
 } from "./effect-passes";
 import { limitLoops, MostRounds, RoundsName } from "./limit-loops";
 import { Name, Words } from "./names";
-import { trackFrom, trackSchema } from "./slider-looks";
+import { sliderOf, trackFrom, trackSchema } from "./slider-looks";
 
 /**
  * An effect that someone added, as data: its sliders, and a shader as text. It
@@ -141,9 +141,7 @@ const slidersNamed = ({
   ...[reach, ...Object.values(passes).map((pass) => pass.reach)].filter(
     (far) => typeof far === "string",
   ),
-  ...Object.values(sliders).flatMap(({ track }) =>
-    track !== undefined && "hueOf" in track ? [track.hueOf] : [],
-  ),
+  ...Object.values(sliders).flatMap(({ track }) => sliderOf(track) ?? []),
   ...controls.flatMap(({ hue, amount, level }) =>
     level === undefined ? [hue, amount] : [hue, amount, level],
   ),
