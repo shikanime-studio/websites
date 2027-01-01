@@ -41,7 +41,6 @@ jobs:
     uses: ./.github/workflows/nix.yaml
     with:
       cachix-name: shikanime-studio
-  # Nothing deploys from this branch yet: see `live.yaml` for Cloudflare.
   promote:
     if: ${{ github.ref == 'refs/heads/main' && !failure() && !cancelled() }}
     name: Promote
@@ -88,7 +87,6 @@ jobs:
           github-token: ${{ steps.createGithubAppToken.outputs.token }}
           ref: ${{ github.ref_name }}
           repo: ${{ github.repository }}
-  # Tells whether the merge queue already ran every check on this commit.
   status:
     name: Status
     outputs:

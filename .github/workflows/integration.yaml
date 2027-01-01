@@ -13,7 +13,6 @@ jobs:
     secrets:
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
     uses: ./.github/workflows/browser.yaml
-  # The one name that the merge queue asks for, however many checks there are.
   integration:
     env:
       NEEDS_JSON: ${{ toJSON(needs) }}
