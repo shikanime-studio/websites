@@ -1,10 +1,13 @@
 import type { Page } from "@playwright/test";
 import type { FolderFile } from "../testings/folder";
 import { Buffer } from "node:buffer";
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import {
+  choose,
+  enter,
   enterLibrary,
   fixture,
   openDetails,
@@ -144,6 +147,64 @@ test("what is typed goes to all photos that are chosen", async ({ page }) => {
     expect(bytes?.includes(Buffer.from(first))).toBe(true);
   }
 });
+
+/** The file that Export gives in `format`, as it is on the disk then. */
+async function exported(page: Page, format: string) {
+  await choose(page, "Format", format);
+  const tools = page.getByRole("group", { name: "Export tools" });
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    tools.getByRole("button", { name: "This device" }).click(),
+  ]);
+  return readFile(await file.path());
+}
+
+for (const inside of [true, false]) {
+  const held = inside ? "in the photo" : "beside the photo";
+  test(`an export says what is ${held}, and where only if asked`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await openFolder(page, [inside ? shot : await drawn(page, "drawn.png")]);
+    // A browser without a picker downloads the file.
+    await page.evaluate(() => {
+      Reflect.deleteProperty(window, "showSaveFilePicker");
+      Reflect.deleteProperty(Window.prototype, "showSaveFilePicker");
+    });
+    await openPanel(page, "Info");
+    const [title, author] = await generated("words", fc.tuple(word, word));
+    const [north, east] = await generated("place", place);
+    await say(page, "Title", title);
+    await say(page, "Author", author);
+    await say(page, "Location", `${north}, ${east}`);
+
+    await enter(page, "Export");
+    const more = page.getByRole("button", { name: "More options" });
+    await more.click();
+    for (const format of ["JPEG", "PNG", "WebP"]) {
+      await choose(page, "Metadata", "All but location");
+      const quiet = await exported(page, format);
+      expect(quiet.includes(Buffer.from(title))).toBe(true);
+      expect(quiet.includes(Buffer.from(author))).toBe(true);
+      expect(quiet.includes("GPSLatitude")).toBe(false);
+
+      await choose(page, "Metadata", "All with location");
+      const told = await exported(page, format);
+      expect(told.includes(Buffer.from(title))).toBe(true);
+      expect(told.includes("GPSLatitude")).toBe(true);
+
+      await choose(page, "Metadata", "Only author, copyright");
+      const signed = await exported(page, format);
+      expect(signed.includes(Buffer.from(title))).toBe(false);
+      expect(signed.includes(Buffer.from(author))).toBe(true);
+      expect(signed.includes("GPSLatitude")).toBe(false);
+
+      await choose(page, "Metadata", "None");
+      const mute = await exported(page, format);
+      expect(mute.includes(Buffer.from(author))).toBe(false);
+    }
+  });
+}
 
 test.describe("on a phone", () => {
   test.use({

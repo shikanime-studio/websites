@@ -1,7 +1,9 @@
+import type { SaidDetails } from "../codec/details/details";
+import type { Place } from "../codec/details/place";
 import type { EditedAt } from "../testings/drawing";
 import type { Vector } from "./color-space";
 import type { ExportOptions, SettledOptions } from "./formats";
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
 import * as fc from "fast-check";
 import { initSync, JxlImage } from "jxl-oxide-wasm";
 import {
@@ -15,13 +17,18 @@ import {
 } from "vitest";
 import { readPng } from "../../../encoders/src/testings/png";
 import { programAt } from "../../../encoders/src/testings/programs";
+import { NoDetails } from "../codec/details/details";
+import { detailsInExif } from "../codec/details/exif-details";
+import { detailsOfPacket } from "../codec/details/read-details";
 import { ModelTagId } from "../codec/exif/exif";
 import { readExif } from "../codec/exif/exif-read";
+import { anySaid } from "../testings/details";
 import { drawingOf } from "../testings/drawing";
 import { wrapJpeg } from "../testings/exif";
 import { anyOptions } from "../testings/formats";
 import { fetchFromDisk } from "../testings/programs";
 import { readTiff } from "../testings/tiff";
+import { plainWebp } from "../testings/webp";
 import { colorSpaces, fromSrgb, transform } from "./color-space";
 import { canHaveOpacity, distanceOf, encodeDrawing } from "./encode";
 import { settleOptions } from "./formats";
@@ -91,10 +98,12 @@ const encode = (
   }: { width: number; height: number; colorAt: EditedAt },
   options: SettledOptions,
   hasOpacity: boolean,
+  details?: SaidDetails,
 ) =>
   encodeDrawing(drawingOf(width, height, colorAt), options, {
     // The original's own resolution stays behind.
     ...{ tags: [...resolutionTagsOf(71), ...tags], hasOpacity },
+    details,
   });
 
 /** The numbers of a file from 0 to 1, or more in one of fractions. */
@@ -173,7 +182,7 @@ describe("encodeDrawing", () => {
     );
   });
 
-  it("says as much of the camera as was asked for, in every format but WebP", async () => {
+  it("says as much of the camera as was asked for, in every format", async () => {
     stubCanvas(["image/jpeg", "image/webp"]);
     await fc.assert(
       fc.property(anyOptions, photo, async (asked, it) => {
@@ -181,10 +190,10 @@ describe("encodeDrawing", () => {
         const file = await Effect.runPromise(encode(it, options, false));
         expect(file.type).toBe(options.type);
         const text = String.fromCharCode(...(await bytesOf(file)));
-        const isWebp = options.type === "image/webp";
         const { notes } = options;
-        expect(text.includes("X-T4\0")).toBe(!isWebp && notes === "all");
-        expect(text.includes("Someone\0")).toBe(!isWebp && notes !== "none");
+        const isAll = notes === "all" || notes === "place";
+        expect(text.includes("X-T4\0")).toBe(isAll);
+        expect(text.includes("Someone\0")).toBe(notes !== "none");
         if (options.type !== "image/tiff") return;
         const found = await Effect.runPromise(
           readExif({ file, mimeType: options.type }),
@@ -193,6 +202,67 @@ describe("encodeDrawing", () => {
         expect(written).toEqual(resolutionTagsOf(options.resolution));
       }),
       { numRuns: 40 },
+    );
+  });
+});
+
+/** What a file says by itself, in XMP and in EXIF, wherever they are in it. */
+function saidIn(file: Uint8Array<ArrayBuffer>) {
+  const text = new TextDecoder("latin1").decode(file);
+  const [from, to] = [text.indexOf("<x:xmpmeta"), text.indexOf("</x:xmpmeta>")];
+  const packet = file.subarray(from, to + "</x:xmpmeta>".length);
+  // A TIFF is that itself.
+  const exif = text.startsWith("MM") ? 0 : text.indexOf("MM\0*");
+  return {
+    inXmp: from < 0 ? {} : Result.getOrThrow(detailsOfPacket(packet)),
+    inExif: exif < 0 ? {} : detailsInExif(file.subarray(exif)),
+  };
+}
+
+const near = ({ latitude, longitude }: Place) => ({
+  latitude: expect.closeTo(latitude, 5),
+  longitude: expect.closeTo(longitude, 5),
+});
+const Rights = new Set(["author", "copyright"]);
+
+describe("the details in a file", () => {
+  it("are those that someone gave, and none of the photo's own", async () => {
+    stubCanvas(["image/jpeg", "image/webp"]);
+    await fc.assert(
+      fc.property(anyOptions, photo, anySaid, async (asked, it, given) => {
+        const options = settleOptions(asked);
+        const details = { ...NoDetails, ...given };
+        const made = await Effect.runPromise(
+          encode(it, options, false, details),
+        );
+        const file = await bytesOf(made);
+        const { inXmp, inExif } = saidIn(file);
+        const { notes } = options;
+        const isAll = notes === "all" || notes === "place";
+        const place = notes === "place" ? details.place : null;
+        const rest = Object.fromEntries(
+          Object.entries({ ...details, place: null }).filter(
+            ([key, value]) =>
+              value !== null &&
+              value.length !== 0 &&
+              (isAll || (notes === "rights" && Rights.has(key))),
+          ),
+        );
+        expect(inXmp).toEqual({
+          ...rest,
+          ...(place && { place: near(place) }),
+        });
+        // What only the photo itself said is gone, as someone took it out.
+        expect(inExif.author ?? "").toBe(rest.author ?? "");
+        expect(inExif.copyright ?? "").toBe(rest.copyright ?? "");
+        expect(inExif.takenAt ?? "").toBe(rest.takenAt ?? "");
+        // A TIFF has no such directory, and says it in XMP.
+        const isTiff = options.type === "image/tiff";
+        expect(inExif.place ?? null).toEqual(
+          place && !isTiff ? near(place) : null,
+        );
+      }),
+      { numRuns: 100 },
     );
   });
 });
@@ -216,9 +286,11 @@ function stubCanvas(known: readonly string[]) {
       convertToBlob = async (options: { type: string }) => {
         asked.push(options);
         const type = known.includes(options.type) ? options.type : "image/png";
-        return new Blob([new Uint8Array(wrapJpeg(new Uint8Array(0)))], {
-          type,
-        });
+        const file =
+          type === "image/webp"
+            ? plainWebp(new Uint8Array(9))
+            : new Uint8Array(wrapJpeg(new Uint8Array(0)));
+        return new Blob([file], { type });
       };
     },
   );

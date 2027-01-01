@@ -27,18 +27,26 @@ type Directory = ReadonlyMap<number, ExifType>;
 
 const [XResolution, YResolution, ResolutionUnit] = [282, 283, 296] as const;
 
+export const DescriptionTagId = 0x010e;
+export const ArtistTagId = 0x013b;
+export const CopyrightTagId = 0x8298;
+
 const Main: Directory = new Map<number, ExifType>([
   [MakeTagId, AsciiExifType],
   [ModelTagId, AsciiExifType],
   [XResolution, RationalExifType],
   [YResolution, RationalExifType],
   [ResolutionUnit, ShortExifType],
-  [0x013b /* Artist */, AsciiExifType],
-  [0x8298 /* Copyright */, AsciiExifType],
+  [DescriptionTagId, AsciiExifType],
+  [ArtistTagId, AsciiExifType],
+  [CopyrightTagId, AsciiExifType],
 ]);
 
 /** By whom it was taken, and who may use it. */
-export const rightsTags: ReadonlySet<number> = new Set([0x013b, 0x8298]);
+export const rightsTags: ReadonlySet<number> = new Set([
+  ArtistTagId,
+  CopyrightTagId,
+]);
 
 const Details: Directory = new Map<number, ExifType>([
   [ExposureTimeTagId, RationalExifType],
