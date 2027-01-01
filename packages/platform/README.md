@@ -29,6 +29,8 @@ What all databases here hold to, and `src/database.spec.ts` checks for each:
 
 - **Together or not at all** — `db.batch([…])` runs statements in their order,
   and changes nothing when one fails. There is no `db.transaction`
+- **Written-out SQL** — `db.writeAll([…])` does the same for `sql` templates, which
+  `batch` can't take on D1
 - **100 values** — A statement takes no more. `partsOf` cuts a list for
   `inArray`, and `rowsFor` cuts rows for `insert`
 - **What was changed** — Ask with `.returning()`. How many rows a statement

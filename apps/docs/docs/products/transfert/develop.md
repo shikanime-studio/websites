@@ -109,8 +109,10 @@ is built. How much room each person has is no such limit: a flag of
 | `src/lib/phase.ts`                | the steps of sending: idle, chosen, uploading, done  |
 | `src/i18n/messages.ts`            | the texts in English, French and Japanese            |
 | `src/lib/plan-limits.ts`          | what the plan of someone allows                      |
+| `src/platform.ts` | all that comes from Cloudflare |
+| `src/lib/bucket.ts` | where the contents of files are |
 | `src/lib/policy.ts`               | limits and times, each with its variable             |
-| `src/lib/transfer-store.ts`       | links and their files, in D1 and R2                  |
+| `src/lib/transfer-store.ts`       | links and their files                               |
 | `src/lib/studio-room.ts`          | room for everyone together      |
 | `src/lib/usage/uses.ts`           | what someone uses, for the usage page of Accounts    |
 | `src/lib/requests/`               | asking others for files, and answering               |

@@ -1,11 +1,11 @@
 import type { Mailer } from "@shikanime-studio/email";
 import type { Caller, FindCaller } from "@shikanime-studio/sdk/caller";
 import type { Redacted } from "effect";
+import type { Contents } from "../bucket";
 import type { AllowedPolicy, EmailPolicy } from "../policy";
 import type { Stores } from "../stores";
 import type { OpenedTransfer, SendingRules } from "../transfer-store";
 import type { ProfileType } from "./person";
-import { mediaTypeOf } from "@shikanime-studio/preview/media-type";
 import { answerRpc } from "@shikanime-studio/sdk/rpc-server";
 import { TooFast } from "@shikanime-studio/sdk/too-fast";
 import { Signature } from "@shikanime-studio/std";
@@ -46,7 +46,7 @@ export interface SendingOptions extends Stores, SendingRules {
   readonly sized: (
     body: ReadableStream<Uint8Array>,
     size: number,
-  ) => Parameters<R2Bucket["put"]>[1] | Promise<Uint8Array>;
+  ) => Contents | Promise<Contents>;
 }
 
 class SendingServer extends Context.Service<SendingServer, SendingOptions>()(
@@ -218,11 +218,7 @@ async function fill(
   }
   try {
     const contents = await sized(request.body, row.sizeBytes);
-    await bucket.put(row.objectKey, contents, {
-      httpMetadata: {
-        contentType: mediaTypeOf(row.filename) ?? "application/octet-stream",
-      },
-    });
+    await bucket.put(row, contents);
   } catch (error) {
     // The bytes that came were too few or too many, or the bucket is away.
     // Nothing was stored either way, and the app may send the file again.

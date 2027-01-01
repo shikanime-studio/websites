@@ -130,8 +130,7 @@ export async function handOver(
   const found = await findTransfer(db, id);
   if (!found?.received) return "missing";
   const { transfer, files, received } = found;
-  const { objects } = await bucket.list({ prefix: `${id}/` });
-  const there = new Set(objects.map(({ key }) => key));
+  const there = await bucket.keysOf(id);
   if (!files.every(({ objectKey }) => there.has(objectKey))) return "missing";
   const now = new Date();
   // Only the first of two at once finds it as it was.

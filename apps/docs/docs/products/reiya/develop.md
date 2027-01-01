@@ -86,6 +86,7 @@ of their reader. What it holds is in `packages/sdk/src/subjects.ts`. See
 | `src/rpc/client.ts`                | one atom per request                                      |
 | `src/rpc/page-data.ts`             | what a page needs before it opens                         |
 | `src/lib/items.ts`                 | reads from the database                                   |
+| `src/platform.ts` | all that comes from Cloudflare |
 | `src/lib/policy.ts`                | the limits and times, each with its variable              |
 | `src/server.ts`                    | answers requests, and reads the sources every hour        |
 | `src/lib/sources/source.ts`        | what a source is, and what it finds                       |

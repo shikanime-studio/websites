@@ -1,8 +1,7 @@
 import type { Stores } from "./stores";
-import { env } from "cloudflare:workers";
 import { Effect } from "effect";
+import { openBucket, openDatabase } from "../platform";
 import { letGo } from "./boites/boites-server";
-import { createD1Database } from "./db";
 import { decided } from "./decided";
 import { letGoPolicy } from "./policy";
 
@@ -10,8 +9,8 @@ import { letGoPolicy } from "./policy";
 export const workerStores = (): Stores => {
   const policy = Effect.runSync(decided(letGoPolicy));
   return {
-    db: createD1Database(),
-    bucket: env.BUCKET,
+    db: openDatabase(),
+    bucket: openBucket(),
     letGo: (keep) => letGo(keep, policy),
     policy,
   };

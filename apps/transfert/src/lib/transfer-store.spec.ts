@@ -69,7 +69,10 @@ describe("takeTransfer", () => {
           expect(first).toMatchObject({ id, arrived: [] });
           const arrived = [...files.keys()].filter((at) => isThere[at]);
           for (const position of arrived) {
-            await store.bucket.put(fileId(id, position), "contents");
+            await store.bucket.put(
+              { objectKey: fileId(id, position), filename: "a.txt" },
+              "contents",
+            );
           }
           // It is the same link, which ends at the same time.
           expect(await takeTransfer(store, sender, ask)).toEqual(
@@ -241,7 +244,10 @@ describe("a link", () => {
       fc.asyncProperty(id, id, files, async (id, next, files) => {
         fc.pre(id !== next);
         const { store, sender } = await newLink(id, files);
-        await store.bucket.put(fileId(id, 0), "contents");
+        await store.bucket.put(
+          { objectKey: fileId(id, 0), filename: "a.txt" },
+          "contents",
+        );
         await platform.env.DB.prepare(
           "update transfer set expires_at = 1 where id = ?",
         )
@@ -258,7 +264,7 @@ describe("a link", () => {
           most: 1e9,
           mostOfAll,
         });
-        expect(await store.bucket.head(fileId(id, 0))).toBeNull();
+        expect(await store.bucket.read(fileId(id, 0))).toBeNull();
         expect(await rowsOf(sender)).toBe(files.length);
         await removeTransfers(store, eq(transfers.id, next));
         expect(await rowsOf(sender)).toBe(0);

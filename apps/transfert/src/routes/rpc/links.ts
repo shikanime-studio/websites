@@ -2,13 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { identity } from "../../lib/auth";
 import { FADE_SITE } from "../../lib/config";
-import { createD1Database } from "../../lib/db";
 import { decided } from "../../lib/decided";
 import { mayOpen } from "../../lib/links/link-pass";
 import { allowReading, answerLinks } from "../../lib/links/linked-files";
 import { allowedPolicy } from "../../lib/policy";
 import { authSecret } from "../../lib/secrets";
 import { findTransfer } from "../../lib/transfer-store";
+import { openDatabase } from "../../platform";
 
 const origins = [FADE_SITE];
 
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/rpc/links")({
         answerLinks(request, {
           origins,
           find: async (id) => {
-            const found = await findTransfer(createD1Database(), id);
+            const found = await findTransfer(openDatabase(), id);
             if (!found) return null;
             const isReceived = found.received !== null;
             return { ...found, transfer: { ...found.transfer, isReceived } };

@@ -1,5 +1,6 @@
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
-import type { AnyTables, Db } from "../database";
+import type { AnyTables, Db, Writes } from "../database";
+import { SQLiteAsyncDialect } from "drizzle-orm/sqlite-core";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { Result } from "effect";
 import { MostValues } from "../database";
@@ -48,6 +49,25 @@ const togetherFrom = (
     : Promise.reject(answered.failure);
 };
 
+const dialect = new SQLiteAsyncDialect();
+
+const inputOf = (value: unknown): SQLInputValue => {
+  if (value === null || typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "bigint") return value;
+  if (value instanceof Uint8Array) return value;
+  throw new TypeError(`A database can't keep this: ${typeof value}`);
+};
+
+const writeAllTo =
+  (sqlite: DatabaseSync) =>
+  async (writes: Writes): Promise<void> => {
+    const statements = writes.map((write): Asked => {
+      const { sql, params } = dialect.sqlToQuery(write.getSQL());
+      return { sql, params: params.map(inputOf), method: "run" };
+    });
+    await togetherFrom(sqlite, statements);
+  };
+
 /**
  * A database in memory for tests, which takes and refuses what D1 does. Give it
  * the tables with `migrated` of `packages/config`.
@@ -55,10 +75,13 @@ const togetherFrom = (
 export const openMemory = <Tables extends Record<string, unknown> = AnyTables>(
   sqlite: DatabaseSync,
 ): Db<Tables> =>
-  drizzle<Tables>(
-    (sql, params, method) =>
-      togetherFrom(sqlite, [{ sql, params, method }]).then(
-        ([answer]) => answer ?? { rows: [] },
-      ),
-    (statements) => togetherFrom(sqlite, statements),
+  Object.assign(
+    drizzle<Tables>(
+      (sql, params, method) =>
+        togetherFrom(sqlite, [{ sql, params, method }]).then(
+          ([answer]) => answer ?? { rows: [] },
+        ),
+      (statements) => togetherFrom(sqlite, statements),
+    ),
+    { writeAll: writeAllTo(sqlite) },
   );

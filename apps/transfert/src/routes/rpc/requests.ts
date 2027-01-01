@@ -1,3 +1,4 @@
+import { addressOf } from "@shikanime-studio/foundation/limits/address";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { identity } from "../../lib/auth";
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/rpc/requests")({
           ...workerStores(),
           identity: identity.layer,
           secret: Effect.runSync(authSecret),
-          address: request.headers.get("cf-connecting-ip") ?? "",
+          address: addressOf(request.headers),
           tell,
           ...sendingRules,
           ...Effect.runSync(decided(requestPolicy)),
