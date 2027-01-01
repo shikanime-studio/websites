@@ -1,4 +1,4 @@
-import type { TokenKeys } from "../caller";
+import type { TokenKeys } from "../signed-token";
 
 /** Signs tokens as Accounts does, for the tests of what checks them. */
 

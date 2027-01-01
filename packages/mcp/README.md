@@ -156,7 +156,7 @@ After a change to Fade's edit commands, run
    the Durable Object to `wrangler.jsonc`, and run `pnpm types`.
 5. Add its permission to `assistantScopes` in `packages/sdk`, words for it in
    Accounts, and a migration of Accounts with its address, as
-   `0013_assistant_addresses.sql` has.
+   `0014_assistant_addresses.sql` has.
 
 To work with the development servers of the apps, set `STUDIO_DEVELOPMENT=true`.
 The program then takes connections from those, and not from the live apps.

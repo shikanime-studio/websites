@@ -1,4 +1,4 @@
-import type { TokenKeys } from "@shikanime-studio/sdk/caller";
+import type { TokenKeys } from "@shikanime-studio/sdk/signed-token";
 import type { Settings } from "@shikanime-studio/std";
 import type { Asker } from "./api-limit";
 import { tokensOf } from "@shikanime-studio/sdk/caller";

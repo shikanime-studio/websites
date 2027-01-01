@@ -15,6 +15,7 @@
     "./rpc-server": "./src/rpc-server.ts",
     "./scopes": "./src/scopes.ts",
     "./session": "./src/session.ts",
+    "./signed-token": "./src/signed-token.ts",
     "./site": "./src/site.ts",
     "./subjects": "./src/subjects.ts",
     "./testings/*": "./src/testings/*.ts",

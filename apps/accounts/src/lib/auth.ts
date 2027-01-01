@@ -29,6 +29,7 @@ import { GOOGLE_CLIENT_ID, SITE } from "./config";
 import { closedHandlePaths, handlePlugin } from "./handles/handle-plugin";
 import { access, may, roleOf, roles, STUDIO } from "./roles";
 import { authSecret, googleSecret } from "./secrets";
+import { sessionEndPlugin } from "./session-end";
 
 const roleOfUser = (user: Record<string, unknown> | undefined) => {
   const { role } = user ?? {};
@@ -123,6 +124,7 @@ const studio = () =>
       provider(),
       assistants(),
       handlePlugin(),
+      sessionEndPlugin(),
     ],
   });
 

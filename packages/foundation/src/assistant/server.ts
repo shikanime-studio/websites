@@ -1,5 +1,5 @@
 import type { AssistantApp } from "@shikanime-studio/sdk/assistants";
-import type { TokenKeys } from "@shikanime-studio/sdk/caller";
+import type { TokenKeys } from "@shikanime-studio/sdk/signed-token";
 import type { Layer } from "effect";
 import {
   assistantAddress,

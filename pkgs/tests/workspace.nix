@@ -64,6 +64,7 @@ let
     (root + "/package.json")
     (root + "/pnpm-lock.yaml")
     (root + "/pnpm-workspace.yaml")
+    (root + "/patches")
   ];
 
   registry = callPackage ./registry.nix { } (root + "/pnpm-lock.yaml");
