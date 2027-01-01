@@ -156,7 +156,15 @@ All paths are in
 | `src/lib/assistant/assistant-export-atoms.ts` | asking the user before it saves files     |
 | `src/lib/assistant/assistant-runs.ts` | which versions "Undo Claude's edits" takes back    |
 | `src/lib/edits/change-edits.ts`  | changing a photo that may not be on screen          |
-| `src/lib/ask/ask-atoms.ts` | asking for an edit in words, stopping it and undoing it |
+| `src/lib/ask/ask-atoms.ts` | the chat: asking in words, stopping it, and beginning anew |
+| `src/lib/ask/undo-atoms.ts` | taking back all that one answer did |
+| `src/lib/ask/conversation-atom.ts` | the conversation with who answers, and its tools |
+| `src/lib/ask/ask-work.ts` | what an ask works on: the versions that the model knows, and what it changed |
+| `src/lib/ask/looking.ts` | asking whether a provider may see the photos |
+| `src/lib/ask/added-pictures.ts` | making small copies of the images that people add |
+| `src/lib/ask/adding-atoms.ts` | the images that go with the next ask |
+| `src/lib/ask/tool-words.ts` | what a model at a provider is told of Fade's tools |
+| `src/lib/ask/step-input.ts` | what a tool was given, as far as the chat tells of it |
 | `src/lib/ask/ask-model.ts` | who answers: the chosen model, of the browser or a provider |
 | `src/lib/ask/open-model.ts` | what a conversation needs of who answers, and how it ended |
 | `src/lib/making/making-atoms.ts` | changing an effect by asking, and stopping that |
@@ -164,13 +172,13 @@ All paths are in
 | `src/lib/making/making-words.ts` | what the model is told of the effect, and of its mistakes |
 | `src/lib/making/drafts.ts` | the versions that nobody kept yet. Pure |
 | `src/lib/making/credit.ts` | which effect another one was made from, as a line of its code. Pure |
-| `src/lib/ask/ask-tools.ts` | the tools that the model gets, for the photo on screen |
+| `src/lib/ask/ask-tools.ts` | the tools that the model gets, and what it may learn of the photos |
 | `src/lib/ask/ask-words.ts` | what the model is told, and which modules it may use |
 | `src/lib/ask/accounts.ts` | the providers that one is signed in at, and the model chosen |
 | `src/lib/ask/access-store.ts` | what a sign-in gave, encrypted on the device |
 | `src/lib/ask/sign-in.ts` | signing in at a provider, in a window of its own |
 | `src/lib/ask/sign-in-problem.ts` | what to say when a sign-in failed |
-| `src/lib/ask/asked.ts` | what the page shows of an ask, event by event |
+| `src/lib/ask/chat.ts` | what the page shows of the chat, event by event |
 | `src/lib/assistant/assistant-atoms.ts` | connecting to the assistant's program             |
 | `src/lib/compatibility/checks.ts` | tries each feature in this browser, as Fade uses it |
 | `src/lib/compatibility/browsers.spec.ts` | compares [the table of browsers](./browsers.md) with MDN's data |

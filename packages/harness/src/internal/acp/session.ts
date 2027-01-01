@@ -1,5 +1,6 @@
 import type { AgentEvent, AgentTool } from "@earendil-works/pi-agent-core";
 import type { ModelFailed } from "../../model";
+import type { Picture } from "../../tool";
 import type { Thinker } from "../thinker";
 import { Agent } from "@earendil-works/pi-agent-core";
 import { Effect } from "effect";
@@ -17,9 +18,14 @@ export interface Options {
 /** How an ask ended, in the words of ACP. */
 export type Ending = "end_turn" | "cancelled" | "max_turn_requests";
 
+export interface Asked {
+  readonly text: string;
+  readonly pictures: ReadonlyArray<Picture>;
+}
+
 export interface Session {
   readonly prompt: (
-    text: string,
+    asked: Asked,
     onEvent: (event: AgentEvent) => void,
   ) => Effect.Effect<Ending, ModelFailed>;
   readonly cancel: Effect.Effect<void>;
@@ -68,7 +74,7 @@ export function makeSession(
   };
   return {
     cancel: Effect.sync(() => agent.abort()),
-    prompt: Effect.fnUntraced(function* (text, onEvent) {
+    prompt: Effect.fnUntraced(function* ({ text, pictures }, onEvent) {
       // What was stopped may still be on its way out.
       yield* Effect.promise(() => agent.waitForIdle());
       rounds = 0;
@@ -76,7 +82,10 @@ export function makeSession(
         Effect.sync(() => agent.subscribe(onEvent)),
         (unsubscribe) => Effect.sync(unsubscribe),
       );
-      yield* Effect.promise(() => agent.prompt(text));
+      const images = pictures.map(({ data, mimeType }) => ({
+        ...{ type: "image" as const, data, mimeType },
+      }));
+      yield* Effect.promise(() => agent.prompt(text, images));
       if (hasFailed()) return yield* Effect.fail(failure());
       return ending();
     }, Effect.scoped),
