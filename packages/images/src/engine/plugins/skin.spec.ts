@@ -1,4 +1,4 @@
-import type { Color } from "../../testings/kernel";
+import type { Color } from "../../testings/color";
 import * as fc from "fast-check";
 import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";

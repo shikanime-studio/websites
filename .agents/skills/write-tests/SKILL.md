@@ -56,7 +56,7 @@ nothing is lost. When there are few states, check them all with `it.each`.
 
 A component that shows different things needs one: a test of its function does
 not see that it is shown. Test each state, and that nothing is shown when there
-is nothing to say. Copy `apps/reiya/src/components/explore/FilterBar.spec.tsx`.
+is nothing to say. Copy `apps/reiya/src/components/explore/FilterChoice.spec.tsx`.
 
 ## Write a browser test
 

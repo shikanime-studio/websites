@@ -1,4 +1,5 @@
-import type { CardPicturesProps } from "./CardCarousel";
+import type { Card } from "@shikanime-studio/reiya-sdk/contract";
+import type { MouseEvent, ReactNode } from "react";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { RouterLink } from "@shikanime-studio/design/router";
 import { Files } from "lucide-react";
@@ -6,12 +7,19 @@ import { useWords } from "../../i18n/messages";
 import { CardPicture } from "./CardPicture";
 import { NoPicture } from "./NoPicture";
 
+interface CardCoverProps {
+  card: Pick<Card, "title" | "href" | "images">;
+  /** What lies over the picture. */
+  children?: ReactNode;
+  onOpen?: ((event: MouseEvent) => void) | undefined;
+}
+
 /** The first picture of a card as tall as it is, and how many there are. */
 export function CardCover({
   card: { title, href, images },
   children,
   onOpen,
-}: CardPicturesProps) {
+}: CardCoverProps) {
   const [first] = images;
   return (
     <div className="group relative w-full overflow-hidden bg-surface">
@@ -41,7 +49,7 @@ function Count({ of }: { of: number }) {
     <Tooltip content={words}>
       <div
         aria-label={words}
-        className="absolute top-2 right-2 z-20 flex items-center gap-1.5 bg-overlay px-2 py-1 text-xs font-semibold text-body backdrop-blur-sm"
+        className="absolute right-2 bottom-2 z-20 flex items-center gap-1.5 bg-body px-2 py-1 text-xs font-semibold text-primary"
         role="img"
       >
         <Files aria-hidden className="h-3 w-3" />

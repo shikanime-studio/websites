@@ -4,6 +4,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   conventionAddress,
+  dayAt,
   daysText,
   isConventionAddress,
   isOver,
@@ -191,6 +192,32 @@ describe("soonestFirst", () => {
           .filter(({ endsOn }) => endsOn >= today)
           .map(({ startsOn }) => startsOn);
         expect(starts).toEqual([...starts].sort());
+      }),
+    );
+  });
+});
+
+describe("dayAt", () => {
+  const now = fc.date({
+    min: new Date("2000-01-01T00:00:00Z"),
+    max: new Date("2100-01-01T00:00:00Z"),
+    noInvalidDate: true,
+  });
+
+  it("is the day in UTC where no zone is known", async () => {
+    await fc.assert(
+      fc.property(now, fc.constantFrom(null, "", "Nowhere"), (at, zone) => {
+        expect(dayAt(at, zone)).toBe(at.toISOString().slice(0, 10));
+      }),
+    );
+  });
+
+  it("is that of a clock on the wall there", async () => {
+    await fc.assert(
+      fc.property(now, (at) => {
+        // Japan is nine hours ahead all year.
+        const there = new Date(at.getTime() + 9 * 3_600_000);
+        expect(dayAt(at, "Asia/Tokyo")).toBe(there.toISOString().slice(0, 10));
       }),
     );
   });

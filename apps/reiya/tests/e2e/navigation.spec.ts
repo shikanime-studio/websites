@@ -11,10 +11,10 @@ const mark = (page: Page) =>
 const isSame = (page: Page) =>
   page.evaluate(() => (window as unknown as { isSame?: boolean }).isSame);
 
-test("an item closes on the way back, and stays open on a refresh", async ({
+test("a character closes on the way back, and stays open on a refresh", async ({
   page,
 }) => {
-  await page.goto("/explore");
+  await page.goto("/explore?type=characters");
   const item = page
     .getByRole("tabpanel")
     .getByRole("heading")
@@ -26,14 +26,14 @@ test("an item closes on the way back, and stays open on a refresh", async ({
   await item.click();
   const window = page.getByRole("dialog");
   await expect(window).toBeVisible();
-  await expect(page).toHaveURL(/\/explore\?open=/);
+  await expect(page).toHaveURL(/\/explore\?type=characters&open=/);
 
   await page.reload();
   await expect(window).toBeVisible();
 
   await page.goBack();
   await expect(window).toHaveCount(0);
-  await expect(page).toHaveURL("/explore");
+  await expect(page).toHaveURL("/explore?type=characters");
 
   // An address that was sent to someone has no page behind it to go back to.
   await page.goForward();
@@ -43,7 +43,7 @@ test("an item closes on the way back, and stays open on a refresh", async ({
   await other.goto(address);
   await other.waitForLoadState("networkidle");
   await other.getByRole("button", { name: "Close" }).click();
-  await expect(other).toHaveURL("/explore");
+  await expect(other).toHaveURL("/explore?type=characters");
   await expect(other.getByRole("dialog")).toHaveCount(0);
 });
 
