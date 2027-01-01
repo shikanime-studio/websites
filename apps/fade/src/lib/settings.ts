@@ -38,6 +38,7 @@ export const SettingsSchema = Schema.Struct({
   /** Ids of the presets to have first. */
   favoritePresets: Schema.optional(Schema.Array(Schema.String)),
   sidebarSectionCollapsedInfo: Flag,
+  sidebarSectionCollapsedDetails: Flag,
   sidebarSectionCollapsedProject: Flag,
   sidebarSectionCollapsedCrop: Flag,
   sidebarSectionCollapsedRetouch: Flag,
@@ -62,8 +63,6 @@ export const SettingsSchema = Schema.Struct({
   fillModel: Schema.optional(Schema.String),
   /** Whether the editor has a panel that says how Fade is doing. */
   troubleshooting: Flag,
-  /** Whether the effects that were added are sent to the drive. */
-  effectsInDrive: Flag,
   /** Of those, the effects of people that took too long to draw. */
   pluginsSlow: Schema.optional(Schema.Array(Schema.String)),
 });

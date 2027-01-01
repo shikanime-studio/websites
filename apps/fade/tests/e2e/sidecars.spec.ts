@@ -15,6 +15,7 @@ import {
   toProjects,
   versions,
 } from "../testings/folder";
+import { troubleIn } from "../testings/troubles";
 
 /** Edits that go where the photos go, in the file beside each. */
 
@@ -124,17 +125,14 @@ test("a folder that may not be changed keeps the edits in Fade, until it may", a
     Object.assign(window, { allow: () => (isAllowed = true) });
   });
   await brighten(page, await generated("steps", steps));
-  await page
-    .getByRole("banner")
-    .getByRole("button", { name: /attention|wrong/i })
-    .click();
-  const trouble = page.getByRole("dialog", { name: "Needs attention" });
-  await expect(trouble).toContainText(
+  const told = await troubleIn(
+    page,
+    "Photos",
     "What you did to 1 photo is only in Fade",
   );
   expect(await notesBeside(page)).toBe("");
   await page.evaluate("window.allow()");
-  await trouble.getByRole("button", { name: "Allow changes" }).click();
+  await told.getByRole("button", { name: "Allow changes" }).click();
   await expect.poll(() => projectsIn(page), saved).toHaveLength(1);
-  await expect(trouble).toBeHidden();
+  await expect(told).toBeHidden();
 });

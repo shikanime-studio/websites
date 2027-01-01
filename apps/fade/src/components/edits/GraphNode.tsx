@@ -5,6 +5,7 @@ import type {
 } from "../../lib/edits/edit-graph";
 import type { Choice, StepChoice } from "./StepNode";
 import { useAtomSet } from "@effect/atom-react";
+import { StudioEditableMark } from "@shikanime-studio/design";
 import { Split } from "lucide-react";
 import { memo } from "react";
 import { useScopeHint } from "../../hooks/masks/useScopeHint";
@@ -117,7 +118,9 @@ function LayerNode({ layer, ...choice }: StepChoice & { layer: Layer }) {
       visible={layer.visible}
       hint={hint}
     >
-      <span className="truncate">{name}</span>
+      <span className="truncate">
+        <StudioEditableMark>{name}</StudioEditableMark>
+      </span>
     </StepNode>
   );
 }
@@ -133,7 +136,7 @@ function SplitNode({ split, ...choice }: StepChoice & { split: SplitStep }) {
       id={split.id}
       label={t("change.at", { step: name, change: blend })}
       name={name}
-      mark={<Split aria-hidden className="h-6 w-6 bg-black" />}
+      mark={<Split aria-hidden className="h-6 w-6 bg-black text-white" />}
       visible={split.visible}
     >
       <span className="studio-label truncate">{blend}</span>

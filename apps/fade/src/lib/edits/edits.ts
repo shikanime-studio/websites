@@ -43,7 +43,13 @@ import {
   stepsIn,
 } from "./edit-graph";
 import { pointPlacedBy } from "./grading-points";
-import { ExportMarkSchema, hasMarks, NoteSchema, PinSchema } from "./marks";
+import {
+  ExportMarkSchema,
+  hasMarks,
+  NoteSchema,
+  PinSchema,
+  TitleSchema,
+} from "./marks";
 
 /**
  * How a photo is edited, as data. Nothing here touches pixels, storage or
@@ -89,24 +95,25 @@ export const PhotoEditsSchema = Schema.Struct({
   pins: Schema.optionalKey(Schema.Array(PinSchema)),
   /** What is written on versions, or was. */
   notes: Schema.optionalKey(Schema.Array(NoteSchema)),
+  /** What versions are called, or were. */
+  titles: Schema.optionalKey(Schema.Array(TitleSchema)),
   /** Which versions were exported, and when they last were. */
   exports: Schema.optionalKey(Schema.Array(ExportMarkSchema)),
 }).check(
-  Schema.makeFilter(
-    ({ versions, forks, fork, shown, pins = [], notes = [], exports = [] }) => {
-      const ids = new Set(versions.map(({ id }) => id));
-      return (
-        (forks.some(({ id }) => id === fork) &&
-          forks.every(({ head }) => ids.has(head)) &&
-          (shown === undefined || ids.has(shown)) &&
-          [...pins, ...notes, ...exports].every(({ version }) =>
-            ids.has(version),
-          ) &&
-          versions.every(({ parent }) => parent === null || ids.has(parent))) ||
-        "The history refers to something it does not contain"
-      );
-    },
-  ),
+  Schema.makeFilter(({ versions, forks, fork, shown, ...marks }) => {
+    const { pins = [], notes = [], titles = [], exports = [] } = marks;
+    const ids = new Set(versions.map(({ id }) => id));
+    return (
+      (forks.some(({ id }) => id === fork) &&
+        forks.every(({ head }) => ids.has(head)) &&
+        (shown === undefined || ids.has(shown)) &&
+        [...pins, ...notes, ...titles, ...exports].every(({ version }) =>
+          ids.has(version),
+        ) &&
+        versions.every(({ parent }) => parent === null || ids.has(parent))) ||
+      "The history refers to something it does not contain"
+    );
+  }),
 );
 
 export type Version = typeof VersionSchema.Type;
@@ -404,6 +411,29 @@ export function changesBetween(before: Graph, after: Graph): readonly Change[] {
       const known = old.find(({ id }) => id === step.id);
       return known ? changesOf(known, step) : [];
     }),
+  ];
+}
+
+/** What a new step does to its part of the photo. */
+const settingsOfNew = (step: Step): readonly Change[] =>
+  isSplit(step) || isForPhoto(step)
+    ? []
+    : changedParams({}, step.modules).map((change) => ({
+        ...change,
+        in: step.name,
+      }));
+
+/**
+ * The same, with what new steps do. The name of a version only says that they
+ * were added.
+ */
+export function everyChange(before: Graph, after: Graph): readonly Change[] {
+  const known = new Set(stepsIn(before).map(({ id }) => id));
+  return [
+    ...changesBetween(before, after),
+    ...stepsIn(after)
+      .filter(({ id }) => !known.has(id))
+      .flatMap(settingsOfNew),
   ];
 }
 
@@ -1083,7 +1113,7 @@ const hasOwnPart = ({ id, modules, spots, reshape }: Layer): boolean =>
 
 /** The formats below that this build can read, which are all of them. */
 export const KnownFormats: ReadonlySet<number> = new Set([
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
 ]);
 
 /**
@@ -1093,16 +1123,17 @@ export const KnownFormats: ReadonlySet<number> = new Set([
  * those that can bend a photo, 7 for those that know of ellipses, 8 for those
  * that know of pins and notes, 9 for those that look for the crop, the lens and
  * what is healed or bent in steps of their own, 10 for those that know of what
- * was exported, 12 for those that know of names for points. Others must leave
- * them alone.
+ * was exported, 11 for those that know of titles, 12 for those that know of
+ * names for points. Others must leave them alone.
  */
 export function formatOf(
   edits: PhotoEdits,
-): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 {
+): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 {
   const { versions, draft } = edits;
   const graphs = [draft, ...versions.map(({ stack }) => stack)];
   const layers = graphs.flatMap(layersIn);
   if (layers.some(({ names }) => names)) return 12;
+  if (edits.titles) return 11;
   if (edits.exports) return 10;
   if (layers.some(hasOwnPart)) return 9;
   if (hasMarks(edits)) return 8;

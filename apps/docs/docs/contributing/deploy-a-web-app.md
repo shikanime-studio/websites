@@ -78,8 +78,8 @@ value. The names are on the app's **Develop** page.
 
 Revert the commit. An earlier version that you choose at Cloudflare helps at
 once, but the next round that changes the app deploys `main` again. To have the
-revert online at once, start `live.yaml` on GitHub. For machines and clusters,
-see
+revert online at once, start `live.yaml` on GitHub after it's merged. For
+machines and clusters, see
 [Roll back a change](../infrastructure/guides/roll-back.md).
 
 ## What's next

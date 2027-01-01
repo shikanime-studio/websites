@@ -1,4 +1,4 @@
-import type { PlaceType } from "../../lib/place/place";
+import type { PlaceType } from "@shikanime-studio/foundation/places/place";
 import { useAtomSet } from "@effect/atom-react";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { useRouter } from "@tanstack/react-router";

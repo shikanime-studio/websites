@@ -16,7 +16,7 @@ All paths are in
 | Path                       | What it holds                                       |
 | -------------------------- | --------------------------------------------------- |
 | `src/lib/edits/edits.ts`         | the edit model: overlays, versions, forks. Pure     |
-| `src/lib/edits/marks.ts`         | pins, notes and exports on versions, and merging them. Pure |
+| `src/lib/edits/marks.ts`         | pins, titles, notes and exports on versions, and merging them. Pure |
 | `src/lib/edits/exports.ts` | which version was exported, and whether it changed since. Pure |
 | `src/lib/edits/edit-graph.ts`    | overlays, splits and branches, and moving them      |
 | `src/components/edits/StepGraph.tsx` | the steps as a `StudioGraph` of the design system |
@@ -33,6 +33,7 @@ All paths are in
 | `src/lib/presets/preset-picture-atoms.ts` | the open photo with each preset            |
 | `src/lib/edits/edits-atoms.ts`   | the edits on screen, changed by `editActionAtom`    |
 | `src/lib/edits/edits-store.ts`   | saving and loading edits                            |
+| `src/lib/edits/other-windows.ts` | telling the other windows what this one saved       |
 | `src/lib/edits/sidecar-edits.ts` | edits in the notes of the TIFF beside a photo. Pure |
 | `src/lib/edits/sidecar-atoms.ts` | drawing those TIFFs as one edits, and reading them  |
 | `src/lib/photos/change-file.ts`  | changing a few bytes of a file, and checking it     |
@@ -42,6 +43,7 @@ All paths are in
 | `src/lib/edits/together-atoms.ts` | changing the chosen photos, and undoing that as one |
 | `src/lib/photos/chosen-atoms.ts`  | choosing several photos                             |
 | `src/lib/photos/photo-atoms.ts`   | file, EXIF, thumbnail and drawing of a photo        |
+| `src/lib/photos/viewport-atoms.ts` | how much room there is for the photo, and so how large it is drawn |
 | `src/lib/photos/edited-thumbnail-atoms.ts` | small pictures of photos with their edits  |
 | `src/lib/photos/file-trouble.ts`  | what is wrong with a photo, and the words for it    |
 | `src/lib/photos/drawing.ts`       | whether a photo is still being drawn, for its ring. Pure |
@@ -106,8 +108,13 @@ All paths are in
 | `src/lib/box/box-round.ts`       | one round of sync. Pure but for what it is given    |
 | `src/lib/box/box-atoms.ts`       | when to sync, turning it on, and inviting           |
 | `src/lib/box/box-message.ts`     | the words for what sync does and can't do           |
-| `src/lib/drive/drive-effects.ts` | added effects in the drive: what is sent, what is offered. Pure but for the files |
-| `src/lib/drive/drive-effects-atoms.ts` | when to compare them, and what there is to choose |
+| `src/lib/kept/kept-file.ts` | an added module as a file in Boites, and reading it back. Pure |
+| `src/lib/kept/kept-verdict.ts` | who changed or deleted a module, and what to do. Pure |
+| `src/lib/kept/kept-round.ts` | one round between this device and Boites. Pure but for the files |
+| `src/lib/kept/kept-agreed.ts` | which modules are synced, by person, and what both sides had last |
+| `src/lib/kept/kept-here.ts` | the added modules of this device, and doing there what a round says |
+| `src/lib/kept/kept-atoms.ts` | when to compare them, turning sync on, and what there is to choose |
+| `src/lib/plugins/new-step.ts` | a step that was asked for on the page of a module |
 | `src/lib/drive/drive-export.ts`  | saving an export in the drive                       |
 | `src/lib/drive/drive-atoms.ts`   | which drive is connected, and connecting it         |
 | `src/lib/masks/color-picks.ts`   | the colors under the pointer, for a color range     |
@@ -147,6 +154,11 @@ All paths are in
 | `src/lib/ratings/found.ts`       | the stars and marks that other apps wrote in files  |
 | `src/lib/ratings/write-files.ts` | writing ratings into JPEGs and beside RAW files     |
 | `src/lib/ratings/writing-atoms.ts` | which ratings wait to be written, and asking      |
+| `src/lib/details/changes.ts`     | what a change does to what each photo says. Pure    |
+| `src/lib/details/place-text.ts`  | reads places as people write them. Pure             |
+| `src/lib/details/fields.ts`      | what can be typed about a photo. Pure               |
+| `src/lib/details/write-details.ts` | writing it into JPEGs, and beside all others      |
+| `src/lib/details/details-atoms.ts` | what the photo on screen says, and changing it    |
 | `src/lib/library/filter.ts`      | which photos a filter shows. Pure                   |
 | `src/lib/library/shown-atoms.ts` | the photos that are shown, and their order          |
 | `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once                          |
@@ -315,6 +327,7 @@ All paths are in
 | `drive`                  | private file storage | downloaded photos of the drive |
 | `models`                 | Cache storage  | the models that find people        |
 | `fade-drive-kind`        | `localStorage` | which drive is connected           |
+| `fade-modules-kept` | `localStorage` | which added modules are synced, and what this device and Boites had last, by person |
 | `fade-drive-owner-boites` | `localStorage` | whose files wait for Boites       |
 | `fade-device`            | `localStorage` | an id that this browser gave itself |
 | `fade-photo`             | `localStorage` | the name of the selected photo     |

@@ -158,6 +158,12 @@ on the version that was drawn. The mark is out of date once the line of that
 version went on after the export and looks another way. That is worked out when
 it is shown, and not saved.
 
+A photo can be open in several windows. Saving **adds to** what is kept
+(`withKept`, the same merge as between devices), and the windows take turns at
+it. Each tells the others which photo it saved, and a window with that photo
+open goes on from there. When both changed it in the same moment, one of the two
+becomes a fork.
+
 Every change is a **command**: plain data that a schema checks, which names the
 overlay it is for. `run` answers with the new edits, or says why it refused.
 `runAll` runs several as one version, or none of them. A version can say that an
@@ -238,9 +244,9 @@ sequenceDiagram
 - **What is shared** is the folders of the projects, those that the browser lets
   Fade read without a question. Whoever is signed in has it, without a switch.
   Only a browser with such a folder waits in the room, and only one of its tabs.
-- **When it does not work** the warning sign of the header says so, after a few
-  tries. Being offline is no reason for it. Fade tries again by itself, less
-  often the longer it takes, up to five minutes apart.
+- **When it does not work** the list of devices says so, after a few tries.
+  Being offline is no reason for it. Fade tries again by itself, less often the
+  longer it takes, up to five minutes apart.
 - **For the rest of Fade** a device is a drive that can't be written to, so its
   photos are kept in memory and in the browser as those of a drive.
 
@@ -321,9 +327,10 @@ copying edits and matching colors start from.
 The other ways to look at the photos are in the same tab (`components/judging`),
 and the address says which, as `way=duel`. What an answer does to the marks and
 who comes next is plain data in `lib/judging/rounds.ts`, and an atom writes it.
-Side by side no single photo is on screen, so `data-judging` keeps the keys for
-one photo away. They show the photo as the camera made it, like the grid, and
-load the next ones ahead.
+Stars and marks are the same buttons everywhere (`RateButtons`) with the same
+keys (`useRateHotkeys`). Side by side the round says which photo has the keys,
+so `data-judging` keeps those for the photo on screen away. They show the photo
+as the camera made it, like the grid, and load the next ones ahead.
 
 ## What is open is in the address
 
@@ -462,12 +469,21 @@ sequenceDiagram
   last picture that stayed the same and goes on from there, also between the
   edits of one step ("What is remembered" in
   [`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images#what-is-remembered)).
-- On screen, only as many pixels are drawn as the window has. Up close, only the
-  part in view.
+- On screen, only as many pixels are drawn as the photo's place has. Up close,
+  only the part in view.
+- Effects that go by pixels, such as Pixel sort, sharpening and grain, would look
+  stronger there than in the file. So the photo is then drawn at its own size and
+  scaled down ("What a file will show" in
+  [`packages/images`](https://github.com/shikanime-studio/websites/tree/main/packages/images#what-a-file-will-show)).
+  While a slider moves it is drawn the quick way, and right again 150 ms after.
+- The small picture of a photo in the grid is drawn from the same size, so that
+  both look alike. Those of steps, versions and presets go by a photo of at most
+  2048 pixels, which is `finestSmall` in `policy.ts`, as one photo has many.
 - The scopes are counted on the graphics card, for each frame, and only those
   that are shown: in front of a space that is open, or switched on on a phone.
 - An edit is noted in `localStorage` before it goes to IndexedDB, because a page
-  that closes does not wait for a database.
+  that closes does not wait for a database. A note that is still there is added
+  to, and not replaced.
 
 ## Exports
 
@@ -509,13 +525,14 @@ A format only decides how its pixels reach the first texture. JPEG is decoded by
 the browser. A RAF (Fujifilm) or an ARW (Sony) has its sensor data read and
 demosaiced, for X-Trans and Bayer, with the colors and the lens correction of
 its camera. If those data are damaged or stored in an unknown way, the JPEG in
-the file stands in, and the warning sign says so. The small photos say it before
-one is opened: `PhotoReader` tells from a few small reads (`raw-check.ts`) how
-the data are stored and whether they are all there. It never warns of a photo
-that can be read, and what only shows once all is read is added then. Then every
-photo goes through the same plugins, in this order: crop, lens, light, color
-wheels, RGB mixer, curve, color, color mixer, saturation curves, color tone,
-vignette, noise reduction, presence, sharpening, pixel sort, grain.
+the file stands in, and a label in the bar above the photo says so. The small
+photos say it before one is opened: `PhotoReader` tells from a few small reads
+(`raw-check.ts`) how the data are stored and whether they are all there. It
+never warns of a photo that can be read, and what only shows once all is read is
+added then. Then every photo goes through the same plugins, in this order: crop,
+lens, light, color wheels, RGB mixer, curve, color, color mixer, saturation
+curves, color tone, vignette, noise reduction, presence, sharpening, pixel sort,
+grain.
 
 Each of these is a plugin in the page too, which a runner
 ([`packages/plugins`](https://github.com/shikanime-studio/websites/tree/main/packages/plugins))
@@ -582,7 +599,7 @@ gave it, a UUID, and that is how `isSharedModule` knows one.
 The code of an effect names a picture by the start of its SHA-256, as an edit
 names that of a backdrop, and the file is kept in the same place. So the code
 stays all that is read, reviewed and compared. A picture is made to fit in 600 kB
-when it's chosen, and goes along when the effect is sent or kept in the drive.
+when it's chosen, and goes along when the effect is sent or kept in Boites.
 The server checks that it is a picture, that it has that hash and that the code
 names it, and keeps 10 MB for each person. It drops a picture with the last
 version that names it. A device that lacks one asks the server for it by its
@@ -818,6 +835,10 @@ A linear or radial mask can be pulled at over the photo.
 the part that is held, and the places of the photo that the pointer came from and
 is at. It knows nothing of the screen.
 
+- Shapes, spots and the red veil are put away and brought back together, by
+  `areMarksShownAtom` in `src/lib/edits/edits-atoms.ts`. A new area, or the tool
+  for spots, brings them back, since neither can be used unseen. The ring of a
+  brush always shows, as it stands for the pointer.
 - Every move starts again from the mask as it was when it was taken, so nothing
   is lost when the pointer goes beyond a limit and comes back.
 - What is drawn goes through the same framing as the photo. So a shape stays on
@@ -1054,6 +1075,34 @@ to a file, so a page that closes goes on with it on the next visit.
 - A JPEG that has no room for stars, was not in the drive before it got them,
   and is on two devices, counts as two photos for sync. Its edits then stay on
   each device.
+
+## What a photo says
+
+Title, description, keywords, author, copyright, date, place, city and country
+are only in the files: Fade keeps no copy. `src/lib/details` reads and writes
+them, and `packages/images/src/codec/details` knows where each of them goes.
+
+- A photo has them inside: in EXIF where that has a tag for it, and in XMP. A
+  RAW, a photo whose notes are damaged, and one larger than
+  `VITE_WRITTEN_BYTES`, has them in the TIFF beside it. There, an empty one says
+  that there is none, as the photo itself may still have one. What is beside it
+  goes before what is inside.
+- `codec/containers` knows where PNG, WebP, TIFF, HEIC, HEIF and AVIF keep notes.
+  In a HEIC, longer notes go to the end of the file and the lists of it, which
+  come before the picture, tell where all is then. In a TIFF, tags that grow go
+  to the end too. The picture is compared before anything is written.
+- Nothing writes into a RAW: not by its type, and not when a DNG or another TIFF
+  with a sensor in it is named `.tif`.
+- Texts are read from XMP before EXIF, as with stars. The date and the place are
+  read from EXIF first.
+- `editExif` changes EXIF where it is, and moves only the values that grew. What
+  was there is wiped. It then reads all other tags again and refuses when one
+  has changed, so that the notes of the camera stay whole.
+- A new place takes the height, direction and time of the old one out.
+- Each change is a function of what a photo says now (`changes.ts`), so that it
+  can go to several: keywords are added and taken out, and dates are moved.
+
+## The filter and the order
 
 `src/lib/library/shown-atoms.ts` is where the filter
 and the order apply. The grid, the row of photos, the arrow keys and choosing all
@@ -1353,7 +1402,7 @@ other app reaches projects.
 - **Synced edits are files beside the photos.** Any place can hold them, so
   another drive needs no server of its own for sync. A file is only replaced
   over the revision that was read: who comes second reads again and merges.
-  Versions never change, so merging keeps them all. Of pins, notes and exports,
+  Versions never change, so merging keeps them all. Of pins, titles, notes and exports,
   which do change, the latest counts.
 - **A synced file says its format.** Fade leaves alone what a newer Fade wrote.
 - **Photos stay on the computer** unless a project is synced or shared, so there
@@ -1383,11 +1432,31 @@ other app reaches projects.
   the projects go by that. A project keeps the id of the drive that its photos
   are from. When Fade has no drive with that id, those photos are left out, and
   are back with the drive.
-- **Effects in the drive are only offered.** Those that someone added are files
-  in `Fade/Plugins`, one each. They are code, so a device never adds or changes
-  one by itself. Each remembers the code that both sides had last: with that,
-  `standingOf` tells who changed it, and nothing is written over what this
-  device has not seen.
+- **What someone adds is on their device, and they sync it one by one.** It goes
+  by the rules of a project: nothing is sent until they turn on **Sync with
+  Boites** for a module, and a change, a sign-in or another device never turns it
+  on. Each synced effect, preset, action and module with a panel is a file in
+  `Fade/Plugins`, and arrives on each device where they are signed in and let Fade
+  into Boites. `src/lib/kept` compares them in rounds: after a change, when the
+  network is back, and every five minutes while Fade is on screen. For who syncs
+  no module on a device, Boites is asked only while they are on **Modules**, which
+  is how a new device finds what the others synced. Each device remembers, by
+  person, which modules are synced and what both sides had last, and `verdictOn`
+  tells from that what to do. So nothing is written over what this device has not
+  seen, a module that is only here is left alone whatever is in Boites, and what
+  one person syncs never goes to another in the same browser.
+- **Deleting a synced module deletes it everywhere, and no longer syncing it
+  deletes nothing.** Its file then only says which of the two it was, without the
+  code, so that a device which was away hears of it. After the second, each device
+  keeps its own. A missing file deletes nothing, and a change made elsewhere since
+  wins over the deletion.
+- **A new step that is asked for on the page of a module waits for the editor.**
+  Edits load and are saved there. `askedStepAtom` keeps what was asked for, and
+  the editor adds it once the edits of the photo are there, then shows its
+  sliders.
+- **Code comes along, and consent doesn't.** A module that arrives is one that
+  the same person added elsewhere, and it runs in the seal like there. What it
+  may do, what it keeps and whether it is off stay with each device.
 - **The drive comes last.** A photo is looked for in memory (128 MB), then in
   the browser's storage (4 GB), and only then in the drive, so it is downloaded
   once. A copy is named after its content, so it is never out of date. Folders

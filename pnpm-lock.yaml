@@ -751,6 +751,9 @@ importers:
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@types/google.maps':
+        specifier: catalog:types
+        version: 3.67.1
       '@types/node':
         specifier: catalog:types
         version: 22.20.1
@@ -2035,6 +2038,9 @@ importers:
       '@shikanime-studio/config':
         specifier: workspace:*
         version: link:../config
+      '@types/google.maps':
+        specifier: catalog:types
+        version: 3.67.1
       '@types/node':
         specifier: catalog:types
         version: 22.20.1

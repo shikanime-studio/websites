@@ -6,6 +6,7 @@
   "keys": {
     "zoomIn": "Mod+=",
     "zoomOut": "Mod+-",
+    "toggleMarks": "H",
     "search": "Mod+F"
   }
 }

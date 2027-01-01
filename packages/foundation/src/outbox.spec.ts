@@ -31,7 +31,6 @@ const connection = fc.constantFrom<Connection>("fine", "away", "answer lost");
 class Server {
   connection: Connection = "fine";
   signedIn: string | null = "ann";
-  /** The cells that nobody may write to. */
   readonly locked = new Set<string>();
   /** The cells that nobody even knows how to write to. */
   readonly broken = new Set<string>();

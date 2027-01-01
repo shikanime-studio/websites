@@ -110,11 +110,9 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
         .click();
     }
     if (specs.some((spec) => spec.group === group && spec.place === "folded")) {
-      const folded = tools
-        .getByRole("button", { name: "More settings", exact: true })
-        .and(page.locator("[aria-expanded=false]"));
-      // Entering a group of tools unfolds all that is in it.
-      if ((await folded.count()) > 0) await folded.click();
+      const more = { name: "More settings", exact: true, expanded: false };
+      const folded = tools.getByRole("button", more);
+      if ((await folded.count()) > 0) await folded.first().click();
     }
     const pictured = pictureControlOf(plugin);
     if (pictured && pictured.group === group) {
@@ -173,11 +171,16 @@ async function moves(page: Page, file: string, plugin: RenderPlugin) {
   }
 }
 
-const Called: Readonly<Partial<Record<string, Workspace>>> = {
-  ...{ frame: "Crop", color: "Color", people: "People" },
-  ...{ retouch: "Repair", effects: "Effects" },
-};
-const groupOf = (id: string): Workspace => Called[id] ?? "Effects";
+/** What each place is called. */
+const Names = {
+  frame: "Crop",
+  color: "Color",
+  people: "People",
+  retouch: "Repair",
+  effects: "Effects",
+  library: "Library",
+  export: "Export",
+} as const satisfies Record<(typeof Workspaces)[number], Workspace>;
 
 for (const workspace of Workspaces) {
   for (const plugin of modulesOf(workspace, plugins)) {
@@ -196,7 +199,7 @@ for (const workspace of Workspaces) {
             ? await (plugin.of === "faces" ? drawnPeople : drawnBodies)(page)
             : colorChart;
       await openFolder(page, [file]);
-      await enter(page, groupOf(workspace));
+      await enter(page, Names[workspace]);
       await moves(page, file.name, plugin);
     });
   }

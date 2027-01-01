@@ -1,4 +1,4 @@
-import type { Point } from "../../lib/place/place";
+import type { Point } from "@shikanime-studio/foundation/places/place";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Task } from "@shikanime-studio/foundation/task";

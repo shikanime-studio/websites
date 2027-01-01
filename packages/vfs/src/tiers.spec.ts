@@ -1,6 +1,6 @@
 import type { Tier } from "./tiers";
 import type { Vfs } from "./vfs";
-import { Effect, Stream } from "effect";
+import { Deferred, Effect, Fiber, Stream } from "effect";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { Full, Unavailable } from "./errors";
@@ -117,6 +117,26 @@ describe("makeTiers", () => {
       const none = yield* makeTiers([]);
       expect(yield* text(yield* none.get("a", given("one")))).toBe("one");
       expect(yield* none.find("a")).toBeNull();
+    }).pipe(Effect.runPromise));
+
+  it("goes on with a download when who asked first leaves", () =>
+    Effect.gen(function* () {
+      const tiers = yield* makeTiers([tier(yield* makeMemory, 100)]);
+      const arrived = yield* Deferred.make<void>();
+      let count = 0;
+      const slow = Effect.suspend(() => {
+        count++;
+        return Effect.andThen(Deferred.await(arrived), given("one"));
+      });
+      const ask = Effect.forkChild(tiers.get("a", slow), {
+        startImmediately: true,
+      });
+      const [first, second] = [yield* ask, yield* ask];
+      yield* Effect.yieldNow;
+      yield* Fiber.interrupt(first);
+      yield* Deferred.succeed(arrived, undefined);
+      expect(yield* text(yield* Fiber.join(second))).toBe("one");
+      expect(count).toBe(1);
     }).pipe(Effect.runPromise));
 
   it("asks once for the same name, and says why it failed", () =>

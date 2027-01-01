@@ -2,6 +2,7 @@ import { cloned, isObjectWith } from "@shikanime-studio/std/cloned";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { Transferable } from "effect/workers";
+import { SaidDetailsSchema } from "../codec/details/details";
 import { LensProfileSchema } from "../codec/sensor/lens-profile";
 import {
   AddedEffectSchema,
@@ -71,7 +72,6 @@ const DrawError = Schema.Union([
 ]);
 
 export class ImageRpcs extends RpcGroup.make(
-  /** Whether there is a GPU to draw with. */
   Rpc.make("gpu", {
     success: Schema.Struct({ largestSide: Schema.Finite }),
     error: DrawError,
@@ -95,6 +95,9 @@ export class ImageRpcs extends RpcGroup.make(
       overlays: GraphSchema,
       options: Schema.Struct({
         longEdge: Schema.Finite,
+        within: Schema.optional(Schema.Struct(sides)),
+        finest: Schema.optional(Schema.Finite),
+        quick: Schema.optional(Schema.Boolean),
         view: Schema.optional(ViewSchema),
         histogram: Schema.optional(Schema.Boolean),
         scopes: Schema.optional(Schema.Array(ScopeKindSchema)),
@@ -111,6 +114,7 @@ export class ImageRpcs extends RpcGroup.make(
         top: Schema.Finite,
       }),
       whole: Schema.Struct(sides),
+      isRough: Schema.Boolean,
       histogram: Schema.NullOr(Levels),
       scopes: Schema.NullOr(Cells),
     }),
@@ -126,6 +130,7 @@ export class ImageRpcs extends RpcGroup.make(
         ...drawnWith,
         named: Schema.optional(NamedStepsSchema),
         packet: Schema.optional(Schema.Uint8Array),
+        details: Schema.optional(SaidDetailsSchema),
         watermark: Schema.optional(WatermarkSchema),
       }),
     },

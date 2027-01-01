@@ -21,7 +21,6 @@ export interface SearchEntry {
   readonly range?: {
     readonly min: number;
     readonly max: number;
-    /** What it is called with that number. */
     readonly labelAt: (amount: number) => string;
   };
   /**

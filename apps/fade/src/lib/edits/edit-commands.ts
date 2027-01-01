@@ -55,7 +55,7 @@ import {
   splitOf,
   switchFork,
 } from "./edits";
-import { PinSchema, pinVersion, writeNote } from "./marks";
+import { PinSchema, pinVersion, writeNote, writeTitle } from "./marks";
 import { holderOf, partIn, setPart } from "./photo-parts";
 import { givePreset, presetStepOf, takePreset } from "./preset-step";
 
@@ -245,6 +245,8 @@ export const HistoryCommandSchema = Schema.TaggedUnion({
   pin: { version: Schema.String, state: PinSchema.fields.state },
   /** Write on a version, in place of what was there. */
   note: { version: Schema.String, text: Schema.String },
+  /** Call a version this, or with an empty text what changed in it. */
+  title: { version: Schema.String, text: Schema.String },
 });
 export type HistoryCommand = typeof HistoryCommandSchema.Type;
 
@@ -683,6 +685,12 @@ const rules: Rules = {
       checkId("version", versions, version),
     perform: (edits, { version, text }, stamp) =>
       writeNote(edits, version, text, stamp),
+  },
+  title: {
+    refuse: ({ versions }, { version }) =>
+      checkId("version", versions, version),
+    perform: (edits, { version, text }, stamp) =>
+      writeTitle(edits, version, text, stamp),
   },
 };
 

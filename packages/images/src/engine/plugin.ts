@@ -344,6 +344,11 @@ export interface PassPlugin<P extends Params = Params> extends PluginBase<P> {
    * is moved. It may go by nothing else than what `PassInput` gives it.
    */
   readonly looksAtMask?: true;
+  /**
+   * Whether what it draws of a smaller photo is what it draws of the photo, made
+   * smaller. Without this, what is on screen is drawn as large as the photo is.
+   */
+  readonly looksAlike?: true;
   /** Whether it asks for the people. Someone then has to find them. */
   readonly looksAtPeople?: true;
   /** Ids of the pictures that it always draws with. Who draws has them. */

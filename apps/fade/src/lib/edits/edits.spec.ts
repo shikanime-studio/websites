@@ -34,7 +34,7 @@ import {
   showVersion,
   switchFork,
 } from "./edits";
-import { markExported, pinVersion, writeNote } from "./marks";
+import { markExported, pinVersion, writeNote, writeTitle } from "./marks";
 import { setPart } from "./photo-parts";
 
 function stamps(): Stamp {
@@ -131,6 +131,7 @@ const step = fc.oneof(
     state: fc.constantFrom("pinned", "unpinned"),
     pick,
   }),
+  fc.record({ kind: fc.constant("title"), text: fc.string(), pick }),
   fc.record({ kind: fc.constant("note"), text: fc.string(), pick }),
   fc.record({ kind: fc.constant("export"), pick }),
   {
@@ -208,6 +209,10 @@ function perform(edits: PhotoEdits, action: Step, stamp: Stamp): PhotoEdits {
     case "note": {
       const { id } = at(edits.versions, action.pick);
       return writeNote(edits, id, action.text, stamp);
+    }
+    case "title": {
+      const { id } = at(edits.versions, action.pick);
+      return writeTitle(edits, id, action.text, stamp);
     }
     case "export": {
       const { id } = at(edits.versions, action.pick);
@@ -307,6 +312,7 @@ describe("photoEditsSchema", () => {
         refuses({ shown: "gone" });
         refuses({ pins: [{ version: "gone", at: 0, state: "pinned" }] });
         refuses({ notes: [{ version: "gone", at: 0, text: "" }] });
+        refuses({ titles: [{ version: "gone", at: 0, text: "" }] });
         refuses({ exports: [{ version: "gone", at: 0 }] });
         refuses({
           forks: edits.forks.map((f) =>
@@ -537,6 +543,7 @@ describe("formatOf", () => {
               s.reshape !== undefined),
         );
         const needs: ReadonlyArray<readonly [boolean, number]> = [
+          [edits.titles !== undefined, 11],
           [edits.exports !== undefined, 10],
           [hasOwnPart, 9],
           [Boolean(edits.pins ?? edits.notes), 8],

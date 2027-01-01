@@ -46,7 +46,10 @@ To put a preset on only a part of the photo, choose a step with a mask, and open
 The crop, the lens, what you painted and what you healed belong to one photo, so
 they're never part of a preset.
 
-Presets are kept in this browser, and not yet on your other devices.
+Your presets are on this device. To have one on
+[your other devices](./modules.md#have-a-module-on-your-other-devices) too, sign
+in, press it with the right button, or hold your finger on it, and choose **Sync
+with Boites**.
 
 ## Save how you retouch people
 

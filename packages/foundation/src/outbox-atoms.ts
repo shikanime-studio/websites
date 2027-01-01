@@ -19,7 +19,6 @@ import * as Outbox from "./outbox";
 import { CONNECTION_TOAST } from "./toast-ids";
 import { usualSending } from "./usual";
 
-/** What reads the changes that wait. */
 const waitingKey = "studio-changes";
 
 const together = { concurrent: true };

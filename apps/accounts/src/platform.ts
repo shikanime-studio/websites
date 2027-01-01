@@ -13,7 +13,6 @@ export { tracing, waitUntil } from "cloudflare:workers";
 /** What this app is told where it runs. It is read with `Settings`. */
 export const told: object = env;
 
-/** The database of this app. */
 export const openDatabase = () => openD1(env.DB);
 
 /** What sends the emails of this app. */

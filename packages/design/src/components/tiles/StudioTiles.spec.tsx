@@ -17,6 +17,7 @@ import {
   spaceOf,
 } from "../../tiles/grid";
 import { changeGrid } from "../../tiles/grid-changes";
+import { FoldedAttribute, TabAttribute } from "../../tiles/marks";
 import { PreviewId } from "../../tiles/panels";
 import { StudioTiles } from "./StudioTiles";
 import "../../tiles.css";
@@ -25,6 +26,8 @@ const Preview: PanelSpot = {
   ...{ id: PreviewId, side: "right", order: 0, stretch: 0 },
   ...{ width: 0, height: 0 },
 };
+
+const Notice = "Something is wrong.";
 
 /** Grids of panels that there are, with the preview as one of them. */
 const arranged = fc.tuple(grids, panelLists).map(([stored, some]) => {
@@ -61,12 +64,15 @@ function Arranged({
   inParts,
   onGrid,
   onPlaced,
+  wrongIn,
 }: {
   start: Part;
   panels: readonly PanelSpot[];
   inParts: readonly string[];
   onGrid: (grid: Part) => void;
   onPlaced: (placed: Placed | null) => void;
+  /** The panel that something is wrong in. */
+  wrongIn: string | undefined;
 }) {
   const [grid, setGrid] = useState(start);
   const change = (next: GridChange) => {
@@ -80,6 +86,10 @@ function Arranged({
         panels={panels.map((one) => ({
           ...{ ...one, name: `Panel ${one.id}`, icon: <svg /> },
           ...(inParts.includes(one.id) && { tabs: ownTabs }),
+          trouble:
+            one.id === wrongIn
+              ? { said: Notice, notice: <p>{Notice}</p> }
+              : undefined,
         }))}
         grid={grid}
         onChange={change}
@@ -93,7 +103,10 @@ function Arranged({
 const show = async (
   grid: Part,
   panels: readonly PanelSpot[],
-  inParts: readonly string[] = [],
+  {
+    inParts = [],
+    wrongIn,
+  }: { inParts?: readonly string[]; wrongIn?: string } = {},
 ) => {
   await cleanup();
   const known: Known = { grid, placed: null };
@@ -102,6 +115,7 @@ const show = async (
       start={grid}
       panels={panels}
       inParts={inParts}
+      wrongIn={wrongIn}
       onGrid={(now) => {
         known.grid = now;
       }}
@@ -119,7 +133,7 @@ const show = async (
 /** The panels in front of the tiles that are open, by what is in them. */
 const inFront = () =>
   Array.from(
-    document.querySelectorAll("section p"),
+    document.querySelectorAll(".studio-tiles__content p"),
     (one) => one.textContent,
   ).toSorted();
 const openIn = ({ placed }: Known) =>
@@ -127,6 +141,22 @@ const openIn = ({ placed }: Known) =>
     .filter(({ look }) => look === "open")
     .map(({ space }) => `In ${frontOf(space)}`)
     .toSorted();
+
+const notices = () =>
+  Array.from(
+    document.querySelectorAll(".studio-tiles__notice"),
+    (one) => one.textContent,
+  );
+
+const signs = () =>
+  Array.from(document.querySelectorAll(".studio-warning-icon"));
+/** The panel whose title a sign is in. */
+const panelOf = (sign: Element) =>
+  sign
+    .closest(`[${TabAttribute}], [${FoldedAttribute}]`)
+    ?.getAttributeNames()
+    .filter((name) => name === TabAttribute || name === FoldedAttribute)
+    .map((name) => sign.closest(`[${name}]`)?.getAttribute(name))[0];
 
 describe("the tiles", () => {
   it("show what is in front of each open tile, and tell where all are", async () => {
@@ -173,7 +203,7 @@ describe("the tiles", () => {
     await fc.assert(
       fc.asyncProperty(arranged, fc.nat(), async ({ grid, panels }, pick) => {
         const { id } = panels[pick % panels.length] ?? Preview;
-        await show(grid, panels, [id]);
+        await show(grid, panels, { inParts: [id] });
         for (const tile of Array.from(document.querySelectorAll("section")))
           expect(
             tile.querySelectorAll("[role=tablist]").length,
@@ -186,6 +216,22 @@ describe("the tiles", () => {
           expect(tab.closest("[role=tablist]")).not.toBeNull();
       }),
       { numRuns: 10, endOnFailure: true },
+    );
+  });
+
+  it("mark the title of a panel in trouble, and say it in the panel", async () => {
+    await fc.assert(
+      fc.asyncProperty(arranged, fc.nat(), async ({ grid, panels }, pick) => {
+        const placed = panels.filter((one) => spaceOf(grid, one.id));
+        const { id } = placed[pick % placed.length] ?? Preview;
+        const known = await show(grid, panels, { wrongIn: id });
+        await expect.poll(() => signs().map(panelOf)).toEqual([id]);
+        // In the panel alone: the bubble of a folded title may say it too.
+        expect(notices()).toEqual(
+          openIn(known).includes(`In ${id}`) ? [Notice] : [],
+        );
+      }),
+      { numRuns: 15, endOnFailure: true },
     );
   });
 

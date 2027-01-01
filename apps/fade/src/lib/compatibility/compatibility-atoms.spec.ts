@@ -4,8 +4,8 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { adviceAtom, brokenAtom, findingAtom } from "./compatibility-atoms";
-import { Features, VitalFeatures } from "./features";
+import { adviceAtom, findingAtom, lackAtom } from "./compatibility-atoms";
+import { Features } from "./features";
 
 /** A page in a browser that lacks these features. */
 const pageWithout = (lacking: readonly Feature[]) =>
@@ -20,13 +20,12 @@ const pageWithout = (lacking: readonly Feature[]) =>
     ],
   });
 
-it("tells of what matters and does not work, and what helps", async () => {
+it("tells what does not work, and what helps", async () => {
   await fc.assert(
     fc.property(fc.subarray([...Features]), (lacking) => {
       const page = pageWithout(lacking);
-      expect(page.get(brokenAtom)).toEqual(
-        VitalFeatures.filter((one) => lacking.includes(one)),
-      );
+      for (const need of ["copies", "projects"] as const)
+        expect(page.get(lackAtom(need))).toBe(page.get(adviceAtom(need)));
       for (const feature of Features)
         expect(page.get(adviceAtom(feature))).toBe(
           lacking.includes(feature) ? "compat.noAnswer" : null,

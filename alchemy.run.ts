@@ -28,13 +28,17 @@ const repository = {
 };
 
 /** It follows `main` in rounds: see `.github/workflows/live.yaml`. */
-const branch = "live";
+const branch = "release-unstable";
 
 /** It may deploy Workers, and change databases, for their migrations. */
 const buildToken = "Workers Builds - 2025-12-02 20:16";
 
-/** What an app needs while it is built. Without it, the map of Sorties is gone. */
+/**
+ * What an app needs while it is built. Without it, its map is gone. Each has a
+ * key of its own, as Google takes one only from the address it is for.
+ */
 const variables: Record<string, string[]> = {
+  fade: ["VITE_PUBLIC_GOOGLE_MAPS_KEY"],
   sorties: ["VITE_PUBLIC_GOOGLE_MAPS_KEY"],
 };
 

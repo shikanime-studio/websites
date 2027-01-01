@@ -48,7 +48,7 @@ own, not a part of us:
    can set a limit to what may be spent.
 4. The window closes by itself. If it stays open, it says what to do.
 5. Go back to your photo, and open the tab **Ask** beside **Versions**. On a
-   phone, **Ask for an edit** is in the bar at the top.
+   phone, **Ask** is beside **Export**, under the photo.
 
 With OpenRouter, Fade starts with the **Free Models Router**, which uses models
 that cost nothing. OpenRouter lets you ask it 50 times a day without credit, and

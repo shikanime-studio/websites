@@ -13,6 +13,11 @@ export interface PictureLimits {
   readonly bytes: number;
   readonly large: number;
   readonly small: number;
+  /**
+   * About how many pixels are drawn at once of a drawing that is larger than
+   * what is shown. Between two such bands, others can draw.
+   */
+  readonly bandPixels: number;
 }
 /**
  * The whole photo and the part in view are drawn in turns, and small pictures of
@@ -27,6 +32,7 @@ export const usualPictures: PictureLimits = {
   bytes: 256 * 1024 * 1024,
   large: 6,
   small: 32,
+  bandPixels: 4 * 1024 * 1024,
 };
 
 /** How long a page waits for drawings. */
@@ -36,6 +42,11 @@ export interface DrawingPatience {
    * as they need.
    */
   readonly added: Duration.Input;
+  /**
+   * How long a drawing has to be the newest before it is drawn again as a file
+   * will show it. While a slider moves, each step of it comes sooner.
+   */
+  readonly rest: Duration.Input;
   /** After the GPU was lost, which fails the frame it was on. */
   readonly again: { readonly pause: Duration.Input; readonly times: number };
 }
@@ -45,6 +56,7 @@ export interface DrawingPatience {
  */
 export const usualPatience: DrawingPatience = {
   added: "20 seconds",
+  rest: "150 millis",
   again: { pause: "100 millis", times: 3 },
 };
 

@@ -1,5 +1,5 @@
 import type { PhotoEdits } from "./edits";
-import { Effect, Layer, Option, Result } from "effect";
+import { Effect, Layer, Option, Result, Stream } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -38,6 +38,7 @@ const setUp = (
   meanwhile: (moment: Moment) => void = () => {},
 ) => {
   return Layer.succeed(EditsStore, {
+    savedElsewhere: Stream.empty,
     keys: Effect.succeed(new Set<string>()),
     remove: () => Effect.void,
     load: () =>

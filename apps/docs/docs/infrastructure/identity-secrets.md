@@ -42,6 +42,7 @@ one can open it.
 | a machine         | `secrets/*.enc.yaml`             | the machine, when it activates  |
 | a cluster         | `*.enc.*` next to the app        | Flux, when it applies           |
 | a web app         | not in Git                       | set at Cloudflare with `wrangler secret put` |
+| the build of a web app | `secrets/<app>.enc.yaml` in `websites` | who deploys, when they [set it up](./guides/change-cloud-resources.md#change-the-builds-of-the-web-apps) |
 | a person          | not in Git                       | Vaultwarden, the password manager |
 
 To change one, see [Change a secret](./guides/change-a-secret.md).
