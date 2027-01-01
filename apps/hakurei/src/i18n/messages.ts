@@ -20,6 +20,7 @@ const en = {
     "An online tactical RPG in one shared Gensokyo, where danmaku is played turn by turn.",
   "gate.state": "In the making, and not out yet.",
   "gate.play": "Play a turn",
+  "gate.places": "A place to look at",
   "gate.premise":
     "You keep the records of the Hakurei Shrine. This morning, the spell cards have no names.",
 
@@ -179,6 +180,7 @@ export const messages: Catalogs<Word> = {
       "Un RPG tactique en ligne dans un seul Gensokyo partagé, où le danmaku se joue au tour par tour.",
     "gate.state": "En cours de création, pas encore sorti.",
     "gate.play": "Jouer un tour",
+    "gate.places": "Un lieu à regarder",
     "gate.premise":
       "Vous tenez les registres du sanctuaire Hakurei. Ce matin, les cartes de sort n’ont plus de nom.",
 
@@ -339,6 +341,7 @@ export const messages: Catalogs<Word> = {
       "みんなで一つの幻想郷を歩く、オンラインタクティクス RPG。弾幕はターン制で。",
     "gate.state": "制作中です。まだ公開していません。",
     "gate.play": "1 ターン遊ぶ",
+    "gate.places": "ながめる場所",
     "gate.premise":
       "あなたは博麗神社の記録係。今朝、スペルカードから名前が消えていた。",
 

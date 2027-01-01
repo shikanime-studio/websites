@@ -1,10 +1,10 @@
 .terms {
   padding: clamp(4rem, 9vw, 7rem) var(--gutter);
-  background: var(--lacquer);
+  background: #1b4f9c;
   color: #fff;
 
   > div {
-    max-width: 80rem;
+    max-width: 82rem;
     margin-inline: auto;
   }
 
@@ -17,10 +17,10 @@
 
   dt {
     margin-bottom: 0.5rem;
-    font: 2rem/1.15 var(--title);
+    font: 800 1.6rem/1.2 var(--title);
   }
 
   dt:lang(ja) {
-    font-size: 1.65rem;
+    font-size: 1.4rem;
   }
 }

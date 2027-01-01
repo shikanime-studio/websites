@@ -5,7 +5,7 @@
   gap: 1.5rem;
   min-height: calc(100svh - var(--beam));
   padding: 2rem var(--gutter);
-  background: var(--lacquer);
+  background: var(--red);
   color: #fff;
   font-size: 1.1875rem;
 

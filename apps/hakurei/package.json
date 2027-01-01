@@ -21,8 +21,7 @@
   },
   "dependencies": {
     "@astryxdesign/core": "catalog:runtime",
-    "@fontsource/yuji-boku": "catalog:runtime",
-    "@fontsource/zen-antique": "catalog:runtime",
+    "@fontsource/kaisei-tokumin": "catalog:runtime",
     "@shikanime-studio/design": "workspace:*",
     "@shikanime-studio/foundation": "workspace:*",
     "@shikanime-studio/offline": "workspace:*",
