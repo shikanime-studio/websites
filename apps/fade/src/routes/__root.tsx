@@ -18,9 +18,9 @@ import { eraseOldKeys } from "../lib/ask/old-keys";
 import { session } from "../lib/auth-client";
 import { ACCOUNTS_SITE, SITE } from "../lib/config";
 import { takeOldTheme } from "../lib/settings";
-import { recorder } from "../lib/troubleshooting/recorder";
+import { doings } from "../lib/troubleshooting/doings";
 import { watchServices } from "../lib/troubleshooting/watch";
-import { watchPage } from "../lib/troubleshooting/watch-page";
+import { watchErrors } from "../lib/troubleshooting/watch-page";
 
 const AppName = "Fade";
 
@@ -55,7 +55,7 @@ function RootComponent() {
 
 /** Not `StudioRoot`: Fade's state is read outside of its pages too. */
 function Surface() {
-  useEffect(() => watchPage(recorder()), []);
+  useEffect(() => watchErrors(doings), []);
   useEffect(() => Effect.runSync(eraseOldKeys), []);
   useEffect(() => {
     const old = takeOldTheme();

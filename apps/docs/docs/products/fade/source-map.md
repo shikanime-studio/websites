@@ -62,7 +62,7 @@ All paths are in
 | `src/lib/plugins/modules.ts` | every module as one list, on, off or to add, and finding some. Pure |
 | `src/lib/plugins/tool-looks.ts` | the tags of the rendering modules, and what shows best what each does |
 | `src/lib/plugins/marketplace.ts` | what the marketplace has, and what has an update. Pure |
-| `src/lib/plugins/off-atoms.ts` | what someone switched off, and what an admin stopped |
+| `src/lib/plugins/off-atoms.ts` | what someone switched off, what is off at first, and what an admin stopped |
 | `src/lib/plugins/tried.ts` | a photo with one module and nothing else. Pure |
 | `src/lib/plugins/tried-atoms.ts` | its picture, and the photo that it is shown on |
 | `src/lib/effects/slow-effects.ts` | switching off what takes too long to draw |
@@ -218,9 +218,11 @@ All paths are in
 | `src/lib/compatibility/checks.ts` | tries each feature in this browser, as Fade uses it |
 | `src/lib/compatibility/browsers.spec.ts` | compares [the table of browsers](./browsers.md) with MDN's data |
 | `src/lib/troubleshooting/record.ts` | what Fade notes about itself, as data. Pure |
+| `src/lib/troubleshooting/doings.ts` | what Fade tells of itself, for the plugins that ask for it |
+| `src/lib/troubleshooting/troubleshooting-plugin.ts` | the module that listens to it, off at first |
 | `src/lib/troubleshooting/recorder.ts` | keeping that for a tab, also over a reload |
-| `src/lib/troubleshooting/watch.ts` | noting each request to a worker, and what is logged as an error |
-| `src/lib/troubleshooting/watch-page.ts` | noting how smooth a drag is, and errors nobody caught |
+| `src/lib/troubleshooting/watch.ts` | telling each request to a worker, and what is logged as an error |
+| `src/lib/troubleshooting/watch-page.ts` | telling errors nobody caught, and noting how smooth a drag is |
 | `src/lib/troubleshooting/signs.ts` | what is wrong, from those notes, and what helps. A new `logError` text needs a kind there. Pure |
 | `src/lib/troubleshooting/graphs.ts` | the shapes of the graphs, from those notes. Pure |
 | `src/lib/troubleshooting/report.ts` | the report to copy, and what it leaves out. Pure |

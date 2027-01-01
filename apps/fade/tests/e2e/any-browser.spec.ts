@@ -13,6 +13,7 @@ import {
   slider,
   startProject,
   toAllPhotos,
+  troubleshoot,
 } from "../testings/folder";
 
 /**
@@ -189,7 +190,7 @@ test("what won't work is said by one sign, with what to do", async ({
   await expect(warningSign(page)).toHaveAccessibleName("Needs attention: 1");
 
   // For who helps, the report says it for every feature.
-  await page.goto("/settings?section=troubleshooting");
+  await troubleshoot(page);
   await expect(async () => {
     await page.getByRole("button", { name: "Copy report" }).click();
     await expect(page.getByRole("textbox", { name: "The report" })).toHaveValue(

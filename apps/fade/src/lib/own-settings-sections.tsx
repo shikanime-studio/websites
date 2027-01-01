@@ -5,6 +5,8 @@ import { OwnAssistantSettings } from "../components/assistant/OwnAssistantSettin
 import { DriveSettings } from "../components/drive/DriveSettings";
 import { ShortcutSettings } from "../components/shortcuts/ShortcutSettings";
 import { TroubleshootingSettings } from "../components/troubleshooting/TroubleshootingSettings";
+import { TroubleshootingId } from "./troubleshooting/troubleshooting";
+import { isTroubleshootingAtom } from "./troubleshooting/troubleshooting-plugin";
 
 /** The settings that Fade comes with, each a plugin that adds a section. */
 export const ownSettingsSections: readonly SettingsSection[] = [
@@ -31,8 +33,8 @@ export const ownSettingsSections: readonly SettingsSection[] = [
     opens: { render: () => <OwnAssistantSettings /> },
   },
   {
-    ...{ id: "troubleshooting", title: "trouble" },
-    ...{ icon: Bug, order: 50 },
+    ...{ id: TroubleshootingId, title: "trouble" },
+    ...{ icon: Bug, order: 50, isNeeded: isTroubleshootingAtom },
     opens: { render: () => <TroubleshootingSettings /> },
   },
 ];

@@ -7,7 +7,7 @@ import {
   watchFailures,
 } from "@shikanime-studio/telemetry/browser";
 import { createRouter } from "@tanstack/react-router";
-import { recorder } from "./lib/troubleshooting/recorder";
+import { doings } from "./lib/troubleshooting/doings";
 import { uncaught } from "./lib/troubleshooting/trouble";
 import { routeTree } from "./routeTree.gen";
 
@@ -21,7 +21,7 @@ export function getRouter() {
     // The page that says so catches it, so the window never hears of it.
     defaultOnCatch: (error) => {
       reportFailure(error);
-      recorder().note({
+      doings.note({
         ...{ _tag: "trouble", trouble: uncaught(error, Date.now()) },
       });
     },

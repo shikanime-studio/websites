@@ -608,6 +608,24 @@ worker in the sealed frame, and `src/lib/live` is what Fade adds to that.
 It runs from when its panel is first on screen until Fade is closed, or it is
 switched off. One that no longer answers is stopped, and can be started again.
 
+## Troubleshooting
+
+What says how Fade is doing is a module too, `fade.troubleshooting`, and off at
+first. Its panel, its section of the settings and its record are there only while
+it is on.
+
+- **Fade tells, and the module listens.** `watch.ts` tells each request to a
+  worker and each error, and `watch-page.ts` what nobody caught. The module asks
+  for that as the service `Doings`, as a plugin asks for the list of panels.
+  Nothing that Fade does knows whether someone listens.
+- While nobody does, `Doings` only keeps the last errors and what still runs, in
+  the memory of the tab. People switch the module on because something just
+  failed, so it gets those first.
+- While it is on, it also measures drags, and keeps its errors in
+  `sessionStorage`, so that they outlive a reload.
+- A part that few people need can be off at first like this one: `offAtFirst` in
+  `off-atoms.ts` has its id, and `pluginsOn` of the settings those switched on.
+
 ## Finding people
 
 A mask of people says who and what, such as the hair of the second person, and

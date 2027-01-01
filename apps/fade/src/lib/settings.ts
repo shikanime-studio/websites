@@ -59,12 +59,12 @@ export const SettingsSchema = Schema.Struct({
   /** What the user knows by now that this browser can't do, by id. */
   /** Ids of the rendering modules that are switched off. */
   pluginsOff: Schema.optional(Schema.Array(Schema.String)),
+  /** Of those that are off at first, the ids of those that are on. */
+  pluginsOn: Schema.optional(Schema.Array(Schema.String)),
   /** Id of the keymap that is on. Without it, the keys are Fade's own. */
   keymap: Schema.optional(Schema.String),
   /** The model that fills parts of photos, as its provider calls it. */
   fillModel: Schema.optional(Schema.String),
-  /** Whether the editor has a panel that says how Fade is doing. */
-  troubleshooting: Flag,
   /** Whether the effects that were added are sent to the drive. */
   effectsInDrive: Flag,
   /** Of those, the effects of people that took too long to draw. */

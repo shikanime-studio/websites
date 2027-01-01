@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { troubleWith, warningSign } from "@shikanime-studio/config/attention";
 import { giveModel } from "../testings/browser-model";
-import { toProjects } from "../testings/folder";
+import { toProjects, troubleshoot } from "../testings/folder";
 
 /** Where all is well. What is missing is in any-browser.spec.ts. */
 
@@ -20,7 +20,7 @@ test("nothing is said where everything works, and the report has it", async ({
   page,
 }) => {
   await giveModel(page, { state: "available", answers: [] });
-  await page.goto("/settings?section=troubleshooting");
+  await troubleshoot(page);
   await report(page, /edits: yes \(\d+ px\)\n(?:[a-z]+: yes\n){5}[a-z]+: yes/);
 
   // It was all tried by now, so a warning would be there.
