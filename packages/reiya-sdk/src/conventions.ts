@@ -21,7 +21,8 @@ export const readSlug = Schema.decodeUnknownOption(ConventionSlug);
 
 const WEB = /^https?:$/;
 
-const WebAddress = Schema.String.check(
+/** An address of the web, as it is kept. */
+export const WebAddress = Schema.String.check(
   Schema.makeFilter(
     (text) =>
       (URL.canParse(text) && WEB.test(new URL(text).protocol)) ||

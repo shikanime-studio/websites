@@ -1,7 +1,7 @@
 import type { Database } from "@shikanime-studio/platform";
 import type { ShownPolicy } from "./policy";
 import { readEach } from "@shikanime-studio/foundation/read-each";
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, isNull, sql } from "drizzle-orm";
 import { Schema } from "effect";
 import {
   characters,
@@ -26,7 +26,10 @@ export const getMaker = (db: Database.Db, id: string) =>
 export const readLinks = readEach(Schema.String);
 
 export const getAllItemIds = (db: Database.Db) =>
-  db.select({ id: items.id, updatedAt: items.updatedAt }).from(items);
+  db
+    .select({ id: items.id, updatedAt: items.updatedAt })
+    .from(items)
+    .where(isNull(items.hiddenSince));
 
 export function getAllEvents(db: Database.Db) {
   return db.select().from(events).orderBy(desc(events.startsOn));

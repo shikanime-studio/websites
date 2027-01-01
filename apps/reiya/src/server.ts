@@ -8,6 +8,7 @@ import start from "@tanstack/react-start/server-entry";
 import { Effect } from "effect";
 import { answerAssistant } from "./lib/assistant/assistant-room";
 import { ACCOUNTS_SITE, SITE } from "./lib/config";
+import { eraseLeft } from "./lib/own-merch/hourly";
 import { authSecret } from "./lib/secrets";
 import { feedAll } from "./lib/sources/hourly";
 import { telemetry } from "./lib/telemetry";
@@ -33,5 +34,5 @@ const answer = async (request: Request): Promise<Response> =>
 /** Where every request to this app comes in, and what it does each hour. */
 export default {
   fetch: (request) => limitApi(limit, request, () => answer(request)),
-  scheduled: () => Effect.runPromise(feedAll),
+  scheduled: () => Effect.runPromise(Effect.andThen(eraseLeft, feedAll)),
 } satisfies ExportedHandler<Env>;
