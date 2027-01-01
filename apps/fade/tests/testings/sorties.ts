@@ -2,10 +2,10 @@ import type { BrowserContext } from "@playwright/test";
 import type { SortieChoice } from "@shikanime-studio/sorties-sdk/files";
 import type { Buffer } from "node:buffer";
 import { NotAllowed } from "@shikanime-studio/foundation/access/contract";
+import { fulfillSignedIn } from "@shikanime-studio/foundation/testings/calls";
 import { NotConnected } from "@shikanime-studio/sorties-sdk/contract";
 import { Effect } from "effect";
 import { SortieRpcs } from "../../src/lib/sorties/contract";
-import { fulfillSignedIn } from "./calls";
 import { Uploads } from "./uploads";
 
 /**
@@ -33,7 +33,7 @@ export class FakeSorties {
   /** What was sent, by the id of its link. */
   readonly sent = new Map<string, Sent>();
 
-  readonly sorties: readonly SortieChoice[];
+  sorties: readonly SortieChoice[];
 
   constructor(sorties: readonly SortieChoice[]) {
     this.sorties = sorties;

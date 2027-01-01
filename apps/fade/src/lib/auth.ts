@@ -21,6 +21,7 @@ export const createAuth = () =>
         uses: {
           files: BOITES_SITE,
           "sorties-files": SORTIES_SITE,
+          "sorties-plan": SORTIES_SITE,
           transfert: TRANSFERT_SITE,
         },
       },

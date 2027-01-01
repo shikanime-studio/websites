@@ -1,8 +1,14 @@
 import type { WordKey } from "@shikanime-studio/design/i18n";
 import { defineCatalogs } from "@shikanime-studio/design/i18n";
+import { accessWords } from "@shikanime-studio/foundation/access/words";
+import { planningWords } from "@shikanime-studio/foundation/planning/words";
+import { sendingWords } from "@shikanime-studio/foundation/sending/words";
 
 export const { catalogs, useWords, wordIn } = defineCatalogs({
   en: {
+    ...accessWords.en,
+    ...planningWords.en,
+    ...sendingWords.en,
     "app.description": "Let's bankrupt together",
     "nav.explore": "Explore",
     "nav.following": "Following",
@@ -70,8 +76,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sorties.people": "{count, plural, one {# person} other {# people}}",
     "sorties.connectHint":
       "Allow Reiya to see your sorties, and those to this convention show here.",
-    "sorties.connect": "Show my sorties",
-    "sorties.connectFailed": "Accounts did not answer. Try again in a moment.",
     "sorties.away": "Sorties did not answer.",
     "sorties.retry": "Try again",
     /** What a booth brings, on the card of a convention in another app. */
@@ -167,6 +171,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "assistant.tool.find_characters": "Find characters",
   },
   fr: {
+    ...accessWords.fr,
+    ...planningWords.fr,
+    ...sendingWords.fr,
     "app.description": "Ruinons-nous ensemble",
     "nav.explore": "Explorer",
     "nav.following": "Suivis",
@@ -236,9 +243,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sorties.people": "{count, plural, one {# personne} other {# personnes}}",
     "sorties.connectHint":
       "Autorisez Reiya à voir vos sorties, et celles pour cette convention s'affichent ici.",
-    "sorties.connect": "Afficher mes sorties",
-    "sorties.connectFailed":
-      "Accounts n'a pas répondu. Réessayez dans un instant.",
     "sorties.away": "Sorties n'a pas répondu.",
     "sorties.retry": "Réessayer",
     "subject.one": "{count} article",
@@ -336,6 +340,9 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "assistant.tool.find_characters": "Chercher des personnages",
   },
   ja: {
+    ...accessWords.ja,
+    ...planningWords.ja,
+    ...sendingWords.ja,
     "app.description": "一緒に散財しましょう",
     "nav.explore": "探す",
     "nav.following": "フォロー中",
@@ -401,9 +408,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sorties.people": "{count, plural, other {#人}}",
     "sorties.connectHint":
       "Reiya に Sorties の予定を見ることを許可すると、このイベントに行く予定がここに表示されます。",
-    "sorties.connect": "予定を表示する",
-    "sorties.connectFailed":
-      "Accounts から応答がありません。しばらくしてからもう一度お試しください。",
     "sorties.away": "Sorties から応答がありません。",
     "sorties.retry": "もう一度試す",
     "subject.one": "{count}点",

@@ -32,7 +32,7 @@ const signedIn = Layer.succeed(SignedIn, (call) =>
   }),
 );
 
-/** Answers what a page of Fade asks its server, for someone who is signed in. */
+/** Answers what a page of an app asks its server, for someone who is signed in. */
 export async function fulfillSignedIn<Rpcs extends Rpc.Any>(
   group: RpcGroup.RpcGroup<Rpcs>,
   handlers: Layer.Layer<
