@@ -5,6 +5,7 @@ concurrency:
     release-${{ github.event_name == 'push' && github.ref_type == 'branch' &&
     github.ref || github.run_id }}
 jobs:
+  # Pull requests can't write to the cache, so main records which tests passed.
   browser:
     name: Browser
     if: ${{ github.ref == 'refs/heads/main' && needs.status.outputs.built !=
@@ -51,6 +52,7 @@ jobs:
     steps:
       - uses: shikanime-labs/actions/promote@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
+          # Each move has Cloudflare build the apps: see live.yaml.
           minutes-between: 120
   release:
     environment:
