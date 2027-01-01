@@ -37,7 +37,12 @@ const distancesAtom = keepAlive(
   make<ReadonlyMap<string, Distances>>(new Map<string, Distances>()),
 );
 
-const turns = makeTurns(PAGE_POLICY.effort.decoded);
+/** Reading a file waits for no drawing, which takes far longer. */
+const lines = {
+  read: makeTurns(PAGE_POLICY.effort.decoded),
+  /** The whole photo is on the graphics card for it, and there is one worker. */
+  draw: makeTurns(1),
+} as const;
 
 /** What a list has near the screen from now on, or nothing once it is gone. */
 export const nearbyAtom = writable(
@@ -47,12 +52,16 @@ export const nearbyAtom = writable(
     if (nearby) all.set(list, distancesOf(nearby));
     else all.delete(list);
     ctx.set(distancesAtom, all);
-    turns.look();
+    for (const line of Object.values(lines)) line.look();
   },
 );
 
-/** Waits until this photo is the nearest one that is not loaded yet. */
-export const inTurn = (item: FileItem, registry: AtomRegistry) => {
+/** Waits until this photo is the nearest one in its line. */
+export const inTurn = (
+  item: FileItem,
+  registry: AtomRegistry,
+  line: keyof typeof lines = "read",
+) => {
   const distance = () => {
     let least = Infinity;
     for (const distances of registry.get(distancesAtom).values()) {
@@ -60,5 +69,5 @@ export const inTurn = (item: FileItem, registry: AtomRegistry) => {
     }
     return least;
   };
-  return <A, E, R>(work: Effect<A, E, R>) => turns.take(work, distance);
+  return <A, E, R>(work: Effect<A, E, R>) => lines[line].take(work, distance);
 };

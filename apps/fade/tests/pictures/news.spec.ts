@@ -240,6 +240,23 @@ test("Gradual edits, for the chosen photos", async ({ page }) => {
   await shoot(FadeNews, page, "gradual-edits");
 });
 
+test("edits on the small pictures", async ({ page }) => {
+  const names = ["_DSC0385.JPG", "_DSC0455.JPG", "_DSC0466.JPG"] as const;
+  await page.setViewportSize(Wide);
+  await openFolder(page, names.map(fixture));
+  await enter(page, "Library");
+  await tick(page, names[1]);
+  await tick(page, names[2]);
+  await enter(page, "Color");
+  await press(page, "Saturation", "Home");
+  await enter(page, "Library");
+  for (const name of [names[1], names[2]]) {
+    await expect(listedPhoto(page, name).locator("canvas")).toBeVisible();
+  }
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "small-pictures");
+});
+
 /** Duotone, as a model could change it when asked to spare the light. */
 const shadowInk = readFileSync(
   new URL(

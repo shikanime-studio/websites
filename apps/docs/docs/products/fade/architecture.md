@@ -450,6 +450,9 @@ there.
   nearest that waits is next, so photos that were scrolled past are skipped.
 - Three photos are decoded at once. While it is decoded, one of 45 megapixels
   takes 180 MB, and all of a folder at once would crash the tab.
+- A photo with edits is then drawn with them, over its thumbnail, and again each
+  time they are saved. That waits in a line of its own, one photo at a time, as
+  each is on the graphics card for it.
 - Thumbnails stay for five minutes after they leave the screen.
 - The photo in the middle waits for none of them.
 - A file is told by the ending of its name. Only one without a known ending is
