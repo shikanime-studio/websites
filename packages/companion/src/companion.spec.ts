@@ -1,9 +1,8 @@
 import type { AcpMessage } from "./messages";
 import { Effect } from "effect";
-import { layerWebSocketConstructorGlobal } from "effect/socket/Socket";
 import { describe, expect, it } from "vitest";
 import { open, start } from "./page";
-import { secret, withCompanion } from "./testings/companion";
+import { layerPage, secret, withCompanion } from "./testings/companion";
 
 /** Both ends over a real WebSocket, with an assistant that is a stand-in. */
 
@@ -16,7 +15,7 @@ describe("the companion", () => {
           { id: "codex", state: "ready" },
           { id: "claude", state: "missing" },
         ]);
-      }).pipe(Effect.scoped, Effect.provide(layerWebSocketConstructorGlobal)),
+      }).pipe(Effect.scoped, Effect.provide(layerPage())),
     ));
 
   it("turns away a page that does not know the secret", () =>
@@ -24,7 +23,19 @@ describe("the companion", () => {
       Effect.gen(function* () {
         const failed = yield* Effect.flip(open({ port, secret: "another" }));
         expect(failed).toMatchObject({ reason: "wrongSecret" });
-      }).pipe(Effect.scoped, Effect.provide(layerWebSocketConstructorGlobal)),
+      }).pipe(Effect.scoped, Effect.provide(layerPage())),
+    ));
+
+  it("lets in no other site, even with the secret", () =>
+    withCompanion(["codex"], (port) =>
+      Effect.gen(function* () {
+        const other = layerPage("https://example.com");
+        const failed = yield* open({ port, secret }).pipe(
+          Effect.provide(other),
+          Effect.flip,
+        );
+        expect(failed).not.toMatchObject({ _tag: "TurnedAway" });
+      }).pipe(Effect.scoped),
     ));
 
   it("starts an assistant and carries what it says", () =>
@@ -38,6 +49,6 @@ describe("the companion", () => {
           id: 1,
           result: { protocolVersion: 1 },
         });
-      }).pipe(Effect.scoped, Effect.provide(layerWebSocketConstructorGlobal)),
+      }).pipe(Effect.scoped, Effect.provide(layerPage())),
     ));
 });

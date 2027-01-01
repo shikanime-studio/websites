@@ -998,10 +998,31 @@ values, as one version.
 
 ## Assistants
 
-An assistant reaches Fade through a program on the same computer, which is the
-same for every app:
+An assistant reaches Fade in one of two ways, which are the same for every app:
+at the address `/mcp` of Fade, or through a program on the same computer. Both
+are
 [`packages/mcp`](https://github.com/shikanime-studio/websites/tree/main/packages/mcp).
 A page can't be called from outside, so the page is the one that connects.
+
+```mermaid
+sequenceDiagram
+  participant A as Assistant
+  participant S as Fade's server
+  participant R as Room of the person
+  participant F as Fade's tab
+  F->>R: connect, signed in
+  A->>S: fade_view_photo, with a token of Accounts
+  S->>S: check who it is for
+  S->>R: the same, without the token
+  R->>F: view_photo
+  F->>R: a preview, drawn by the worker
+  R->>A: the preview, as a picture
+```
+
+The room is a Durable Object. It sleeps while nobody asks, and keeps nothing of
+what is asked or answered. Whole files never go this way.
+
+Through the program, there is no server:
 
 ```mermaid
 sequenceDiagram
@@ -1032,8 +1053,8 @@ off.
 
 Each rendering module has a tool too, such as `adjust_light`. `module-tools.ts`
 makes it from the sliders that the module declares, so nobody has to write one.
-The page tells the program which there are, again after each switch, and the
-program offers those and no others. It runs the same commands as `edit_photo`,
+The page tells the program and the room which there are, again after each switch,
+and they offer those and no others. It runs the same commands as `edit_photo`,
 and the page checks the range of each slider before anything changes.
 
 ## Asking for an edit
@@ -1243,7 +1264,8 @@ other app reaches projects.
 - **A synced file says its format.** Fade leaves alone what a newer Fade wrote.
 - **Photos stay on the computer** unless a project is synced or shared, so there
   is little to upload, pay for or leak. The other exception is an assistant that
-  the user connects: it gets previews, and its maker sees them.
+  the user connects: it gets previews, which may pass the server of Fade, and its
+  maker sees them.
 - **Fade does not know where a photo is.** It reads a `Place` through the `Vfs`
   service of `packages/vfs`: a folder that the user picked, the browser's own
   storage, a folder of the drive, or a project made of those. Another place is

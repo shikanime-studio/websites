@@ -105,6 +105,7 @@ const listen = ({ receive }: WithPage, waiting: Waiting, told: Told) =>
   Effect.forever(
     Effect.flatMap(receive, (message) => {
       switch (message._tag) {
+        case "here":
         case "prove":
           return Effect.void;
         case "tools":
@@ -142,8 +143,8 @@ function createSeat() {
 }
 
 /** What a tab answers, unless it says why not, or takes too long. */
-const askPage = Effect.fnUntraced(function* (
-  page: Page,
+export const askPage = Effect.fnUntraced(function* (
+  page: Pick<Page, "ask">,
   request: Request,
   { title, wait }: { readonly title: string; readonly wait: Duration.Input },
 ) {

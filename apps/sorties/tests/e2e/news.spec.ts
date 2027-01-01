@@ -155,11 +155,14 @@ test("an app that is turned off in one place is quiet in all", async ({
   await expect(choice(host)).toBeChecked();
   await choice(host).click();
   await expect(choice(host)).not.toBeChecked();
+  // It moves at once. To leave before Accounts knows would only send it later.
+  await expect(choice(host)).not.toHaveAttribute("aria-busy");
   await fits(host);
 
   await host.goto(`${accounts}/preferences?section=notifications`);
-  await expect(choice(host)).not.toBeChecked();
+  // It is off too while it is grey, before the answer is there.
   await expect(choice(host)).toBeEnabled();
+  await expect(choice(host)).not.toBeChecked();
   await send(friend, true);
   // They are told together, so the host would have been by then.
   await rings(other.page, 1);

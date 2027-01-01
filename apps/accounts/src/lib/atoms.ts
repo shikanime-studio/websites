@@ -112,12 +112,3 @@ export const peopleAtom = family((search: string) =>
     }),
   ),
 );
-
-export const EmailNewsKeys = ["emailNews"];
-
-export const emailNewsAtom = revalidated(
-  Client.query("getEmailNews", undefined, {
-    timeToLive: KEPT,
-    reactivityKeys: EmailNewsKeys,
-  }),
-);

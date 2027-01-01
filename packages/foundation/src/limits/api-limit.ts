@@ -31,7 +31,8 @@ export interface ApiLimit {
 /** In seconds, the `period` of both in each `wrangler.jsonc`. */
 export const ApiPeriod = 60;
 
-const Api = /\/(?:api|rpc)(?:\/|$)/;
+/** The calls of pages and apps, and those of assistants. */
+const Api = /\/(?:api|rpc)(?:\/|$)|^\/mcp\/?$/;
 const Auth = /^\/api\/auth(?:\/|$)/;
 
 /** What this limit is for. A browser asks `OPTIONS` by itself, before a call. */

@@ -35,6 +35,7 @@ request and a release build in the same way.
 | `nix.yaml`                       | format, checks and packages, which every repository has            |
 | `skaffold.yaml`                  | builds images, or puts the files of a cluster together             |
 | `javascript.yaml`, `unit.yaml`, `browser.yaml` | what a JavaScript repository needs                   |
+| `companion.yaml`                 | tests the companion on Mac, Windows and Linux, and builds the app, when it changes |
 | `live.yaml`                      | brings the web apps up to `main` every two hours, or when you start it |
 | `kubeconform.yaml`               | asks whether Kubernetes accepts the files. It starts by itself too |
 

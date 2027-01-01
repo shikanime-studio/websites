@@ -3,7 +3,6 @@ import { studioPageHead } from "@shikanime-studio/foundation/head";
 import { AppSettings } from "@shikanime-studio/foundation/settings";
 import { createFileRoute } from "@tanstack/react-router";
 import { DeviceNews } from "../components/preferences/DeviceNews";
-import { EmailNews } from "../components/preferences/EmailNews";
 import { useAssistantSettings } from "../hooks/useAssistantSettings";
 import { SITE } from "../lib/config";
 
@@ -22,12 +21,7 @@ function PreferencesPage() {
       accountsSite={SITE}
       app="accounts"
       assistant={assistant}
-      ownNews={
-        <>
-          <DeviceNews />
-          <EmailNews />
-        </>
-      }
+      ownDevice={<DeviceNews />}
     />
   );
 }
