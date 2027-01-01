@@ -167,10 +167,16 @@ l'envoie à OpenAI, avec votre propre compte et selon ses conditions, et jamais 
 nous. La connexion à ce service reste dans son programme, sur votre ordinateur.
 Fade ne la voit pas.
 
-Un module avec un panneau que vous ajoutez à Fade est gardé dans votre
-navigateur, avec ce qu'il retient et ce que vous lui avez permis. Il ne voit ou
-ne modifie vos photos, et n'envoie quelque chose à une adresse, que si vous
-l'autorisez, et vous pouvez revenir là-dessus sur sa page.
+Ce que vous ajoutez à Fade, comme des effets, des préréglages et des modules
+avec un panneau, est gardé dans votre navigateur. Si vous synchronisez l'un de
+ces ajouts, il est aussi gardé dans votre [Boites](#boites), pour que vos autres
+appareils l'aient. Quand vous le supprimez ou arrêtez de le synchroniser, son
+contenu y est effacé.
+
+Ce qu'un module avec un panneau retient et ce que vous lui avez permis restent
+dans votre navigateur. Il ne voit ou ne modifie vos photos, et n'envoie quelque
+chose à une adresse, que si vous l'autorisez, et vous pouvez revenir là-dessus
+sur sa page.
 
 Pour les photos d'un dossier de votre ordinateur, Fade enregistre aussi la photo
 finie et vos retouches dans un fichier à côté de chaque photo, si vous

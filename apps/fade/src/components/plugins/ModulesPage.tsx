@@ -12,7 +12,6 @@ import { useWords } from "../../i18n/messages";
 import { FromPicture } from "../effects/FromPicture";
 import { OpenModule } from "../live/OpenModule";
 import { ReviewLink } from "../market/ReviewLink";
-import { DrivePlugins } from "./DrivePlugins";
 import { ModuleCard } from "./ModuleCard";
 import { ModuleFrame } from "./ModuleFrame";
 import { ModuleTagFilter } from "./ModuleTagFilter";
@@ -83,9 +82,6 @@ export function ModulesPage({ asked }: ModulesPageProps) {
         <TriedOn />
         <ModuleCards asked={asked} found={found} />
         <ToMarket asked={asked} />
-        <div className="studio-settings">
-          <DrivePlugins />
-        </div>
       </div>
     </ModuleFrame>
   );
