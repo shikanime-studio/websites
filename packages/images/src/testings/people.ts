@@ -1,15 +1,21 @@
 import type { Body, Face, FoundPeople, Outline } from "../engine/graph/people";
 import * as fc from "fast-check";
-import { BodyParts, FaceParts, Full, PhotoParts } from "../engine/graph/people";
+import {
+  BodyParts,
+  FaceParts,
+  Full,
+  HandParts,
+  PhotoParts,
+} from "../engine/graph/people";
 
 const place = fc.double({ min: -0.2, max: 1.2, noNaN: true });
 
-/** Any outlines of parts of the faces of so many people. */
+/** Any outlines of parts of the faces and hands of so many people. */
 export const anyOutlines = (count: number): fc.Arbitrary<Outline[]> =>
   fc.array(
     fc.record({
       person: fc.nat({ max: Math.max(0, count - 1) }),
-      part: fc.constantFrom(...FaceParts),
+      part: fc.constantFrom(...FaceParts, ...HandParts),
       soft: fc.double({ min: 0, max: 0.1, noNaN: true }),
       loops: fc.array(
         fc.array(fc.tuple(place, place), { minLength: 3, maxLength: 12 }),

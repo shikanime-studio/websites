@@ -5,6 +5,7 @@ import { cloned } from "@shikanime-studio/std/cloned";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import { TiltLimitsSchema } from "../crop/tilt";
+import { WallLimitsSchema, WallsSchema } from "../crop/walls";
 import { FindingsSchema, SortedSchema } from "./shoot";
 
 /** What the worker that judges the photos of a shoot can be asked. */
@@ -47,6 +48,11 @@ export class ShootJudgeRpcs extends RpcGroup.make(
   Rpc.make("tilt", {
     payload: { picture: PictureSchema, limits: TiltLimitsSchema },
     success: Schema.NullOr(Schema.Finite),
+  }),
+  /** How far walls in a picture lean towards each other. */
+  Rpc.make("walls", {
+    payload: { picture: PictureSchema, limits: WallLimitsSchema },
+    success: Schema.NullOr(WallsSchema),
   }),
   /** Puts what was found in each photo of a shoot next to each other. */
   Rpc.make("sort", {

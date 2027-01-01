@@ -1,9 +1,10 @@
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { PhotoEdits } from "./edits";
+import type { ActiveEdits } from "./edits-atoms";
 import { Effect, Option } from "effect";
-import { systemStamp } from "./edits";
+import { isSaved, systemStamp } from "./edits";
 import { activeEditsAtom } from "./edits-atoms";
-import { mergeEdits, sameHistory } from "./edits-merge";
+import { addEdits } from "./edits-merge";
 import { EditsStore } from "./edits-store";
 import { noteStored } from "./stored-atoms";
 
@@ -25,6 +26,19 @@ export const editsHere = Effect.fnUntraced(function* (
   return Option.getOrUndefined(yield* store.load(key));
 });
 
+/** What was done here since it was saved goes on from what there is now. */
+function withAll(
+  { edits, saved }: ActiveEdits,
+  all: PhotoEdits,
+  theirs: PhotoEdits,
+): PhotoEdits {
+  if (edits === saved) return all;
+  // The draft became a version, and only once: this has to go on from that one.
+  return isSaved(saved)
+    ? addEdits(edits, theirs, systemStamp)
+    : { ...all, draft: edits.draft };
+}
+
 /** Adds the edits of another device to those here. Answers with all of them. */
 export const takeEdits = Effect.fnUntraced(function* (
   key: string,
@@ -36,11 +50,13 @@ export const takeEdits = Effect.fnUntraced(function* (
   const takeOnScreen = () => {
     const active = editsOn(registry, key);
     if (!active) return undefined;
-    const all = mergeEdits(active.saved, theirs, systemStamp);
+    const all = addEdits(active.saved, theirs, systemStamp);
     // Nothing new: do not cut short what the user is doing.
-    if (!sameHistory(all, active.saved)) {
-      const edits = mergeEdits(active.edits, theirs, systemStamp);
-      registry.set(activeEditsAtom, { ...active, edits });
+    if (all !== active.saved) {
+      registry.set(activeEditsAtom, {
+        ...active,
+        edits: withAll(active, all, theirs),
+      });
     }
     return all;
   };
@@ -54,8 +70,8 @@ export const takeEdits = Effect.fnUntraced(function* (
     noteStored(registry, key);
     return takeOnScreen() ?? theirs;
   }
-  const all = mergeEdits(mine, theirs, systemStamp);
-  if (!sameHistory(all, mine)) {
+  const all = addEdits(mine, theirs, systemStamp);
+  if (all !== mine) {
     yield* store.save(key, all);
     noteStored(registry, key);
   }

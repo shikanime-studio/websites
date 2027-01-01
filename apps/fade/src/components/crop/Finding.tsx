@@ -9,16 +9,20 @@ import { useWords } from "../../i18n/messages";
 import {
   autocropAtom,
   autocropProgressAtom,
+  lastFindingAtom,
 } from "../../lib/crop/autocrop-atoms";
 
 /**
+ * What came of looking for a crop, or for walls in the section that has those.
  * What only takes a moment says nothing: the photo shows it. Many photos take
  * longer, so those are counted and can be stopped.
  */
-export function Finding() {
+export function Finding({ isOfWalls = false }: { isOfWalls?: boolean }) {
   const t = useWords();
   const stop = useAtomSet(autocropAtom);
   const progress = useAtomValue(autocropProgressAtom);
+  const last = useAtomValue(lastFindingAtom);
+  if ((last?._tag === "Walls") !== isOfWalls) return null;
   const isLong = progress !== null && progress.of > 1;
   return (
     <div className="flex items-center justify-between gap-2 empty:hidden">
@@ -28,7 +32,7 @@ export function Finding() {
             {t("autocrop.cropping", { ...progress })}
           </Text>
         ) : (
-          <Result />
+          <Result isOfWalls={isOfWalls} />
         )}
       </div>
       {isLong && (
@@ -44,7 +48,7 @@ export function Finding() {
 }
 
 /** What could not be done, or how many photos changed out of sight. */
-function Result() {
+function Result({ isOfWalls }: { isOfWalls: boolean }) {
   const t = useWords();
   const why = useWhy();
   const result = useAtomValue(autocropAtom);
@@ -56,15 +60,25 @@ function Result() {
       Cause.hasInterruptsOnly(cause) ? null : (
         <Text type="supporting">{why(cause, t("autocrop.failed"))}</Text>
       ),
-    onSuccess: ({ value: { cropped, failed } }) => {
+    onSuccess: ({ value: { cropped, failed, unclear } }) => {
       if (failed > 0)
         return (
           <Text type="supporting">
             {t("autocrop.doneSome", { count: cropped, failed })}
           </Text>
         );
+      if (unclear > 0)
+        return (
+          <Text type="supporting">
+            {t("autocrop.unclear", { count: unclear })}
+          </Text>
+        );
       return cropped > 1 ? (
-        <Text type="supporting">{t("autocrop.done", { count: cropped })}</Text>
+        <Text type="supporting">
+          {t(isOfWalls ? "lens.walls.done" : "autocrop.done", {
+            count: cropped,
+          })}
+        </Text>
       ) : null;
     },
   });

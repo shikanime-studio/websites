@@ -84,6 +84,8 @@ export interface Drawing {
   readonly shortfall: OpenPhoto["shortfall"];
   readonly export: ShownPhoto["export"];
   readonly bitmap: ImageBitmap;
+  /** Whether one that looks more like the file follows. */
+  readonly isRough: boolean;
   readonly histogram: Histogram | null;
   readonly scopes: Scopes | null;
 }

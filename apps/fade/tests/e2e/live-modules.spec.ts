@@ -4,7 +4,14 @@ import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { answer, ask } from "../testings/ask";
 import { takeModel } from "../testings/browser-model";
-import { fixture, openAsk, openFolder, settled } from "../testings/folder";
+import {
+  fixture,
+  lookOf,
+  openAsk,
+  openFolder,
+  settled,
+  SizesDiffer,
+} from "../testings/folder";
 import { openModule } from "../testings/live";
 import { playSignIn, signedIn } from "../testings/provider";
 
@@ -63,23 +70,22 @@ for (const [device, viewport] of [
     await expect(mayEdit).not.toBeChecked();
 
     await openFolder(page, [camera]);
-    const before = await settled(page, camera.name);
     const press = page.getByRole("button", { name: button, exact: true });
     if (device === "phone") {
       await page.getByRole("tab", { name: label, exact: true }).click();
     }
     await expect(page.getByText(text, { exact: true })).toBeVisible();
+    // On a phone, what opens makes the photo smaller.
+    const changed = await lookOf(page, camera.name);
     await press.click();
     const question = page.getByRole("group", {
       name: `Let ${label} change how your photos are edited?`,
     });
     await expect(question).toContainText("You can undo what it changes.");
-    expect(await settled(page, camera.name)).toEqual(before);
+    expect(await changed()).toBeLessThan(SizesDiffer);
     await question.getByRole("button", { name: "Always" }).click();
     await expect(question).toBeHidden();
-    await expect
-      .poll(() => settled(page, camera.name), { timeout: 40000 })
-      .not.toEqual(before);
+    await expect.poll(changed, { timeout: 40000 }).toBeGreaterThan(SizesDiffer);
 
     await page.getByRole("button", { name: "Measure" }).click();
     await page

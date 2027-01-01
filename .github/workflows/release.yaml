@@ -57,10 +57,10 @@ jobs:
           permission-contents: write
           permission-workflows: write
           private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
-      - uses: shikanime-labs/actions/promote@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
+      - uses: shikanime-labs/actions/promote@bd402c3052b7cf5ebee8f8f8c37cad64bb8fde2e # v12.0.0
         with:
           github-token: ${{ steps.createGithubAppToken.outputs.token }}
-          minutes-between: 120
+          interval: 2h
   release:
     environment:
       deployment: false
@@ -82,17 +82,15 @@ jobs:
           permission-contents: write
           permission-workflows: write
           private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
-      - uses: shikanime-labs/actions/nix/setup@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
+      - uses: shikanime-labs/actions/nix/setup@bd402c3052b7cf5ebee8f8f8c37cad64bb8fde2e # v12.0.0
         with:
           github-token: ${{ steps.createGithubAppToken.outputs.token }}
-      - uses: shikanime-labs/actions/checkout@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
+      - uses: shikanime-labs/actions/checkout@bd402c3052b7cf5ebee8f8f8c37cad64bb8fde2e # v12.0.0
         with:
           github-token: ${{ steps.createGithubAppToken.outputs.token }}
-      - uses: shikanime-labs/actions/release@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
+      - uses: shikanime-labs/actions/release@bd402c3052b7cf5ebee8f8f8c37cad64bb8fde2e # v12.0.0
         with:
           github-token: ${{ steps.createGithubAppToken.outputs.token }}
-          ref: ${{ github.ref_name }}
-          repo: ${{ github.repository }}
   status:
     name: Status
     outputs:
@@ -103,7 +101,7 @@ jobs:
     steps:
       - id: status
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-        uses: shikanime-labs/actions/status@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
+        uses: shikanime-labs/actions/status@bd402c3052b7cf5ebee8f8f8c37cad64bb8fde2e # v12.0.0
         with:
           names: Integration
   unit:

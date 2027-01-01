@@ -1,8 +1,19 @@
 import type { TgpuBindGroup, TgpuRoot } from "typegpu";
-import type { Size } from "../passes/framing";
 import tgpu, { common, d, std } from "typegpu";
 import { luma } from "../color-math";
 import { definePassPlugin, WorkingFormat } from "../plugin";
+import {
+  cellSide,
+  mapAt,
+  mapLayout,
+  MapSettings,
+  pixelIn,
+  shrink,
+  sourceLayout,
+  tintOf,
+  Wide,
+  widen,
+} from "./cell-maps";
 
 /**
  * Retouches skin without wiping it away. A photo is seen as three layers: what
@@ -12,14 +23,8 @@ import { definePassPlugin, WorkingFormat } from "../plugin";
  * It knows nothing about skin: a mask of people says where that is.
  */
 
-/** Cells of the map along the longest side of the photo, at the middle size. */
-const MapSide = 750;
 /** Cells on each side that count as around a blotch. */
 const Reach = 4;
-/** Pixels looked at in a cell, along each side. */
-const Samples = 4;
-/** Cells of the map in one of the wide map, along each side. */
-const Wide = 4;
 /** Wide cells on each side that tell the tone of a place. */
 const ToneReach = 6;
 
@@ -33,19 +38,6 @@ const NearShine = 0.16;
 
 /** A line is up to about so much darker than its skin. A nostril is far more. */
 const LineDark = 0.1;
-
-const tintOf = (color: d.v3f): d.v3f => {
-  "use gpu";
-  return color.sub(luma(color));
-};
-
-/** What a cell keeps: its color, and the square of its brightness. */
-export const cellOf = (color: d.v3f): d.v4f => {
-  "use gpu";
-  const seen = std.saturate(color);
-  const bright = luma(seen);
-  return d.vec4f(seen, bright * bright);
-};
 
 /**
  * From the average of cells: a factor for the brightness of a place, then what
@@ -112,57 +104,12 @@ export const applySkin = (
     .sub(settings.z * 0.7 * shine);
 };
 
-const Settings = d.struct({
-  strength: d.vec4f,
-  /** Pixels of the drawing in a cell. */
-  cell: d.f32,
-  /** Where the first cell starts, at or before the first pixel. */
-  first: d.vec2f,
-});
-
-const layout = tgpu.bindGroupLayout({
-  settings: { uniform: Settings },
-  source: { texture: d.texture2d(d.f32) },
-});
-const mapLayout = tgpu.bindGroupLayout({
-  map: { texture: d.texture2d(d.f32) },
-});
 const finishLayout = tgpu.bindGroupLayout({
   cells: { texture: d.texture2d(d.f32) },
   shapes: { texture: d.texture2d(d.f32) },
   tones: { texture: d.texture2d(d.f32) },
   linear: { sampler: "filtering" },
 });
-const pixelIn = { position: d.builtin.position };
-
-export const shrink = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(({
-  position,
-}) => {
-  "use gpu";
-  const cell = layout.$.settings.cell;
-  const start = std.floor(position.xy).mul(cell).add(layout.$.settings.first);
-  const last = d.vec2f(std.textureDimensions(layout.$.source)).sub(1);
-  let sum = d.vec4f(0);
-  for (let y = 0; y < Samples; y++) {
-    for (let x = 0; x < Samples; x++) {
-      const at = start.add(
-        d.vec2f(d.f32(x) + 0.5, d.f32(y) + 0.5).mul(cell / Samples),
-      );
-      const pixel = d.vec2u(std.clamp(at, d.vec2f(0), last));
-      sum = sum.add(cellOf(std.textureLoad(layout.$.source, pixel, 0).xyz));
-    }
-  }
-  return sum.div(Samples * Samples);
-});
-
-/** A cell of the map. Beyond the edges it is that of the edge. */
-const mapAt = (x: number, y: number): d.v4f => {
-  "use gpu";
-  const last = d.vec2i(std.textureDimensions(mapLayout.$.map)).sub(1);
-  const inside = std.clamp(d.vec2i(x, y), d.vec2i(0), last);
-  return std.textureLoad(mapLayout.$.map, inside, 0);
-};
-
 /** The average of the map around a cell. */
 const areaAt = (position: d.v2f): d.v4f => {
   "use gpu";
@@ -190,20 +137,6 @@ export const blur = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(({
   return areaAt(position.xy);
 });
 
-export const widen = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(({
-  position,
-}) => {
-  "use gpu";
-  const first = d.vec2i(position.xy).mul(Wide);
-  let sum = d.vec4f(0);
-  for (let y = 0; y < Wide; y++) {
-    for (let x = 0; x < Wide; x++) {
-      sum = sum.add(mapAt(first.x + x, first.y + y));
-    }
-  }
-  return sum.div(Wide * Wide);
-});
-
 export const findTone = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(({
   position,
 }) => {
@@ -225,8 +158,8 @@ export const finish = tgpu.fragmentFn({ in: pixelIn, out: d.vec4f })(({
   position,
 }) => {
   "use gpu";
-  const settings = layout.$.settings;
-  const texel = std.textureLoad(layout.$.source, d.vec2u(position.xy), 0);
+  const settings = sourceLayout.$.settings;
+  const texel = std.textureLoad(sourceLayout.$.source, d.vec2u(position.xy), 0);
   const at = position.xy.sub(settings.first).div(settings.cell);
   const cells = finishLayout.$.cells;
   const shapes = finishLayout.$.shapes;
@@ -274,7 +207,7 @@ function createStage(root: TgpuRoot) {
   let maps = newMaps(size);
   return {
     linear: root.createSampler({ magFilter: "linear", minFilter: "linear" }),
-    settings: root.createBuffer(Settings).$usage("uniform"),
+    settings: root.createBuffer(MapSettings).$usage("uniform"),
     pipelines: {
       shrink: pipelineOf(shrink),
       describe: pipelineOf(describeShape),
@@ -294,16 +227,9 @@ function createStage(root: TgpuRoot) {
   };
 }
 
-/** Pixels in a cell. By the photo, so that a crop or an export looks alike. */
-const cellSide = (photo: Size, size: number) =>
-  Math.max(
-    1,
-    (Math.max(photo.width, photo.height) / MapSide) * 4 ** (2 * size - 1),
-  );
-
 type Stage = ReturnType<typeof createStage>;
 type SkinMaps = ReturnType<Stage["mapsOf"]>;
-type SkinGroup = TgpuBindGroup<(typeof layout)["entries"]>;
+type SkinGroup = TgpuBindGroup<(typeof sourceLayout)["entries"]>;
 
 /** Fills the maps, each from one before it. */
 function drawMaps(
@@ -364,7 +290,7 @@ export const skin = definePassPlugin({
         cell,
         first: d.vec2f(-left, -top),
       });
-      const group = root.createBindGroup(layout, {
+      const group = root.createBindGroup(sourceLayout, {
         settings,
         source: input.createView(d.texture2d(d.f32)),
       });

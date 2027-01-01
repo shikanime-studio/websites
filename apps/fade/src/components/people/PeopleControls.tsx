@@ -5,12 +5,18 @@ import {
 } from "@astryxdesign/core/CheckboxList";
 import { Selector } from "@astryxdesign/core/Selector";
 import { useAtomValue } from "@effect/atom-react";
-import { FaceParts, PeopleParts, PhotoParts } from "@shikanime-studio/images";
+import {
+  FaceParts,
+  HandParts,
+  PeopleParts,
+  PhotoParts,
+} from "@shikanime-studio/images";
 import { Schema } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useId } from "react";
 import { usePeopleStatus } from "../../hooks/people/usePeopleStatus";
 import { useWords } from "../../i18n/messages";
+import { hasHands } from "../../lib/people/people";
 import {
   hasNoGpuAtom,
   selectedPeopleAtom,
@@ -25,6 +31,7 @@ const Everyone = "everyone";
 const Lists = [
   { label: "people.what", offered: PhotoParts },
   { label: "people.ofFace", offered: FaceParts },
+  { label: "people.ofHands", offered: HandParts },
 ] as const;
 
 interface PeopleControlsProps {
@@ -40,7 +47,8 @@ export function PeopleControls({ mask, onChange }: PeopleControlsProps) {
   const isOn = useAtomValue(hasPeopleAtom);
   const hasNoGpu = useAtomValue(hasNoGpuAtom);
   const status = useId();
-  const message = usePeopleStatus(mask.person);
+  const extra = hasHands(mask.parts) ? "hands" : null;
+  const message = usePeopleStatus(mask.person, extra, mask.parts);
   const choice = { mask, onChange, isDisabled: !isOn || hasNoGpu };
   return (
     <div
@@ -50,7 +58,7 @@ export function PeopleControls({ mask, onChange }: PeopleControlsProps) {
       className="flex flex-col gap-3 max-md:portrait:gap-4"
     >
       {message !== null && <PeopleMessage id={status} message={message} />}
-      {!choice.isDisabled && <FindAgain />}
+      {!choice.isDisabled && <FindAgain extra={extra} />}
       <PersonChoice {...choice} />
       {Lists.map((list) => (
         <PartChoice key={list.label} {...choice} {...list} />

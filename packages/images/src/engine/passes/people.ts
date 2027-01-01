@@ -1,6 +1,6 @@
 import type { TgpuBindGroup, TgpuRoot, TgpuTextureView } from "typegpu";
 import type { Overlay, PeopleMask } from "../graph/overlay";
-import type { FoundPeople, Outline, Sought } from "../graph/people";
+import type { FoundPeople, Outline, PeoplePart, Sought } from "../graph/people";
 import type { Size } from "./framing";
 import type { PhotoReader } from "./lens";
 import type { MaskLayer } from "./masks";
@@ -8,6 +8,7 @@ import { Equal } from "effect";
 import tgpu, { common, d, std } from "typegpu";
 import {
   coverOfPeople,
+  HandParts,
   MostPoints,
   outlinesOf,
   PhotoParts,
@@ -298,6 +299,14 @@ export function lineOf(
 /** What can be of a face, or in front of it and let it show, as glasses do. */
 const NotInFront = ["face", "body", "things"] as const;
 
+/**
+ * The same for hands. The maps are too coarse for fingertips, which they take for
+ * whatever is behind, and hands that wear something have no outlines.
+ */
+const NotOverHands = [...NotInFront, "clothes", "backdrop"] as const;
+
+const AllHandParts: ReadonlySet<PeoplePart> = new Set(HandParts);
+
 /** A photo on the GPU, with who was found in it. */
 export interface PeopledPhoto extends Size {
   readonly view: TgpuTextureView<d.WgslTexture2d<d.F32>>;
@@ -451,10 +460,16 @@ function createPeopleDrawing(root: TgpuRoot) {
     if (hasMap || outlines.length === 0) {
       withCover(sought, (group) => drawMap(layer, group, people, parts));
     }
-    if (outlines.length === 0) return;
-    withCover({ person: null, parts: NotInFront }, (group) =>
-      drawLines(layer, group, outlines, { size, isOver: hasMap }),
-    );
+    const isOfHand = ({ part }: Outline) => AllHandParts.has(part);
+    const groups = [
+      { over: NotInFront, some: outlines.filter((one) => !isOfHand(one)) },
+      { over: NotOverHands, some: outlines.filter(isOfHand) },
+    ].filter(({ some }) => some.length > 0);
+    groups.forEach(({ over, some }, index) => {
+      withCover({ person: null, parts: over }, (group) =>
+        drawLines(layer, group, some, { size, isOver: hasMap || index > 0 }),
+      );
+    });
   };
 }
 

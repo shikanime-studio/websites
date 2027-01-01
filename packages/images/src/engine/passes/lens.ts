@@ -14,6 +14,12 @@ import { isActive, paramValues } from "../plugin";
  * as it was taken. They stay on what they cover when the correction changes.
  */
 
+/**
+ * How much nearer the scene was at the right and at the lower edge than in the
+ * middle, as a fraction. That is what makes walls lean in.
+ */
+export type Lean = readonly [across: number, down: number];
+
 /** What a lens did, by distance from the middle. */
 export interface LensModel {
   /** How much further out a place of the scene landed, as a fraction. */
@@ -23,6 +29,8 @@ export interface LensModel {
   readonly blue: (distance: number) => number;
   /** The fraction of the light that arrived. */
   readonly light: (distance: number) => number;
+  /** How the camera was held, which is undone before all else. */
+  readonly lean?: Lean;
 }
 
 /** Steps a correction is tabulated in, from the middle to a corner. */
@@ -40,6 +48,7 @@ export interface LensCorrection {
   readonly gain: readonly number[];
   /** What turns a step across the photo into a distance. */
   readonly shape: readonly [number, number];
+  readonly lean: Lean;
 }
 
 interface Sides {
@@ -75,6 +84,29 @@ function zoomOf({ distortion }: LensModel, photo: Sides): number {
   return least;
 }
 
+const Level: Lean = [0, 0];
+
+/** What is shown of a photo once it doesn't lean, which is no rectangle then. */
+export interface LeanFrame {
+  /** As `zoomOf`. */
+  readonly zoom: number;
+  /** How far up it is, as a fraction of the height. */
+  readonly rise: number;
+}
+
+/**
+ * As much as fits. The upper edge of the photo always stays, with heads and
+ * roofs, so more is cut off below.
+ */
+export function frameOfLean([across, down]: Lean): LeanFrame {
+  const sides = 1 - Math.abs(across) / 2;
+  if (down >= 0) return { zoom: sides - down / 2, rise: 0 };
+  // Where the lower corners and the upper edge are both just in the photo.
+  const level = sides + down / 2;
+  const rise = (Math.sqrt(level ** 2 + 2 * down ** 2) - level) / (-2 * down);
+  return { zoom: level - down * rise, rise };
+}
+
 /** The correction for a photo of this shape, or none when it changes nothing. */
 export function correctionOf(
   model: LensModel,
@@ -87,10 +119,12 @@ export function correctionOf(
     blue: steps.map((at) => 1 + model.blue(at)),
     gain: steps.map((at) => 1 / model.light(at)),
   };
-  const isNeutral = Object.values(correction).every((values) =>
-    values.every((value) => value === 1),
-  );
-  return isNeutral ? undefined : { ...correction, shape: shapeOf(photo) };
+  const { lean = Level } = model;
+  const isNeutral =
+    Object.values(correction).every((values) =>
+      values.every((value) => value === 1),
+    ) && lean.every((value) => value === 0);
+  return isNeutral ? undefined : { ...correction, shape: shapeOf(photo), lean };
 }
 
 /**
@@ -129,26 +163,51 @@ const fromMiddle = ([x, y]: Pair, by: number): Pair => [
   (y - 0.5) * by + 0.5,
 ];
 
+/** Where a place without the lean was with it. */
+function leaning(lean: Lean, [x, y]: Pair): Pair {
+  const { zoom, rise } = frameOfLean(lean);
+  const [across, down] = [x - 0.5, y - 0.5 - rise];
+  const scale = zoom / (1 + lean[0] * across + lean[1] * down);
+  return [across * scale + 0.5, down * scale + 0.5];
+}
+
+/** Further out than any photo, where the scene would be behind the camera. */
+const LeastDepth = 0.05;
+
+/** The place that `leaning` takes to this one. */
+function straightened(lean: Lean, at: Pair): Pair {
+  const { zoom, rise } = frameOfLean(lean);
+  const depth = zoom - lean[0] * (at[0] - 0.5) - lean[1] * (at[1] - 0.5);
+  const [x, y] = fromMiddle(at, 1 / Math.max(LeastDepth, depth));
+  return [x, y + rise];
+}
+
 /** Where in the photo as it was taken a place in the corrected one is. */
-export const bend = (lens: LensCorrection, at: Pair): Pair =>
-  fromMiddle(at, lookUp(lens.bend, distanceOf(lens, at)));
+export function bend(lens: LensCorrection, at: Pair): Pair {
+  const leant = leaning(lens.lean, at);
+  return fromMiddle(leant, lookUp(lens.bend, distanceOf(lens, leant)));
+}
 
 /** The place that `bend` takes to this one. */
 export function unbend(lens: LensCorrection, at: Pair): Pair {
   const distance = distanceOf(lens, at);
-  if (distance === 0) return at;
+  if (distance === 0) return straightened(lens.lean, at);
   let [least, most] = [0, 4 * distance];
   for (let i = 0; i < 40; i++) {
     const middle = (least + most) / 2;
     if (middle * lookUp(lens.bend, middle) < distance) least = middle;
     else most = middle;
   }
-  return fromMiddle(at, least / distance);
+  return straightened(lens.lean, fromMiddle(at, least / distance));
 }
 
 /** A correction as shaders read it. */
 export const LensSchema = d.struct({
   shape: d.vec2f,
+  lean: d.vec2f,
+  /** As in `LeanFrame`. */
+  zoom: d.f32,
+  rise: d.f32,
   /** Bend, red, blue and gain. */
   steps: d.arrayOf(d.vec4f, LensSteps + 1),
 });
@@ -159,8 +218,11 @@ export function toShaderLens(
   lens: LensCorrection | undefined,
   photo: Sides,
 ): ShaderLens {
+  const lean = lens?.lean ?? Level;
   return {
     shape: d.vec2f(...shapeOf(photo)),
+    lean: d.vec2f(...lean),
+    ...frameOfLean(lean),
     steps: steps.map((_, i) =>
       lens
         ? d.vec4f(lens.bend[i]!, lens.red[i]!, lens.blue[i]!, lens.gain[i]!)
@@ -177,10 +239,12 @@ const stepAt = (lens: ShaderLens, uv: d.v2f): d.v4f => {
   return std.mix(lens.steps[index]!, lens.steps[index + 1]!, at - d.f32(index));
 };
 
-/** As `bend`, in a shader. */
+/** As `bend`, in a shader, for a photo that stands upright. */
 export const bendIn = (lens: ShaderLens, uv: d.v2f): d.v2f => {
   "use gpu";
-  return uv.sub(0.5).mul(stepAt(lens, uv).x).add(0.5);
+  const from = uv.sub(d.vec2f(0.5, 0.5 + lens.rise));
+  const leant = from.mul(lens.zoom / (1 + std.dot(lens.lean, from)));
+  return leant.mul(stepAt(lens, leant.add(0.5)).x).add(0.5);
 };
 
 /** Reads the photo as it was taken. */

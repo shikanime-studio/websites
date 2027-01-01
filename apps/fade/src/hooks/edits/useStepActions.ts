@@ -6,6 +6,7 @@ import {
   aiFill,
   backdrop,
   body,
+  fabric,
   face,
   makeup,
   recolor,
@@ -38,12 +39,13 @@ import { useStepChanges } from "./useStepChanges";
 
 /** Where the sliders are of what a new step does, unless it does nothing yet. */
 const ToolOf: Partial<Record<NewLayerKind, RenderPlugin>> = {
-  ...{ skin, undereyes: skin },
-  ...{ eyes: whiten, teeth: whiten },
+  ...{ skin, neck: skin, hands: skin, undereyes: skin },
+  ...{ eyes: whiten, redeyes: whiten, teeth: whiten, nails: whiten },
   ...{ lips: makeup, blush: makeup, eyeshadow: makeup },
   ...{ brows: makeup, eyeliner: makeup, contour: makeup },
   ...{ haircolor: recolor, clothescolor: recolor, eyecolor: recolor },
   ...{ faceshape: face, bodyshape: body },
+  ...{ creases: fabric, backdropcreases: fabric },
   ...{ backdrop, blur: backdrop, relight },
   ...{ wigshine: wig, flyaways: wig, hairline: skin },
   aifill: aiFill,

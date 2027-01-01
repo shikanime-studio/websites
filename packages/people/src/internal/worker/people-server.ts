@@ -2,6 +2,7 @@ import { Effect, Layer } from "effect";
 import { RpcServer } from "effect/rpc";
 import { findBodies } from "../find/bodies";
 import { findPeople } from "../find/find-people";
+import { findHands } from "../find/hands";
 import { PartsReader } from "../model/parts-reader";
 import { PeopleRpcs } from "./people-rpcs";
 
@@ -17,6 +18,11 @@ const layerHandlers = PeopleRpcs.toLayer(
         findBodies(people, reader.lookAtBody(photo)).pipe(
           Effect.ensuring(Effect.sync(() => photo.close())),
         ),
+      findHands: ({ photo, people }) =>
+        findHands(people, {
+          forPalms: reader.lookForPalms(photo),
+          atHand: reader.lookAtHand(photo),
+        }).pipe(Effect.ensuring(Effect.sync(() => photo.close()))),
     });
   }),
 );

@@ -18,7 +18,8 @@ import { contentsOf } from "@shikanime-studio/vfs";
 import { Effect, Result } from "effect";
 import { PAGE_POLICY } from "../config";
 import { isOvertaken } from "../drive/folders";
-import { isUntouched, sameHistory } from "../edits/edits-merge";
+import { isSaved, withoutDraft } from "../edits/edits";
+import { isUntouched, sameEdits, sameHistory } from "../edits/edits-merge";
 import { editsInSidecar, notesWith } from "../edits/sidecar-edits";
 import { SidecarEnding } from "../photos/fs";
 import { NotRated } from "../ratings/ratings";
@@ -97,6 +98,8 @@ export const sidecarName = (base: string): string => `${base}${SidecarEnding}`;
 
 type Edited = ReadonlyMap<string, PhotoEdits>;
 
+const isBlank = (edits: PhotoEdits) => isUntouched(edits) && isSaved(edits);
+
 /** The edits here. Someone who only looked at a photo has none to keep. */
 const editsOn = <R>({ files }: BoxPhoto, device: Device<R>) =>
   Effect.map(
@@ -106,7 +109,7 @@ const editsOn = <R>({ files }: BoxPhoto, device: Device<R>) =>
     (all): Edited =>
       new Map(
         all.flatMap(([key, edits]) =>
-          edits && !isUntouched(edits) ? [[key, edits] as const] : [],
+          edits && !isBlank(edits) ? [[key, edits] as const] : [],
         ),
       ),
   );
@@ -116,7 +119,7 @@ const isKnown = (before: Same | undefined, now: Same): boolean =>
   isSameRating(before.rating, now.rating) &&
   [...now.edits].every(([key, edits]) => {
     const known = before.edits.get(key);
-    return known !== undefined && sameHistory(edits, known);
+    return known !== undefined && sameEdits(edits, known);
   });
 
 interface Held {
@@ -145,13 +148,36 @@ const editsIn = (notes: FileBytes, { id }: Box, { files }: BoxPhoto) =>
     return edited;
   });
 
-/** Takes over what the box has, and gives back all edits that there are. */
+/**
+ * Takes over what the box has, and gives back all edits that there are. Another
+ * device makes a version of its draft itself, so this waits for that.
+ */
 const takeOver = <R>(theirs: Edited, mine: Edited, device: Device<R>) =>
   Effect.map(
-    Effect.forEach(theirs, ([key, edits]) =>
-      Effect.map(device.takeEdits(key, edits), (all) => [key, all] as const),
+    Effect.forEach(
+      [...theirs].filter(([, edits]) => !isUntouched(edits)),
+      ([key, edits]) =>
+        Effect.map(
+          device.takeEdits(key, withoutDraft(edits)),
+          (all) => [key, all] as const,
+        ),
     ),
     (taken): Edited => new Map([...mine, ...taken]),
+  );
+
+/**
+ * What to put in the box. A draft of another device stays there, unless this one
+ * has gone on since: two that are both at work would write over each other.
+ */
+const withTheirDrafts = (edits: Edited, inBox: Edited, known?: Edited) =>
+  new Map(
+    Array.from(edits, ([key, own]) => {
+      const there = inBox.get(key);
+      const last = known?.get(key);
+      const isIdle = last ? sameEdits(own, last) : isSaved(own);
+      const isTheirs = there && isIdle && sameHistory(own, there);
+      return [key, isTheirs ? there : own] as const;
+    }),
   );
 
 /** The notes with this rating and these edits, or as they are. */
@@ -192,7 +218,7 @@ const pictured = ({ files, key }: BoxPhoto, edits: Edited): string =>
 const isSameLook = (
   one: PhotoEdits | undefined,
   other: PhotoEdits | undefined,
-): boolean => (one && other ? sameHistory(one, other) : one === other);
+): boolean => (one && other ? sameEdits(one, other) : one === other);
 
 /** The same picture with other notes. */
 const withNotes = Effect.fnUntraced(function* (tiff: Blob, notes: FileBytes) {
@@ -247,8 +273,9 @@ const syncOnce = Effect.fnUntraced(function* <R>(
     yield* device.takeRating(key, ratingChange(rating, wanted));
   }
 
+  const all = withTheirDrafts(edits, inBox, same.get(base)?.edits);
   const next = yield* Effect.fromResult(
-    noted(before, box, photo, { rating: wanted, edits }),
+    noted(before, box, photo, { rating: wanted, edits: all }),
   );
   if (!box.mayChange || Bytes.isSame(next, before)) {
     agreed.set(key, box.mayChange ? wanted : theirs);
@@ -258,7 +285,7 @@ const syncOnce = Effect.fnUntraced(function* <R>(
   const tiff = yield* tiffWith(
     photo,
     held && { ...held, edits: inBox },
-    edits,
+    all,
     next,
     device,
   );

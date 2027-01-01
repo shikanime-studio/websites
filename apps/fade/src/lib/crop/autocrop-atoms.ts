@@ -1,26 +1,32 @@
-import type { CropParams, FoundPeople } from "@shikanime-studio/images";
+import type {
+  CropParams,
+  FoundPeople,
+  Overlay,
+} from "@shikanime-studio/images";
+import type { OpenPhoto } from "@shikanime-studio/images/worker";
 import type { FnContext } from "effect/reactivity/Atom";
 import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
+import type { Graph } from "../edits/edit-graph";
 import type { PhotoEdits } from "../edits/edits";
 import type { ExportProgress } from "../export/export-each";
 import type { FileItem } from "../photos/fs";
-import type { AutocropChoice } from "./autocrop";
+import type { AutocropChoice, Found } from "./autocrop";
 import type { Aspect } from "./crop";
 import type { Closeness } from "./frame-people";
+import { lens } from "@shikanime-studio/images";
 import { Data, Effect, Result, Semaphore } from "effect";
 import { keepAlive, make, writable } from "effect/reactivity/Atom";
 import { getResult, mount } from "effect/reactivity/AtomRegistry";
 import { PAGE_POLICY } from "../config";
 import { run } from "../edits/edit-commands";
 import { editsRuntime } from "../edits/edit-session";
-import { systemStamp } from "../edits/edits";
+import { GlobalLayerId, systemStamp } from "../edits/edits";
 import { partIn } from "../edits/photo-parts";
 import { changeAll, settleEdits } from "../edits/together-atoms";
 import { editsOfPhoto } from "../export/draw-photo";
 import { foundPeopleAtom } from "../people/people-atoms";
-import { chosenFilesAtom, isPhoto } from "../photos/chosen-atoms";
+import { targetFilesAtom } from "../photos/chosen-atoms";
 import { editsKeyOf } from "../photos/fs";
-import { selectedItemAtom } from "../photos/gallery-atoms";
 import { loadedPhotoAtom } from "../photos/loaded-photo-atom";
 import { pictureOf } from "../retouch/picture";
 import { settingActionAtom, settingsAtom } from "../settings";
@@ -33,6 +39,7 @@ import {
   usualAutocrop,
   withoutPeople,
 } from "./autocrop";
+import { correctionIn, lensOverlay } from "./corrected";
 import { cropOf } from "./crop";
 
 const limits = PAGE_POLICY.autocrop;
@@ -44,24 +51,21 @@ export const wantedCropAtom = writable(
     ctx.set(settingActionAtom, { _tag: "set", id: "autocrop", value }),
 );
 
-/** The photos that are chosen, or only the one on screen. */
-export const autocropTargetsAtom = make((get): readonly FileItem[] => {
-  const shown = get(selectedItemAtom);
-  const chosen = get(chosenFilesAtom);
-  const files = chosen.length > 1 || !shown ? chosen : [shown];
-  return files.filter(isPhoto);
-});
-
 export const autocropProgressAtom = keepAlive(
   make<ExportProgress | null>(null),
 );
 
-/** What is to be found for a photo: its people, its shape, or what is level. */
+/**
+ * What is to be found for a photo: its people, its shape, what is level, or the
+ * walls in it that lean in.
+ */
 export type Finding = Data.TaggedEnum<{
   Frame: { readonly close: Closeness; readonly shape: Aspect };
   Shape: { readonly shape: Aspect };
   // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
   Level: {};
+  // eslint-disable-next-line ts/no-empty-object-type -- Data.taggedEnum requires {} members
+  Walls: {};
 }>;
 // eslint-disable-next-line ts/no-redeclare -- Data.taggedEnum pattern: value mirrors the type
 export const Finding = Data.taggedEnum<Finding>();
@@ -79,68 +83,106 @@ const needsPeople = Finding.$match({
   Frame: ({ close, shape }) => close !== "all" || shape !== "Free",
   Shape: () => false,
   Level: () => true,
+  Walls: () => true,
 });
 
-/** The people in a photo, and how it leans, as it was taken. */
-const lookAt = Effect.fnUntraced(function* (
-  registry: AtomRegistry,
-  item: FileItem,
-  finding: Finding,
+/** What its lines say of a photo as its lens is corrected, without its people. */
+const linesIn = Effect.fnUntraced(function* (
+  photo: OpenPhoto,
+  people: FoundPeople | null,
+  corrected: Overlay,
 ) {
-  const loaded = loadedPhotoAtom(item);
-  yield* mount(registry, loaded);
-  const { photo } = yield* getResult(registry, loaded);
-  if (!needsPeople(finding)) return { photo, people: null, tilt: null };
-  const people = yield* getResult(registry, foundPeopleAtom(item));
-  if (finding._tag === "Frame") return { photo, people, tilt: null };
   const { bitmap } = yield* photo.render({
-    overlays: [],
-    options: { longEdge: PAGE_POLICY.edge.lines, plugins: [] },
+    overlays: [corrected],
+    options: { longEdge: PAGE_POLICY.edge.lines, plugins: [lens.id] },
   });
   const picture = withoutPeople(pictureOf(bitmap), people);
   bitmap.close();
-  const judge = yield* ShootJudge;
-  return { photo, people, tilt: yield* judge.tilt(picture, limits) };
+  return picture;
 }, Effect.scoped);
 
-/** The crop that a photo is to have, with the key of its edits. */
-const findCrop = Effect.fnUntraced(function* (
+/** What a photo is to have. Nothing, where no lines tell how walls lean. */
+interface Framing {
+  readonly crop: CropParams;
+  /** Where the slider for walls that lean in has to be. */
+  readonly vertical?: number;
+}
+
+/** What makes a photo level, and its walls upright if that is asked for. */
+const framingByLines = Effect.fnUntraced(function* (
+  found: Omit<Found, "photo"> & { readonly photo: OpenPhoto },
+  graph: Graph,
+  before: CropParams,
+  finding: Finding,
+) {
+  const { photo, people } = found;
+  const judge = yield* ShootJudge;
+  if (finding._tag === "Level") {
+    const picture = yield* linesIn(photo, people, lensOverlay(graph));
+    const tilt = yield* judge.tilt(picture, limits);
+    return { crop: levelCropOf(before, { ...found, tilt }, limits) };
+  }
+  const leaning = lensOverlay(graph, { vertical: 0 });
+  const picture = yield* linesIn(photo, people, leaning);
+  const walls = yield* judge.walls(picture, limits);
+  if (!walls) return null;
+  const { vertical, tilt } = walls;
+  const corrected = correctionIn(graph, photo, { vertical });
+  const level = { ...found, tilt };
+  return { vertical, crop: levelCropOf(before, level, limits, corrected) };
+});
+
+/** What a photo is to have, with the key of its edits. */
+const findFraming = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   item: FileItem,
   finding: Finding,
 ) {
-  const found = yield* lookAt(registry, item, finding);
   const key = yield* editsKeyOf(item);
-  const edits = yield* editsOfPhoto(registry, key);
-  const before = cropOf({ crop: partIn(edits?.draft ?? [], "crop") ?? {} });
+  const graph = (yield* editsOfPhoto(registry, key))?.draft ?? [];
+  const before = cropOf({ crop: partIn(graph, "crop") ?? {} });
+  const loaded = loadedPhotoAtom(item);
+  yield* mount(registry, loaded);
+  const { photo } = yield* getResult(registry, loaded);
+  if (finding._tag === "Shape") {
+    return [key, { crop: reshaped(before, photo, finding.shape) }] as const;
+  }
+  const people = needsPeople(finding)
+    ? yield* getResult(registry, foundPeopleAtom(item))
+    : null;
   if (needsPeople(finding)) {
     registry.update(knownPeopleAtom, (known) =>
-      new Map(known).set(item.key, found.people),
+      new Map(known).set(item.key, people),
     );
   }
-  const crop = Finding.$match(finding, {
-    Frame: (wanted) =>
-      autocropOf(before, found, { ...wanted, straightens: false }, limits),
-    Shape: ({ shape }) => reshaped(before, found.photo, shape),
-    Level: () => levelCropOf(before, found, limits),
-  });
-  return [key, crop] as const;
-});
+  const corrected = correctionIn(graph, photo);
+  const found = { photo, people, lens: corrected, tilt: null };
+  if (finding._tag === "Frame") {
+    const wanted = { ...finding, straightens: false };
+    return [key, { crop: autocropOf(before, found, wanted, limits) }] as const;
+  }
+  return [key, yield* framingByLines(found, graph, before, finding)] as const;
+}, Effect.scoped);
 
-/** The crops that were found, by the key of each photo's edits. */
-const findCrops = Effect.fnUntraced(function* (
+/** What was found, by the key of each photo's edits. */
+const findFramings = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   items: readonly FileItem[],
   finding: Finding,
 ) {
-  const crops = new Map<string, CropParams>();
+  const framings = new Map<string, Framing>();
   const found: FileItem[] = [];
+  let unclear = 0;
   for (const [index, item] of items.entries()) {
     registry.set(autocropProgressAtom, { at: index + 1, of: items.length });
-    yield* findCrop(registry, item, finding).pipe(
-      Effect.tap(([key, crop]) =>
+    yield* findFraming(registry, item, finding).pipe(
+      Effect.tap(([key, framing]) =>
         Effect.sync(() => {
-          crops.set(key, crop);
+          if (!framing) {
+            unclear++;
+            return;
+          }
+          framings.set(key, framing);
           found.push(item);
         }),
       ),
@@ -149,16 +191,32 @@ const findCrops = Effect.fnUntraced(function* (
       ),
     );
   }
-  return { crops, found };
+  return { framings, found, unclear };
 });
 
-const withCrop = (edits: PhotoEdits, patch: CropParams | undefined) =>
-  patch
-    ? Result.getOrElse(
-        run(edits, { _tag: "crop", patch }, systemStamp),
-        () => edits,
-      )
-    : edits;
+/** As one change, or as nothing when any of it is refused. */
+function withFraming(
+  edits: PhotoEdits,
+  framing: Framing | undefined,
+): PhotoEdits {
+  if (!framing) return edits;
+  const { crop: patch, vertical } = framing;
+  const cropped = run(edits, { _tag: "crop", patch }, systemStamp);
+  const upright =
+    vertical === undefined
+      ? cropped
+      : Result.flatMap(cropped, (level) =>
+          run(
+            level,
+            {
+              ...({ _tag: "adjust", layer: GlobalLayerId } as const),
+              ...{ module: lens.id, param: "vertical", value: vertical },
+            },
+            systemStamp,
+          ),
+        );
+  return Result.getOrElse(upright, () => edits);
+}
 
 const cropAll = Effect.fnUntraced(function* (
   registry: AtomRegistry,
@@ -167,14 +225,18 @@ const cropAll = Effect.fnUntraced(function* (
 ) {
   registry.set(lastFindingAtom, finding);
   yield* settleEdits(registry);
-  const { crops, found } = yield* findCrops(registry, items, finding);
+  const { framings, found, unclear } = yield* findFramings(
+    registry,
+    items,
+    finding,
+  );
   const { failed } = yield* changeAll(
     found,
-    (edits, key) => withCrop(edits, crops.get(key)),
+    (edits, key) => withFraming(edits, framings.get(key)),
     registry,
   );
   const cropped = found.length - failed;
-  return { cropped, failed: items.length - cropped };
+  return { cropped, unclear, failed: items.length - unclear - cropped };
 });
 
 /** One at a time, as each starts from what the one before it left. */
@@ -187,7 +249,7 @@ const oneAtATime = Semaphore.makeUnsafe(1);
 export const autocropAtom = keepAlive(
   editsRuntime.fn(
     (finding: Finding, { registry }: FnContext) =>
-      cropAll(registry, registry.get(autocropTargetsAtom), finding).pipe(
+      cropAll(registry, registry.get(targetFilesAtom), finding).pipe(
         Effect.ensuring(
           Effect.sync(() => registry.set(autocropProgressAtom, null)),
         ),

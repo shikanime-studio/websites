@@ -4,17 +4,15 @@ import tgpu, { d } from "typegpu";
 import { describe, expect, it } from "vitest";
 import { anyColor } from "../../testings/plugin";
 import { luma } from "../color-math";
+import { cellOf, shrink, widen } from "./cell-maps";
 import {
   alikeness,
   applySkin,
   blur,
-  cellOf,
   describeShape,
   findTone,
   finish,
   shapeOf,
-  shrink,
-  widen,
 } from "./skin";
 
 /** Smoothing, even tone, less shine and softer lines. */
