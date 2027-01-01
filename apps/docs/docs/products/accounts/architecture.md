@@ -64,7 +64,7 @@ named after the app and what it lets others do.
 
 | Permission             | Lets an app                                          | Used by       |
 | ---------------------- | ---------------------------------------------------- | ------------- |
-| `transfert.send`       | send files, email their link, and revoke those       | Sorties       |
+| `transfert.send`       | send files, email their link, and revoke those       | Fade, Sorties |
 | `boites.files`         | keep files, and open those                           | Fade, Transfert |
 | `accounts.people.find` | find people who agreed to it by name, to invite them | Sorties       |
 | `sorties.about.read` | see the sorties of a person that are about a thing of that app | Reiya |

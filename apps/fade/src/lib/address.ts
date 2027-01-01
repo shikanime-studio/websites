@@ -81,7 +81,7 @@ export const editorSearch = Schema.toStandardSchemaV1(
     workspace,
     photo: orNothing(text),
     only: orNothing(text),
-    modal: oneOf(["fullscreen", "versions", "add", "share", "sortie"]),
+    modal: oneOf(["fullscreen", "versions", "add", "share", "sortie", "link"]),
     details: oneOf(["open"]),
     way: oneOf(Ways),
   }),

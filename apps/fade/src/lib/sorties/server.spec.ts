@@ -1,59 +1,35 @@
 // @vitest-environment node
 import type { StartSchema } from "@shikanime-studio/sorties-sdk/files";
+import type { Who } from "../../testings/asking";
 import {
   AccountsAway,
   NotAllowed,
 } from "@shikanime-studio/foundation/access/contract";
 import { AppAway, askApp } from "@shikanime-studio/sdk/ask";
 import { NotAuthorized } from "@shikanime-studio/sdk/not-authorized";
-import {
-  CurrentUser,
-  NotSignedIn,
-  SignedIn,
-} from "@shikanime-studio/sdk/session";
+import { NotSignedIn } from "@shikanime-studio/sdk/session";
 import * as Sorties from "@shikanime-studio/sorties-sdk/contract";
 import { Files } from "@shikanime-studio/sorties-sdk/files";
 import { NoRoom, StudioFull } from "@shikanime-studio/transfert-sdk/sending";
-import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { Effect, Layer, Result } from "effect";
 import { FetchHttpClient } from "effect/http";
 import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
-import { accounts } from "../../schema";
+import { asking } from "../../testings/asking";
 import { SortieGone, SortieRpcs, SortiesAway, sortiesPath } from "./contract";
 import { answerSorties } from "./server";
 
-const user = { id: "me", name: "Me", email: "me@example.com", image: null };
-
 type Answers = (typeof Files)["Service"];
-type Token = "given" | "never" | "taken back" | "unanswered";
 
 const unasked = () => Effect.die("Nobody asked for this");
 
 /** Fade's server, for someone who gave the permission or did not. */
-const serverWith = (
-  answers: Partial<Answers>,
-  { token = "given", isIn = true }: { token?: Token; isIn?: boolean } = {},
-) => {
-  const getAccessToken = async () => {
-    if (token === "unanswered") throw new Error("No answer");
-    if (token === "taken back")
-      throw Object.assign(new Error("Gone"), { statusCode: 400 });
-    return Promise.resolve({ accessToken: "a token" });
-  };
-  const rows = token === "never" ? [] : [["row", "person"]];
+const serverWith = (answers: Partial<Answers>, who: Who = {}) => {
   const files = { list: unasked, start: unasked, finish: unasked, ...answers };
   return (input: RequestInfo | URL, init?: RequestInit) =>
     answerSorties(new Request(input, init), {
-      identity: Layer.succeed(SignedIn, (call) =>
-        isIn
-          ? Effect.provideService(call, CurrentUser, user)
-          : Effect.fail(new NotSignedIn()),
-      ),
+      ...asking(who),
       files: Layer.succeed(Files, files),
-      auth: () => ({ api: { getAccessToken } }),
-      db: () => drizzle(() => Promise.resolve({ rows })),
-      accounts,
     });
 };
 

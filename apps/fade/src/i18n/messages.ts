@@ -483,6 +483,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.noGpu": "Photos can't be exported.",
     "export.link": "A Transfert link",
     "export.sortie": "A sortie",
+    "transfert.title":
+      "{count, plural, one {Send the photo with a link} other {Send # photos with a link}}",
+    "transfert.get": "Get a link",
+    "transfert.send": "Send",
+    "transfert.done": "Done",
+    "transfert.again": "Try again",
+    "transfert.notAllowed":
+      "Fade needs your permission to send with Transfert.",
     "sortie.title":
       "{count, plural, one {Send the photo to a sortie} other {Send # photos to a sortie}}",
     "sortie.which": "Sortie",
@@ -1865,6 +1873,14 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.noGpu": "Les photos ne peuvent pas être exportées.",
     "export.link": "Un lien Transfert",
     "export.sortie": "Une sortie",
+    "transfert.title":
+      "{count, plural, one {Envoyer la photo avec un lien} other {Envoyer # photos avec un lien}}",
+    "transfert.get": "Obtenir un lien",
+    "transfert.send": "Envoyer",
+    "transfert.done": "Terminé",
+    "transfert.again": "Réessayer",
+    "transfert.notAllowed":
+      "Fade a besoin de votre autorisation pour envoyer avec Transfert.",
     "sortie.title":
       "{count, plural, one {Envoyer la photo à une sortie} other {Envoyer # photos à une sortie}}",
     "sortie.which": "Sortie",
@@ -3251,6 +3267,12 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "export.noGpu": "写真を書き出せません。",
     "export.link": "Transfert のリンク",
     "export.sortie": "Sorties の予定",
+    "transfert.title": "写真{count}枚をリンクで送る",
+    "transfert.get": "リンクを作る",
+    "transfert.send": "送る",
+    "transfert.done": "完了",
+    "transfert.again": "もう一度試す",
+    "transfert.notAllowed": "Transfert で送るには、Fade への許可が必要です。",
     "sortie.title": "写真{count}枚を予定に送る",
     "sortie.which": "予定",
     "sortie.send": "送る",

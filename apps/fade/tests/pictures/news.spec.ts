@@ -34,6 +34,7 @@ import {
 import { slowDown } from "../testings/slow-drawing";
 import { FakeSorties } from "../testings/sorties";
 import { FakeStudio } from "../testings/studio";
+import { FakeTransfert, linkButton, linkWindow } from "../testings/transfert";
 
 /** The pictures of the news: those of every app, and Fade's own. */
 
@@ -370,6 +371,20 @@ test("which sortie the photos are for", async ({ page, context }) => {
   ).toHaveCount(3);
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "sortie");
+});
+
+test("a link for the chosen photos", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1120, height: 700 });
+  await new FakeTransfert().serve(context);
+  await openFolder(page, ["_DSC0385.JPG", "_DSC0455.JPG"].map(fixture));
+  await enter(page, "Library");
+  await page.keyboard.press("Control+a");
+  await enter(page, "Export");
+  await linkButton(page).click();
+  const name = linkWindow(page).getByRole("textbox", { name: "Name" });
+  await name.fill("Evening by the sea");
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "link");
 });
 
 test("how Fade is doing, in graphs", async ({ page }) => {
