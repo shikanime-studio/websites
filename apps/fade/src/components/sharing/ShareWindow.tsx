@@ -1,14 +1,12 @@
 import type { ProjectPage } from "@shikanime-studio/fade-sdk/contract";
 import type { StudioUser } from "@shikanime-studio/sdk/session";
 import type { Project } from "../../lib/projects/projects";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { Text } from "@astryxdesign/core/Text";
-import { useAtomValue } from "@effect/atom-react";
-import {
-  SignInButton,
-  useStudioUser,
-} from "@shikanime-studio/foundation/auth/client";
-import { matchWithError } from "effect/reactivity/AsyncResult";
+import { StudioBlockLoading } from "@shikanime-studio/design";
+import { ProjectNotFound } from "@shikanime-studio/fade-sdk/project";
+import { SignedIn } from "@shikanime-studio/foundation/auth/client";
+import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
+import { NotLoaded } from "@shikanime-studio/foundation/loading/not-loaded";
+import { Cause } from "effect";
 import { useWords } from "../../i18n/messages";
 import { boxIdOf } from "../../lib/box/box-files";
 import { onlineProjectAtom } from "../../lib/sharing/sharing-atoms";
@@ -32,38 +30,39 @@ const onlyMe = (
 /** What the window says, for who is signed in and who is not. */
 export function ShareWindow({ project }: { project: Project }) {
   const t = useWords();
-  const user = useStudioUser();
-  if (user === undefined) return <Skeleton height={180} />;
-  if (user === null) {
-    return (
-      <div className="flex flex-col items-start gap-4">
-        <Text>{t("share.signIn")}</Text>
-        <SignInButton size="md" />
-      </div>
-    );
-  }
-  return project.shared === undefined ? (
-    <Parts project={project} page={onlyMe(project, user)} />
-  ) : (
-    <Online project={project} user={user} />
+  return (
+    <SignedIn
+      waiting={<StudioBlockLoading height={180} />}
+      why={t("share.signIn")}
+    >
+      {(user) =>
+        project.shared === undefined ? (
+          <Parts project={project} page={onlyMe(project, user)} />
+        ) : (
+          <Online project={project} user={user} />
+        )
+      }
+    </SignedIn>
   );
 }
 
 function Online({ project, user }: { project: Project; user: StudioUser }) {
   const t = useWords();
-  const page = useAtomValue(onlineProjectAtom(boxIdOf(project)));
-  const failed = <Text role="alert">{t("sharing.failed")}</Text>;
-  return matchWithError(page, {
-    onInitial: () => <Skeleton height={180} />,
-    onError: ({ _tag }) =>
-      _tag === "ProjectNotFound" ? (
-        <Parts project={project} page={onlyMe(project, user)} />
-      ) : (
-        failed
-      ),
-    onDefect: () => failed,
-    onSuccess: ({ value }) => <Parts project={project} page={value} />,
-  });
+  return (
+    <Loaded
+      atom={onlineProjectAtom(boxIdOf(project))}
+      failed={(unread) =>
+        Cause.squash(unread.cause) instanceof ProjectNotFound ? (
+          <Parts project={project} page={onlyMe(project, user)} />
+        ) : (
+          <NotLoaded {...unread} own={() => t("sharing.failed")} />
+        )
+      }
+      waiting={<StudioBlockLoading height={180} />}
+    >
+      {(page) => <Parts project={project} page={page} />}
+    </Loaded>
+  );
 }
 
 function Parts({ project, page }: { project: Project; page: ProjectPage }) {

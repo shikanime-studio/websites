@@ -1,8 +1,7 @@
 import type { FileItem } from "../../lib/photos/fs";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
-import { Suspense } from "react";
+import { Part } from "@shikanime-studio/foundation/loading/part";
 import { useGallery } from "../../hooks/photos/useGallery";
 import { useToolGroups } from "../../hooks/workspace/useToolGroups";
 import { useTools } from "../../hooks/workspace/useTools";
@@ -17,9 +16,9 @@ import { ToolList } from "./ToolList";
 /** Every tool of Edit, without the groups that were pulled out. */
 export function ToolPanel() {
   return (
-    <Suspense fallback={<StudioLoading />}>
+    <Part>
       <PlaceTools />
-    </Suspense>
+    </Part>
   );
 }
 

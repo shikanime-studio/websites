@@ -15,7 +15,8 @@ EmptyAndFailed
 | -------------------------------- | --------------------------------------------------------- |
 | nothing is there yet             | `EmptyState`, with the way to add the first               |
 | a search finds nothing           | `EmptyState`, with the way to clear it                    |
-| a part of a page can't be read   | `Banner` with `status="error"`, with a way to try again   |
+| a part of a page can't be read   | `NotLoaded`, by [`Loaded` or `Part`](./waiting.md)        |
+| a list with a title of its own can't be read | `Banner` with `status="error"`, with a way to try again |
 | a whole page can't be read       | `PageFailed` of `packages/foundation`, through the router        |
 | the address has no page          | [`StudioNotFound`](../components/not-found.md)            |
 | this browser or device can't   | [`Off`](../components/off.md), greyed and with a label  |

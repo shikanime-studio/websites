@@ -2,8 +2,9 @@ import type { Common } from "@shikanime-studio/foundation/failure";
 import type { AsyncResult } from "effect/reactivity/AsyncResult";
 import type { Atom } from "effect/reactivity/Atom";
 import type { ReactNode } from "react";
+import { useAtomRefresh } from "@effect/atom-react";
 import { nothingOwn } from "@shikanime-studio/foundation/failure";
-import { FailureText } from "@shikanime-studio/foundation/failure-text";
+import { NotLoaded } from "@shikanime-studio/foundation/loading/not-loaded";
 import { Option } from "effect";
 import { isFailure, value } from "effect/reactivity/AsyncResult";
 import { useCardResult } from "../../hooks/useCardResult";
@@ -19,10 +20,16 @@ export function CardsOf<A>({
   loading: ReactNode;
 }) {
   const result = useCardResult(atom);
+  const again = useAtomRefresh(atom);
   const cards = Option.getOrNull(value(result));
   if (cards !== null) return children(cards);
   return isFailure(result) ? (
-    <FailureText cause={result.cause} own={nothingOwn} />
+    <NotLoaded
+      again={again}
+      cause={result.cause}
+      isTrying={result.waiting}
+      own={nothingOwn}
+    />
   ) : (
     loading
   );

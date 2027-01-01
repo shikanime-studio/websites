@@ -20,6 +20,7 @@ StudioLoading
 | a list or panel of known shape  | Astryx's `Skeleton` in `StudioWaiting`   |
 | a picture, or someone's photo   | `StudioPicture`, `StudioAvatar`          |
 | a photo, a tool, an answer      | `StudioLoading`                          |
+| one panel or form of known height | `StudioBlockLoading`                   |
 | the work of a button            | its own `isLoading`                      |
 
 ## Options
@@ -34,6 +35,12 @@ StudioLoading
 
 ```props
 StudioWaiting
+```
+
+### `StudioBlockLoading`
+
+```props
+StudioBlockLoading
 ```
 
 ### `StudioContentLoading`
@@ -52,6 +59,7 @@ StudioPageLoading
 
 - `StudioLoading` waits a moment before it shows, so that what is quick doesn't
   flash.
-- Keep the title of the page outside of the `Suspense`, or it goes away while
-  its content loads.
+- Keep the title of the page outside, or it goes away while its content loads.
+- An app gives these to `Loaded` or `Part`, which also say when it fails: see
+  [Waiting](../patterns/waiting.md).
 - Give `label` when it can be told what is loading.

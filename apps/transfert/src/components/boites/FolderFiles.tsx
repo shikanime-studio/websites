@@ -1,17 +1,16 @@
 import type { Common } from "@shikanime-studio/foundation/failure";
-import type { FileEntry } from "@shikanime-studio/vfs";
-import { Button } from "@astryxdesign/core/Button";
+import type { Unread } from "@shikanime-studio/foundation/loading/loaded";
+import type { Entry, FileEntry } from "@shikanime-studio/vfs";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Text } from "@astryxdesign/core/Text";
-import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { StudioLoading } from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { Allow } from "@shikanime-studio/foundation/access/allow";
 import { boitesPermission } from "@shikanime-studio/foundation/boites/permission";
 import { FailureText } from "@shikanime-studio/foundation/failure-text";
+import { Loaded } from "@shikanime-studio/foundation/loading/loaded";
+import { NotLoaded } from "@shikanime-studio/foundation/loading/not-loaded";
 import { FileSize } from "@shikanime-studio/std";
 import { Cause } from "effect";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ChevronRight, FolderClosed } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import {
@@ -20,7 +19,8 @@ import {
   pickFailureWords,
 } from "../../lib/boites/picking";
 
-type PickFailure = Parameters<typeof pickFailureWords>[0] | Common;
+type PickError = Parameters<typeof pickFailureWords>[0];
+type PickFailure = PickError | Common;
 
 interface FolderFilesProps {
   readonly way: string;
@@ -30,46 +30,40 @@ interface FolderFilesProps {
 }
 
 /** Why the folder does not show, and what helps. */
-function NotOpened({
-  cause,
-  again,
-}: {
-  readonly cause: Cause.Cause<PickFailure>;
-  readonly again: () => void;
-}) {
+function NotOpened({ cause, again, isTrying }: Unread<PickFailure>) {
   const t = useWords();
+  const own = (error: PickError) => t(pickFailureWords(error));
   const needsLeave = cause.reasons.some(
     (reason) => Cause.isFailReason(reason) && isUnallowed(reason.error),
   );
-  return (
+  return needsLeave ? (
     <div className="flex flex-col items-start gap-3">
-      <FailureText cause={cause} own={(error) => t(pickFailureWords(error))} />
-      {needsLeave ? (
-        <Allow permission={boitesPermission} onAllowed={again} />
-      ) : (
-        <Button
-          label={t("pick.again")}
-          onClick={again}
-          size="sm"
-          variant="secondary"
-        />
-      )}
+      <FailureText cause={cause} own={own} />
+      <Allow permission={boitesPermission} onAllowed={again} />
     </div>
+  ) : (
+    <NotLoaded {...{ again, cause, isTrying, own }} />
   );
 }
 
 /** What is in the open folder, or why it does not show and what helps. */
 export function FolderFiles(props: FolderFilesProps) {
+  return (
+    <Loaded
+      atom={folderAtom(props.way)}
+      failed={(unread) => <NotOpened {...unread} />}
+    >
+      {({ entries }) => <Entries {...props} entries={entries} />}
+    </Loaded>
+  );
+}
+
+function Entries({
+  entries,
+  ...props
+}: FolderFilesProps & { readonly entries: readonly Entry[] }) {
   const t = useWords();
-  const folder = folderAtom(props.way);
-  const read = useAtomValue(folder);
-  const again = useAtomRefresh(folder);
-  if (AsyncResult.isFailure(read) && !read.waiting) {
-    return <NotOpened again={again} cause={read.cause} />;
-  }
-  const found = AsyncResult.getOrElse(read, () => null);
-  if (found === null) return <StudioLoading />;
-  if (found.entries.length === 0) {
+  if (entries.length === 0) {
     return <Text color="secondary">{t("pick.empty")}</Text>;
   }
   return (
@@ -77,7 +71,7 @@ export function FolderFiles(props: FolderFilesProps) {
       aria-label={t("pick.title")}
       className="m-0 flex list-none flex-col p-0"
     >
-      {found.entries.map((entry) => (
+      {entries.map((entry) => (
         <li className="border-border border-b" key={entry.id}>
           {entry.kind === "folder" ? (
             <SubfolderRow
