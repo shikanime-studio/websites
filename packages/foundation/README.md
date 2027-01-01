@@ -15,6 +15,9 @@ and this package puts the rest around it:
 | `./attention`         | `useAttention`: puts something wrong behind the warning sign of the header      |
 | `./attention/needing` | `needing`: what the tools of an app can need, and greys those that lack it      |
 | `./attention/off`     | `Off`: greys what lacks something, with a label, and tells the sign             |
+| `./assistant`      | `linkAssistant`: lets assistants use the app that is open                       |
+| `./assistant/server` | `answerAssistants`: the address of an app for them                            |
+| `./assistant/room` | `hostRoom`: what the Durable Object between an assistant and a tab does          |
 | `./auth/server`    | `studioAuth`: what Better Auth is told. `studioIdentity`: who is asking         |
 | `./auth/tables`    | The tables of Better Auth, for `src/schema.ts` of an app                        |
 | `./auth-words`     | `refusalOf`: what to tell someone whose request was refused                     |

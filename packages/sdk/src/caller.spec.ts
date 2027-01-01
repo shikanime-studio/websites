@@ -1,9 +1,12 @@
 // @vitest-environment node
+import type { Signer } from "./testings/signing";
 import { Effect } from "effect";
 import * as fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { assistantAddress, assistantScopes } from "./assistants";
 import * as Callers from "./caller";
 import { accessScopes, isAccess, ownScopes } from "./scopes";
+import { encoded, inSeconds, makeSigner } from "./testings/signing";
 
 const callersOf = (asked: Parameters<typeof Callers.callersOf>[0]) => {
   const find = Callers.callersOf(asked);
@@ -18,45 +21,20 @@ const access = fc.constantFrom(...Object.keys(accessScopes).filter(isAccess));
 const site = fc.webUrl({ validSchemes: ["https"] });
 const words = fc.stringMatching(/^[a-z][a-z.:_]{0,20}$/);
 
-const base64url = (bytes: Uint8Array) =>
-  btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "");
-const encoded = (value: unknown) =>
-  base64url(new TextEncoder().encode(JSON.stringify(value)));
-const inSeconds = (offset: number) => Math.floor(Date.now() / 1000) + offset;
-
-const curve = { name: "ECDSA", namedCurve: "P-256" };
-let ours: CryptoKeyPair;
-let theirs: CryptoKeyPair;
-
-/** What Accounts signs, or someone else with a key of their own. */
-async function signed(claims: object, { privateKey } = ours): Promise<string> {
-  const body = `${encoded({ alg: "ES256", kid: "ours" })}.${encoded(claims)}`;
-  const signature = await crypto.subtle.sign(
-    { name: "ECDSA", hash: "SHA-256" },
-    privateKey,
-    new TextEncoder().encode(body),
-  );
-  return `${body}.${base64url(new Uint8Array(signature))}`;
-}
+let ours: Signer;
+let theirs: Signer;
+const signed = (claims: object) => ours.signed(claims);
 
 const bearing = (token: string) =>
   new Headers({ authorization: `Bearer ${token}` });
 
 beforeAll(async () => {
-  const newKeys = () =>
-    crypto.subtle.generateKey(curve, true, ["sign", "verify"]);
-  [ours, theirs] = [await newKeys(), await newKeys()];
-  const key = await crypto.subtle.exportKey("jwk", ours.publicKey);
-  vi.stubGlobal("fetch", (input: string | URL | Request) => {
+  [ours, theirs] = [await makeSigner(), await makeSigner()];
+  vi.stubGlobal("fetch", async (input: string | URL | Request) => {
     const url = input instanceof Request ? input.url : String(input);
-    return Promise.resolve(
-      url.includes("unreachable")
-        ? new Response(null, { status: 503 })
-        : Response.json({ keys: [{ ...key, kid: "ours", alg: "ES256" }] }),
-    );
+    return url.includes("unreachable")
+      ? new Response(null, { status: 503 })
+      : Response.json(await ours.keys());
   });
 });
 afterAll(() => vi.unstubAllGlobals());
@@ -157,19 +135,41 @@ describe("who asks an app for something", () => {
     );
   });
 
+  it("is an assistant only with a token for the address of assistants", async () => {
+    await fc.assert(
+      fc.asyncProperty(request, async (asked) => {
+        const { accountsSite, site, person, client } = asked;
+        const find = Callers.assistantsOf({ accountsSite, site, app: "fade" });
+        const scope = assistantScopes.fade;
+        const read = async (claims: object) => {
+          const token = await signed({
+            ...claimsOf(asked),
+            ...{ aud: assistantAddress(site), scope },
+            ...claims,
+          });
+          return (await Effect.runPromise(find(bearing(token))))?.subject;
+        };
+        expect(await read({})).toBe(person);
+        for (const claims of [
+          { aud: site },
+          { scope: assistantScopes.boites },
+          { sub: client },
+        ]) {
+          expect(await read(claims)).toBeUndefined();
+        }
+      }),
+    );
+  });
+
   it("is found with keys that are at hand, asking nobody", async () => {
-    const key = await crypto.subtle.exportKey("jwk", ours.publicKey);
-    const keys = () =>
-      Promise.resolve({
-        keys: [{ ...key, kty: "EC", kid: "ours", alg: "ES256" }],
-      });
+    const { keys } = ours;
     await fc.assert(
       fc.asyncProperty(request, async (asked) => {
         const here = { ...asked, accountsSite: "https://unreachable.test" };
         const callerOf = callersOf({ ...here, keys });
         const found = await callerOf(bearing(await signed(claimsOf(here))));
         expect(found?.subject).toBe(asked.person);
-        const forged = await signed(claimsOf(here), theirs);
+        const forged = await theirs.signed(claimsOf(here));
         expect(await callerOf(bearing(forged))).toBeNull();
       }),
     );
@@ -179,7 +179,7 @@ describe("who asks an app for something", () => {
     await fc.assert(
       fc.asyncProperty(request, fc.string(), async (asked, text) => {
         const callerOf = callersOf(asked);
-        const forged = await signed(claimsOf(asked), theirs);
+        const forged = await theirs.signed(claimsOf(asked));
         const unsigned = `${encoded({ alg: "none" })}.${encoded(claimsOf(asked))}.`;
         for (const token of [forged, unsigned, encoded(text)]) {
           expect(await callerOf(bearing(token))).toBeNull();

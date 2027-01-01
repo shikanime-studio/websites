@@ -85,6 +85,13 @@
       "when": 1798692297374,
       "tag": "0012_credit",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798776736508,
+      "tag": "0013_assistant_addresses",
+      "breakpoints": false
     }
   ]
 }

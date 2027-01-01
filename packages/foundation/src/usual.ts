@@ -62,3 +62,22 @@ export const usualSlowest: Slowest = {
   bytesPerSecond: 16 * 1024,
   atLeast: "15 seconds",
 };
+
+/** How a page stays in reach of assistants elsewhere. */
+export interface RoomKeeping {
+  /** Often enough that no router forgets the connection. */
+  readonly beat: Wait;
+  /** A hidden page has its clock slowed down to once a minute. */
+  readonly silence: Wait;
+  /** Until the next try, which is doubled each time. */
+  readonly soonest: Wait;
+  readonly latest: Wait;
+}
+export const usualRoom: RoomKeeping = {
+  beat: "45 seconds",
+  silence: "3 minutes",
+  soonest: "1 second",
+  latest: "5 minutes",
+};
+/** For a page to answer an assistant. Fade may have to develop a photo. */
+export const usualAnswer: Wait = "60 seconds";

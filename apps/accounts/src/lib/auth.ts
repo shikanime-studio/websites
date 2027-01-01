@@ -1,3 +1,4 @@
+import { cimd } from "@better-auth/cimd";
 import { oauthProvider } from "@better-auth/oauth-provider";
 import { handlesScope, newsScope } from "@shikanime-studio/accounts-sdk/scopes";
 import {
@@ -5,7 +6,15 @@ import {
   studioAuth,
   studioIdentity,
 } from "@shikanime-studio/foundation/auth/server";
-import { ownScopes, studioScopes } from "@shikanime-studio/sdk/scopes";
+import {
+  assistantNamed,
+  assistantScopes,
+} from "@shikanime-studio/sdk/assistants";
+import {
+  ownScopes,
+  signInScopes,
+  studioScopes,
+} from "@shikanime-studio/sdk/scopes";
 import { betterAuth } from "better-auth";
 import {
   APIError,
@@ -15,6 +24,7 @@ import {
 import { admin, jwt, oneTap } from "better-auth/plugins";
 import { openDatabase } from "../platform";
 import * as schema from "../schema";
+import { developmentAddresses, readPage } from "./assistants";
 import { GOOGLE_CLIENT_ID, SITE } from "./config";
 import { closedHandlePaths, handlePlugin } from "./handles/handle-plugin";
 import { access, may, roleOf, roles, STUDIO } from "./roles";
@@ -52,7 +62,17 @@ const provider = () =>
       newsScope,
       handlesScope,
       ...Object.values(ownScopes),
+      ...Object.values(assistantScopes),
     ],
+    // An assistant gets in with these at most, whatever its page asks for.
+    clientRegistrationDefaultScopes: [
+      ...signInScopes,
+      ...Object.values(assistantScopes),
+    ],
+    // An assistant is not linked to the apps one by one, as it is new to all of
+    // them. What a client may ask for is in its scopes, and in those of the app.
+    enforcePerClientResources: false,
+    ...(import.meta.env.DEV && { resources: developmentAddresses }),
     // The last is for an app that speaks in its own name.
     grantTypes: ["authorization_code", "refresh_token", "client_credentials"],
     allowDynamicClientRegistration: false,
@@ -64,6 +84,18 @@ const provider = () =>
     codeExpiresIn: 600,
     accessTokenExpiresIn: 3600,
     refreshTokenExpiresIn: 2_592_000,
+  });
+
+/**
+ * Lets in the assistants that are known, by the page that says who each is. No
+ * other app can make itself known here.
+ */
+const assistants = () =>
+  cimd({
+    fetchClientMetadataResource: readPage,
+    metadataProfile: "mcp-2026-07-28",
+    isMetadataDocumentUrlAllowed: (address) =>
+      assistantNamed(address) !== undefined,
   });
 
 /**
@@ -89,6 +121,7 @@ const studio = () =>
       admin({ ac: access, roles, defaultRole: "user" }),
       signer(),
       provider(),
+      assistants(),
       handlePlugin(),
     ],
   });

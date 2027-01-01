@@ -19,6 +19,8 @@
     "./assistant": "./src/assistant/assistant-atoms.ts",
     "./assistant/link": "./src/components/assistant/AssistantLink.tsx",
     "./assistant/reading": "./src/assistant/reading.ts",
+    "./assistant/room": "./src/assistant/room-host.ts",
+    "./assistant/server": "./src/assistant/server.ts",
     "./assistant/settings": "./src/components/assistant/AssistantSettings.tsx",
     "./attention": "./src/attention/use-attention.ts",
     "./attention/needing": "./src/attention/needing.ts",

@@ -11,6 +11,7 @@ import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
 import { buildArw } from "@shikanime-studio/images/testings/arw";
+import { assistantAddress } from "@shikanime-studio/sdk/assistants";
 import { giveModel } from "../testings/browser-model";
 import { button, listedPhoto } from "../testings/controls";
 import { FakeDrive } from "../testings/drive";
@@ -65,6 +66,18 @@ test("the invitation to install the app", async ({ page }) => {
   await offerInstall(page);
   await expect(invitation(page)).toBeVisible();
   await shoot(News, page, "to-install");
+});
+
+test("the address of an app for an assistant", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await page.goto("/settings?section=assistant");
+  await page.waitForLoadState("networkidle");
+  await expect(button(page, "Copy address")).toBeVisible();
+  // This runs on a development server. People get the address of the real app.
+  await page.getByText(/^http:.*\/mcp$/).evaluate((address, real) => {
+    address.textContent = real;
+  }, assistantAddress("https://fade.shikanime.studio"));
+  await shoot(News, page, "assistant");
 });
 
 test("the theme and the language, behind the settings", async ({ page }) => {

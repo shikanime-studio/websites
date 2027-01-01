@@ -48,10 +48,16 @@
     },
   ],
   "durable_objects": {
-    "bindings": [{ "name": "LIVE_POSITIONS", "class_name": "LivePositions" }],
+    "bindings": [
+      { "name": "LIVE_POSITIONS", "class_name": "LivePositions" },
+      { "name": "ASSISTANT_ROOMS", "class_name": "AssistantRoom" },
+    ],
   },
   // They store nothing, but this is the kind that every plan has.
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LivePositions"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["LivePositions"] },
+    { "tag": "v2", "new_sqlite_classes": ["AssistantRoom"] },
+  ],
   // How often one person, and one address of who is not signed in, may ask the
   // APIs of this app in a minute. The same in every app.
   "ratelimits": [

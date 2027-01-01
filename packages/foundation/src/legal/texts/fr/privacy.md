@@ -203,14 +203,22 @@ ci-dessous.
 
 ### Assistants
 
-Vous pouvez connecter un assistant comme Claude à une app, sur votre propre
-ordinateur. Il interroge alors l'onglet ouvert, et rien ne passe par nous. Ce
-qu'il lit est envoyé à l'entreprise qui le gère, selon ses conditions : les
-photos dans Fade comme décrit plus haut, vos sorties et les noms des
-participants, les liens que vous avez envoyés avec Transfert, vos notifications,
-et les apps qui utilisent votre compte. Il ne reçoit ni mot de passe, ni adresse
-e-mail. Rien n'est connecté tant que vous n'avez pas saisi son code dans les
-réglages d'une app, et vous pouvez l'arrêter au même endroit.
+Vous pouvez connecter un assistant comme Claude à une app. Il interroge alors
+l'onglet ouvert, et ce qu'il lit est envoyé à l'entreprise qui le gère, selon ses
+conditions : les photos dans Fade comme décrit plus haut, vos sorties et les noms
+des participants, les noms et les tailles de vos fichiers et dossiers dans
+Boites, les liens que vous avez envoyés avec Transfert, vos notifications, et les
+apps qui utilisent votre compte. Il ne reçoit ni mot de passe, ni adresse e-mail.
+
+Il y a deux façons d'en connecter un. Avec l'adresse d'une app, vous vous
+connectez et autorisez d'abord l'assistant. Ce qu'il demande et ce que l'onglet
+répond passent alors par notre serveur, qui les transmet sans les garder. Nous
+gardons votre autorisation, jusqu'à ce que vous la retiriez dans Accounts, et les
+noms des outils de votre onglet. Avec le programme sur votre propre ordinateur,
+rien ne passe par nous.
+
+Rien n'est connecté tant que vous n'avez pas copié l'adresse ou saisi le code du
+programme dans les réglages d'une app, et vous pouvez l'arrêter au même endroit.
 
 ### Quand quelque chose casse
 

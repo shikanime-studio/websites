@@ -37,6 +37,7 @@ import { Route as SettingsProfileRouteImport } from "./routes/settings/profile";
 import { Route as SettingsSecurityRouteImport } from "./routes/settings/security";
 import { Route as SettingsUsageRouteImport } from "./routes/settings/usage";
 import { Route as UnsubscribeTokenRouteImport } from "./routes/unsubscribe.$token";
+import { Route as DotwellKnownOauthAuthorizationServerSplatRouteImport } from "./routes/[.]well-known/oauth-authorization-server/$";
 import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$";
 import { Route as SettingsProjectsSplatRouteImport } from "./routes/settings/projects/$";
 
@@ -180,6 +181,12 @@ const UnsubscribeTokenRoute = UnsubscribeTokenRouteImport.update({
   path: "/unsubscribe/$token",
   getParentRoute: () => rootRouteImport,
 } as any);
+const DotwellKnownOauthAuthorizationServerSplatRoute =
+  DotwellKnownOauthAuthorizationServerSplatRouteImport.update({
+    id: "/.well-known/oauth-authorization-server/$",
+    path: "/.well-known/oauth-authorization-server/$",
+    getParentRoute: () => rootRouteImport,
+  } as any);
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: "/api/auth/$",
   path: "/api/auth/$",
@@ -220,6 +227,7 @@ export interface FileRoutesByFullPath {
   "/unsubscribe/$token": typeof UnsubscribeTokenRoute;
   "/rpc/": typeof RpcIndexRoute;
   "/settings/": typeof SettingsIndexRoute;
+  "/.well-known/oauth-authorization-server/$": typeof DotwellKnownOauthAuthorizationServerSplatRoute;
   "/api/auth/$": typeof ApiAuthSplatRoute;
   "/settings/projects/$": typeof SettingsProjectsSplatRoute;
 }
@@ -251,6 +259,7 @@ export interface FileRoutesByTo {
   "/unsubscribe/$token": typeof UnsubscribeTokenRoute;
   "/rpc": typeof RpcIndexRoute;
   "/settings": typeof SettingsIndexRoute;
+  "/.well-known/oauth-authorization-server/$": typeof DotwellKnownOauthAuthorizationServerSplatRoute;
   "/api/auth/$": typeof ApiAuthSplatRoute;
   "/settings/projects/$": typeof SettingsProjectsSplatRoute;
 }
@@ -284,6 +293,7 @@ export interface FileRoutesById {
   "/unsubscribe/$token": typeof UnsubscribeTokenRoute;
   "/rpc/": typeof RpcIndexRoute;
   "/settings/": typeof SettingsIndexRoute;
+  "/.well-known/oauth-authorization-server/$": typeof DotwellKnownOauthAuthorizationServerSplatRoute;
   "/api/auth/$": typeof ApiAuthSplatRoute;
   "/settings/projects/$": typeof SettingsProjectsSplatRoute;
 }
@@ -318,6 +328,7 @@ export interface FileRouteTypes {
     | "/unsubscribe/$token"
     | "/rpc/"
     | "/settings/"
+    | "/.well-known/oauth-authorization-server/$"
     | "/api/auth/$"
     | "/settings/projects/$";
   fileRoutesByTo: FileRoutesByTo;
@@ -349,6 +360,7 @@ export interface FileRouteTypes {
     | "/unsubscribe/$token"
     | "/rpc"
     | "/settings"
+    | "/.well-known/oauth-authorization-server/$"
     | "/api/auth/$"
     | "/settings/projects/$";
   id:
@@ -381,6 +393,7 @@ export interface FileRouteTypes {
     | "/unsubscribe/$token"
     | "/rpc/"
     | "/settings/"
+    | "/.well-known/oauth-authorization-server/$"
     | "/api/auth/$"
     | "/settings/projects/$";
   fileRoutesById: FileRoutesById;
@@ -408,6 +421,7 @@ export interface RootRouteChildren {
   RpcVisitorRoute: typeof RpcVisitorRoute;
   UnsubscribeTokenRoute: typeof UnsubscribeTokenRoute;
   RpcIndexRoute: typeof RpcIndexRoute;
+  DotwellKnownOauthAuthorizationServerSplatRoute: typeof DotwellKnownOauthAuthorizationServerSplatRoute;
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute;
 }
 
@@ -609,6 +623,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof UnsubscribeTokenRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/.well-known/oauth-authorization-server/$": {
+      id: "/.well-known/oauth-authorization-server/$";
+      path: "/.well-known/oauth-authorization-server/$";
+      fullPath: "/.well-known/oauth-authorization-server/$";
+      preLoaderRoute: typeof DotwellKnownOauthAuthorizationServerSplatRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/api/auth/$": {
       id: "/api/auth/$";
       path: "/api/auth/$";
@@ -673,6 +694,8 @@ const rootRouteChildren: RootRouteChildren = {
   RpcVisitorRoute: RpcVisitorRoute,
   UnsubscribeTokenRoute: UnsubscribeTokenRoute,
   RpcIndexRoute: RpcIndexRoute,
+  DotwellKnownOauthAuthorizationServerSplatRoute:
+    DotwellKnownOauthAuthorizationServerSplatRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 };
 export const routeTree = rootRouteImport

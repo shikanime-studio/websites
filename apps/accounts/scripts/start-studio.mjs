@@ -7,7 +7,8 @@ import { join } from "node:path";
 import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { developmentSite } from "@shikanime-studio/design/ports";
-import { accessProviderOf } from "@shikanime-studio/sdk/scopes";
+import { assistantScopes } from "@shikanime-studio/sdk/assistants";
+import { accessProviderOf, signInScopes } from "@shikanime-studio/sdk/scopes";
 
 const named = process.argv.slice(2);
 const wanted = (app) => named.length === 0 || named.includes(app);
@@ -70,6 +71,39 @@ function register(app, { uses = [], own = [] }) {
   return JSON.parse(readFileSync(out, "utf8")).secret;
 }
 
+/**
+ * Makes an assistant known that has no page to show, as real ones do: those are
+ * on the sites of their makers, which no test should need.
+ */
+function registerAssistant() {
+  const list = (values) => `'${JSON.stringify(values)}'`;
+  const sql = `
+INSERT OR REPLACE INTO oauth_client (
+  id, client_id, name, scopes, redirect_uris, token_endpoint_auth_method,
+  grant_types, response_types, require_pkce, created_at, updated_at
+) VALUES (
+  'test-assistant', 'test-assistant', 'Test assistant',
+  ${list([...signInScopes, ...Object.values(assistantScopes)])},
+  ${list(["http://127.0.0.1/callback"])}, 'none',
+  ${list(["authorization_code", "refresh_token"])}, ${list(["code"])},
+  1, 0, 0
+);`;
+  run(
+    "pnpm",
+    [
+      "exec",
+      "wrangler",
+      "d1",
+      "execute",
+      "accounts",
+      "--local",
+      "--command",
+      sql,
+    ],
+    "accounts",
+  );
+}
+
 /** Ends every app, with the servers that pnpm started for them. */
 const stop = () => {
   process.removeAllListeners("SIGTERM");
@@ -101,6 +135,7 @@ const secrets = Object.fromEntries(
   Object.entries(clients).map(([app, client]) => [app, register(app, client)]),
 );
 rmSync(folder, { recursive: true });
+registerAssistant();
 
 for (const app of sites) await start(app);
 for (const [app, client] of Object.entries(clients)) {

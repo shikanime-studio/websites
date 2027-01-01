@@ -1,5 +1,6 @@
 import type { Change } from "./change";
 import apps from "./images/apps.webp";
+import assistant from "./images/assistant.webp";
 import boites from "./images/boites.webp";
 import leaving from "./images/leaving.webp";
 import loading from "./images/loading.webp";
@@ -12,6 +13,31 @@ import toInstall from "./images/to-install.webp";
 
 /** What changed in every app that people sign in to. */
 export const everywhere: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Use the apps from Claude, ChatGPT and others",
+        text: "Each app has an address for your assistant now, so there is nothing to install. Press Copy address in Settings, under Assistant, add it in Claude or ChatGPT, and sign in. Keep the app open: the assistant works through it, and in Fade it sees your photos as previews.",
+      },
+      fr: {
+        title: "Utilisez les apps depuis Claude, ChatGPT et d'autres",
+        text: "Chaque app a maintenant une adresse pour votre assistant : plus rien à installer. Appuyez sur Copier l'adresse dans les réglages, sous Assistant, ajoutez-la dans Claude ou ChatGPT, et connectez-vous. Gardez l'app ouverte : l'assistant passe par elle, et dans Fade il voit vos photos en aperçu.",
+      },
+      ja: {
+        title: "Claude や ChatGPT からアプリを使えます",
+        text: "各アプリにアシスタント用のアドレスができ、インストールは不要になりました。設定の「アシスタント」でアドレスをコピーし、Claude や ChatGPT に追加してログインします。アプリは開いたままにしてください。Fade では、写真がプレビューとして見えます。",
+      },
+    },
+    picture: {
+      src: assistant,
+      alt: {
+        en: "The settings of Fade, with the address for an assistant",
+        fr: "Les réglages de Fade, avec l'adresse pour un assistant",
+        ja: "Fade の設定画面。アシスタント用のアドレスが表示されています",
+      },
+    },
+  },
   {
     doneOn: "2026-12-31",
     words: {

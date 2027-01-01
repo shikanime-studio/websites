@@ -9,7 +9,10 @@
     "./answers": "./src/answers.ts",
     "./boites": "./src/apps/boites.ts",
     "./fade": "./src/apps/fade.ts",
+    "./messages": "./src/messages.ts",
+    "./once": "./src/once.ts",
     "./reiya": "./src/apps/reiya.ts",
+    "./room": "./src/room.ts",
     "./sorties": "./src/apps/sorties.ts",
     "./testings/*": "./src/testings/*.ts",
     "./transfert": "./src/apps/transfert.ts"

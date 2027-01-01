@@ -79,8 +79,28 @@ named after the app and what it lets others do.
 
 The names are in `packages/sdk/src/scopes.ts`, with what both sides need.
 
-Accounts itself does ask whether the permission still stands, so when an app looks
-for people, removing the access counts at once.
+Accounts itself does ask whether the permission still stands, so when an app
+looks for people, removing the access counts at once.
+
+### Assistants
+
+Assistants from elsewhere, such as Claude and ChatGPT, sign in here too, to use
+an app that someone has open. Each app has a permission for that, such as
+`fade.assistant`, and an address that the token is for, such as
+`https://fade.shikanime.studio/mcp`.
+
+- They have no secret and are not registered by hand. Each shows a page on the
+  site of its maker that says who it is, and where it may be sent back to. This
+  is a [Client ID Metadata
+  Document](https://modelcontextprotocol.io/specification/draft/basic/authorization).
+- Only those on the list in `packages/sdk/src/assistants.ts` are let in. No
+  other page is read, and no redirect is followed.
+- They can get signing in and the permissions of assistants, and never what an
+  app may do in another.
+- `/consent` names the assistant, and says where the answer goes. That matters
+  for one that runs on the device, as any program there can show the same page.
+- How the address works is in
+  [mcp](../../../../../packages/mcp/README.md#connect-to-an-app-by-its-address).
 
 ### In an app's own name
 
@@ -209,12 +229,13 @@ they turn it on, and goes to an address only once it is verified.
 it.
 
 [Cloudflare Email Service](https://developers.cloudflare.com/email-service/)
-sends them, through the binding `EMAIL`, from `news@shikanime.studio`. Its records
-are at `cf-bounce.shikanime.studio`, apart from those that receive the mail of the
-studio.
+sends them, through the binding `EMAIL`, from `news@shikanime.studio`. Its
+records are at `cf-bounce.shikanime.studio`, apart from those that receive the
+mail of the studio.
 
-- The studio is on the free plan, which only reaches addresses that are [confirmed
-  in Cloudflare](https://developers.cloudflare.com/email-service/configuration/destination-addresses/).
+- The studio is on the free plan, which only reaches addresses that are
+  [confirmed in
+  Cloudflare](https://developers.cloudflare.com/email-service/configuration/destination-addresses/).
   The paid plan of Workers reaches anyone, with no change in the code.
 - Turning it on sends a first email. If Cloudflare refuses the address, it stays
   off, and the page says why.
@@ -268,12 +289,13 @@ sequenceDiagram
   the key that the app gives it. What is told twice counts once.
 - **Refunds** are made in Stripe's dashboard, and Accounts takes them off. What
   is left can then be below zero, when it was used already.
-- **In any order:** Stripe can tell of a refund before its payment. It gets a 409
-  then, and says it again later.
-- **No real money:** a key that isn't one of the test mode is never sent, and what
-  Stripe says of real money is refused. Opening it takes a change in the code.
-- **What Stripe learns:** the id of the person here and the amount. Whatever else
-  it knows, they typed on its page.
+- **In any order:** Stripe can tell of a refund before its payment. It gets a
+  409 then, and says it again later.
+- **No real money:** a key that isn't one of the test mode is never sent, and
+  what Stripe says of real money is refused. Opening it takes a change in the
+  code.
+- **What Stripe learns:** the id of the person here and the amount. Whatever
+  else it knows, they typed on its page.
 - **Not handled yet:** a payment that someone disputes with their bank.
 
 The prices are in `packages/accounts-sdk/src/prices.ts`.
@@ -283,7 +305,8 @@ The prices are in `packages/accounts-sdk/src/prices.ts`.
 | Tables                                       | Hold                                           |
 | -------------------------------------------- | ---------------------------------------------- |
 | `user`, `session`, `account`, `verification` | people, their role, how they sign in           |
-| `oauth_client`                               | the apps, with a hash of their secret          |
+| `oauth_client`                               | the apps, with a hash of their secret, and the assistants that were let in |
+| `oauth_resource`                             | the addresses that tokens are for              |
 | `oauth_consent`                              | who allowed what to which app                  |
 | `oauth_access_token`, `oauth_refresh_token`  | what apps were given                           |
 | `jwks`                                       | the keys that sign tokens                      |

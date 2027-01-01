@@ -64,7 +64,7 @@ day, so `PUSH_HEADER_HOLDS_FOR` stays below that.
 | Layer     | Choice                                                           |
 | --------- | ---------------------------------------------------------------- |
 | Interface | React 19, TanStack Router and Start, Astryx, StyleX, Tailwind    |
-| Sign-in   | better-auth: Google, One Tap, JWT, `@better-auth/oauth-provider` |
+| Sign-in   | better-auth: Google, One Tap, JWT, `@better-auth/oauth-provider`, `@better-auth/cimd` |
 | API       | better-auth at `/api/auth`, Effect RPC at `/rpc`                 |
 | Data      | D1 through Drizzle                                               |
 
@@ -88,6 +88,7 @@ day, so `PUSH_HEADER_HOLDS_FOR` stays below that.
 | `src/lib/push/`               | the devices that show news with no app open         |
 | `src/lib/origins.ts`          | which pages of other apps may ask for it            |
 | `src/lib/scopes.ts`           | what each permission means, in words                |
+| `src/lib/assistants.ts`       | which assistants are let in, and reading their page |
 | `src/lib/apps.ts`             | the apps listed on the pages                        |
 | `src/lib/draft.ts`            | a name typed and not saved, for one tab             |
 | `src/i18n/messages.ts`        | the texts in English, French and Japanese           |
@@ -120,6 +121,8 @@ are there:
 
 ## Known pitfalls
 
+- An assistant signs in with a page on a public site, which a test should not
+  need. `scripts/start-studio.mjs` registers a test assistant instead.
 - The usage page asks each app at its `/rpc/usage`, with a token that Accounts
   signs for that one call. Its scope is in no list that an app can ask for.
 - `/rpc/news` is a call that pages of other apps make with the cookies of
