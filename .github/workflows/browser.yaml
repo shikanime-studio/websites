@@ -1,50 +1,28 @@
 %YAML 1.1
 ---
 jobs:
-  # The checks of the flake with a browser, one for each app. Nix knows what each
-  # is made of, so one that passed before with the same sources is left out.
   apps:
     if: ${{ github.event_name != 'schedule' }}
     name: Apps
     outputs:
-      checks: ${{ steps.checks.outputs.checks }}
+      continue: ${{ steps.checks.outputs.continue }}
+      matrix: ${{ steps.checks.outputs.matrix }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: shikanime-labs/actions/nix/setup@v9
+      - uses: shikanime-labs/actions/nix/setup@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
       - id: checks
-        name: See which checks have not passed yet
-        run: |
-          nix eval --accept-flake-config --no-pure-eval --json \
-            .#checks.x86_64-linux --apply '
-              checks: builtins.mapAttrs (_: check: check.outPath) (
-                builtins.removeAttrs checks (
-                  builtins.filter
-                    (name: builtins.match "browser-tests-.*" name == null)
-                    (builtins.attrNames checks)
-                )
-              )
-            ' > checks.json
-          left=()
-          while IFS=$'\t' read -r name path; do
-            if nix path-info --store https://shikanime-studio.cachix.org \
-              "$path" > /dev/null 2>&1; then
-              echo "$name has passed with the same sources."
-            else
-              left+=("$name")
-            fi
-          done < <(jq --raw-output 'to_entries[] | [.key, .value] | @tsv' checks.json)
-          jq --compact-output --null-input \
-            '$ARGS.positional | "checks=\(.)"' --raw-output \
-            --args "${left[@]}" >> "$GITHUB_OUTPUT"
-        shell: bash
+        uses: shikanime-labs/actions/nix/setup-tests-jobs@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
+        with:
+          cachix-name: shikanime-studio
+          pattern: browser-tests-.*
   app:
     environment:
       deployment: false
-      name: ${{ (github.event_name == 'push' || github.ref ==
-        'refs/heads/main') && 'trusted' || 'untrusted' }}
-    if: ${{ needs.apps.outputs.checks != '[]' }}
+      name: ${{ (github.event_name == 'merge_group' ||
+        github.event_name == 'push' || github.ref == 'refs/heads/main') && 'trusted' || 'untrusted' }}
+    if: ${{ needs.apps.outputs.continue == 'true' }}
     name: ${{ matrix.check }}
     needs:
       - apps
@@ -52,16 +30,23 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/nix-test
+      - uses: shikanime-labs/actions/nix/setup@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
+        with:
+          extra-config: |
+            auto-allocate-uids = true
+            experimental-features = nix-command flakes auto-allocate-uids cgroups
+            extra-system-features = uid-range
+      - uses: shikanime-labs/actions/nix/test@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          cachix-name: shikanime-studio
+          dependencies: .#tests.dependencies
           installable: .#checks.x86_64-linux.${{ matrix.check }}
           name: ${{ matrix.check }}
     strategy:
       fail-fast: false
       matrix:
-        check: ${{ fromJSON(needs.apps.outputs.checks) }}
-  # Every test of Fade in every browser: once a day, and when started by hand.
+        check: ${{ fromJSON(needs.apps.outputs.matrix) }}
   fade:
     if: ${{ github.event_name == 'schedule' || github.event_name ==
       'workflow_dispatch' }}
@@ -70,8 +55,15 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/nix-test
+      - uses: shikanime-labs/actions/nix/setup@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
+          extra-config: |
+            auto-allocate-uids = true
+            experimental-features = nix-command flakes auto-allocate-uids cgroups
+            extra-system-features = uid-range
+      - uses: shikanime-labs/actions/nix/test@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
+        with:
+          dependencies: .#tests.dependencies
           installable: .#tests.browser.fade-${{ matrix.shard }}
           name: fade-browser-tests-${{ matrix.shard }}
     strategy:
@@ -84,11 +76,9 @@ jobs:
           - 4
           - 5
           - 6
-  # The check that a merge needs.
   result:
     name: Result
-    # Also after a failure, but not when the whole run was cancelled: it would wait
-    # for a machine only to fail, and hold up the run that takes its place.
+    # Not `always()`: a cancelled run would hold up the one that replaces it.
     if: ${{ !cancelled() }}
     needs:
       - apps
@@ -103,7 +93,6 @@ jobs:
         shell: bash
 name: Browser
 "on":
-  # At night in Paris, on main.
   schedule:
     - cron: 17 2 * * *
   workflow_call:

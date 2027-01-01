@@ -234,7 +234,7 @@ votre appareil. Docs ne garde rien sur vous, à part les signalements
 ci-dessous.
 
 Si vous ajoutez des goodies dans Reiya, tout le monde voit ce que vous y
-écrivez : votre nom d'artiste, vos liens, vos conventions, et vos articles avec
+écrivez : votre nom d'artiste, vos liens, vos conventions, et vos articles avec
 leurs images. Votre navigateur réduit d'abord chaque image, ce qui enlève le lieu
 où elle a été prise. Tout est gardé jusqu'à ce que vous le supprimiez. Quand vous
 signalez un article, nous gardons votre message et qui vous êtes jusqu'à ce que

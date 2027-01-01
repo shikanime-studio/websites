@@ -4,6 +4,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { Pin } from "lucide-react";
 import { useRef } from "react";
 import { useLook } from "../../hooks/edits/useLook";
+import { usePhotoFit } from "../../hooks/photos/usePhotoFit";
 import { useSeen } from "../../hooks/useSeen";
 import { selectedItemAtom } from "../../lib/photos/gallery-atoms";
 import { versionPreviewAtom } from "../../lib/photos/step-preview-atoms";
@@ -28,7 +29,7 @@ export function VersionPreview({
       ref={ref}
       data-version-preview
       {...handlers}
-      className="relative flex h-12 w-12 shrink-0 items-center justify-center bg-black text-white"
+      className="relative flex h-12 w-12 shrink-0 items-center justify-center bg-body text-secondary"
     >
       {isSeen && item ? <Drawn item={item} id={id} /> : <NoPicture />}
       {isPinned && (
@@ -44,5 +45,6 @@ export function VersionPreview({
 }
 
 function Drawn({ item, id }: { item: FileItem; id: string }) {
-  return <SmallPhoto drawn={useAtomValue(versionPreviewAtom(item, id))} />;
+  const drawn = useAtomValue(versionPreviewAtom(item, id));
+  return <SmallPhoto drawn={drawn} fit={usePhotoFit(item)} />;
 }
