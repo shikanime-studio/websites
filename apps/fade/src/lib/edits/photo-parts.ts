@@ -70,14 +70,20 @@ const AllParts: readonly PhotoPart[] = [
   ...(["crop", "lens", "heal", "reshape"] as const),
 ];
 
-/** Whether an overlay does nothing, and was not made to. */
-const isBlank = (layer: Layer): boolean =>
-  layer.id !== GlobalLayerId &&
-  !isMasked(layer) &&
+/** Whether an overlay leaves the photo as it is. */
+const doesNothing = (layer: Layer): boolean =>
   Object.keys(layer.modules).length === 0 &&
   layer.picture === undefined &&
   layer.spots === undefined &&
   layer.reshape === undefined;
+
+/** Whether the photo looks the same with these steps as without any. */
+export const changesNothing = (graph: Graph): boolean =>
+  layersIn(filterSteps(graph, ({ visible }) => visible)).every(doesNothing);
+
+/** Whether an overlay does nothing, and was not made to. */
+const isBlank = (layer: Layer): boolean =>
+  layer.id !== GlobalLayerId && !isMasked(layer) && doesNothing(layer);
 
 const hasPart = (layer: Layer, part: PhotoPart): boolean =>
   rules[part].read(layer) !== undefined;
