@@ -23,6 +23,27 @@ export const fixture = (name: string): FolderFile => ({
 export const photo = (page: Page, name: string) =>
   page.locator(`canvas[aria-label="${name}"]`);
 
+/**
+ * How many pixels the drawing of a photo has beyond its place. At first it can
+ * be drawn for the window, before it is known how much room there is.
+ */
+const largerThanItsPlace = (canvas: Locator) =>
+  canvas.evaluate((element) => {
+    const drawn = element as HTMLCanvasElement;
+    const { width, height } = drawn.getBoundingClientRect();
+    return Math.max(
+      drawn.width - width * devicePixelRatio,
+      drawn.height - height * devicePixelRatio,
+    );
+  });
+
+/** Where a photo shows, and is drawn for its place: its colors stay then. */
+async function shownInPlace(page: Page, name: string) {
+  const canvas = photo(page, name);
+  await expect(canvas).toBeVisible({ timeout: 60000 });
+  await expect.poll(() => largerThanItsPlace(canvas)).toBeLessThan(2);
+}
+
 /** From now on, the folder picker answers with a folder of these files. */
 export const answerFolder = (
   page: Page,
@@ -163,7 +184,7 @@ export async function openFolder(
     await newProject(page, "Folder");
     await startProject(page);
     if (workspace !== undefined) await goToPlace(page, workspace);
-    await expect(photo(page, files[0]!.name)).toBeVisible({ timeout: 60000 });
+    await shownInPlace(page, files[0]!.name);
   }).toPass({ timeout: 120000 });
 }
 
