@@ -205,7 +205,7 @@ ci-dessous.
 
 Vous pouvez connecter un assistant comme Claude à une app. Il interroge alors
 l'onglet ouvert, et ce qu'il lit est envoyé à l'entreprise qui le gère, selon ses
-conditions : les photos dans Fade comme décrit plus haut, vos sorties et les noms
+conditions : les photos dans Fade comme décrit plus haut, vos sorties et les noms
 des participants, les noms et les tailles de vos fichiers et dossiers dans
 Boites, les liens que vous avez envoyés avec Transfert, vos notifications, et les
 apps qui utilisent votre compte. Il ne reçoit ni mot de passe, ni adresse e-mail.
