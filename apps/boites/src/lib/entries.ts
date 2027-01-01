@@ -28,7 +28,6 @@ export interface Asked {
 }
 
 export type Row = typeof entries.$inferSelect;
-/** A file has contents, and a folder has none. */
 export type FileRow = Row & { readonly contentId: string };
 
 export const isFile = (row: Row): row is FileRow =>

@@ -18,7 +18,6 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => platform.dispose());
 
-/** A new file of someone new. */
 const keep = async (name: string, bytes: Uint8Array<ArrayBuffer>) => {
   const person = await newPerson(platform);
   const file = await Effect.runPromise(

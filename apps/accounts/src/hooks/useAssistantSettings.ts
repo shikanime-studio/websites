@@ -6,7 +6,6 @@ import { SITE } from "../lib/config";
 
 const isTool = Schema.is(Schema.Literals(Struct.keys(tools)));
 
-/** What the settings say of assistants in Accounts. */
 export function useAssistantSettings(): AssistantOfApp {
   const t = useWords();
   return {

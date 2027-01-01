@@ -19,7 +19,6 @@ export const TRANSFERT_SITE = siteOf("transfert", "VITE_TRANSFERT_SITE");
 
 const decided = Settings.decided(import.meta.env);
 
-/** What the pages follow. */
 export const PAGE_POLICY = Effect.runSync(decided(pagePolicy));
 
 /** The times of live positions. */

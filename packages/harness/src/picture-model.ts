@@ -50,7 +50,6 @@ export interface Made extends Picture {
 export interface PriceOptions {
   /** How many pictures the model is given. */
   readonly pictures: number;
-  /** The size that is asked for. */
   readonly size: string;
   /** Millions of pixels in each picture, for a model that counts those. */
   readonly megapixels: number;

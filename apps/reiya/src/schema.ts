@@ -346,7 +346,6 @@ export const eventsRelations = relations(events, ({ many }) => ({
   makers: many(eventMakers),
 }));
 
-/** The series that a character is in. */
 export const characterSeries = sqliteTable(
   "character_series",
   {
