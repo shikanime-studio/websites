@@ -19,14 +19,18 @@ pub struct WrongSetting {
 /// How it waits for the photos of a camera.
 #[derive(Clone, Debug)]
 pub struct CameraPolicy {
-    /// The program that speaks with cameras, in a folder of the `PATH`.
-    pub program: String,
+    /// Folders that stand in for cameras, in place of what is plugged in.
+    pub stand_ins: Option<Vec<PathBuf>>,
     /// Between two looks for one.
     pub round: Duration,
-    /// For a file to have its name, once that was said.
-    pub named: Duration,
-    /// Between two looks for that name.
+    /// Between two looks for a photo in one, unless it says something before.
     pub look: Duration,
+    /// For a camera to answer. A long exposure can keep it from that.
+    pub answer: Duration,
+    /// For one to hear that it is over.
+    pub farewell: Duration,
+    /// How often one is asked that isn't ready yet, `look` apart.
+    pub tries: usize,
     /// Bytes of a photo in one message.
     pub part: usize,
 }
@@ -144,10 +148,13 @@ impl Policy {
                 .unwrap_or_else(|| "https://registry.npmjs.org".to_owned()),
             searched: look("PATH").unwrap_or_default(),
             camera: CameraPolicy {
-                program: look("STUDIO_CAMERA_PROGRAM").unwrap_or_else(|| "gphoto2".to_owned()),
+                stand_ins: look("STUDIO_CAMERA_STAND_INS")
+                    .map(|folders| std::env::split_paths(&folders).collect()),
                 round: span("STUDIO_CAMERA_ROUND", millis(2000))?,
-                named: span("STUDIO_CAMERA_NAMED", millis(5000))?,
-                look: span("STUDIO_CAMERA_LOOK", millis(10))?,
+                look: span("STUDIO_CAMERA_LOOK", millis(200))?,
+                answer: span("STUDIO_CAMERA_ANSWER", millis(60_000))?,
+                farewell: span("STUDIO_CAMERA_FAREWELL", millis(2000))?,
+                tries: size("STUDIO_CAMERA_TRIES", 20)?,
                 part: size("STUDIO_CAMERA_PART", 1024 * 1024)?,
             },
             tools: ToolPolicy {

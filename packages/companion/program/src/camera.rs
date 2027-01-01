@@ -2,22 +2,22 @@
 //! stays in a folder of the companion until the page says that it has it. So
 //! none is lost when a tab closes, and the next one gets those that are left.
 
-use crate::cameras::{
-    Camera, Cameras, cameras_in, is_photo, is_waiting, lasting_name, saved_in, wait_for,
-};
-use crate::children;
+use crate::cameras::{Camera, Cameras};
 use crate::connection::{Connection, Gone, Incoming, Outgoing};
 use crate::home::home_of;
-use crate::messages::{Bytes, CameraState, ToCompanion, ToPage};
+use crate::messages::{Bytes, CameraState, PluggedState, ToCompanion, ToPage};
 use crate::policy::{CameraPolicy, Policy};
-use crate::programs::find_program;
+use crate::shots::{NotSaved, forget, left_over, new_id, save};
+use crate::tether::{Refused, Tether};
+use crate::usb::{find_cameras, open_camera};
 use futures_util::StreamExt;
 use futures_util::stream::FuturesUnordered;
+use mtp_rs::ptp::{ObjectInfo, PtpError, PtpSession};
+use std::collections::BTreeMap;
+use std::convert::Infallible;
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
-use time::OffsetDateTime;
-use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, BufReader};
-use tokio::process::Command;
+use std::sync::Arc;
+use tokio::io::AsyncReadExt;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::sync::{Mutex, Semaphore};
 use tokio::time::{sleep, timeout};
@@ -29,6 +29,36 @@ pub enum Ended {
     Gone(#[from] Gone),
     #[error(transparent)]
     Failed(#[from] std::io::Error),
+}
+
+/// What ends the time with one camera.
+#[derive(Debug, thiserror::Error)]
+enum Left {
+    #[error(transparent)]
+    Ended(#[from] Ended),
+    #[error(transparent)]
+    Camera(#[from] Refused),
+}
+
+impl From<Gone> for Left {
+    fn from(gone: Gone) -> Self {
+        Self::Ended(gone.into())
+    }
+}
+
+impl From<PtpError> for Left {
+    fn from(error: PtpError) -> Self {
+        Self::Camera(error.into())
+    }
+}
+
+impl From<NotSaved> for Left {
+    fn from(error: NotSaved) -> Self {
+        match error {
+            NotSaved::Camera(error) => error.into(),
+            NotSaved::Computer(error) => Self::Ended(error.into()),
+        }
+    }
 }
 
 /// The page, as all that goes on at once speaks to it.
@@ -56,24 +86,14 @@ impl Page<'_> {
 struct Session<'a> {
     page: Page<'a>,
     cameras: Mutex<Cameras>,
-    program: PathBuf,
-    searched: &'a str,
-    /// Where photos wait, each run of the program in a folder of its own.
+    /// The cameras that are open, by their port. They are told when it is over.
+    open: Mutex<BTreeMap<String, Arc<PtpSession>>>,
+    /// Where photos wait.
     home: PathBuf,
     policy: &'a CameraPolicy,
 }
 
 impl Session<'_> {
-    fn command(&self) -> Command {
-        let mut command = children::command(&self.program);
-        // In English, whatever this computer speaks: its words are read.
-        command
-            .env("LC_ALL", "C")
-            .env("PATH", self.searched)
-            .kill_on_drop(true);
-        command
-    }
-
     /// Changes what is known of the cameras, and tells the page how it is then.
     async fn note<T>(&self, change: impl FnOnce(&mut Cameras) -> T) -> Result<T, Gone> {
         let mut cameras = self.cameras.lock().await;
@@ -86,10 +106,17 @@ impl Session<'_> {
 
     /// Looks for cameras, again and again, and passes on each new one.
     async fn look(&self, find: UnboundedSender<Camera>) -> Result<(), Ended> {
+        let mut is_told = false;
         loop {
-            let said = self.command().arg("--auto-detect").output().await?;
-            let plugged_in = cameras_in(&String::from_utf8_lossy(&said.stdout));
-            for camera in self.note(|cameras| cameras.see(&plugged_in)).await? {
+            // None can be there on a computer that has no USB at all.
+            let plugged_in = find_cameras(self.policy).await.unwrap_or_else(|error| {
+                if !is_told {
+                    eprintln!("No camera can be found: {error}");
+                }
+                is_told = true;
+                Vec::new()
+            });
+            for camera in self.note(|cameras| cameras.see(plugged_in)).await? {
                 let _ = find.send(camera);
             }
             sleep(self.policy.round).await;
@@ -118,53 +145,78 @@ impl Session<'_> {
         camera: Camera,
         waiting: &UnboundedSender<PathBuf>,
     ) -> Result<(), Ended> {
-        let folder = self.home.join(new_id()?);
-        tokio::fs::create_dir(&folder).await?;
-        free_camera().await;
-        let mut command = self.command();
-        command
-            .args(wait_for(&camera))
-            .current_dir(&folder)
-            .stderr(std::process::Stdio::piped());
-        let mut child = children::start(command)?;
-        let (say, said) = unbounded_channel();
-        let reading = read_both(child.stdout(), child.stderr(), say);
-        tokio::try_join!(reading, self.hear(said, &folder, &camera, waiting))?;
-        drop(child);
-        photos_in(&folder).await;
-        self.note(|cameras| cameras.let_go(&camera)).await?;
+        let state = match self.hold(&camera, waiting).await {
+            Err(Left::Ended(ended)) => return Err(ended),
+            Err(Left::Camera(Refused::WrongMode)) => PluggedState::WrongMode,
+            Err(Left::Camera(Refused::Failed(error))) => {
+                // Once, and not each time that it is tried again.
+                if !self.cameras.lock().await.is_busy(&camera) {
+                    eprintln!("The camera at {} stopped: {error}", camera.port);
+                }
+                PluggedState::Busy
+            }
+            Ok(never) => match never {},
+        };
+        self.close(&camera.port).await;
+        self.note(|cameras| cameras.let_go(&camera, state)).await?;
         Ok(())
     }
 
-    /// Follows what gPhoto2 says of a camera, until it ends.
-    async fn hear(
+    /// Passes on what a camera takes, for as long as it is there.
+    async fn hold(
         &self,
-        mut said: UnboundedReceiver<String>,
-        folder: &Path,
         camera: &Camera,
         waiting: &UnboundedSender<PathBuf>,
-    ) -> Result<(), Ended> {
-        while let Some(line) = said.recv().await {
-            let name = saved_in(&line);
-            if name.is_some() || is_waiting(&line) {
-                self.note(|cameras| cameras.open(camera)).await?;
+    ) -> Result<Infallible, Left> {
+        let session = Arc::new(open_camera(camera, self.policy).await?);
+        let port = camera.port.clone();
+        self.open.lock().await.insert(port, Arc::clone(&session));
+        let model = session.get_device_info().await?.model;
+        self.cameras.lock().await.name(camera, &model);
+        let mut tether = Tether::begin(camera.maker, &session, self.policy).await?;
+        self.note(|cameras| cameras.open(camera)).await?;
+        loop {
+            while let Some(photo) = tether.next(&session).await? {
+                self.collect(&session, &photo, waiting).await?;
             }
-            if let Some(name) = name {
-                self.collect(folder.join(name), waiting).await;
-            }
+            self.rest(&session, &mut tether).await?;
+        }
+    }
+
+    async fn collect(
+        &self,
+        session: &Arc<PtpSession>,
+        photo: &ObjectInfo,
+        waiting: &UnboundedSender<PathBuf>,
+    ) -> Result<(), Left> {
+        let _ = waiting.send(save(session, photo, &self.home).await?);
+        Ok(())
+    }
+
+    /// Waits a moment, or until the camera says something.
+    async fn rest(&self, session: &PtpSession, tether: &mut Tether) -> Result<(), PtpError> {
+        match timeout(self.policy.look, session.poll_event()).await {
+            Ok(Ok(Some(event))) => tether.hear(&event),
+            Ok(Err(PtpError::Disconnected)) => return Err(PtpError::Disconnected),
+            // What it says can't be read. Its photos still can.
+            Ok(_) => sleep(self.policy.look).await,
+            Err(_) => {}
         }
         Ok(())
     }
 
-    /// Puts a file in line. It gets its name a moment after the program said so.
-    async fn collect(&self, file: PathBuf, waiting: &UnboundedSender<PathBuf>) {
-        let named = async {
-            while tokio::fs::metadata(&file).await.is_err() {
-                sleep(self.policy.look).await;
-            }
-        };
-        if timeout(self.policy.named, named).await.is_ok() {
-            let _ = waiting.send(file);
+    /// Ends the time with a camera, so that it works by itself again.
+    async fn close(&self, port: &str) {
+        let session = self.open.lock().await.remove(port);
+        if let Some(session) = session.and_then(Arc::into_inner) {
+            let _ = timeout(self.policy.farewell, session.close()).await;
+        }
+    }
+
+    async fn close_all(&self) {
+        let ports: Vec<_> = self.open.lock().await.keys().cloned().collect();
+        for port in ports {
+            self.close(&port).await;
         }
     }
 
@@ -177,12 +229,11 @@ impl Session<'_> {
         let id = new_id()?;
         let mut file = tokio::fs::File::open(path).await?;
         let about = file.metadata().await?;
-        let saved_at = about.modified().unwrap_or_else(|_| SystemTime::now());
         let name = path.file_name().unwrap_or_default().to_string_lossy();
         self.page
             .send(&ToPage::Shot {
                 id: id.clone(),
-                name: lasting_name(&name, OffsetDateTime::from(saved_at)),
+                name: name.into_owned(),
                 size: about.len(),
             })
             .await?;
@@ -197,7 +248,7 @@ impl Session<'_> {
         }
         while kept.recv().await.ok_or(Gone)? != id {}
         drop(file);
-        tokio::fs::remove_file(path).await?;
+        forget(path).await?;
         Ok(())
     }
 
@@ -211,72 +262,6 @@ impl Session<'_> {
         }
         Ok(())
     }
-}
-
-/// Passes on each line, whatever bytes are in it, until there are no more.
-async fn read(output: Option<impl AsyncRead + Unpin>, say: &UnboundedSender<String>) {
-    let Some(output) = output else { return };
-    let mut lines = BufReader::new(output).split(b'\n');
-    while let Ok(Some(line)) = lines.next_segment().await {
-        let line = String::from_utf8_lossy(&line);
-        let _ = say.send(line.trim_end_matches('\r').to_owned());
-    }
-}
-
-/// Reads both at once, as a program stands still when nobody reads one.
-async fn read_both(
-    stdout: Option<impl AsyncRead + Unpin>,
-    stderr: Option<impl AsyncRead + Unpin>,
-    say: UnboundedSender<String>,
-) -> Result<(), Ended> {
-    tokio::join!(read(stdout, &say), read(stderr, &say));
-    Ok(())
-}
-
-fn new_id() -> std::io::Result<String> {
-    let mut bytes = [0; 16];
-    getrandom::fill(&mut bytes).map_err(std::io::Error::other)?;
-    Ok(hex::encode(bytes))
-}
-
-/// A Mac gives every camera to a program of its own, which starts again by
-/// itself. While it has the camera, nobody else gets it.
-async fn free_camera() {
-    if cfg!(target_os = "macos") {
-        let _ = children::command("killall")
-            .args(["-9", "ptpcamerad"])
-            .output()
-            .await;
-    }
-}
-
-/// The photos in a folder, which is deleted when it has none.
-async fn photos_in(folder: &Path) -> Vec<PathBuf> {
-    let mut photos = Vec::new();
-    // What is no folder has no photos in it either.
-    let Ok(mut inside) = tokio::fs::read_dir(folder).await else {
-        return photos;
-    };
-    while let Ok(Some(file)) = inside.next_entry().await {
-        if is_photo(&file.file_name().to_string_lossy()) {
-            photos.push(file.path());
-        }
-    }
-    if photos.is_empty() {
-        let _ = tokio::fs::remove_dir_all(folder).await;
-    }
-    photos.sort();
-    photos
-}
-
-/// Photos of an earlier time that no page took.
-async fn left_over(home: &Path) -> std::io::Result<Vec<PathBuf>> {
-    let mut folders = tokio::fs::read_dir(home).await?;
-    let mut left = Vec::new();
-    while let Some(folder) = folders.next_entry().await? {
-        left.extend(photos_in(&folder.path()).await);
-    }
-    Ok(left)
 }
 
 /// Hears what the page has for good, until it is gone.
@@ -294,10 +279,6 @@ async fn serve(connection: &mut Connection, policy: &Policy) -> Result<(), Ended
         told: Mutex::new(None),
     };
     let (keep, kept) = unbounded_channel();
-    let Some(program) = find_program(&policy.camera.program, &policy.searched) else {
-        page.tell(CameraState::Missing).await?;
-        return listen(&mut connection.incoming, &keep).await;
-    };
     let home = home_of("photos").await?;
     let (wait, waiting) = unbounded_channel();
     for photo in left_over(&home).await? {
@@ -306,16 +287,17 @@ async fn serve(connection: &mut Connection, policy: &Policy) -> Result<(), Ended
     let session = Session {
         page,
         cameras: Mutex::default(),
-        program,
+        open: Mutex::default(),
         home,
-        searched: &policy.searched,
         policy: &policy.camera,
     };
-    tokio::select! {
+    let ended = tokio::select! {
         ended = session.watch(&wait) => ended,
         ended = session.hand_on_all(waiting, kept) => ended,
         ended = listen(&mut connection.incoming, &keep) => ended,
-    }
+    };
+    session.close_all().await;
+    ended
 }
 
 /// Waits for photos until the page is gone. Another page has to wait for that.

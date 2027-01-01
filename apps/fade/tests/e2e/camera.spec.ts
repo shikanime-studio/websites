@@ -27,10 +27,7 @@ import {
 
 const own = fixture("_DSC0385.JPG");
 const { bytes } = fixture("two-people.jpg");
-const models = fc.constantFrom(
-  "Fuji Fujifilm X-T5",
-  "Sony Alpha-A7 IV (PC Control)",
-);
+const models = fc.constantFrom("Fujifilm X-T5", "Sony ILCE-7M4");
 /** As many shots as asked for, in the order that a camera counts them. */
 const shots = (count: number) =>
   fc
@@ -56,7 +53,7 @@ test("photos come in the project, and open by themselves", async ({
 }) => {
   const [model, taken] = await generated("Shoot", fc.tuple(models, shots(4)));
   const [first = "", second = "", third = "", fourth = ""] = taken;
-  const camera = makeCamera();
+  const camera = await makeCamera();
   await openFolder(page, [own]);
   await enter(page, "Library");
   await button(page, "Add photos").click();
@@ -95,7 +92,7 @@ test("a shoot begins with an empty project", async ({ companion, page }) => {
     "Shoot",
     fc.tuple(models, shots(1)),
   );
-  const camera = makeCamera();
+  const camera = await makeCamera();
   camera.plugIn(model);
   await companion.start([], { cameras: [camera.folder] });
   await page.goto("/?new=true");
@@ -148,23 +145,23 @@ test("several cameras shoot at once, and no photo is mixed up", async ({
       .tuple(notes, notes, shots(1))
       .filter(([first, second]) => first.model !== second.model),
   );
-  const [first, second] = [makeCamera(), makeCamera()];
-  first.plugIn("Fuji Fujifilm X-T4");
+  const [first, second] = [await makeCamera(), await makeCamera()];
+  first.plugIn("Fujifilm X-T4");
   await companion.start([], { cameras: [first.folder, second.folder] });
   await openFolder(page, [own]);
   await enter(page, "Library");
   await button(page, "Add photos").click();
   const dialog = page.getByRole("dialog", { name: "Add photos" });
   await dialog.getByRole("button", { name: "Connect a camera" }).click();
-  await expect(dialog).toContainText("Fuji Fujifilm X-T4 is ready");
+  await expect(dialog).toContainText("Fujifilm X-T4 is ready");
   second.take();
-  second.plugIn("Sony Alpha-A7C II (PC Control)");
+  second.plugIn("Sony ILCE-7CM2");
   await expect(dialog).toContainText(
-    "Another app or another tab uses Sony Alpha-A7C II (PC Control)",
+    "Another app or another tab uses Sony ILCE-7CM2",
   );
   second.giveBack();
   await expect(dialog).toContainText(
-    "Fuji Fujifilm X-T4 and Sony Alpha-A7C II (PC Control) are ready",
+    "Fujifilm X-T4 and Sony ILCE-7CM2 are ready",
   );
   await page.keyboard.press("Escape");
 

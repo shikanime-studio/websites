@@ -924,12 +924,13 @@ what came meanwhile is still new.
 A browser can't control a camera everywhere: two of them have no WebUSB, and a
 Mac keeps the camera for itself. So the program of
 [`packages/companion`](https://github.com/shikanime-studio/websites/tree/main/packages/companion)
-does it with gPhoto2, which runs beside it as a program of its own.
+does it. [`mtp-rs`](https://github.com/vdavid/mtp-rs) speaks PTP over USB, and
+`sony.rs` and `fujifilm.rs` know how those cameras hand over a new photo. Of
+other makers it takes none.
 
 ```mermaid
 flowchart LR
-  CAMERA[Camera] -- USB --> GPHOTO[gPhoto2]
-  GPHOTO -- file --> COMPANION[Companion]
+  CAMERA[Camera] -- PTP over USB --> COMPANION[Companion]
   COMPANION -- parts over localhost --> TAB[Fade's tab]
   TAB -- kept --> COMPANION
   TAB --> PROJECT[Copy in the open project]
@@ -942,8 +943,8 @@ flowchart LR
   most that it takes as one.
 - **When it can't be kept**, such as on a full disk, Fade says why and tries
   again every `PAGE_POLICY.round.waiting`.
-- **Several cameras at once.** Each has a gPhoto2 of its own, and all photos come
-  over the one connection.
+- **Several cameras at once.** Each is read by itself, and all photos come over
+  the one connection.
 - **Names come from the photo.** `src/lib/camera/shot-name.ts` calls it after the
   model and the time in its EXIF. Cameras count files each in their own way, and
   in Fade one name with two endings is one photo.

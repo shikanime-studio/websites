@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize, Serializer};
 use serde_json::{Map, Value};
 
 /// Goes up when an older page or companion would not understand.
-pub const VERSION: u32 = 3;
+pub const VERSION: u32 = 4;
 
 /// One message of ACP, which only its two ends read.
 pub type AcpMessage = Map<String, Value>;
@@ -59,8 +59,6 @@ pub struct Plugged {
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(tag = "_tag", rename_all = "camelCase")]
 pub enum CameraState {
-    /// The program that speaks with cameras is not installed.
-    Missing,
     Searching,
     /// Another page has them all.
     Busy,
