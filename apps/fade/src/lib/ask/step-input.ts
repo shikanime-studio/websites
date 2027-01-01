@@ -7,6 +7,8 @@ export interface StepInput {
   readonly photo: string | undefined;
   /** What the model calls it. */
   readonly label: string | undefined;
+  /** The name of the skill that it read. */
+  readonly skill: string | undefined;
   readonly sliders: Readonly<Record<string, number>>;
 }
 
@@ -20,10 +22,15 @@ const wordsIn = (value: unknown) =>
 /** The model wrote it, so anything can be in there. */
 export function inputOf(given: unknown): StepInput {
   const input = Option.getOrElse(read(given), () => ({}));
-  const { photo, label }: { photo?: unknown; label?: unknown } = input;
+  const {
+    photo,
+    label,
+    name,
+  }: { photo?: unknown; label?: unknown; name?: unknown } = input;
   return {
     photo: photo === OnScreen ? undefined : wordsIn(photo),
     label: wordsIn(label),
+    skill: wordsIn(name),
     sliders: Record.filter(input, Predicate.isNumber),
   };
 }

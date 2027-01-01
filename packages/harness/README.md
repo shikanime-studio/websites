@@ -44,6 +44,7 @@ some 65 kB: load it with `import()` once it is needed.
 | `OwnKey`       | a model at a provider where the person signed in          |
 | `PictureModel` | a model there that changes a picture                       |
 | `SignIn`       | signing in there, which gives a key with nothing to copy  |
+| `Skill`        | what a model can read up on when it needs it              |
 | `Conversation` | asks one thing after another, and tells what happens      |
 | `worker`       | runs the loop in a web worker                             |
 
@@ -66,6 +67,22 @@ belong together. `ask` takes `pictures` beside the text, and a tool can answer
 with `{ text, pictures }`. `seesPictures` of a `BuiltInModel` and of a model in
 `OwnKey.models` says whether it can look at them. Leave them out for one that
 can't.
+
+## Skills
+
+A skill is a file `SKILL.md` of the open standard [Agent
+Skills](https://agentskills.io): a name, a description, and instructions. The
+model is told the first two of each skill, and reads the rest with a tool once it
+needs it. So many skills take little room.
+
+```ts
+const skills = [portrait, ...Option.toArray(Skill.read(text))];
+const tools = [light, Skill.tool(skills)];
+const instructions = `You edit photos.\n${Skill.told(skills)}`;
+```
+
+Only the head's `name` and `description` are read. Scripts and other files of a
+skill are not.
 
 ## In a web worker
 
