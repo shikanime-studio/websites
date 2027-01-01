@@ -1,9 +1,12 @@
+import { hueOf, luma } from "@shikanime-studio/images/color-math";
+import { anyColor, anyLevel } from "@shikanime-studio/images/testings/plugin";
 import * as fc from "fast-check";
 import { d } from "typegpu";
 import { describe, expect, it } from "vitest";
-import { anyColor, anyLevel, applyPlugin } from "../../testings/plugin";
-import { hueOf, luma } from "../color-math";
-import { Wheels, wheels } from "./wheels";
+import { applyColor } from "../src/testings/drawing";
+import wheels from "./wheels";
+
+const Wheels = ["lift", "gamma", "gain", "offset"] as const;
 
 const level = fc.double({ min: -1, max: 1, noNaN: true });
 const wheel = fc.constantFrom(...Wheels);
@@ -23,10 +26,10 @@ describe("wheels", () => {
           [0, 0, 0],
           [1, 1, 1],
         ] as const;
-        closeTo(applyPlugin(wheels, set("lift"), white), white);
-        closeTo(applyPlugin(wheels, set("gain"), black), black);
-        closeTo(applyPlugin(wheels, set("gamma"), black), black);
-        closeTo(applyPlugin(wheels, set("gamma"), white), white);
+        closeTo(applyColor(wheels, set("lift"), white), white);
+        closeTo(applyColor(wheels, set("gain"), black), black);
+        closeTo(applyColor(wheels, set("gamma"), black), black);
+        closeTo(applyColor(wheels, set("gamma"), white), white);
       }),
     );
   });
@@ -46,7 +49,7 @@ describe("wheels", () => {
             offsetLevel: by,
           };
           const moved = (color: typeof a) =>
-            applyPlugin(wheels, params, color).map((v, i) => v - color[i]!);
+            applyColor(wheels, params, color).map((v, i) => v - color[i]!);
           closeTo(moved(a), moved(b));
         },
       ),
@@ -58,7 +61,7 @@ describe("wheels", () => {
     await fc.assert(
       fc.property(wheel, tone, tone, level, level, (name, x, y, one, other) => {
         const at = (by: number, t: number) =>
-          applyPlugin(wheels, { [`${name}Level`]: by }, [t, t, t])[0];
+          applyColor(wheels, { [`${name}Level`]: by }, [t, t, t])[0];
         const [low, high] = [Math.min(one, other), Math.max(one, other)];
         expect(at(high, x)).toBeGreaterThanOrEqual(at(low, x) - 1e-5);
         const [dark, light] = [Math.min(x, y), Math.max(x, y)];
@@ -72,7 +75,7 @@ describe("wheels", () => {
     await fc.assert(
       fc.property(wheel, anyLevel, amount, (name, hue, by) => {
         const params = { [`${name}Hue`]: hue, [`${name}Amount`]: by };
-        const color = applyPlugin(wheels, params, [0.5, 0.5, 0.5]);
+        const color = applyColor(wheels, params, [0.5, 0.5, 0.5]);
         const away = Math.abs(hueOf(d.vec3f(...color)) - hue);
         // A power bends the channels apart a little, but not to another hue.
         expect(Math.min(away, 1 - away)).toBeLessThan(0.03);

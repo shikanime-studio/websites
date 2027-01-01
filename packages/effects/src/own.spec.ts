@@ -19,8 +19,8 @@ const madeOf = (path: string) => {
 /** As the formatter of the repository leaves it: short lists on one line. */
 const textOf = (effect: AddedEffect) =>
   `${JSON.stringify(effect, null, 2)}\n`.replaceAll(
-    /"reads": \[\s+([^\]]*?)\s+\]/g,
-    (_, names: string) => `"reads": [${names.replaceAll(/\s+/g, " ")}]`,
+    /\[\n\s+([^[\]{}\n]+(?:\n[^[\]{}\n]+)*)\n\s+\]/g,
+    (_, items: string) => `[${items.replaceAll(/\n\s+/g, " ")}]`,
   );
 
 /**

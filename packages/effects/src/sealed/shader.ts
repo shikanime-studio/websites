@@ -1,8 +1,11 @@
-import type { Pass, PhotoEffect } from "../photo-effect";
+import type { ColorEffect, Pass, PhotoEffect } from "../photo-effect";
+import { luma } from "@shikanime-studio/images/color-math";
 import {
+  ColorsMain,
   effectLayoutOf,
   EffectTile,
   paramInShader,
+  paramsSchemaOf,
   passesLayoutOf,
   passInShader,
   pictureInShader,
@@ -13,6 +16,8 @@ import tgpu, { d, std } from "typegpu";
 
 export type PhotoPixel = PhotoEffect<string, string, string>["pixel"];
 export type PassPixel = Pass<string, string, string>["pixel"];
+
+export type ColorPixel = ColorEffect<string>["color"];
 
 /** What draws a pixel of the photo, or four numbers for a pass. */
 export type Drawn =
@@ -34,12 +39,7 @@ export interface Shader {
 }
 
 /** As the engine weighs them. */
-const Weights = d.vec3f(0.2126, 0.7152, 0.0722);
-
-export const brightness = (color: d.v3f): number => {
-  "use gpu";
-  return std.dot(color, Weights);
-};
+export const brightness = luma;
 
 type Layout = ReturnType<typeof effectLayoutOf>;
 type PassesLayout = ReturnType<typeof passesLayoutOf>;
@@ -220,4 +220,42 @@ export function shaderOf(drawn: Drawn, named: Named): Shader {
       : mainOf.pass(drawn.pixel(tools));
   const code = tgpu.resolve([main]);
   return { code, reads: named.passes.filter((name) => reads.has(name)) };
+}
+
+/** The same as an effect that draws by itself: of each pixel, its color. */
+export const pixelOfColor =
+  (color: ColorPixel): PhotoPixel =>
+  ({ sliders, brightness, read, drawing }) => {
+    const colorAt = color({ sliders, brightness });
+    return (at) => {
+      "use gpu";
+      return colorAt(read(at), at.div(drawing.size));
+    };
+  };
+
+/**
+ * The function of an effect of colors, and all that it needs, for the engine to
+ * have in a larger shader. It is given the sliders one by one.
+ */
+export function colorsOf(color: ColorPixel, names: readonly string[]): string {
+  const Sliders = paramsSchemaOf(names);
+  const now = tgpu.privateVar(Sliders);
+  const sliders = readLate(names, (name) => now.$[paramInShader(name)]);
+  const colorAt = color({ sliders, brightness });
+  const given = names.map((_, at) => `slider${at}: f32`).join(", ");
+  const values = names.map((_, at) => `slider${at}`).join(", ");
+  const inner = tgpu.fn(
+    [d.vec3f, d.vec2f],
+    d.vec3f,
+  )((before, place) => {
+    "use gpu";
+    return colorAt(before, place);
+  });
+  return tgpu.resolve({
+    externals: { Sliders, now, inner },
+    template: `\nfn ${ColorsMain}(color: vec3f, place: vec2f, ${given}) -> vec3f {
+  now = Sliders(${values});
+  return inner(color, place);
+}`,
+  });
 }
