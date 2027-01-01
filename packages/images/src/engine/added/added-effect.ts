@@ -79,14 +79,19 @@ const SlidersSchema = Schema.Record(Name, SliderSchema).check(
   Schema.isMaxProperties(MostSliders),
 );
 
+const NoLess = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0));
+
 /**
  * How far from a pixel the effect looks, in thousandths of the longest side of
- * the photo: a number, or the slider that says it.
+ * the photo: a number, or the slider that says it. Or as many pixels of the
+ * drawing, whatever the size of the photo.
  */
 const ReachSchema = Schema.Union([
-  Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
+  NoLess,
   Name,
+  Schema.Struct({ pixels: NoLess }),
 ]);
+export type Reach = typeof ReachSchema.Type;
 
 /** What is drawn before the effect itself, for it to read. */
 const PassesSchema = Schema.Record(
@@ -189,6 +194,16 @@ function planOf({
 /** A thousandth of the longest side, in pixels of a drawing of the photo. */
 export const unitOf = (photo: PassInput<never>["photo"]): number =>
   Math.max(photo.width, photo.height) / 1000;
+
+/** How far that is, in pixels of a drawing of the photo. */
+export function pixelsOf(
+  reach: Reach,
+  { params, photo }: Pick<PassInput<PassPlugin["params"]>, "params" | "photo">,
+): number {
+  if (typeof reach === "object") return reach.pixels;
+  const units = typeof reach === "string" ? (params[reach] ?? 0) : reach;
+  return Math.abs(units) * unitOf(photo);
+}
 
 /** Drawings of one size that are used again, until all are let go. */
 function createDrawings(root: TgpuRoot, { width, height }: Size) {
@@ -344,7 +359,7 @@ function createRunner(root: TgpuRoot, shaders: Shaders) {
     });
 
   const run = (
-    { input, frame, origin, photo, pictureOf, ...size }: EffectPass,
+    { input, frame, origin, photo, scale, pictureOf, ...size }: EffectPass,
     kept: Kept,
     pipeline: GPUComputePipeline,
     target: WorkingTexture,
@@ -353,7 +368,7 @@ function createRunner(root: TgpuRoot, shaders: Shaders) {
     drawing.write({
       size: d.vec2f(frame.width, frame.height),
       origin: d.vec2f(origin.x, origin.y),
-      ...{ unit: unitOf(photo), round },
+      ...{ unit: unitOf(photo), round, scale },
     });
     // Only as many as the shader has.
     const others = [
@@ -431,10 +446,8 @@ export function toRenderPlugin(effect: AddedEffect): PassPlugin {
     ...(isKnown !== undefined && {
       reach: ({ params, photo }) => {
         const far = furthest(plan, (name) => {
-          const reach_ = name === null ? reach : passes[name]?.reach;
-          const units =
-            typeof reach_ === "string" ? (params[reach_] ?? 0) : (reach_ ?? 0);
-          return Math.ceil(Math.abs(units) * unitOf(photo));
+          const own = name === null ? reach : passes[name]?.reach;
+          return Math.ceil(pixelsOf(own ?? 0, { params, photo }));
         });
         const pixels = far ?? Infinity;
         return { width: pixels, height: pixels };

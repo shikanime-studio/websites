@@ -130,6 +130,9 @@ const drawingOf = (layout: Layout) => {
     get round() {
       return layout.$.drawing.round;
     },
+    get scale() {
+      return layout.$.drawing.scale;
+    },
   };
   return drawing;
 };
@@ -147,9 +150,12 @@ const mainsWith = (layout: Layout) => ({
         return;
       }
       const at = d.vec2f(id.xy).add(0.5).add(layout.$.drawing.origin);
-      const alpha = std.textureLoad(layout.$.source, id.xy, 0).w;
-      const color = std.max(colorAt(at), d.vec3f(0));
-      std.textureStore(layout.$.target, id.xy, d.vec4f(color, alpha));
+      const before = std.textureLoad(layout.$.source, id.xy, 0);
+      // Colors that a screen can't show are below black, and stay so. An effect
+      // makes none of its own.
+      const darkest = std.min(before.xyz, d.vec3f(0));
+      const color = std.max(colorAt(at), darkest);
+      std.textureStore(layout.$.target, id.xy, d.vec4f(color, before.w));
     }),
   pass: (numbersAt: (at: d.v2f) => d.v4f) =>
     tgpu.computeFn({

@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "declaration": {
+    "id": "grain",
+    "label": "Grain",
+    "icon": "grip",
+    "stage": "finish",
+    "sliders": {
+      "amount": {
+        "label": "Grain",
+        "default": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      "size": {
+        "label": "Grain size",
+        "default": 0.25,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      "roughness": {
+        "label": "Grain roughness",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      }
+    },
+    "reach": 0
+  },
+  "code": "@group(0) @binding(3) var target_1: texture_storage_2d<rgba16float, write>;\n\nstruct DrawingSchema {\n  size: vec2f,\n  origin: vec2f,\n  unit: f32,\n  round: f32,\n  scale: f32,\n}\n\n@group(0) @binding(0) var<uniform> drawing: DrawingSchema;\n\n@group(0) @binding(2) var source: texture_2d<f32>;\n\nstruct item_2 {\n  slider_amount: f32,\n  slider_size: f32,\n  slider_roughness: f32,\n}\n\n@group(0) @binding(1) var<uniform> params: item_2;\n\nfn widthOf(size: f32, unit: f32) -> f32 {\n  return ((unit * 1000f) / (2400f * pow(0.125f, size)));\n}\n\nfn strengthOf(amount: f32, width: f32) -> f32 {\n  return ((amount * 0.4f) * min(1f, width));\n}\n\nfn randomAt(place: vec2f) -> f32 {\n  let mixed = fract((place.xyx * 0.1031f));\n  let stirred = (mixed + dot(mixed, (mixed.yzx + 33.33f)));\n  return fract(((stirred.x + stirred.y) * stirred.z));\n}\n\nfn noiseAt(at: vec2f) -> f32 {\n  let corner = floor(at);\n  let within = (at - corner);\n  let near = ((within * within) * (vec2f(3) - (within * 2f)));\n  let above = mix(randomAt(corner), randomAt((corner + vec2f(1, 0))), near.x);\n  let below = mix(randomAt((corner + vec2f(0, 1))), randomAt((corner + vec2f(1))), near.x);\n  return ((mix(above, below, near.y) * 2f) - 1f);\n}\n\nfn grainAt(at: vec2f, roughness: f32) -> f32 {\n  let askew = vec2f(((at.x * 0.8f) - (at.y * 0.6f)), ((at.x * 0.6f) + (at.y * 0.8f)));\n  let even = ((noiseAt(at) + noiseAt((askew + 71.3f))) / 2f);\n  let clump = ((noiseAt(((askew * 0.23f) + 19.7f)) * 0.5f) + 0.5f);\n  return ((even * mix(1f, (clump * 1.5f), roughness)) / (1f + (roughness * 0.5f)));\n}\n\nfn read_1(at: vec2f) -> vec3f {\n  let last = (vec2i(textureDimensions(source)) - 1i);\n  let place = vec2i(floor((at - drawing.origin)));\n  let inside = clamp(place, vec2i(), last);\n  return textureLoad(source, inside, 0).xyz;\n}\n\nfn brightness(color: vec3f) -> f32 {\n  return dot(color, vec3f(0.2125999927520752, 0.7152000069618225, 0.0722000002861023));\n}\n\nfn item_1(at: vec2f) -> vec3f {\n  let width = widthOf(params.slider_size, drawing.unit);\n  let strength = strengthOf(params.slider_amount, width);\n  let grain = (grainAt((at / width), params.slider_roughness) * strength);\n  let color = read_1(at);\n  let bright = saturate(brightness(color));\n  return max((color + (((grain * 4f) * bright) * (1f - bright))), vec3f());\n}\n\n@compute @workgroup_size(8, 8) fn item(@builtin(global_invocation_id) id: vec3u) {\n  let size = textureDimensions(target_1);\n  if (((id.x >= size.x) || (id.y >= size.y))) {\n    return;\n  }\n  let at = ((vec2f(id.xy) + 0.5f) + drawing.origin);\n  let before = textureLoad(source, id.xy, 0);\n  let darkest = min(before.xyz, vec3f());\n  let color = max(item_1(at), darkest);\n  textureStore(target_1, id.xy, vec4f(color, before.w));\n}"
+}

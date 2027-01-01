@@ -63,6 +63,10 @@ export const anyDeclaration = fc
         reach: fc.oneof(
           number.map(Math.abs),
           fc.constantFrom(...Object.keys(sliders)),
+          fc.record(
+            { pixels: number.map(Math.abs) },
+            { noNullPrototype: true },
+          ),
         ),
         pictures: anyPictures,
       },

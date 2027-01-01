@@ -130,16 +130,20 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
 
 ## Common changes
 
-- **A new effect:** write a plugin in `packages/images/src/engine/plugins`, and
-  add it to `builtinPlugins`. The worker draws it, the Effects group shows its
-  sliders, and Settings can switch it off. Its `stage` says when it runs. With
-  `workspace: "color"` it is in Color, and with `controls` it has wheels or
-  curves to drag. Its `icon` is the name of a Lucide icon, which `icons.ts` has
-  to know. Its names in each language go in `src/i18n/module-messages.ts`;
-  without them it shows its own, and a test fails. What it is for goes in
-  `src/i18n/explain-messages.ts`, for the **?** beside its name and for its page
-  under Modules. Its tags, and the sliders that show what it does there, go in
-  `src/lib/plugins/tool-looks.ts`; a test fails without them.
+- **A new effect:** write it in `packages/effects/own`, as anyone would write
+  one, with a test. `pnpm -C packages/effects test -u` makes its shader. Name it
+  in `made.ts` in `packages/images/src/engine/plugins`, and add it to
+  `builtinPlugins`. What that format can't do, such as shapes, masks of people
+  and controls to drag, is still a plugin in that folder. The worker draws it,
+  the Effects group shows its sliders, and Settings can switch it off. Its
+  `stage` says when it runs. With `workspace: "color"` it is in Color, and with
+  `controls` it has wheels or curves to drag. Its `icon` is the name of a Lucide
+  icon, which `icons.ts` has to know. Its names in each language go in
+  `src/i18n/module-messages.ts`; without them it shows its own, and a test
+  fails. What it is for goes in `src/i18n/explain-messages.ts`, for the **?**
+  beside its name and for its page under Modules. Its tags, and the sliders that
+  show what it does there, go in `src/lib/plugins/tool-looks.ts`; a test fails
+  without them.
 - **A new preset or effect in the marketplace:** a folder in
   `packages/effects/listed`, as the README there says. Its folder is its id for
   good.
@@ -147,7 +151,8 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
   `packages/effects/src/photo-effect.ts` and to `sealed/shader.ts`. What is
   there stays, since effects that others wrote use it. A change of what their
   shaders are given needs another `EffectFormat`, and then all have to be made
-  again.
+  again. More at the end of `DrawingSchema` does not: older shaders don't read
+  it.
 - **Something that draws or measures a photo:** take the modules from
   `pluginsAtom`, which has those that are on. Code that reads or changes edits
   takes them from `plugins.ts`, since edits keep the settings of what is off.

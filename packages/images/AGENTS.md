@@ -10,9 +10,11 @@ first.
 
 - A mistake here can damage someone's photo. Change bytes of a file only through
   `src/codec`, and keep the tests that read a file back.
-- To add an effect, copy `src/engine/plugins/grain.ts` and its test, and add it
-  to `src/engine/plugins/index.ts`. Then follow "Common changes" in
-  `apps/docs/docs/products/fade/develop.md`.
+- To add an effect, follow "Common changes" in
+  `apps/docs/docs/products/fade/develop.md`. It starts in
+  `packages/effects/own`.
+- Never write in `src/engine/made` by hand. It is made from
+  `packages/effects/own`, by its tests.
 - The `id` of a plugin and the names of its settings are saved in people's
   edits. Never change them.
 - Functions with `"use gpu"` become shaders. Inside, use only what the plugins
