@@ -57,9 +57,11 @@ Skaffold is only in `machines` and `manifests`. Elsewhere it differs a little:
 - **`actions`, `dashboards`, `skills` and `wharf`** build on a tag only if the
   queue didn't do it.
 - **`devlib` and `dotfiles`** build their packages on pull requests too.
-- **`websites`** and **`hakurei`** run everything on the pull request too. In
-  `websites`, a new push stops the run before it, and the queue leaves out the
-  browser tests of an app that passed there before with the same sources.
+- **`hakurei`** runs everything on the pull request too.
+- **`websites`** also does, except for the browser tests. They run in the queue,
+  or on `main` when the queue is off. To have them earlier, start `browser.yaml`
+  by hand on your branch. A new push stops the run before it, and an app whose
+  browser tests passed before with the same sources isn't tested again.
 
 > **Note:** A green pull request in `machines` means that every NixOS machine
 > can be worked out, not that it builds. The merge queue builds them, with the
