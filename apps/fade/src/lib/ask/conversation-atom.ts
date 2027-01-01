@@ -4,6 +4,7 @@ import type { RenderPlugin } from "@shikanime-studio/images";
 import type { Ability, AssistantTool } from "../assistant/assistant-tools";
 import type { Asker } from "./ask-tools";
 import { Skill } from "@shikanime-studio/harness";
+import { instructionsFor } from "@shikanime-studio/mcp/fade";
 import { Effect } from "effect";
 import { family, keepAlive, make } from "effect/reactivity/Atom";
 import { PAGE_POLICY } from "../config";
@@ -11,7 +12,7 @@ import { editsRuntime } from "../edits/edit-session";
 import { assistantToolsAtom, pluginsAtom } from "../plugins/plugin-atoms";
 import { answererAtom, seesPicturesAtom } from "./ask-model";
 import { ownTool, sliderTool } from "./ask-tools";
-import { askable, instructionsFor } from "./ask-words";
+import { askable } from "./ask-words";
 import { OnScreen } from "./ask-work";
 import { loadConversation, openModel, spawn } from "./open-model";
 import { skillsAtom } from "./skills";
@@ -90,20 +91,16 @@ export const conversationAtom = family((language: Language) =>
         answerer._tag === "Provider" ? answerer.account.provider : null;
       // A change of these doesn't end a chat. The next one has it.
       const skills = provider ? get.once(skillsAtom) : [];
+      const tools = yield* toolsFor(
+        { modules, abilities },
+        { registry: get.registry, provider },
+      );
       const Conversation = yield* Effect.promise(loadConversation);
       const { ask } = yield* Conversation.make({
         model: yield* openModel(answerer, language, seesPictures),
-        instructions: instructionsFor({
-          ...{ tools: provider ? "all" : "sliders", seesPictures },
-          ...{ skills },
-        }),
-        tools: [
-          ...(yield* toolsFor(
-            { modules, abilities },
-            { registry: get.registry, provider },
-          )),
-          ...(skills.length > 0 ? [Skill.tool(skills)] : []),
-        ],
+        // The same as any other assistant is told, and nothing of our own.
+        instructions: instructionsFor(tools.map(({ name }) => name)),
+        tools: [...tools, ...(skills.length > 0 ? [Skill.tool(skills)] : [])],
         ...(provider && { spawn, mostRounds }),
       });
       return { ask, modules, id: crypto.randomUUID() };

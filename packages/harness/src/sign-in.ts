@@ -179,7 +179,8 @@ export const end = Effect.fn("SignIn.end")(function* (
     try: (signal) => fetch(address, { method: "POST", ...sent, signal }),
     catch: () => failedAs("away"),
   });
-  if (!response.ok) return yield* Effect.fail(failureOf(response));
+  if (!response.ok)
+    return yield* Effect.flatMap(failureOf(response), Effect.fail);
   return yield* Effect.tryPromise(() => response.json()).pipe(
     Effect.flatMap(readGiven),
     Effect.flatMap((given) =>

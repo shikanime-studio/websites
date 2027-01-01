@@ -1,4 +1,4 @@
-import type { Ended, Exchange, Part } from "../../lib/ask/chat";
+import type { Ended, Ending, Exchange, Part } from "../../lib/ask/chat";
 import {
   ChatMessage,
   ChatMessageBubble,
@@ -101,6 +101,10 @@ function WorkingOnIt() {
   );
 }
 
+const wordsOf = (ending: Exclude<Ending, "done">) =>
+  // The chat itself may be what is too long.
+  ending === "tooLong" ? "ask.outgrown" : (`ask.ended.${ending}` as const);
+
 function HowItEnded({ ended }: { ended: Ended }) {
   const t = useWords();
   const { ending, touched } = ended;
@@ -110,9 +114,7 @@ function HowItEnded({ ended }: { ended: Ended }) {
       <div role="status">
         <Text type="supporting">
           {/* What it says of itself may be wrong, so Fade says what it did. */}
-          {ending === "done"
-            ? isSame && t("ask.nothing")
-            : t(`ask.ended.${ending}`)}
+          {ending === "done" ? isSame && t("ask.nothing") : t(wordsOf(ending))}
         </Text>
       </div>
       {!isSame && <AskUndo ended={ended} />}

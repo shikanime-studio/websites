@@ -72,13 +72,12 @@ can't.
 
 A skill is a file `SKILL.md` of the open standard [Agent
 Skills](https://agentskills.io): a name, a description, and instructions. The
-model is told the first two of each skill, and reads the rest with a tool once it
-needs it. So many skills take little room.
+model gets one tool for all of them. It says the first two of each skill, and
+gives the rest once the model asks for it, so many skills take little room.
 
 ```ts
 const skills = [portrait, ...Option.toArray(Skill.read(text))];
 const tools = [light, Skill.tool(skills)];
-const instructions = `You edit photos.\n${Skill.told(skills)}`;
 ```
 
 Only the head's `name` and `description` are read. Scripts and other files of a

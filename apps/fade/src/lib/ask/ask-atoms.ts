@@ -11,7 +11,7 @@ import { editsRuntime } from "../edits/edit-session";
 import { commit, shownVersion, systemStamp } from "../edits/edits";
 import { activeEditsAtom, shownUpToAtom } from "../edits/edits-atoms";
 import { galleryViewAtom } from "../photos/gallery-atoms";
-import { AnotherPhoto, situationOf } from "./ask-words";
+import { AnotherPhoto, OnlyShown, situationOf, ThisPhoto } from "./ask-words";
 import { touchedBy, workAtom, workOn } from "./ask-work";
 import { end, Exchange, heard, isWorking, withLast } from "./chat";
 import { conversationAtom, talksAtom } from "./conversation-atom";
@@ -63,14 +63,16 @@ function endOf(
 /** What the model is told beside the words of the person. */
 const situationFor = (
   edits: PhotoEdits,
-  { photo }: Pick<Working, "photo">,
+  { photo, added }: Pick<Working, "photo" | "added">,
   modules: Parameters<typeof situationOf>[1],
   before: Chat,
 ) => {
   const last = before.at(-1);
   return [
     ...(last && last.photo !== photo ? [AnotherPhoto] : []),
+    ThisPhoto,
     situationOf(edits, modules),
+    ...(added.length > 0 ? [OnlyShown] : []),
   ].join(" ");
 };
 

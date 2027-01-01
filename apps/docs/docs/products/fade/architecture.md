@@ -1003,6 +1003,12 @@ flowchart LR
   an edit goes on from, and calls the photo on screen `on-screen`. The model of
   the browser has little room, so it gets the modules with few sliders, and
   `view_photo` if it can look at pictures.
+- **Fade has no prompt of its own.** What an assistant has to know is said by the
+  tools: `instructionsFor` of `@shikanime-studio/mcp/fade`, the same in Ask and
+  over MCP, and the description of each tool. How it talks, and what it
+  remembers, is up to the model. With each ask goes where the sliders are
+  (`ask-words.ts`). When a chat is too long for the model, Ask says so and
+  offers a new one.
 - **Pictures** that people add are drawn anew in the page, as small JPEGs, so
   nothing else of the file goes along. They and `view_photo` are only there for
   models that take pictures.

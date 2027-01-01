@@ -1298,6 +1298,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.step": "{tool}: {sliders}",
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "No photo was changed.",
+    "ask.outgrown":
+      "That was too much for the model. Ask for less at once, or begin a new chat.",
     "ask.aboutKey":
       "What you write or add, and your edits, go to {company}, for {model}. It asks you before it sees your photos.",
     "ask.aboutLooking":
@@ -2722,6 +2724,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.step": "{tool} : {sliders}",
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "Aucune photo n'a changé.",
+    "ask.outgrown":
+      "C'était trop pour le modèle. Demandez moins à la fois, ou commencez une nouvelle discussion.",
     "ask.aboutKey":
       "Ce que vous écrivez ou ajoutez et vos retouches sont envoyés à {company}, pour {model}. Votre accord est demandé avant qu'il voie vos photos.",
     "ask.aboutLooking":
@@ -4107,6 +4111,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.step": "{tool}：{sliders}",
     "ask.slider": "{slider} {amount}",
     "ask.nothing": "写真は変更されていません。",
+    "ask.outgrown":
+      "モデルには多すぎました。少しずつ頼むか、新しいチャットを始めてください。",
     "ask.aboutKey":
       "入力・追加した内容と編集内容が、{model}のために{company}へ送られます。写真を見る前に確認します。",
     "ask.aboutLooking":
