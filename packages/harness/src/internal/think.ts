@@ -17,7 +17,9 @@ export const think = (
 ): void =>
   serve(
     options,
-    "key" in model ? keyed(model, run) : Effect.sync(() => written(model, run)),
+    "key" in model
+      ? keyed(model, run, options.reply)
+      : Effect.sync(() => written(model, run)),
     stream,
     run,
   );

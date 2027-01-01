@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { Answer } from "../testings/browser-model";
 import { expect, test } from "@playwright/test";
-import { trouble } from "@shikanime-studio/config/attention";
 import { generated } from "@shikanime-studio/config/generated";
 import * as fc from "fast-check";
 import { answer, ask, bar, field } from "../testings/ask";
@@ -16,6 +15,7 @@ import {
   slider,
   versions,
 } from "../testings/folder";
+import { anyTrouble } from "../testings/troubles";
 
 /** Asking for an edit in words, with a model that the test plays. */
 
@@ -75,6 +75,8 @@ for (const [device, viewport] of [
         String(exposure),
       );
 
+      // The tools of a phone take the place of Ask, which kept its answer.
+      if (device === "phone") await openAsk(page);
       await bar(page).getByRole("button", { name: "Undo" }).click();
       await expect(
         answer(page).getByRole("button", { name: "Undone" }),
@@ -128,7 +130,7 @@ for (const [device, viewport] of [
       await expect(why).toContainText("This browser has no assistant");
       await page.keyboard.press("Escape");
       // Nothing is broken, so the header doesn't warn.
-      await expect(trouble(page, "assistant")).toHaveCount(0);
+      await expect(anyTrouble(page)).toHaveCount(0);
 
       await toSettings(page).click();
       await expect(

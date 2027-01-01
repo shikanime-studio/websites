@@ -5,30 +5,9 @@ import type { Channels } from "./pixels";
 import { Effect, Stream as Streams } from "effect";
 import { concat, deflate, latin, u32 } from "./bytes";
 import { deflating } from "./deflating";
+import { crcWith, pngChunk } from "./png-chunk";
 
 /** Photos as PNG, with up to 16 bits a color, in any color space. */
-
-const CrcTable = Uint32Array.from({ length: 256 }, (_, byte) => {
-  let crc = byte;
-  for (let bit = 0; bit < 8; bit++) {
-    crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
-  }
-  return crc;
-});
-
-/** The checksum so far, with more bytes. It starts and ends inverted. */
-function crcWith(crc: number, bytes: Uint8Array): number {
-  let next = crc;
-  for (let i = 0; i < bytes.length; i++) {
-    next = CrcTable[(next ^ bytes[i]!) & 0xff]! ^ (next >>> 8);
-  }
-  return next;
-}
-
-const chunk = (name: string, ...parts: readonly Uint8Array[]): Bytes => {
-  const body = concat(latin(name), ...parts);
-  return concat(u32(body.length - 4), body, u32(~crcWith(-1, body) >>> 0));
-};
 
 /** The checksum of data that may be too large to hold twice. */
 async function chunkOf(name: string, data: Blob): Promise<BlobPart[]> {
@@ -89,9 +68,14 @@ export interface PngPicture<E> {
    */
   readonly codes: readonly [primaries: number, curve: number] | null;
   readonly exif: Uint8Array | null;
+  /** A packet of XMP. */
+  readonly packet?: Uint8Array | undefined;
   /** Pixels to an inch. */
   readonly resolution: number;
 }
+
+/** Text that is not packed, and in no language. */
+const XmpHeader = latin("XML:com.adobe.xmp\0\0\0\0\0");
 
 const Signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const ColorTypes = { 3: 2, 4: 6 } as const;
@@ -99,7 +83,7 @@ const ColorTypes = { 3: 2, 4: 6 } as const;
 export const encodePng = Effect.fnUntraced(function* <E>(
   picture: PngPicture<E>,
 ): Effect.fn.Return<Blob, DrawFailed | E> {
-  const { width, height, depth, channels, rows, profile, codes, exif } =
+  const { width, height, depth, channels, rows, profile, codes, exif, packet } =
     picture;
   const perMeter = Math.round(picture.resolution / 0.0254);
   const pixelBytes = (channels * depth) / 8;
@@ -118,16 +102,17 @@ export const encodePng = Effect.fnUntraced(function* <E>(
   const color = ColorTypes[channels];
   const parts: BlobPart[] = [
     Uint8Array.from(Signature),
-    chunk("IHDR", u32(width, height), Uint8Array.of(depth, color, 0, 0, 0)),
+    pngChunk("IHDR", u32(width, height), Uint8Array.of(depth, color, 0, 0, 0)),
   ];
-  if (codes) parts.push(chunk("cICP", Uint8Array.of(...codes, 0, 1)));
+  if (codes) parts.push(pngChunk("cICP", Uint8Array.of(...codes, 0, 1)));
   if (profile) {
     const packed = yield* Effect.promise(() => deflate(profile.bytes));
-    parts.push(chunk("iCCP", latin(`${profile.name}\0\0`), packed));
+    parts.push(pngChunk("iCCP", latin(`${profile.name}\0\0`), packed));
   }
-  parts.push(chunk("pHYs", u32(perMeter, perMeter), Uint8Array.of(1)));
-  if (exif) parts.push(chunk("eXIf", exif));
+  parts.push(pngChunk("pHYs", u32(perMeter, perMeter), Uint8Array.of(1)));
+  if (exif) parts.push(pngChunk("eXIf", exif));
+  if (packet) parts.push(pngChunk("iTXt", XmpHeader, packet));
   const image = yield* Effect.promise(() => chunkOf("IDAT", data));
-  parts.push(...image, chunk("IEND"));
+  parts.push(...image, pngChunk("IEND"));
   return new Blob(parts, { type: "image/png" });
 });

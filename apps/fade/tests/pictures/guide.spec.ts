@@ -171,7 +171,7 @@ test("new photos that come in by themselves", async ({ page }) => {
   await openFolder(page, [fixture("_DSC0385.JPG")]);
   await enter(page, "Color");
   await press(page, "Temperature", "ArrowRight", 20);
-  await enterLibrary(page, "Project");
+  await enterLibrary(page, "Info");
   await page.getByRole("switch", { name: "Watch for new photos" }).click();
   const came = page.getByRole("status", { name: "New photos" });
   await expect(came).toContainText("by themselves");
@@ -181,6 +181,9 @@ test("new photos that come in by themselves", async ({ page }) => {
   }
   // The small pictures are drawn again with the edits.
   await page.waitForTimeout(8000);
+  await page
+    .getByRole("switch", { name: "Watch for new photos" })
+    .scrollIntoViewIfNeeded();
   await rest(page);
   await shoot(Guide, page, "watch");
 });
@@ -210,7 +213,7 @@ test("two photos head to head", async ({ page }) => {
   await button(page, "View").click();
   await page.getByRole("menuitemradio", { name: "Head to head" }).click();
   await expect(
-    page.getByRole("button", { name: /is better$/ }).getByRole("img"),
+    page.getByRole("button", { name: /^Select / }).getByRole("img"),
   ).toHaveCount(2);
   await page.waitForTimeout(3000);
   await rest(page);

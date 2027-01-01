@@ -6,7 +6,6 @@
   "exports": {
     "./accessible-page": "./src/accessible-page.ts",
     "./apply-migrations": "./src/testings/apply-migrations.ts",
-    "./attention": "./src/attention.ts",
     "./connected-assistant": "./src/connected-assistant.ts",
     "./drizzle": "./src/drizzle.ts",
     "./eslint": "./src/eslint.ts",

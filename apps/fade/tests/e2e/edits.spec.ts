@@ -137,6 +137,53 @@ test("a pinned version stays in view with its note, from any fork", async ({
   await expect(pinned).toHaveCount(0);
 });
 
+test("a version is called what someone types over its name, and lists what changed", async ({
+  page,
+}) => {
+  const words = fc.stringMatching(/^[a-z]{3,9}( [a-z]{3,9}){1,2}$/);
+  const [first, second] = await generated("titles", fc.tuple(words, words));
+  await openFolder(page, photos);
+  await press(page, "Exposure", "ArrowRight", 4);
+  const newest = versions(page).first();
+  await expect(newest).toContainText("Exposure 0.20");
+  // Its name says all of it.
+  const changes = newest.getByRole("list").getByRole("listitem");
+  await expect(changes).toHaveCount(0);
+
+  const { height } = (await newest.boundingBox())!;
+  await newest.getByText("Exposure 0.20").dblclick();
+  const field = newest.getByRole("textbox", { name: "Name of Exposure 0.20" });
+  await expect(field).toBeFocused();
+  // Nothing moves for the field.
+  expect((await newest.boundingBox())!.height).toBe(height);
+  await field.fill(first);
+  await field.press("Enter");
+  await expect(
+    newest.getByRole("button", { name: first, exact: true }),
+  ).toBeFocused();
+  await expect(changes).toHaveText([/^Exposure\s*0\.20$/]);
+  await page.reload();
+  await expect(changes).toHaveText([/^Exposure\s*0\.20$/]);
+
+  // The key for it names the version, and not the step.
+  await newest.getByRole("button", { name: first, exact: true }).focus();
+  await page.keyboard.press("F2");
+  await expect(
+    page.getByRole("textbox", { name: "Name of the step" }),
+  ).toHaveCount(0);
+  await page.getByRole("textbox", { name: `Name of ${first}` }).fill(second);
+  await page.keyboard.press("Enter");
+  await expect(newest).toContainText(second);
+
+  // Without a title it has its own name again, also from the menu.
+  await newest.getByText(second).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Rename" }).click();
+  await page.getByRole("textbox", { name: `Name of ${second}` }).fill("");
+  await page.keyboard.press("Enter");
+  await expect(newest.getByText("Exposure 0.20")).toBeVisible();
+  await expect(changes).toHaveCount(0);
+});
+
 test("a version is as high as its picture, however late its styles come", async ({
   page,
 }) => {

@@ -7,7 +7,6 @@ import { useWords } from "../../i18n/messages";
 import { isOver } from "../../lib/conventions";
 import { PlanWindow } from "./PlanWindow";
 
-/** Plans a sortie to a convention, over its page. */
 export function PlanSortie({ convention }: { convention: ConventionType }) {
   const t = useWords();
   const [shown, show] = useWindowInAddress("modal");

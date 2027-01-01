@@ -51,7 +51,6 @@ export type LimitName = keyof typeof limits;
 export const studioLimits = {
   /** The bytes in Transfert's bucket, which its links give back in time. */
   transfertBytes: { key: "limit-studio-transfert-bytes", most: 4 * GB },
-  /** The bytes in all boxes of Boites. */
   boitesBytes: { key: "limit-studio-boites-bytes", most: 5 * GB },
 } satisfies Record<string, { readonly key: string; readonly most: number }>;
 

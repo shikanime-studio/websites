@@ -127,7 +127,7 @@ Everything else is an RPC, listed in `packages/sorties-sdk/src/contract.ts`.
 | `src/rpc/handlers.ts` | the other requests                                         |
 | `src/lib/subject/`    | what a sortie is about: kept, and the sortie that its card starts |
 | `src/lib/people/`     | whom someone can invite, and finding them by name          |
-| `src/lib/place/`      | finding a place, and the Google map                        |
+| `packages/foundation/src/places/` | finding a place, and the Google map, as in Fade |
 | `src/lib/live/`       | where people are on the day: the object and the page's end |
 | `src/lib/database.ts` | who takes part in a sortie, and as what                    |
 | `src/lib/news/`       | what people are told, and telling it through Accounts      |
@@ -137,7 +137,8 @@ Everything else is an RPC, listed in `packages/sorties-sdk/src/contract.ts`.
 
 ## Places
 
-The map is Google's, and the names are from OpenStreetMap.
+The map is Google's, and the names are from OpenStreetMap. Fade has the same, to
+say where a photo was taken.
 
 - Google bills each map that is opened, after the free ones of the month. So it
   is loaded when someone presses **Choose on the map**, and not before. That
@@ -155,7 +156,9 @@ The map is Google's, and the names are from OpenStreetMap.
 To get a key, enable only the Maps JavaScript API in the Google Cloud console,
 and restrict the key to that API and to `https://sorties.shikanime.studio/*`.
 Browsers see the key, so this is what protects it. Set
-`VITE_PUBLIC_GOOGLE_MAPS_KEY` when you build.
+`VITE_PUBLIC_GOOGLE_MAPS_KEY` when you build. Fade has a key of its own, for
+`https://fade.shikanime.studio/*`. In one Google project, both count for the same
+free maps and the same daily limit.
 
 ## Known pitfalls
 

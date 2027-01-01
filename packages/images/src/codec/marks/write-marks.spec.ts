@@ -19,13 +19,8 @@ import {
   StarCounts,
 } from "./marks";
 import { readMarks } from "./read-marks";
-import {
-  changeBetween,
-  changed,
-  packetOfMarks,
-  rateJpeg,
-  ratePacket,
-} from "./write-marks";
+import { packetOfMarks, rateJpeg, ratePacket } from "./write-marks";
+import { changed } from "./write-notes";
 import { encodeXmp, fitXmp } from "./write-xmp";
 import { decodeXmp } from "./xmp";
 
@@ -95,25 +90,6 @@ const jpeg = fc
       ),
     };
   });
-
-describe("changeBetween", () => {
-  it("is no more than what differs, and leads from one to the other", async () => {
-    const bytes = fc.uint8Array({ max: 2, maxLength: 12 });
-    await fc.assert(
-      fc.property(bytes, bytes, (before, after) => {
-        const change = changeBetween(before, after);
-        if (!change) {
-          expect([...after]).toEqual([...before]);
-          return;
-        }
-        expect([...changed(before, change)]).toEqual([...after]);
-        const { offset, length } = change;
-        expect(before[offset] === after[offset]).toBe(false);
-        expect(offset + length).toBeLessThanOrEqual(before.length);
-      }),
-    );
-  });
-});
 
 describe("rateJpeg", () => {
   it("writes marks that are read again, and leaves the picture alone", async () => {

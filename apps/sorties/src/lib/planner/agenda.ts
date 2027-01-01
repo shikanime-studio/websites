@@ -37,7 +37,6 @@ export const weekOf = (date: string, start: string): number =>
       WEEK_MS,
   );
 
-/** The day that a week starts on. */
 export const firstDayOf = (week: number, start: string): string =>
   new Date(Date.parse(`${start}T00:00:00Z`) + week * WEEK_MS)
     .toISOString()

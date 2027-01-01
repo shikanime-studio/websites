@@ -27,8 +27,11 @@ export type LightRange = typeof LightRangeSchema.Type;
 export const LossSchema = Schema.Literals(["some", "none"]);
 export type Loss = typeof LossSchema.Type;
 
-/** What a file says of how the photo was taken: `rights` is only by whom. */
-export const NotesSchema = Schema.Literals(["all", "rights", "none"]);
+/**
+ * What a file says of its photo: `all` but where it was taken, `place` also
+ * that, and `rights` only by whom.
+ */
+export const NotesSchema = Schema.Literals(["all", "place", "rights", "none"]);
 export type Notes = typeof NotesSchema.Type;
 
 /** How much sharper it is made for where it is looked at. */
