@@ -1,9 +1,10 @@
 import type { PhotoEdits } from "./edits";
-import { Effect, Layer, Option } from "effect";
+import { pageTurn } from "@shikanime-studio/vfs";
+import { Effect, Layer, Option, Stream } from "effect";
 import * as KeyValueStore from "effect/persistence/KeyValueStore";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { createEdits, setParam, systemStamp } from "./edits";
+import { commit, createEdits, setParam, systemStamp } from "./edits";
 import { EditsStore } from "./edits-store";
 
 const base = createEdits(systemStamp);
@@ -40,10 +41,19 @@ function disk() {
     new KeyValueStore.KeyValueStoreError({
       ...{ method: "set", key, message: "Full" },
     });
-  const layer = EditsStore.layerFrom(
-    storeIn(new Map(), () => (state.slow ? Effect.never : Effect.void)),
-    storeIn(notes, (key) =>
-      state.full ? Effect.fail(isFull(key)) : Effect.void,
+  const told: string[] = [];
+  const tell = (key: string) => Effect.sync(() => void told.push(key));
+  const database = storeIn(new Map(), () =>
+    state.slow ? Effect.never : Effect.yieldNow,
+  );
+  const inTurn = pageTurn();
+  const layer = Layer.suspend(() =>
+    EditsStore.layerFrom(
+      database,
+      storeIn(notes, (key) =>
+        state.full ? Effect.fail(isFull(key)) : Effect.void,
+      ),
+      { inTurn, others: { tell, told: Stream.empty } },
     ),
   );
   /** A page of its own, as each visit has. */
@@ -55,7 +65,7 @@ function disk() {
       Effect.provide(layer),
       Effect.runPromise,
     );
-  return { visit, notes, state };
+  return { visit, notes, state, told };
 }
 
 const step = fc.record({
@@ -112,6 +122,48 @@ describe("editsStore", () => {
         const loaded = await visit(({ load }) => load("a"));
         expect(Option.getOrThrow(loaded)).toEqual(lit(0.5));
       }),
+    );
+  });
+
+  it("keeps what each of two windows saved, and tells the other", async () => {
+    const save = fc.record({
+      window: fc.constantFrom(0, 1),
+      value: fc.integer({ min: 1, max: 9 }),
+    });
+    await fc.assert(
+      fc.property(
+        fc.array(save, { maxLength: 8 }),
+        fc.boolean(),
+        async (saves, isFull) => {
+          const { visit, notes, state, told } = disk();
+          state.full = isFull;
+          const windows = [createEdits(systemStamp), createEdits(systemStamp)];
+          const all = saves.map(({ window, value }) => {
+            const edits = setParam(
+              ...([windows[window]!, "global", "light", "exposure"] as const),
+              value / 10,
+            );
+            windows[window] = commit(edits, systemStamp);
+            return windows[window];
+          });
+          await visit((store) =>
+            Effect.forEach(all, (edits) => store.save("a", edits), {
+              concurrency: "unbounded",
+            }),
+          );
+          const loaded = await visit(({ load }) => load("a"));
+          const kept = Option.match(loaded, {
+            onNone: () => [],
+            onSome: ({ versions }) => versions.map(({ id }) => id),
+          });
+          const saved = all.flatMap(({ versions }) => versions.slice(1));
+          expect(kept).toEqual(
+            expect.arrayContaining(saved.map(({ id }) => id)),
+          );
+          expect(new Set(told)).toEqual(new Set(all.map(() => "a")));
+          expect(notes.size).toBe(0);
+        },
+      ),
     );
   });
 });

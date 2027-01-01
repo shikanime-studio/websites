@@ -10,6 +10,7 @@ import {
   invitation,
   offerInstall,
 } from "@shikanime-studio/config/install-page";
+import { connectionGone } from "@shikanime-studio/config/offline-tests";
 import { shoot } from "@shikanime-studio/config/pictures";
 import { openLook, settingsKey } from "@shikanime-studio/config/settings-page";
 import { expectPointed, lookFor } from "@shikanime-studio/config/studio-search";
@@ -23,6 +24,7 @@ import {
   addStep,
   choose,
   enter,
+  enterLibrary,
   fixture,
   leavePlugins,
   openAsk,
@@ -36,6 +38,7 @@ import {
   settled,
   slider,
   tick,
+  versions,
   withChosen,
 } from "../testings/folder";
 import { playSignIn, signedIn } from "../testings/provider";
@@ -43,6 +46,7 @@ import { slowDown } from "../testings/slow-drawing";
 import { FakeSorties } from "../testings/sorties";
 import { FakeStudio } from "../testings/studio";
 import { FakeTransfert, linkButton, linkWindow } from "../testings/transfert";
+import { anyTrouble } from "../testings/troubles";
 
 /** The pictures of the news: those of every app, and Fade's own. */
 
@@ -54,6 +58,16 @@ const FadeNews = new URL("../../whats-new/", import.meta.url);
 const Wide = { width: 960, height: 600 };
 /** Has the header of a phone, in the shape that the news give a picture. */
 const Small = { width: 640, height: 400 };
+
+/** A RAW file whose end is missing, with the whole JPEG inside. */
+function cutRaw(jpeg: Uint8Array) {
+  const [width, height] = [128, 96];
+  const raw = buildArw({
+    ...{ width, height, storage: "uncompressed", jpegs: [jpeg] },
+    data: new Uint16Array(width * height).fill(2000),
+  });
+  return { name: "_DSC0456.ARW", bytes: raw.slice(0, -500) };
+}
 
 /** Opens the list behind the name of the app, once the page answers. */
 async function openApps(page: Page) {
@@ -172,6 +186,18 @@ test("the hand beside the arrow", async ({ page }) => {
   // What the new step covers shows for a moment.
   await page.waitForTimeout(2000);
   await shoot(FadeNews, page, "hand");
+});
+
+test("what is drawn over the photo, put away", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await addStep(page, "Radial gradient");
+  await press(page, "Exposure", "ArrowRight", 10);
+  const overlays = page.getByRole("button", { name: "Show overlays" });
+  await page.keyboard.press("Shift+o");
+  await overlays.hover();
+  await expect(page.getByRole("tooltip")).toBeVisible();
+  await shoot(FadeNews, page, "overlays");
 });
 
 test("the sizes in Export", async ({ page }) => {
@@ -583,12 +609,7 @@ test("how Fade is doing, in graphs", async ({ page }) => {
 test("a warning sign on the photos that have a problem", async ({ page }) => {
   await page.setViewportSize(Wide);
   const [fine, other] = ["_DSC0385.JPG", "_DSC0455.JPG"].map(fixture);
-  const [width, height] = [128, 96];
-  const raw = buildArw({
-    ...{ width, height, storage: "uncompressed", jpegs: [other!.bytes] },
-    data: new Uint16Array(width * height).fill(2000),
-  });
-  const cut = { name: "_DSC0456.ARW", bytes: raw.slice(0, -500) };
+  const cut = cutRaw(other!.bytes);
   const unread = { name: "_DSC0457.NEF", bytes: new Uint8Array(64) };
   await openFolder(page, [fine!, other!, cut, unread]);
   await enter(page, "Library");
@@ -596,6 +617,22 @@ test("a warning sign on the photos that have a problem", async ({ page }) => {
   await expect(marked).toHaveAccessibleDescription(/of this camera yet/);
   await page.mouse.move(0, 0);
   await shoot(FadeNews, page, "file-warnings");
+});
+
+test("a panel that has a problem", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [cutRaw(fixture("_DSC0455.JPG").bytes)]);
+  await expect(anyTrouble(page)).toBeVisible();
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "panel-warning");
+});
+
+test("the key to search on a small screen", async ({ page }) => {
+  await page.setViewportSize(Small);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await button(page, "Search").hover();
+  await expect(page.getByRole("tooltip")).toBeVisible();
+  await shoot(News, page, "search-key");
 });
 
 test("what is wrong in Fade, and what helps", async ({ page }) => {
@@ -647,10 +684,7 @@ test("what is greyed without a connection", async ({ page, context }) => {
   await expect(button(page, "A sortie")).toBeEnabled();
   await context.setOffline(true);
   await expect(button(page, "A sortie")).toBeDisabled();
-  await page.getByRole("button", { name: /^Needs attention/ }).click();
-  await expect(
-    page.getByRole("dialog", { name: "Needs attention" }),
-  ).toContainText("What is greyed needs a connection.");
+  await expect(connectionGone(page)).toBeVisible();
   await shoot(News, page, "offline");
 });
 
@@ -665,4 +699,40 @@ test("the keys of another app", async ({ page }) => {
   await page.mouse.move(0, 0);
   await page.evaluate(() => scrollTo(0, 180));
   await shoot(FadeNews, page, "keymaps");
+});
+
+test("What changed in a version, under its name", async ({ page }) => {
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await press(page, "Exposure", "ArrowRight", 4);
+  await expect(versions(page)).toHaveCount(2);
+  for (const name of ["Contrast", "Highlights", "Shadows"])
+    await slider(page, name).press("PageUp");
+  const newest = versions(page).first();
+  await newest.getByText("3 changes").dblclick();
+  const field = newest.getByRole("textbox");
+  await field.fill("Warm evening");
+  await field.press("Enter");
+  await settled(page, "_DSC0385.JPG");
+  await shoot(FadeNews, page, "version-changes");
+});
+
+test("What a photo says, and can be changed", async ({ page }) => {
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await enterLibrary(page, "Info");
+  const details = [
+    ["Title", "Evening at the tower"],
+    ["Keywords", "night, Paris"],
+    ["Location", "48.8584, 2.2945"],
+    ["Author", "Ana Lee"],
+  ] as const;
+  for (const [label, text] of details) {
+    await button(page, new RegExp(`^${label}: `)).click();
+    await page.getByLabel(label, { exact: true }).fill(text);
+    await page.keyboard.press("Enter");
+    await expect(page.getByLabel("Writing into the file")).toHaveCount(0);
+    await expect(button(page, `${label}: ${text}`)).toBeVisible();
+  }
+  await button(page, "Title: Evening at the tower").scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  await shoot(FadeNews, page, "photo-details");
 });

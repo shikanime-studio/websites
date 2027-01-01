@@ -2,12 +2,14 @@ import type {
   SearchableItem,
   SearchSource,
 } from "@astryxdesign/core/Typeahead";
-import type { PlaceType } from "../../lib/place/place";
+import type { PlaceType } from "@shikanime-studio/foundation/places/place";
 import { Typeahead, TypeaheadItem } from "@astryxdesign/core/Typeahead";
+import { findPlaces } from "@shikanime-studio/foundation/places/ask";
+import { typedPlace } from "@shikanime-studio/foundation/places/place";
+import { Duration } from "effect";
 import { useRef } from "react";
 import { useWords } from "../../i18n/messages";
-import { findPlaces } from "../../lib/place/ask-places";
-import { typedPlace } from "../../lib/place/place";
+import { PAGE_POLICY } from "../../lib/config";
 
 const SAMPLE = "Parc de Bercy, Paris";
 
@@ -50,10 +52,10 @@ export function PlaceSearch({
   return (
     <div onBlur={keepTyped}>
       <Typeahead
-        debounceMs={350}
+        debounceMs={Duration.toMillis(PAGE_POLICY.placePause)}
         isOptional
         label={t("place.label")}
-        minQueryLength={3}
+        minQueryLength={PAGE_POLICY.placeLetters}
         onChange={(item) => {
           typedRef.current = "";
           onChange(item?.auxiliaryData ?? null);

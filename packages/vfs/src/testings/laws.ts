@@ -335,7 +335,6 @@ export function describeLaws(
         Effect.gen(function* () {
           const vfs = yield* Vfs;
           const { id } = yield* vfs.makeFolder(vfs.root, "a");
-          // A folder is not a file.
           const isFolder = yield* Effect.flip(vfs.file(id));
           expect(isFolder._tag).toBe("NotFound");
           yield* vfs.remove(id);

@@ -74,7 +74,7 @@ const VersionSize = 4;
 const PlaceSize = 14;
 
 /** The list of what is where in the file, as the encoder writes it. */
-function movePlaces(body: Bytes, by: number, added: Uint8Array | null): Bytes {
+function movePlaces(body: Bytes, by: number, added: readonly Bytes[]): Bytes {
   const view = viewOf(body);
   const count = view.getUint16(VersionSize + 2);
   const isKnown =
@@ -88,25 +88,51 @@ function movePlaces(body: Bytes, by: number, added: Uint8Array | null): Bytes {
     const at = VersionSize + 4 + i * PlaceSize + 6;
     movedView.setUint32(at, view.getUint32(at) + by);
   }
-  if (!added) return moved;
-  movedView.setUint16(VersionSize + 2, count + 1);
-  return concat(moved, added);
+  movedView.setUint16(VersionSize + 2, count + added.length);
+  return concat(moved, ...added);
 }
 
-const addItem = (body: Bytes, item: Bytes): Bytes => {
-  const count = viewOf(body).getUint16(VersionSize);
-  return concat(
+const addItems = (body: Bytes, items: readonly Bytes[]): Bytes =>
+  concat(
     body.subarray(0, VersionSize),
-    u16(count + 1),
+    u16(viewOf(body).getUint16(VersionSize) + items.length),
     body.subarray(VersionSize + 2),
-    item,
+    ...items,
   );
+
+/** What is said of the picture, as a part of the file by itself. */
+interface Note {
+  /** Its type, its name, which is none, and for XMP what kind of text it is. */
+  readonly type: string;
+  readonly data: Bytes;
+}
+
+const notesOf = ({ exif, packet }: AvifNotes): readonly Note[] => [
+  // How far the TIFF is from here, then the TIFF.
+  ...(exif ? [{ type: "Exif\0", data: concat(u32(0), exif) }] : []),
+  ...(packet
+    ? [{ type: "mime\0application/rdf+xml\0", data: concat(packet) }]
+    : []),
+];
+
+/** Adds links to a list of them, or begins one. */
+const withLinks = (boxes: readonly Box[], links: readonly Bytes[]): Box[] => {
+  if (links.length === 0) return [...boxes];
+  return boxes.some(({ name }) => name === "iref")
+    ? change(boxes, "iref", (body) => concat(body, ...links))
+    : [...boxes, { name: "iref", body: concat(u32(0), ...links) }];
 };
+
+export interface AvifNotes {
+  readonly exif: Uint8Array | null;
+  /** A packet of XMP. */
+  readonly packet?: Uint8Array | undefined;
+}
 
 export function withAvifNotes(
   avif: Bytes,
   codes: ColorCodes,
-  exif: Uint8Array | null,
+  about: AvifNotes,
 ): Bytes {
   const boxes = readBoxes(avif);
   const meta = boxes.find(({ name }) => name === "meta");
@@ -117,37 +143,34 @@ export function withAvifNotes(
     return body ? viewOf(body).getUint16(VersionSize) : 0;
   };
   const picture = countOf("pitm");
-  const id = countOf("iinf") + 1;
-  // How far the TIFF is from here, then the TIFF.
-  const data = exif && concat(u32(0), exif);
-  const about = concat(u16(id, 1, picture));
+  const notes = notesOf(about);
+  const ids = notes.map((_, i) => countOf("iinf") + 1 + i);
+  const entries = notes.map(({ type }, i) =>
+    writeBox("infe", u32(0x02000001), u16(ids[i]!, 0), latin(type)),
+  );
+  const links = ids.map((id) => writeBox("cdsc", u16(id, 1, picture)));
 
   /** All before the pictures, when they move by so much. */
   const metaMoved = (by: number): Bytes => {
-    const place =
-      data &&
-      concat(u16(id, 0, 1), u32(avif.length + by + HeaderSize, data.length));
+    let next = avif.length + by + HeaderSize;
+    const places = notes.map(({ data }, i) => {
+      const at = next;
+      next += data.length;
+      return concat(u16(ids[i]!, 0, 1), u32(at, data.length));
+    });
     let changed = change(items, "iprp", (body) => withColors(body, codes));
-    changed = change(changed, "iloc", (body) => movePlaces(body, by, place));
-    if (data) {
-      const entry = writeBox(
-        "infe",
-        u32(0x02000001),
-        u16(id, 0),
-        latin("Exif\0"),
-      );
-      changed = change(changed, "iinf", (body) => addItem(body, entry));
-      const link = writeBox("cdsc", about);
-      const hasLinks = changed.some(({ name }) => name === "iref");
-      changed = hasLinks
-        ? change(changed, "iref", (body) => concat(body, link))
-        : [...changed, { name: "iref", body: concat(u32(0), link) }];
-    }
-    return concat(meta.body.subarray(0, VersionSize), writeBoxes(changed));
+    changed = change(changed, "iloc", (body) => movePlaces(body, by, places));
+    changed = change(changed, "iinf", (body) => addItems(body, entries));
+    return concat(
+      meta.body.subarray(0, VersionSize),
+      writeBoxes(withLinks(changed, links)),
+    );
   };
   const by = metaMoved(0).length - meta.body.length;
   return concat(
     writeBoxes(change(boxes, "meta", () => metaMoved(by))),
-    ...(data ? [writeBox("mdat", data)] : []),
+    ...(notes.length > 0
+      ? [writeBox("mdat", ...notes.map(({ data }) => data))]
+      : []),
   );
 }

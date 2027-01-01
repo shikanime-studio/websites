@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import type { TroubleWords } from "./TroubleText";
 import { Link } from "@astryxdesign/core/Link";
-import { Popover } from "@astryxdesign/core/Popover";
-import { useId, useRef } from "react";
-import { WarningIcon } from "../icons/WarningIcon";
+import { useId } from "react";
 import { StudioLeaving } from "../navigation/StudioLeaving";
+import { TroubleKey } from "./TroubleKey";
 import { TroubleText } from "./TroubleText";
 
 /** Why something is off, with a few words that stand beside it. */
@@ -64,32 +63,11 @@ export function StudioOff({
 function OffLabel({ id, reason }: { id: string; reason: OffReason }) {
   const { link, remedy, ...said } = reason;
   const { label, what, help } = said;
-  const wordsRef = useRef<HTMLDivElement>(null);
   return (
     <span className="studio-off__label">
-      <Popover
-        alignment="start"
-        // The words take the focus, so that they are read out.
-        hasAutoFocus={false}
-        hasCloseButton={false}
-        label={what}
-        onOpenChange={(isOpen) => {
-          if (isOpen) requestAnimationFrame(() => wordsRef.current?.focus());
-        }}
-        width="min(20rem, calc(100vw - 2rem))"
-        content={
-          <div ref={wordsRef} style={{ outline: "none" }} tabIndex={-1}>
-            <TroubleText {...said} />
-          </div>
-        }
-      >
-        <button aria-describedby={id} className="studio-off__key" type="button">
-          <span>
-            <WarningIcon />
-            {label}
-          </span>
-        </button>
-      </Popover>
+      <TroubleKey describedBy={id} label={label} what={what}>
+        <TroubleText {...said} />
+      </TroubleKey>
       {link ? (
         <Link color="inherit" hasUnderline href={link.href} size="sm">
           {link.label}

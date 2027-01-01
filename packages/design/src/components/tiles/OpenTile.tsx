@@ -29,6 +29,10 @@ export function OpenTile({ space, box }: { space: Space; box: Box }) {
       <div className="studio-tiles__content">
         {renderPanel(front.id, { isWide: box.width > box.height })}
       </div>
+      {/* Under it, so that nothing moves when it comes. */}
+      {front.trouble?.notice ? (
+        <div className="studio-tiles__notice">{front.trouble.notice}</div>
+      ) : null}
     </TileOf>
   );
 }

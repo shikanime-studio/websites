@@ -17,19 +17,20 @@ CREATE TABLE `__new_drive_entry` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
-INSERT INTO `__new_drive_entry` (
-    `id`,
-    `user_id`,
-    `folder`,
-    `name`,
-    `kind`,
-    `size`,
-    `revision`,
-    `modified_at`,
-    `deleted_at`,
-    `project`,
-    `added_by`
-)
+INSERT INTO
+    `__new_drive_entry` (
+        `id`,
+        `user_id`,
+        `folder`,
+        `name`,
+        `kind`,
+        `size`,
+        `revision`,
+        `modified_at`,
+        `deleted_at`,
+        `project`,
+        `added_by`
+    )
 SELECT
     `id`,
     `user_id`,
@@ -62,20 +63,21 @@ CREATE TABLE `__new_transfer` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
-INSERT INTO `__new_transfer` (
-    `id`,
-    `filename`,
-    `size`,
-    `position`,
-    `object_key`,
-    `user_id`,
-    `title`,
-    `sent_with`,
-    `downloads`,
-    `download_seen`,
-    `created_at`,
-    `expires_at`
-)
+INSERT INTO
+    `__new_transfer` (
+        `id`,
+        `filename`,
+        `size`,
+        `position`,
+        `object_key`,
+        `user_id`,
+        `title`,
+        `sent_with`,
+        `downloads`,
+        `download_seen`,
+        `created_at`,
+        `expires_at`
+    )
 SELECT
     `id`,
     `filename`,
@@ -111,19 +113,20 @@ CREATE TABLE `__new_drive_upload` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE NO ACTION
 );
-INSERT INTO `__new_drive_upload` (
-    `id`,
-    `user_id`,
-    `entry`,
-    `over`,
-    `folder`,
-    `name`,
-    `size`,
-    `multipart`,
-    `created_at`,
-    `project`,
-    `added_by`
-)
+INSERT INTO
+    `__new_drive_upload` (
+        `id`,
+        `user_id`,
+        `entry`,
+        `over`,
+        `folder`,
+        `name`,
+        `size`,
+        `multipart`,
+        `created_at`,
+        `project`,
+        `added_by`
+    )
 SELECT
     `id`,
     `user_id`,

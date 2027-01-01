@@ -27,7 +27,6 @@ import { useAppEntries, useThemeEntries } from "./use-anywhere-entries";
 import { useSectionEntries } from "./use-section-entries";
 
 interface AppPages {
-  /** The name of the app. */
   readonly app: string;
   readonly home: StudioHome;
   readonly pages: readonly StudioHeaderLink[];
@@ -57,7 +56,6 @@ function usePageEntries({ app, home, pages }: AppPages) {
   }));
 }
 
-/** The settings that every app has. */
 function useSettingEntries({ settings }: AppPages): readonly SearchEntry[] {
   const words = useStudioWords();
   const navigate = useNavigate();

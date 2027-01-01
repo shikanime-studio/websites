@@ -14,16 +14,17 @@ CREATE TABLE `__new_photographer_profile` (
         `id`
     ) ON UPDATE NO ACTION ON DELETE CASCADE
 );
-INSERT INTO `__new_photographer_profile` (
-    `user_id`,
-    `handle`,
-    `headline`,
-    `bio`,
-    `location`,
-    `instagram_handle`,
-    `links`,
-    `request_policy`, `updated_at`
-)
+INSERT INTO
+    `__new_photographer_profile` (
+        `user_id`,
+        `handle`,
+        `headline`,
+        `bio`,
+        `location`,
+        `instagram_handle`,
+        `links`,
+        `request_policy`, `updated_at`
+    )
 SELECT
     user_id,
     `slug` AS `handle`,

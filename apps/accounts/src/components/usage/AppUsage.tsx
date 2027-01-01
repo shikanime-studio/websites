@@ -10,7 +10,6 @@ const names = { transfert: "Transfert" } as const satisfies Record<
   string
 >;
 
-/** What someone uses of one app. */
 export function AppUsage({ usage }: { usage: AppUsageType }) {
   const t = useWords();
   const name = names[usage.app];

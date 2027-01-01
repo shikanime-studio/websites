@@ -132,8 +132,12 @@ Press **More options**, under the size.
   for screens, and **High** for print. The preview doesn't show it.
 - **Resolution** tells a print program how large the photo is on paper. It
   changes no pixel.
-- **Camera data** can be kept, cut down to the photographer and the copyright,
-  or left out.
+- **Metadata** is what the file says of the photo: the camera, lens and
+  exposure, and [what you can change in
+  Info](./choose-photos.md#change-what-a-photo-says), as it is there now. Keep
+  all of it, only the author and the copyright, or none. The location goes
+  along only if you choose **All with location**. Any other choice leaves it
+  out, also one that the camera wrote.
 
 Fade remembers all of it for the next export.
 

@@ -131,13 +131,15 @@ const send = Effect.fnUntraced(function* <R>(
         // It may be in a folder that is away, and goes another time.
         const file = yield* Effect.option(local.read(photo));
         if (Option.isSome(file)) {
-          const made = yield* vfs
-            .create({ folder: vfs.root, name, ...contentsOf(file.value) })
-            // Someone was first. The next round compares them.
-            .pipe(
-              Effect.asSome,
-              Effect.catchTag("NameTaken", () => Effect.succeedNone),
-            );
+          const made = yield* (
+            vfs
+              .create({ folder: vfs.root, name, ...contentsOf(file.value) })
+              // Someone was first. The next round compares them.
+              .pipe(
+                Effect.asSome,
+                Effect.catchTag("NameTaken", () => Effect.succeedNone),
+              )
+          );
           if (Option.isSome(made)) {
             const { id } = made.value;
             yield* local.change((now) => withBoxFile(now, photo, id));

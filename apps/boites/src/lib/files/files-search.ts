@@ -4,7 +4,6 @@ import { Schema } from "effect";
 /** What is open over a folder. Files and folders are told by their id. */
 export const filesSearch = Schema.toStandardSchemaV1(
   Schema.Struct({
-    /** The file to look at. */
     open: Address.orNothing(Address.text),
     /** What is looked for, in place of what the folder holds. */
     find: Address.orNothing(Address.text),

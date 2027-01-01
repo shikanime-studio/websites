@@ -18,9 +18,30 @@ have.
 its name at the edge. On a phone, the clock at the top shows the versions from
 the foot of the screen.
 
+Each version has its time, and its day if that isn't today. Its pin, note and fork
+are on the version that you chose, and on the one your mouse is on. On a phone,
+hold a finger on any version to have them in a menu.
+
 Choose a version. The small picture on each is the photo as it was in
 that version. Rest your mouse on it to see that version on the large photo. The
 one you choose is highlighted and shown, and nothing is added.
+
+## See what changed in a version
+
+A version has the name of what you changed. When that is too much for a name, it
+says how many changes there are, and lists them below. Press **more** under a
+long list for the rest.
+
+## Name a version
+
+Double-click its name, type another one, and press `Enter`. What changed is then
+listed under your name. To have the first name back, empty it.
+
+On a phone, tap the name twice. A right click, or a finger that stays, offers
+**Rename** too.
+
+> **Tip:** Dots under a text, anywhere in Fade, mean that you can change it this
+> way.
 
 ## Continue from an earlier version
 
@@ -51,7 +72,7 @@ After an export, the version says when it was exported. If you change the photo
 afterwards, it adds **changed since**: the file you exported is no longer how the
 photo looks.
 
-Pins, notes and these marks go with your edits to a [synced project](./sync-drive.md).
+Names, pins, notes and these marks go with your edits to a [synced project](./sync-drive.md).
 
 ## Where your edits are kept
 
@@ -81,8 +102,9 @@ picture shows the ones you made last.
 > it in another app, save that under another name.
 
 The first time, your browser wants to know whether Fade may change files in the
-folder. If you say no, your edits are only in Fade. Press the warning sign and
-then **Allow changes** when you change your mind.
+folder. If you say no, your edits are only in Fade, and **Only in Fade**
+stands in the bar above the photo. Press it, then **Allow changes**, when you
+change your mind.
 
 > **Note:** Photos that you chose one by one, that are on another device or in a
 > drive have no such file. [Sync the project](./sync-drive.md) to have their

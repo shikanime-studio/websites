@@ -14,20 +14,20 @@ INSERT INTO `oauth_client` (
     `created_at`,
     `updated_at`
 ) VALUES
-(
-    'studio-programs',
-    'studio-programs',
-    'Studio on your computer',
-    '["accounts.local","offline_access"]',
-    '["http://127.0.0.1/callback"]',
-    'none',
-    'native',
-    '["authorization_code","refresh_token"]',
-    '["code"]',
-    1,
-    1798761600,
-    1798761600
-);
+    (
+        'studio-programs',
+        'studio-programs',
+        'Studio on your computer',
+        '["accounts.local","offline_access"]',
+        '["http://127.0.0.1/callback"]',
+        'none',
+        'native',
+        '["authorization_code","refresh_token"]',
+        '["code"]',
+        1,
+        1798761600,
+        1798761600
+    );
 -- What their tokens are for: every app takes these, as it takes its own.
 INSERT INTO `oauth_resource` (
     `id`,
@@ -38,12 +38,12 @@ INSERT INTO `oauth_resource` (
     `created_at`,
     `updated_at`
 ) VALUES
-(
-    'https://accounts.shikanime.studio/programs',
-    'https://accounts.shikanime.studio/programs',
-    'studio-programs',
-    600,
-    '["offline_access","accounts.local"]',
-    1798761600,
-    1798761600
-);
+    (
+        'https://accounts.shikanime.studio/programs',
+        'https://accounts.shikanime.studio/programs',
+        'studio-programs',
+        600,
+        '["offline_access","accounts.local"]',
+        1798761600,
+        1798761600
+    );

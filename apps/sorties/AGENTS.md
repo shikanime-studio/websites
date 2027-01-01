@@ -31,7 +31,7 @@ pnpm -C apps/sorties test:e2e
 | `src/lib/planner` | finding a date |
 | `src/lib/live` | positions on the day, in a Durable Object |
 | `src/lib/delivery` | sending files, through Transfert |
-| `src/lib/place` | finding a place, and the map |
+| `packages/foundation/src/places` | finding a place, and the map, as in Fade |
 | `src/rpc/handlers.ts` | the calls |
 | `src/i18n/messages.ts` | the words |
 
@@ -42,7 +42,7 @@ The whole list is "Source map" in
 
 - Keep it simple: a date, a place, who comes, positions, files. No photoshoots.
 - Google bills each map that is opened. Load it only after a press, as
-  `src/hooks/useGoogleMap.ts` does.
+  `src/components/place/PlaceField.tsx` does.
 - Use nothing of Google's Places or Geocoding. Names of places come from
   OpenStreetMap.
 - Drafts hold addresses of guests: only in `sessionStorage`, and cleared on

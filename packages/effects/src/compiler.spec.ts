@@ -23,7 +23,6 @@ const protocolOver = (port: MessagePort) =>
     Layer.provide(BrowserWorker.layer(() => port)),
   );
 
-/** Asks a worker that compiles like this. */
 const askOne = (source: string, compiled: (source: string) => Answer) => {
   const { page, worker } = connectPorts();
   const runner = BrowserWorkerRunner.layerMessagePort(worker);

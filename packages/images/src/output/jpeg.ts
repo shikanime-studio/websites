@@ -37,8 +37,14 @@ export const exifSegment = (exif: Uint8Array | null): Bytes | null =>
     ? segment(App1, latin("Exif\0\0"), exif)
     : null;
 
-export const xmpSegment = (xmp: string): Bytes =>
-  segment(App1, latin("http://ns.adobe.com/xap/1.0/\0"), latin(xmp));
+const XmpHeader = latin("http://ns.adobe.com/xap/1.0/\0");
+
+export const xmpSegment = (packet: Uint8Array): Bytes =>
+  segment(App1, XmpHeader, packet);
+
+/** Whether a JPEG has room for it. */
+export const fitsXmp = ({ length }: Uint8Array): boolean =>
+  XmpHeader.length + length <= LongestBody;
 
 export const profileSegment = (profile: Bytes): Bytes =>
   segment(App2, latin("ICC_PROFILE\0"), Uint8Array.of(1, 1), profile);
