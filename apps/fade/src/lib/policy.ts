@@ -87,6 +87,10 @@ const withinPolicy = Config.all({
   /** Fade waits for Sorties, which waits for Transfert. */
   sending: Settings.span("VITE_SENDING_WITHIN", "45 seconds"),
   sent: Settings.span("VITE_SENT_WITHIN", "30 seconds"),
+  /** Whether Fade may use another app, which Accounts says. */
+  access: Settings.span("VITE_ACCESS_WITHIN", "20 seconds"),
+  /** Making, emailing or ending a link, where Fade waits for Transfert. */
+  link: Settings.span("VITE_LINK_WITHIN", "30 seconds"),
 });
 
 /** The longest side of pictures that Fade makes of a photo, in pixels. */

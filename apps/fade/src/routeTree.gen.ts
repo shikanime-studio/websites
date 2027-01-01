@@ -16,6 +16,7 @@ import { Route as SettingsRouteImport } from "./routes/settings";
 import { Route as SignInFailedRouteImport } from "./routes/sign-in-failed";
 import { Route as SignedInRouteImport } from "./routes/signed-in";
 import { Route as SortiesRouteImport } from "./routes/sorties";
+import { Route as TransfertRouteImport } from "./routes/transfert";
 import { Route as WhatsNewRouteImport } from "./routes/whats-new";
 import { Route as DotwellKnownOauthCimdRouteImport } from "./routes/[.]well-known/oauth-cimd";
 import { Route as ApiFailuresRouteImport } from "./routes/api/failures";
@@ -29,6 +30,7 @@ import { Route as ProjectChar123ProjectChar125RouteImport } from "./routes/proje
 import { Route as RpcIndexRouteImport } from "./routes/rpc/index";
 import { Route as RpcBoitesRouteImport } from "./routes/rpc/boites";
 import { Route as RpcSortiesRouteImport } from "./routes/rpc/sorties";
+import { Route as RpcTransfertRouteImport } from "./routes/rpc/transfert";
 import { Route as SharedIndexRouteImport } from "./routes/shared/index";
 import { Route as SharedProjectRouteImport } from "./routes/shared/$project";
 import { Route as ApiAuthSplatRouteImport } from "./routes/api/auth/$";
@@ -67,6 +69,11 @@ const SignedInRoute = SignedInRouteImport.update({
 const SortiesRoute = SortiesRouteImport.update({
   id: "/sorties",
   path: "/sorties",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const TransfertRoute = TransfertRouteImport.update({
+  id: "/transfert",
+  path: "/transfert",
   getParentRoute: () => rootRouteImport,
 } as any);
 const WhatsNewRoute = WhatsNewRouteImport.update({
@@ -135,6 +142,11 @@ const RpcSortiesRoute = RpcSortiesRouteImport.update({
   path: "/rpc/sorties",
   getParentRoute: () => rootRouteImport,
 } as any);
+const RpcTransfertRoute = RpcTransfertRouteImport.update({
+  id: "/rpc/transfert",
+  path: "/rpc/transfert",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const SharedIndexRoute = SharedIndexRouteImport.update({
   id: "/shared/",
   path: "/shared/",
@@ -164,6 +176,7 @@ export interface FileRoutesByFullPath {
   "/sign-in-failed": typeof SignInFailedRoute;
   "/signed-in": typeof SignedInRoute;
   "/sorties": typeof SortiesRoute;
+  "/transfert": typeof TransfertRoute;
   "/whats-new": typeof WhatsNewRoute;
   "/.well-known/oauth-cimd": typeof DotwellKnownOauthCimdRoute;
   "/api/failures": typeof ApiFailuresRoute;
@@ -175,6 +188,7 @@ export interface FileRoutesByFullPath {
   "/project/{-$project}": typeof ProjectChar123ProjectChar125Route;
   "/rpc/boites": typeof RpcBoitesRoute;
   "/rpc/sorties": typeof RpcSortiesRoute;
+  "/rpc/transfert": typeof RpcTransfertRoute;
   "/shared/$project": typeof SharedProjectRoute;
   "/modules/": typeof ModulesIndexRoute;
   "/rpc/": typeof RpcIndexRoute;
@@ -190,6 +204,7 @@ export interface FileRoutesByTo {
   "/sign-in-failed": typeof SignInFailedRoute;
   "/signed-in": typeof SignedInRoute;
   "/sorties": typeof SortiesRoute;
+  "/transfert": typeof TransfertRoute;
   "/whats-new": typeof WhatsNewRoute;
   "/.well-known/oauth-cimd": typeof DotwellKnownOauthCimdRoute;
   "/api/failures": typeof ApiFailuresRoute;
@@ -201,6 +216,7 @@ export interface FileRoutesByTo {
   "/project/{-$project}": typeof ProjectChar123ProjectChar125Route;
   "/rpc/boites": typeof RpcBoitesRoute;
   "/rpc/sorties": typeof RpcSortiesRoute;
+  "/rpc/transfert": typeof RpcTransfertRoute;
   "/shared/$project": typeof SharedProjectRoute;
   "/modules": typeof ModulesIndexRoute;
   "/rpc": typeof RpcIndexRoute;
@@ -217,6 +233,7 @@ export interface FileRoutesById {
   "/sign-in-failed": typeof SignInFailedRoute;
   "/signed-in": typeof SignedInRoute;
   "/sorties": typeof SortiesRoute;
+  "/transfert": typeof TransfertRoute;
   "/whats-new": typeof WhatsNewRoute;
   "/.well-known/oauth-cimd": typeof DotwellKnownOauthCimdRoute;
   "/api/failures": typeof ApiFailuresRoute;
@@ -228,6 +245,7 @@ export interface FileRoutesById {
   "/project/{-$project}": typeof ProjectChar123ProjectChar125Route;
   "/rpc/boites": typeof RpcBoitesRoute;
   "/rpc/sorties": typeof RpcSortiesRoute;
+  "/rpc/transfert": typeof RpcTransfertRoute;
   "/shared/$project": typeof SharedProjectRoute;
   "/modules/": typeof ModulesIndexRoute;
   "/rpc/": typeof RpcIndexRoute;
@@ -245,6 +263,7 @@ export interface FileRouteTypes {
     | "/sign-in-failed"
     | "/signed-in"
     | "/sorties"
+    | "/transfert"
     | "/whats-new"
     | "/.well-known/oauth-cimd"
     | "/api/failures"
@@ -256,6 +275,7 @@ export interface FileRouteTypes {
     | "/project/{-$project}"
     | "/rpc/boites"
     | "/rpc/sorties"
+    | "/rpc/transfert"
     | "/shared/$project"
     | "/modules/"
     | "/rpc/"
@@ -271,6 +291,7 @@ export interface FileRouteTypes {
     | "/sign-in-failed"
     | "/signed-in"
     | "/sorties"
+    | "/transfert"
     | "/whats-new"
     | "/.well-known/oauth-cimd"
     | "/api/failures"
@@ -282,6 +303,7 @@ export interface FileRouteTypes {
     | "/project/{-$project}"
     | "/rpc/boites"
     | "/rpc/sorties"
+    | "/rpc/transfert"
     | "/shared/$project"
     | "/modules"
     | "/rpc"
@@ -297,6 +319,7 @@ export interface FileRouteTypes {
     | "/sign-in-failed"
     | "/signed-in"
     | "/sorties"
+    | "/transfert"
     | "/whats-new"
     | "/.well-known/oauth-cimd"
     | "/api/failures"
@@ -308,6 +331,7 @@ export interface FileRouteTypes {
     | "/project/{-$project}"
     | "/rpc/boites"
     | "/rpc/sorties"
+    | "/rpc/transfert"
     | "/shared/$project"
     | "/modules/"
     | "/rpc/"
@@ -324,6 +348,7 @@ export interface RootRouteChildren {
   SignInFailedRoute: typeof SignInFailedRoute;
   SignedInRoute: typeof SignedInRoute;
   SortiesRoute: typeof SortiesRoute;
+  TransfertRoute: typeof TransfertRoute;
   WhatsNewRoute: typeof WhatsNewRoute;
   DotwellKnownOauthCimdRoute: typeof DotwellKnownOauthCimdRoute;
   ApiFailuresRoute: typeof ApiFailuresRoute;
@@ -335,6 +360,7 @@ export interface RootRouteChildren {
   ProjectChar123ProjectChar125Route: typeof ProjectChar123ProjectChar125Route;
   RpcBoitesRoute: typeof RpcBoitesRoute;
   RpcSortiesRoute: typeof RpcSortiesRoute;
+  RpcTransfertRoute: typeof RpcTransfertRoute;
   SharedProjectRoute: typeof SharedProjectRoute;
   ModulesIndexRoute: typeof ModulesIndexRoute;
   RpcIndexRoute: typeof RpcIndexRoute;
@@ -392,6 +418,13 @@ declare module "@tanstack/react-router" {
       path: "/sorties";
       fullPath: "/sorties";
       preLoaderRoute: typeof SortiesRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/transfert": {
+      id: "/transfert";
+      path: "/transfert";
+      fullPath: "/transfert";
+      preLoaderRoute: typeof TransfertRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/whats-new": {
@@ -485,6 +518,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof RpcSortiesRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/rpc/transfert": {
+      id: "/rpc/transfert";
+      path: "/rpc/transfert";
+      fullPath: "/rpc/transfert";
+      preLoaderRoute: typeof RpcTransfertRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     "/shared/": {
       id: "/shared/";
       path: "/shared";
@@ -524,6 +564,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInFailedRoute: SignInFailedRoute,
   SignedInRoute: SignedInRoute,
   SortiesRoute: SortiesRoute,
+  TransfertRoute: TransfertRoute,
   WhatsNewRoute: WhatsNewRoute,
   DotwellKnownOauthCimdRoute: DotwellKnownOauthCimdRoute,
   ApiFailuresRoute: ApiFailuresRoute,
@@ -535,6 +576,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectChar123ProjectChar125Route: ProjectChar123ProjectChar125Route,
   RpcBoitesRoute: RpcBoitesRoute,
   RpcSortiesRoute: RpcSortiesRoute,
+  RpcTransfertRoute: RpcTransfertRoute,
   SharedProjectRoute: SharedProjectRoute,
   ModulesIndexRoute: ModulesIndexRoute,
   RpcIndexRoute: RpcIndexRoute,

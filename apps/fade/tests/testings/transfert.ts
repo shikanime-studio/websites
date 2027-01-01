@@ -1,105 +1,74 @@
 import type { BrowserContext, Page } from "@playwright/test";
-import type { Outcome } from "@shikanime-studio/transfert-sdk/handover";
-import { Buffer } from "node:buffer";
-import { randomBytes } from "node:crypto";
-import { expect } from "@playwright/test";
-import { pageScript, scriptPage } from "@shikanime-studio/config/page-script";
-import { developmentSite } from "@shikanime-studio/design/ports";
-import { transferUrl } from "@shikanime-studio/transfert-sdk/transfer";
-import { Schema } from "effect";
+import type { EmailOutcome } from "@shikanime-studio/transfert-sdk/recipients";
+import type { NewTransfer } from "@shikanime-studio/transfert-sdk/transfer";
+import { NotAllowed } from "@shikanime-studio/foundation/access/contract";
+import { NoRoom } from "@shikanime-studio/transfert-sdk/sending";
+import { Effect } from "effect";
+import {
+  TransfertRpcs,
+  TransfertSilent,
+} from "../../src/lib/transfert/contract";
+import { fulfillSignedIn } from "./calls";
+import { Uploads } from "./uploads";
 
-const site = developmentSite("transfert");
-const entry = new URL("handover-page.ts", import.meta.url);
+const Title = /with a link$/;
+const Calls = /\/rpc\/transfert\/?$/;
 
-const Said = Schema.Struct({
-  id: Schema.String,
-  title: Schema.String,
-  message: Schema.String,
-  back: Schema.String,
-  names: Schema.Array(Schema.String),
-});
-const readSaid = Schema.decodeUnknownSync(Schema.fromJsonString(Said));
-
-export interface Handed extends Omit<typeof Said.Type, "names"> {
-  readonly files: readonly { readonly name: string; readonly bytes: Buffer }[];
-}
-
-/** Transfert, as far as Fade sees it. */
-export interface Transfert {
+/** Transfert, as far as Fade sees it. It is held to its own tests. */
+export class FakeTransfert {
+  /** Whether they let Fade send with it. */
+  isAllowed = true;
   /** Whether it answers, has no room, or is not there. */
-  state: "here" | "full" | "away";
-  /** What was handed over, the first one first. */
-  readonly handed: Handed[];
-  /** What became of each, by its id. Nobody sent the others yet. */
-  readonly outcomes: Map<string, Outcome>;
-  /** Makes a link of what was handed over last, and gives its address. */
-  readonly sendLast: () => { readonly id: string; readonly url: string };
+  state: "here" | "full" | "away" = "here";
+  /** How the next emails go. */
+  outcome: EmailOutcome = "sent";
+  /** Where the files go. */
+  readonly uploads = new Uploads();
+  /** The links that were made and not taken back, by their id. */
+  readonly links = new Map<string, typeof NewTransfer.Type>();
+  /** Every address that was emailed, in turn. */
+  readonly emailed: string[] = [];
+
+  async serve(context: BrowserContext) {
+    await this.uploads.serve(context);
+    await context.route(Calls, (route) =>
+      fulfillSignedIn(TransfertRpcs, this.#handlers, route),
+    );
+    // Accounts asks them, they say yes, and are led back.
+    await context.route("**/api/auth/link-social", (route) => {
+      this.isAllowed = true;
+      return route.fulfill({ json: { url: "/transfert?asked=NotAllowed" } });
+    });
+  }
+
+  readonly #handlers = TransfertRpcs.toLayer({
+    check: () => (this.isAllowed ? Effect.void : Effect.fail(new NotAllowed())),
+    open: (transfer) =>
+      Effect.gen({ self: this }, function* () {
+        if (this.state === "away") return yield* new TransfertSilent();
+        if (this.state === "full") return yield* new NoRoom();
+        const id = transfer.id!;
+        // As in Transfert, what a link says is set when it is made.
+        if (!this.links.has(id)) this.links.set(id, transfer);
+        return {
+          ...{ id, uploadKey: "key", expiresAt: Date.now() + 86_400_000 },
+          arrived: [...this.uploads.of(id).keys()],
+        };
+      }),
+    email: ({ addresses }) =>
+      Effect.sync(() => {
+        this.emailed.push(...addresses);
+        return addresses.map((email) => ({ email, outcome: this.outcome }));
+      }),
+    revoke: ({ id }) =>
+      Effect.sync(() => {
+        this.links.delete(id);
+      }),
+  });
 }
 
-/** Stands in for Transfert, so that a test sees what Fade hands over. */
-export async function serveTransfert(
-  context: BrowserContext | Page,
-): Promise<Transfert> {
-  const contents = new Map<string, Buffer>();
-  const transfert: Transfert = {
-    ...{ state: "here", handed: [], outcomes: new Map() },
-    sendLast: () => {
-      const last = transfert.handed.at(-1);
-      if (!last) throw new Error("Nothing was handed over");
-      const id = randomBytes(10).toString("hex");
-      transfert.outcomes.set(last.id, {
-        ...{ _tag: "Sent", id, count: last.files.length },
-        expiresAt: Date.now() + 86_400_000,
-      });
-      return { id, url: transferUrl(site, id) };
-    },
-  };
-  await context.route(`${site}/**`, async (route) => {
-    const request = route.request();
-    const [, step, id = "", at] = new URL(request.url()).pathname.split("/");
-    if (transfert.state === "away") return route.abort();
-    switch (step) {
-      case "":
-        return route.fulfill(scriptPage("Transfert"));
-      case "handover":
-        return route.fulfill(scriptPage("Transfert", await pageScript(entry)));
-      case "kept": {
-        if (transfert.state === "full") return route.fulfill({ status: 507 });
-        const body = request.postDataBuffer() ?? Buffer.alloc(0);
-        if (at !== undefined) contents.set(`${id}/${at}`, body);
-        else {
-          const { names, ...said } = readSaid(body.toString("utf8"));
-          const files = names.map((name, at) => ({
-            name,
-            bytes: contents.get(`${said.id}/${String(at)}`)!,
-          }));
-          transfert.handed.push({ ...said, files });
-        }
-        return route.fulfill({ json: null });
-      }
-      case "became":
-        return route.fulfill({
-          json: transfert.outcomes.get(id) ?? { _tag: "Open" },
-        });
-      default:
-        return route.fallback();
-    }
-  });
-  return transfert;
-}
+export const linkButton = (page: Page) =>
+  page.getByRole("button", { name: "A Transfert link", exact: true });
 
-/** Presses the button that leads to Transfert, and waits to be there. */
-export async function goToTransfert(page: Page, { handed }: Transfert) {
-  const before = handed.length;
-  await page
-    .getByRole("button", { name: "A Transfert link", exact: true })
-    .last()
-    .click();
-  await expect(page.getByRole("heading", { name: "Transfert" })).toBeVisible({
-    timeout: 60_000,
-  });
-  expect(handed.length).toBe(before + 1);
-  const last = handed.at(-1)!;
-  expect(page.url()).toBe(`${site}/?handover=${last.id}`);
-  return last;
-}
+export const linkWindow = (page: Page) =>
+  page.getByRole("dialog", { name: Title });

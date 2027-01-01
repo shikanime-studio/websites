@@ -81,7 +81,9 @@ All paths are in
 | `src/lib/failures.ts` | the words for each thing that can fail. One without words does not compile |
 | `src/hooks/useWhy.ts` | why something failed, in the language of the reader. Mistakes of ours are logged |
 | `src/lib/attempt.ts` | browser storage that may be full or blocked, where Fade goes on without |
-| `src/lib/export/send-link.ts`    | handing the chosen photos over to Transfert         |
+| `src/lib/transfert/make-link.ts` | putting the chosen photos behind a link             |
+| `src/lib/transfert/making.ts`    | where someone is on the way to a link. Pure         |
+| `src/lib/transfert/server.ts`    | what Fade's server asks Transfert for that          |
 | `src/lib/export/files-to-send.ts` | the chosen photos, drawn when they are asked for   |
 | `src/lib/sorties/send-photos.ts` | sending them to everyone on a sortie                |
 | `src/lib/sorties/server.ts`      | what Fade's server asks Sorties for that            |
