@@ -34,7 +34,7 @@ const { left, right } = SideWidth;
 const waves = ["histogram", "waveform", "parade"];
 const scopes = [...waves, "vectorscope"];
 const about = ["info", "camera", "files"];
-const project = ["project", "sort", "match", "copy"];
+const project = ["project", "sort", "match", "finish", "copy"];
 const exporting = [AsideId, WatermarkId];
 const under = ["steps", "presets"];
 

@@ -2,6 +2,7 @@
 export const Features = [
   "edits",
   "folders",
+  "watching",
   "copies",
   "projects",
   "saving",

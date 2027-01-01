@@ -18,6 +18,27 @@ shoot, with the guides for each part of it.
 The photos stay in the folder, so a large shoot takes no more room. On a phone,
 or in Safari and Firefox, press **Choose photos** instead.
 
+### While you still take photos
+
+The program of your camera, such as Imaging Edge Desktop or FUJIFILM X
+Acquire, can save each photo in a folder on your computer. Make a project of that
+folder, open **Project** beside the photos, and switch on **Watch for new
+photos**.
+
+![Three photos of a project, two of which came in by themselves with the edits of the first.](./images/watch.webp)
+
+Each photo comes into the project a moment after it is saved, and starts with the
+edits of the one before it. Edit one, and the next ones look like it. The crop
+and removed spots stay with their photo.
+
+- While you look at the newest photo, the next one takes its place.
+- It works in Chrome and Edge on a computer. Elsewhere the switch is greyed.
+- Photos that were in the folder before stay as they are. What you export there
+  doesn't come in.
+- It is off again when you reload Fade.
+
+Without the program, [connect the camera](./connect-a-camera.md) to Fade.
+
 ## Keep only the good ones
 
 ![All photos of a project, and over them which are shown.](./images/library.webp)
@@ -50,6 +71,31 @@ best photo.
 If they should all have the same shape, let Fade
 [crop them](./edit-several-photos.md#crop-many-photos-at-once). It also
 straightens those that lean.
+
+## Or do it all in one go
+
+**Finish a shoot** does these parts one after the other, on all photos that are
+shown, or on those you chose:
+
+1. Open **Finish a shoot** beside the photos, or on a phone under **Details**.
+2. Switch on what it should do. Choose a **Preset** if they should all get one.
+3. Press **Finish photos**. The button says how many there are.
+
+![Three finished photos are chosen, and Finish a shoot shows what was done to them.](./images/finish.webp)
+
+- **Keep only the best** leaves out what is blurry, has closed eyes or is there
+  twice, and all but the best of nearly the same pose. Nothing is deleted.
+- **Crop automatically** and **Match colors in each scene** do it as you set it
+  in [Crop](./edit-several-photos.md#crop-many-photos-at-once) and in [Match
+  colors](./edit-several-photos.md#match-the-colors-of-photos). Colors
+  are matched between photos that show the same place. They go by the photo on
+  screen, and elsewhere by the best one.
+- **Export at the end** asks for a folder first, and uses the format that is set
+  in **Export**.
+
+The photos that were kept are chosen after it, so you can look through them. The
+arrow among the actions for the chosen photos takes the edits back on all of
+them.
 
 ## Give the best ones more time
 

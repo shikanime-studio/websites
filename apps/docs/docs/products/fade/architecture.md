@@ -877,6 +877,44 @@ one change that is taken back at once. For each photo:
 The result is an ordinary crop. All limits are in `src/lib/policy.ts`, and none
 were set by a real shoot yet.
 
+## Finishing a shoot in one go
+
+`src/lib/finish/finish-atoms.ts` runs the parts that are switched on, each by the
+code of its own tool:
+
+1. The folder for the export is asked for first, as a browser opens that window
+   only right after a press.
+2. The photos are checked. The best of them are kept, if that is wanted.
+3. Each part says what it would do to the edits of a photo, and saves nothing.
+   Matching draws photos with what the parts before it are about to do.
+4. All of it is saved as one version for each photo, and as one change that is
+   taken back at once. Until then, stopping leaves no trace.
+5. The photos are exported.
+
+Colors are matched within a scene, and there only between photos that show the same
+place (`inCommon`). One before a white wall would spoil one before a dark one. A
+photo that a part fails on keeps the other parts, and is counted in the result.
+
+## Watching a folder
+
+`src/lib/watch/watch-atoms.ts` takes in photos that other programs save in the
+folders of the open project:
+
+1. `FileSystemObserver` tells that something changed in a folder. It doesn't say
+   reliably what, so the folder is listed again.
+2. What was there when the switch went on is not new. Neither are files that Fade
+   exported, nor those that aren't photos by their name.
+3. A file is taken once it stayed the same for `PAGE_POLICY.rest.arrival`, as a
+   program may still write in it.
+4. It goes in the project, and on screen, as a photo of a camera on a cable does.
+   Both tell `arrivedAtom`.
+5. `like-last-atoms.ts` gives it the edits of the photo that came before, as
+   pasting does. The first one gets those of the photo on screen. A photo that
+   has edits already is left alone.
+
+A folder that can't be read is tried again every `PAGE_POLICY.round.waiting`, and
+what came meanwhile is still new.
+
 ## A camera on a cable
 
 A browser can't control a camera everywhere: two of them have no WebUSB, and a
@@ -1018,7 +1056,9 @@ it followed each edit, a photo would leave the filter during its first one.
 Matching colors draws a photo at 128 pixels with its sliders in other places,
 sees what each of them changes, and moves them all until the picture has the
 brightness, contrast and color of the other. What comes out are the sliders'
-values, as one version.
+values, as one version. To match only the backdrop, it leaves people out of both
+pictures, and the step has a mask of what is behind them. Those pictures are
+drawn without the crop, because people are found in the photo as it was taken.
 
 ## Assistants
 

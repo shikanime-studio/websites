@@ -151,6 +151,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.projects.lacking":
       "The browser lets Fade save nothing. Leave the private window, or allow this site to store data.",
     "compat.saving.lacking": "Exports go to your downloads instead.",
+    "compat.watching.lacking":
+      "Only Chrome and Edge on a computer can. Here, add the photos once they are in the folder.",
     "compat.webp.lacking":
       "This browser can't make WebP files. Use JPEG or PNG.",
     "compat.noAnswer": "There was no answer. Reload the page to try again.",
@@ -550,7 +552,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.undoAll": "Undo the last change to several photos",
     "chosen.changing": "Changing the photos",
     "chosen.result": "What was changed",
-    "chosen.changed": "{count} of {of} photos changed",
+    "chosen.changed":
+      "{of, plural, one {{count} of # photo changed} other {{count} of # photos changed}}",
     "chosen.undone": "Undone on {count} of {of} photos",
     "library.bar": "Filter and add",
     view: "Which photos are shown",
@@ -680,6 +683,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# other photo is} other {# other photos are}} nearly the same.",
     "sort.fine": "Nothing stood out.",
     match: "Match colors",
+    "match.part": "What to match",
+    "match.whole": "Whole photo",
+    "match.backdrop": "Backdrop",
+    "match.step": "Match backdrop",
+    "match.backdrops": "Match backdrops",
     "match.others": "Match the others",
     "match.do":
       "{count, plural, one {Match # other photo} other {Match # other photos}}",
@@ -692,6 +700,36 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {Matched # photo} other {Matched # photos}}",
     "match.doneSome":
       "{count, plural, one {Matched # photo} other {Matched # photos}}. {failed, plural, one {# photo} other {# photos}} could not be matched",
+    finish: "Finish a shoot",
+    watch: "Watch for new photos",
+    "watch.came":
+      "{count, plural, =0 {New photos in the folder come in by themselves.} one {# new photo came in} other {# new photos came in}}",
+    "watch.result": "New photos",
+    "watch.ended":
+      "The folder can't be watched. It may have been moved, or its disk is not connected.",
+    "watch.stopped": "New photos can't be taken in now. Fade keeps trying.",
+    "watch.cant": "New photos in a folder are not noticed here.",
+    "finish.best": "Keep only the best",
+    "finish.preset": "Preset",
+    "finish.noPreset": "None",
+    "finish.match": "Match colors in each scene",
+    "finish.crop": "Crop automatically",
+    "finish.export": "Export at the end",
+    "finish.do":
+      "{count, plural, =0 {Finish photos} one {Finish # photo} other {Finish # photos}}",
+    "finish.stop": "Stop finishing",
+    "finish.nothing": "Switch on what to do first.",
+    "finish.check.at": "Checking photo {at} of {of}",
+    "finish.crop.at": "Cropping photo {at} of {of}",
+    "finish.match.at": "Matching photo {at} of {of}",
+    "finish.export.at": "Exporting photo {at} of {of}",
+    "finish.result": "Shoot result",
+    "finish.failed": "The photos could not be finished.",
+    "finish.none": "None of the photos is good enough to keep.",
+    "finish.done":
+      "{of, plural, one {Finished {count} of # photo} other {Finished {count} of # photos}}",
+    "finish.doneSome":
+      "{of, plural, one {Finished {count} of # photo} other {Finished {count} of # photos}}. Something failed on {failed, plural, one {# photo} other {# photos}}",
     autocrop: "Automatic crop",
     "autocrop.close": "How close",
     "autocrop.all": "As much as fits",
@@ -717,6 +755,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.pasteOnPhotos":
       "{count, plural, one {Paste edits on # photo} other {Paste edits on # photos}}",
     "copy.pasteEdits": "Paste edits",
+    "copy.pasteAll": "Paste with crop and spots",
     "copy.overlays": "Paste masked overlays",
     "copy.crop": "Paste the crop",
     "copy.healing": "Paste healed spots",
@@ -1651,6 +1690,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.projects.lacking":
       "Le navigateur ne laisse Fade rien enregistrer. Quittez la fenêtre privée, ou autorisez ce site à stocker des données.",
     "compat.saving.lacking": "Les exports vont dans vos téléchargements.",
+    "compat.watching.lacking":
+      "Seuls Chrome et Edge le peuvent, sur un ordinateur. Ici, ajoutez les photos une fois qu'elles sont dans le dossier.",
     "compat.webp.lacking":
       "Ce navigateur ne peut pas créer de fichiers WebP. Utilisez JPEG ou PNG.",
     "compat.noAnswer": "Pas de réponse. Rechargez la page pour réessayer.",
@@ -2063,7 +2104,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "chosen.undoAll": "Annuler le dernier changement sur plusieurs photos",
     "chosen.changing": "Modification des photos",
     "chosen.result": "Résultat de la modification",
-    "chosen.changed": "{count} photos modifiées sur {of}",
+    "chosen.changed":
+      "{count, plural, one {# photo modifiée} other {# photos modifiées}} sur {of}",
     "chosen.undone": "Annulé sur {count} photos sur {of}",
     "library.bar": "Filtrer et ajouter",
     view: "Photos affichées",
@@ -2194,6 +2236,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# autre photo est presque identique} other {# autres photos sont presque identiques}}.",
     "sort.fine": "Rien à signaler.",
     match: "Harmoniser les couleurs",
+    "match.part": "Quoi harmoniser",
+    "match.whole": "Photo entière",
+    "match.backdrop": "Arrière-plan",
+    "match.step": "Harmoniser l'arrière-plan",
+    "match.backdrops": "Harmoniser les arrière-plans",
     "match.others": "Harmoniser les autres",
     "match.do":
       "{count, plural, one {Harmoniser # autre photo} other {Harmoniser # autres photos}}",
@@ -2206,6 +2253,38 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
       "{count, plural, one {# photo harmonisée} other {# photos harmonisées}}",
     "match.doneSome":
       "{count, plural, one {# photo harmonisée} other {# photos harmonisées}}. {failed, plural, one {# photo n'a pas pu l'être} other {# photos n'ont pas pu l'être}}",
+    finish: "Terminer une séance",
+    watch: "Guetter les nouvelles photos",
+    "watch.came":
+      "{count, plural, =0 {Les nouvelles photos du dossier arrivent toutes seules.} one {# nouvelle photo est arrivée} other {# nouvelles photos sont arrivées}}",
+    "watch.result": "Nouvelles photos",
+    "watch.ended":
+      "Le dossier ne peut pas être surveillé. Il a peut-être été déplacé, ou son disque n'est pas branché.",
+    "watch.stopped":
+      "Les nouvelles photos ne peuvent pas arriver pour l'instant. Fade continue d'essayer.",
+    "watch.cant":
+      "Les nouvelles photos d'un dossier ne sont pas remarquées ici.",
+    "finish.best": "Garder seulement les meilleures",
+    "finish.preset": "Préréglage",
+    "finish.noPreset": "Aucun",
+    "finish.match": "Harmoniser les couleurs de chaque scène",
+    "finish.crop": "Recadrer automatiquement",
+    "finish.export": "Exporter à la fin",
+    "finish.do":
+      "{count, plural, =0 {Terminer des photos} one {Terminer # photo} other {Terminer # photos}}",
+    "finish.stop": "Arrêter",
+    "finish.nothing": "Activez d'abord ce qu'il faut faire.",
+    "finish.check.at": "Vérification de la photo {at} sur {of}",
+    "finish.crop.at": "Recadrage de la photo {at} sur {of}",
+    "finish.match.at": "Harmonisation de la photo {at} sur {of}",
+    "finish.export.at": "Export de la photo {at} sur {of}",
+    "finish.result": "Résultat de la séance",
+    "finish.failed": "Les photos n'ont pas pu être terminées.",
+    "finish.none": "Aucune photo n'est assez bonne pour être gardée.",
+    "finish.done":
+      "{count, plural, one {# photo terminée} other {# photos terminées}} sur {of}",
+    "finish.doneSome":
+      "{count, plural, one {# photo terminée} other {# photos terminées}} sur {of}. Une étape a échoué pour {failed, plural, one {# photo} other {# photos}}",
     autocrop: "Recadrage automatique",
     "autocrop.close": "Cadrage",
     "autocrop.all": "Le plus large possible",
@@ -2231,6 +2310,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.pasteOnPhotos":
       "{count, plural, one {Coller les retouches sur # photo} other {Coller les retouches sur # photos}}",
     "copy.pasteEdits": "Coller les retouches",
+    "copy.pasteAll": "Coller avec recadrage et corrections",
     "copy.overlays": "Coller les calques masqués",
     "copy.crop": "Coller le recadrage",
     "copy.healing": "Coller les corrections",
@@ -3185,6 +3265,8 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "compat.projects.lacking":
       "ブラウザーが保存を許可していません。プライベートウィンドウを閉じるか、このサイトのデータ保存を許可してください。",
     "compat.saving.lacking": "書き出したファイルはダウンロードに入ります。",
+    "compat.watching.lacking":
+      "パソコンの Chrome と Edge だけができます。ここでは、フォルダーに入った写真を後から追加してください。",
     "compat.webp.lacking":
       "このブラウザーは WebP ファイルを作れません。JPEG か PNG を使ってください。",
     "compat.noAnswer":
@@ -3700,6 +3782,11 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "sort.isLike": "ほぼ同じ写真がほかに{count}枚あります。",
     "sort.fine": "気になる点はありません。",
     match: "色を合わせる",
+    "match.part": "合わせる部分",
+    "match.whole": "写真全体",
+    "match.backdrop": "背景",
+    "match.step": "背景の色を合わせる",
+    "match.backdrops": "背景を合わせる",
     "match.others": "ほかの写真を合わせる",
     "match.do": "ほかの写真{count}枚を合わせる",
     "match.stop": "停止",
@@ -3710,6 +3797,35 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "match.done": "写真{count}枚の色を合わせました",
     "match.doneSome":
       "写真{count}枚の色を合わせました。{failed}枚は合わせられませんでした",
+    finish: "撮影をまとめて仕上げる",
+    watch: "新しい写真を自動で取り込む",
+    "watch.came":
+      "{count, plural, =0 {フォルダーに入った新しい写真は自動で追加されます。} other {新しい写真が#枚届きました}}",
+    "watch.result": "新しい写真",
+    "watch.ended":
+      "フォルダーを確認できません。移動されたか、ディスクが接続されていない可能性があります。",
+    "watch.stopped": "今は新しい写真を取り込めません。自動でやり直します。",
+    "watch.cant": "ここでは、フォルダーの新しい写真に気づけません。",
+    "finish.best": "ベストだけを残す",
+    "finish.preset": "プリセット",
+    "finish.noPreset": "なし",
+    "finish.match": "シーンごとに色を合わせる",
+    "finish.crop": "自動でトリミング",
+    "finish.export": "最後に書き出す",
+    "finish.do":
+      "{count, plural, =0 {写真を仕上げる} other {写真#枚を仕上げる}}",
+    "finish.stop": "停止",
+    "finish.nothing": "先に、行う内容をオンにしてください。",
+    "finish.check.at": "{of}枚中{at}枚目を確認中",
+    "finish.crop.at": "{of}枚中{at}枚目をトリミング中",
+    "finish.match.at": "{of}枚中{at}枚目の色を調整中",
+    "finish.export.at": "{of}枚中{at}枚目を書き出し中",
+    "finish.result": "仕上げの結果",
+    "finish.failed": "写真を仕上げられませんでした。",
+    "finish.none": "残せる写真がありませんでした。",
+    "finish.done": "{of}枚中{count}枚を仕上げました",
+    "finish.doneSome":
+      "{of}枚中{count}枚を仕上げました。{failed}枚は一部できませんでした",
     autocrop: "自動トリミング",
     "autocrop.close": "人物の大きさ",
     "autocrop.all": "できるだけ広く",
@@ -3733,6 +3849,7 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "copy.pasteOn": "{count}枚に貼り付け",
     "copy.pasteOnPhotos": "写真{count}枚に編集を貼り付け",
     "copy.pasteEdits": "編集を貼り付け",
+    "copy.pasteAll": "トリミングと修復も貼り付け",
     "copy.overlays": "マスク付きレイヤーを貼り付け",
     "copy.crop": "切り抜きを貼り付け",
     "copy.healing": "スポット修正を貼り付け",

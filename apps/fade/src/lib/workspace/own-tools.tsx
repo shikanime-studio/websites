@@ -9,6 +9,7 @@ import { PresetsSection } from "../../components/edits/PresetsSection";
 import { StepSection } from "../../components/edits/StepSection";
 import { OwnEffectsSection } from "../../components/effects/OwnEffectsSection";
 import { ExportSection } from "../../components/export/ExportSection";
+import { FinishSection } from "../../components/finish/FinishSection";
 import { CameraSection } from "../../components/photos/CameraSection";
 import { GeneralSection } from "../../components/photos/GeneralSection";
 import { GroupedFilesSection } from "../../components/photos/GroupedFilesSection";
@@ -71,6 +72,10 @@ export const ownTools: readonly Tool[] = [
   {
     ...{ id: "match", label: "match", workspaces: ["library"], order: 36 },
     render: () => <MatchSection />,
+  },
+  {
+    ...{ id: "finish", label: "finish", workspaces: ["library"], order: 38 },
+    render: () => <FinishSection />,
   },
   {
     ...{ id: "copy", label: "copy", workspaces: ["library"], order: 40 },

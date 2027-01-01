@@ -347,6 +347,7 @@ test("each workspace has all of its tools on a phone", async ({ page }) => {
       Project: "shoot",
       Sort: "Check 1 photo",
       "Match colors": "Match the others",
+      "Finish a shoot": "Keep only the best",
       "Copy edits": "Paste the crop",
     },
     Frame: {
@@ -611,6 +612,10 @@ test("the pages under the thumb stay the same, in the editor and out of it", asy
   expect(await tabsOf(page)).toEqual(own);
   await openPhoto(page);
   await openSettings(page);
+  // The address changes first, while the tabs still lead on from the photo.
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Settings" }),
+  ).toBeVisible();
   await expect(page).toHaveURL(/\/settings/);
   expect(await tabsOf(page)).toEqual(own);
   // From there it leads right back to the photo.

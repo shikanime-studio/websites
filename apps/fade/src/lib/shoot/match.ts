@@ -4,11 +4,12 @@ import type { Graph, Layer } from "../edits/edit-graph";
 import type { PhotoEdits, Stamp } from "../edits/edits";
 import { color, light, paramValues } from "@shikanime-studio/images";
 import { Effect } from "effect";
-import { lastWhole } from "../edits/edit-graph";
+import { isSplit } from "../edits/edit-graph";
 import {
   freeName,
   globalLayer,
   GlobalLayerId,
+  newMaskOf,
   replaceDraft,
   withParam,
 } from "../edits/edits";
@@ -34,19 +35,34 @@ export type Places = readonly number[];
 export const placesIn = (modules: ModuleSettings): Places =>
   Sliders.map(({ plugin, param }) => paramValues(plugin, modules)[param]!);
 
+/** What is to look alike: all of the photo, or what is behind the people. */
+export const MatchParts = ["whole", "backdrop"] as const;
+export type MatchPart = (typeof MatchParts)[number];
+
 /** What the step is called, and a version that came of it. */
-export const MatchLabel = "Match colors";
+export const MatchLabels = {
+  whole: "Match colors",
+  backdrop: "Match backdrop",
+} as const satisfies Record<MatchPart, string>;
 
 /** The step that an earlier match left, and nobody gave another name. */
-const matchStepOf = (graph: Graph): Layer | undefined =>
-  lastWhole(
-    graph,
-    ({ id, name }) => id !== GlobalLayerId && name === MatchLabel,
-  );
+function matchStepOf(graph: Graph, part: MatchPart): Layer | undefined {
+  const { kind } = newMaskOf(part);
+  return graph
+    .filter((step): step is Layer => !isSplit(step))
+    .reverse()
+    .find(
+      ({ id, name, mask, preset }) =>
+        id !== GlobalLayerId &&
+        preset === undefined &&
+        name === MatchLabels[part] &&
+        mask.kind === kind,
+    );
+}
 
 /** Where an earlier match put the sliders, if there was one. */
-export const placesOf = (graph: Graph): Places =>
-  placesIn(matchStepOf(graph)?.modules ?? {});
+export const placesOf = (graph: Graph, part: MatchPart): Places =>
+  placesIn(matchStepOf(graph, part)?.modules ?? {});
 
 /**
  * A graph with a step that has the sliders there, on top of all that was done.
@@ -56,9 +72,10 @@ export const placesOf = (graph: Graph): Places =>
 export function withPlaces(
   graph: Graph,
   places: Places,
+  part: MatchPart,
   newId: () => string,
 ): Graph {
-  const before = matchStepOf(graph);
+  const before = matchStepOf(graph, part);
   const modules = Sliders.reduce(
     (moved, { plugin, param }, i) =>
       withParam(moved, plugin.id, param, places[i]!),
@@ -67,8 +84,9 @@ export function withPlaces(
   const isIdle = Object.keys(modules).length === 0;
   if (!before) {
     if (isIdle) return graph;
-    const name = freeName(graph, MatchLabel);
-    return [...graph, { ...globalLayer, id: newId(), name, modules }];
+    const name = freeName(graph, MatchLabels[part]);
+    const mask = newMaskOf(part);
+    return [...graph, { ...globalLayer, id: newId(), name, mask, modules }];
   }
   return graph.flatMap((step) => {
     if (step !== before) return [step];
@@ -82,10 +100,13 @@ export function withPlaces(
  */
 export type Light = readonly number[];
 
+/** Of every pixel that is not clear. */
 export function lightOf({ data }: Pick<Blemish.Picture, "data">): Light {
-  const count = data.length / 4;
+  let count = 0;
   let [sum, squares, reds, blues, strength] = [0, 0, 0, 0, 0];
   for (let at = 0; at < data.length; at += 4) {
+    if (data[at + 3] === 0) continue;
+    count++;
     const [r, g, b] = [
       data[at]! / 255,
       data[at + 1]! / 255,
@@ -98,6 +119,7 @@ export function lightOf({ data }: Pick<Blemish.Picture, "data">): Light {
     blues += b - y;
     strength += Math.hypot(r - y, b - y);
   }
+  if (count === 0) return [0, 0, 0, 0, 0];
   const mean = sum / count;
   const spread = Math.sqrt(Math.max(0, squares / count - mean * mean));
   return [mean, spread, reds / count, blues / count, strength / count];
@@ -273,11 +295,12 @@ export const matchLight = Effect.fnUntraced(function* <E, R>(
 export const moveTo = (
   edits: PhotoEdits,
   places: Places,
+  part: MatchPart,
   stamp: Stamp,
 ): PhotoEdits =>
   replaceDraft(
     edits,
-    withPlaces(edits.draft, places, stamp.id),
-    MatchLabel,
+    withPlaces(edits.draft, places, part, stamp.id),
+    MatchLabels[part],
     stamp,
   );

@@ -7,9 +7,10 @@ import {
   MostNamed,
   nameWith,
 } from "../lib/edits/edits";
+import { FinishLabel } from "../lib/finish/finish-changes";
 import { findPlugin, plugins } from "../lib/plugins/plugins";
 import { builtinPresets } from "../lib/presets/presets";
-import { MatchLabel } from "../lib/shoot/match";
+import { MatchLabels } from "../lib/shoot/match";
 import { useAmount } from "./amounts";
 import { useWords } from "./messages";
 import { moduleWords } from "./module-words";
@@ -76,7 +77,8 @@ const ToolNames: ReadonlyMap<string, (t: Say) => string> = new Map([
   ),
   ["Heal", (t: Say) => t("change.heal")] as const,
   ["Shape", (t: Say) => t("change.reshape")] as const,
-  [MatchLabel, (t: Say) => t("match")] as const,
+  [MatchLabels.whole, (t: Say) => t("match")] as const,
+  [MatchLabels.backdrop, (t: Say) => t("match.step")] as const,
 ]);
 const Numbered = /^(.+?)( \d+)?$/;
 
@@ -151,7 +153,9 @@ const changeName = nameWith<[t: Say, amount: Amount]>({
 /** What is saved for versions that were not made by hand, and their words. */
 const NamedOnPurpose: ReadonlyMap<string, MessageKey> = new Map([
   ["Paste edits", "copy.pasteEdits"],
-  [MatchLabel, "match"],
+  [MatchLabels.whole, "match"],
+  [FinishLabel, "finish"],
+  [MatchLabels.backdrop, "match.step"],
 ]);
 
 /** What a version is called, which follows from what changed in it. */

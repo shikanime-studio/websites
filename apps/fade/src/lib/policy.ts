@@ -36,6 +36,8 @@ const restPolicy = Config.all({
   finger: Settings.span("VITE_FINGER_REST", "450 millis"),
   /** The search gives the focus back as it closes. What it found comes after. */
   search: Settings.span("VITE_SEARCH_REST", "50 millis"),
+  /** A file in a watched folder that stays as it is for so long is whole. */
+  arrival: Settings.span("VITE_ARRIVAL_REST", "1 second"),
 });
 
 /** How often Fade looks again, while nothing tells it that something changed. */

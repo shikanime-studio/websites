@@ -5,11 +5,13 @@ import cosplay from "../../guide/images/cosplay.webp";
 import editing from "../../guide/images/editing.webp";
 import exporting from "../../guide/images/export.webp";
 import fill from "../../guide/images/fill.webp";
+import finish from "../../guide/images/finish.webp";
 import gradient from "../../guide/images/gradient.webp";
 import group from "../../guide/images/group.webp";
 import headToHead from "../../guide/images/head-to-head.webp";
 import libraryPanels from "../../guide/images/library-panels.webp";
 import library from "../../guide/images/library.webp";
+import matchBackdrop from "../../guide/images/match-backdrop.webp";
 import modulePanel from "../../guide/images/module-question.webp";
 import modules from "../../guide/images/modules.webp";
 import newProject from "../../guide/images/new-project.webp";
@@ -25,6 +27,7 @@ import search from "../../guide/images/search.webp";
 import several from "../../guide/images/several.webp";
 import share from "../../guide/images/share.webp";
 import steps from "../../guide/images/steps.webp";
+import watch from "../../guide/images/watch.webp";
 import watermark from "../../guide/images/watermark.webp";
 import askChat from "../../whats-new/images/ask-chat.webp";
 import askMakes from "../../whats-new/images/ask-makes.webp";
@@ -50,6 +53,81 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "New photos come in while you shoot",
+        text: "Let the program of your camera save in the folder of a project, and switch on Watch for new photos in Project. Each photo comes in by itself, with the edits of the one before it. It needs Chrome or Edge on a computer.",
+      },
+      fr: {
+        title: "Les nouvelles photos arrivent pendant la séance",
+        text: "Laissez le logiciel de votre appareil enregistrer dans le dossier d'un projet, puis activez Guetter les nouvelles photos dans Projet. Chaque photo arrive toute seule, avec les retouches de la précédente. Il faut Chrome ou Edge sur un ordinateur.",
+      },
+      ja: {
+        title: "撮影中に新しい写真が自動で追加",
+        text: "カメラのソフトでプロジェクトのフォルダーに保存し、「プロジェクト」で「新しい写真を自動で取り込む」をオンにします。写真は、直前の写真と同じ編集で自動で追加されます。パソコンの Chrome か Edge が必要です。",
+      },
+    },
+    picture: {
+      src: watch,
+      alt: {
+        en: "Three photos, and the switch that takes in new ones",
+        fr: "Trois photos, et l'interrupteur qui fait venir les nouvelles",
+        ja: "3 枚の写真と、新しい写真を取り込むスイッチ",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Finish a whole shoot with one press",
+        text: "Finish a shoot is a new tool beside the photos. Switch on what it should do: keep only the best, give a preset, crop, match the colors of each scene, and export. One undo takes back the edits.",
+      },
+      fr: {
+        title: "Terminez toute une séance en un clic",
+        text: "Terminer une séance est un nouvel outil à côté des photos. Activez ce qu'il doit faire : garder les meilleures, appliquer un préréglage, recadrer, harmoniser les couleurs de chaque scène et exporter. Une seule annulation retire les retouches.",
+      },
+      ja: {
+        title: "撮影した写真をワンクリックで仕上げ",
+        text: "写真の横に「撮影をまとめて仕上げる」が加わりました。ベストだけを残す、プリセット、トリミング、シーンごとの色合わせ、書き出しから、行うものをオンにします。編集は一度で元に戻せます。",
+      },
+    },
+    picture: {
+      src: finish,
+      alt: {
+        en: "Finished photos side by side, and beside them what was done to them",
+        fr: "Des photos terminées côte à côte, et à côté ce qui leur a été fait",
+        ja: "並んだ仕上げ済みの写真と、その横にある行った内容",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "One backdrop color in all photos",
+        text: "Choose the photo with the right backdrop, then the others. Behind the three dots, press Match backdrops. Only what is behind the people changes. Copy edits and Match colors are there too.",
+      },
+      fr: {
+        title: "Le même arrière-plan sur toutes les photos",
+        text: "Choisissez la photo dont l'arrière-plan convient, puis les autres. Derrière les trois points, appuyez sur Harmoniser les arrière-plans. Seul ce qui est derrière les personnes change. La copie des retouches et l'harmonisation des couleurs s'y trouvent aussi.",
+      },
+      ja: {
+        title: "すべての写真の背景を同じ色に",
+        text: "背景がよい写真を選び、ほかの写真も選びます。3 つの点のメニューから「背景を合わせる」を押すと、人物の後ろだけが変わります。編集のコピーと色合わせも同じメニューにあります。",
+      },
+    },
+    picture: {
+      src: matchBackdrop,
+      alt: {
+        en: "Three photos of the same people side by side, all before the same grey wall",
+        fr: "Trois photos des mêmes personnes côte à côte, toutes devant le même mur gris",
+        ja: "並んだ 3 枚の写真。同じ人物が同じ灰色の壁の前にいる",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

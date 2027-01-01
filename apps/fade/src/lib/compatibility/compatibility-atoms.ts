@@ -7,6 +7,7 @@ import { PAGE_POLICY } from "../config";
 import { canOpenFolders } from "../photos/fs";
 import { hasNoGpuAtom } from "../photos/gallery-atoms";
 import { engineRuntime } from "../photos/photo-engine";
+import { canWatch } from "../watch/watch";
 import { checks } from "./checks";
 import { VitalFeatures } from "./features";
 
@@ -43,6 +44,7 @@ export const adviceAtom = family((feature: Feature) =>
 const missing = {
   edits: hasNoGpuAtom,
   folders: make(() => !canOpenFolders()),
+  watching: make(() => !canWatch()),
 } as const;
 export type Need = keyof typeof missing;
 

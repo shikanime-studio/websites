@@ -1,4 +1,5 @@
 import type { FnContext, Type } from "effect/reactivity/Atom";
+import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
 import type { ExportProgress } from "../export/export-each";
 import type { FileItem } from "../photos/fs";
 import type { Findings, Kind } from "./shoot";
@@ -80,60 +81,72 @@ const checkPhoto = Effect.fnUntraced(function* (
   return { findings, lacksModel: looked.lacksModel };
 });
 
-const checkRuntime = runtime(Layer.merge(photoReaderLayer, shootJudgeLayer));
+/** What checking takes. */
+export const checkLayer = Layer.merge(photoReaderLayer, shootJudgeLayer);
+
+/** Whether a photo was looked at, for all that can be found now. */
+const isUnchecked = (registry: AtomRegistry) => {
+  const known = registry.get(knownAtom);
+  const canFind = registry.get(peopleFinderAtom) !== null;
+  return ({ key }: FileItem) => !isChecked(known.get(key), canFind);
+};
+
+/**
+ * Looks at those of these photos that were not, one after the other. Those it is
+ * done with are kept when it is stopped, and also when another place is opened.
+ */
+export const checkPhotos = Effect.fnUntraced(function* (
+  registry: AtomRegistry,
+  photos: readonly FileItem[],
+  onProgress: (progress: ExportProgress) => void,
+) {
+  const place = registry.get(openPlaceAtom);
+  const items = photos.filter(isUnchecked(registry));
+  const found = new Map<string, Findings>();
+  const result = { checked: 0, failed: 0, lacksModel: false };
+  yield* Effect.gen(function* () {
+    for (const [index, item] of items.entries()) {
+      if (registry.get(openPlaceAtom)?.vfs !== place?.vfs) break;
+      onProgress({ at: index + 1, of: items.length });
+      // Without its model it would try to load it again for each photo.
+      const finder = result.lacksModel ? null : registry.get(peopleFinderAtom);
+      const checked = yield* checkPhoto(item, finder).pipe(
+        Effect.catch((error) =>
+          Effect.as(Effect.logError("Could not check a photo:", error), null),
+        ),
+      );
+      if (!checked) {
+        result.failed++;
+        continue;
+      }
+      result.checked++;
+      result.lacksModel ||= checked.lacksModel;
+      found.set(item.key, checked.findings);
+      yield* Effect.ignore(saveFindings(item.key, checked.findings), {
+        log: true,
+      });
+    }
+  }).pipe(
+    Effect.ensuring(
+      Effect.sync(() =>
+        registry.update(knownAtom, (known) => new Map([...known, ...found])),
+      ),
+    ),
+  );
+  return result satisfies Checked;
+});
 
 /**
  * Looks at the photos that were not, one after the other. Those it is done with
  * are kept when it is stopped, and also when another place is opened.
  */
 export const checkShootAtom = keepAlive(
-  checkRuntime.fn(
-    Effect.fnUntraced(function* (_: void, get: FnContext) {
-      const { registry } = get;
-      const place = registry.get(openPlaceAtom);
-      const items = registry.get(uncheckedAtom);
-      const found = new Map<string, Findings>();
-      const result = { checked: 0, failed: 0, lacksModel: false };
-      yield* Effect.gen(function* () {
-        for (const [index, item] of items.entries()) {
-          if (registry.get(openPlaceAtom)?.vfs !== place?.vfs) break;
-          registry.set(checkProgressAtom, { at: index + 1, of: items.length });
-          // Without its model it would try to load it again for each photo.
-          const finder = result.lacksModel
-            ? null
-            : registry.get(peopleFinderAtom);
-          const checked = yield* checkPhoto(item, finder).pipe(
-            Effect.catch((error) =>
-              Effect.as(
-                Effect.logError("Could not check a photo:", error),
-                null,
-              ),
-            ),
-          );
-          if (!checked) {
-            result.failed++;
-            continue;
-          }
-          result.checked++;
-          result.lacksModel ||= checked.lacksModel;
-          found.set(item.key, checked.findings);
-          yield* Effect.ignore(saveFindings(item.key, checked.findings), {
-            log: true,
-          });
-        }
-      }).pipe(
-        Effect.ensuring(
-          Effect.sync(() => {
-            registry.update(
-              knownAtom,
-              (known) => new Map([...known, ...found]),
-            );
-            registry.set(checkProgressAtom, null);
-          }),
-        ),
-      );
-      return result satisfies Checked;
-    }),
+  runtime(checkLayer).fn((_: void, { registry }: FnContext) =>
+    checkPhotos(registry, registry.get(shootAtom), (progress) =>
+      registry.set(checkProgressAtom, progress),
+    ).pipe(
+      Effect.ensuring(Effect.sync(() => registry.set(checkProgressAtom, null))),
+    ),
   ),
 );
 
