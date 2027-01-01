@@ -1,16 +1,23 @@
 import type { FileItem } from "../photos/fs";
 import type { Place } from "../projects/place";
 import type { PhotoEdits } from "./edits";
-import { Effect, Layer, Option } from "effect";
+import { Effect, Fiber, Layer, Option } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { lookOfPhoto } from "../presets/look-of-photo";
 import { chosenAtom, openPlaceAtom, selectedNameAtom } from "../ui-atoms";
-import { createEdits, history, systemStamp } from "./edits";
+import {
+  createEdits,
+  GlobalLayerId,
+  history,
+  setParam,
+  systemStamp,
+} from "./edits";
 import { activeEditsAtom, editActionAtom } from "./edits-atoms";
 import { EditsStore } from "./edits-store";
 import {
+  changeAll,
   lastSharedChangeAtom,
   settleEdits,
   sharedResultAtom,
@@ -21,7 +28,11 @@ const item = (name: string) =>
   ({ name, key: name, isKeyFixed: true, mimeType: "image/jpeg" }) as FileItem;
 
 /** Photos that are chosen together, with the first of them on screen. */
-function open(count: number, broken?: string) {
+function open(
+  count: number,
+  broken?: string,
+  onSave: (key: string) => void = () => undefined,
+) {
   const registry = AtomRegistry.make();
   const stored = new Map<string, PhotoEdits>();
   const names = Array.from({ length: count }, (_, i) => `${i}.jpg`);
@@ -39,7 +50,11 @@ function open(count: number, broken?: string) {
       key === broken
         ? Effect.fail({ _tag: "KeyValueStoreError" } as never)
         : Effect.sync(() => Option.fromUndefinedOr(stored.get(key))),
-    save: (key, edits) => Effect.sync(() => void stored.set(key, edits)),
+    save: (key, edits) =>
+      Effect.sync(() => {
+        stored.set(key, edits);
+        onSave(key);
+      }).pipe(Effect.andThen(Effect.yieldNow)),
   });
   const editsOf = (name: string) =>
     name === names[0] ? registry.get(activeEditsAtom)!.edits : stored.get(name);
@@ -129,6 +144,70 @@ describe("editing together", () => {
     await undo();
     expect(seen[0]).toEqual({ kind: "changed", count: 2, of: 3 });
     expect(exposureOf("2.jpg")).toBeUndefined();
+  });
+
+  it("changes all photos or none when it is stopped, and can be undone", async () => {
+    const stops = fc.integer({ min: 3, max: 6 }).chain((count) =>
+      fc.record({
+        count: fc.constant(count),
+        at: fc.integer({ min: 1, max: count - 1 }),
+      }),
+    );
+    await fc.assert(
+      fc.asyncProperty(stops, async ({ count, at }) => {
+        const stop = { now: () => {} };
+        const { registry, names, exposureOf, store, undo } = open(
+          count,
+          undefined,
+          (key) => {
+            if (key === `${at}.jpg`) stop.now();
+          },
+        );
+        const others = names.slice(1);
+        const changing = Effect.runFork(
+          changeAll(
+            others.map(item),
+            (edits) => setParam(edits, GlobalLayerId, "light", "exposure", 1),
+            registry,
+          ).pipe(Effect.provide(store)),
+        );
+        stop.now = () => void Effect.runFork(Fiber.interrupt(changing));
+        await Effect.runPromise(Fiber.await(changing));
+        expect(new Set(others.map(exposureOf))).toEqual(new Set([1]));
+        await undo();
+        expect(new Set(others.map(exposureOf))).toEqual(new Set([undefined]));
+      }),
+    );
+  });
+
+  it("hands out edits that wait to all photos, also when it is stopped", async () => {
+    const stops = fc.integer({ min: 3, max: 6 }).chain((count) =>
+      fc.record({
+        count: fc.constant(count),
+        at: fc.integer({ min: 1, max: count - 1 }),
+      }),
+    );
+    await fc.assert(
+      fc.asyncProperty(stops, async ({ count, at }) => {
+        const stop = { now: () => {} };
+        const { registry, names, exposureOf, adjust, store, undo } = open(
+          count,
+          undefined,
+          (key) => {
+            if (key === `${at}.jpg`) stop.now();
+          },
+        );
+        adjust(1);
+        const settling = Effect.runFork(
+          settleEdits(registry).pipe(Effect.provide(store)),
+        );
+        stop.now = () => void Effect.runFork(Fiber.interrupt(settling));
+        await Effect.runPromise(Fiber.await(settling));
+        expect(new Set(names.map(exposureOf))).toEqual(new Set([1]));
+        await undo();
+        expect(new Set(names.map(exposureOf))).toEqual(new Set([undefined]));
+      }),
+    );
   });
 
   it("keeps a crop to the photo on screen", async () => {
