@@ -28,6 +28,7 @@ import { usePhotoInAddress } from "../../hooks/projects/usePhotoInAddress";
 import { useProjectInAddress } from "../../hooks/projects/useProjectInAddress";
 import { useRatingKeys } from "../../hooks/ratings/useRatingKeys";
 import { useIsPhone } from "../../hooks/useIsPhone";
+import { useAskedStep } from "../../hooks/workspace/useAskedStep";
 import { usePanels } from "../../hooks/workspace/usePanels";
 import { useWorkspace } from "../../hooks/workspace/useWorkspace";
 import { editorSearch } from "../../lib/address";
@@ -114,6 +115,7 @@ function GalleryContainer() {
   useWhereOneIs();
   usePhotoInAddress();
   useFilterInAddress();
+  useAskedStep();
 
   return (
     <div className="work-area bg-body text-secondary flex h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">

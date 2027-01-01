@@ -72,7 +72,7 @@ Do all of it, in this order.
    Under Verification, write the commands that you ran and what they said. If
    one failed or was not run, say that too.
 
-Do not merge, deploy, or push to `main` or `live` by yourself.
+Do not merge, deploy, or push to `main` or `release-unstable` by yourself.
 
 ## Commit style
 

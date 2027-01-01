@@ -2,6 +2,7 @@ import type { ShownModule } from "../../hooks/plugins/useModules";
 import type { ModuleTag } from "../../lib/plugins/module-tags";
 import type { ModulesAsked } from "./ModuleFrame";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { useAtomMount } from "@effect/atom-react";
 import { StudioPageHeader } from "@shikanime-studio/design";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
@@ -9,10 +10,10 @@ import { useState } from "react";
 import { useFoundModules } from "../../hooks/plugins/useFoundModules";
 import { useModules } from "../../hooks/plugins/useModules";
 import { useWords } from "../../i18n/messages";
+import { lookForModulesAtom } from "../../lib/kept/kept-atoms";
 import { FromPicture } from "../effects/FromPicture";
 import { OpenModule } from "../live/OpenModule";
 import { ReviewLink } from "../market/ReviewLink";
-import { DrivePlugins } from "./DrivePlugins";
 import { ModuleCard } from "./ModuleCard";
 import { ModuleFrame } from "./ModuleFrame";
 import { ModuleTagFilter } from "./ModuleTagFilter";
@@ -49,6 +50,7 @@ export function ModulesPage({ asked }: ModulesPageProps) {
   const t = useWords();
   const { find, tags, ask } = useNarrowing({ asked });
   const found = useFoundModules(useModules(), { find, tags });
+  useAtomMount(lookForModulesAtom);
   return (
     <ModuleFrame asked={asked}>
       <StudioPageHeader
@@ -83,9 +85,6 @@ export function ModulesPage({ asked }: ModulesPageProps) {
         <TriedOn />
         <ModuleCards asked={asked} found={found} />
         <ToMarket asked={asked} />
-        <div className="studio-settings">
-          <DrivePlugins />
-        </div>
       </div>
     </ModuleFrame>
   );
