@@ -1010,7 +1010,9 @@ it followed each edit, a photo would leave the filter during its first one.
 Matching colors draws a photo at 128 pixels with its sliders in other places,
 sees what each of them changes, and moves them all until the picture has the
 brightness, contrast and color of the other. What comes out are the sliders'
-values, as one version.
+values, as one version. To match only the backdrop, it leaves people out of both
+pictures, and the step has a mask of what is behind them. Those pictures are
+drawn without the crop, because people are found in the photo as it was taken.
 
 ## Assistants
 

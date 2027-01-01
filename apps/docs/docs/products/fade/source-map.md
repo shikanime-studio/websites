@@ -145,7 +145,7 @@ All paths are in
 | `src/lib/library/filter.ts`      | which photos a filter shows. Pure                   |
 | `src/lib/library/shown-atoms.ts` | the photos that are shown, and their order          |
 | `src/lib/shoot/shoot-atoms.ts`   | looking at each photo once, and choosing a kind     |
-| `src/lib/shoot/match.ts`         | which sliders make a photo look like another. Pure  |
+| `src/lib/shoot/match.ts`         | which sliders make a photo, or its backdrop, look like another. Pure |
 | `src/routes/api/models/$id.ts`   | hands on the models that finding people needs       |
 | `src/lib/drive/drives.ts`        | what a drive is, and those that Fade comes with     |
 | `src/lib/devices/shared-folders.ts` | the folders that other devices may look into, as one place |

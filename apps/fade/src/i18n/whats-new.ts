@@ -10,6 +10,7 @@ import group from "../../guide/images/group.webp";
 import headToHead from "../../guide/images/head-to-head.webp";
 import libraryPanels from "../../guide/images/library-panels.webp";
 import library from "../../guide/images/library.webp";
+import matchBackdrop from "../../guide/images/match-backdrop.webp";
 import modulePanel from "../../guide/images/module-question.webp";
 import modules from "../../guide/images/modules.webp";
 import newProject from "../../guide/images/new-project.webp";
@@ -50,6 +51,31 @@ import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 
 /** What changed in Fade, the newest first, in the words of who uses it. */
 export const changes: readonly Change[] = [
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "One backdrop color in all photos",
+        text: "Match colors can now leave the people alone and only match what is behind them. Choose the photo with the right backdrop, then the others, and set What to match to Backdrop.",
+      },
+      fr: {
+        title: "Le même arrière-plan sur toutes les photos",
+        text: "L'harmonisation des couleurs peut maintenant laisser les personnes telles quelles et ne toucher qu'à ce qui est derrière elles. Choisissez la photo dont l'arrière-plan convient, puis les autres, et réglez Quoi harmoniser sur Arrière-plan.",
+      },
+      ja: {
+        title: "すべての写真の背景を同じ色に",
+        text: "色合わせで、人物はそのままに、後ろの背景だけを合わせられます。背景がよい写真を選び、ほかの写真も選んで、「合わせる部分」を「背景」にします。",
+      },
+    },
+    picture: {
+      src: matchBackdrop,
+      alt: {
+        en: "Three photos of the same people side by side, all before the same grey wall",
+        fr: "Trois photos des mêmes personnes côte à côte, toutes devant le même mur gris",
+        ja: "並んだ 3 枚の写真。同じ人物が同じ灰色の壁の前にいる",
+      },
+    },
+  },
   {
     doneOn: "2027-01-01",
     words: {

@@ -91,8 +91,25 @@ temperature, tint and saturation of its own. Their other edits stay as they are.
 You can change the sliders of that step after, or hide or remove it. Matching
 again changes the same step. The arrow in the bar takes it back on all of them.
 
-It compares whole photos, so it works best on those that show much the same. A
-portrait before a white wall and one in a forest are not to look alike.
+With **Whole photo** under **What to match**, it compares whole photos, so it
+works best on those that show much the same. A portrait before a white wall and
+one in a forest are not to look alike.
+
+### Give the backdrop one color
+
+Paper or a wall behind people often changes its color from photo to photo, as the
+light falls on it from elsewhere. To make it the same in all of them:
+
+1. Choose the photo whose backdrop looks right, and then the others.
+2. In **Match colors**, set **What to match** to **Backdrop**, and press **Match
+   other photos**.
+
+![Three photos of the same people side by side, all before the same grey wall, and Match colors set to Backdrop.](./images/match-backdrop.webp)
+
+Each of the others gets a step **Match backdrop**, which only changes what is
+behind the people. Fade has to find someone in a photo for that, and leaves the
+others as they are. Stains and creases stay. To put a plain backdrop there
+instead, see [Change the backdrop](./retouch-people.md#change-the-backdrop).
 
 It needs WebGPU, as all edits do.
 

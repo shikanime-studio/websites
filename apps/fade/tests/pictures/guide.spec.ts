@@ -7,6 +7,7 @@ import { number, save, shoot } from "@shikanime-studio/config/pictures";
 import { Example } from "@shikanime-studio/modules/writing";
 import sharp from "sharp";
 import { takeModel } from "../testings/browser-model";
+import { listedPhoto } from "../testings/controls";
 import { drawnBodies } from "../testings/drawn-body";
 import { drawnPeople } from "../testings/drawn-face";
 import { drawnPicture } from "../testings/drawn-pictures";
@@ -17,6 +18,7 @@ import {
   changeStep,
   choose,
   enter,
+  enterLibrary,
   fixture,
   groupTab,
   openFolder,
@@ -132,6 +134,33 @@ test("a preset that is pointed at, on the sliders", async ({ page }) => {
   );
   await page.waitForTimeout(3000);
   await shoot(Guide, page, "preset-sliders");
+});
+
+test("one backdrop color in all photos", async ({ page }) => {
+  // It looks for people in each of them.
+  test.setTimeout(240_000);
+  const walls = [
+    ["first.png", "#9aa7b0", "#6d7a84"],
+    ["second.png", "#8a8377", "#5f594f"],
+    ["third.png", "#8f9a86", "#5c6a5a"],
+  ] as const;
+  const files = [];
+  for (const [name, top, bottom] of walls) {
+    const { bytes } = await drawnPeople(page, [top, bottom]);
+    files.push({ name, bytes });
+  }
+  await openFolder(page, files);
+  await enterLibrary(page, "Match colors");
+  await listedPhoto(page, "third.png").click({ modifiers: ["Shift"] });
+  await choose(page, "What to match", "Backdrop");
+  await button(page, "Match 2 other photos").click();
+  await expect(page.getByRole("status", { name: "Match result" })).toHaveText(
+    "Matched 2 photos",
+    { timeout: 180_000 },
+  );
+  // The small pictures are drawn again after that.
+  await page.waitForTimeout(8000);
+  await shoot(Guide, page, "match-backdrop");
 });
 
 test("a preset that retouches people", async ({ page }) => {

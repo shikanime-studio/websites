@@ -16,16 +16,22 @@ export const DrawnFaces = [
 /** How far the eyes of each are apart. */
 export const DrawnApart = 110;
 
+/** What is behind them, from the top to the bottom. */
+const GreyWall = ["#9aa7b0", "#6d7a84"] as const;
+
 /** As a file that Fade can open. */
-export async function drawnPeople(page: Page) {
+export async function drawnPeople(
+  page: Page,
+  wall: readonly [string, string] = GreyWall,
+) {
   await page.goto("/");
   const bytes = await page.evaluate(
-    async ({ size, faces }) => {
+    async ({ size, faces, colors }) => {
       const canvas = new OffscreenCanvas(size.width, size.height);
       const context = canvas.getContext("2d")!;
       const wall = context.createLinearGradient(0, 0, 0, size.height);
-      wall.addColorStop(0, "#9aa7b0");
-      wall.addColorStop(1, "#6d7a84");
+      wall.addColorStop(0, colors[0]);
+      wall.addColorStop(1, colors[1]);
       context.fillStyle = wall;
       context.fillRect(0, 0, size.width, size.height);
 
@@ -137,7 +143,7 @@ export async function drawnPeople(page: Page) {
       const blob = await canvas.convertToBlob({ type: "image/png" });
       return [...new Uint8Array(await blob.arrayBuffer())];
     },
-    { size: DrawnSize, faces: DrawnFaces },
+    { size: DrawnSize, faces: DrawnFaces, colors: wall },
   );
   return { name: "drawn.png", bytes: Uint8Array.from(bytes) };
 }
