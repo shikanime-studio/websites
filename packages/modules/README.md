@@ -41,6 +41,7 @@ const program = Effect.gen(function* () {
     ask: (question) => askPerson(question), // "once", "always" or "no"
     beat: "2 seconds",
     patience: "20 seconds",
+    within: "30 seconds", // for one call of a tool
   });
   yield* running.start;
   return yield* running.stopped; // gone with the scope, or when it breaks
@@ -49,6 +50,36 @@ const program = Effect.gen(function* () {
 
 `sealedModules()` from `@shikanime-studio/modules/vite` goes into the app's
 `vite.config.ts`.
+
+A module can also have tools, which the app gives to an assistant:
+
+```js
+define({
+  id: "lighter",
+  label: "Lighter",
+  needs: ["edit"],
+  tools: [
+    {
+      name: "lighter",
+      hint: "Makes the photo lighter",
+      takes: { much: { min: 0, max: 2 } },
+      async run(fade, { much }) {
+        await fade.edit({ light: { exposure: much } });
+        return { exposure: much };
+      },
+    },
+  ],
+});
+```
+
+```ts
+const { tools } = running.declaration; // `Tool.inputOf` is a schema of each
+const answer = yield* running.call("lighter", { much: 1 });
+```
+
+A tool takes numbers, choices, texts, and yes or no, and gives back JSON. When
+`call` fails with `late`, or is interrupted, close the scope of the module: its
+code may go on.
 
 ## What holds
 
@@ -61,6 +92,8 @@ const program = Effect.gen(function* () {
 - It has no page of its own, as that could send data away by going to another
   address. It says what its panel has, and the app draws that. So it can't look
   like a question of the app.
+- A call of a tool is checked before the module gets it, and can edit once. The
+  time that a person is asked doesn't count as time that it takes.
 - What it sends is checked against a contract. A module that is stuck, or that
   used up its memory, is noticed because it goes silent.
 

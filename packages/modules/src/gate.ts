@@ -11,7 +11,14 @@ export class Refused extends Schema.TaggedError<Refused>()("Refused", {
   /** `undeclared` is a mistake of the module: it never said that it needs it. */
   reason: Schema.Literals(["undeclared", "no"]),
   capability: Schema.String,
-}) {}
+}) {
+  /** For a module that only passes it on. */
+  override get message(): string {
+    return this.reason === "no"
+      ? `The person did not allow "${this.capability}"`
+      : `"${this.capability}" is not in its needs`;
+  }
+}
 
 /** What a person is asked. */
 export interface Question {

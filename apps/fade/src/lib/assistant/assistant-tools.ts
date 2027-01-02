@@ -20,6 +20,14 @@ export interface Ability {
    * since `packages/mcp` describes them.
    */
   readonly told?: Omit<ToldTool, "name" | "edits">;
+  /**
+   * For one of a module that is added. It works on the photo on screen, and
+   * says nothing of that in what it is asked.
+   */
+  readonly ofModule?: {
+    /** Whether what it says may tell of the photo. */
+    readonly looks: boolean;
+  };
   /** Reads the input itself, since it comes from another program. */
   readonly answer: (
     input: unknown,

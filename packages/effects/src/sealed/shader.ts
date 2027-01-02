@@ -1,4 +1,4 @@
-import type { ColorEffect, Pass, PhotoEffect } from "../photo-effect";
+import type { ColorEffect, Curve, Pass, PhotoEffect } from "../photo-effect";
 import { luma } from "@shikanime-studio/images/color-math";
 import {
   ColorsMain,
@@ -12,16 +12,20 @@ import {
   picturesLayoutOf,
   samplerLayout,
 } from "@shikanime-studio/images/effect-layout";
+import { levelReader, LevelTable } from "@shikanime-studio/images/level-curve";
 import tgpu, { d, std } from "typegpu";
 
 export type PhotoPixel = PhotoEffect<string, string, string>["pixel"];
 export type PassPixel = Pass<string, string, string>["pixel"];
 
-export type ColorPixel = ColorEffect<string>["color"];
+export type ColorPixel = ColorEffect<string, string>["color"];
+/** The curves of an effect by their names: where their heights are is known. */
+export type CurvesNamed = Readonly<Record<string, Pick<Curve<string>, "axis">>>;
 
-/** What draws a pixel of the photo, or four numbers for a pass. */
+/** What draws a pixel of the photo, alone or not, or numbers for a pass. */
 export type Drawn =
   | { readonly kind: "photo"; readonly pixel: PhotoPixel }
+  | { readonly kind: "color"; readonly color: ColorPixel }
   | { readonly kind: "pass"; readonly pixel: PassPixel };
 
 /** The names that an effect gives. */
@@ -29,6 +33,7 @@ export interface Named {
   readonly sliders: readonly string[];
   readonly passes: readonly string[];
   readonly pictures: readonly string[];
+  readonly curves: CurvesNamed;
 }
 
 export interface Shader {
@@ -42,6 +47,7 @@ export interface Shader {
 // eslint-disable-next-line names/one-name -- What effects know it by.
 export const brightness = luma;
 
+type PixelTools = Pick<Parameters<PhotoPixel>[0], "read" | "drawing">;
 type Layout = ReturnType<typeof effectLayoutOf>;
 type PassesLayout = ReturnType<typeof passesLayoutOf>;
 type PicturesLayout = ReturnType<typeof picturesLayoutOf>;
@@ -133,6 +139,20 @@ const pictureReaders = (layout: Layout, picturesLayout: PicturesLayout) => {
   return readerOf;
 };
 
+/** How high each curve is, by its name. */
+export const curvesFrom = (
+  curves: CurvesNamed,
+  table: { readonly $: readonly d.v4f[] },
+) =>
+  Object.fromEntries(
+    Object.entries(curves).map(([name, { axis }], part) => [
+      name,
+      levelReader(table, { axis, part }),
+    ]),
+  );
+
+const hasSome = (curves: CurvesNamed) => Object.keys(curves).length > 0;
+
 /** The size of the photo, and of what is drawn of it. */
 const drawingOf = (layout: Layout) => {
   const drawing = {
@@ -189,9 +209,43 @@ const mainsWith = (layout: Layout, begin: () => void) => ({
     }),
 });
 
+/** The same as an effect that draws by itself: of each pixel, its color. */
+const pixelOfColor = (
+  color: ColorPixel,
+  { read, drawing, ...tools }: PixelTools & Parameters<ColorPixel>[0],
+) => {
+  const colorAt = color(tools);
+  return (at: d.v2f): d.v3f => {
+    "use gpu";
+    return colorAt(read(at), at.div(drawing.size));
+  };
+};
+
+type AllTools = Parameters<PhotoPixel>[0] & Parameters<ColorPixel>[0];
+
+const mainFor = (
+  drawn: Drawn,
+  tools: AllTools,
+  mainOf: ReturnType<typeof mainsWith>,
+) => {
+  switch (drawn.kind) {
+    case "photo":
+      return mainOf.photo(drawn.pixel(tools));
+    case "color":
+      return mainOf.photo(pixelOfColor(drawn.color, tools));
+    case "pass":
+      return mainOf.pass(drawn.pixel(tools));
+  }
+};
+
 /** The shader that draws an effect, or one of its passes. */
 export function shaderOf(drawn: Drawn, named: Named): Shader {
-  const layout = effectLayoutOf(named.sliders);
+  const layout = effectLayoutOf(named.sliders, hasSome(named.curves));
+  const table = {
+    get $() {
+      return layout.$.levels!;
+    },
+  };
   const { begin, placeOf } = placeIn(layout);
   const readerOf = passReaders(placeOf, passesLayoutOf(named.passes));
   const pictureOf = pictureReaders(layout, picturesLayoutOf(named.pictures));
@@ -212,37 +266,33 @@ export function shaderOf(drawn: Drawn, named: Named): Shader {
       return readers.get(name);
     }),
     pictures: readLate(named.pictures, (name) => pictures.get(name)),
+    curves: curvesFrom(named.curves, table),
     brightness,
   };
-  const mainOf = mainsWith(layout, begin);
-  const main =
-    drawn.kind === "photo"
-      ? mainOf.photo(drawn.pixel(tools))
-      : mainOf.pass(drawn.pixel(tools));
+  const main = mainFor(drawn, tools, mainsWith(layout, begin));
   const code = tgpu.resolve([main]);
   return { code, reads: named.passes.filter((name) => reads.has(name)) };
 }
 
-/** The same as an effect that draws by itself: of each pixel, its color. */
-export const pixelOfColor =
-  (color: ColorPixel): PhotoPixel =>
-  ({ sliders, brightness, read, drawing }) => {
-    const colorAt = color({ sliders, brightness });
-    return (at) => {
-      "use gpu";
-      return colorAt(read(at), at.div(drawing.size));
-    };
-  };
-
 /**
  * The function of an effect of colors, and all that it needs, for the engine to
- * have in a larger shader. It is given the sliders one by one.
+ * have in a larger shader. It is given the sliders one by one, and then the
+ * heights of the curves.
  */
-export function colorsOf(color: ColorPixel, names: readonly string[]): string {
+export function colorsOf(
+  color: ColorPixel,
+  { sliders: names, curves }: Pick<Named, "sliders" | "curves">,
+): string {
   const Sliders = paramsSchemaOf(names);
   const now = tgpu.privateVar(Sliders);
+  const levelsNow = tgpu.privateVar(LevelTable);
   const sliders = readLate(names, (name) => now.$[paramInShader(name)]);
-  const colorAt = color({ sliders, brightness });
+  const colorAt = color({
+    ...{ sliders, brightness, curves: curvesFrom(curves, levelsNow) },
+  });
+  const [table, keep] = hasSome(curves)
+    ? [", levels: Levels", "\n  levelsNow = levels;"]
+    : ["", ""];
   const given = names.map((_, at) => `slider${at}: f32`).join(", ");
   const values = names.map((_, at) => `slider${at}`).join(", ");
   const inner = tgpu.fn(
@@ -253,9 +303,9 @@ export function colorsOf(color: ColorPixel, names: readonly string[]): string {
     return colorAt(before, place);
   });
   return tgpu.resolve({
-    externals: { Sliders, now, inner },
-    template: `\nfn ${ColorsMain}(color: vec3f, place: vec2f, ${given}) -> vec3f {
-  now = Sliders(${values});
+    externals: { Sliders, Levels: LevelTable, now, levelsNow, inner },
+    template: `\nfn ${ColorsMain}(color: vec3f, place: vec2f, ${given}${table}) -> vec3f {
+  now = Sliders(${values});${keep}
   return inner(color, place);
 }`,
   });

@@ -72,7 +72,7 @@ device of yours, or let an assistant see them.
   to the other.
 - A page that tries what the browser can do, says what to do about the rest, and
   compares it with other browsers.
-- Troubleshooting, as a panel or in the settings: whether something is wrong and
+- Troubleshooting, a module that is off at first: whether something is wrong and
   what helps, a restart of the photo engine, and a report to copy that names no
   photo. Graphs show the last minute, how smooth a drag is and the storage
   used. Errors and how long each thing takes come last.

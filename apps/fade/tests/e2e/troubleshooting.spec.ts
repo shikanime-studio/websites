@@ -1,11 +1,15 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { generated } from "@shikanime-studio/config/generated";
+import { settingsSection } from "@shikanime-studio/config/settings-page";
 import * as fc from "fast-check";
 import {
   enter,
   fixture,
+  leavePlugins,
+  leaveSettings,
   openFolder,
+  openPlugins,
   openSettings,
   picture,
   press,
@@ -49,10 +53,11 @@ test("a panel follows what Fade does while a photo is edited", async ({
   await openFolder(page, [fixture(name)]);
   await search(page, "troubleshooting");
   await expect(isFine(page)).toBeVisible();
-  await expect(part(page, "How long things take")).toContainText("render");
   const pace = part(page, "While you drag");
   await expect(pace).toContainText("Drag a slider");
 
+  await press(page, "Exposure", "End");
+  await expect(part(page, "How long things take")).toContainText("render");
   await drag(page, "Exposure");
   await expect(pace.getByRole("img")).toHaveAccessibleName(
     /^\d+ frames? a second$/,
@@ -65,6 +70,7 @@ test("the graph of the last minute says how long the work took that is pointed a
 }) => {
   await openFolder(page, [fixture(name)]);
   await search(page, "troubleshooting");
+  await press(page, "Exposure", "End");
   const minute = part(page, "The last minute");
   const plot = minute.getByRole("img", { name: /^Fade did \d+ things?/ });
   await expect(plot).toBeVisible();
@@ -121,6 +127,9 @@ test("the report says what went wrong, and not what photos are called", async ({
     .poll(() => errors.filter((error) => error.includes(said)))
     .toHaveLength(2);
 
+  // It went wrong while the module was off, and is there all the same.
+  await search(page, "troubleshooting");
+  await expect(isWrong(page)).toBeVisible();
   // What it means comes first, with what helps.
   await openSettings(page, "troubleshooting");
   await expect(isWrong(page)).toContainText("Something unexpected happened");
@@ -171,6 +180,7 @@ test("the report leaves out the names of photos that the filter hides", async ({
   await expect(thumbnail).toHaveCount(0);
 
   await fail(page, `${word} in ${name}`);
+  await search(page, "troubleshooting");
   await openSettings(page, "troubleshooting");
   await expect(part(page, "Errors")).toContainText(word);
   await page
@@ -180,6 +190,29 @@ test("the report leaves out the names of photos that the filter hides", async ({
   const report = await page.evaluate(() => navigator.clipboard.readText());
   expect(report).toContain(`RangeError: ${word}`);
   expect(report).not.toContain(name);
+});
+
+test("the module is off at first, and takes its panel and settings along", async ({
+  page,
+}) => {
+  await openFolder(page, [fixture(name)]);
+  const panel = part(page, "The last minute");
+  await expect(slider(page, "Exposure")).toBeVisible();
+  await expect(panel).toHaveCount(0);
+  const turn = page.getByRole("switch", { name: "Troubleshooting" });
+  for (const isOn of [true, false]) {
+    await openPlugins(page);
+    await expect(turn).toBeChecked({ checked: !isOn });
+    await turn.click();
+    await leavePlugins(page);
+    await expect(slider(page, "Exposure")).toBeVisible();
+    await expect(panel).toHaveCount(isOn ? 1 : 0);
+    await openSettings(page);
+    await expect(settingsSection(page, "troubleshooting")).toHaveCount(
+      isOn ? 1 : 0,
+    );
+    await leaveSettings(page);
+  }
 });
 
 test("what is wrong can be put away", async ({ page }) => {
@@ -199,13 +232,13 @@ test.describe("on a phone", () => {
 
   test("the settings say how it went, and all of it fits", async ({ page }) => {
     await openFolder(page, [fixture(name)]);
+    await openPlugins(page);
+    await page.getByRole("switch", { name: "Troubleshooting" }).click();
+    await leavePlugins(page);
     await openSettings(page, "troubleshooting");
-    await expect(
-      page.getByRole("switch", { name: "Show in the editor" }),
-    ).toBeDisabled();
     await expect(isFine(page)).toBeInViewport();
     await expect(part(page, "The last minute").getByRole("img")).toBeVisible();
-    await expect(part(page, "How long things take")).toContainText("render");
+    await expect(part(page, "How long things take")).toBeVisible();
     const width = await page.evaluate(
       () => document.documentElement.scrollWidth,
     );

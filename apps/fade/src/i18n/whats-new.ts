@@ -31,6 +31,7 @@ import watermark from "../../guide/images/watermark.webp";
 import askChat from "../../whats-new/images/ask-chat.webp";
 import askMakes from "../../whats-new/images/ask-makes.webp";
 import askSkills from "../../whats-new/images/ask-skills.webp";
+import askTool from "../../whats-new/images/ask-tool.webp";
 import boites from "../../whats-new/images/boites.webp";
 import changedByAsking from "../../whats-new/images/changed-by-asking.webp";
 import drawing from "../../whats-new/images/drawing.webp";
@@ -56,6 +57,7 @@ import size from "../../whats-new/images/size.webp";
 import smallPictures from "../../whats-new/images/small-pictures.webp";
 import sortie from "../../whats-new/images/sortie.webp";
 import stepLayouts from "../../whats-new/images/step-layouts.webp";
+import troubleshootingModule from "../../whats-new/images/troubleshooting-module.webp";
 import troubleshooting from "../../whats-new/images/troubleshooting.webp";
 import undo from "../../whats-new/images/undo.webp";
 import versionChanges from "../../whats-new/images/version-changes.webp";
@@ -286,6 +288,56 @@ export const changes: readonly Change[] = [
       ja: {
         title: "切り抜きをひとつに",
         text: "「構図」を開くと、写真に枠が表示されます。縦横比の横で、全身、腰から上、顔のフレーミングを選べます。今の切り抜きがいつもそのまま表示され、開始や確定の操作はいりません。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Teach the assistant something new",
+        text: "Ask it to make a tool that Fade doesn't have, such as one that makes every photo equally bright. Press Keep, and from then on it can use it. Fade asks you before the tool first sees or edits a photo.",
+      },
+      fr: {
+        title: "Apprenez quelque chose à l'assistant",
+        text: "Demandez-lui de créer un outil que Fade n'a pas, par exemple pour donner la même luminosité à chaque photo. Gardez-le, et il pourra s'en servir. Fade vous demande votre accord avant que l'outil ne voie ou ne modifie une photo pour la première fois.",
+      },
+      ja: {
+        title: "アシスタントに新しいことを教える",
+        text: "どの写真も同じ明るさにする道具など、Fade にないものを作るよう頼めます。「残す」を押すと、それからはアシスタントが使えます。初めて写真を見たり編集したりする前に、Fade が確認します。",
+      },
+    },
+    picture: {
+      src: askTool,
+      alt: {
+        en: "The chat beside a photo, where Fade asks whether the tool Even light may see the photos",
+        fr: "La discussion à côté d'une photo, où Fade demande si l'outil Even light peut voir les photos",
+        ja: "写真の横のチャットで、道具 Even light に写真を見せるかを Fade が確認している",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Troubleshooting is a module",
+        text: "It is off until you need it, and then takes no place. Switch it on in Modules, or press Ctrl K and type its name. It already knows what just went wrong.",
+      },
+      fr: {
+        title: "Dépannage est un module",
+        text: "Il est désactivé tant que vous n'en avez pas besoin, et ne prend alors aucune place. Activez-le dans Modules, ou tapez son nom après Ctrl K. Il sait déjà ce qui vient d'échouer.",
+      },
+      ja: {
+        title: "トラブルシューティングがモジュールに",
+        text: "必要になるまではオフで、場所も取りません。「モジュール」でオンにするか、Ctrl K を押して名前を入力します。直前に起きた問題もわかります。",
+      },
+    },
+    picture: {
+      src: troubleshootingModule,
+      alt: {
+        en: "Troubleshooting in Modules, with its switch on",
+        fr: "Dépannage dans Modules, avec son interrupteur activé",
+        ja: "「モジュール」のトラブルシューティング。スイッチがオンになっている",
       },
     },
   },

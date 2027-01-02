@@ -18,6 +18,7 @@ import { resumeWritingAtom } from "../../lib/ratings/writing-atoms";
 import { editLikeLastAtom } from "../../lib/watch/like-last-atoms";
 import { AskMemory } from "../ask/AskMemory";
 import { AssistantExport } from "../assistant/AssistantExport";
+import { AssistantModule } from "../assistant/AssistantModule";
 import { DeviceDoor } from "../devices/DeviceDoor";
 import { BoxStopped } from "../troubles/BoxStopped";
 import { CameraStopped } from "../troubles/CameraStopped";
@@ -51,6 +52,7 @@ export function Background() {
     <>
       <AskMemory />
       <AssistantExport />
+      <AssistantModule />
       <BoxStopped />
       <CameraStopped />
       <DriveStopped />

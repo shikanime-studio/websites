@@ -2,6 +2,7 @@
 import type { Capability } from "./capability";
 import type { Declaration } from "./declaration";
 import type { Answer, Gate, Question } from "./gate";
+import type { NotAnswered } from "./internal/calls";
 import type { Panel, Used } from "./panel";
 import type { Kept, Outgoing, Primitives, Settings } from "./primitives";
 import { BrowserWorkerRunner } from "@effect/platform-browser";
@@ -20,7 +21,16 @@ import {
 import { RpcServer } from "effect/rpc";
 import { make as makeGate } from "./gate";
 import { appPort } from "./internal/app-port";
+import {
+  callHandlers,
+  callIn,
+  editOnce,
+  makeCalls,
+  whileAsking,
+} from "./internal/calls";
 import { CheckName, ModuleRpcs } from "./internal/contract";
+
+export { NotAnswered } from "./internal/calls";
 
 /** Why a module does not run any more, or never did. */
 export class Stopped extends Schema.TaggedError<Stopped>()("Stopped", {
@@ -44,6 +54,8 @@ export interface Options {
   readonly beat: Duration.Input;
   /** How long it may be silent, also before it says what it is. */
   readonly patience: Duration.Input;
+  /** How long a tool may take, without the time that a person is asked. */
+  readonly within: Duration.Input;
 }
 
 /** A module that said what it is. */
@@ -56,6 +68,16 @@ export interface Running {
   readonly panel: Stream.Stream<Panel>;
   /** Tells it what a person did in its panel. */
   readonly use: (used: Used) => Effect.Effect<void>;
+  /**
+   * Has one of its tools do something. After `late`, or when this is
+   * interrupted, its code may go on: stop it with its scope.
+   */
+  readonly call: (
+    tool: string,
+    input: unknown,
+  ) => Effect.Effect<Schema.Json, NotAnswered | Stopped>;
+  /** Waits until its start is over, and its tools can be called. */
+  readonly ready: Effect.Effect<void>;
   /** What went wrong in its code while it goes on. */
   readonly troubles: Stream.Stream<string>;
   /** Fails once it stops by itself. */
@@ -77,6 +99,7 @@ const makeState = Effect.gen(function* () {
     /** Kept until the module listens. */
     used: yield* Queue.unbounded<Used>(),
     troubles: yield* PubSub.sliding<string>(MostTroubles),
+    calls: yield* makeCalls,
     /** Counts what it said. */
     heard: yield* SubscriptionRef.make(0),
   };
@@ -87,7 +110,11 @@ type State = Effect.Success<typeof makeState>;
 const ownHandlers = (state: State, { kept, ask, beat }: Options) => ({
   declare: Effect.fnUntraced(function* (declaration: Declaration) {
     const { needs } = declaration;
-    const gate = yield* makeGate({ needs, kept: kept(declaration), ask });
+    const gate = yield* makeGate({
+      needs,
+      kept: kept(declaration),
+      ask: (question) => whileAsking(state.calls, ask(question)),
+    });
     // Only the first counts: nobody was shown another.
     yield* Deferred.succeed(state.declared, { declaration, gate });
     yield* Deferred.await(state.started);
@@ -99,6 +126,7 @@ const ownHandlers = (state: State, { kept, ask, beat }: Options) => ({
   show: ({ panel }: { readonly panel: Panel }) =>
     SubscriptionRef.set(state.panel, panel),
   used: () => Stream.fromQueue(state.used),
+  ...callHandlers(state.calls),
 });
 
 /** What it can get at. All but its own settings goes through the gate. */
@@ -113,7 +141,7 @@ const guardedHandlers = (state: State, primitives: Primitives) => {
     look: () => use({ _tag: "look" }, primitives.look),
     know: () => use({ _tag: "know" }, primitives.know),
     edit: ({ settings }: { readonly settings: Settings }) =>
-      use({ _tag: "edit" }, primitives.edit(settings)),
+      use({ _tag: "edit" }, editOnce(state.calls, primitives.edit(settings))),
     send: (outgoing: Outgoing) =>
       use(
         { _tag: "network", address: outgoing.address },
@@ -187,6 +215,11 @@ export const make = Effect.fn("Running.make")(function* (
     Effect.raceFirst(breaks),
     Effect.raceFirst(silence(state, options.patience)),
   );
+  const stopped = Deferred.await(state.started).pipe(
+    Effect.andThen(silence(state, options.patience)),
+    Effect.raceFirst(breaks),
+  );
+  const call = callIn(state.calls, declaration, options.within);
   const running: Running = {
     declaration,
     gate,
@@ -194,10 +227,9 @@ export const make = Effect.fn("Running.make")(function* (
     panel: SubscriptionRef.changes(state.panel),
     use: (used) => Effect.asVoid(Queue.offer(state.used, used)),
     troubles: Stream.fromPubSub(state.troubles),
-    stopped: Deferred.await(state.started).pipe(
-      Effect.andThen(silence(state, options.patience)),
-      Effect.raceFirst(breaks),
-    ),
+    call: (tool, input) => Effect.raceFirst(call(tool, input), stopped),
+    ready: Deferred.await(state.calls.ready),
+    stopped,
   };
   return running;
 });

@@ -26,7 +26,8 @@ import { PreviewPanel } from "../../components/workspace/PreviewPanel";
 import { ToolPanel } from "../../components/workspace/ToolPanel";
 import { isWritingAtom } from "../effects/write-effects";
 import { ScopeIcons, WorkspaceIcons } from "../icons";
-import { isTroubleshootingAtom } from "../troubleshooting/troubleshooting-atoms";
+import { TroubleshootingId } from "../troubleshooting/troubleshooting";
+import { isTroubleshootingAtom } from "../troubleshooting/troubleshooting-plugin";
 import { libraryPanels } from "./library-panels";
 import { AsideOrder, SideWidth, ToolsId } from "./panels";
 
@@ -97,7 +98,7 @@ export const ownPanels: readonly Panel[] = [
     Show: () => <EffectCode />,
   },
   {
-    id: "troubleshooting",
+    id: TroubleshootingId,
     title: "trouble",
     icon: Bug,
     side: "left",

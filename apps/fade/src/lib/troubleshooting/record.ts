@@ -71,7 +71,9 @@ export type Note =
     }
   | { readonly _tag: "trouble"; readonly trouble: Trouble }
   | { readonly _tag: "dragged"; readonly drag: Drag }
-  | { readonly _tag: "clear" };
+  | { readonly _tag: "clear" }
+  /** From here on nobody hears how it goes on. */
+  | { readonly _tag: "left" };
 
 /** How much of each kind is kept. The oldest is forgotten first. */
 type NotedPolicy = Pick<RecordPolicy, "times" | "drags" | "past" | "troubles">;
@@ -151,6 +153,8 @@ export function note(
     case "clear":
       // What runs still ends, and is counted then.
       return { ...emptyRecord, running: record.running };
+    case "left":
+      return { ...record, running: emptyRecord.running };
   }
 }
 

@@ -8,18 +8,19 @@ import type {
   Picture,
   WorkingTexture,
 } from "../plugin";
+import type { CurvesData } from "./effect-curves";
 import type { PassesPlan, PassStep } from "./effect-passes";
 import { Record, Schema } from "effect";
 import { d } from "typegpu";
 import { overlaysOf } from "../graph/graph";
 import { MostPictures, PictureIdSchema } from "../graph/picture-id";
+import { isActive, paramValues, Stages, WorkingFormat } from "../plugin";
+import { LevelTable, levelTable } from "../plugins/level-curve";
 import {
-  isActive,
-  ParamName,
-  paramValues,
-  Stages,
-  WorkingFormat,
-} from "../plugin";
+  curvesAsControls,
+  curvesAsParams,
+  CurvesSchema,
+} from "./effect-curves";
 import {
   DrawingSchema,
   EffectFormat,
@@ -44,28 +45,14 @@ import {
   stepsOf,
 } from "./effect-passes";
 import { limitLoops, MostRounds, RoundsName } from "./limit-loops";
-import { trackFrom, trackSchema } from "./slider-looks";
+import { Name, Paragraphs, Words } from "./names";
+import { sliderOf, trackFrom, trackSchema } from "./slider-looks";
 
 /**
  * An effect that someone added, as data: its sliders, and a shader as text. It
  * comes from code that nobody here has read, so nothing of it is taken for
  * granted. A shader can only draw: it reaches no file, page or network.
  */
-
-/** What an author calls something, for people to read. */
-export const Words = (most: number) =>
-  Schema.String.check(Schema.isTrimmed(), Schema.isBetweenLength(1, most));
-
-/** What an author tells at length, as plain text: a paragraph a line. */
-export const Paragraphs = Words(2000);
-
-/** What an author calls something in its code. */
-export const Name = Schema.String.check(
-  Schema.isPattern(ParamName),
-  Schema.isMaxLength(40),
-  // Such as `constructor`, which every object has already.
-  Schema.makeFilter((name) => !(name in {}) || "this name is taken"),
-);
 
 export const SliderSchema = Schema.Struct({
   label: Words(40),
@@ -142,18 +129,21 @@ const slidersNamed = ({
   reach,
   passes = {},
   controls = [],
+  curves = {},
 }: {
   readonly sliders: typeof SlidersSchema.Type;
   readonly reach?: Reach;
   readonly passes?: typeof PassesSchema.Type;
   readonly controls?: ReadonlyArray<typeof WheelSchema.Type>;
+  readonly curves?: CurvesData;
 }) => [
+  ...Object.values(curves).flatMap(({ points }) =>
+    points.map(({ slider }) => slider),
+  ),
   ...[reach, ...Object.values(passes).map((pass) => pass.reach)].filter(
     (far) => typeof far === "string",
   ),
-  ...Object.values(sliders).flatMap(({ track }) =>
-    track !== undefined && "hueOf" in track ? [track.hueOf] : [],
-  ),
+  ...Object.values(sliders).flatMap(({ track }) => sliderOf(track) ?? []),
   ...controls.flatMap(({ hue, amount, level, place }) =>
     [hue, amount, level, place].filter((name) => name !== undefined),
   ),
@@ -174,6 +164,8 @@ export const EffectDeclarationSchema = Schema.Struct({
   controls: Schema.optionalKey(
     Schema.Array(WheelSchema).check(Schema.isMaxLength(MostWheels)),
   ),
+  /** For an effect of colors. */
+  curves: Schema.optionalKey(CurvesSchema),
   /** Whether each slider and control can be an edit of its own. */
   apart: Schema.optionalKey(Schema.Literal(true)),
   reach: Schema.optionalKey(ReachSchema),
@@ -184,7 +176,14 @@ export const EffectDeclarationSchema = Schema.Struct({
     (declaration) =>
       slidersNamed(declaration).every((name) =>
         Object.hasOwn(declaration.sliders, name),
-      ) || "reach, controls and tracks can only name sliders of the effect",
+      ) ||
+      "reach, controls, curves and tracks can only name sliders of the effect",
+  ),
+  Schema.makeFilter(
+    ({ sliders, curves = {} }) =>
+      !Object.keys(curvesAsParams(curves, sliders)).some((name) =>
+        Object.hasOwn(sliders, name),
+      ) || "a slider can't be called like a point that is placed on a curve",
   ),
 );
 export type EffectDeclaration = typeof EffectDeclarationSchema.Type;
@@ -225,6 +224,9 @@ export const AddedEffectSchema = Schema.Struct({
     const said = Object.keys(effect.declaration.passes ?? {});
     const made = (effect.passes ?? []).map(({ name }) => name);
     if (said.join() !== made.join()) return "each pass must have a shader";
+    if (effect.declaration.curves && effect.colors === undefined) {
+      return "only an effect of colors has curves";
+    }
     const plan = planOf(effect);
     if (!readsWhatIsThere(plan)) return "a pass can only read those before it";
     if (drawsOf(plan) > MostDraws) {
@@ -300,7 +302,8 @@ function createShaders(root: TgpuRoot, effect: AddedEffect) {
   const steps = stepsOf(plan);
   const passNames = plan.passes.map(({ name }) => name);
   const pictures = Object.entries(effect.declaration.pictures ?? {});
-  const layout = effectLayoutOf(names);
+  const curves = curvesAsControls(effect.declaration.curves ?? {});
+  const layout = effectLayoutOf(names, curves.length > 0);
   const passesLayout = passesLayoutOf(passNames);
   const picturesLayout = picturesLayoutOf(pictures.map(([name]) => name));
   // With places of our own, a shader that asks for others does not start.
@@ -328,7 +331,7 @@ function createShaders(root: TgpuRoot, effect: AddedEffect) {
       .map(({ name, code }) => [name, pipelineOf(code)]),
   );
   return {
-    ...{ names, steps, passNames, pictures, last, pipelines },
+    ...{ names, curves, steps, passNames, pictures, last, pipelines },
     ...{ layout, passesLayout, picturesLayout },
   };
 }
@@ -384,12 +387,26 @@ function createPictureGroups(
   };
 }
 
+/** What the sliders say, and how high they make the curves. */
+function createValues(root: TgpuRoot, { names, curves }: Shaders) {
+  const params = root.createBuffer(paramsSchemaOf(names)).$usage("uniform");
+  const levels = root.createBuffer(LevelTable).$usage("uniform");
+  return {
+    // Only as many as the shader has.
+    bound: { params, ...(curves.length > 0 && { levels }) },
+    set: (values: EffectPass["params"]) => {
+      params.write(paramsInShader(names, values));
+      if (curves.length > 0) levels.write(levelTable(curves, values));
+    },
+  };
+}
+
 /** Runs one shader over the whole picture. */
 function createRunner(root: TgpuRoot, shaders: Shaders) {
-  const { names, passNames, layout, passesLayout } = shaders;
+  const { passNames, layout, passesLayout } = shaders;
   const pictureGroups = createPictureGroups(root, shaders);
   const drawing = root.createBuffer(DrawingSchema).$usage("uniform");
-  const params = root.createBuffer(paramsSchemaOf(names)).$usage("uniform");
+  const { bound, set } = createValues(root, shaders);
 
   /** In place of what a pass can't read is the photo. */
   const passesGroup = (input: WorkingTexture, kept: Kept) =>
@@ -404,7 +421,7 @@ function createRunner(root: TgpuRoot, shaders: Shaders) {
     );
   const groupOf = (input: WorkingTexture, target: WorkingTexture) =>
     root.createBindGroup(layout, {
-      ...{ drawing, params },
+      ...{ drawing, ...bound },
       source: input.createView(d.texture2d(d.f32)),
       target: target.createView(
         d.textureStorage2d(WorkingFormat, "write-only"),
@@ -436,8 +453,7 @@ function createRunner(root: TgpuRoot, shaders: Shaders) {
 
   return {
     run,
-    setParams: (values: EffectPass["params"]) =>
-      params.write(paramsInShader(names, values)),
+    setParams: set,
   };
 }
 
@@ -490,20 +506,29 @@ export const slidersAsParams = (
     ...(track !== undefined && { track: trackFrom(track) }),
   }));
 
+/** What an effect says of itself, as every plugin says it. */
+export function saidBy({ sliders, curves = {}, ...rest }: EffectDeclaration) {
+  const { reach: _reach, passes: _passes, pictures: _, ...said } = rest;
+  return {
+    ...said,
+    controls: [...(said.controls ?? []), ...curvesAsControls(curves)],
+    params: { ...slidersAsParams(sliders), ...curvesAsParams(curves, sliders) },
+  };
+}
+
 /** An added effect as the engine knows all others. */
 export function toRenderPlugin(effect: AddedEffect): PassPlugin {
   const { declaration } = effect;
   // One that makes each color from that color alone looks at nothing else.
   const own = effect.colors === undefined ? undefined : 0;
-  const { reach = own, sliders, passes = {}, ...said } = declaration;
+  const { reach = own, passes = {} } = declaration;
   const plan = planOf(effect);
   const isKnown = furthest(plan, (name) => {
     const far = name === null ? reach : passes[name]?.reach;
     return far === undefined ? undefined : 0;
   });
   return {
-    ...said,
-    params: slidersAsParams(sliders),
+    ...saidBy(declaration),
     kind: "pass",
     pictures: picturesOf(effect),
     // Without it, all of the photo.

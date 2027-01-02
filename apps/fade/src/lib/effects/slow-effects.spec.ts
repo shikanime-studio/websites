@@ -1,7 +1,7 @@
 import { make as makeRegistry } from "effect/reactivity/AtomRegistry";
 import * as fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vitest";
-import { pluginsOffAtom } from "../plugins/off-atoms";
+import { offAtFirst, pluginsOffAtom } from "../plugins/off-atoms";
 import {
   noteDrawing,
   slowEffectsAtom,
@@ -33,7 +33,9 @@ describe("slowEffectsAtom", () => {
           }
           const expected = [...slow].sort();
           expect([...registry.get(slowEffectsAtom)].sort()).toEqual(expected);
-          expect([...registry.get(pluginsOffAtom)].sort()).toEqual(expected);
+          expect([...registry.get(pluginsOffAtom)].sort()).toEqual(
+            [...slow, ...offAtFirst].sort(),
+          );
         }
         registry.dispose();
       }),

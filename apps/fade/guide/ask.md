@@ -195,6 +195,10 @@ you press **Keep**, it stands beside your photo. It
 [waits for your yes](./modules.md#add-a-panel-of-your-own) before it sees or
 changes one.
 
+It can also make a tool for itself: "make a tool that makes every photo equally
+bright". Press **Keep**, and the chat begins anew with it. From then on the
+assistant uses it when you ask for that, and **Modules** has a switch for it.
+
 The assistant can write a skill for you as well. Ask for it once a photo looks
 right: "remember how we did this as a skill". You see what it wrote, and keep it
 or not.

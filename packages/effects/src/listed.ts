@@ -1,6 +1,6 @@
 import type { ModuleSettings } from "@shikanime-studio/images";
 import { ModuleSettingsSchema } from "@shikanime-studio/images";
-import { Paragraphs } from "@shikanime-studio/images/added-effect";
+import { Paragraphs } from "@shikanime-studio/images/names";
 import { Option, Schema } from "effect";
 import { LookTags } from "./tags";
 

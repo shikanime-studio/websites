@@ -26,6 +26,8 @@ export const liveMessages = {
     "live.leak.look": "It can then send your photos to {address}.",
     "live.leak.know":
       "It can then send the names, dates and stars of your photos to {address}.",
+    "live.tools": "An assistant can have it do this:",
+    "live.used": "Module: {name}",
     "live.undo": "You can undo what it changes.",
     "live.may.look": "See your photos",
     "live.may.know": "Read the name, date and stars of your photos",
@@ -41,7 +43,8 @@ export const liveMessages = {
     "offer.asks": "You decide later whether it may:",
     "assistant.tool.make_module": "Make a module",
     "skills.module": "Make a module",
-    "skills.module.why": "For a panel with buttons that Fade doesn't have",
+    "skills.module.why":
+      "For a panel, or something the assistant can do, that Fade doesn't have",
   },
   fr: {
     "live.open": "Ouvrir un module",
@@ -72,6 +75,8 @@ export const liveMessages = {
     "live.leak.look": "Il pourra alors envoyer vos photos à {address}.",
     "live.leak.know":
       "Il pourra alors envoyer les noms, dates et étoiles de vos photos à {address}.",
+    "live.tools": "Un assistant peut lui demander ceci :",
+    "live.used": "Module : {name}",
     "live.undo": "Vous pouvez annuler ce qu'il change.",
     "live.may.look": "Voir vos photos",
     "live.may.know": "Lire le nom, la date et les étoiles de vos photos",
@@ -87,7 +92,8 @@ export const liveMessages = {
     "offer.asks": "Vous déciderez plus tard s'il peut :",
     "assistant.tool.make_module": "Créer un module",
     "skills.module": "Créer un module",
-    "skills.module.why": "Pour un panneau avec des boutons que Fade n'a pas",
+    "skills.module.why":
+      "Pour un panneau, ou une action de l'assistant, que Fade n'a pas",
   },
   ja: {
     "live.open": "モジュールを開く",
@@ -114,6 +120,8 @@ export const liveMessages = {
     "live.question.network": "{name}に{address}を使わせますか？",
     "live.leak.look": "写真を{address}に送れるようになります。",
     "live.leak.know": "写真の名前、日付、星を{address}に送れるようになります。",
+    "live.tools": "アシスタントは次のことを頼めます：",
+    "live.used": "モジュール：{name}",
     "live.undo": "変えた内容は取り消せます。",
     "live.may.look": "写真を見る",
     "live.may.know": "写真の名前、日付、星を読む",
@@ -129,6 +137,6 @@ export const liveMessages = {
     "offer.asks": "次のことは、必要になったときに許可するか決められます：",
     "assistant.tool.make_module": "モジュールを作る",
     "skills.module": "モジュールを作る",
-    "skills.module.why": "Fade にないボタン付きのパネルに",
+    "skills.module.why": "Fade にないパネルや、アシスタントの新しい道具に",
   },
 };

@@ -12,6 +12,7 @@ import {
   Pixels,
   Settings,
 } from "../primitives";
+import { Input } from "../tool";
 
 /**
  * All that a module can say to the app. The module asks, and the app answers.
@@ -20,6 +21,23 @@ import {
 
 /** What is called after the code of a module, to see whether it is one. */
 export const CheckName = "isModule";
+
+/** What an assistant asks of one of its tools. */
+const Call = Schema.Struct({
+  id: Schema.Int,
+  tool: Schema.String,
+  input: Input,
+});
+export type Call = typeof Call.Type;
+
+const Answered = Schema.Struct({
+  id: Schema.Int,
+  answer: Schema.Union([
+    Schema.TaggedStruct("done", { value: Schema.Json }),
+    Schema.TaggedStruct("failed", { message: Schema.String }),
+  ]),
+});
+export type Answered = typeof Answered.Type;
 
 const error = Schema.Union([Refused, NotDone]);
 
@@ -38,6 +56,9 @@ export class ModuleRpcs extends RpcGroup.make(
   Rpc.make("show", { payload: { panel: Panel } }),
   /** What people do in its panel. */
   Rpc.make("used", { success: Used, stream: true }),
+  /** What its tools are called for. It listens once it has started. */
+  Rpc.make("calls", { success: Call, stream: true }),
+  Rpc.make("answered", { payload: Answered }),
   Rpc.make("kept", { success: Kept, error }),
   Rpc.make("keep", { payload: { kept: Kept }, error }),
   Rpc.make("look", { success: Pixels, error }),

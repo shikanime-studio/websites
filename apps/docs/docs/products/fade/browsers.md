@@ -53,6 +53,7 @@ that has the folder needs `showDirectoryPicker`.
 
 ## What was found in someone's browser
 
-Ask them for the report: in Fade, **Settings**, **Troubleshooting**, **Copy
-report**. It has a line for each feature, with the reason where one doesn't
-work, and nothing about their photos.
+Ask them for the report. In Fade, they switch on **Troubleshooting** in
+**Modules**, then open **Settings**, **Troubleshooting** and press **Copy
+report**. It has a line for each feature, with the reason where one doesn't work,
+and nothing about their photos.

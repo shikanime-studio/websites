@@ -6,15 +6,18 @@ import { stoppedModulesAtom } from "../market/market-atoms";
 import { presetsAtom, presetSwitch } from "../presets/presets";
 import { sameItems } from "../same-items";
 import { settingsAtom } from "../settings";
+import { TroubleshootingId } from "../troubleshooting/troubleshooting";
 
 /** What is off: what someone switched off, and what an admin stopped. */
 
-const noneAreOff: readonly string[] = [];
+/** Few people need these, so they wait to be switched on. */
+export const offAtFirst: readonly string[] = [TroubleshootingId];
 
-/** What the settings call those that someone switched off here. */
-export const switchedOffAtom = make(
-  (get) => get(settingsAtom).pluginsOff ?? noneAreOff,
-).pipe(withEquality(sameItems));
+/** What the settings call those that are switched off here. */
+export const switchedOffAtom = make((get): readonly string[] => {
+  const { pluginsOff = [], pluginsOn = [] } = get(settingsAtom);
+  return [...pluginsOff, ...offAtFirst.filter((id) => !pluginsOn.includes(id))];
+}).pipe(withEquality(sameItems));
 
 interface AddedModule {
   readonly origin: string;

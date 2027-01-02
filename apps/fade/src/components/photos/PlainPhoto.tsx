@@ -1,13 +1,12 @@
 import type { FileItem } from "../../lib/photos/fs";
+import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSuspense, useAtomValue } from "@effect/atom-react";
 import { StudioPicture, WarningIcon } from "@shikanime-studio/design";
-import { sectionAddress } from "@shikanime-studio/design/settings";
 import { NoPreview } from "@shikanime-studio/preview";
 import { useIsPhone } from "../../hooks/useIsPhone";
-import { useWorkspaceSearch } from "../../hooks/workspace/useWorkspace";
+import { useTroubleshoot } from "../../hooks/workspace/useTroubleshoot";
 import { useWords } from "../../i18n/messages";
 import { fileTroubleAtom, troubleKeys } from "../../lib/photos/file-trouble";
 import { hasNoGpuAtom } from "../../lib/photos/gallery-atoms";
@@ -28,7 +27,7 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
   const t = useWords();
   const url = useAtomSuspense(plainPhotoAtom(fileItem)).value;
   const hasNoGpu = useAtomValue(hasNoGpuAtom);
-  const search = useWorkspaceSearch();
+  const troubleshoot = useTroubleshoot();
   // On a phone with a tool open, the photo needs the room more.
   const hasTool = useAtomValue(workspaceAtom) !== undefined;
   const hasZoom = !(useIsPhone() && hasTool) && hasNoGpu;
@@ -50,12 +49,12 @@ export function PlainPhoto({ fileItem, why }: PlainPhotoProps) {
       {!hasNoGpu && (
         <figcaption className="max-w-md text-center">
           <Text type="label">{why}</Text>{" "}
-          <Link
-            href={sectionAddress("/settings", search, "troubleshooting")}
-            type="label"
-          >
-            {t("trouble")}
-          </Link>
+          <Button
+            label={t("trouble")}
+            onClick={troubleshoot}
+            size="sm"
+            variant="ghost"
+          />
         </figcaption>
       )}
     </figure>

@@ -19,17 +19,9 @@ import { activeEditsAtom, stackAtom } from "../edits/edits-atoms";
 import { ownEffectsAtom } from "../effects/own-effect-atoms";
 import { galleryFilesAtom, selectedItemAtom } from "../photos/gallery-atoms";
 import { pluginsOffAtom } from "../plugins/off-atoms";
-import { settingActionAtom, settingsAtom } from "../settings";
 import { recorder } from "./recorder";
 import { troubleReport } from "./report";
 import { signsOf } from "./signs";
-
-/** Whether the editor has the panel. */
-export const isTroubleshootingAtom = writable(
-  (get) => get(settingsAtom).troubleshooting === true,
-  (ctx, value: boolean) =>
-    ctx.set(settingActionAtom, { _tag: "set", id: "troubleshooting", value }),
-);
 
 /** The record as it is, and nothing to do for it while nobody looks. */
 export const recordAtom = make((get) => {

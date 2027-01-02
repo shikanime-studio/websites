@@ -1,4 +1,5 @@
 import type { OpenList } from "@shikanime-studio/plugins";
+import type { Atom } from "effect/reactivity/Atom";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { MessageKey } from "../i18n/messages";
@@ -17,6 +18,8 @@ export interface SettingsSection {
   readonly icon: LucideIcon;
   /** Lower ones are above higher ones. */
   readonly order: number;
+  /** The section is only there while this holds. Without it, always. */
+  readonly isNeeded?: Atom<boolean>;
   /** The settings in it. */
   readonly opens: { readonly render: () => ReactNode };
 }

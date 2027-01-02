@@ -10,6 +10,11 @@ const tool = (page: string, part?: string): Spot.Spot => ({
 });
 const panel = (part: string) => tool("panels", part);
 
+export const TroubleshootingPage: Spot.Spot = {
+  path: "troubleshooting",
+  part: "see-what-is-slow-or-went-wrong",
+};
+
 /**
  * By the id of a tool, a panel or a module that Fade comes with. Those with
  * null say all there is to know themselves. Tests make sure that none is
@@ -65,7 +70,7 @@ export const GuidePages: Readonly<Record<string, Spot.Spot | null>> = {
   code: { path: "add-effects", part: "write-an-effect" },
   export: { path: "export" },
   ask: { path: "ask" },
-  troubleshooting: { path: "troubleshooting" },
+  troubleshooting: TroubleshootingPage,
 };
 
 /** The headings about the parts that don't change how a photo looks. */

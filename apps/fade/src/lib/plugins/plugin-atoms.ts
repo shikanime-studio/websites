@@ -1,8 +1,10 @@
 import type { RenderPlugin } from "@shikanime-studio/images";
+import type { Atom, AtomContext } from "effect/reactivity/Atom";
 import type { Answering } from "../ask/answering";
 import type { AssistantTool } from "../assistant/assistant-tools";
 import type { Drive } from "../drive/drives";
 import type { Exporter } from "../export/exporters";
+import type { Engine } from "../photos/engines";
 import type { Viewer } from "../photos/viewer-atoms";
 import type { SettingsSection } from "../settings-sections";
 import type { Panel } from "../workspace/panel-atoms";
@@ -50,6 +52,12 @@ import { liveOnAtom } from "../live/live-modules";
 import { livePanel } from "../live/live-panels";
 import { PeoplePluginId } from "../people/people";
 import {
+  compareEngines,
+  EngineList,
+  enginePlugin,
+  ownEnginesAtom,
+} from "../photos/engines";
+import {
   compareViewers,
   ownViewersAtom,
   switchOf,
@@ -63,6 +71,11 @@ import {
   SettingsSectionList,
   settingsSectionPlugin,
 } from "../settings-sections";
+import { Doings, doings } from "../troubleshooting/doings";
+import {
+  isTroubleshootingAtom,
+  troubleshootingPlugin,
+} from "../troubleshooting/troubleshooting-plugin";
 import {
   ownPanelsAtom,
   PanelList,
@@ -85,11 +98,11 @@ import { plugins } from "./plugins";
 
 /**
  * The plugins of Fade that are switched on. The runner starts and stops them,
- * and each adds to the lists of Fade what it brings. So far those are the
- * rendering modules, the places, the panels around the photo, the tools, what shows the
+ * and each adds to the lists of Fade what it brings. So far those are the photo
+ * engine, the rendering modules, the places, the panels around the photo, the tools, what shows the
  * files, what they are exported as, the drives, what an assistant can ask for,
- * what answers in Ask and the sections of the settings, one plugin each, and what finds people for
- * masks.
+ * what answers in Ask and the sections of the settings, one plugin each, what
+ * finds people for masks, and what notes how Fade is doing.
  */
 
 /** What photos are drawn with. */
@@ -169,11 +182,21 @@ const modulesOnAtom = make((get) => {
   return get(modulesAtom).filter(({ module }) => !off.includes(module.id));
 }).pipe(withEquality(sameItems));
 
+const needed =
+  (get: AtomContext) =>
+  ({ isNeeded }: { readonly isNeeded?: Atom<boolean> }): boolean =>
+    !isNeeded || get(isNeeded);
+
 /** Without those that wait for something to show. */
 const panelsOnAtom = make((get) => [
-  ...get(ownPanelsAtom).filter(({ isNeeded }) => !isNeeded || get(isNeeded)),
+  ...get(ownPanelsAtom).filter(needed(get)),
   ...get(liveOnAtom).map(livePanel),
 ]).pipe(withEquality(sameItems));
+
+/** None can be switched off: nothing else draws the photos. */
+const enginePluginsAtom = keepAlive(
+  make((get) => get(ownEnginesAtom).map(enginePlugin)),
+);
 
 const panelPluginsAtom = keepAlive(
   make((get) => get(panelsOnAtom).map(panelPlugin)),
@@ -245,9 +268,13 @@ const answeringOnAtom = make((get) => {
   );
 }).pipe(withEquality(sameItems));
 
-/** None can be switched off, or nothing would lead back to the switches. */
+/** Without those of a module that is off. */
+const settingsSectionsOnAtom = make((get) =>
+  get(ownSettingsSectionsAtom).filter(needed(get)),
+).pipe(withEquality(sameItems));
+
 const settingsSectionPluginsAtom = keepAlive(
-  make((get) => get(ownSettingsSectionsAtom).map(settingsSectionPlugin)),
+  make((get) => get(settingsSectionsOnAtom).map(settingsSectionPlugin)),
 );
 
 /** The viewers of Fade that are on, as they are before their plugins run. */
@@ -262,6 +289,8 @@ const viewersOnAtom = make((get) => {
 const wantedAtom = make((get): readonly Plugin.Plugin[] => [
   ...get(modulesOnAtom).map(({ plugin }) => plugin),
   ...(get(hasPeopleAtom) ? [peoplePlugin] : []),
+  ...(get(isTroubleshootingAtom) ? [troubleshootingPlugin] : []),
+  ...get(enginePluginsAtom),
   ...get(placePluginsAtom),
   ...get(panelPluginsAtom),
   ...get(toolPluginsAtom),
@@ -276,6 +305,7 @@ const wantedAtom = make((get): readonly Plugin.Plugin[] => [
 /** A list for each kind of thing that plugins add. */
 const makeLists = Effect.all({
   effects: OpenList.make(compareModules),
+  engines: OpenList.make<Engine>(compareEngines),
   panels: OpenList.make<Panel>(comparePanels),
   places: OpenList.make<Place>(comparePlaces),
   tools: OpenList.make<Tool>(compareTools),
@@ -289,9 +319,11 @@ const makeLists = Effect.all({
 });
 type Lists = Effect.Success<typeof makeLists>;
 
-/** Where plugins find the lists to add to. */
+/** Where plugins find the lists to add to, and what Fade does. */
 const contextOf = (lists: Lists) =>
   Context.make(Effects, lists.effects).pipe(
+    Context.add(Doings, doings),
+    Context.add(EngineList, lists.engines),
     Context.add(PanelList, lists.panels),
     Context.add(PlaceList, lists.places),
     Context.add(ToolList, lists.tools),
@@ -307,6 +339,7 @@ const contextOf = (lists: Lists) =>
 const entriesOf = (lists: Lists) =>
   Effect.all({
     effects: lists.effects.entries,
+    engines: lists.engines.entries,
     panels: lists.panels.entries,
     places: lists.places.entries,
     tools: lists.tools.entries,
@@ -362,6 +395,17 @@ export const pluginsAtom = make(
       .map(({ module }) => module)
       .sort(compareModules),
 ).pipe(withEquality(sameItems));
+
+/**
+ * What draws the photos: the first of them, and there at once. Another one
+ * ends this one's worker, so a switch of anything else must not change it.
+ */
+export const engineAtom = make((get): Engine => {
+  const own = get(ownEnginesAtom);
+  return (
+    get(settledAtom)?.engines[0] ?? [...own].sort(compareEngines)[0] ?? own[0]
+  );
+});
 
 /** The panels there are. New ones are there at once, and not a frame later. */
 export const panelsAtom = make(
@@ -423,7 +467,7 @@ export const answeringAtom = make(
 export const settingsSectionsAtom = make(
   (get): readonly SettingsSection[] =>
     get(settledAtom)?.settingsSections ??
-    [...get(ownSettingsSectionsAtom)].sort(compareSettingsSections),
+    [...get(settingsSectionsOnAtom)].sort(compareSettingsSections),
 ).pipe(withEquality(sameItems));
 
 export const pluginIdsAtom = make((get) =>
