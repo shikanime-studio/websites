@@ -81,6 +81,8 @@ for (const [device, viewport] of [
       await expect(
         answer(page).getByRole("button", { name: "Undone" }),
       ).toBeDisabled();
+      // Closed by the same key, it leaves the photo as much room as before.
+      if (device === "phone") await openAsk(page);
       await expect.poll(() => picture(page, camera.name)).toBe(before);
     });
 
