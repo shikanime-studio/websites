@@ -29,12 +29,12 @@ browser**. Press the label to read why.
 
 ## See what is slow or went wrong
 
-Fade notes how it is doing while you use it, on your own device and only for
-this tab.
+**Troubleshooting** notes how Fade is doing, on your own device and only for this
+tab. It's a [module](./modules.md), and off until you need it.
 
-1. Open **Settings** and go to **Troubleshooting**. On a computer, turn on
-   **Show in the editor** there to have it beside your photo. The search has it
-   too: **Ctrl K** or **⌘ K**.
+1. Press **Ctrl K** or **⌘ K**, and type "troubleshooting". That switches it on
+   and opens it beside your photo. Or switch it on in **Modules**. On a phone,
+   it's then in **Settings**.
 2. Do again what is slow, or what fails.
 3. Look at the top. **Nothing is wrong**, or it lists what needs attention, when
    it happened and what helps. Once you did that, or pressed **Dismiss**, it's
@@ -52,7 +52,8 @@ Below it, graphs show how Fade is doing. Orange is what went wrong or was slow:
 **Technical details** has the errors and all the times behind it:
 
 - **Errors**: as Fade noted them, the last one first. They are still there after
-  a reload, and so is a note when Fade ended in the middle of its work.
+  a reload, and so is a note when Fade ended in the middle of its work. The last
+  ones from before you switched it on are there too.
 - **How long things take**: each kind of work, such as `render`, which draws a
   photo. Each mark is one time, further to the right the longer it took, and the
   dot is what is usual.
@@ -61,9 +62,11 @@ When you write to us for help, press **Copy report** there. It has all of this
 and what your browser can do. It leaves out what your photos show and what they
 are called, and shows you the text.
 
+Switch it off in **Modules** when you're done. Its panel and its settings go.
+
 ## Photos stop being drawn
 
-In **Settings**, under **Troubleshooting**, press **Restart the photo engine**.
+Switch on **Troubleshooting** as above, and press **Restart the photo engine**.
 The button is orange when Fade noticed it too. The photo is drawn again, and
 your edits stay as they are.
 

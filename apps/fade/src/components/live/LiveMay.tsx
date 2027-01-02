@@ -9,6 +9,7 @@ import { allowLiveAtom } from "../../lib/live/live-acts";
 import { allowanceAtom } from "../../lib/live/live-modules";
 import { liveShownAtom } from "../../lib/live/live-shown";
 import { LiveCode } from "./LiveCode";
+import { LiveTools } from "./LiveTools";
 
 /** What a module may do, to allow or take back, and its code to read. */
 export function LiveMay({ live }: { live: LiveModule }) {
@@ -24,6 +25,7 @@ export function LiveMay({ live }: { live: LiveModule }) {
       {needs.map((capability) => (
         <May key={Capability.keyOf(capability)} {...{ id, capability }} />
       ))}
+      <LiveTools live={live} />
       <LiveCode source={source} />
     </section>
   );

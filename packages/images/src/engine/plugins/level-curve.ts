@@ -1,5 +1,5 @@
 import type { CurveControl, ParamSpec, SlidPoints } from "../plugin";
-import { d } from "typegpu";
+import { d, std } from "typegpu";
 import { heightAt, inOrder, withSlopes } from "./curve-points";
 
 /**
@@ -40,6 +40,31 @@ export function levelCurveOf(
   const sloped = withSlopes(inOrder(around));
   return (x) => Math.min(1, Math.max(-1, heightAt(sloped, x)));
 }
+
+/** How many curves a shader can have: each is a part of the vectors. */
+export const MostCurves = 4;
+
+/**
+ * Reads one curve of a table, in a shader. Hues begin again where they end, and
+ * the others stay as they are past their ends.
+ */
+export const levelReader = (
+  table: { readonly $: readonly d.v4f[] },
+  { axis, part }: Pick<CurveControl, "axis"> & { readonly part: number },
+) => {
+  const isHue = axis === "hue";
+  return (at: number): number => {
+    "use gpu";
+    const inside = std.select(std.saturate(at), std.fract(at), isHue);
+    const along = inside * LevelSteps;
+    const index = d.i32(std.min(std.floor(along), LevelSteps - 1));
+    return std.mix(
+      table.$[index]![part]!,
+      table.$[index + 1]![part]!,
+      along - d.f32(index),
+    );
+  };
+};
 
 /** The heights of these curves for a shader. */
 export function levelTable(

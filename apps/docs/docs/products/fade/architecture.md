@@ -578,6 +578,15 @@ list. The worker always has all modules. Each drawing names those to use, so
 switching one compiles no shader and needs no message of its own. What the edits
 ask of the others is left out of the drawing, and stays in the edits.
 
+What draws is a plugin itself, `fade.engine.worker`, and `src/lib/photos/engines.ts`
+says what an engine is: the service `PhotoEngine`, and nothing of how it draws.
+The first in the list draws. When another one comes before it, Fade ends the
+worker of the old one and draws what is on screen again with the new one. An
+engine can't be switched off, as Fade shows nothing without one, so **Modules**
+doesn't list it. It reads every photo, so only engines of Fade itself can be
+added. The contract still hands over files by reference, so an engine has to be
+on the same device.
+
 When the graphics card is lost, the next drawing starts a new engine and loads
 the photo again.
 
@@ -685,8 +694,58 @@ worker in the sealed frame, and `src/lib/live` is what Fade adds to that.
 - **One photo.** All capabilities are about the photo on screen. An edit is one
   more version, to undo.
 
-It runs from when its panel is first on screen until Fade is closed, or it is
-switched off. One that no longer answers is stopped, and can be started again.
+### Modules that are tools
+
+A module can also give assistants tools, beside a panel or instead of one. What
+it says of itself has the name of each, what it is for and what it takes, so that
+both are known without running it. `live-tools.ts` makes each one a tool like
+those of Fade, named `module_<module>_<tool>`, for the assistant in Ask and for
+those outside.
+
+- **What goes in** is checked against what the tool takes before the module hears
+  of it. **What comes back** is JSON, and told as what the module said, with its
+  name. It is the word of someone else's code, so a model must not read it as
+  Fade's.
+- **It does what the module may, and no more.** A module that needs `edit` has no
+  tool for an assistant that may only look. What one says may tell of the photo
+  once the module needs `look` or `know`, so the person first allows that the
+  provider learns of photos.
+- **The question** stands in the chat for the assistant in Ask, and over the page
+  for one outside. Who closes that has said no.
+- **One call edits once**, so that it is one version to undo. A second edit in
+  the same call is refused.
+- **Late or stopped.** A call may take as long as `VITE_LIVE_WITHIN`, without the
+  time that the person is asked. After that, or when the person presses Stop, the
+  module starts anew: its code could go on and still edit.
+- The model of the browser gets none of them, as it has room for little.
+
+Fade's own tools are not modules of this kind, and stay in the page. They open
+projects, compare versions and export, and no capability gives a module that
+much.
+
+### When it runs
+
+It runs from when its panel is first on screen, or one of its tools is first
+used, until Fade is closed, or it is switched off. One that no longer answers is
+stopped, and can be started again.
+
+## Troubleshooting
+
+What says how Fade is doing is a module too, `fade.troubleshooting`, and off at
+first. Its panel, its section of the settings and its record are there only while
+it is on.
+
+- **Fade tells, and the module listens.** `watch.ts` tells each request to a
+  worker and each error, and `watch-page.ts` what nobody caught. The module asks
+  for that as the service `Doings`, as a plugin asks for the list of panels.
+  Nothing that Fade does knows whether someone listens.
+- While nobody does, `Doings` only keeps the last errors and what still runs, in
+  the memory of the tab. People switch the module on because something just
+  failed, so it gets those first.
+- While it is on, it also measures drags, and keeps its errors in
+  `sessionStorage`, so that they outlive a reload.
+- A part that few people need can be off at first like this one: `offAtFirst` in
+  `off-atoms.ts` has its id, and `pluginsOn` of the settings those switched on.
 
 ## Finding people
 

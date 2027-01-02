@@ -1,15 +1,17 @@
 import type { Exit } from "effect";
+import type { Telling } from "./doings";
 import type { Ending } from "./record";
-import type { Recorder } from "./recorder";
 import { Cause, Effect, Layer, Logger, Tracer } from "effect";
 import { runtime } from "effect/reactivity/Atom";
-import { recorder } from "./recorder";
+import { doings } from "./doings";
 import { nameOf, troubleOf } from "./trouble";
 
+type Hearing = Pick<Telling, "note">;
+
 /**
- * Fills the record from what Effect says anyway: every request to a worker is a
- * span, and every failure is logged. So nothing that Fade does has to know that
- * it is watched.
+ * Tells what Fade does, from what Effect says anyway: every request to a worker
+ * is a span, and every failure is logged. So nothing that Fade does has to know
+ * that it is watched.
  */
 
 export function endingOf(exit: Exit.Exit<unknown, unknown>): Ending {
@@ -25,7 +27,7 @@ const requestOf = (span: string): string =>
   span.slice(span.lastIndexOf(".") + 1);
 
 /** Notes when a span ends, whichever tracer made it. */
-function followed(span: Tracer.Span, to: Recorder): Tracer.Span {
+function followed(span: Tracer.Span, to: Hearing): Tracer.Span {
   const end = span.end.bind(span);
   const id = span.spanId;
   span.end = (endTime, exit) => {
@@ -41,35 +43,35 @@ function followed(span: Tracer.Span, to: Recorder): Tracer.Span {
 /** The tracer that there is, and a note of each request to someone else. */
 export const watchedTracer = (
   tracer: Tracer.Tracer,
-  to: () => Recorder,
+  to: Hearing,
 ): Tracer.Tracer =>
   Tracer.make({
     ...(tracer.context && { context: tracer.context.bind(tracer) }),
     span: (options) => {
       const span = tracer.span(options);
       if (options.kind !== "client") return span;
-      to().note({
+      to.note({
         ...{ _tag: "started", id: span.spanId, name: requestOf(options.name) },
         since: toMillis(options.startTime),
       });
-      return followed(span, to());
+      return followed(span, to);
     },
   });
 
-export const watchedLogger = (to: () => Recorder) =>
+export const watchedLogger = (to: Hearing) =>
   Logger.make<unknown, void>(({ logLevel, message, date }) => {
     if (logLevel !== "Error" && logLevel !== "Fatal") return;
-    to().note({
+    to.note({
       ...{ _tag: "trouble", trouble: troubleOf(message, date.getTime()) },
     });
   });
 
 /** For all that runs with it. The console says the same as before. */
 export const watchLayer = Layer.mergeAll(
-  Logger.layer([watchedLogger(recorder)], { mergeWithExisting: true }),
+  Logger.layer([watchedLogger(doings)], { mergeWithExisting: true }),
   Layer.effect(
     Tracer.Tracer,
-    Effect.map(Effect.tracer, (tracer) => watchedTracer(tracer, recorder)),
+    Effect.map(Effect.tracer, (tracer) => watchedTracer(tracer, doings)),
   ),
 );
 

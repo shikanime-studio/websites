@@ -9,6 +9,10 @@ import channels from "./channels";
 import color from "./color";
 import colorTone from "./color-tone";
 import light from "./light";
+import makeup from "./makeup";
+import mixer from "./mixer";
+import recolor from "./recolor";
+import saturation from "./saturation";
 import vignette from "./vignette";
 import wheels from "./wheels";
 import whiten from "./whiten";
@@ -16,7 +20,9 @@ import whiten from "./whiten";
 const place = fc.tuple(anyLevel, anyLevel).map(([x, y]) => d.vec2f(x, y));
 
 /** The rules that every effect of colors follows, whatever it does. */
-const follows = <Name extends string>(effect: ColorEffect<Name>) =>
+const follows = <Name extends string, Curves extends string>(
+  effect: ColorEffect<Name, Curves>,
+) =>
   describe(effect.id, () => {
     it("leaves any color alone by default", async () => {
       await fc.assert(
@@ -48,6 +54,10 @@ follows(channels);
 follows(color);
 follows(colorTone);
 follows(light);
+follows(makeup);
+follows(mixer);
+follows(recolor);
+follows(saturation);
 follows(vignette);
 follows(wheels);
 follows(whiten);

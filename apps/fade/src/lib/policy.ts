@@ -317,8 +317,10 @@ const livePolicy = Config.all({
   edge: Settings.size("VITE_LIVE_EDGE", 1024),
   /** What one may keep of its own, and get from an address, in signs. */
   longestText: Settings.size("VITE_LIVE_LONGEST", 1_000_000),
-  /** How long an address has to answer. */
+  /** How long an address, or a tool of one, has to answer. */
   within: Settings.span("VITE_LIVE_WITHIN", "30 seconds"),
+  /** What a tool of one may tell an assistant, in signs. */
+  longestAnswer: Settings.size("VITE_LIVE_LONGEST_ANSWER", 10_000),
 });
 
 /** Grading by a drag on the photo. */

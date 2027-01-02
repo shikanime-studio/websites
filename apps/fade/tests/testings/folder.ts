@@ -723,6 +723,15 @@ export async function leavePlugins(page: Page) {
   await expect(pluginsTitle(page)).toBeHidden();
 }
 
+const Troubleshooting = "/modules/troubleshooting";
+
+/** Without the editor: switches the module on, and opens its settings. */
+export async function troubleshoot(page: Page) {
+  await page.goto(Troubleshooting);
+  await page.getByRole("switch", { name: "Troubleshooting" }).click();
+  await page.goto("/settings?section=troubleshooting");
+}
+
 const anything = /./;
 /** Find something by its name, and do or open the first result. */
 export const search = async (page: Page, query: string) => {

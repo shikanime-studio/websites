@@ -1,11 +1,18 @@
 import type { Answer, Problem } from "./answer";
-import type { ColorPixel, Drawn, PassPixel, PhotoPixel } from "./shader";
+import type {
+  ColorPixel,
+  CurvesNamed,
+  Drawn,
+  PassPixel,
+  PhotoPixel,
+} from "./shader";
+import { Record } from "effect";
 import * as fade from "../fade";
 import { interpret } from "./interpret";
 import { plainOf } from "./plain";
 import { programOf } from "./program";
 import { attempt, isRecord, messageOf, problemFrom, Refused } from "./refused";
-import { colorsOf, pixelOfColor, shaderOf } from "./shader";
+import { colorsOf, shaderOf } from "./shader";
 
 /**
  * Turns the TypeScript of an effect into a shader. The code of the effect is
@@ -58,11 +65,27 @@ function effectOf(exported: unknown) {
   return exported;
 }
 
+const Axes = ["tone", "saturation", "hue"] as const;
+
+/** The curves, with what goes along each: the shader needs no more of them. */
+function curvesIn(curves: unknown): CurvesNamed {
+  if (!isRecord(curves)) throw shapeProblem("curves must hold the curves");
+  return Record.map(curves, (curve, name) => {
+    const along = isRecord(curve) ? curve.axis : undefined;
+    const axis = Axes.find((one) => one === along);
+    if (axis) return { axis };
+    throw shapeProblem(
+      `The axis of the curve "${name}" must be one of ${Axes.join(", ")}`,
+    );
+  });
+}
+
 /** The names that the shaders of an effect can use, and its passes. */
 function partsOf({
   sliders,
   passes = {},
   pictures = {},
+  curves = {},
 }: Readonly<Record<string, unknown>>) {
   if (!isRecord(sliders)) throw shapeProblem("sliders must hold the sliders");
   if (!isRecord(passes)) throw shapeProblem("passes must hold the passes");
@@ -72,6 +95,7 @@ function partsOf({
   return {
     passes,
     named: {
+      curves: curvesIn(curves),
       sliders: Object.keys(sliders),
       passes: Object.keys(passes),
       pictures: Object.keys(pictures),
@@ -100,6 +124,9 @@ function shadersOf(
   { passes, named }: ReturnType<typeof partsOf>,
   forGpu: WeakSet<object>,
 ) {
+  if (Object.keys(named.curves).length > 0) {
+    throw shapeProblem("Only an effect of colors has curves");
+  }
   const checked = checkedBy(forGpu);
   const draw = (drawn: Drawn) =>
     attempt("shader", () => shaderOf(drawn, named));
@@ -128,8 +155,8 @@ function colorShadersOf(
   }
   const checked = checkedBy(forGpu)("color", color);
   return attempt("shader", () => ({
-    ...shaderOf({ kind: "photo", pixel: pixelOfColor(checked) }, named),
-    colors: colorsOf(checked, named.sliders),
+    ...shaderOf({ kind: "color", color: checked }, named),
+    colors: colorsOf(checked, named),
   }));
 }
 

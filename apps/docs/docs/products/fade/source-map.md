@@ -58,7 +58,7 @@ All paths are in
 | `src/lib/edits/step-atoms.ts`    | splitting, moving and removing the chosen step      |
 | `src/lib/workspace/workspaces.ts`    | the workspaces, their addresses, and which modules are where |
 | `src/lib/plugins/plugins.ts`       | the rendering modules there are, in the order they run |
-| `src/lib/plugins/plugin-atoms.ts`  | what plugins add: the modules, places, panels, tools, viewers and drives there are |
+| `src/lib/plugins/plugin-atoms.ts`  | what plugins add: the photo engine, and the modules, places, panels, tools, viewers and drives there are |
 | `src/lib/plugins/switch-atoms.ts`  | switching plugins, and what a photo is shown without |
 | `src/lib/effects/own-effects.ts` | an effect that someone added, and reading it back. Pure |
 | `src/lib/effects/own-effect-atoms.ts` | the added effects, and their modules |
@@ -71,7 +71,7 @@ All paths are in
 | `src/lib/plugins/modules.ts` | every module as one list, on, off or to add, and finding some. Pure |
 | `src/lib/plugins/tool-looks.ts` | the tags of the rendering modules, and what shows best what each does |
 | `src/lib/plugins/marketplace.ts` | what the marketplace has, and what has an update. Pure |
-| `src/lib/plugins/off-atoms.ts` | what someone switched off, and what an admin stopped |
+| `src/lib/plugins/off-atoms.ts` | what someone switched off, what is off at first, and what an admin stopped |
 | `src/lib/plugins/tried.ts` | a photo with one module and nothing else. Pure |
 | `src/lib/plugins/tried-atoms.ts` | its picture, and the photo that it is shown on |
 | `src/lib/effects/slow-effects.ts` | switching off what takes too long to draw |
@@ -226,6 +226,8 @@ All paths are in
 | `src/lib/live/live-acts.ts` | what the person does with one: its controls, and what it may do |
 | `src/lib/live/live-primitives.ts` | what Fade does for one, once that is allowed |
 | `src/lib/live/live-trial.ts` | starts one once before it is added, with nothing of the person |
+| `src/lib/live/live-tools.ts` | makes the tools of one into tools for assistants |
+| `src/lib/live/live-asking.ts` | what one asks while an assistant waits for it, and where that is shown |
 | `src/lib/live/live-panels.ts` | gives each a panel among those of Fade |
 | `src/lib/live/capability-words.ts` | the words for what one may do |
 | `src/lib/making/making-atoms.ts` | changing an effect by asking, and stopping that |
@@ -244,9 +246,11 @@ All paths are in
 | `src/lib/compatibility/checks.ts` | tries each feature in this browser, as Fade uses it |
 | `src/lib/compatibility/browsers.spec.ts` | compares [the table of browsers](./browsers.md) with MDN's data |
 | `src/lib/troubleshooting/record.ts` | what Fade notes about itself, as data. Pure |
+| `src/lib/troubleshooting/doings.ts` | what Fade tells of itself, for the plugins that ask for it |
+| `src/lib/troubleshooting/troubleshooting-plugin.ts` | the module that listens to it, off at first |
 | `src/lib/troubleshooting/recorder.ts` | keeping that for a tab, also over a reload |
-| `src/lib/troubleshooting/watch.ts` | noting each request to a worker, and what is logged as an error |
-| `src/lib/troubleshooting/watch-page.ts` | noting how smooth a drag is, and errors nobody caught |
+| `src/lib/troubleshooting/watch.ts` | telling each request to a worker, and what is logged as an error |
+| `src/lib/troubleshooting/watch-page.ts` | telling errors nobody caught, and noting how smooth a drag is |
 | `src/lib/troubleshooting/signs.ts` | what is wrong, from those notes, and what helps. A new `logError` text needs a kind there. Pure |
 | `src/lib/troubleshooting/graphs.ts` | the shapes of the graphs, from those notes. Pure |
 | `src/lib/troubleshooting/report.ts` | the report to copy, and what it leaves out. Pure |
@@ -299,6 +303,8 @@ All paths are in
 | `src/components/workspace/PanelArea.tsx` | the panels in [the tiles of the design system](../../design/components/tiles.md) |
 | `src/lib/workspace/ready-layouts.ts` | the layouts that Fade offers in each place, and how much room each needs |
 | `src/lib/workspace/own-panels.tsx`        | the panels that Fade comes with                |
+| `src/lib/photos/engines.ts` | what a photo engine is, the list that plugins add them to, and the one that Fade comes with |
+| `src/lib/photos/photo-engine.ts` | what runs the photo engine, and what reads photos |
 | `src/lib/photos/viewer-atoms.ts`     | what a viewer is, and the list that plugins add them to |
 | `src/lib/photos/own-viewers.tsx` | what Fade shows each kind of file with          |
 | `src/lib/scopes/scopes.ts`        | the pictures of the scopes, and where a color is on them. Pure |

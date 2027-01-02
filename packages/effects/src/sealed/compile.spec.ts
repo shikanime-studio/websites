@@ -190,6 +190,41 @@ export default PhotoEffect.makeColor({
     );
   });
 
+  it("lets only an effect of colors have curves, over what there is", async () => {
+    const write = (kind: "make" | "makeColor", axis: string) => {
+      const points = [0, 1].map((at) => ({ slider: "a", at }));
+      const line = { label: "Line", group: "Lines", axis, points };
+      const body =
+        kind === "make"
+          ? `pixel: ({ read }) => (at) => { "use gpu"; return read(at); }`
+          : `color: ({ curves }) => (color) => {
+              "use gpu"; return color.mul(1 + curves.line(color.x)); }`;
+      return `import { PhotoEffect } from "fade";
+export default PhotoEffect.${kind}({
+  id: "mine", label: "Mine", sliders: { a: ${JSON.stringify(slider)} },
+  curves: { line: ${JSON.stringify(line)} }, ${body} });`;
+    };
+    const known = ["tone", "saturation", "hue"];
+    for (const axis of known) {
+      const answer = compile(write("makeColor", axis));
+      expect(shaderIn(answer)).toMatch(/@binding\(4\) var<uniform>/);
+      expect(answer).toMatchObject({
+        colors: expect.stringContaining("levelsNow = levels;"),
+      });
+      expect(problemIn(compile(write("make", axis)))?.kind).toBe("shape");
+    }
+    const other = fc
+      .stringMatching(/^[a-z]+$/)
+      .filter((axis) => !known.includes(axis));
+    await fc.assert(
+      fc.property(other, (axis) => {
+        const problem = problemIn(compile(write("makeColor", axis)));
+        expect(problem?.kind).toBe("shape");
+      }),
+      { numRuns: 25 },
+    );
+  });
+
   it("only hands out what is for effects", async () => {
     const name = fc
       .stringMatching(/^[@a-z][a-z/:.-]{0,12}$/)

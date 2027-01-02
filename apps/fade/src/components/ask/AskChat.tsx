@@ -9,6 +9,7 @@ import { askAtom, chatAtom, isWorkingAtom } from "../../lib/ask/ask-atoms";
 import { Needing } from "../attention/Needing";
 import { AskComposer } from "./AskComposer";
 import { AskExchange } from "./AskExchange";
+import { AskForModule } from "./AskForModule";
 import { AskToLook } from "./AskToLook";
 
 /** All that was said, over the field to say more in. */
@@ -48,6 +49,7 @@ export function AskChat({ about, otherModel, whyNot, isRemote }: Answering) {
             />
           ))}
           <AskToLook />
+          <AskForModule />
         </ChatMessageList>
       </ChatLayout>
     </div>

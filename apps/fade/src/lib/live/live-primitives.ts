@@ -76,7 +76,11 @@ const know = Effect.fnUntraced(
 
 /** Each slider that it sets, as one version of the photo to undo. */
 const edit = Effect.fnUntraced(
-  function* (registry: AtomRegistry, label: string, settings: Given.Settings) {
+  function* (
+    registry: AtomRegistry,
+    { label, by }: { readonly label: string; readonly by: string },
+    settings: Given.Settings,
+  ) {
     const item = yield* photoIn(registry);
     const edits = yield* versionedEditsOf(registry, item);
     yield* editingAnswers.edit_photo(
@@ -90,7 +94,7 @@ const edit = Effect.fnUntraced(
         ),
       },
       registry,
-      "",
+      by,
     );
   },
   Effect.mapError(({ message }) => notDone(message)),
@@ -133,12 +137,17 @@ const keep = (registry: AtomRegistry, id: string, kept: Given.Kept) =>
 export const primitivesFor = Effect.fnUntraced(function* (
   registry: AtomRegistry,
   { id, label }: { readonly id: string; readonly label: string },
+  /** Who has it edit, if that is an assistant. */
+  caller: () => { readonly by: string } | null,
 ) {
   const store = yield* Effect.context<EditsStore>();
   const primitives: Given.Primitives = {
     look: Effect.provide(look(registry), store),
     know: know(registry),
-    edit: (settings) => Effect.provide(edit(registry, label, settings), store),
+    edit: (settings) =>
+      Effect.suspend(() =>
+        edit(registry, { label, by: caller()?.by ?? "" }, settings),
+      ).pipe(Effect.provide(store)),
     send,
     kept: Effect.sync(() => registry.get(keptByAtom)[id] ?? {}),
     keep: (kept) => keep(registry, id, kept),

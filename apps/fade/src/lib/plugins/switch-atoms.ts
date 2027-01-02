@@ -6,10 +6,10 @@ import { isCroppingAtom, overlaysAtom } from "../edits/edits-atoms";
 import { addedPluginsAtom } from "../effects/own-effect-atoms";
 import { slowEffectsAtom } from "../effects/slow-effects";
 import { usesPeople } from "../people/people";
-import { settingActionAtom } from "../settings";
+import { settingActionAtom, settingsAtom } from "../settings";
 import { keymapAtom } from "../shortcuts/keymap-atoms";
 import { findKeymap } from "../shortcuts/keymaps";
-import { pluginsOffAtom, switchedOffAtom } from "./off-atoms";
+import { offAtFirst, pluginsOffAtom } from "./off-atoms";
 import { hasPeopleAtom, pluginIdsAtom } from "./plugin-atoms";
 import { plugins } from "./plugins";
 
@@ -26,11 +26,14 @@ export const switchPluginAtom = writable(
       }
       return;
     }
-    const others = ctx.get(switchedOffAtom).filter((one) => one !== id);
+    // Only what differs from how Fade starts is kept.
+    const setting = offAtFirst.includes(id) ? "pluginsOn" : "pluginsOff";
+    const others = (ctx.get(settingsAtom)[setting] ?? []).filter(
+      (one) => one !== id,
+    );
     ctx.set(settingActionAtom, {
-      _tag: "set",
-      id: "pluginsOff",
-      value: isOn ? others : [...others, id],
+      ...{ _tag: "set", id: setting },
+      value: isOn === (setting === "pluginsOn") ? [...others, id] : others,
     });
     if (isOn && ctx.get(slowEffectsAtom).includes(id)) {
       ctx.set(slowEffectsAtom, { ids: [id], isSlow: false });

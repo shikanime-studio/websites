@@ -1,16 +1,17 @@
 import type { PartModule } from "./modules";
-import { Bot, FileDown, Keyboard, Stamp } from "lucide-react";
+import { Bot, Bug, FileDown, Keyboard, Stamp } from "lucide-react";
 import { answeringSwitch } from "../ask/answering";
 import { ownAnswering } from "../ask/own-answering";
 import { ownAssistantTools } from "../assistant/assistant";
 import { assistantSwitch } from "../assistant/assistant-tools";
 import { exporterSwitch, ownExporters } from "../export/exporters";
-import { partPage } from "../guide/guide-pages";
+import { partPage, TroubleshootingPage } from "../guide/guide-pages";
 import { LayerIcons } from "../icons";
 import { PeoplePluginId } from "../people/people";
 import { ownViewers } from "../photos/own-viewers";
 import { switchOf } from "../photos/viewer-atoms";
 import { keymaps } from "../shortcuts/keymaps";
+import { TroubleshootingId } from "../troubleshooting/troubleshooting";
 import { WatermarkId } from "../watermark/watermark";
 
 const isOptional = ({ isAlwaysOn }: { readonly isAlwaysOn: boolean }) =>
@@ -18,8 +19,8 @@ const isOptional = ({ isAlwaysOn }: { readonly isAlwaysOn: boolean }) =>
 
 /**
  * What finds people, shows the files that are not photos, marks and writes
- * exports, answers an assistant, answers in Ask, and has the keys of other apps, but for those
- * that Fade is of no use without.
+ * exports, answers an assistant, answers in Ask, says how Fade is doing, and
+ * has the keys of other apps, but for those that Fade is of no use without.
  */
 export const ownParts: readonly PartModule[] = [
   {
@@ -39,6 +40,12 @@ export const ownParts: readonly PartModule[] = [
     ...{ title: "watermark", name: WatermarkId, about: "watermark.about" },
     ...{ icon: Stamp, tags: ["export"] },
     guide: partPage("watermark"),
+  },
+  {
+    ...{ _tag: "part", id: TroubleshootingId, switchId: TroubleshootingId },
+    ...{ title: "trouble", name: TroubleshootingId, about: "trouble.about" },
+    ...{ icon: Bug, tags: ["panel"] },
+    guide: TroubleshootingPage,
   },
   ...ownExporters.filter(isOptional).map((exporter): PartModule => ({
     ...{ _tag: "part", id: `exporter.${exporter.extension}` },

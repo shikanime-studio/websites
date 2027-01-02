@@ -36,6 +36,16 @@ export const Nothing: LiveShown = {
   ...{ asked: null, trouble: null },
 };
 
+/** The assistant that has a tool of it do something now. */
+interface Caller {
+  /** What the assistant calls itself. Empty for the one in Ask. */
+  readonly by: string;
+}
+
+export const callerAtom = family((_id: string) =>
+  keepAlive(make<Caller | null>(null)),
+);
+
 export const liveShownAtom = family((_id: string) =>
   keepAlive(make<LiveShown>(Nothing)),
 );

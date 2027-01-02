@@ -14,12 +14,10 @@ const watching = () => {
   sessionStorage.clear();
   const recorder = makeRecorder(sessionStorage, () => 0);
   const layer = Layer.mergeAll(
-    Logger.layer([watchedLogger(() => recorder)]),
+    Logger.layer([watchedLogger(recorder)]),
     Layer.effect(
       Tracer.Tracer,
-      Effect.map(Effect.tracer, (tracer) =>
-        watchedTracer(tracer, () => recorder),
-      ),
+      Effect.map(Effect.tracer, (tracer) => watchedTracer(tracer, recorder)),
     ),
   );
   return { record: recorder.record, layer };

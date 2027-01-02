@@ -1,5 +1,8 @@
+import { hueRgb } from "@shikanime-studio/images/color-math";
 import {
   hueTrack,
+  purityTrack,
+  shadeTrack,
   toneTrack,
   vividTrack,
 } from "@shikanime-studio/images/tracks";
@@ -16,9 +19,13 @@ export interface Slider {
   readonly group?: string;
   /**
    * The colors that it leads to, from its lowest value to its highest, as red,
-   * green and blue from 0 to 1. Or the slider whose hue this one is more of.
+   * green and blue from 0 to 1. Or the slider whose hue this one is more of,
+   * or a darker shade of.
    */
-  readonly track?: Track | { readonly hueOf: string };
+  readonly track?:
+    | Track
+    | { readonly hueOf: string }
+    | { readonly darkerOf: string };
 }
 
 type Rgb = readonly [red: number, green: number, blue: number];
@@ -39,5 +46,11 @@ export const hues = (from: number, to: number): Track =>
 
 /** From gray to every hue, for how strong colors are. */
 export const vivid = (most = 1): Track => short(vividTrack(most));
+
+/** From gray to one hue. */
+export const purity = (hue: number): Track => short(purityTrack(hue));
+
+/** From a dark shade of a hue to a light one. */
+export const shades = (hue: number): Track => short(shadeTrack(hueRgb(hue)));
 
 export const make = (slider: Slider): Slider => slider;

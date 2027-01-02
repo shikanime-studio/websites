@@ -1,9 +1,5 @@
-import {
-  Name,
-  Paragraphs,
-  SliderSchema,
-  Words,
-} from "@shikanime-studio/images/added-effect";
+import { SliderSchema } from "@shikanime-studio/images/added-effect";
+import { Name, Paragraphs, Words } from "@shikanime-studio/images/names";
 import { Schema } from "effect";
 
 /**

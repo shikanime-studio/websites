@@ -1,8 +1,13 @@
 import type { ColorEffect } from "../photo-effect";
+import {
+  curvesAsControls,
+  curvesAsParams,
+} from "@shikanime-studio/images/effect-curves";
+import { levelTable } from "@shikanime-studio/images/level-curve";
 import { Record } from "effect";
 import * as fc from "fast-check";
 import { d } from "typegpu";
-import { brightness } from "../sealed/shader";
+import { brightness, curvesFrom } from "../sealed/shader";
 
 /** Runs the pixel function of an effect on small pictures, without a GPU. */
 
@@ -45,17 +50,33 @@ export const toolsOn = (picture: readonly d.v3f[]) => ({
 type Numbers = readonly [number, number, number];
 
 /** What an effect of colors makes of one. What is not set has its default. */
-export function applyColor<Name extends string>(
-  { sliders, color }: ColorEffect<Name>,
+export function applyColor<Name extends string, Curves extends string>(
+  effect: ColorEffect<Name, Curves>,
+  set: Readonly<Record<string, number>>,
+  color: Numbers,
+  place?: d.v2f,
+): [number, number, number];
+export function applyColor(
+  { sliders, curves = {}, color }: ColorEffect<string, string>,
   set: Readonly<Record<string, number>>,
   [red, green, blue]: Numbers,
   place = d.vec2f(0.5),
 ): [number, number, number] {
+  const specs = { ...sliders, ...curvesAsParams(curves, sliders) };
   const values = Record.map(
-    sliders,
+    specs,
     ({ default: initial }, name) => set[name] ?? initial,
   );
-  const colorAt = color({ sliders: values, brightness });
+  let heights: ReturnType<typeof levelTable> | undefined;
+  const table = {
+    /** Large, so only for an effect that reads its curves. */
+    get $() {
+      return (heights ??= levelTable(curvesAsControls(curves), values));
+    },
+  };
+  const colorAt = color({
+    ...{ sliders: values, curves: curvesFrom(curves, table), brightness },
+  });
   const { x, y, z } = colorAt(d.vec3f(red, green, blue), place);
   return [x, y, z];
 }

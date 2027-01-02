@@ -122,7 +122,7 @@ const freeIn = (registry: AtomRegistry, code: string): string => {
 const moduleTool = (registry: AtomRegistry): Tool.Tool => ({
   name: "make_module",
   description:
-    "Makes a panel with buttons and sliders beside the photo, for something that the person wants to do again and again. It takes the whole code, starts it once, and offers it to the person. Read the skill make-a-module before.",
+    "Makes a panel with buttons and sliders beside the photo, or a tool for you, for something that the person wants to do again and again. It takes the whole code, starts it once, and offers it to the person. Read the skill make-a-module before.",
   inputSchema: {
     type: "object",
     properties: {

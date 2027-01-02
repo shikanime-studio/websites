@@ -1,8 +1,9 @@
 import type { Declaration } from "../declaration";
+import type { Call } from "../internal/contract";
 import type { Kept, Outgoing, Settings } from "../primitives";
-import type { Part, Shown, Uses, Written } from "../written";
+import type { Part, Shown, Tools, Uses, Written } from "../written";
 import { BrowserWorker } from "@effect/platform-browser";
-import { Cause, Effect, Layer, Stream } from "effect";
+import { Cause, Effect, Layer, Option, Schema, Stream } from "effect";
 import { RpcClient } from "effect/rpc";
 import { CheckName, ModuleRpcs } from "../internal/contract";
 import { declarationOf, shownFrom } from "../written";
@@ -39,6 +40,38 @@ const followed = (app: App, run: () => unknown) =>
     Effect.catch(({ cause }) => app.trouble({ message: messageOf(cause) })),
   );
 
+const asJson = Schema.decodeUnknownOption(Schema.Json);
+
+/** What it answers, as the app can take it: nothing is no answer either. */
+const answerOf = (value: unknown) =>
+  Effect.fromOption(
+    Option.orElse(asJson(value), () =>
+      value === undefined ? Option.some(null) : Option.none(),
+    ),
+  ).pipe(Effect.mapError(() => new Error("It gave back what is no JSON")));
+
+/** Runs one of its tools, and tells the app what came of it. */
+const answers = (
+  app: App,
+  { tools = [] }: Written,
+  fade: Tools,
+  { id, tool, input }: Call,
+) =>
+  Effect.tryPromise(
+    async () => await tools.find(({ name }) => name === tool)?.run(fade, input),
+  ).pipe(
+    Effect.mapError(({ cause }) => cause),
+    Effect.flatMap(answerOf),
+    Effect.match({
+      onSuccess: (value) => ({ _tag: "done" as const, value }),
+      onFailure: (error) => ({
+        _tag: "failed" as const,
+        message: messageOf(error),
+      }),
+    }),
+    Effect.flatMap((answer) => app.answered({ id, answer })),
+  );
+
 /** What the module calls, as promises. */
 const toolsFor = (app: App, show: (shown: Shown) => void) => ({
   look: () => Effect.runPromise(app.look()),
@@ -72,7 +105,13 @@ const runs = Effect.fnUntraced(function* (
     Stream.runDrain,
   );
   const beats = Effect.forever(Effect.andThen(app.alive(), Effect.sleep(beat)));
-  const starts = followed(app, () => written.start(tools));
+  const starts = followed(app, () => written.start?.(tools)).pipe(
+    Effect.andThen(
+      Stream.runForEach(app.calls(), (call) =>
+        answers(app, written, tools, call),
+      ),
+    ),
+  );
   yield* Effect.all([listens, beats, starts], { concurrency: "unbounded" });
 });
 

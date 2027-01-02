@@ -93,6 +93,12 @@ time, Fade shows you what, and waits for you:
 - **Only this time**: until it stops, such as when you close Fade.
 - **No**: what needs it turns grey.
 
+A module can also give the [assistant](./ask.md#have-it-make-what-is-missing)
+something new that it can do, instead of a panel or beside it. Its page says
+what, under **An assistant can have it do this**. The question then comes up in
+the chat. Each time, the edit is one version, and **Undo** under the answer takes
+it back. The model of the browser can't use such modules.
+
 The page of the module has all of this under **What it may do**, with a switch
 for each. Turn one off to take it back at once. A module with other code under
 the same name has to be allowed again.
@@ -130,6 +136,9 @@ Some tags are for modules that don't change how photos look:
 - **Export**: the kinds of file besides JPEG, and the
   [watermark](./export.md#put-a-watermark-on-your-photos). What's off isn't
   offered, and an assistant can't ask for that kind of file.
+- **Panel**: what stands beside your photo, such as
+  [Troubleshooting](./troubleshooting.md#see-what-is-slow-or-went-wrong), which
+  is off until you need it.
 - **Keys**: the [keys of another app](./customize.md#use-the-keys-of-another-app),
   such as Lightroom. One at a time is on, and at first none is.
 - **Assistant**: what an [assistant](./assistant.md) can ask for, such as editing

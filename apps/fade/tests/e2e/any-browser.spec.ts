@@ -14,6 +14,7 @@ import {
   sourceItem,
   startProject,
   toAllPhotos,
+  troubleshoot,
 } from "../testings/folder";
 import {
   anyTrouble,
@@ -194,7 +195,7 @@ test("what won't work is on the title of its tile, with what to do", async ({
 
   // For who helps, the report says it for every feature.
   // Only some browsers can watch a folder.
-  await page.goto("/settings?section=troubleshooting");
+  await troubleshoot(page);
   await expect(async () => {
     await page.getByRole("button", { name: "Copy report" }).click();
     await expect(page.getByRole("textbox", { name: "The report" })).toHaveValue(

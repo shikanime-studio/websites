@@ -3,10 +3,8 @@ import { ModelTagId } from "@shikanime-studio/images";
 import { PhotoReader } from "@shikanime-studio/images/reader";
 import { PhotoEngine } from "@shikanime-studio/images/worker";
 import { Effect, Exit, Layer, Schedule, Scope } from "effect";
-import {
-  photoEngineLayer,
-  photoReaderLayer,
-} from "../../src/lib/photos/photo-engine";
+import { workerEngine } from "../../src/lib/photos/engines";
+import { photoReaderLayer } from "../../src/lib/photos/photo-engine";
 
 /**
  * Runs in the page, from the dev server: what the tests ask of the real worker,
@@ -50,7 +48,7 @@ export const draw = (
   }).pipe(
     Effect.catchTag("NoGpu", () => Effect.succeed(null)),
     Effect.scoped,
-    Effect.provide(photoEngineLayer),
+    Effect.provide(workerEngine.layer),
     Effect.runPromise,
   );
 
@@ -107,7 +105,7 @@ export const fromFile = (file: File, graphs: readonly Graph[], times: number) =>
   }).pipe(
     Effect.catchTag("NoGpu", () => Effect.succeed(null)),
     Effect.scoped,
-    Effect.provide(photoEngineLayer),
+    Effect.provide(workerEngine.layer),
     Effect.runPromise,
   );
 
@@ -186,6 +184,6 @@ export const editAndLoseTab = (bytes: Uint8Array<ArrayBuffer>) =>
       left,
     };
   }).pipe(
-    Effect.provide(Layer.merge(photoEngineLayer, photoReaderLayer)),
+    Effect.provide(Layer.merge(workerEngine.layer, photoReaderLayer)),
     Effect.runPromise,
   );

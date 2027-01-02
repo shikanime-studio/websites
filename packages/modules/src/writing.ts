@@ -25,6 +25,29 @@ export const Example = `define({
   },
 });`;
 
+export const ToolExample = `define({
+  id: "evenlight",
+  label: "Even light",
+  needs: ["look", "edit"],
+  tools: [
+    {
+      name: "even_light",
+      hint: "Makes the photo on screen about as bright as asked",
+      takes: { brightness: { min: 0, max: 1, hint: "0.5 is in the middle" } },
+      async run(fade, { brightness }) {
+        const { data } = await fade.look();
+        let sum = 0;
+        for (let at = 0; at < data.length; at += 4) sum += data[at + 1];
+        const now = Math.max((sum / (data.length / 4) / 255) ** 2.2, 0.001);
+        const wanted = Math.max(brightness ** 2.2, 0.001);
+        const exposure = Math.max(-3, Math.min(3, Math.log2(wanted / now)));
+        await fade.edit({ light: { exposure } });
+        return { exposure };
+      },
+    },
+  ],
+});`;
+
 export const ModuleWriting = `A module is a panel beside the photo, with texts, buttons and sliders. It is
 plain JavaScript: no TypeScript, no import, no page, no storage and no fetch. All
 of its code is one call of \`define\`:
@@ -55,6 +78,27 @@ says no:
 - \`know()\`, needs "know": \`{ name, takenAt, stars }\` of the photo on screen.
 - \`edit(settings)\`, needs "edit": sets sliders of the photo on screen, such as
   \`{ light: { exposure: 0.5 } }\`. Use only tools and sliders that there are.
+
+## Tools
+
+A module can also have tools, which you call in the next chat after the person
+kept it. Make one for what no tool of yours does. \`start\` can then be left out,
+and nothing is shown:
+
+\`\`\`js
+${ToolExample}
+\`\`\`
+
+- \`name\`: small letters, digits and \`_\`. \`hint\`: what it does, for you to choose
+  by. At most 10 tools.
+- \`takes\`: all of them have to be given. Each is \`{ min, max }\` for a number,
+  \`{ choices: ["a", "b"] }\`, \`{ text: 200 }\` for at most so many signs, or
+  \`{ flag: true }\` for yes or no. Add a \`hint\` to say what it is.
+- \`run(fade, input)\`: gives back a short text or an object as JSON, which you are
+  told. It can edit only once, so put all sliders in one \`edit\`. It works on the
+  photo on screen.
+
+## With a panel
 
 Call \`show\` as the first thing, before anything that takes time. Ask for as
 little as it takes. It can't use the internet. Words in the panel are in the
