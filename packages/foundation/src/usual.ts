@@ -35,6 +35,10 @@ export const usualNameLength = 100;
 
 /** What a search shows. Another word finds the rest. */
 export const usualFound = 50;
+/** How many of those only their text tells of. Names matter more. */
+export const usualFoundInTexts = 12;
+/** How many texts are read at once, before the page may draw again. */
+export const usualTextsRead = 20;
 
 /** How a file is sent again that did not arrive. */
 export interface Again {

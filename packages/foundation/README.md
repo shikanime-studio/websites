@@ -110,9 +110,9 @@ The device remembers the first day and the answer, in `studio-install`.
 
 `AppHeader` brings the search of every app, with a key and **Ctrl K**. It finds
 the pages and settings of the app, the theme, the language, the guide and the
-studio's other apps by itself. An app adds what is its own with a component that
-hands over entries. It is only there while the search is open, so nothing is read
-before:
+studio's other apps by itself. In the guide it finds what the pages say too. An
+app adds what is its own with a component that hands over entries. It is only
+there while the search is open, so nothing is read before:
 
 ```tsx
 export function SearchedTickets({ children }: SearchedProps) {
@@ -133,6 +133,10 @@ export function SearchedTickets({ children }: SearchedProps) {
 - `where` says what to draw the line around: the thing itself, then what leads to
   it. The first that is on screen is taken. `page` is any link to an address, and
   another thing needs an attribute of its own, such as `data-link`.
+- `text` is what it says, or what else is known of it, read once with
+  `FullText.read` of `@shikanime-studio/std`. What only the text has comes after
+  the names, with the sentence it is in. For many long texts, `readTexts` of
+  `search/texts` lets the page draw in between.
 - `isSearchedOnly` keeps an entry out of the list until someone types.
 - `taking` makes an entry of any words, for a search on a server.
 - What belongs to someone is read only when `useStudioUser()` is someone.

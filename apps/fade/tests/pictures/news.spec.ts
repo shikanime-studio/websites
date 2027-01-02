@@ -123,6 +123,14 @@ test("the search, and where a found thing is", async ({ page }) => {
   await shoot(News, page, "search");
 });
 
+test("the search, and what the guide says", async ({ page }) => {
+  await page.setViewportSize(Wide);
+  await openFolder(page, [fixture("_DSC0385.JPG")]);
+  await lookFor(page, "skin texture");
+  await expect(page.getByRole("option").locator("mark").first()).toBeVisible();
+  await shoot(News, page, "search-text");
+});
+
 test("the guide and the news, apart from the apps", async ({ page }) => {
   await page.setViewportSize(Small);
   await page.goto("/guide");

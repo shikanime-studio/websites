@@ -32,9 +32,10 @@ Other files show an icon. Download one file, or all of them as a zip.
 ## Find anything
 
 Press the magnifier at the top, or `Ctrl`+`K` (`⌘`+`K` on a Mac), and write a
-part of a name. It finds a link, a request for files, a page or a setting. A
-line on the page shows where it is. `Enter` takes you there. On a phone, press
-the name of the app, then **Search**.
+few words. It finds a link or a request for files, by its name, its message, its
+first file or who it went to. It also finds pages, settings and what this guide
+says. A line on the page shows where it is. `Enter` takes you there. On a phone,
+press the name of the app, then **Search**.
 
 ## Limits
 

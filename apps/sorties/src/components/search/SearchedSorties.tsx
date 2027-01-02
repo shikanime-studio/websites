@@ -3,6 +3,7 @@ import { useLocale } from "@astryxdesign/core/i18n";
 import { useAtomValue } from "@effect/atom-react";
 import { useStudioUser } from "@shikanime-studio/foundation/auth/client";
 import { page } from "@shikanime-studio/foundation/pointing";
+import { FullText } from "@shikanime-studio/std";
 import { useNavigate } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { CalendarDays } from "lucide-react";
@@ -21,10 +22,15 @@ function OwnSorties({ children }: SearchedProps) {
   const navigate = useNavigate();
   const sorties = getOrElse(useAtomValue(sortiesAtom), () => []);
   return children(
-    sorties.map(({ id, title, shareToken, locationName, startsLocal }) => ({
+    sorties.map(({ id, title, shareToken, startsLocal, ...sortie }) => ({
       ...{ id: `sortie:${id}`, group: t("start.list"), label: title },
+      text: FullText.read(
+        [sortie.locationAddress, ...sortie.guests.map(({ name }) => name)]
+          .filter(Boolean)
+          .join(", "),
+      ),
       detail: [
-        locationName,
+        sortie.locationName,
         startsLocal && formatSortieDate(startsLocal, language),
       ]
         .filter(Boolean)

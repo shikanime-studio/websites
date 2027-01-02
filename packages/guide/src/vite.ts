@@ -2,7 +2,7 @@ import type { Plugin } from "vite";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Script } from "@shikanime-studio/markdown";
+import { Markdown, Script } from "@shikanime-studio/markdown";
 import { Effect, Schema } from "effect";
 
 import {
@@ -16,6 +16,8 @@ import { readingOrder } from "#guide/order";
 
 const List = "virtual:guide";
 const Page = `${List}/`;
+/** What the pages in one language say, for a search. */
+const Said = "virtual:guide-said/";
 const hidden = (id: string) => `\0${id}`;
 
 /** Where the pages of an app are, and where it shows them. */
@@ -175,7 +177,17 @@ const listCode = Effect.fnUntraced(function* (options: Options) {
     );
     return `{ path: ${Script.literal(page.path)}, ${toldCode(page)}, translations: { ${others.join(", ")} } }`;
   });
-  return `export default [${entries.join(",\n")}];`;
+  const languages = new Set(
+    pages.flatMap(({ file, translations }) =>
+      [file, ...translations.map((one) => one.file)].map(languageOf),
+    ),
+  );
+  const said = Array.from(
+    languages,
+    (language) =>
+      `${Script.literal(language)}: () => import(${Script.literal(Said + language)})`,
+  );
+  return `export default [${entries.join(",\n")}];\nexport const said = { ${said.join(", ")} };`;
 });
 
 /** The code of a page, which gets the addresses of its pictures. */
@@ -190,6 +202,23 @@ const pageCode = Effect.fnUntraced(function* (options: Options, file: string) {
     Script.literal(piece),
   ]);
   return `${imports.join("\n")}\nexport const html = [${parts.join(", ")}].join("");\nexport const headings = JSON.parse(${Script.literal(JSON.stringify(headings))});`;
+});
+
+/** The code of what is said in a language, on the pages that are written in it. */
+const saidCode = Effect.fnUntraced(function* (
+  options: Options,
+  language: string,
+) {
+  const files = (yield* listFiles(options)).filter(
+    (file) => languageOf(file) === language,
+  );
+  const said = yield* Effect.forEach(files, (file) =>
+    Effect.map(readText(options, file), ({ pieces, headings }) => ({
+      path: pathOf(writtenFirst(file)),
+      passages: Markdown.passagesOf({ html: pieces.join(""), headings }),
+    })),
+  );
+  return `export default JSON.parse(${Script.literal(JSON.stringify(said))});`;
 });
 
 /**
@@ -214,11 +243,18 @@ export function guide(options: Options): Plugin {
       );
     },
     resolveId: (id) =>
-      id === List || id.startsWith(Page) ? hidden(id) : undefined,
+      id === List || id.startsWith(Page) || id.startsWith(Said)
+        ? hidden(id)
+        : undefined,
     load(id) {
       if (id === hidden(List)) {
         // eslint-disable-next-line no-restricted-syntax
         return Effect.runPromise(listCode(options));
+      }
+      if (id.startsWith(hidden(Said))) {
+        const language = id.slice(hidden(Said).length);
+        // eslint-disable-next-line no-restricted-syntax
+        return Effect.runPromise(saidCode(options, language));
       }
       if (!id.startsWith(hidden(Page))) return undefined;
       const file = id.slice(hidden(Page).length);

@@ -6,12 +6,12 @@ import {
 } from "@astryxdesign/core/CommandPalette";
 import { Text } from "@astryxdesign/core/Text";
 import { useAtomSet } from "@effect/atom-react";
-import { StudioLeaving } from "@shikanime-studio/design";
 import { useStudioWords } from "@shikanime-studio/design/i18n";
 import { useRef } from "react";
 import { pointedAtom } from "../../pointing/pointing-atoms";
 import { search } from "../../search/search";
 import { MarkedResult } from "../pointing/MarkedResult";
+import { FoundLine } from "./FoundLine";
 import { SearchInput } from "./SearchInput";
 
 type Item = SearchableItem<Found & { readonly group: string }>;
@@ -19,6 +19,12 @@ type Item = SearchableItem<Found & { readonly group: string }>;
 const toItem = (found: Found): Item => ({
   ...{ id: found.id, label: found.label, auxiliaryData: found },
 });
+
+/** Changes when there is more to find, which comes from a device or a server. */
+const allKnown = (entries: readonly SearchEntry[]): string =>
+  entries
+    .map(({ id, label, text }) => `${id} ${label} ${text?.length ?? ""}`)
+    .join("\n");
 
 /** What was found last stays known by its id. */
 function useFinding(entries: readonly SearchEntry[]) {
@@ -33,15 +39,26 @@ function useFinding(entries: readonly SearchEntry[]) {
   };
 }
 
+function Trouble({ text }: { text: string }) {
+  return (
+    <div className="px-4 py-2" role="status">
+      <Text type="supporting">{text}</Text>
+    </div>
+  );
+}
+
 /** Finds and does anything by its name, and points at where it is. */
 export function SearchPalette({
   entries,
   hint,
+  trouble,
   onClose,
 }: {
   entries: readonly SearchEntry[];
   /** What it can be asked for, in the empty field. */
   hint: string;
+  /** What can't be found now, and why. */
+  trouble?: string | undefined;
   onClose: () => void;
 }) {
   const words = useStudioWords();
@@ -52,16 +69,11 @@ export function SearchPalette({
       isOpen
       label={words.search}
       searchSource={{ search: find, bootstrap: () => find("") }}
-      input={
-        <SearchInput
-          hint={hint}
-          // Some are read from the device or a server, and come later.
-          known={entries.map(({ id, label }) => `${id} ${label}`).join("\n")}
-        />
-      }
+      input={<SearchInput hint={hint} known={allKnown(entries)} />}
       footer={
         <>
           <MarkedResult whereIs={(id) => foundBy(id)?.where} />
+          {trouble !== undefined && <Trouble text={trouble} />}
           <CommandPaletteFooter />
         </>
       }
@@ -78,37 +90,5 @@ export function SearchPalette({
         point({ _tag: "choose", where: chosen.where });
       }}
     />
-  );
-}
-
-/** One result: its icon, its name, and what tells it from others. */
-function FoundLine({
-  found: { amount, detail, icon, label, leadsTo, range },
-}: {
-  found: Found;
-}) {
-  return (
-    <span className="flex w-full items-center gap-3">
-      {icon && (
-        <span
-          aria-hidden
-          className="text-secondary flex size-4 shrink-0 items-center justify-center [&>svg]:size-4"
-        >
-          {icon}
-        </span>
-      )}
-      {/* The detail goes below the name where both don't fit on a line. */}
-      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
-        <span className="max-w-full grow truncate">
-          {amount === undefined || !range ? label : range.labelAt(amount)}
-        </span>
-        {detail && (
-          <Text maxLines={1} type="supporting">
-            {detail}
-          </Text>
-        )}
-      </span>
-      {leadsTo !== undefined && <StudioLeaving to={leadsTo} />}
-    </span>
   );
 }

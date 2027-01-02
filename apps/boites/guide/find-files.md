@@ -19,9 +19,9 @@ when you last opened it, and for what still waits on your device.
 ## Search from any page
 
 Press the magnifier at the top, or `Ctrl`+`K` (`⌘`+`K` on a Mac), and write a
-part of a name. It finds your files and folders, the pages and the settings. A
-line on the page shows where it is. `Enter` takes you there. On a phone, press
-the name of the app, then **Search**.
+few words. It finds your files and folders by their names, the pages, the
+settings and what this guide says. A line on the page shows where it is. `Enter`
+takes you there. On a phone, press the name of the app, then **Search**.
 
 ## See files as a list
 

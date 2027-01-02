@@ -92,6 +92,7 @@
     "./search/open": "./src/search/use-open-search.ts",
     "./search/sections": "./src/search/use-section-entries.tsx",
     "./search/site": "./src/components/search/SiteSearch.tsx",
+    "./search/texts": "./src/search/read-texts.ts",
     "./send-changes": "./src/components/changes/SendChanges.tsx",
     "./sending/draft": "./src/sending/draft.ts",
     "./sending/email-outcomes": "./src/components/sending/EmailOutcomes.tsx",

@@ -1,12 +1,12 @@
 /// <reference path="./virtual.d.ts" />
-import type { Page } from "./page";
+import type { Page, Said } from "./page";
 import { Array, Effect, Schema } from "effect";
-import pages from "virtual:guide";
+import pages, { said } from "virtual:guide";
 import { inGroups } from "#guide/internal/groups";
 import { inLanguage } from "#guide/internal/languages";
 import { besides } from "#guide/order";
 
-export type { Page, Text } from "./page";
+export type { Page, Said, Text } from "./page";
 
 /** The text of a page did not come, as without a connection. */
 export class NotLoaded extends Schema.TaggedError<NotLoaded>()("NotLoaded", {
@@ -38,4 +38,35 @@ export const read = Effect.fn("Pages.read")(function* (page: Page) {
     try: () => page.load(),
     catch: (cause) => new NotLoaded({ path: page.path, cause }),
   });
+});
+
+/** The texts of the guide did not come, so a search knows only its titles. */
+export class NotSaid extends Schema.TaggedError<NotSaid>()("NotSaid", {
+  language: Schema.String,
+  cause: Schema.Defect(),
+}) {}
+
+const saidIn = Effect.fnUntraced(function* (language: string) {
+  const load = Object.hasOwn(said, language) ? said[language] : undefined;
+  if (!load) return [];
+  const { default: pages } = yield* Effect.tryPromise({
+    try: load,
+    catch: (cause) => new NotSaid({ language, cause }),
+  });
+  return pages.map(({ path, passages }) => [path, passages] as const);
+});
+
+/** What every page says, in the order and the languages of `allIn`. */
+export const allSaid = Effect.fn("Pages.allSaid")(function* (language: string) {
+  const all = allIn(language);
+  const written = new Set(all.map((page) => page.language));
+  const known = new Map(
+    yield* Effect.forEach(written, (one) =>
+      Effect.map(saidIn(one), (texts) => [one, new Map(texts)] as const),
+    ),
+  );
+  return all.map(({ language: one, path }): Said => ({
+    path,
+    passages: known.get(one)?.get(path) ?? [],
+  }));
 });

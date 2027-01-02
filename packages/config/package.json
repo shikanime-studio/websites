@@ -21,6 +21,7 @@
     "./own-browser": "./src/own-browser.ts",
     "./own-logo": "./src/own-logo.ts",
     "./phone-page": "./src/phone-page.ts",
+    "./plain-sentences": "./src/plain-sentences.ts",
     "./picture-run": "./src/picture-run.ts",
     "./pictures": "./src/pictures.ts",
     "./playwright": "./src/playwright.ts",

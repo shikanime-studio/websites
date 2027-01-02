@@ -10,6 +10,7 @@ import { markdownToHtml } from "satteri";
 import { readFields } from "#markdown/front-matter";
 import { headingIds } from "#markdown/heading-ids";
 import { joinLines, joinMarkedLines } from "#markdown/lines";
+import { passagesIn } from "#markdown/passages";
 
 /** A file that can't be brought into a page as it is. */
 export class Unreadable extends Schema.TaggedError<Unreadable>()("Unreadable", {
@@ -31,6 +32,23 @@ export interface Page {
   /** Its first paragraph, without its marks. */
   readonly summary: string | undefined;
 }
+
+/** What a page says under one of its titles, without its marks, for a search. */
+export interface Passage {
+  /** The id of the title. None for what comes before the first one. */
+  readonly id: string | undefined;
+  readonly title: string;
+  readonly text: string;
+}
+
+/**
+ * Cuts a page at its titles. Code in the languages that are `drawn` is left out,
+ * as nobody reads it on the page: a diagram is a picture there.
+ */
+export const passagesOf = (
+  { html, headings }: Pick<Page, "html" | "headings">,
+  { drawn = [] }: { readonly drawn?: readonly string[] } = {},
+): readonly Passage[] => passagesIn(html, headings, drawn);
 
 /** What is done to a text on the way, as plugins of Sätteri. */
 export interface Options {

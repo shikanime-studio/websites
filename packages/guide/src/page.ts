@@ -30,3 +30,9 @@ export interface Text {
   /** The titles in it, which a link can lead to. */
   readonly headings: readonly Markdown.Heading[];
 }
+
+/** What a page says under each of its titles, without marks, for a search. */
+export interface Said {
+  readonly path: string;
+  readonly passages: readonly Markdown.Passage[];
+}

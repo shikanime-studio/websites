@@ -34,9 +34,9 @@ as sending files, needs your permission for that apart.
 ## Find anything
 
 Press the magnifier at the top, or `Ctrl`+`K` (`⌘`+`K` on a Mac), and write a
-part of a name. It finds a page, a setting or a part of your account, such as
-where you're signed in. A line on the page shows where it is. `Enter` takes you
-there. On a phone, press the name of the app, then **Search**.
+few words. It finds a page, a setting, what this guide says, or a part of your
+account, such as where you're signed in. A line on the page shows where it is.
+`Enter` takes you there. On a phone, press the name of the app, then **Search**.
 
 ## Good to know
 

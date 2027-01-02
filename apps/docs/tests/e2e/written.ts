@@ -1,9 +1,10 @@
 import type { Placed } from "@shikanime-studio/guide/order";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { plainSentences } from "@shikanime-studio/config/plain-sentences";
 import { readingOrder } from "@shikanime-studio/guide/order";
 import { constantFrom } from "fast-check";
-import { libraryId, pathOf } from "../../src/lib/addresses";
+import { addressOf, libraryId, pathOf } from "../../src/lib/addresses";
 import { libraries } from "../../src/lib/reference/packages";
 
 /** A page as its file in `docs/` has it, to compare the site with. */
@@ -71,6 +72,16 @@ export const anyPage = (having = anything) =>
     ...written
       .filter(({ text }) => having.test(text))
       .map(({ file, path, title }) => ({ file, path, title })),
+  );
+
+/** What any page says in a plain sentence, to search for. */
+export const anySentence = () =>
+  constantFrom(
+    ...written.flatMap(({ path, text }) =>
+      plainSentences(text).map((query) => ({
+        ...{ query, address: addressOf(path) },
+      })),
+    ),
   );
 
 export const pagesIn = (section: string): WrittenPage[] =>

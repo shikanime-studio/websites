@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { generated } from "@shikanime-studio/config/generated";
 import { settingsKey } from "@shikanime-studio/config/settings-page";
 import {
   expectPointed,
@@ -11,7 +12,7 @@ import {
 import { assert, asyncProperty } from "fast-check";
 import { sections } from "../../src/data/sections";
 import { addressOf } from "../../src/lib/addresses";
-import { anyPage } from "./written";
+import { anyPage, anySentence } from "./written";
 
 test("the sections are offered before anything is typed", async ({ page }) => {
   await page.goto("/");
@@ -48,6 +49,20 @@ test("a part of another page is opened, and the line is around it", async ({
   await expectPointed(page, heading, "chosen");
   await expect(spotlight(page)).toHaveCount(0);
   await expect(heading).toBeInViewport({ ratio: 1 });
+});
+
+test("the words of a page are found, with the sentence they are in", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const { query, address } = await generated("sentence", anySentence());
+  await lookFor(page, query);
+  const found = results(page)
+    .filter({ has: page.locator("mark") })
+    .and(page.locator(`[data-value^="${address}"]`));
+  await found.first().click();
+  await expect(page).toHaveURL((url) => url.pathname === address);
+  await expect(page.getByRole("main")).toContainText(query);
 });
 
 test("a part of the open page is shown before it is chosen", async ({

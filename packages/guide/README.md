@@ -30,7 +30,7 @@ English page.
 | Part                                | Gives                                             |
 | ----------------------------------- | ------------------------------------------------- |
 | `Spot`, from `@shikanime-studio/guide` | where someone is: a page, and a heading in it. `Spot.toAddress` and `Spot.fromAddress` turn it into an address and back |
-| `Pages`, from `…/guide/pages`       | the pages in a language: `allIn`, `groupsIn`, `find` one by its path, and `read` its text |
+| `Pages`, from `…/guide/pages`       | the pages in a language: `allIn`, `groupsIn`, `find` one by its path, `read` its text, and `allSaid` what all of them say, for a search |
 | `…/guide/order`                     | the order that files are read in, by their folders and `position`, and the pages before and after one. Docs uses it too |
 | `guide`, from `…/guide/vite`        | the plugin for Vite                               |
 
@@ -41,6 +41,8 @@ An app shows it with the `GuidePage` of
 
 - **Loaded one by one.** The list is in the app, and each text comes when it is
   opened. The pictures are files of the app, so its service worker keeps them.
+- **Searched as text.** What the pages of a language say, cut at their titles and
+  without marks, is one more file, which only the search asks for.
 - **Links.** One to another file is to a page of the guide, and stays in the
   app. A whole address opens in a new tab.
 - **Checked while building.** The build stops at a page without a title or a

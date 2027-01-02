@@ -22,7 +22,8 @@ export const pages = markdown({
 
 With the plugin an app imports a file: `page.md` gives what `read` made of it,
 `page.md?intro` only its title and what stands above its text, for a list of
-pages, and `page.md?headings` only its headings, for a search.
+pages, `page.md?headings` only its headings, and `page.md?passages` what it says
+under each of them, for a search.
 `import.meta.glob` takes a whole folder.
 
 - **Checked where it is read.** What stands above a text is not looked at here.

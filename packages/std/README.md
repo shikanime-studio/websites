@@ -19,6 +19,7 @@ const print = Effect.map(Digest.sha256("contents"), Hex.encode);
 | `Day`          | a day of the calendar, `2027-07-08`, and its schema           |
 | `Digest`       | the SHA-256 of text or bytes                                  |
 | `FileSize`     | a size as people read it, in their language                   |
+| `FullText`     | how much a text is about some words, in any form of them, and the part where they are |
 | `NaturalOrder` | an `Order` of names, with `IMG_2` before `IMG_10`             |
 | `SearchText`   | text without accents, capitals and wide digits, and its words |
 | `Settings`     | what a Worker or a page is told, through the Config of Effect |

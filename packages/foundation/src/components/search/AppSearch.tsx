@@ -1,5 +1,7 @@
 import type { StudioHeaderLink, StudioHome } from "@shikanime-studio/design";
 import type { Searched } from "../../search/search";
+import { useStudioWords } from "@shikanime-studio/design/i18n";
+import { useIsGuideMissing } from "../../search/use-guide-entries";
 import { useSharedEntries } from "../../search/use-shared-entries";
 import { SearchWindow } from "./SearchWindow";
 import { WhileSearching } from "./WhileSearching";
@@ -29,5 +31,14 @@ export function AppSearch(props: AppSearchProps) {
 
 function OpenSearch({ hint, searched, ...app }: AppSearchProps) {
   const shared = useSharedEntries(app);
-  return <SearchWindow hint={hint} searched={searched} shared={shared} />;
+  const words = useStudioWords();
+  const isGuideMissing = useIsGuideMissing();
+  return (
+    <SearchWindow
+      hint={hint}
+      searched={searched}
+      shared={shared}
+      trouble={isGuideMissing ? words.searchTitlesOnly : undefined}
+    />
+  );
 }

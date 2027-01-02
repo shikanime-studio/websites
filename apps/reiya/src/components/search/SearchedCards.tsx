@@ -2,6 +2,7 @@ import type { SearchedProps } from "@shikanime-studio/foundation/search";
 import type { Card } from "@shikanime-studio/reiya-sdk/contract";
 import { useAtomValue } from "@effect/atom-react";
 import { page } from "@shikanime-studio/foundation/pointing";
+import { FullText } from "@shikanime-studio/std";
 import { useNavigate } from "@tanstack/react-router";
 import { getOrElse } from "effect/reactivity/AsyncResult";
 import { CalendarDays, Package, Search, Smile, UserRound } from "lucide-react";
@@ -17,6 +18,12 @@ const icons = {
   artists: UserRound,
   characters: Smile,
 } as const;
+
+/** What a card is from, what kind of thing it is, and where it is sold. */
+const alsoOf = ({ category, conventions = [], series = [] }: Card): string =>
+  [category, ...series, ...conventions]
+    .flatMap((one) => (one ? [one.name] : []))
+    .join(", ");
 
 /** What the search finds in Reiya: its cards, and all that its server knows. */
 export function SearchedCards({ children }: SearchedProps) {
@@ -44,6 +51,7 @@ export function SearchedCards({ children }: SearchedProps) {
         label: card.title,
         // An artist is their own maker.
         detail: kind === "artists" ? undefined : artistName(card.artist),
+        text: FullText.read(alsoOf(card)),
         icon: <Icon />,
         isSearchedOnly: true,
         where: [page(card.href), page("/explore")],
