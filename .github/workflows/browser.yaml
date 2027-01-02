@@ -37,7 +37,7 @@ jobs:
             auto-allocate-uids = true
             experimental-features = nix-command flakes auto-allocate-uids cgroups
             extra-system-features = uid-range
-      - uses: shikanime-labs/actions/nix/test@bd402c3052b7cf5ebee8f8f8c37cad64bb8fde2e # v12.0.0
+      - uses: shikanime-labs/actions/nix/test@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
           cachix-name: shikanime-studio
@@ -62,7 +62,7 @@ jobs:
             auto-allocate-uids = true
             experimental-features = nix-command flakes auto-allocate-uids cgroups
             extra-system-features = uid-range
-      - uses: shikanime-labs/actions/nix/test@bd402c3052b7cf5ebee8f8f8c37cad64bb8fde2e # v12.0.0
+      - uses: shikanime-labs/actions/nix/test@697565d59347cbefffb020d4fa028a3f38ecd7ce # v11.1.1
         with:
           dependencies: .#tests.dependencies
           installable: .#tests.browser.fade-${{ matrix.shard }}
