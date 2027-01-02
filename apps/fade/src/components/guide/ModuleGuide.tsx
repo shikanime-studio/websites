@@ -1,7 +1,11 @@
 import type { ShownModule } from "../../hooks/plugins/useModules";
 import type { Module } from "../../lib/plugins/modules";
 import { useAtomValue } from "@effect/atom-react";
-import { StudioBlockLoading } from "@shikanime-studio/design";
+import {
+  StudioBlockLoading,
+  StudioNotYet,
+  StudioTogether,
+} from "@shikanime-studio/design";
 import { useLanguage } from "@shikanime-studio/design/i18n";
 import { GuideFrame } from "@shikanime-studio/foundation/guide/frame";
 import { Link, Navigate } from "@tanstack/react-router";
@@ -31,15 +35,20 @@ export function ModuleGuide({ id }: { id: string }) {
   }
   return (
     <GuideFrame parts={undefined} path={`modules/${id}`}>
-      {shown ? (
-        <Told shown={shown} />
-      ) : state === "opening" ? (
-        <StudioBlockLoading height={320} />
-      ) : (
-        <p role="status">
-          {t(state === "unread" ? "market.notOpened" : "plugins.gone")}
-        </p>
-      )}
+      <StudioTogether
+        isRead={shown !== undefined || state !== "opening"}
+        waiting={<StudioBlockLoading height={320} />}
+      >
+        {shown ? (
+          <Told shown={shown} />
+        ) : (
+          state !== "opening" && (
+            <p role="status">
+              {t(state === "unread" ? "market.notOpened" : "plugins.gone")}
+            </p>
+          )
+        )}
+      </StudioTogether>
     </GuideFrame>
   );
 }
@@ -62,7 +71,7 @@ function Told({ shown }: { shown: ShownModule }) {
   const { module, name, about, from } = shown;
   useTabTitle(name);
   const { effect, isMaking } = useEffectOf(module);
-  if (isMaking) return <StudioBlockLoading height={320} />;
+  if (isMaking) return <StudioNotYet />;
   return (
     <article className="prose">
       <h1>{name}</h1>

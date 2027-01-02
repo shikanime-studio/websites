@@ -1,3 +1,4 @@
+import { seekInLists } from "@shikanime-studio/design/list/sought";
 import { isPinned, moveTo, positionOf } from "./scrolling";
 
 /** A box on the window, in pixels. */
@@ -44,6 +45,8 @@ export function findFirst(where: Whereabouts): Element | null {
   for (const { by, id, on = location.pathname } of where) {
     if (on !== location.pathname) continue;
     const all = document.querySelectorAll(`[${by}="${CSS.escape(id)}"]`);
+    // A long list has it ready by the next look.
+    if (all.length === 0) seekInLists(by, id);
     const seen = Array.from(all).find(isSeen);
     if (seen) return seen;
   }

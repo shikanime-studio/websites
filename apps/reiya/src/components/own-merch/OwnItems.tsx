@@ -1,5 +1,6 @@
 import type { OwnItemType } from "@shikanime-studio/reiya-sdk/own-merch";
 import { Button } from "@astryxdesign/core/Button";
+import { StudioLongList } from "@shikanime-studio/design/list";
 import { useOnlineOnly } from "@shikanime-studio/foundation/use-online-only";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -32,16 +33,21 @@ export function OwnItems({
       {items.length === 0 ? (
         <p className="text-secondary">{t("featured.none")}</p>
       ) : (
-        <ul className="studio-grid grid-cols-1">
-          {items.map((item) => (
+        <StudioLongList
+          aria-label={t("kind.merchs")}
+          className="studio-grid grid-cols-1"
+          items={items}
+          keyOf={({ id }) => id}
+        >
+          {(item, place) => (
             <OwnItemRow
               item={item}
-              key={item.id}
               onEdit={() => onEdit(item.id)}
               onRemove={() => setRemoved(item)}
+              place={place}
             />
-          ))}
-        </ul>
+          )}
+        </StudioLongList>
       )}
       <RemoveItem item={removed} onDone={() => setRemoved(null)} />
     </section>

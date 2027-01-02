@@ -1,3 +1,4 @@
+import type { StudioListPlace } from "@shikanime-studio/design/list";
 import type { ShownModule } from "../../hooks/plugins/useModules";
 import type { ModuleTag } from "../../lib/plugins/module-tags";
 import type { ModulesAsked } from "./ModuleFrame";
@@ -31,13 +32,18 @@ const pageOf = ({ shown, asked }: ModuleCardProps) =>
  * A module in the list, with what it does to the open photo. All of it leads to
  * its page, but for its switch and the line that is dragged over the photo.
  */
-export function ModuleCard({ shown, asked }: ModuleCardProps) {
+export function ModuleCard({
+  shown,
+  asked,
+  place,
+}: ModuleCardProps & { place: StudioListPlace }) {
   const navigate = useNavigate();
   const { module, name } = shown;
   const tried = triedOf(module);
   const key = keyOf(module);
   return (
     <li
+      {...place}
       aria-label={name}
       className="border-border hover:bg-surface relative isolate flex min-w-0 flex-col border transition-colors"
     >
