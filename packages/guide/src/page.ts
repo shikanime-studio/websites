@@ -30,3 +30,8 @@ export interface Text {
   /** The titles in it, which a link can lead to. */
   readonly headings: readonly Markdown.Heading[];
 }
+
+/** The guide of each module, by its id and then by its language. */
+export type ModuleGuides = Readonly<
+  Record<string, Readonly<Record<string, () => Promise<Text>>>>
+>;

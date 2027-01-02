@@ -30,9 +30,18 @@ const Known = {
 
 const about = (page: Page, what: string) =>
   page.getByRole("link", { name: `About ${what}`, exact: true });
-const guide = (page: Page) => page.getByRole("article");
+const guide = (page: Page) =>
+  page.getByRole("region", { name: "Guide", exact: true });
 const title = (page: Page, name: string, level: 1 | 2 = 1) =>
-  guide(page).getByRole("heading", { name, exact: true, level });
+  page.getByRole("article").getByRole("heading", { name, exact: true, level });
+
+/** Waits for the page of a module, with its guide in view. */
+async function expectGuideOf(page: Page, name: string) {
+  await expect(title(page, name)).toBeAttached();
+  await expect(
+    guide(page).getByRole("heading", { name: "Guide", exact: true }),
+  ).toBeInViewport({ ratio: 1 });
+}
 
 /** The tools in view, by the titles that fold them, and whether each has a key. */
 const toolsIn = (page: Page) =>
@@ -84,7 +93,7 @@ test("the guide of a tool opens with the keyboard, and the photo is there after 
 
   await about(page, "Curve").focus();
   await page.keyboard.press("Enter");
-  await expect(title(page, "Curve")).toBeVisible();
+  await expectGuideOf(page, "Curve");
   await expect(guide(page)).toContainText("adds contrast");
 
   await page.goBack();
@@ -97,11 +106,48 @@ test("the guide of a tool opens with the keyboard, and the photo is there after 
   await expect(title(page, "Vectorscope", 2)).toBeInViewport();
 });
 
-test("the guide is in the language of the reader", async ({ page }) => {
-  await page.goto("/guide/tools/curve");
+test("the setting that the guide tells of can be tried on the same page", async ({
+  page,
+}) => {
+  await openFolder(page, [{ name, bytes }]);
+  await enter(page, "Color");
+  await about(page, "Light").click();
+  await expectGuideOf(page, "Light");
+  const slider = page.getByRole("slider").first();
+  const before = await slider.getAttribute("aria-valuenow");
+  await slider.press("ArrowRight");
+  await expect(slider).not.toHaveAttribute("aria-valuenow", before ?? "");
+});
+
+test("a tool of several modules leads from the guide of one to the others", async ({
+  page,
+}) => {
+  await openFolder(page, [{ name, bytes }]);
+  await enter(page, "Effects");
+  await about(page, "Detail").click();
+  await expectGuideOf(page, "Presence");
+  const others = guide(page).getByRole("navigation", {
+    name: "In the same tool",
+  });
+  await expect(others.getByRole("link")).toHaveText([
+    "Sharpening",
+    "Noise reduction",
+  ]);
+  await others.getByRole("link", { name: "Noise reduction" }).click();
+  await expectGuideOf(page, "Noise reduction");
+  await expect(guide(page)).toContainText("Color noise is the colored specks.");
+});
+
+test("the guide is in the language of the reader, and its links stay in Fade", async ({
+  page,
+}) => {
+  await page.goto("/modules/pixelSort#guide");
   await chooseInNavbar(page, "Français");
-  await expect(title(page, "Courbe")).toBeVisible();
-  await expect(guide(page)).toHaveAttribute("lang", "fr");
+  const text = page.getByRole("region", { name: "Guide" });
+  await expect(text.locator('[lang="fr"]')).toContainText("Longueur");
+  await text.getByRole("link", { name: "ajoutez une étape" }).click();
+  await expect(page).toHaveURL(/\/guide\/panels#steps$/);
+  await expect(title(page, "Étapes", 2)).toBeInViewport();
 });
 
 test("every module leads to its guide, also one that is not added", async ({
@@ -115,25 +161,28 @@ test("every module leads to its guide, also one that is not added", async ({
   const without = await cards.evaluateAll((all) =>
     all
       .filter((card) => card.querySelector('[role="switch"]'))
-      .filter((card) => !card.querySelector('a[href^="/guide/"]'))
+      .filter((card) => !card.querySelector('a[href$="#guide"]'))
       .map((card) => card.getAttribute("aria-label")),
   );
   expect(without).toEqual([]);
 
   await about(page, "Halation").click();
-  await expect(title(page, "Halation")).toBeVisible();
+  await expectGuideOf(page, "Halation");
   await expect(guide(page)).toContainText(
     "Size says how far the glow reaches.",
   );
-  await expect(guide(page).getByRole("listitem")).toHaveText([
-    "Strength",
-    "Size",
-    "From brightness",
-  ]);
+});
 
-  await guide(page).getByRole("link", { name: "See it in Modules" }).click();
-  await about(page, "Halation").click();
-  await expect(title(page, "Halation")).toBeVisible();
+test("the search finds the page of a module", async ({ page }) => {
+  await openFolder(page, [{ name, bytes }]);
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("JPEG XL");
+  await page
+    .getByRole("option", { name: /^JPEG XL/ })
+    .first()
+    .click();
+  await expect(title(page, "JPEG XL")).toBeVisible();
+  await expect(guide(page)).toContainText("small files of high quality");
 });
 
 test("the guide of a module someone made shows their words as plain text", async ({
@@ -156,7 +205,7 @@ test("the guide of a module someone made shows their words as plain text", async
     });`,
   );
   await about(page, label).click();
-  await expect(title(page, label)).toBeVisible();
+  await expectGuideOf(page, label);
   await expect(guide(page).getByText(written, { exact: true })).toBeVisible();
   await expect(guide(page).locator("img, b")).toHaveCount(0);
 });
@@ -172,7 +221,7 @@ test.describe("on a phone", () => {
     await color.tap();
     await unfold(page, "Curve");
     await about(page, "Curve").tap();
-    await expect(title(page, "Curve")).toBeInViewport();
+    await expectGuideOf(page, "Curve");
     await page.goBack();
     await expect(photo(page, name)).toBeVisible();
   });

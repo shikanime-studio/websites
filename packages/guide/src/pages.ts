@@ -1,18 +1,14 @@
 /// <reference path="./virtual.d.ts" />
 import type { Page } from "./page";
-import { Array, Effect, Schema } from "effect";
+import { Array, Effect } from "effect";
 import pages from "virtual:guide";
 import { inGroups } from "#guide/internal/groups";
 import { inLanguage } from "#guide/internal/languages";
+import { NotLoaded } from "#guide/not-loaded";
 import { besides } from "#guide/order";
 
+export { NotLoaded } from "./not-loaded";
 export type { Page, Text } from "./page";
-
-/** The text of a page did not come, as without a connection. */
-export class NotLoaded extends Schema.TaggedError<NotLoaded>()("NotLoaded", {
-  path: Schema.String,
-  cause: Schema.Defect(),
-}) {}
 
 /**
  * The pages that the app is built with, in reading order. One that isn't there

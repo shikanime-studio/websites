@@ -185,23 +185,23 @@ export const changes: readonly Change[] = [
     picture: {
       src: moduleGuide,
       alt: {
-        en: "The guide open at the page of the curve, with the list of all tools beside it.",
-        fr: "Le guide ouvert à la page de la courbe, avec la liste de tous les outils à côté.",
-        ja: "ガイドのカーブのページ。横にすべてのツールの一覧があります。",
+        en: "The guide of the curve on its page under Modules, with what each curve changes.",
+        fr: "Le guide de la courbe sur sa page dans Modules, avec ce que change chaque courbe.",
+        ja: "「モジュール」の中のカーブのページにあるガイド。カーブごとに変わるものが書かれています。",
       },
     },
     words: {
       en: {
         title: "A guide for every tool and module",
-        text: "Press the ? beside a tool, a panel or a module, and its page opens. It says what each setting does. Modules that other people made have one too, in the words of who made them.",
+        text: "Press the ? beside a tool or a module. Its guide opens on its own page in Modules, where you can try the sliders on your photo. Modules that other people made have one too, in the words of who made them.",
       },
       fr: {
         title: "Un guide pour chaque outil et chaque module",
-        text: "Appuyez sur le ? à côté d'un outil, d'un panneau ou d'un module, et sa page s'ouvre. Elle dit ce que fait chaque réglage. Les modules faits par d'autres ont aussi la leur, avec les mots de leur auteur.",
+        text: "Appuyez sur le ? à côté d'un outil ou d'un module. Son guide s'ouvre sur sa propre page dans Modules, où vous pouvez essayer les curseurs sur votre photo. Les modules faits par d'autres ont aussi le leur, avec les mots de leur auteur.",
       },
       ja: {
         title: "すべてのツールとモジュールにガイド",
-        text: "ツール、パネル、モジュールの横の「？」を押すと、説明のページが開きます。設定ごとの働きが分かります。ほかの人が作ったモジュールにも、作者の説明が付いたページがあります。",
+        text: "ツールやモジュールの横の「？」を押すと、「モジュール」の中のそのページでガイドが開きます。同じページで、自分の写真を使ってスライダーを試せます。ほかの人が作ったモジュールにも、作者の説明があります。",
       },
     },
   },

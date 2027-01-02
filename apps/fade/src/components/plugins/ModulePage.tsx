@@ -10,22 +10,19 @@ import { useDraft } from "../../hooks/making/useMaking";
 import { useModuleAt } from "../../hooks/plugins/useModules";
 import { useTabTitle } from "../../hooks/plugins/useTabTitle";
 import { useWords } from "../../i18n/messages";
-import { subjectOf } from "../../lib/making/drafts";
 import { triedOf } from "../../lib/plugins/modules";
 import { findKeymap } from "../../lib/shortcuts/keymaps";
-import { searchOf } from "../../lib/workspace/workspaces";
 import { EffectPicture } from "../effects/EffectPicture";
+import { ModuleGuide } from "../guide/ModuleGuide";
 import { ModuleGuideLink } from "../guide/ModuleGuideLink";
-import { ChangeEffect } from "../making/ChangeEffect";
 import { KeymapKeys } from "../shortcuts/KeymapKeys";
 import { AddStep } from "./AddStep";
 import { ModuleAbout } from "./ModuleAbout";
 import { ModuleFrame } from "./ModuleFrame";
 import { ModuleSwitch } from "./ModuleSwitch";
-import { ModuleUpkeep } from "./ModuleUpkeep";
 import { OnceMade } from "./OnceMade";
 import { TriedPicture } from "./TriedPicture";
-import { TrySliders } from "./TrySliders";
+import { WhatToDo } from "./WhatToDo";
 
 interface ModulePageProps {
   id: string;
@@ -65,14 +62,12 @@ interface ShownProps {
 
 function Shown({ shown, asked, isUnreviewed }: ShownProps) {
   const t = useWords();
-  const { module, name, stopped } = shown;
+  const { module, name } = shown;
   useTabTitle(name);
   const draft = useDraft(module.id);
   const own = triedOf(module);
   const tried = draft?.tried ?? own;
-  // Nobody makes more of one that the studio stopped.
   const keymap = findKeymap(module.id);
-  const subject = stopped === undefined ? subjectOf(module) : undefined;
   return (
     <article aria-label={name} className="flex flex-col gap-6">
       <Heading shown={shown} isUnreviewed={isUnreviewed} />
@@ -94,23 +89,11 @@ function Shown({ shown, asked, isUnreviewed }: ShownProps) {
           {keymap && <KeymapKeys keymap={keymap} />}
           {module._tag === "effect" && <EffectPicture effect={module.effect} />}
           <OnceMade tried={own}>
-            {tried && (
-              <TrySliders
-                tool={module._tag === "tool" ? module : undefined}
-                tried={tried}
-              />
-            )}
-            {subject && (
-              <ChangeEffect
-                module={module.id}
-                search={searchOf(asked.workspace)}
-                subject={subject}
-              />
-            )}
-            <ModuleUpkeep module={module} />
+            <WhatToDo asked={asked} shown={shown} tried={tried} />
           </OnceMade>
         </div>
       </div>
+      <ModuleGuide shown={shown} />
     </article>
   );
 }

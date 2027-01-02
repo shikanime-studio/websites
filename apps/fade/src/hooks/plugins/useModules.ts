@@ -19,8 +19,9 @@ import {
   updateFor,
 } from "../../lib/plugins/marketplace";
 import { modulesAtAtom, modulesAtom } from "../../lib/plugins/module-atoms";
-import { keyOf, placeOf } from "../../lib/plugins/modules";
+import { keyOf, listModules, placeOf } from "../../lib/plugins/modules";
 import { pluginsOffAtom, stoppedHereAtom } from "../../lib/plugins/off-atoms";
+import { ownParts } from "../../lib/plugins/own-parts";
 import { keymapsOffAtom } from "../../lib/shortcuts/keymap-atoms";
 import { useEffectName } from "../effects/useEffectName";
 import { usePresetName } from "../presets/usePresetName";
@@ -199,21 +200,13 @@ function useShownModules(modules: readonly Module[]): readonly ShownModule[] {
 export const useModules = (): readonly ShownModule[] =>
   useShownModules(useAtomValue(modulesAtom));
 
-/** One that is here, by what the editor calls its tool or its panel. */
-const isSwitchedBy =
-  (id: string) =>
-  ({ module }: ShownModule): boolean =>
-    module._tag !== "new" && module.switchId === id;
+const ownModules = listModules({ parts: ownParts, market: [] }).filter(
+  ({ _tag }) => _tag === "tool" || _tag === "part",
+);
 
-/**
- * The module that a page of the guide is about. A tool knows only the id of its
- * own module, and what comes from elsewhere is found as on its page.
- */
-export function useModuleToExplain(id: string) {
-  const here = useModules().find(isSwitchedBy(id));
-  const { shown, state } = useModuleAt(id);
-  return here ? { shown: here, state: "found" as const } : { shown, state };
-}
+/** The tools and the parts that Fade comes with. */
+export const useOwnModules = (): readonly ShownModule[] =>
+  useShownModules(ownModules);
 
 /** The module at an address, which may be one that only its link leads to. */
 export function useModuleAt(id: string): {

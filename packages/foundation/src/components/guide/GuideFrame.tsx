@@ -18,7 +18,7 @@ const listed = ({ path, label }: Page): ReadingPage => ({
   label,
 });
 
-/** The pages of the guide around one of them, also around one made by an app. */
+/** The pages of the guide around one of them. */
 export function GuideFrame({ path, parts, children }: GuideFrameProps) {
   const words = useStudioWords();
   const language = useLanguage();

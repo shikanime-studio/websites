@@ -1,4 +1,5 @@
-import type { Page, Written } from "../page";
+import type { ModuleGuides, Page, Written } from "../page";
+import { Option } from "effect";
 
 /** What a page is written in first. */
 export const firstLanguage = "en";
@@ -28,4 +29,17 @@ export function inLanguage(
   return told
     ? { path, language, ...told }
     : { path, language: firstLanguage, ...first };
+}
+
+/** The same for the guide of a module, where it has one. */
+export function guideIn(
+  guides: ModuleGuides,
+  module: string,
+  language: string,
+) {
+  const loads = Object.hasOwn(guides, module) ? guides[module] : undefined;
+  const code =
+    loads && Object.hasOwn(loads, language) ? language : firstLanguage;
+  const load = loads?.[code];
+  return load ? Option.some({ language: code, load }) : Option.none();
 }

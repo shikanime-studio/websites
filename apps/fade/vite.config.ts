@@ -12,7 +12,19 @@ export default defineConfig({
     typegpu(),
     sealedEffects(),
     sealedModules(),
-    guide({ folder: new URL("guide/", import.meta.url), base: "/guide" }),
+    guide({
+      folder: new URL("guide/", import.meta.url),
+      base: "/guide",
+      modules: {
+        folders: [
+          "../../packages/effects/own/",
+          "../../packages/images/src/engine/plugins/",
+          "src/lib/",
+        ].map((folder) => new URL(folder, import.meta.url)),
+        base: "/modules",
+        part: "guide",
+      },
+    }),
     legalTexts(),
   ],
   // Found up front: the dev server reloads the page for one that it finds later.

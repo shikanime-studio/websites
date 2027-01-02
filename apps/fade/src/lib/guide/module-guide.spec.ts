@@ -23,15 +23,20 @@ const live = (guide: string) =>
   })[0]!;
 
 describe("toldOf", () => {
-  it("says what it does, and then all that its author wrote, once", async () => {
+  it("says all that its author wrote, once, but for what its page says", async () => {
     await fc.assert(
       fc.property(text, text, language, (about, guide, language) => {
         const module = live(guide);
         const told = toldOf({ module, about, effect: null, language });
-        const lines = `${about}\n${guide}`
-          .split("\n")
-          .map((line) => line.trim());
-        expect(new Set(told)).toEqual(new Set(lines.filter(Boolean)));
+        const linesOf = (text: string) =>
+          text
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean);
+        const said = linesOf(about);
+        expect(new Set(told)).toEqual(
+          new Set(linesOf(guide).filter((line) => !said.includes(line))),
+        );
         expect(new Set(told).size).toBe(told.length);
       }),
     );

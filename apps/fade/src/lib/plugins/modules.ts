@@ -4,12 +4,12 @@ import type {
   ListedPlugin,
   ListedPreset,
 } from "@shikanime-studio/effects/listed";
-import type { Spot } from "@shikanime-studio/guide";
 import type { RenderPlugin } from "@shikanime-studio/images";
 import type { LucideIcon } from "lucide-react";
 import type { MessageKey } from "../../i18n/messages";
 import type { OwnAction } from "../actions/own-actions";
 import type { OwnEffect } from "../effects/own-effects";
+import type { SharedGuide } from "../guide/guide-pages";
 import type { LiveModule } from "../live/live-modules";
 import type { Preset } from "../presets/presets";
 import type { ModuleTag } from "./module-tags";
@@ -52,8 +52,8 @@ export interface PartModule extends Here {
   readonly title: MessageKey | undefined;
   readonly name: string;
   readonly about: MessageKey;
-  /** Where the guide tells of it. */
-  readonly guide: Spot.Spot;
+  /** The one that it has with others of its kind. */
+  readonly guide: SharedGuide;
 }
 
 export interface PresetModule extends Here {

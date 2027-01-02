@@ -8,6 +8,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./modules": "./src/modules.ts",
     "./order": "./src/order.ts",
     "./pages": "./src/pages.ts",
     "./vite": "./src/vite.ts"

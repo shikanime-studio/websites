@@ -50,6 +50,10 @@ export const JoinedTools: readonly JoinedTool[] = [
   },
 ];
 
+/** The one with this id of its own. */
+export const joinedTool = (id: string): JoinedTool | undefined =>
+  JoinedTools.find((tool) => tool.id === id);
+
 /** The tool that has a module, which is the module itself for most. */
 export const joinedWith = (module: string): JoinedTool | undefined =>
   JoinedTools.find(({ parts }) => parts.includes(module));

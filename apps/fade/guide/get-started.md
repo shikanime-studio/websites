@@ -38,7 +38,8 @@ The photo changes while you drag, and Fade saves it when you stop. To undo it,
 press `Ctrl`+`Z`, or the arrow over the photo.
 
 When you don't know what a tool is for, press the **?** beside its name. Its
-page opens here. Press **Photos** to go back to the same photo.
+guide opens, on a page where you can try the tool on your photo. Press
+**Photos** to go back.
 
 ## Export the result
 

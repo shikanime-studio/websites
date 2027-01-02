@@ -513,7 +513,7 @@ that has its words only where there is room gives `isIconOnly`:
 thing. It goes beside the title of what it explains:
 
 ```tsx
-<StudioExplain href="/guide/tools/curve" label={t("explain", { name })} />
+<StudioExplain href="/modules/curve#guide" label={t("explain", { name })} />
 ```
 
 The page says first what the thing does, then how to go about it. Leave it out

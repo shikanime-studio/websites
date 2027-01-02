@@ -132,23 +132,23 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
 ## Common changes
 
 - **A new effect:** write it in `packages/effects/own`, as anyone would write
-  one, with a test. `pnpm -C packages/effects test -u` makes its shader. Name it
-  in `made.ts` in `packages/images/src/engine/plugins`, and add it to
+  one, with a test. `pnpm -C packages/effects test -u` makes its shader. Name
+  it in `made.ts` in `packages/images/src/engine/plugins`, and add it to
   `builtinPlugins`. One that makes each color from that color alone is a
-  `PhotoEffect.makeColor`: Fade draws all of those together, so each costs next
-  to nothing. What that format can't do, such as shapes, masks of people and
-  curves to drag, is still a plugin in that folder. The worker draws it,
+  `PhotoEffect.makeColor`: Fade draws all of those together, so each costs
+  next to nothing. What that format can't do, such as shapes, masks of people
+  and curves to drag, is still a plugin in that folder. The worker draws it,
   the Effects group shows its sliders, and Settings can switch it off. Its
-  `stage` says when it runs. With `workspace: "color"` it is in Color, and with
-  `controls` it has wheels to drag. Its `icon` is the name of a Lucide
+  `stage` says when it runs. With `workspace: "color"` it is in Color, and
+  with `controls` it has wheels to drag. Its `icon` is the name of a Lucide
   icon, which `icons.ts` has to know. Its names in each language go in
   `src/i18n/module-messages.ts`; without them it shows its own, and a test
-  fails. What it is for goes in `src/i18n/explain-messages.ts`, for its page under
-  Modules. It also needs a page in `guide/tools`, in every language, with the
-  name of each slider in bold. `src/lib/guide/guide-pages.ts` says where that is,
-  for the **?** beside it. Its tags, and the sliders that
-  show what it does there, go in `src/lib/plugins/tool-looks.ts`; a test fails
-  without them.
+  fails. What it is for goes in `src/i18n/explain-messages.ts`, for its page
+  under Modules. It also needs a guide beside it, in every language, as
+  `<file>.guide.md`, `.guide.fr.md` and `.guide.ja.md`, with the name of each
+  slider in bold. That is on the same page, and the **?** beside it leads
+  there. Its tags, and the sliders that show what it does there, go in
+  `src/lib/plugins/tool-looks.ts`; a test fails without them.
 - **A new preset or effect in the marketplace:** a folder in
   `packages/effects/listed`, as the README there says. Its folder is its id for
   good. Its `guide` is what people read behind its **?**, in every language.
@@ -186,7 +186,7 @@ Everyone has to sign in to Fade once more. Projects and edits stay.
 - **A new tool:** write a component, and add it to `own-tools.tsx` with its
   workspaces and its order. It then shows on phones, in wide windows and in the
   search. Its icon goes in `icons.ts`, under its id, and its name has three
-  words at most. Write about it in `guide/tools`, and name that
+  words at most. Write about it in the folder `guide`, and name that
   page in `src/lib/guide/guide-pages.ts`, under the same id. A panel has its
   place there too. With `null`, it has no **?**, as its name says it all.
 - **A module that changes what another does too:** add it to the `parts` of that
