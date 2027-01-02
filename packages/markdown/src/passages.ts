@@ -3,11 +3,11 @@ import type { Heading, Passage } from "./markdown";
 const Title = /<h[1-6]\b[^>]*>[\s\S]*?<\/h[1-6]>/g;
 /** What stands within a line, and doesn't part two words. */
 const Inline =
-  /<\/?(?:a|abbr|b|code|del|em|i|ins|kbd|mark|s|span|strong|sub|sup)\b[^>]*>/g;
-/** Where a line, a cell or an entry of a list ends without a full stop. */
-const OpenEnd = /(?<=[^\s.:;!?。！？>])\s*<\/(?:li|p|td|th)>/g;
+  /^<\/?(?:a|abbr|b|code|del|em|i|ins|kbd|mark|s|span|strong|sub|sup)\b/;
+const EntryEnd = /^<\/(?:li|p|td|th)>/;
+const FullStop = /[.:;!?。！？·]$/;
 const LastDot = / ·$/;
-const Mark = /<[^>]*>/g;
+const Mark = /(<[^>]*>)/;
 const Blanks = /\s+/g;
 const Entity = /&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi;
 const Named: Readonly<Record<string, string>> = {
@@ -30,13 +30,27 @@ const written = (text: string): string =>
     },
   );
 
+/** What parts the words before a mark from those after it. */
+function gapAt(mark: string, before: string): string {
+  if (Inline.test(mark)) return "";
+  const said = before.trimEnd();
+  return EntryEnd.test(mark) && said !== "" && !FullStop.test(said)
+    ? " · "
+    : " ";
+}
+
+/** Reads the marks in one pass, so that no two halves can make a new one. */
+const withoutMarks = (html: string): string =>
+  html
+    .split(Mark)
+    .reduce(
+      (text, piece, index) =>
+        text + (index % 2 === 0 ? piece : gapAt(piece, text)),
+      "",
+    );
+
 const plainOf = (html: string): string =>
-  written(
-    html
-      .replaceAll(Inline, "")
-      .replaceAll(OpenEnd, " · ")
-      .replaceAll(Mark, " "),
-  )
+  written(withoutMarks(html))
     .replaceAll(Blanks, " ")
     .trim()
     .replace(LastDot, "");

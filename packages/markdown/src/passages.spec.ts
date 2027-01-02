@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
 import { passagesOf, render } from "./markdown";
+import { passagesIn as read } from "./passages";
 
 const word = fc.stringMatching(/^[A-Za-z]{2,9}$/);
 const words = fc.array(word, { minLength: 1, maxLength: 6 });
@@ -52,4 +53,14 @@ it("has the code that is read, and not what is drawn of it", async () => {
   expect(await passagesIn(source)).toEqual([
     { id: "a", title: "A", text: "pnpm dev plain" },
   ]);
+});
+
+it("leaves no whole mark, however marks are put into each other", async () => {
+  const piece = fc.constantFrom("<", ">", "b", "/", "script", "p", " ");
+  await fc.assert(
+    fc.asyncProperty(fc.array(piece), async (pieces) => {
+      for (const { text } of read(pieces.join(""), [], []))
+        expect(text).not.toMatch(/<[^>]*>/);
+    }),
+  );
 });
