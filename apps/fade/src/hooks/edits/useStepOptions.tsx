@@ -1,7 +1,15 @@
 import type { DropdownMenuOption } from "@astryxdesign/core/DropdownMenu";
 import type { MenuAction } from "../../lib/menu";
 import { useAtomValue } from "@effect/atom-react";
-import { Check, Drama, Plus, ScanFace, SquareDashed } from "lucide-react";
+import {
+  Check,
+  Drama,
+  PaintbrushVertical,
+  Plus,
+  ScanFace,
+  SquareDashed,
+  Wallpaper,
+} from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import { PlaceKinds } from "../../lib/edits/edits";
 import { chosenStepAtom } from "../../lib/edits/step-atoms";
@@ -14,28 +22,38 @@ import { useStepChanges } from "./useStepChanges";
 const iconClass = "h-4 w-4";
 
 /** Astryx ends a menu after 300 pixels, a bit before the last of these lines. */
-export const AddMenuStyle = { maxHeight: "clamp(12rem, 50dvh, 22.5rem)" };
+export const AddMenuStyle = { maxHeight: "clamp(12rem, 50dvh, 27rem)" };
 
 /** The lines of a menu that adds a step or a split after another, or last. */
 export function useAddOptions(after?: string): DropdownMenuOption[] {
   const t = useWords();
-  const { cosplay, made, places, retouches, split } = useAddedSteps(after);
+  const { split, ...added } = useAddedSteps(after);
   return [
     {
       ...{ type: "section", id: "places", title: t("graph.places") },
-      items: menuOf(places),
+      items: menuOf(added.places),
     },
     { type: "divider" },
-    ...menuOf([split, ...made]),
+    ...menuOf([split, ...added.made]),
     {
       ...{ id: "retouch", label: t("graph.retouch") },
       icon: <ScanFace className={iconClass} />,
-      items: menuOf(retouches),
+      items: menuOf(added.retouches),
+    },
+    {
+      ...{ id: "makeup", label: t("graph.makeup") },
+      icon: <PaintbrushVertical className={iconClass} />,
+      items: menuOf(added.makeup),
+    },
+    {
+      ...{ id: "backdrops", label: t("graph.backdrops") },
+      icon: <Wallpaper className={iconClass} />,
+      items: menuOf(added.backdrops),
     },
     {
       ...{ id: "cosplay", label: t("graph.cosplay") },
       icon: <Drama className={iconClass} />,
-      items: menuOf(cosplay),
+      items: menuOf(added.cosplay),
     },
   ];
 }

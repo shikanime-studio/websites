@@ -18,8 +18,10 @@ import {
 import { Split } from "lucide-react";
 import { useWords } from "../../i18n/messages";
 import {
+  BackdropKinds,
   CosplayKinds,
   MadeKinds,
+  MakeupKinds,
   NewLayerKinds,
   PlaceKinds,
   RetouchKinds,
@@ -103,6 +105,8 @@ export function useAddedSteps(after: string | undefined) {
       label: t(`graph.part.${kind}`),
     })),
     retouches: RetouchKinds.map(add),
+    makeup: MakeupKinds.map(add),
+    backdrops: BackdropKinds.map(add),
     cosplay: CosplayKinds.map(add),
     made: MadeKinds.map(add),
   };

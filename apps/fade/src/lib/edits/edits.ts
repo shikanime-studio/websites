@@ -825,29 +825,23 @@ export const fillLayer = (
 /** Steps that retouch what a mask of people finds. */
 export const RetouchKinds = [
   ...(["skin", "neck", "hands", "nails"] as const),
-  ...(["undereyes", "blush", "contour"] as const),
-  ...([
-    "eyes",
-    "redeyes",
-    "eyecolor",
-    "eyeliner",
-    "eyeshadow",
-    "brows",
-  ] as const),
-  ...(["teeth", "lips", "haircolor", "clothescolor"] as const),
-  ...(["faceshape", "bodyshape", "backdrop", "blur"] as const),
+  ...(["undereyes", "eyes", "redeyes"] as const),
+  ...(["teeth", "haircolor", "clothescolor"] as const),
+  ...(["faceshape", "bodyshape"] as const),
 ] as const;
+
+/** Those that lay a color on a face, in a menu of their own as well. */
+export const MakeupKinds = [
+  ...(["lips", "blush", "contour"] as const),
+  ...(["eyeshadow", "eyeliner", "brows", "eyecolor"] as const),
+] as const;
+
+/** Those for what is behind people, in another. */
+export const BackdropKinds = ["backdrop", "blur", "backdropcreases"] as const;
 
 /** Those for a costume, in a menu of their own: one with all ends off the screen. */
 export const CosplayKinds = [
-  ...([
-    "wigshine",
-    "flyaways",
-    "hairline",
-    "creases",
-    "backdropcreases",
-    "relight",
-  ] as const),
+  ...(["wigshine", "flyaways", "hairline", "creases", "relight"] as const),
 ] as const;
 
 /** Those that a model makes, on a server. */
@@ -868,6 +862,8 @@ export type PlaceKind = (typeof PlaceKinds)[number];
 export const NewLayerKinds = [
   ...PlaceKinds,
   ...RetouchKinds,
+  ...MakeupKinds,
+  ...BackdropKinds,
   ...CosplayKinds,
   ...MadeKinds,
 ] as const;

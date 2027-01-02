@@ -33,7 +33,7 @@ A red veil shows the part until the step changes something. The same step on
 another photo looks for the people there, so you can
 [edit several photos](./edit-several-photos.md) with it.
 
-![The menu of Retouch people, from skin to the backdrop.](./images/retouch-people.webp)
+![The menu of Retouch people, from skin to the shape of bodies.](./images/retouch-people.webp)
 
 ## Smooth skin
 
@@ -96,8 +96,8 @@ or a dotted pattern from lint. You can undo all spots in one step.
 
 ## Change eyes, teeth and makeup
 
-1. Press **Add step** at the end of the graph, then **Retouch people**, and
-   choose what to add:
+1. Press **Add step** at the end of the graph, then **Retouch people**, or
+   **Makeup** for a color on the face, and choose what to add:
 
    | Press                 | What it does                                              |
    | --------------------- | --------------------------------------------------------- |
@@ -150,7 +150,7 @@ of the graph, then **Brush**, and use **Recolor** there.
 ## Soften creases
 
 1. Press **Add step** at the end of the graph, then **Cosplay** and **Soften
-   creases in clothes** or **Soften creases in the backdrop**.
+   creases in clothes**, or **Backdrop** and **Soften creases in the backdrop**.
 
 2. Under **Hair and clothes** in **People**, adjust the sliders:
 
@@ -268,7 +268,7 @@ hand](./edit-photos.md#change-a-shape-by-hand).
 
 ## Change the backdrop
 
-1. Press **Add step** at the end of the graph, then **Retouch people** and
+1. Press **Add step** at the end of the graph, then **Backdrop** and
    **Change the backdrop**. It puts a plain backdrop behind everyone, with a
    light on it.
 

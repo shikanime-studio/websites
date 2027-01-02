@@ -8,7 +8,7 @@ group: Tools
 Lays a color over lips, cheeks, eyelids or eyebrows, and keeps their light and
 shade.
 
-1. Press **Add step** under the photo, then **Retouch people**, and choose what
+1. Press **Add step** under the photo, then **Makeup**, and choose what
    to add, such as **Add lip color** or **Add blush**.
 2. Choose the color on the wheel, **Makeup color**.
 3. Adjust the sliders.

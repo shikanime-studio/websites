@@ -583,17 +583,34 @@ const Parts = [
 
 const Cosplay = [
   ...["Fix wig shine", "Remove loose strands", "Blend the hairline"],
-  ...["Soften creases in clothes", "Soften creases in the backdrop"],
-  "Relight the scene",
+  ...["Soften creases in clothes", "Relight the scene"],
 ];
 
+const Makeup = [
+  ...["Add lip color", "Add blush", "Add contour"],
+  ...["Add eye shadow", "Add eyeliner", "Fill in eyebrows"],
+  "Change eye color",
+];
+
+const Backdrop = [
+  ...["Change the backdrop", "Blur the backdrop"],
+  "Soften creases in the backdrop",
+];
+
+/** The list of the menu of steps that one is in. */
+function listOf(name: string) {
+  if (Cosplay.includes(name)) return "Cosplay";
+  if (Backdrop.includes(name)) return "Backdrop";
+  return Makeup.includes(name) ? "Makeup" : "Retouch people";
+}
+
 /**
- * Opens the retouches in the menu of steps, or those for a costume. The pointer opens them by itself,
- * and a click over half a second later shuts them, as on a slow machine.
+ * Opens the list of the menu of steps that one is in. The pointer opens it by
+ * itself, and a click over half a second later shuts it, as on a slow machine.
  */
 export async function openRetouches(page: Page, name: string) {
   const retouch = page.getByRole("menuitem", { name, exact: true });
-  const group = Cosplay.includes(name) ? "Cosplay" : "Retouch people";
+  const group = listOf(name);
   await expect(async () => {
     if (!(await retouch.isVisible())) {
       await page
