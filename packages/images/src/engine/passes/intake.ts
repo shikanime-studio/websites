@@ -10,6 +10,7 @@ import { FramingSchema, placeIn, toShaderFraming } from "./framing";
 import { createLensReader, LensSchema, toShaderLens } from "./lens";
 import { takenPointOf } from "./reshape";
 import { createRetouchStage, storedPlaceOf } from "./retouch";
+import { createShrunkReader } from "./shrink";
 
 /** The first step of a drawing: the photo in its frame, with its spots healed. */
 
@@ -25,10 +26,7 @@ const intakeLayout = tgpu.bindGroupLayout({
   linear: { sampler: "filtering" },
 });
 
-const readPhotoAt = createLensReader((uv) => {
-  "use gpu";
-  return std.textureSample(intakeLayout.$.photo, intakeLayout.$.linear, uv);
-});
+const readPhotoAt = createLensReader(createShrunkReader(intakeLayout));
 
 /** Draw the part of the photo that is framed, corrected, bent and upright. */
 export const intake = tgpu.fragmentFn({
