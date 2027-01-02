@@ -111,10 +111,13 @@ goes on when you run it. You can also choose another model in the meantime.
 
 ## Choose the model
 
-Press **Use another model** at the top of the chat, or open **Settings** and go
-to **Assistant**. The list under **Model** has the model of your browser, those
-of each provider that you are signed in at, and Codex. The one that
-you choose answers from then on.
+The model that answers is named under the field, beside the arrow. Press it to
+take another: the model of your browser, those of each provider that you are
+signed in at, or Codex. The one that you choose answers from then on, and begins
+without what was said before. While an answer is made, it can't be changed.
+
+To sign in to a provider, press **Get more models** at the top of the chat. The
+same list is in **Settings**, under **Assistant**.
 
 To be sure that one never answers, turn it off in
 [Modules](./modules.md#turn-modules-off), under the tag **Assistant**. When all

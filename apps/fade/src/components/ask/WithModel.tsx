@@ -123,7 +123,7 @@ function Greyed({ search, children }: PlaceProps) {
 
 function OtherModel({ search }: { search: string }) {
   const t = useWords();
-  return <ToSettings label={t("ask.useKey")} search={search} />;
+  return <ToSettings label={t("ai.more")} search={search} />;
 }
 
 /** To the models, where all of them are chosen and set up. */

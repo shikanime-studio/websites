@@ -48,11 +48,12 @@ async function openWith(
   { page, context }: { page: Page; context: BrowserContext },
   answers: ReadonlyArray<Answer>,
   takes = ["text", "image"],
+  models = ["Some model"],
 ) {
   await takeModel(context);
   const sent = await playSignIn(context, "OpenRouter", {
     ...(await generated("Access", access)),
-    ...{ answers, takes },
+    ...{ answers, takes, models },
   });
   await page.goto("/settings?section=ai");
   await signedIn(page, "OpenRouter");
@@ -210,4 +211,47 @@ test("the chat goes on with another photo, until a new one", async ({
   await expect(bar(page).getByRole("article")).toHaveCount(4);
   await bar(page).getByRole("button", { name: "New chat" }).click();
   await expect(bar(page).getByRole("article")).toHaveCount(0);
+});
+
+test("the model that answers is named, and another is taken in the chat", async ({
+  page,
+  context,
+}) => {
+  const [[first = "", second = "", third = "", fourth = ""]] = await generated(
+    "Other model",
+    fc.tuple(fourWords),
+  );
+  const long = "Other model with a name that has no room in a panel";
+  const models = ["Some model", long];
+  const sent = await openWith(
+    { page, context },
+    [say(second), say(fourth)],
+    ["text"],
+    models,
+  );
+  const model = bar(page)
+    .getByRole("button", { name: "Model" })
+    .or(bar(page).getByRole("combobox", { name: "Model" }));
+  await expect(model).toContainText("Some model");
+  await ask(page, first);
+  await expect(answer(page)).toContainText(second);
+
+  await model.click();
+  await page.getByRole("option", { name: long }).click();
+  await expect(model).toContainText(long);
+  await expect(
+    bar(page).getByRole("button", { name: "Ask", exact: true }),
+  ).toBeInViewport({
+    ratio: 1,
+  });
+  await ask(page, third);
+  await expect(answer(page)).toContainText(fourth);
+  expect(asksOf(sent).map((body) => JSON.parse(body).model)).toEqual([
+    "some/some-model",
+    `some/${long.toLowerCase().replaceAll(" ", "-")}`,
+  ]);
+
+  // It is the same choice as in the settings.
+  await page.reload();
+  await expect(model).toContainText(long);
 });

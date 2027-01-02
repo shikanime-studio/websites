@@ -965,15 +965,15 @@ export const changes: readonly Change[] = [
     words: {
       en: {
         title: "Talk with the assistant about your photos",
-        text: "Ask is a chat now. Add images to show what you mean, and go on from what was said, also with another photo. With an account at OpenRouter or Hugging Face, the assistant can edit a part of a photo or several photos, and look at them if you allow it. Undo takes back each answer.",
+        text: "Ask is a chat now. Add images to show what you mean, and go on from what was said, also with another photo. With an account at OpenRouter or Hugging Face, the assistant can edit a part of a photo or several photos, and look at them if you allow it. Undo takes back each answer. Beside the arrow is the model that answers: press it to take another.",
       },
       fr: {
         title: "Discutez de vos photos avec l'assistant",
-        text: "Demander est maintenant une discussion. Ajoutez des images pour montrer ce que vous voulez, et continuez à partir de ce qui a été dit, même avec une autre photo. Avec un compte chez OpenRouter ou Hugging Face, l'assistant peut retoucher une partie d'une photo ou plusieurs photos, et les regarder si vous l'autorisez. Chaque réponse peut être annulée.",
+        text: "Demander est maintenant une discussion. Ajoutez des images pour montrer ce que vous voulez, et continuez à partir de ce qui a été dit, même avec une autre photo. Avec un compte chez OpenRouter ou Hugging Face, l'assistant peut retoucher une partie d'une photo ou plusieurs photos, et les regarder si vous l'autorisez. Chaque réponse peut être annulée. Le modèle qui répond est à côté de la flèche : appuyez dessus pour en changer.",
       },
       ja: {
         title: "写真についてアシスタントと話す",
-        text: "アシスタントへの依頼がチャットになりました。画像を追加してイメージを伝えたり、別の写真に移っても話の続きをしたりできます。OpenRouter または Hugging Face のアカウントがあれば、写真の一部や複数の写真を編集でき、許可すれば写真を見ることもできます。回答ごとに元に戻せます。",
+        text: "アシスタントへの依頼がチャットになりました。画像を追加してイメージを伝えたり、別の写真に移っても話の続きをしたりできます。OpenRouter または Hugging Face のアカウントがあれば、写真の一部や複数の写真を編集でき、許可すれば写真を見ることもできます。回答ごとに元に戻せます。矢印の横には使用中のモデルが表示され、押すと変更できます。",
       },
     },
     picture: {
