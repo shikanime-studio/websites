@@ -1434,7 +1434,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.cantUndo": "A photo was edited since",
     "ask.notUndone": "This could not be undone.",
     "ai.look": "{provider} may see your photos",
-    "ask.useKey": "Use another model",
     ai: "Assistant",
     "ai.why":
       "The model of your browser sends nothing. Others answer through an account of yours, and may charge you for it.",
@@ -3040,7 +3039,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.cantUndo": "Une photo a été retouchée depuis",
     "ask.notUndone": "L'annulation a échoué.",
     "ai.look": "{provider} peut voir vos photos",
-    "ask.useKey": "Utiliser un autre modèle",
     ai: "Assistant",
     "ai.why":
       "Celui de votre navigateur n'envoie rien. Les autres répondent avec un compte à vous, et peuvent être payants.",
@@ -4602,7 +4600,6 @@ export const { catalogs, useWords, wordIn } = defineCatalogs({
     "ask.cantUndo": "その後に写真が編集されました",
     "ask.notUndone": "元に戻せませんでした。",
     "ai.look": "{provider}が写真を見ることを許可",
-    "ask.useKey": "別のモデルを使う",
     ai: "アシスタント",
     "ai.why":
       "ブラウザーのモデルは何も送信しません。ほかのモデルはあなたのアカウントで答え、料金がかかることがあります。",

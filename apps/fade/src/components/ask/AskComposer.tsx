@@ -10,6 +10,7 @@ import { useWords } from "../../i18n/messages";
 import { isWorkingAtom } from "../../lib/ask/ask-atoms";
 import { AddedImages } from "./AddedImages";
 import { ComposerKeys } from "./ComposerKeys";
+import { ModelSelector } from "./ModelSelector";
 
 interface AskComposerProps {
   canAsk: boolean;
@@ -37,6 +38,8 @@ export function AskComposer({
   return (
     <ChatComposer
       aria-label={t("ask")}
+      // The name of a model can be long, and the keys beside it have to fit.
+      className="[&_:has(>[data-model])]:min-w-0"
       density="compact"
       elevation="none"
       drawer={<AddedImages images={images} />}
@@ -51,11 +54,27 @@ export function AskComposer({
       onChange={setText}
       onSubmit={send}
       role="group"
+      sendActions={<ModelKey />}
       sendButton={
         <SendOrStop canSend={canSend} onSend={send} onStop={onStop} />
       }
       value={text}
     />
+  );
+}
+
+/** It makes room for the keys beside it. */
+function ModelKey() {
+  return (
+    <div className="min-w-0" data-model>
+      <ModelSelector
+        isDisabled={useAtomValue(isWorkingAtom)}
+        placement="above"
+        size="sm"
+        variant="ghost"
+        width="100%"
+      />
+    </div>
   );
 }
 
