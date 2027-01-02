@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { expectFitting } from "@shikanime-studio/config/fitting";
 import { chooseInNavbar } from "@shikanime-studio/config/settings-page";
 import {
   addStep,
+  changeStep,
   fixture,
   openFolder,
   photo,
@@ -139,5 +141,22 @@ test("the header fits a computer beside a photo, in every language", async ({
       const keys = await page.locator(".studio-header__actions").boundingBox();
       expect(keys!.x + keys!.width).toBeLessThanOrEqual(width - 24);
     }
+  }
+});
+
+test("steps and tabs have room for longer words", async ({ page }) => {
+  await openFolder(page, [fixture(name)]);
+  await addStep(page, "Radial gradient");
+  // Its empty branch is chosen, with a bin beside its words.
+  await changeStep(page, "Split");
+  const empty = (words: string) => page.getByRole("button", { name: words });
+  await expect(empty("Empty branch")).toBeVisible();
+  for (const [language, words] of [
+    ["Français", "Branche vide"],
+    ["日本語", "空のブランチ"],
+  ] as const) {
+    await chooseInNavbar(page, language);
+    await expect(empty(words)).toBeVisible();
+    await expectFitting(page);
   }
 });

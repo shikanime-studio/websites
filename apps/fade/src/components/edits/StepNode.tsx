@@ -51,7 +51,7 @@ export function StepNode({ onShow, ...step }: StepNodeProps) {
       ) : (
         <ChooseKey {...step} />
       )}
-      {isSelected && <StepBin />}
+      <StepBin isShown={isSelected} />
       <EyeKey {...{ name, visible, onShow }} />
     </div>
   );

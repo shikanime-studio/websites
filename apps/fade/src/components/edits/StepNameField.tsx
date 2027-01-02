@@ -10,13 +10,19 @@ export function StepNameField({ id, name }: { id: string; name: string }) {
   const dispatch = useAtomSet(editActionAtom);
   const rename = useAtomSet(renamedStepAtom);
   return (
-    <div className="mx-1 flex min-w-0 flex-1 text-sm">
-      <StudioInlineField
-        label={t("step.name")}
-        value={name}
-        onKeep={(wanted) => dispatch({ _tag: "rename", id, name: wanted })}
-        onLeave={() => rename(null)}
-      />
+    <div className="relative mx-1 flex min-w-0 flex-1 text-sm">
+      {/* The step stays as wide as it was with its name. */}
+      <span aria-hidden className="invisible max-w-56 truncate">
+        {name}
+      </span>
+      <div className="absolute inset-0 flex items-center">
+        <StudioInlineField
+          label={t("step.name")}
+          value={name}
+          onKeep={(wanted) => dispatch({ _tag: "rename", id, name: wanted })}
+          onLeave={() => rename(null)}
+        />
+      </div>
     </div>
   );
 }

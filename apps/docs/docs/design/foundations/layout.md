@@ -43,5 +43,8 @@ the upper row. Where a second row seems to be needed:
 
 - Start from a window of 320 pixels, and add columns when there is room.
 - A page never scrolls sideways. A wide table or a long path scrolls by itself.
+- Words are longer in French. What holds them grows or goes on in the next line,
+  and a row of tabs or buttons scrolls and fades where it goes on, with
+  `useScrollRow`. Our own words never end in dots.
 - What sticks to an edge of the window adds `env(safe-area-inset-*)`, for phones
   with a notch.

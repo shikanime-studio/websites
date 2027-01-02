@@ -1,5 +1,6 @@
 import type { CardList, Category } from "@shikanime-studio/reiya-sdk/contract";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
+import { useScrollRow } from "@shikanime-studio/design";
 import { useMerchFilter } from "../../hooks/useMerchFilter";
 import { useWords } from "../../i18n/messages";
 import { merchsAtom } from "../../rpc/client";
@@ -23,6 +24,7 @@ export function MerchShelf({ categories }: MerchShelfProps) {
 
 function Shelf({ cards, categories }: MerchShelfProps & { cards: CardList }) {
   const t = useWords();
+  const { row } = useScrollRow();
   const { choices, filter, found, show } = useMerchFilter(cards, categories);
   return (
     <div className="flex flex-col gap-4">
@@ -31,7 +33,10 @@ function Shelf({ cards, categories }: MerchShelfProps & { cards: CardList }) {
         chosen={filter.category}
         onChoose={show.category}
       />
-      <div className="scrollbar-hide flex items-center gap-2 overflow-x-auto p-1">
+      <div
+        className="scrollbar-hide flex items-center gap-2 overflow-x-auto p-1"
+        {...row}
+      >
         <FilterChoice
           any={t("filter.anyConvention")}
           choices={choices.conventions}

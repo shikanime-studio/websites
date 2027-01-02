@@ -1,8 +1,10 @@
 import type { ReactNode, RefObject } from "react";
 import type { Carried } from "../../graph/grab";
-import type { GraphLayout } from "../../graph/graph-layout";
+import type { GraphLayout, GraphMetrics } from "../../graph/graph-layout";
 import type { Graph } from "../../graph/places";
+import type { OnWidth } from "../../graph/useWidths";
 import { placesOf } from "../../graph/places";
+import { GraphNext } from "./GraphNext";
 import { GraphNodes } from "./GraphNodes";
 import { GraphWires } from "./GraphWires";
 import { styleOf } from "./style-of";
@@ -22,15 +24,19 @@ export interface GraphParts {
 export function DrawnGraph({
   ref,
   graph,
+  metrics,
   layout: { width, height, nodes, wires, next, between },
   carried,
   label,
+  onWidth,
   renderNode,
   renderNext,
   renderInsert,
 }: GraphParts & {
   ref: RefObject<HTMLDivElement | null>;
   graph: Graph;
+  metrics: GraphMetrics;
+  onWidth: OnWidth;
   layout: GraphLayout;
   carried: Carried | null;
 }) {
@@ -38,7 +44,7 @@ export function DrawnGraph({
     <div ref={ref} className="studio-graph__all" style={{ width, height }}>
       <GraphWires wires={wires} width={width} height={height} />
       <GraphNodes
-        {...{ nodes, label, carried, renderNode }}
+        {...{ nodes, metrics, label, carried, renderNode, onWidth }}
         moving={carried ? placesOf(graph, carried.id) : []}
       />
       {renderInsert &&
@@ -52,9 +58,9 @@ export function DrawnGraph({
             {renderInsert(after)}
           </div>
         ))}
-      <div className="studio-graph__next" style={styleOf(next)}>
+      <GraphNext at={next} least={metrics.next} onWidth={onWidth}>
         {renderNext()}
-      </div>
+      </GraphNext>
       {carried?.slot && (
         <div
           data-graph-slot

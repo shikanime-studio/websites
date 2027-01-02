@@ -97,7 +97,7 @@ function BranchNode({ id, ...choice }: Choice & { id: string }) {
       }`}
     >
       <AddStep branch={{ id, ...choice }} />
-      {isSelected && <StepBin />}
+      <StepBin isShown={isSelected} />
     </div>
   );
 }
@@ -118,7 +118,7 @@ function LayerNode({ layer, ...choice }: StepChoice & { layer: Layer }) {
       visible={layer.visible}
       hint={hint}
     >
-      <span className="truncate">
+      <span className="max-w-56 truncate">
         <StudioEditableMark>{name}</StudioEditableMark>
       </span>
     </StepNode>

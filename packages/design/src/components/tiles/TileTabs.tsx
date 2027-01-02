@@ -2,7 +2,7 @@ import type { TilePanel } from "../../tiles/tiles-context";
 import { Fragment } from "react";
 import { hasRoomForNames } from "../../tiles/grid-boxes";
 import { usePanelDrag } from "../../tiles/usePanelDrag";
-import { useTabScroll } from "../../tiles/useTabScroll";
+import { useScrollRow } from "../../useScrollRow";
 import { TileTab } from "./TileTab";
 
 /** The panels that share a tile. What is left of the bar moves all of them. */
@@ -16,7 +16,7 @@ export function TileTabs({
   width: number;
 }) {
   const { handlers } = usePanelDrag(panels.map(({ id }) => id));
-  const { isOver, row } = useTabScroll(front.id);
+  const { isOver, row } = useScrollRow(front.id);
   const behind = hasRoomForNames(panels.length, width) ? "named" : "icon";
   return (
     <div className="studio-tiles__tabs">

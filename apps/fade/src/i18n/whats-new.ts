@@ -132,6 +132,23 @@ export const changes: readonly Change[] = [
   },
   {
     doneOn: "2027-01-01",
+    words: {
+      en: {
+        title: "Words show whole in every language",
+        text: "A step is now as wide as its name, and the bin no longer covers its edge. Where a row of tabs or tools has too little room, also on a phone, its names stay whole and it fades where it goes on: swipe along it, or scroll over it. Long menus show the same way that there is more.",
+      },
+      fr: {
+        title: "Les mots s'affichent en entier dans chaque langue",
+        text: "Une étape est maintenant aussi large que son nom, et la corbeille ne déborde plus. Quand une rangée d'onglets ou d'outils manque de place, même sur un téléphone, les noms restent entiers et la rangée s'estompe là où elle continue : glissez le doigt dessus ou faites-la défiler. Les longs menus montrent aussi qu'il y a une suite.",
+      },
+      ja: {
+        title: "どの言語でも文字が途切れません",
+        text: "ステップは名前に合わせて広がり、ごみ箱が枠からはみ出さなくなりました。タブやツールの列が入りきらないときも、スマートフォンでも名前は省略されず、続きがある側が薄くなります。指で横に動かすかスクロールしてください。長いメニューも、続きがあることがわかります。",
+      },
+    },
+  },
+  {
+    doneOn: "2027-01-01",
     picture: {
       src: ownTones,
       alt: {

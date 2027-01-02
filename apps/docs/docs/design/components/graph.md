@@ -38,8 +38,10 @@ StudioGraph
 2. Give each step and each branch an `id`. A step that splits has `branches`,
    and is drawn where they come together. The rest of a step is yours.
 
-3. Say with `metrics` how large all is drawn. A step should be 44 pixels high
-   where fingers press it.
+3. Say with `metrics` how large all is drawn at least. A step should be 44
+   pixels high where fingers press it. One whose words need more room grows
+   wider, and the rest moves on. Keep words on one line with `nowrap`, and
+   limit the width of a name that people give.
 
 4. Draw a step in `renderNode`. It is asked for the start, for each step, and for
    each branch without a step. Wrap a large one in `memo`: the graph is drawn

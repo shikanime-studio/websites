@@ -8,7 +8,7 @@ import { inBubble } from "../../tiles/in-bubble";
 import { FoldedAttribute } from "../../tiles/marks";
 import { usePanelsOf, useTiles } from "../../tiles/tiles-context";
 import { usePanelDrag } from "../../tiles/usePanelDrag";
-import { useTabScroll } from "../../tiles/useTabScroll";
+import { useScrollRow } from "../../useScrollRow";
 import { StudioIconButton } from "../icons/StudioIconButton";
 import { PanelIcon } from "./PanelIcon";
 
@@ -23,7 +23,7 @@ export function FoldedTile({
   width: number;
 }) {
   const panels = usePanelsOf(space);
-  const { isOver, row } = useTabScroll();
+  const { isOver, row } = useScrollRow();
   if (look === "strip") {
     return (
       <div className="studio-tiles__strip">

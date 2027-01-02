@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { expectFitting } from "@shikanime-studio/config/fitting";
 import { generated } from "@shikanime-studio/config/generated";
 import {
   expectFitForPhone,
@@ -705,4 +706,24 @@ test("has undo and redo at the top, which fingers have no keys for", async ({
   await expect(redo).toBeDisabled();
   expect(await undo.boundingBox()).toEqual(before);
   await expectFitForPhone(page);
+});
+
+test("in French, the tools scroll on a narrow phone and none is cut", async ({
+  page,
+}) => {
+  await openFolder(page, [camera]);
+  await chooseInNavbar(page, "Français");
+  await page.setViewportSize({ width: 320, height: 568 });
+  const tools = page.getByRole("navigation", { name: "Espaces de travail" });
+  const row = tools.locator("[data-studio-more]");
+  const last = tools.getByRole("button", { name: "Demander" });
+  await expect(row).toHaveAttribute("data-studio-more", "after");
+  await last.scrollIntoViewIfNeeded();
+  await expect(row).toHaveAttribute("data-studio-more", "before");
+  // A bit of a pixel is lost to rounding.
+  await expect(last).toBeInViewport({ ratio: 0.99 });
+
+  await tools.getByRole("button", { name: "Couleur" }).tap();
+  await expect(slider(page, "Exposition")).toBeVisible();
+  await expectFitting(page);
 });
