@@ -1,3 +1,5 @@
+import { StudioLongList } from "../list/StudioLongList";
+
 export interface StudioStep {
   key: string;
   label: string;
@@ -15,17 +17,23 @@ export function StudioSteps({
   steps: readonly StudioStep[];
 }) {
   return (
-    <ol aria-label={label} className="studio-steps">
-      {steps.map((step) => (
+    <StudioLongList
+      aria-label={label}
+      as="ol"
+      className="studio-steps"
+      items={steps}
+      keyOf={(step) => step.key}
+    >
+      {(step, place) => (
         <li
+          {...place}
           aria-current={step.state === "current" ? "step" : undefined}
           data-state={step.state}
-          key={step.key}
         >
           <span className="studio-step" data-state={step.state} />
           <span>{step.label}</span>
         </li>
-      ))}
-    </ol>
+      )}
+    </StudioLongList>
   );
 }
