@@ -8,9 +8,9 @@ group: Outils
 Pose une couleur sur les lèvres, les joues, les paupières ou les sourcils, en
 gardant leurs ombres et leurs lumières.
 
-1. Appuyez sur **Ajouter une étape** sous la photo, puis sur **Retoucher les
-   personnes**, et choisissez quoi ajouter, comme **Ajouter une couleur aux
-   lèvres** ou **Ajouter un fard à joues**.
+1. Appuyez sur **Ajouter une étape** sous la photo, puis sur **Maquillage**, et
+   choisissez quoi ajouter, comme **Ajouter une couleur aux lèvres** ou
+   **Ajouter un fard à joues**.
 2. Choisissez la couleur sur la roue, **Couleur du maquillage**.
 3. Ajustez les curseurs.
 

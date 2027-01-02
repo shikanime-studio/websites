@@ -10,8 +10,8 @@ Gives hair, clothes or eyes another color, and makes a wig look like hair.
 ## Recolor
 
 Changes a color and keeps its light and shade. Press **Add step** under the
-photo, then **Retouch people** and **Change hair color**, **Change the color of
-clothes** or **Change eye color**.
+photo, then **Retouch people** and **Change hair color** or **Change the color
+of clothes**, or **Makeup** and **Change eye color**.
 
 | Setting | What it does |
 | --- | --- |
@@ -24,8 +24,8 @@ A light color shows on dark hair only once you bleach it, as in real life.
 ## Fabric
 
 Softens creases, and takes out the false colors that fine fabric gets in a photo.
-Press **Add step**, then **Retouch people** and **Soften creases in clothes** or
-**Soften creases in the backdrop**.
+Press **Add step**, then **Cosplay** and **Soften creases in clothes**, or
+**Backdrop** and **Soften creases in the backdrop**.
 
 | Setting | What it does |
 | --- | --- |

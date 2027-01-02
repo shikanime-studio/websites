@@ -6,7 +6,7 @@ group: Tools
 # Backdrop
 
 Puts a color or a photo behind people, or blurs what is there. Press **Add
-step** under the photo, then **Retouch people** and **Change the backdrop** or
+step** under the photo, then **Backdrop** and **Change the backdrop** or
 **Blur the backdrop**.
 
 | Setting | What it does |

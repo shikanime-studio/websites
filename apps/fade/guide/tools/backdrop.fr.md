@@ -6,8 +6,8 @@ group: Outils
 # Arrière-plan
 
 Met une couleur ou une photo derrière les personnes, ou rend flou ce qui s'y
-trouve. Appuyez sur **Ajouter une étape** sous la photo, puis sur **Retoucher
-les personnes** et **Changer l'arrière-plan** ou **Flouter l'arrière-plan**.
+trouve. Appuyez sur **Ajouter une étape** sous la photo, puis sur
+**Arrière-plan** et **Changer l'arrière-plan** ou **Flouter l'arrière-plan**.
 
 | Réglage | Ce qu'il fait |
 | --- | --- |

@@ -12,8 +12,8 @@ perruque plus naturelle.
 
 Change une couleur en gardant ses ombres et ses lumières. Appuyez sur **Ajouter
 une étape** sous la photo, puis sur **Retoucher les personnes** et **Changer la
-couleur des cheveux**, **Changer la couleur des vêtements** ou **Changer la
-couleur des yeux**.
+couleur des cheveux** ou **Changer la couleur des vêtements**, ou sur
+**Maquillage** et **Changer la couleur des yeux**.
 
 | Réglage | Ce qu'il fait |
 | --- | --- |
@@ -27,8 +27,8 @@ décolorés, comme en vrai.
 ## Tissu
 
 Adoucit les plis, et enlève les fausses couleurs qu'un tissu fin prend en photo.
-Appuyez sur **Ajouter une étape**, puis sur **Retoucher les personnes** et
-**Adoucir les plis des vêtements** ou **Adoucir les plis du fond**.
+Appuyez sur **Ajouter une étape**, puis sur **Cosplay** et **Adoucir les
+plis des vêtements**, ou sur **Arrière-plan** et **Adoucir les plis du fond**.
 
 | Réglage | Ce qu'il fait |
 | --- | --- |
