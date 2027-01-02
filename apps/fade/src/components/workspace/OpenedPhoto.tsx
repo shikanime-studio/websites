@@ -44,7 +44,7 @@ function BackToAll() {
         size="sm"
         variant="ghost"
       />
-      <span className="truncate text-sm tabular-nums max-md:ml-auto">
+      <span className="text-sm leading-tight tabular-nums max-md:ml-auto max-md:text-end">
         {t("photos.at", { at: selectedIndex + 1, count: files.length })}
       </span>
       <PhotosTrouble />

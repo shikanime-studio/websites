@@ -11,13 +11,30 @@ import { graphs, metrics } from "../../testings/graphs";
 import { StudioGraph } from "./StudioGraph";
 import "../../graph.css";
 
+/** A key that fills its place, and is never on two lines. */
+function Says({ children }: { children: string }) {
+  return (
+    <button
+      type="button"
+      style={{ width: "100%", height: "100%", whiteSpace: "nowrap" }}
+    >
+      {children}
+    </button>
+  );
+}
+
+const itself = (id: string) => id;
+const little = (id: string) => id.slice(0, 2);
+
 /** An app that keeps the graph, and tells of each change. */
 function Kept({
   first,
   onGraph,
   onChoose,
+  says,
 }: {
   first: Graph;
+  says: (id: string) => string;
   onGraph: (graph: Graph) => void;
   onChoose: (id: string) => void;
 }) {
@@ -37,18 +54,18 @@ function Kept({
           onGraph(moved);
         }}
         onChoose={onChoose}
-        renderNode={(id) => <button type="button">{id}</button>}
-        renderNext={() => <button type="button">Add</button>}
+        renderNode={(id) => <Says>{says(id)}</Says>}
+        renderNext={() => <Says>{says("Add")}</Says>}
       />
     </div>
   );
 }
 
-const show = async (first: Graph) => {
+const show = async (first: Graph, says = itself) => {
   await cleanup();
   const onGraph = vi.fn<(graph: Graph) => void>();
   const onChoose = vi.fn<(id: string) => void>();
-  await render(<Kept {...{ first, onGraph, onChoose }} />);
+  await render(<Kept {...{ first, says, onGraph, onChoose }} />);
   await expect
     .element(page.getByRole("list", { name: "Graph" }))
     .toBeInTheDocument();
@@ -65,7 +82,7 @@ describe("the graph", () => {
   it("draws every node where the layout has it", async () => {
     await fc.assert(
       fc.asyncProperty(graphs, async (graph) => {
-        await show(graph);
+        await show(graph, little);
         const start = nodeOf("start").getBoundingClientRect();
         const { nodes } = layoutGraph(graph, metrics, "start");
         const [first] = nodes;
@@ -74,6 +91,32 @@ describe("the graph", () => {
           expect(box.left - start.left).toBeCloseTo(x, 1);
           expect(box.top - start.top).toBeCloseTo(y - (first?.y ?? 0), 1);
           expect([box.width, box.height]).toEqual([width, height]);
+        }
+      }),
+      { numRuns: 15, endOnFailure: true },
+    );
+  });
+
+  it("grows with words of any length, and keeps the places apart", async () => {
+    const words = fc.string({ unit: "grapheme-ascii", minLength: 1 });
+    await fc.assert(
+      fc.asyncProperty(graphs, words, async (graph, word) => {
+        await show(graph, (id) => `${id} ${word.repeat(3)}`);
+        const places = Array.from(
+          document.querySelectorAll(`[${NodeAttribute}], .studio-graph__next`),
+        );
+        const boxes = places.map((place) => place.getBoundingClientRect());
+        for (const [index, { scrollWidth, clientWidth }] of places.entries()) {
+          expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+          const box = boxes[index]!;
+          for (const other of boxes.slice(index + 1)) {
+            const isApart =
+              box.right <= other.left + 0.1 ||
+              other.right <= box.left + 0.1 ||
+              box.bottom <= other.top ||
+              other.bottom <= box.top;
+            expect(isApart).toBe(true);
+          }
         }
       }),
       { numRuns: 15, endOnFailure: true },

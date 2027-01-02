@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { GraphMetrics } from "../../graph/graph-layout";
+import type { GraphMetrics, Size } from "../../graph/graph-layout";
 
 const untilMiddle = ({ width }: { readonly width: number }): string =>
   `max(0.5rem, 50cqw - ${width / 2}px)`;
@@ -10,10 +10,13 @@ const untilMiddle = ({ width }: { readonly width: number }): string =>
  * below it has none.
  */
 export function GraphRoom({
-  metrics: { node, next },
+  metrics: { node },
+  next,
   children,
 }: {
   metrics: GraphMetrics;
+  /** The last place, as wide as it is now. */
+  next: Size;
   children: ReactNode;
 }) {
   return (

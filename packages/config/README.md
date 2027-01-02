@@ -88,6 +88,11 @@ measures it, so it works in Chromium only.
 
 ## For everyone
 
+In the narrowest window it also opens each page in every language, and finds
+words that are cut off or stick out of their button. `expectFitting` of
+`./fitting` looks for the same on a page as it is now. Names that people gave
+are the same in all languages, and may end in dots.
+
 `testOnPhones` also checks each page against the European rules, in light and in
 dark, on a phone and on a computer. `src/accessible/` has one file for each kind
 of fault: the rules of axe, faint text, motion, the keyboard and text that is

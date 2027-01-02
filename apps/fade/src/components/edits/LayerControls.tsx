@@ -18,12 +18,17 @@ export function LayerControls({ layer }: { layer: Layer }) {
   }) => dispatch({ _tag: "patchLayer", id, patch });
   return (
     <>
-      <div className="grid grid-cols-[3fr_2fr] items-start gap-4">
-        <AreaChoice />
-        <OpacitySlider
-          value={opacity}
-          onChange={(value) => change({ opacity: value })}
-        />
+      {/* Beside each other, or below where their words have no room for that. */}
+      <div className="flex flex-wrap items-start gap-x-2.5 gap-y-3">
+        <div className="grow-[3]">
+          <AreaChoice />
+        </div>
+        <div className="grow-[2] basis-24 whitespace-nowrap">
+          <OpacitySlider
+            value={opacity}
+            onChange={(value) => change({ opacity: value })}
+          />
+        </div>
       </div>
       <MaskControls mask={mask} onChange={(value) => change({ mask: value })} />
       {range && (

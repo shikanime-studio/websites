@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { Workspace } from "../../lib/workspace/workspaces";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { WarningIcon } from "@shikanime-studio/design";
+import { useScrollRow, WarningIcon } from "@shikanime-studio/design";
 import { WandSparkles } from "lucide-react";
 import { useId } from "react";
 import { useAskBar } from "../../hooks/ask/useAskBar";
@@ -30,6 +30,7 @@ export function EditTabs() {
   const { selectedFile } = useGallery();
   const ask = useAskBar();
   const holdFrameTool = useAtomSet(frameToolAtom);
+  const { row } = useScrollRow(ask.isOpen ? "ask" : workspace);
 
   const select = (next: Workspace) => {
     const isOpen = next === workspace;
@@ -41,20 +42,22 @@ export function EditTabs() {
   return (
     <nav
       aria-label={t("workspaces")}
-      className="bg-surface border-border flex shrink-0 border-t"
+      className="bg-surface border-border shrink-0 border-t"
     >
-      {ForPhotos.map((id) => (
-        <EditTab
-          key={id}
-          icon={WorkspaceIcons[id]}
-          id={id}
-          isDisabled={!selectedFile}
-          isOpen={id === workspace}
-          label={t(`workspace.${id}`)}
-          onPress={() => select(id)}
-        />
-      ))}
-      <AskTab />
+      <div className="scrollbar-hide flex overflow-x-auto" {...row}>
+        {ForPhotos.map((id) => (
+          <EditTab
+            key={id}
+            icon={WorkspaceIcons[id]}
+            id={id}
+            isDisabled={!selectedFile}
+            isOpen={id === workspace}
+            label={t(`workspace.${id}`)}
+            onPress={() => select(id)}
+          />
+        ))}
+        <AskTab />
+      </div>
     </nav>
   );
 }
@@ -101,7 +104,7 @@ function EditTab({
       aria-describedby={isWrong ? troubleId : undefined}
       aria-expanded={isOpen}
       aria-label={label}
-      className="text-secondary aria-expanded:text-primary flex h-12 min-w-0 flex-auto cursor-pointer flex-col items-center justify-center gap-1 font-mono text-xs tracking-tighter uppercase -outline-offset-2 select-none focus-visible:outline-2 disabled:cursor-default disabled:opacity-40 aria-expanded:shadow-[inset_0_2px_0_var(--color-accent)]"
+      className="text-secondary aria-expanded:text-primary flex h-12 flex-[1_0_auto] px-1 cursor-pointer flex-col items-center justify-center gap-1 font-mono text-xs tracking-tighter uppercase -outline-offset-2 select-none focus-visible:outline-2 disabled:cursor-default disabled:opacity-40 aria-expanded:shadow-[inset_0_2px_0_var(--color-accent)]"
       disabled={isDisabled}
       onClick={onPress}
       type="button"
@@ -111,7 +114,7 @@ function EditTab({
       ) : (
         <Icon aria-hidden className="h-4 w-4 shrink-0" />
       )}
-      <span className="max-w-full truncate">{label}</span>
+      <span>{label}</span>
       {isWrong && (
         <span hidden id={troubleId}>
           {inOneText(troubles)}

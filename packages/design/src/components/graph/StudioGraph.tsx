@@ -7,6 +7,7 @@ import { layoutGraph } from "../../graph/graph-layout";
 import { NodeAttribute } from "../../graph/marks";
 import { useGraphDrag } from "../../graph/useGraphDrag";
 import { useGraphView } from "../../graph/useGraphView";
+import { useWidths } from "../../graph/useWidths";
 import { DrawnGraph } from "./DrawnGraph";
 import { GraphRoom } from "./GraphRoom";
 
@@ -19,7 +20,7 @@ export interface StudioGraphProps extends GraphParts {
   start: string;
   /** The step that is kept in sight. */
   chosen: string;
-  /** How large everything in it is drawn. */
+  /** How large everything in it is at least. What says more grows wider. */
   metrics: GraphMetrics;
   /** It fills a panel, or is as high as its steps in a bar across the page. */
   room?: "panel" | "bar";
@@ -54,16 +55,18 @@ type Seen = Pick<
 /** Where all of it is, which part is in sight, and what is dragged. */
 function useGraph({ graph, start, chosen, metrics, subject, ...rest }: Seen) {
   const { isFixed, onMove, onChoose } = rest;
+  const { widths, onWidth } = useWidths();
   const layout = useMemo(
-    () => layoutGraph(graph, metrics, start),
-    [graph, metrics, start],
+    () => layoutGraph(graph, metrics, start, widths),
+    [graph, metrics, start, widths],
   );
+  const isMeasured = layout.nodes.every(({ id }) => widths.has(id));
   const place = layout.nodes.find(({ id }) => id === chosen);
-  const looked = { layout, chosen: place, subject };
+  const looked = { layout, isMeasured, chosen: place, subject };
   const view = useGraphView(looked, graph.at(-1)?.id);
   const draggable = { graph, layout, metrics, isFixed };
   const drag = useGraphDrag(view, draggable, { onMove, onChoose });
-  return { layout, ...view, ...drag };
+  return { layout, onWidth, ...view, ...drag };
 }
 
 /**
@@ -100,10 +103,12 @@ export function StudioGraph({
           }}
           {...handlers}
         >
-          <GraphRoom metrics={graph.metrics}>
+          <GraphRoom metrics={graph.metrics} next={layout.next}>
             <DrawnGraph
               ref={graphRef}
               graph={graph.graph}
+              metrics={graph.metrics}
+              onWidth={all.onWidth}
               layout={layout}
               carried={carried}
               label={graph.label}

@@ -109,6 +109,11 @@ pages are written when it is built has `StudioWrittenRoot` instead, and takes
 the size of what it stands in. A part that is dark in both modes is in a
 `<Theme mode="dark">` of its own.
 
+A row of tabs or buttons that can be longer than a phone is wide takes
+`useScrollRow`, and `overflow-x: auto`. It scrolls with a finger and a wheel, and
+fades on the side that has more. Never cut the words of a button short: a name
+that someone gave may end in dots, our own words may not.
+
 ```tsx
 <StudioHeader
   brand={{

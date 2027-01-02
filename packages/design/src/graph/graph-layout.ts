@@ -14,6 +14,7 @@ export interface Point {
 
 export type Place = Point & Size;
 
+/** How large things are at least. What says more than fits grows wider. */
 export interface GraphMetrics {
   /** A step, or a branch with nothing in it. */
   readonly node: Size;
@@ -24,6 +25,16 @@ export interface GraphMetrics {
   /** Between steps, and between branches. */
   readonly gap: Point;
 }
+
+/** How wide each place is with what it says, by its id. */
+export type Widths = ReadonlyMap<string, number>;
+
+interface Measured extends GraphMetrics {
+  readonly widths: Widths;
+}
+
+/** The place after the last step, which has no id of its own. */
+export const NextPlace = "studio-graph-next";
 
 /**
  * A step, what comes before the first of them, or a branch without any. A step
@@ -72,10 +83,17 @@ const together = (drawings: readonly Partial<Drawing>[]): Drawing => ({
   between: drawings.flatMap(({ between = [] }) => between),
 });
 
-function sizeOfStep({ branches }: GraphStep, metrics: GraphMetrics): Size {
-  if (!branches) return metrics.node;
-  const { joint, gap } = metrics;
-  const sizes = branches.map(({ steps }) => sizeOf(steps, metrics));
+/** As large as it has to be for what it says. */
+const grown = (least: Size, id: string, { widths }: Measured): Size => ({
+  width: Math.max(least.width, widths.get(id) ?? 0),
+  height: least.height,
+});
+
+function sizeOfStep({ id, branches }: GraphStep, metrics: Measured): Size {
+  if (!branches) return grown(metrics.node, id, metrics);
+  const { gap } = metrics;
+  const joint = grown(metrics.joint, id, metrics);
+  const sizes = branches.map((branch) => sizeOfBranch(branch, metrics));
   const heights = sizes.map(({ height }) => height);
   return {
     width: Math.max(...sizes.map(({ width }) => width)) + gap.x + joint.width,
@@ -83,9 +101,14 @@ function sizeOfStep({ branches }: GraphStep, metrics: GraphMetrics): Size {
   };
 }
 
-/** The room that steps take. A branch without any has a place to fill. */
-function sizeOf(graph: Graph, metrics: GraphMetrics): Size {
-  if (graph.length === 0) return metrics.node;
+/** The room that its steps take. Without any it has a place to fill. */
+function sizeOfBranch({ id, steps }: GraphBranch, metrics: Measured): Size {
+  return steps.length === 0
+    ? grown(metrics.node, id, metrics)
+    : sizeOf(steps, metrics);
+}
+
+function sizeOf(graph: Graph, metrics: Measured): Size {
   const sizes = graph.map((step) => sizeOfStep(step, metrics));
   const gaps = metrics.gap.x * (sizes.length - 1);
   return {
@@ -139,7 +162,7 @@ function drawBranch(
   branch: GraphBranch,
   at: Point,
   from: Point,
-  metrics: GraphMetrics,
+  metrics: Measured,
 ): Drawn {
   const { id, steps } = branch;
   if (steps.length > 0) {
@@ -147,7 +170,8 @@ function drawBranch(
     const start = startOf(branch, at, metrics);
     return { ...inside, drawing: together([start, inside.drawing]) };
   }
-  const empty = boxAt(at, metrics.node);
+  const size = grown(metrics.node, id, metrics);
+  const empty = boxAt(at, size);
   return {
     drawing: {
       nodes: [{ ...empty, kind: "branch", id }],
@@ -155,7 +179,7 @@ function drawBranch(
       slots: [{ ...empty, after: id }],
       between: [],
     },
-    end: { x: at.x + metrics.node.width, y: at.y },
+    end: { x: at.x + size.width, y: at.y },
   };
 }
 
@@ -164,9 +188,11 @@ function drawBranches(
   branches: readonly GraphBranch[],
   { x, y }: Point,
   from: Point,
-  metrics: GraphMetrics,
+  metrics: Measured,
 ): readonly Drawn[] {
-  const heights = branches.map(({ steps }) => sizeOf(steps, metrics).height);
+  const heights = branches.map(
+    (branch) => sizeOfBranch(branch, metrics).height,
+  );
   const all = sum(heights) + metrics.gap.y * (heights.length - 1);
   return branches.map((branch, index) => {
     const above = sum(heights.slice(0, index)) + metrics.gap.y * index;
@@ -179,21 +205,22 @@ function drawStep(
   step: GraphStep,
   at: Point,
   from: Point,
-  metrics: GraphMetrics,
+  metrics: Measured,
 ): Drawn {
   const { id, branches } = step;
-  const { width } = sizeOfStep(step, metrics);
-  const end = { x: at.x + width, y: at.y };
+  const size = sizeOfStep(step, metrics);
+  const end = { x: at.x + size.width, y: at.y };
   if (!branches) {
-    const nodes = [{ ...boxAt(at, metrics.node), kind: "step", id } as const];
+    const nodes = [{ ...boxAt(at, size), kind: "step", id } as const];
     const wires = wiresTo(at, [from]);
     return { drawing: { nodes, wires, slots: [], between: [] }, end };
   }
   const drawn = drawBranches(branches, at, from, metrics);
-  const joint = { x: end.x - metrics.joint.width, y: at.y };
+  const joining = grown(metrics.joint, id, metrics);
+  const joint = { x: end.x - joining.width, y: at.y };
   const ends = drawn.map((branch) => branch.end);
   const split: Partial<Drawing> = {
-    nodes: [{ ...boxAt(joint, metrics.joint), kind: "split", id }],
+    nodes: [{ ...boxAt(joint, joining), kind: "split", id }],
     wires: wiresTo(joint, ends),
   };
   const inside = drawn.map(({ drawing }) => drawing);
@@ -221,7 +248,7 @@ function drawSteps(
   steps: Graph,
   at: Point,
   from: Point,
-  metrics: GraphMetrics,
+  metrics: Measured,
 ): Drawn {
   const [step, ...rest] = steps;
   if (!step) return { drawing: together([]), end: from };
@@ -235,21 +262,27 @@ function drawSteps(
   };
 }
 
+const noWidths: Widths = new Map();
+
 /** Places a graph after its start, which has an id as if it were a step. */
 export function layoutGraph(
   graph: Graph,
-  metrics: GraphMetrics,
+  least: GraphMetrics,
   start: string,
+  widths = noWidths,
 ): GraphLayout {
-  const { joint, gap } = metrics;
+  const metrics = { ...least, widths };
+  const { gap } = metrics;
+  const joint = grown(metrics.joint, start, metrics);
+  const following = grown(metrics.next, NextPlace, metrics);
   const size = sizeOf(graph, metrics);
-  const height = Math.max(size.height, joint.height, metrics.next.height);
+  const height = Math.max(size.height, joint.height, following.height);
   const y = height / 2;
   const first = boxAt({ x: 0, y }, joint);
   const from = { x: joint.width, y };
   const steps = drawSteps(graph, { x: from.x + gap.x, y }, from, metrics);
   const last = { x: steps.end.x + gap.x, y };
-  const next = boxAt(last, metrics.next);
+  const next = boxAt(last, following);
   const { nodes, wires, slots, between } = steps.drawing;
   const lastId = graph.at(-1)?.id;
   return {

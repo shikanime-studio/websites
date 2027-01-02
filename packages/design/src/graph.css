@@ -88,8 +88,10 @@
     list-style: none;
   }
 
+  /* As wide as what it says, and never narrower than the app wants. */
   .studio-graph__node {
     position: absolute;
+    width: max-content;
   }
 
   .studio-graph__node[data-graph-carried] {
@@ -121,6 +123,8 @@
 
   .studio-graph__next {
     position: absolute;
+    box-sizing: border-box;
+    width: max-content;
     border: 1px dashed var(--color-border);
   }
 

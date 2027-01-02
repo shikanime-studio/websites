@@ -1,6 +1,7 @@
 import type { ModuleTag } from "../../lib/plugins/module-tags";
 import type { ModuleWords } from "../../lib/plugins/modules";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
+import { useScrollRow } from "@shikanime-studio/design";
 import { useWords } from "../../i18n/messages";
 import { ModuleTags } from "../../lib/plugins/module-tags";
 
@@ -18,12 +19,14 @@ export function ModuleTagFilter({
   onAsk,
 }: ModuleTagFilterProps) {
   const t = useWords();
+  const { row } = useScrollRow();
   const found = new Set(modules.flatMap(({ tags }) => tags));
   return (
     <div
       role="group"
       aria-label={t("plugins.tags")}
-      className="scrollbar-thin flex gap-1 overflow-x-auto sm:flex-wrap"
+      className="scrollbar-hide flex gap-1 overflow-x-auto sm:flex-wrap"
+      {...row}
     >
       {ModuleTags.map((tag) => {
         const isPressed = asked.includes(tag);

@@ -2,7 +2,7 @@ import type { Place, Point } from "./graph-layout";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { emptyBranchesIn, graphs, metrics, stepsIn } from "../testings/graphs";
-import { layoutGraph } from "./graph-layout";
+import { layoutGraph, NextPlace } from "./graph-layout";
 import { placesIn } from "./places";
 
 const isApart = (a: Place, b: Place) =>
@@ -10,6 +10,25 @@ const isApart = (a: Place, b: Place) =>
   b.x + b.width <= a.x ||
   a.y + a.height <= b.y ||
   b.y + b.height <= a.y;
+
+const leastWidths = {
+  start: metrics.joint.width,
+  split: metrics.joint.width,
+  step: metrics.node.width,
+  branch: metrics.node.width,
+  next: metrics.next.width,
+};
+
+/** A graph, and how wide some of its places are with what they say. */
+const measuredGraphs = graphs.chain((graph) => {
+  const ids = ["start", ...placesIn(graph), NextPlace];
+  return fc.record({
+    graph: fc.constant(graph),
+    widths: fc
+      .dictionary(fc.constantFrom(...ids), fc.integer({ min: 1, max: 900 }))
+      .map((widths) => new Map(Object.entries(widths))),
+  });
+});
 
 describe("layoutGraph", () => {
   it("shows each step and empty branch once, apart and within bounds", async () => {
@@ -29,6 +48,31 @@ describe("layoutGraph", () => {
           expect(node.y + node.height).toBeLessThanOrEqual(height);
           for (const other of nodes.slice(index + 1)) {
             expect(isApart(node, other)).toBe(true);
+          }
+        }
+      }),
+    );
+  });
+
+  it("gives each place the width of what it says, apart from others", async () => {
+    await fc.assert(
+      fc.property(measuredGraphs, ({ graph, widths }) => {
+        const { nodes, next, width } = layoutGraph(
+          graph,
+          metrics,
+          "start",
+          widths,
+        );
+        const places = [
+          ...nodes,
+          { ...next, kind: "next" as const, id: NextPlace },
+        ];
+        for (const [index, place] of places.entries()) {
+          const said = widths.get(place.id) ?? 0;
+          expect(place.width).toBe(Math.max(leastWidths[place.kind], said));
+          expect(place.x + place.width).toBeLessThanOrEqual(width);
+          for (const other of places.slice(index + 1)) {
+            expect(isApart(place, other)).toBe(true);
           }
         }
       }),

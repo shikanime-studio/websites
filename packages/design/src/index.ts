@@ -133,6 +133,7 @@ export { useElementSize } from "./useElementSize";
 export { type FilePickerOptions, useFilePicker } from "./useFilePicker";
 export { useIsNarrow } from "./useIsNarrow";
 export { useIsOnline } from "./useIsOnline";
+export { useScrollRow } from "./useScrollRow";
 export { useShareSheet } from "./useShareSheet";
 export { useTypedText } from "./useTypedText";
 export { type Waits } from "./usual";

@@ -261,6 +261,46 @@
   outline-offset: -1px;
 }
 
+/* A row with more than fits fades where it goes on. */
+[data-studio-more] {
+  --studio-more-before: 0px;
+  --studio-more-after: 0px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--studio-more-before),
+    #000 calc(100% - var(--studio-more-after)),
+    transparent
+  );
+}
+
+[data-studio-more~="before"] {
+  --studio-more-before: 1.5rem;
+}
+
+[data-studio-more~="after"] {
+  --studio-more-after: 1.5rem;
+}
+
+/* A menu with more than fits has a shade where it goes on. The first two move
+   with its lines, and cover the shade once its end is there. */
+.astryx-dropdown-menu {
+  background-color: var(--color-background-popover);
+  background-image:
+    linear-gradient(var(--color-background-popover) 40%, transparent),
+    linear-gradient(transparent, var(--color-background-popover) 60%),
+    linear-gradient(var(--color-border), transparent),
+    linear-gradient(transparent, var(--color-border));
+  background-position: top, bottom, top, bottom;
+  background-repeat: no-repeat;
+  background-size:
+    100% 3rem,
+    100% 3rem,
+    100% 1rem,
+    100% 1rem;
+  background-attachment: local, local, scroll, scroll;
+}
+
 /* Someone's long address is cut short on a phone, and does not widen the menu
    past the side of the window. */
 .astryx-dropdown-menu {

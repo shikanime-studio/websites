@@ -6,6 +6,8 @@ import { useSight } from "./useSight";
 
 interface Looked {
   readonly layout: GraphLayout;
+  /** Whether the layout has all of it as wide as it is, and will stay. */
+  readonly isMeasured: boolean;
   readonly chosen: PlacedNode | undefined;
   /** What the graph is of. Another one is looked at anew. */
   readonly subject: string | undefined;
@@ -16,7 +18,7 @@ type Sight = ReturnType<typeof useSight>;
 /** Keeps in sight what matters as the graph or the choice changes. */
 function useFollowing(
   { seen, show, fit }: Sight,
-  { layout, chosen, subject }: Looked,
+  { layout, isMeasured, chosen, subject }: Looked,
 ) {
   const wasMovedRef = useRef(false);
   /** The graph as it was when it was last looked at. */
@@ -25,6 +27,7 @@ function useFollowing(
   const { width, height } = layout;
 
   const follow = useEffectEvent(() => {
+    if (!isMeasured) return;
     if (subjectRef.current !== subject) {
       subjectRef.current = subject;
       wasMovedRef.current = false;
@@ -44,11 +47,11 @@ function useFollowing(
     if (!isInSight(chosen, seen())) show(middleOf(chosen), "auto");
   });
   const { id, x, y } = { id: undefined, x: 0, y: 0, ...chosen };
-  useEffect(() => follow(), [subject, id, x, y, width, height]);
+  useEffect(() => follow(), [isMeasured, subject, id, x, y, width, height]);
   // After the other, which is not told of a graph with other settings only.
   useEffect(() => {
-    layoutRef.current = layout;
-  }, [layout]);
+    if (isMeasured) layoutRef.current = layout;
+  }, [layout, isMeasured]);
   return wasMovedRef;
 }
 

@@ -5,8 +5,19 @@ import { useEditWords } from "../../i18n/edit-words";
 import { useWords } from "../../i18n/messages";
 import { chosenStepAtom, stepActionAtom } from "../../lib/edits/step-atoms";
 
-/** Removes the chosen step, or an empty branch. The first step always stays. */
-export function StepBin() {
+/**
+ * Removes the chosen step, or an empty branch. The first step always stays. Its
+ * room is there on the others too, so that none gets wider once it is chosen.
+ */
+export function StepBin({ isShown }: { isShown: boolean }) {
+  return (
+    <span className={isShown ? "flex" : "invisible flex"}>
+      <Bin />
+    </span>
+  );
+}
+
+function Bin() {
   const t = useWords();
   const { step } = useEditWords();
   const { name } = useAtomValue(chosenStepAtom);

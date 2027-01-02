@@ -150,22 +150,14 @@
     color: var(--color-text-primary);
   }
 
-  /* Names are cut before the tabs scroll. An icon can't be. */
-  .studio-tiles__tab[data-look="front"] {
-    min-width: 6rem;
-  }
-
-  .studio-tiles__tab[data-look="named"] {
-    min-width: 4rem;
-  }
-
-  .studio-tiles__tab[data-look="icon"] {
+  /* The tabs scroll before a name is cut, which can be long in any language. */
+  .studio-tiles__tab {
     flex-shrink: 0;
   }
 
   /* Each is as wide as its name, and all of them take the room there is. */
   .studio-tiles__own {
-    flex: 1 1 auto;
+    flex: 1 0 auto;
     flex-direction: column;
     justify-content: center;
     gap: 0.25rem;

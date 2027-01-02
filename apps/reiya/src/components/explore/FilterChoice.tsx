@@ -20,7 +20,7 @@ export function FilterChoice({
   onChoose: (value: string | null) => void;
 }) {
   return (
-    <div className="w-44 shrink-0">
+    <div className="w-max max-w-72 min-w-44 shrink-0">
       <Selector
         isDisabled={choices.length === 0}
         isLabelHidden

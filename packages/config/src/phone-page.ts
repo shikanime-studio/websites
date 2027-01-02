@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
 import { testAccessible } from "./accessible-page";
+import { expectTranslationsFit } from "./fitting";
 import { generated } from "./generated";
 import { expectSteady } from "./steady-page";
 
@@ -260,6 +261,11 @@ export function testOnPhones(addresses: readonly string[]) {
         await expect(page.getByRole("banner")).toBeVisible();
         await expectFitForPhone(page);
       }
+    });
+
+    test(`${address} has room for every language`, async ({ page }) => {
+      await page.setViewportSize({ width: narrowest, height: 640 });
+      await expectTranslationsFit(page, address);
     });
 
     test(`${address} stays where it is while it loads`, async ({ page }) => {

@@ -56,9 +56,9 @@ export function ModuleCard({
       )}
       <div className="flex flex-col gap-1 px-2 py-1.5">
         <NameLink shown={shown} asked={asked} />
-        <div className="flex min-h-10 items-center sm:min-h-8 justify-between gap-2">
+        <div className="flex min-h-10 flex-wrap items-center sm:min-h-8 gap-x-2">
           <Tags tags={shown.tags} />
-          <div className="relative flex shrink-0 items-center gap-1">
+          <div className="relative ms-auto flex shrink-0 items-center gap-1">
             <ModuleGuideLink shown={shown} />
             <AddStep isShort shown={shown} />
             <ModuleSwitch shown={shown} />
@@ -81,7 +81,7 @@ function NameLink({ shown, asked }: ModuleCardProps) {
     <div className={`flex items-center gap-2 ${isOff ? "opacity-80" : ""}`}>
       <Icon aria-hidden className="h-4 w-4 shrink-0" />
       <Link
-        className="focus-visible:after:ring-primary min-w-0 truncate font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2"
+        className="focus-visible:after:ring-primary min-w-0 font-medium [overflow-wrap:anywhere] after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2"
         {...pageOf({ shown, asked })}
       >
         {name}
@@ -93,7 +93,7 @@ function NameLink({ shown, asked }: ModuleCardProps) {
 function Tags({ tags }: Pick<ShownModule, "tags">) {
   const t = useWords();
   return (
-    <p className="studio-setting__hint m-0 min-w-0 truncate">
+    <p className="studio-setting__hint m-0 min-w-0 flex-auto">
       {tags
         .filter((tag) => !SaidBeside.has(tag))
         .map((tag) => t(`tag.${tag}`))
